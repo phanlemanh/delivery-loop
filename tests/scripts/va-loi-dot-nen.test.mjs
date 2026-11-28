@@ -489,3 +489,79 @@ test('VN-04-do bo-ghi', async () => {
   const goi = banSaoTiem('dispatch/scripts/ghi.mjs', "ghiSuKien(thuMuc, { loai: 'nha',", "void ({ loai: 'nha',");
   assert.deepEqual(await kiemGhiNha(goi), ['không có dòng nha']);
 });
+
+// ── C8 nửa hẹp — PR chạm paths của hồ sơ đã ký cùng tệp chữ của nó thì xét lại ──────────────────────────────
+// Kho thử theo khuôn tests/scripts/chi-tep-vat-keo-xet-lai.test.mjs: hồ sơ `old` đã ký, bằng chứng ghim commit đầu;
+// nhánh `basepoint` là gốc của PR. Lưới chạy CHÍNH pre-merge-check.sh của gói (bản lành hoặc bản sao bị tiêm).
+const MSG_STALE = 'evidence is stale';
+const MSG_NOTE_CHU = 'sửa tệp chữ, không xét bằng chứng cũ — PR chỉ đổi ';
+function khoC8(paths) {
+  const R = thuMucMoi('c8');
+  execFileSync('git', ['init', '-q', '-b', 'main', R]);
+  git(R, 'config', 'user.email', 'x@y.z'); git(R, 'config', 'user.name', 'x');
+  const d = path.join(R, '_acceptance', 'old');
+  mkdirSync(d, { recursive: true }); mkdirSync(path.join(R, 'src'), { recursive: true });
+  writeFileSync(path.join(R, '_acceptance', 'config.yaml'), 'schema_version: 1\nrisk_tiers:\n  t1_skip_globs:\n    - "docs/**"\n');
+  writeFileSync(path.join(R, 'verify.sh'), '#!/bin/sh\nexit 0\n');
+  writeFileSync(path.join(R, 'src', 'a.js'), 'v1\n');
+  writeFileSync(path.join(d, 'contract.md'), '---\nschema_version: 1\nfeature: old\nslug: old\nrisk_tier: T2\nsurfaces: [api]\nstatus: signed-off\napproved_by: Manh Phan\napproved_at: 2026-06-10\n---\n\n# old\n');
+  writeFileSync(path.join(d, 'decisions.jsonl'), '');
+  writeFileSync(path.join(d, 'evals.yaml'), `schema_version: 1\nfeature_slug: old\nevals:\n  - id: E1\n    criterion: AC-1\n    executor: script\n    cmd: verify.sh\n    paths: [${paths.join(', ')}]\n`);
+  git(R, 'add', '-A'); git(R, 'commit', '-qm', 'c1');
+  const c1 = git(R, 'rev-parse', 'HEAD');
+  writeFileSync(path.join(d, 'evidence-report.md'), `---\nschema_version: 1\nfeature_slug: old\nverdict: PASS\nverified_commit: ${c1}\nhuman_signoff: Manh 2026-08-01\n---\n\n## Evidence\n- eval: E1\n  run_id: old-E1-001\n  exit_code: 0\n  verifier: verify.sh\n  verified_at: 2026-08-01\n`);
+  git(R, 'add', '-A'); git(R, 'commit', '-qm', 'c2');
+  git(R, 'branch', 'basepoint');
+  return R;
+}
+function prC8(R, tep) {
+  for (const t of tep) { const p = path.join(R, t); writeFileSync(p, readFileSync(p, 'utf8') + (t.endsWith('.jsonl') ? '{"id":"d-1","type":"approach"}\n' : '# sửa\n')); }
+  git(R, 'add', '-A'); git(R, 'commit', '-qm', 'pr');
+  return R;
+}
+function luoiC8(R, goi = GOI_LANH) {
+  const o = spawnSync('bash', [path.join(goi, 'acceptance-gate', 'scripts', 'pre-merge-check.sh'), R, '--base', 'basepoint'],
+    { cwd: TMP, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, PRE_MERGE_BASE: '' } });
+  const out = (o.stdout || '') + (o.stderr || '');
+  const dong = out.split('\n').filter(l => l.includes('[old]'));
+  return { status: o.status, dong, stale: dong.some(l => l.startsWith(`VIOLATION [old]: ${MSG_STALE}`)), note: dong.filter(l => l.startsWith(`NOTE [old]: ${MSG_NOTE_CHU}`)) };
+}
+const kiemChamPaths = (goi) => { const o = luoiC8(prC8(khoC8(['src/a.js']), ['src/a.js', '_acceptance/old/decisions.jsonl']), goi); return o.stale && !o.note.length && o.status !== 0 ? [] : ['hồ sơ được miễn xét']; };
+const kiemConfigYaml = (goi) => { const o = luoiC8(prC8(khoC8(['_acceptance/config.yaml']), ['_acceptance/config.yaml', '_acceptance/old/decisions.jsonl']), goi); return o.note.length ? ['hồ sơ được miễn xét'] : []; };
+test('VN-05 cham-paths', () => { assert.deepEqual(kiemChamPaths(), []); });
+test('VN-05 chi-chu', () => {
+  const o = luoiC8(prC8(khoC8(['src/a.js']), ['_acceptance/old/decisions.jsonl']));
+  assert.equal(o.status, 0, o.dong.join(' | '));
+  assert.equal(o.stale, false);
+  assert.equal(o.note.length, 1, o.dong.join(' | '));
+  assert.ok(o.note[0].includes('decisions.jsonl'));
+});
+test('VN-05 ngoai-diff', () => {
+  const o = luoiC8(prC8(khoC8(['src/a.js']), ['src/a.js']));
+  assert.equal(o.stale, false, o.dong.join(' | '));
+  assert.equal(o.note.length, 0);
+});
+test('VN-05 phan-tep', () => {
+  const EC = require_(path.join(KIT, 'plugins/acceptance-gate/lib/evidence-core.cjs'));
+  const ev = 'schema_version: 1\nevals:\n  - id: E1\n    criterion: AC-1\n    executor: script\n    cmd: verify.sh\n    paths: [src/a.js]\n';
+  const r = EC.phanTepHoSo(['src/a.js', '_acceptance/old/decisions.jsonl', 'src/b.js'], 'old', ev);
+  assert.ok(r.vat.includes('src/a.js'), JSON.stringify(r));
+  assert.ok(!r.vat.includes('src/b.js'), JSON.stringify(r));
+  const chiChu = EC.phanTepHoSo(['_acceptance/old/decisions.jsonl', 'src/b.js'], 'old', ev);
+  assert.deepEqual(chiChu, { vat: [], chu: ['decisions.jsonl'] });
+});
+test('VN-05 config-yaml', () => {
+  // Lối A (Cổng Phạm vi): tệp dưới _acceptance/ ngoài hồ sơ mà paths khai cũng kéo hồ sơ vào xét — hết dòng NOTE miễn
+  // xét. Phép «bằng chứng cũ» vốn bỏ qua _acceptance/** (stale_files), nên xét mà không thành VIOLATION ở ca này.
+  assert.deepEqual(kiemConfigYaml(), []);
+});
+test('VN-05-do bo-so-paths', () => {
+  assert.deepEqual(kiemChamPaths(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/lib/evidence-core.cjs', 'if (ngoaiHoSo && phu(rel)) { vat.push(rel); continue; }', 'if (false) { vat.push(rel); continue; }');
+  assert.deepEqual(kiemChamPaths(goi), ['hồ sơ được miễn xét']);
+});
+test('VN-05-do loc-acceptance', () => {
+  assert.deepEqual(kiemConfigYaml(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/lib/evidence-core.cjs', 'if (ngoaiHoSo && phu(rel)) { vat.push(rel); continue; }', "if (ngoaiHoSo && !rel.startsWith('_acceptance/') && phu(rel)) { vat.push(rel); continue; }");
+  assert.deepEqual(kiemConfigYaml(goi), ['hồ sơ được miễn xét']);
+});
