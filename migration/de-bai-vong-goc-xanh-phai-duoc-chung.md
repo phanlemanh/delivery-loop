@@ -63,6 +63,22 @@ mang đúng một trạng thái trong danh sách đóng.
 hàng — Quỹ hàng chỉ nêu số đếm): bao nhiêu lượt PASS có ít nhất một hàng không phải «đạt», tách theo loại hàng. Đây là số
 gốc để chủ kho quyết bước 2 (đảo mặc định). Vòng này KHÔNG làm bước 2.
 
+## Đầu vào thêm từ vòng vá (ghi 29/11, PR #56 — chưa gộp lúc ghi)
+
+Lượt chấm của vòng `va-loi-dot-nen` để lại mười mục ngoài hợp đồng (`_acceptance/va-loi-dot-nen/review-findings.md`). Bốn
+mục dưới đây cùng gốc với vòng này; nêu ở Cổng Phạm vi là nhận vào hay để nguyên là giới hạn đã biết. Con trỏ dòng phải đo
+lại sau khi PR #56 gộp.
+
+| Mục của vòng vá | Gốc | Vào lát nào |
+|---|---|---|
+| `coVangEval`: `git ls-files` hỏng thì mọi mục `paths` bị báo «không có trong kho» (hai mục, Ngoài-4 và Ngoài-8) | G2 — «không đọc được» bị trình như một phát hiện | lát A: trạng thái «không đọc được» của bên đọc |
+| Lỗi khi tính cờ vàng C6/C7 bị nuốt im trên thẻ (Ngoài-7) | G2 — `catch` im | lát A: soát các `catch` |
+| Bộ sinh hàng sổ giới hạn `tools/so-gioi-han.mjs` và ca P179 so SỐ LƯỢNG, không so nội dung | G1 — xanh nhờ đếm đủ | ứng viên; công cụ chỉ có ở kho kit |
+
+Ca thật của hàng cuối, phiên giữ đợt đo 29/11 trên đầu nhánh `10ac3fe0`: lượt chấm 3 thêm một mục mới ở ĐẦU danh sách
+(tệp args của lượt trước bị xếp là vật). Bộ sinh thấy thiếu một hàng và thêm hàng cho mục CUỐI danh sách. Kết quả: mười mục,
+mười hàng, P179 xanh — nhưng mục mới không có hàng nào, còn mục «VN-05 ngoai-diff» có hai hàng (`may-9`, `may-10`).
+
 ## Câu phải nêu ở Cổng Phạm vi (cùng một lượt)
 
 - **Bảng sống ở đâu:** một tệp mới của hồ sơ hay một khối trong tệp đã có. Tệp mới là CỘNG và là đổi dạng hồ sơ: nêu
