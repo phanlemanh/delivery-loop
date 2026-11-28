@@ -70,8 +70,9 @@ evals:
       (PR chỉ đổi decisions.jsonl → đúng dòng NOTE «sửa tệp chữ, không xét bằng chứng cũ», không VIOLATION), "VN-05 ngoai-diff"
       (PR chỉ đổi src/a.js → hồ sơ không bị xét, như guard STALE-DIFF-SCOPE), "VN-05 phan-tep" (phanTepHoSo trả src/a.js
       trong vat), "VN-05 config-yaml" (paths khai _acceptance/config.yaml; PR đổi config.yaml + một dòng decisions.jsonl →
-      VIOLATION stale theo lối A ở Cổng Phạm vi), "VN-05-do bo-so-paths", "VN-05-do loc-acceptance" (bản sao lọc bỏ
-      _acceptance/** → ca config-yaml đỏ nêu «hồ sơ được miễn xét»); «# fail 0». Chiều đỏ: bản sao lib bỏ phép so paths ngoài thư mục hồ sơ → ca
+      hồ sơ vào nhánh xét theo lối A ở Cổng Phạm vi: KHÔNG còn dòng NOTE miễn xét; phép «bằng chứng cũ» vốn bỏ qua
+      _acceptance/** nên không thành VIOLATION — dòng sổ S3 fix), "VN-05-do bo-so-paths", "VN-05-do loc-acceptance" (bản
+      sao lọc bỏ _acceptance/** → ca config-yaml đỏ nêu «hồ sơ được miễn xét»); «# fail 0». Chiều đỏ: bản sao lib bỏ phép so paths ngoài thư mục hồ sơ → ca
       cham-paths đỏ nêu «hồ sơ được miễn xét».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
