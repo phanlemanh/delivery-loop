@@ -225,4 +225,188 @@ function theTrich(d, slug, goi = GOI_LANH) {
   if (r.status !== 0) throw new Error(`gate-card thoát ${r.status}: ${r.stderr.split('\n').filter(Boolean).slice(-3).join(' | ')}`);
   return JSON.parse(r.stdout);
 }
-export { khoChamThu, chayS4Args, theTrich, banSaoTiem, thuMucMoi, git, KIT, GOI_LANH, ev, evalCua };
+
+
+// ── Workflow thật qua harness (C1 chốt verifier, C2 ô mang sang, C3 mục trong hợp đồng) ───────────────────────
+const { runWorkflow } = await import(path.join(KIT, 'tests', 'workflows', 'harness.mjs'));
+const WF_REL = 'feature-loop/workflows/acceptance-verify.js';
+const VC = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
+const rutMarker = (src, ten) => { const m = src.match(new RegExp(`<<<${ten}\\n([\\s\\S]*?)\\n// ${ten}>>>`)); if (!m) throw new Error(`thiếu marker ${ten}`); return m[1]; };
+const khuonO = (goi = GOI_LANH) => { const k = rutMarker(readFileSync(path.join(goi, WF_REL), 'utf8'), 'CARRY-VERDICT-CELL').match(/'([^']+)'/); if (!k) throw new Error('khuôn ô rỗng'); return k[1]; };
+
+// Báo cáo tác tử tổng hợp giả viết: mỗi eval một hàng bảng + một khối, verifier ghi bừa «script».
+function baoCaoGia(args, oCua = () => 'PASS') {
+  const ids = (args.evals || []).map(e => e.id);
+  return ['---', `feature_slug: ${args.slug}`, 'verdict: PASS', `verified_commit: ${VC}`, '---', '', `# Evidence Report: ${args.slug}`, '',
+    '| Eval | Criterion | Executor | Verdict |', '|---|---|---|---|', ...ids.map(id => `| ${id} | AC-1 | test | ${oCua(id)} |`), '', '## Evidence', '',
+    ...ids.flatMap(id => [`- eval: ${id}`, `  run_id: run-${id}-0001`, '  exit_code: 0', '  verifier: script', '']), '## Known limits', '', '- không có', ''].join('\n');
+}
+function traLoiGia({ args, oCua, findings = '# Findings\n', review = [], triage = [] }) {
+  return (call) => {
+    const l = call.label;
+    if (l.startsWith('machine:')) return { exitCode: 0, outputTail: 'ok\n__EXIT=0', runId: '', cannotRun: false };
+    if (l.startsWith('review:')) return { findings: review };
+    if (l.startsWith('refute:')) return { refuted: false, reason: 'that' };
+    if (l.startsWith('triage')) return { triaged: triage };
+    if (l.startsWith('baseline:')) return { results: [] };
+    if (l.startsWith('judge:')) return { verdict: 'PASS', rationale: 'ok' };
+    if (l === 'capture:provenance') return { bypass_used: false, enforcement_mode: 'strict', verified_commit: VC };
+    if (l === 'synthesize:report') return { report: baoCaoGia(args, oCua), findings };
+    return null;
+  };
+}
+async function chayWf(args, opts = {}, goi = GOI_LANH) {
+  const src = readFileSync(path.join(goi, WF_REL), 'utf8');
+  const { result } = await runWorkflow(path.join(goi, WF_REL), args, traLoiGia({ args, ...opts }), src);
+  return result;
+}
+const verifierCua = (report) => { const out = {}; let id = null; for (const l of String(report).split('\n')) { const m = l.match(/^- eval:\s*(\S+)/); if (m) { id = m[1]; continue; } const v = l.match(/^\s+verifier:\s*(.*)$/); if (v && id) out[id] = v[1].trim(); } return out; };
+
+const MONG_VERIFIER = { E1: 'config:executors.test.suite', E2: 'scripts/chay.sh', E3: 't/y.test.mjs', E4: 'không có nguồn', E5: 'không có nguồn', E6: '_acceptance/x/rang/chay.sh', E7: '_acceptance/x/rang/chay.sh' };
+async function kiemChotVerifier(goi) {
+  const { args } = chayS4Args(khoChamThu(EVALS_C1));
+  const r = await chayWf(args, {}, goi);
+  const v = verifierCua(r.report);
+  return Object.entries(MONG_VERIFIER).filter(([id, m]) => v[id] !== m).map(([id]) => `${id} verifier: ${v[id]}`);
+}
+test('VN-01 chot-verifier', async () => { assert.deepEqual(await kiemChotVerifier(), []); });
+test('VN-01-do bo-chot', async () => {
+  assert.deepEqual(await kiemChotVerifier(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem(WF_REL, 'chotVerifier(chuanHoaOMangSang(chot.text, carriedForReport), args.evals).text', 'chuanHoaOMangSang(chot.text, carriedForReport)');
+  const loi = await kiemChotVerifier(goi);
+  assert.ok(loi.includes('E2 verifier: script'), loi.join(' | '));
+});
+
+// ── Hồ sơ đang trình ký trên đĩa, để thẻ đọc (C2, C3) ─────────────────────────────────────────────────────
+const EVALS_C2 = ev('E1', 'config:executors.test.suite') + ev('E2', 'bash scripts/chay.sh');
+function ghiHoSo(kho, { report, findings, status = 'verified' }) {
+  const ws = path.join(kho.d, '_acceptance', kho.slug);
+  if (report != null) writeFileSync(path.join(ws, 'evidence-report.md'), report);
+  if (findings != null) writeFileSync(path.join(ws, 'review-findings.md'), findings);
+  const c = path.join(ws, 'contract.md');
+  writeFileSync(c, readFileSync(c, 'utf8').replace(/^status: .*$/m, `status: ${status}`));
+}
+function theHtml(d, slug, goi = GOI_LANH) {
+  const r = spawnSync(process.execPath, [path.join(goi, 'acceptance-gate', 'scripts', 'gate-card.js'), '--root', d, '--slug', slug, '--gate', '2'], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`gate-card thoát ${r.status}: ${r.stderr.split('\n').filter(Boolean).slice(-3).join(' | ')}`);
+  return r.stdout;
+}
+const demDat = (html) => { const m = html.match(/<b>(\d+)\/(\d+) phép kiểm máy/); return m ? `${m[1]}/${m[2]}` : null; };
+const CARRY_E2 = [{ id: 'E2', runId: 'run-goc-E2', fromRound: 2, verifiedAt: '2026-11-01T00:00:00Z' }];
+
+async function kiemKhuHoi(goi = GOI_LANH) {
+  const kho = khoChamThu(EVALS_C2);
+  const { args } = chayS4Args(kho);
+  const r = await chayWf({ ...args, carriedEvals: CARRY_E2 }, { oCua: id => (id === 'E2' ? 'PASS (carry)' : 'PASS') });
+  const o = khuonO().replace('{N}', '2');
+  const loi = [];
+  if (!r.report.split('\n').some(l => l.startsWith('| E2 |') && l.includes(`| ${o} |`))) loi.push(`ô E2 không đúng khuôn «${o}»`);
+  ghiHoSo(kho, { report: r.report, findings: '# Findings\n' });
+  const dat = demDat(theHtml(kho.d, kho.slug, goi));
+  if (dat !== '2/2') loi.push(`đạt ${dat}, mong 2/2`);
+  const ms = theTrich(kho.d, kho.slug, goi).mang_sang;
+  if (!ms || ms.n !== 1 || ms.ids[0] !== 'E2') loi.push(`cờ mang sang ${JSON.stringify(ms)}`);
+  return loi;
+}
+test('VN-02 khu-hoi', async () => { assert.deepEqual(await kiemKhuHoi(), []); });
+test('VN-02 khong-pass', () => {
+  const kho = khoChamThu(EVALS_C2);
+  const { args } = chayS4Args(kho);
+  ghiHoSo(kho, { report: baoCaoGia(args, id => (id === 'E2' ? 'FAIL (mang từ vòng 2)' : 'PASS')), findings: '# Findings\n' });
+  assert.equal(demDat(theHtml(kho.d, kho.slug)), '1/2');
+});
+test('VN-02 doc-cu', () => {
+  const kho = khoChamThu(EVALS_C2);
+  const { args } = chayS4Args(kho);
+  ghiHoSo(kho, { report: baoCaoGia(args, id => (id === 'E2' ? 'PASS (mang từ vòng 3)' : 'PASS')), findings: '# Findings\n' });
+  assert.equal(demDat(theHtml(kho.d, kho.slug)), '2/2');
+});
+test('VN-02-do so-dung-chu', async () => {
+  assert.deepEqual(await kiemKhuHoi(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const laDat = v => v === \'PASS\' || O_MANG_SANG_RE.test(v);', 'const laDat = v => v === \'PASS\';');
+  assert.ok((await kiemKhuHoi(goi)).includes('đạt 1/2, mong 2/2'));
+});
+
+// ── C3 — mục trong hợp đồng mức vừa ────────────────────────────────────────────────────────────────────────
+const F_VUA = { title: 'so chuoi tho', file: 'src/a.js', line: 3, severity: 'medium', detail: 'so sanh chuoi tho thay vi chuan hoa' };
+const TRI_VUA = [{ title: F_VUA.title, file: F_VUA.file, inContract: true, acRef: 'AC-1', rationale: 'cham AC-1', proposal: '', plain: '', can_cu: '' }];
+const KHOI_RE = /<div data-khoi="trong-hop-dong">[\s\S]*?<\/div><!--\/trong-hop-dong-->/;
+async function hoSoCoMuc(status = 'verified') {
+  const kho = khoChamThu(EVALS_C2);
+  const { args } = chayS4Args(kho);
+  const r = await chayWf(args, { review: [F_VUA], triage: TRI_VUA, findings: '# Findings\n\n## Trong hợp đồng\n\n- (tác tử viết tự do)\n' });
+  ghiHoSo(kho, { report: r.report, findings: r.findings, status });
+  return { kho, r };
+}
+async function kiemCoMuc(goi = GOI_LANH) {
+  const { kho, r } = await hoSoCoMuc();
+  const loi = [];
+  if (r.verdict !== 'PASS') loi.push(`phán quyết đổi: ${r.verdict}`);
+  if (!r.findings.includes('- **so chuoi tho** — `src/a.js:3` · medium · AC: AC-1')) loi.push('review-findings không có mục theo khuôn');
+  const html = theHtml(kho.d, kho.slug, goi);
+  const k = html.match(KHOI_RE);
+  if (!k || !k[0].includes('so chuoi tho') || !k[0].includes('AC-1') || !k[0].includes('src/a.js:3')) loi.push('thẻ không in mục trong hợp đồng');
+  return loi;
+}
+test('VN-03 co-muc', async () => { assert.deepEqual(await kiemCoMuc(), []); });
+test('VN-03 khong-muc', async () => {
+  const { kho } = await hoSoCoMuc();
+  const coMuc = theHtml(kho.d, kho.slug);
+  assert.match(coMuc, KHOI_RE);
+  writeFileSync(path.join(kho.d, '_acceptance', kho.slug, 'review-findings.md'), '# Findings\n');
+  assert.equal(theHtml(kho.d, kho.slug), coMuc.replace(KHOI_RE, ''));
+});
+test('VN-03 doc-cu', () => {
+  const O = require_(path.join(KIT, 'plugins/acceptance-gate/lib/out-of-contract.cjs'));
+  const ds = O.parseTrongHopDong('# F\n\n## Trong hợp đồng\n\n- **a** — `x.js:1` · medium · AC: AC-2\n  chi tiet\n- loi viet tu do khong theo khuon\n\n## Ngoài hợp đồng — người quyết ở Gate 2\n\n- **b**\n');
+  assert.equal(ds.length, 2);
+  assert.deepEqual(ds[0], { title: 'a', file: 'x.js:1', ac: 'AC-2' });
+});
+test('VN-03 da-ky', async () => {
+  const { kho } = await hoSoCoMuc('signed-off');
+  assert.doesNotMatch(theHtml(kho.d, kho.slug), KHOI_RE);
+  assert.equal(theTrich(kho.d, kho.slug).trong_hop_dong_vua, undefined);
+});
+test('VN-03-do bo-khoi', async () => {
+  assert.deepEqual(await kiemCoMuc(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'if (trongHopDongVua.length) P.push(', 'if (false) P.push(');
+  assert.ok((await kiemCoMuc(goi)).includes('thẻ không in mục trong hợp đồng'));
+});
+
+// ── AC-9 — hồ sơ đã ký giữ nguyên thẻ ──────────────────────────────────────────────────────────────────────
+const KHOA_MOI = ['trong_hop_dong_vua', 'paths_vang', 'merge_base_tu_tinh'];
+test('VN-09 ho-so-da-ky', () => {
+  const A = path.join(KIT, '_acceptance');
+  const loi = []; let n = 0;
+  for (const slug of require_('fs').readdirSync(A)) {
+    const c = path.join(A, slug, 'contract.md');
+    if (!existsSync(c) || !existsSync(path.join(A, slug, 'evidence-report.md'))) continue;
+    if (!/^status:\s*(signed-off|machine-cleared)\s*$/m.test(readFileSync(c, 'utf8'))) continue;
+    n += 1;
+    const x = theTrich(KIT, slug);
+    for (const k of KHOA_MOI) if (k in x) loi.push(`${slug} mang ${k}`);
+    const coMangSang = /^\|\s*E\w+\s*\|[^|]*\|[^|]*\|\s*PASS\s*\(mang từ vòng \d+\)\s*\|/m.test(readFileSync(path.join(A, slug, 'evidence-report.md'), 'utf8'));
+    if (('mang_sang' in x) !== coMangSang) loi.push(`${slug} mang_sang lệch hàng bảng`);
+  }
+  console.log(`# VN-09 đã quét ${n} hồ sơ đã ký`);
+  assert.ok(n > 0, 'không quét được hồ sơ đã ký nào');
+  assert.deepEqual(loi, []);
+});
+async function hoSoDaKyCoDieuKien(goi) {
+  const kho = khoChamThu(ev('E1', 'bash scripts/tu-tinh.sh', '    paths: [src/khong-co.ts]\n') + ev('E2', 'bash scripts/chay.sh'));
+  const { args } = chayS4Args(kho);
+  const r = await chayWf(args, { review: [F_VUA], triage: TRI_VUA, findings: '# Findings\n' });
+  ghiHoSo(kho, { report: r.report, findings: r.findings, status: 'signed-off' });
+  const x = theTrich(kho.d, kho.slug, goi);
+  return KHOA_MOI.filter(k => k in x).map(k => `một hồ sơ đã ký mang ${k}`);
+}
+test('VN-09-do c3-moi-trang-thai', async () => {
+  assert.deepEqual(await hoSoDaKyCoDieuKien(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const trongHopDongVua = dangTrinhKy ?', 'const trongHopDongVua = true ?');
+  assert.ok((await hoSoDaKyCoDieuKien(goi)).includes('một hồ sơ đã ký mang trong_hop_dong_vua'));
+});
+test('VN-09-do c6-moi-trang-thai', async () => {
+  assert.deepEqual(await hoSoDaKyCoDieuKien(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const coVang = dangTrinhKy ?', 'const coVang = true ?');
+  assert.ok((await hoSoDaKyCoDieuKien(goi)).includes('một hồ sơ đã ký mang paths_vang'));
+});
