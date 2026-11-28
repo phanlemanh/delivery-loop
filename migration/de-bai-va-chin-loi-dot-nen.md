@@ -1,7 +1,7 @@
-# Đề bài vòng «vá lỗi đợt nen» — bảy chỗ sửa hẹp trong chín lỗi C1–C9 (thẻ Mốc A đã có — SẴN SÀNG, chưa mở)
+# Đề bài vòng «vá lỗi đợt nen» — bảy chỗ sửa hẹp trong chín lỗi C1–C9 (ĐÃ MỞ 28/11, phiên `va-loi-nen`)
 
 Viết 28/11/2026, phiên giữ đợt (Mac Studio). Chủ kho bảo 28/11 ở phiên giữ đợt: «Mở sau Mốc A» — trả lời câu «Mở một vòng
-vá các lỗi này sau thẻ Mốc A, trước V2a?». **Trạng thái: SẴN SÀNG, chưa mở.** Thẻ `v3.2.0` gắn 28/11 19:30 (+07) vào commit gộp
+vá các lỗi này sau thẻ Mốc A, trước V2a?». **Trạng thái: ĐÃ MỞ 28/11 khoảng 19:55 (+07), phiên `va-loi-nen`** — chủ kho gõ «Mở vòng vá» ở phiên giữ đợt. Thẻ `v3.2.0` gắn 28/11 19:30 (+07) vào commit gộp
 `c3ecef50` của PR mốc #42, cũng là đỉnh `origin/main` lúc 19:45; gốc nhánh của vòng là `origin/main` lúc mở. PR mốc không đổi tệp mã nào
 bảng dưới trỏ dòng (đo `git diff 36d29fed c3ecef50` trên các tệp ấy: rỗng).
 
