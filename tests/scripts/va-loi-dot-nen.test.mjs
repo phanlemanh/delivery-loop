@@ -354,7 +354,8 @@ test('VN-03 khong-muc', async () => {
   const coMuc = theHtml(kho.d, kho.slug);
   assert.match(coMuc, KHOI_RE);
   writeFileSync(path.join(kho.d, '_acceptance', kho.slug, 'review-findings.md'), '# Findings\n');
-  assert.equal(theHtml(kho.d, kho.slug), coMuc.replace(KHOI_RE, ''));
+  // Khối là một phần tử của thẻ (các phần tử nối bằng xuống dòng) — bỏ khối là bỏ cả dấu nối của nó.
+  assert.equal(theHtml(kho.d, kho.slug), coMuc.replace(new RegExp(KHOI_RE.source + '\\n'), ''));
 });
 test('VN-03 doc-cu', () => {
   const O = require_(path.join(KIT, 'plugins/acceptance-gate/lib/out-of-contract.cjs'));

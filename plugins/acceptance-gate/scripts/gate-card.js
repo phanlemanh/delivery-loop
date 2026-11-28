@@ -1159,11 +1159,24 @@ const machineRows = rows.filter(r => r.exec === 'test' || r.exec === 'script' ||
 const maDaKhai = (() => { try { const r = evalYamlLib.expectedExits(read(path.join(dir, 'evals.yaml'))); return r.errs.length ? new Map() : r.byId; } catch (_) { return new Map(); } })();
 const maDat = (id, code) => { const c = String(code == null ? '' : code).trim(); return c === '0' || c === String(maDaKhai.get(id) || 0); };
 // Eval có mã trong báo cáo mà mã ấy KHÔNG đạt thì không tính là đạt, dù bảng ghi PASS.
-const machinePass = machineRows.filter(r => r.verdict === 'PASS' && !(evid[r.id] && evid[r.id].exit_code && !maDat(r.id, evid[r.id].exit_code))).length;
+// ── Hồ sơ va-loi-dot-nen (C2): ô «PASS (mang từ vòng N)» — khuôn CARRY-VERDICT-CELL của workflow — là đạt; ô khác
+// không. Báo cáo đời cũ có ô ấy viết tay cũng được đếm (đường đọc cũ). Ô hàng bảng đã viết hoa ở bộ đọc trên.
+const O_MANG_SANG_RE = /^PASS\s*\(mang từ vòng \d+\)$/iu;
+const laDat = v => v === 'PASS' || O_MANG_SANG_RE.test(v);
+const mangSangIds = rows.filter(r => O_MANG_SANG_RE.test(r.verdict)).map(r => r.id);
+const machinePass = machineRows.filter(r => laDat(r.verdict) && !(evid[r.id] && evid[r.id].exit_code && !maDat(r.id, evid[r.id].exit_code))).length;
 const allPass = machineRows.length > 0 && machinePass === machineRows.length;
 const red = Object.values(evid).filter(e => e.baseline === 'red').length;
 const green = Object.values(evid).filter(e => e.baseline === 'green').length;
 const evComplete = machineRows.length > 0 && machineRows.every(r => { const e = evid[r.id] || {}; return e.run_id && e.run_id.length >= 4 && e.exit_code && maDat(r.id, e.exit_code) && e.verifier; });
+// ── Hồ sơ va-loi-dot-nen (C3, C6, C7): ba khối chỉ cho hồ sơ ĐANG TRÌNH KÝ — hồ sơ đã ký giữ thẻ như cũ.
+const dangTrinhKy = status === 'implemented' || status === 'verified';
+const trongHopDongVua = dangTrinhKy ? outOfContract.parseTrongHopDong(read(path.join(dir, 'review-findings.md'))) : [];
+const coVang = dangTrinhKy ? (() => {
+  try {
+    return require(path.join(__dirname, '..', 'lib', 'tep-lenh.cjs')).coVangEval({ root: path.resolve(root), slug, evalsText: read(path.join(dir, 'evals.yaml')), configText: read(path.join(root, '_acceptance', 'config.yaml')) });
+  } catch (_) { return { pathsVang: [], mergeBase: [] }; }
+})() : { pathsVang: [], mergeBase: [] };
 
 // Scope-triage: lỗi THẬT nhưng ngoài phạm vi đã duyệt. Đọc thẳng từ artifact —
 // KHÔNG qua key overlay, cùng luật với gap-probe: cái gì phải hiện trên thẻ thì
@@ -1344,7 +1357,7 @@ const yDinh = (() => {
   const dong = section(t, 'Vấn đề & ai gặp').filter(l => l.trim());
   return { feature: unquote(frontmatter(t).feature || ''), dong: dong.slice(0, Y_DINH_MAX), cat: dong.length > Y_DINH_MAX };
 })();
-if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 2, feature, tier, verdict, approvable, one_shot: oneShotG2, routing: { hoi: routingHoi, bao: routingBao }, decisions: decisions.map(d => ({ id: d.id, gwt: d.q, rationale: d.why })), scope: oos, analyst: '', out_of_contract: { present: ooc.present, findings: ooc.findings, unclassified: ooc.unclassified, cluster: ooc.cluster, suspect_empty: ooc.suspect_empty, dinh_tuyen_may: dinhTuyenMay }, decisions_approved: decsApproved.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, decision: e.decision, impact: e.impact })), decisions_provisional: decsProvisional.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, ui_observed: uiObserved2, chot_may: { ac_khong: cm.ac_khong, ac_khong_mo: cm.ac_khong_mo, touched: cm.touched, ...(cm.do_san ? { do_san: cm.do_san } : {}) }, thuoc_vat: thuocVat, ...(doiChung ? { doi_chung: doiChung } : {}), canh_gay: { trangThai: cg.trangThai, round: cg.round, muc: cg.muc, lech: cg.lech, daThuLai: cg.daThuLai, ...(cg.cay ? { cay: cg.cay } : {}) }, y_dinh: yDinh, luat: luatG2 ? luatG2.khoa : { co_tep: false }, ...(LR ? { loi_ra: LR } : {}) }, null, 2), 0); }
+if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 2, feature, tier, verdict, approvable, one_shot: oneShotG2, routing: { hoi: routingHoi, bao: routingBao }, decisions: decisions.map(d => ({ id: d.id, gwt: d.q, rationale: d.why })), scope: oos, analyst: '', out_of_contract: { present: ooc.present, findings: ooc.findings, unclassified: ooc.unclassified, cluster: ooc.cluster, suspect_empty: ooc.suspect_empty, dinh_tuyen_may: dinhTuyenMay }, decisions_approved: decsApproved.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, decision: e.decision, impact: e.impact })), decisions_provisional: decsProvisional.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, ui_observed: uiObserved2, chot_may: { ac_khong: cm.ac_khong, ac_khong_mo: cm.ac_khong_mo, touched: cm.touched, ...(cm.do_san ? { do_san: cm.do_san } : {}) }, thuoc_vat: thuocVat, ...(doiChung ? { doi_chung: doiChung } : {}), canh_gay: { trangThai: cg.trangThai, round: cg.round, muc: cg.muc, lech: cg.lech, daThuLai: cg.daThuLai, ...(cg.cay ? { cay: cg.cay } : {}) }, y_dinh: yDinh, luat: luatG2 ? luatG2.khoa : { co_tep: false }, ...(LR ? { loi_ra: LR } : {}), ...(mangSangIds.length ? { mang_sang: { n: mangSangIds.length, ids: mangSangIds } } : {}), ...(trongHopDongVua.length ? { trong_hop_dong_vua: trongHopDongVua } : {}), ...(coVang.pathsVang.length ? { paths_vang: coVang.pathsVang } : {}), ...(coVang.mergeBase.length ? { merge_base_tu_tinh: coVang.mergeBase } : {}) }, null, 2), 0); }
 
 const featurePlain = pl.feature_plain || feature;
 const plainDec = id => ((pl.decisions && pl.decisions.find(x => x.id === id)) || {}).q;
@@ -1441,6 +1454,10 @@ if (ooc.unclassified) {
     + (thuocVat && !thuocVat.hong ? `<p class="li">Vật +${thuocVat.vat[0]}/−${thuocVat.vat[1]} · thước +${thuocVat.thuoc[0]}/−${thuocVat.thuoc[1]} · nhát sửa thước ${thuocVat.nhat} (lẫn ${thuocVat.lan})</p>` : '')
     + `</div>`);
 }
+if (trongHopDongVua.length) P.push(`<div data-khoi="trong-hop-dong"><div class="lab">Trong hợp đồng — còn ${trongHopDongVua.length} lỗi mức vừa máy không tự trả lại</div><div class="grp gnot">${trongHopDongVua.map(m => `<p class="li">${esc(m.title)}${m.file ? ` · <code>${esc(m.file)}</code>` : ''}${m.ac ? ` · ${esc(m.ac)}` : ''}</p>`).join('')}</div></div><!--/trong-hop-dong-->`);
+if (mangSangIds.length) P.push(`<div class="flag fwarn">${mangSangIds.length} eval mang kết quả từ lượt trước — lượt này không chạy lại: ${esc(mangSangIds.join(', '))}</div>`);
+if (coVang.pathsVang.length) P.push(`<div class="flag fwarn">Phép đo khai đo tệp không có trong kho: ${esc(coVang.pathsVang.map(v => `${v.id} → ${v.muc}`).join(', '))}</div>`);
+if (coVang.mergeBase.length) P.push(`<div class="flag fwarn">Tệp lệnh tự tính điểm rẽ nhánh — sau khi gộp phép đo có thể xanh rỗng: ${esc(coVang.mergeBase.map(m => `${m.id} → ${m.tep}`).join(', '))}</div>`);
 if (ooc.suspect_empty) P.push(`<div class="flag fwarn">⚠ ${esc(MSG_OOC_SUSPECT)}</div>`);
 if (luatG2) { for (const [c, t] of luatG2.co) P.push(`<div class="flag ${c}">${esc(t)}</div>`); if (luatG2.html) P.push(luatG2.html); }
 if (khuonG2) {
