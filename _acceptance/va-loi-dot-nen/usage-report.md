@@ -95,3 +95,40 @@ wall: 3987s
 - **claude-haiku-5-5**: 20 agent · 58 calls · out 25,305 · in 116 · cache_read 1,400,705 · cache_create 909,849
 - **claude-opus-5-5**: 3 agent · 23 calls · out 8,005 · in 46 · cache_read 985,935 · cache_create 162,191
 
+### S4 round 3 — wf_4ba1ec47-7ae (17 agent, 35,776 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 14 | 7,802 | 28 | 828,691 | 110 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 5,282 | 4 | 52,264 | 31 |
+| machine:bash tests/scripts/run-tests.sh --manh m | claude-haiku-5-5 | 8 | 4,402 | 16 | 260,978 | 1101 |
+| machine:bash tests/scripts/run-tests.sh --manh m | claude-haiku-5-5 | 8 | 3,728 | 16 | 257,263 | 1000 |
+| machine:bash tests/scripts/run-tests.sh --manh m | claude-haiku-5-5 | 6 | 3,277 | 12 | 171,359 | 966 |
+| machine:bash tests/workflows/run-tests.sh | claude-haiku-5-5 | 2 | 2,041 | 4 | 38,419 | 114 |
+| machine:bash tests/hooks/run-tests.sh | claude-haiku-5-5 | 2 | 1,602 | 4 | 38,419 | 14 |
+| review:conventions | claude-opus-5-5 | 4 | 1,246 | 8 | 118,622 | 20 |
+| machine:bash -c 'set -o pipefail; bash tests/plu | claude-haiku-5-5 | 2 | 1,148 | 4 | 38,475 | 175 |
+| review:measurement | claude-opus-5-5 | 3 | 1,107 | 6 | 80,496 | 18 |
+| machine:bash tests/scripts/run-tests.sh --manh b | claude-haiku-5-5 | 2 | 855 | 4 | 38,428 | 250 |
+| triage | claude-sonnet-5-5 | 2 | 801 | 4 | 36,515 | 8 |
+| machine:bash -c 'set -o pipefail; bash tests/plu | claude-haiku-5-5 | 2 | 570 | 4 | 38,475 | 116 |
+| machine:node plugins/acceptance-gate/scripts/pro | claude-haiku-5-5 | 2 | 535 | 4 | 38,435 | 6 |
+| machine:bash -c 'set -o pipefail; bash tests/plu | claude-haiku-5-5 | 2 | 511 | 4 | 38,475 | 110 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 508 | 4 | 38,445 | 5 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 361 | 4 | 33,698 | 5 |
+
+
+wall: 3901s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 11 | 19,177 | 997,171 | 3856 | 18:35:51 | 19:40:07 |
+| review | 3 | 10,155 | 1,027,809 | 112 | 18:35:51 | 18:37:43 |
+| triage | 1 | 801 | 36,515 | 8 | 19:40:07 | 19:40:15 |
+| capture | 1 | 361 | 33,698 | 5 | 19:40:15 | 19:40:21 |
+| synthesize | 1 | 5,282 | 52,264 | 31 | 19:40:21 | 19:40:52 |
+
+- **claude-opus-5-5**: 3 agent · 21 calls · out 10,155 · in 42 · cache_read 1,027,809 · cache_create 163,452
+- **claude-sonnet-5-5**: 3 agent · 6 calls · out 6,444 · in 12 · cache_read 122,477 · cache_create 153,436
+- **claude-haiku-5-5**: 11 agent · 38 calls · out 19,177 · in 76 · cache_read 997,171 · cache_create 535,287
+

@@ -1,12 +1,19 @@
-# Review findings: va-loi-dot-nen (round 2)
+# Review findings: va-loi-dot-nen (round 3)
 
 ## Trong hợp đồng
 
-(không có finding nào trong hợp đồng ở round này)
+(không có)
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
+
+- **Tệp args của chính lượt trước (s4-args-rN.json) bị xếp là vật và mã đo, nên lọt vào deltaFiles và kéo các làn tìm lỗi lượt sau soi một tệp máy sinh**
+  Người dùng thấy gì: Từ lượt chấm thứ hai trở đi, hệ thống có thể coi tệp máy tự ghi của lượt trước là phần việc mới và bắt các làn tìm lỗi soi nó. Kết quả chấm vẫn đúng, nhưng mỗi lượt tốn thêm thời gian và chi phí máy vô ích.
+  Căn cứ: Hậu quả chỉ là tốn thêm chi phí và thời gian máy ở các lượt sau, không làm mất hay sai dữ liệu và không đổi kết luận chấm. Ghi lại làm giới hạn đã biết là đủ, sửa sau vẫn không đắt hơn.
+  file: `plugins/feature-loop/scripts/s4-args.mjs`
+  severity: medium
+  Đề xuất: known-limits
 
 - **`ref:` tự khai trong evals.yaml được nhận mà không kiểm: lọt lưới khuôn, và được ghi làm `verifier:` dù lệnh chạy là thứ khác (r1)**
   Người dùng thấy gì: Một phép đo khai báo sai nguồn có thể được báo cáo ghi là đã chạy đúng phép đo đòi hỏi, nên người ký có thể tin nhầm bằng chứng. Chỉ xảy ra khi người viết hồ sơ tự khai sai.
@@ -43,7 +50,7 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: low
   Đề xuất: known-limits
 
-- **Lỗi khi tính cờ vàng C6/C7 bị nuốt im trên thẻ Cổng Bằng chứng (r1 · tệp đã đổi)**
+- **Lỗi khi tính cờ vàng C6/C7 bị nuốt im trên thẻ Cổng Bằng chứng (r1)**
   Người dùng thấy gì: Nếu việc soát cờ vàng gặp lỗi, thẻ trông như đã soát và sạch. Người ký có thể tưởng không có vấn đề nào về tệp vắng hay điểm rẽ.
   Căn cứ: Lỗi hiếm, chỉ mất một lớp cảnh báo phụ không chặn; người ký vẫn có các lớp kiểm khác và sửa sau rẻ.
   file: `plugins/acceptance-gate/scripts/gate-card.js`
@@ -57,14 +64,14 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 2 (thước viết tay đúng khuôn bên đọc): VN-09 ho-so-da-ky so khoá mang_sang với một BẢN CHÉP regex của chính gate-card (r1 · tệp đã đổi)**
+- **Hình dạng 2 (thước viết tay đúng khuôn bên đọc): VN-09 ho-so-da-ky so khoá mang_sang với một BẢN CHÉP regex của chính gate-card (r1)**
   Người dùng thấy gì: Bài kiểm tra chỉ nhận ra các dạng ô mang sang mà chính bên đọc nhận, nên có thể bỏ sót dạng cũ đang có trong kho. Người dùng có thể tin màu xanh hơn mức nó chứng minh.
   Căn cứ: Là điểm yếu của phép kiểm chứ không làm sai kết quả cho người dùng; sửa sau được và không mất dữ liệu.
   file: `tests/scripts/va-loi-dot-nen.test.mjs`
   severity: high
   Đề xuất: known-limits
 
-- **Hình dạng 4 (assertion âm-tính-một-mình): VN-05 ngoai-diff chỉ đòi «không có VIOLATION stale, không có NOTE», không kiểm mã thoát, không có dòng dương (r1 · tệp đã đổi)**
+- **Hình dạng 4 (assertion âm-tính-một-mình): VN-05 ngoai-diff chỉ đòi «không có VIOLATION stale, không có NOTE», không kiểm mã thoát, không có dòng dương (r1)**
   Người dùng thấy gì: Bài kiểm tra cho ca hồ sơ ngoài phạm vi có thể xanh dù bước kiểm không chạy hoặc chết sớm. Người dùng có thể tin nhầm là cổng đã xét đúng.
   Căn cứ: Chỉ làm bằng chứng kiểm thử yếu hơn vẻ ngoài; không ảnh hưởng trực tiếp người dùng, bổ sung dòng đối chứng sau rẻ.
   file: `tests/scripts/va-loi-dot-nen.test.mjs`
