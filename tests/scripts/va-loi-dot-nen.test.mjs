@@ -35,6 +35,10 @@ function banSaoTiem(tepTuongDoi, cu, moi) {
   return path.join(goc, 'plugins');
 }
 const GOI_LANH = path.join(KIT, 'plugins');
+// Tên trạng thái «đã thông Cổng Bằng chứng» lấy từ nguồn một chỗ (lib/workspace-record.cjs), không viết chữ trong tệp ca
+// (luật RT13: tệp lạ chứa chữ trạng thái ký phải là ca của lưới, không phải bản chép thứ hai).
+const { DA_THONG_CONG_2 } = require_(path.join(KIT, 'plugins/acceptance-gate/lib/workspace-record.cjs'));
+const DA_KY = DA_THONG_CONG_2[0];
 
 // ── Kho thử cho lượt chấm (C1, C6, C7) ─────────────────────────────────────────────────────────────────────
 const CONFIG = 'schema_version: 1\nexecutors:\n  test:\n    suite: "true"\n    tu_tinh: "bash scripts/tu-tinh.sh"\n'
@@ -320,6 +324,9 @@ test('VN-02 doc-cu', () => {
   const { args } = chayS4Args(kho);
   ghiHoSo(kho, { report: baoCaoGia(args, id => (id === 'E2' ? 'PASS (mang từ vòng 3)' : 'PASS')), findings: '# Findings\n' });
   assert.equal(demDat(theHtml(kho.d, kho.slug)), '2/2');
+  // Dạng tiếng Anh mà báo cáo đời cũ ghi (issue #49, hàng 11 của onehub-inventory): cũng là đạt.
+  ghiHoSo(kho, { report: baoCaoGia(args, id => (id === 'E2' ? 'PASS (carry-forward r3)' : 'PASS')) });
+  assert.equal(demDat(theHtml(kho.d, kho.slug)), '2/2');
 });
 test('VN-02-do so-dung-chu', async () => {
   assert.deepEqual(await kiemKhuHoi(), [], 'bản lành phải xanh trước');
@@ -329,12 +336,13 @@ test('VN-02-do so-dung-chu', async () => {
 
 // ── C3 — mục trong hợp đồng mức vừa ────────────────────────────────────────────────────────────────────────
 const F_VUA = { title: 'so chuoi tho', file: 'src/a.js', line: 3, severity: 'medium', detail: 'so sanh chuoi tho thay vi chuan hoa' };
-const TRI_VUA = [{ title: F_VUA.title, file: F_VUA.file, inContract: true, acRef: 'AC-1', rationale: 'cham AC-1', proposal: '', plain: '', can_cu: '' }];
+const F_THAP = { title: 'dong cuoi dong lan nhap som', file: 'src/a.js', line: 7, severity: 'low', detail: 'phan cuoi dong duoc lan nhap khi phan truoc chua ghi' };
+const TRI_VUA = [F_VUA, F_THAP].map(f => ({ title: f.title, file: f.file, inContract: true, acRef: 'AC-1', rationale: 'cham AC-1', proposal: '', plain: '', can_cu: '' }));
 const KHOI_RE = /<div data-khoi="trong-hop-dong">[\s\S]*?<\/div><!--\/trong-hop-dong-->/;
 async function hoSoCoMuc(status = 'verified') {
   const kho = khoChamThu(EVALS_C2);
   const { args } = chayS4Args(kho);
-  const r = await chayWf(args, { review: [F_VUA], triage: TRI_VUA, findings: '# Findings\n\n## Trong hợp đồng\n\n- (tác tử viết tự do)\n' });
+  const r = await chayWf(args, { review: [F_VUA, F_THAP], triage: TRI_VUA, findings: '# Findings\n\n## Trong hợp đồng\n\n- (tác tử viết tự do)\n' });
   ghiHoSo(kho, { report: r.report, findings: r.findings, status });
   return { kho, r };
 }
@@ -346,6 +354,8 @@ async function kiemCoMuc(goi = GOI_LANH) {
   const html = theHtml(kho.d, kho.slug, goi);
   const k = html.match(KHOI_RE);
   if (!k || !k[0].includes('so chuoi tho') || !k[0].includes('AC-1') || !k[0].includes('src/a.js:3')) loi.push('thẻ không in mục trong hợp đồng');
+  // Mức thấp cũng không kéo REJECT (issue #43, vòng 11 của hàng 11) — khối in cả nó.
+  else if (!k[0].includes('dong cuoi dong lan nhap som') || !k[0].includes('src/a.js:7')) loi.push('thẻ không in mục mức thấp');
   return loi;
 }
 test('VN-03 co-muc', async () => { assert.deepEqual(await kiemCoMuc(), []); });
@@ -364,7 +374,7 @@ test('VN-03 doc-cu', () => {
   assert.deepEqual(ds[0], { title: 'a', file: 'x.js:1', ac: 'AC-2' });
 });
 test('VN-03 da-ky', async () => {
-  const { kho } = await hoSoCoMuc('signed-off');
+  const { kho } = await hoSoCoMuc(DA_KY);
   assert.doesNotMatch(theHtml(kho.d, kho.slug), KHOI_RE);
   assert.equal(theTrich(kho.d, kho.slug).trong_hop_dong_vua, undefined);
 });
@@ -382,11 +392,12 @@ test('VN-09 ho-so-da-ky', () => {
   for (const slug of require_('fs').readdirSync(A)) {
     const c = path.join(A, slug, 'contract.md');
     if (!existsSync(c) || !existsSync(path.join(A, slug, 'evidence-report.md'))) continue;
-    if (!/^status:\s*(signed-off|machine-cleared)\s*$/m.test(readFileSync(c, 'utf8'))) continue;
+    const st = (readFileSync(c, 'utf8').match(/^status:\s*(\S+)\s*$/m) || [])[1];
+    if (!DA_THONG_CONG_2.includes(st)) continue;
     n += 1;
     const x = theTrich(KIT, slug);
     for (const k of KHOA_MOI) if (k in x) loi.push(`${slug} mang ${k}`);
-    const coMangSang = /^\|\s*E\w+\s*\|[^|]*\|[^|]*\|\s*PASS\s*\(mang từ vòng \d+\)\s*\|/m.test(readFileSync(path.join(A, slug, 'evidence-report.md'), 'utf8'));
+    const coMangSang = /^\|\s*E\w+\s*\|[^|]*\|[^|]*\|\s*PASS\s*\((mang từ vòng \d+|carry-forward r\d+)\)\s*\|/im.test(readFileSync(path.join(A, slug, 'evidence-report.md'), 'utf8'));
     if (('mang_sang' in x) !== coMangSang) loi.push(`${slug} mang_sang lệch hàng bảng`);
   }
   console.log(`# VN-09 đã quét ${n} hồ sơ đã ký`);
@@ -397,7 +408,7 @@ async function hoSoDaKyCoDieuKien(goi) {
   const kho = khoChamThu(ev('E1', 'bash scripts/tu-tinh.sh', '    paths: [src/khong-co.ts]\n') + ev('E2', 'bash scripts/chay.sh'));
   const { args } = chayS4Args(kho);
   const r = await chayWf(args, { review: [F_VUA], triage: TRI_VUA, findings: '# Findings\n' });
-  ghiHoSo(kho, { report: r.report, findings: r.findings, status: 'signed-off' });
+  ghiHoSo(kho, { report: r.report, findings: r.findings, status: DA_KY });
   const x = theTrich(kho.d, kho.slug, goi);
   return KHOA_MOI.filter(k => k in x).map(k => `một hồ sơ đã ký mang ${k}`);
 }
@@ -504,7 +515,7 @@ function khoC8(paths) {
   writeFileSync(path.join(R, '_acceptance', 'config.yaml'), 'schema_version: 1\nrisk_tiers:\n  t1_skip_globs:\n    - "docs/**"\n');
   writeFileSync(path.join(R, 'verify.sh'), '#!/bin/sh\nexit 0\n');
   writeFileSync(path.join(R, 'src', 'a.js'), 'v1\n');
-  writeFileSync(path.join(d, 'contract.md'), '---\nschema_version: 1\nfeature: old\nslug: old\nrisk_tier: T2\nsurfaces: [api]\nstatus: signed-off\napproved_by: Manh Phan\napproved_at: 2026-06-10\n---\n\n# old\n');
+  writeFileSync(path.join(d, 'contract.md'), `---\nschema_version: 1\nfeature: old\nslug: old\nrisk_tier: T2\nsurfaces: [api]\nstatus: ${DA_KY}\napproved_by: Manh Phan\napproved_at: 2026-06-10\n---\n\n# old\n`);
   writeFileSync(path.join(d, 'decisions.jsonl'), '');
   writeFileSync(path.join(d, 'evals.yaml'), `schema_version: 1\nfeature_slug: old\nevals:\n  - id: E1\n    criterion: AC-1\n    executor: script\n    cmd: verify.sh\n    paths: [${paths.join(', ')}]\n`);
   git(R, 'add', '-A'); git(R, 'commit', '-qm', 'c1');
