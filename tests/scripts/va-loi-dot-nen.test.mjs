@@ -411,3 +411,81 @@ test('VN-09-do c6-moi-trang-thai', async () => {
   const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const coVang = dangTrinhKy ?', 'const coVang = true ?');
   assert.ok((await hoSoDaKyCoDieuKien(goi)).includes('một hồ sơ đã ký mang paths_vang'));
 });
+
+// ── C4 — nhả khoá ghi sự kiện vào sổ đợt ───────────────────────────────────────────────────────────────────
+// Đợt thử theo khuôn tests/dieu-phoi/sua-loi-dau-chu-dong-vao.test.mjs: kho git tạm, đợt dưới .acceptance-runs/, khoá do
+// bộ phát lịch THẬT cấp (motNhip), nhả bằng CLI thật. Env sạch biến GIT_* và NODE_TEST_CONTEXT cho tiến trình con.
+const { CFG_PHAT_LICH } = await import(path.join(KIT, 'tests', 'dieu-phoi', 'loi', 'mau-thu.mjs'));
+const envSach = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_') && k !== 'NODE_TEST_CONTEXT'));
+const NOW_DOT = Date.parse('2026-10-05T12:00:00Z');
+const ioLich = () => ({
+  nowMs: () => NOW_DOT,
+  chay: (cmd, a) => {
+    if (cmd === 'sysctl' && a[0] === 'vm.swapusage') return 'total = 24576.00M  used = 1024.00M  free = 1.00M';
+    if (cmd === 'sysctl' && a.includes('kern.memorystatus_vm_pressure_level')) return '1';
+    if (cmd === 'sysctl') return '{ 3.00 2.00 1.00 }';
+    if (cmd === 'ps') return '102400 node\n';
+    if (cmd === 'gh') return '[]';
+    if (cmd === 'git' && a[0] === 'show') throw new Error('not found');
+    return '';
+  },
+});
+function dotThu() {
+  const k = require_('fs').realpathSync(thuMucMoi('dot'));
+  execFileSync('git', ['init', '-q', '-b', 'main', k], { env: envSach() });
+  const d = path.join(k, '.acceptance-runs', 'dot-thu');
+  for (const t of ['khoa', 'xin', 'yeu-cau', 'tra-loi', 'cho-nguoi', 'tiep']) mkdirSync(path.join(d, t), { recursive: true });
+  require_('fs').symlinkSync(d, path.join(k, '.acceptance-runs', 'dieu-phoi-hien-tai'));
+  writeFileSync(path.join(d, 'dieu-phoi.config.json'), JSON.stringify({ ...CFG_PHAT_LICH, nhanh_chinh: 'main' }));
+  writeFileSync(path.join(d, 'hang-viec.json'), JSON.stringify({ dot: 'thu', day: [{ id: 'P1', worktree: k }], hang: [{ slug: 's', day: 'P1' }] }));
+  return { k, d: require_('fs').realpathSync(d) };
+}
+const cliDot = (goi, cwd, ...a) => { const r = spawnSync(process.execPath, [path.join(goi, 'dispatch', 'scripts', 'dieu-phoi.mjs'), ...a], { cwd, env: envSach(), encoding: 'utf8' }); return { ma: r.status, out: r.stdout, err: r.stderr }; };
+const dongSo = (d) => { const p = path.join(d, 'su-kien.jsonl'); return existsSync(p) ? readFileSync(p, 'utf8').trim().split('\n').filter(Boolean).map(l => JSON.parse(l)) : []; };
+async function capRoiNha(goi = GOI_LANH) {
+  const { k, d } = dotThu();
+  const x = cliDot(goi, k, 'xin', 's4', '--slug', 's');
+  if (x.ma !== 0) throw new Error(`xin s4: ${x.err}`);
+  const { motNhip } = await import(path.join(goi, 'dispatch', 'scripts', 'phat-lich.mjs'));
+  await motNhip(d, ioLich());
+  if (!existsSync(path.join(d, 'khoa', 's4', 'chu.json'))) throw new Error('bộ phát lịch không cấp khoá s4');
+  const n = cliDot(goi, k, 'nha', 's4', '--ma', '0');
+  if (n.ma !== 0) throw new Error(`nha s4: ${n.err}`);
+  return { k, d };
+}
+const kiemGhiNha = async (goi) => { const { d } = await capRoiNha(goi); const nha = dongSo(d).filter(e => e.loai === 'nha'); return nha.length === 1 ? [] : ['không có dòng nha']; };
+test('VN-04 ghi-nha', async () => {
+  const { d } = await capRoiNha();
+  const nha = dongSo(d).filter(e => e.loai === 'nha');
+  assert.equal(nha.length, 1);
+  assert.equal(nha[0].tai_nguyen, 's4');
+  assert.equal(nha[0].phien, 'P1');
+  assert.equal(nha[0].slug, 's');
+  assert.equal(nha[0].ma, 0);
+  assert.ok(Number.isFinite(Date.parse(nha[0].luc)), 'thiếu giờ');
+});
+test('VN-04 khong-khoa', async () => {
+  const { k, d } = await capRoiNha();
+  const truoc = dongSo(d).length;
+  const r = cliDot(GOI_LANH, k, 'nha', 's4');
+  assert.equal(r.ma, 0, r.err);
+  assert.match(r.out, /không có — không làm gì/);
+  assert.equal(dongSo(d).length, truoc);
+});
+test('VN-04 ben-doc', async () => {
+  const { k, d } = await capRoiNha();
+  const { demDot } = await import(path.join(KIT, 'plugins/dispatch/scripts/dem.mjs'));
+  const { viecCho } = await import(path.join(KIT, 'plugins/dispatch/scripts/viec-cho.mjs'));
+  const { hoiMo } = await import(path.join(KIT, 'plugins/dispatch/scripts/hoi.mjs'));
+  const doc = () => JSON.stringify({ dem: demDot(d), cho: viecCho(d), hoi: hoiMo(d), the: cliDot(GOI_LANH, k, 'the', 'khoi-tao', '--json').out });
+  const p = path.join(d, 'su-kien.jsonl');
+  assert.ok(readFileSync(p, 'utf8').includes('"loai":"nha"'), 'sổ phải có dòng nha trước khi so');
+  const coNha = doc();
+  writeFileSync(p, readFileSync(p, 'utf8').split('\n').filter(l => !l.includes('"loai":"nha"')).join('\n'));
+  assert.equal(doc(), coNha);
+});
+test('VN-04-do bo-ghi', async () => {
+  assert.deepEqual(await kiemGhiNha(GOI_LANH), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('dispatch/scripts/ghi.mjs', "ghiSuKien(thuMuc, { loai: 'nha',", "void ({ loai: 'nha',");
+  assert.deepEqual(await kiemGhiNha(goi), ['không có dòng nha']);
+});
