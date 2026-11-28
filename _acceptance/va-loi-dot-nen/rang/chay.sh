@@ -10,7 +10,7 @@ ROOT="$(cd "$HERE/../../.." && pwd)"
 TEP="$ROOT/tests/scripts/va-loi-dot-nen.test.mjs"
 case "$AC" in
   AC-1) CA=("VN-01 ref-tep-lenh" "VN-01 ref-tu-khai" "VN-01 config-nhu-cu" "VN-01 khong-nguon" "VN-01 duoi-khac" "VN-01 chot-verifier" "VN-01-do bo-dat-ref" "VN-01-do bo-loc-ben-doc" "VN-01-do bo-chot") ;;
-  AC-2) CA=("VN-02 khu-hoi" "VN-02 khong-pass" "VN-02 doc-cu" "VN-02-do so-dung-chu") ;;
+  AC-2) CA=("VN-02 khu-hoi" "VN-02 khong-pass" "VN-02 doc-cu" "VN-02-do so-dung-chu" "VN-02 tra-lai" "VN-02-do tra-lai-so-chu") ;;
   AC-3) CA=("VN-03 co-muc" "VN-03 khong-muc" "VN-03 doc-cu" "VN-03 da-ky" "VN-03-do bo-khoi") ;;
   AC-4) CA=("VN-04 ghi-nha" "VN-04 khong-khoa" "VN-04 ben-doc" "VN-04-do bo-ghi") ;;
   AC-5) CA=("VN-05 cham-paths" "VN-05 chi-chu" "VN-05 ngoai-diff" "VN-05 phan-tep" "VN-05 config-yaml" "VN-05-do bo-so-paths" "VN-05-do loc-acceptance") ;;

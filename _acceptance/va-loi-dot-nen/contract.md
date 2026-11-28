@@ -5,7 +5,7 @@ slug: va-loi-dot-nen
 owner: phanlemanh@gmail.com
 risk_tier: T3               # vật chạm plugins/acceptance-gate/scripts/pre-merge-check.sh và lib/** — khớp t3_paths
 surfaces: [cli]
-status: verified
+status: implemented
 design_doc: docs/superpowers/specs/2026-11-28-va-loi-dot-nen-design.md
 approved_by: Phan Le Manh
 approved_at: 2026-11-28

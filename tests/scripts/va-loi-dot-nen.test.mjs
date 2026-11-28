@@ -328,6 +328,22 @@ test('VN-02 doc-cu', () => {
   ghiHoSo(kho, { report: baoCaoGia(args, id => (id === 'E2' ? 'PASS (carry-forward r3)' : 'PASS')) });
   assert.equal(demDat(theHtml(kho.d, kho.slug)), '2/2');
 });
+// Lượt chấm 1 (finding t1/t5, AC-2): thẻ trả lại liệt «Eval chưa đạt» bằng một chỗ so khác — nó phải dùng chung
+// điều kiện đạt, không thì eval mang sang (đã đạt) bị chỉ là chỗ phải sửa.
+function chuaDatTraLai(goi = GOI_LANH) {
+  const kho = khoChamThu(EVALS_C2);
+  const { args } = chayS4Args(kho);
+  const rp = baoCaoGia(args, id => (id === 'E2' ? khuonO().replace('{N}', '2') : 'FAIL')).replace('verdict: PASS', 'verdict: REJECT');
+  ghiHoSo(kho, { report: rp, findings: '# Findings\n', status: 'implemented' });
+  const m = theHtml(kho.d, kho.slug, goi).match(/Eval chưa đạt: (.*?) — quay lại sửa code/);
+  return m ? m[1].split(', ').map(x => x.split(' ')[0]) : null;
+}
+test('VN-02 tra-lai', () => { assert.deepEqual(chuaDatTraLai(), ['E1']); });
+test('VN-02-do tra-lai-so-chu', () => {
+  assert.deepEqual(chuaDatTraLai(), ['E1'], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'machineRows.filter(r => !laDat(r.verdict) ||', 'machineRows.filter(r => r.verdict !== \'PASS\' ||');
+  assert.deepEqual(chuaDatTraLai(goi), ['E1', 'E2']);
+});
 test('VN-02-do so-dung-chu', async () => {
   assert.deepEqual(await kiemKhuHoi(), [], 'bản lành phải xanh trước');
   const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const laDat = v => v === \'PASS\' || O_MANG_SANG_RE.test(v);', 'const laDat = v => v === \'PASS\';');

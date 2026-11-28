@@ -32,8 +32,10 @@ evals:
       exit 0; TAP có «ok» cho "VN-02 khu-hoi" (khuôn rút từ marker CARRY-VERDICT-CELL của workflow; workflow chạy qua harness
       với tác tử tổng hợp ghi ô mang sang là «PASS (carry)»; báo cáo ra mang ô đúng khuôn; gate-card --extract đếm eval đó là
       đạt và có cờ mang sang nêu 1 eval), "VN-02 khong-pass" (ô «FAIL (mang từ vòng 2)» không được đếm), "VN-02 doc-cu"
-      (báo cáo viết tay có ô «PASS (mang từ vòng 3)» được đếm), "VN-02-do so-dung-chu"; «# fail 0». Chiều đỏ: bản sao
-      gate-card so đúng chữ PASS → khứ hồi đỏ nêu «đạt 1/2, mong 2/2».
+      (báo cáo viết tay có ô «PASS (mang từ vòng 3)» được đếm), "VN-02-do so-dung-chu", "VN-02 tra-lai" (thẻ trả lại liệt
+      «Eval chưa đạt» chỉ eval đỏ, không liệt eval mang sang — thêm sau lượt chấm 1, finding t1/t5), "VN-02-do
+      tra-lai-so-chu"; «# fail 0». Chiều đỏ: bản sao gate-card so đúng chữ PASS → khứ hồi đỏ nêu «đạt 1/2, mong 2/2»;
+      nhánh trả lại so đúng chữ PASS → thẻ liệt E1, E2.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3

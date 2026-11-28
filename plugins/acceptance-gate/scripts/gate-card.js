@@ -1367,7 +1367,7 @@ const P = [STYLE];
 // --- non-approvable: REJECT / BLOCKED / unknown — no signoff affordance, no green reassurance ---
 if (!approvable) {
   const ch = verdict === 'REJECT' ? { t: 'có eval fail — trả lại code', c: 'coral' } : verdict === 'BLOCKED' ? { t: 'không chạy được — chưa thể ký', c: 'coral' } : { t: 'verdict không xác định — không ký', c: 'gray' };
-  const failed = machineRows.filter(r => r.verdict !== 'PASS' || (evid[r.id] && evid[r.id].exit_code && !maDat(r.id, evid[r.id].exit_code))).map(r => r.id + (critText[r.crit] ? ' (' + r.crit + ')' : ''));
+  const failed = machineRows.filter(r => !laDat(r.verdict) || (evid[r.id] && evid[r.id].exit_code && !maDat(r.id, evid[r.id].exit_code))).map(r => r.id + (critText[r.crit] ? ' (' + r.crit + ')' : ''));
   const notes = [];
   const cgVat = verdict === 'BLOCKED' && cg.muc.some(m => m.nhan === 'vat');
   if (cg.trangThai === 'lech') {
