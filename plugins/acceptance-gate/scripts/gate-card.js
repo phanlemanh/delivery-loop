@@ -1160,8 +1160,8 @@ const maDaKhai = (() => { try { const r = evalYamlLib.expectedExits(read(path.jo
 const maDat = (id, code) => { const c = String(code == null ? '' : code).trim(); return c === '0' || c === String(maDaKhai.get(id) || 0); };
 // Eval có mã trong báo cáo mà mã ấy KHÔNG đạt thì không tính là đạt, dù bảng ghi PASS.
 // ── Hồ sơ va-loi-dot-nen (C2): ô «PASS (mang từ vòng N)» — khuôn CARRY-VERDICT-CELL của workflow — là đạt; ô khác
-// không. Báo cáo đời cũ có ô ấy viết tay cũng được đếm (đường đọc cũ). Ô hàng bảng đã viết hoa ở bộ đọc trên.
-const O_MANG_SANG_RE = /^PASS\s*\(mang từ vòng \d+\)$/iu;
+// không. Báo cáo đời cũ có ô ấy viết tay — kể cả «PASS (carry-forward rN)» — cũng được đếm (đường đọc cũ).
+const O_MANG_SANG_RE = /^PASS\s*\((mang từ vòng \d+|carry-forward r\d+)\)$/iu;   // dạng tiếng Anh: báo cáo đời cũ (issue #49)
 const laDat = v => v === 'PASS' || O_MANG_SANG_RE.test(v);
 const mangSangIds = rows.filter(r => O_MANG_SANG_RE.test(r.verdict)).map(r => r.id);
 const machinePass = machineRows.filter(r => laDat(r.verdict) && !(evid[r.id] && evid[r.id].exit_code && !maDat(r.id, evid[r.id].exit_code))).length;
@@ -1454,7 +1454,7 @@ if (ooc.unclassified) {
     + (thuocVat && !thuocVat.hong ? `<p class="li">Vật +${thuocVat.vat[0]}/−${thuocVat.vat[1]} · thước +${thuocVat.thuoc[0]}/−${thuocVat.thuoc[1]} · nhát sửa thước ${thuocVat.nhat} (lẫn ${thuocVat.lan})</p>` : '')
     + `</div>`);
 }
-if (trongHopDongVua.length) P.push(`<div data-khoi="trong-hop-dong"><div class="lab">Trong hợp đồng — còn ${trongHopDongVua.length} lỗi mức vừa máy không tự trả lại</div><div class="grp gnot">${trongHopDongVua.map(m => `<p class="li">${esc(m.title)}${m.file ? ` · <code>${esc(m.file)}</code>` : ''}${m.ac ? ` · ${esc(m.ac)}` : ''}</p>`).join('')}</div></div><!--/trong-hop-dong-->`);
+if (trongHopDongVua.length) P.push(`<div data-khoi="trong-hop-dong"><div class="lab">Trong hợp đồng — còn ${trongHopDongVua.length} lỗi máy không tự trả lại (chỉ lỗi mức nặng mới kéo phán quyết về trả lại)</div><div class="grp gnot">${trongHopDongVua.map(m => `<p class="li">${esc(m.title)}${m.file ? ` · <code>${esc(m.file)}</code>` : ''}${m.ac ? ` · ${esc(m.ac)}` : ''}</p>`).join('')}</div></div><!--/trong-hop-dong-->`);
 if (mangSangIds.length) P.push(`<div class="flag fwarn">${mangSangIds.length} eval mang kết quả từ lượt trước — lượt này không chạy lại: ${esc(mangSangIds.join(', '))}</div>`);
 if (coVang.pathsVang.length) P.push(`<div class="flag fwarn">Phép đo khai đo tệp không có trong kho: ${esc(coVang.pathsVang.map(v => `${v.id} → ${v.muc}`).join(', '))}</div>`);
 if (coVang.mergeBase.length) P.push(`<div class="flag fwarn">Tệp lệnh tự tính điểm rẽ nhánh — sau khi gộp phép đo có thể xanh rỗng: ${esc(coVang.mergeBase.map(m => `${m.id} → ${m.tep}`).join(', '))}</div>`);

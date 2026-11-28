@@ -61,7 +61,9 @@ Quét preset test-matrix (bước CT-S), mỗi chỗ sửa một trục hai chi�
 
 ## Notes
 
-Ca đo: `tests/scripts/va-loi-dot-nen.test.mjs` (tên ca `VN-0n …` theo AC), `rang/chay.sh AC-n` đòi đúng tên ca. Không ca nào so với một bản kit cũ ghim cứng: «như cũ» đo bằng phép so quan hệ trên cùng
+Ca đo: `tests/scripts/va-loi-dot-nen.test.mjs` (tên ca `VN-0n …` theo AC), `rang/chay.sh AC-n` đòi đúng tên ca.
+Hạt giống của vòng: C5 — `docs/plans/2026-11-28-hat-giong-moc-chan-luot-cham-doc-resume.md` · đường kit đưa mốc so cho
+lệnh (phần CỘNG của C7) — `docs/plans/2026-11-28-hat-giong-dua-moc-so-cho-lenh.md`. Không ca nào so với một bản kit cũ ghim cứng: «như cũ» đo bằng phép so quan hệ trên cùng
 fixture (có điều kiện / bỏ điều kiện), để ca chạy được trên nhánh chính sau khi gộp và ở làn ghim lại của mốc sau (hạt
 giống `docs/plans/2026-11-28-hat-giong-eval-vung-vat-chan-ghim-lai.md`).
 
