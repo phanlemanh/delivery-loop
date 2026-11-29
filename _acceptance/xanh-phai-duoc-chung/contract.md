@@ -17,7 +17,7 @@ approved_at: 2026-11-29
 
 Gốc: `_acceptance/va-loi-dot-nen/` (mười mục ngoài hợp đồng, Ngoài-4/7/8 cùng gốc) · đề bài
 `migration/de-bai-vong-goc-xanh-phai-duoc-chung.md` và bản truy nguyên `migration/truy-nguyen-goc-re-tu-issue.md` (nhánh
-`chuyen-nha`) · issue #43, #44, #45, #48, #50, #51 · chủ kho bảo ở phiên giữ đợt 28/11 «Làm vòng gốc», 29/11 «Mở vòng gốc».
+`chuyen-nha`) · issue #43, #44, #45, #48, #49, #50, #51 · chủ kho bảo ở phiên giữ đợt 28/11 «Làm vòng gốc», 29/11 «Mở vòng gốc».
 
 **Cơn đau:** kit tính màu xanh bằng phép trừ — «không có gì» và «không đọc được gì» ra cùng một kết quả. Ở thẻ: tệp quá
 1 MB, tệp lỗi đọc và tệp vắng đều thành chuỗi rỗng, nên các phần thẻ đọc từ nó im lặng (#48); dòng sổ đã bị thay vẫn in như
@@ -93,6 +93,12 @@ phán quyết và không đổi mặc định của kho nào.
   hồ sơ có bảng số «lượt PASS cũ có hàng không đạt» trên bốn kho, sinh bằng lệnh trong hồ sơ chạy lại được, tách theo loại
   hàng, Quỹ hàng chỉ số đếm; (c) có hạt giống lát B bước 2 và hạt giống lát C trong `docs/plans/`, mỗi cái mang dòng `Gốc:`
   trỏ `_acceptance/xanh-phai-duoc-chung/` hoặc `_acceptance/va-loi-dot-nen/`, cùng các hạt giống của mục để lại.
+- **AC-11** — Given báo cáo bằng chứng của hồ sơ đang trình ký có ô eval máy ở MỌI dạng mang sang đã gặp trong báo cáo
+  thật của bốn kho (tập dạng rút bằng lệnh `do/o-mang-sang.mjs` từ báo cáo ở ref cố định, ghi ở `do/o-mang-sang.txt` — không
+  viết tay), cùng ô «FAIL (mang từ vòng 2)», «UNCERTAIN (carried r1)» và «PASS (đạt có giới hạn)», When thẻ Cổng Bằng chứng
+  dựng, Then mọi ô dạng «PASS (… carr|mang … <số>)» được đếm là đạt (issue #49); ô FAIL, UNCERTAIN không được đếm; ô
+  «PASS (đạt có giới hạn)» giữ nguyên cách đếm cũ; bên đọc là MỘT biểu thức ở một chỗ. Bản sao bên đọc chỉ nhận hai dạng cũ
+  thì ca ĐỎ nêu đúng các ô bị đếm sai.
 
 ## Coverage
 
@@ -105,6 +111,7 @@ Quét preset test-matrix (bước CT-S). Chân ngành cho danh sách trạng th�
 - Trục C — nguồn im lặng: hàm đọc · chỗ bắt lỗi của thẻ · bộ dò git của `tep-lenh` (AC-1, AC-2, AC-3). [thước CE: bảng rà 32 chỗ bắt lỗi]
 - Trục D — sổ quyết định: không bị thay · bị thay · chuỗi thay (AC-4).
 - Trục E — loại hàng × sáu trạng thái của bảng (AC-5); [thước CE: danh sách hàng của đề bài + ma trận ở design doc §4]
+- Trục H — dạng ô mang sang của báo cáo thật bốn kho × đạt/không đạt (AC-11, #49). [thước CE: tập dạng do lệnh rút từ báo cáo thật]
 - Trục F — hồ sơ: đang trình ký có bảng · đang trình ký không bảng · bảng hỏng · đã ký (AC-7, AC-10).
 - Trục G — phán quyết: bằng nhau có/không khối bảng (AC-6); định tuyến máy theo mức (AC-9).
 - Later: lát B bước 2; lát C; lối khai «không chạy» cho phép nhìn/phán xét (#51); #47; #52; `so-gioi-han` so nội dung;
@@ -123,6 +130,9 @@ Quét preset test-matrix (bước CT-S). Chân ngành cho danh sách trạng th�
 Ca đo: `tests/scripts/xanh-phai-duoc-chung.test.mjs` (tên ca `XC-0n …` theo AC), `rang/chay.sh AC-n` đòi đúng tên ca.
 Không ca nào so với một bản kit cũ ghim cứng: «như cũ» đo bằng phép so quan hệ trên cùng fixture (có/không điều kiện), để
 ca chạy được trên nhánh chính sau khi gộp.
+
+Tiêu chí AC-11 (#49) thêm sau Cổng Phạm vi, chủ kho duyệt lại ở chính phiên của vòng 29/11 (một lượt gọi, kèm task 9 của
+kế hoạch). Ô «PASS (đạt có giới hạn)», «PASS (cached)», «PASS (named-skip …)» không phải ô mang sang — ngoài #49.
 
 Hạt giống của vòng: lát B bước 2 — `docs/plans/2026-11-29-hat-giong-bang-dieu-kien-buoc-2-dao-mac-dinh.md` · lát C —
 `docs/plans/2026-11-29-hat-giong-bao-cao-do-ma-dung.md` · #51 — `docs/plans/2026-11-29-hat-giong-khai-khong-chay-cho-phep-nhin-va-phan-xet.md`

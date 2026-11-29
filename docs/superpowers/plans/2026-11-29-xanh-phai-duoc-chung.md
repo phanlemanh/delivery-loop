@@ -157,6 +157,20 @@ Phục vụ E10 (AC-10). `independent: false` (dùng `lib/bang-dieu-kien.cjs`).
 - [ ] **Step 3: Chạy xanh** `chay.sh AC-10`.
 - [ ] **Step 4: Commit**.
 
+### Task 9: Bên đọc của thẻ nhận mọi dạng ô mang sang (#49 — thêm sau Cổng Phạm vi, chủ kho duyệt lại 29/11)
+
+Phục vụ E11 (AC-11). `independent: false` (chạm `gate-card.js`). Chạy trước Task 8.
+
+**Files:**
+- Create: `_acceptance/xanh-phai-duoc-chung/do/o-mang-sang.mjs`, `_acceptance/xanh-phai-duoc-chung/do/o-mang-sang.txt`
+- Modify: `plugins/acceptance-gate/scripts/gate-card.js` (`O_MANG_SANG_RE`)
+
+- [ ] **Step 1:** `o-mang-sang.mjs --kho <tên>=<đường>@<ref> …` in mỗi dạng ô «PASS (…)» của hàng eval máy trong báo cáo ở ref (số
+  thay bằng `N`), chỉ dạng có `carr` hoặc `mang` và một số; ghi `o-mang-sang.txt` từ bốn kho (ref như `pass-cu.md`).
+- [ ] **Step 2: Ca đỏ** — `XC-11 moi-dang`, `XC-11 khong-dat`, `XC-11 gioi-han`, `XC-11-do hai-dang-cu`; thêm `AC-11` vào `rang/chay.sh`.
+- [ ] **Step 3:** `O_MANG_SANG_RE = /^PASS\s*\((?=[^)]*(?:carr|mang))(?=[^)]*\d)[^)]*\)$/iu` — một biểu thức, một chỗ.
+- [ ] **Step 4:** `chay.sh AC-11`, `chay.sh AC-2` (VN-02 của vòng vá: `bash _acceptance/va-loi-dot-nen/rang/chay.sh AC-2`) xanh; commit ca trước, vật sau.
+
 ### Task 8: Suite trọn và chuyển hợp đồng sang `implemented`
 
 Phục vụ mọi eval (suite của kho chạy ở mọi lượt chấm). `independent: false`.
