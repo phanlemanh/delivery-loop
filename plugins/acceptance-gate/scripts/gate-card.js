@@ -1199,6 +1199,15 @@ const green = Object.values(evid).filter(e => e.baseline === 'green').length;
 const evComplete = machineRows.length > 0 && machineRows.every(r => { const e = evid[r.id] || {}; return e.run_id && e.run_id.length >= 4 && e.exit_code && maDat(r.id, e.exit_code) && e.verifier; });
 // ── Hồ sơ va-loi-dot-nen (C3, C6, C7): ba khối chỉ cho hồ sơ ĐANG TRÌNH KÝ — hồ sơ đã ký giữ thẻ như cũ.
 const dangTrinhKy = status === 'implemented' || status === 'verified';
+// ── Dòng sổ bị thay (hồ sơ xanh-phai-duoc-chung AC-4, issue #50): luật một chỗ ở workspace-record.idBiThay. Chỉ hồ sơ đang
+// trình ký — hồ sơ đã ký giữ thẻ như cũ. Dòng bị thay không in ở «CHƯA duyệt» hay «Đã duyệt», mà ở một dòng «đã bị thay».
+const WR_BI_THAY = require('../lib/workspace-record.cjs');
+const dangTrinhKyG2 = dangTrinhKy;
+const biThayG2 = dangTrinhKyG2 ? WR_BI_THAY.idBiThay(ledger.entries) : new Set();
+const conHieuLuc = e => !biThayG2.has(String(e.id));
+const decsProvisionalG2 = decsProvisional.filter(conHieuLuc);
+const decsApprovedG2 = decsApproved.filter(conHieuLuc);
+const capBiThay = ledger.entries.filter(e => e && e.supersedes != null && biThayG2.has(String(e.supersedes))).map(e => ({ cu: String(e.supersedes), moi: String(e.id) }));
 const trongHopDongVua = dangTrinhKy ? outOfContract.parseTrongHopDong(read(path.join(dir, 'review-findings.md'))) : [];
 const coVang = dangTrinhKy ? (() => {
   try {
@@ -1312,7 +1321,7 @@ if (CANH_MO) cg.muc.forEach((m, i) => { oneParts.push(`Mù-${i + 1}: ghi hạn c
 // điền sẵn và báo, người sửa ô đó nếu đổi ý.
 if (oos.length) { oneParts.push('cắt/hoãn: đồng ý cắt'); routingBao.push('cắt/hoãn'); }
 // Treo: máy đã quyết + ghi sổ + cửa veto mở → dòng báo, điền sẵn (ROUTING-RULE).
-if (decsProvisional.length) { oneParts.push('Treo: phê hết'); routingBao.push('Treo'); }
+if (decsProvisionalG2.length) { oneParts.push('Treo: phê hết'); routingBao.push('Treo'); }
 // Hồ sơ máy-đi-trước: máy ĐÃ qua cổng, im lặng = đi tiếp. Nhãn gọi HƯỚNG của sản phẩm, không
 // gọi động tác của người — «veto hay để yên» đọc như hai lối đều lùi/đứng (owner nhầm nhiều lần
 // ở thẻ crm soan-okr-khong-tru-luot, 04/10). Ô điền sẵn «đi tiếp» là TRẠNG THÁI máy đã đi (signoff
@@ -1386,7 +1395,7 @@ const yDinh = (() => {
   const dong = section(t, 'Vấn đề & ai gặp').filter(l => l.trim());
   return { feature: unquote(frontmatter(t).feature || ''), dong: dong.slice(0, Y_DINH_MAX), cat: dong.length > Y_DINH_MAX };
 })();
-if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 2, ...khongDocJson(), feature, tier, verdict, approvable, one_shot: oneShotG2, routing: { hoi: routingHoi, bao: routingBao }, decisions: decisions.map(d => ({ id: d.id, gwt: d.q, rationale: d.why })), scope: oos, analyst: '', out_of_contract: { present: ooc.present, findings: ooc.findings, unclassified: ooc.unclassified, cluster: ooc.cluster, suspect_empty: ooc.suspect_empty, dinh_tuyen_may: dinhTuyenMay }, decisions_approved: decsApproved.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, decision: e.decision, impact: e.impact })), decisions_provisional: decsProvisional.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, ui_observed: uiObserved2, chot_may: { ac_khong: cm.ac_khong, ac_khong_mo: cm.ac_khong_mo, touched: cm.touched, ...(cm.do_san ? { do_san: cm.do_san } : {}) }, thuoc_vat: thuocVat, ...(doiChung ? { doi_chung: doiChung } : {}), canh_gay: { trangThai: cg.trangThai, round: cg.round, muc: cg.muc, lech: cg.lech, daThuLai: cg.daThuLai, ...(cg.cay ? { cay: cg.cay } : {}) }, y_dinh: yDinh, luat: luatG2 ? luatG2.khoa : { co_tep: false }, ...(LR ? { loi_ra: LR } : {}), ...(mangSangIds.length ? { mang_sang: { n: mangSangIds.length, ids: mangSangIds } } : {}), ...(trongHopDongVua.length ? { trong_hop_dong_vua: trongHopDongVua } : {}), ...(coVang.pathsVang.length ? { paths_vang: coVang.pathsVang } : {}), ...(coVang.mergeBase.length ? { merge_base_tu_tinh: coVang.mergeBase } : {}) }, null, 2), 0); }
+if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 2, ...khongDocJson(), ...(capBiThay.length ? { bi_thay: capBiThay } : {}), feature, tier, verdict, approvable, one_shot: oneShotG2, routing: { hoi: routingHoi, bao: routingBao }, decisions: decisions.map(d => ({ id: d.id, gwt: d.q, rationale: d.why })), scope: oos, analyst: '', out_of_contract: { present: ooc.present, findings: ooc.findings, unclassified: ooc.unclassified, cluster: ooc.cluster, suspect_empty: ooc.suspect_empty, dinh_tuyen_may: dinhTuyenMay }, decisions_approved: decsApprovedG2.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, decision: e.decision, impact: e.impact })), decisions_provisional: decsProvisionalG2.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, ui_observed: uiObserved2, chot_may: { ac_khong: cm.ac_khong, ac_khong_mo: cm.ac_khong_mo, touched: cm.touched, ...(cm.do_san ? { do_san: cm.do_san } : {}) }, thuoc_vat: thuocVat, ...(doiChung ? { doi_chung: doiChung } : {}), canh_gay: { trangThai: cg.trangThai, round: cg.round, muc: cg.muc, lech: cg.lech, daThuLai: cg.daThuLai, ...(cg.cay ? { cay: cg.cay } : {}) }, y_dinh: yDinh, luat: luatG2 ? luatG2.khoa : { co_tep: false }, ...(LR ? { loi_ra: LR } : {}), ...(mangSangIds.length ? { mang_sang: { n: mangSangIds.length, ids: mangSangIds } } : {}), ...(trongHopDongVua.length ? { trong_hop_dong_vua: trongHopDongVua } : {}), ...(coVang.pathsVang.length ? { paths_vang: coVang.pathsVang } : {}), ...(coVang.mergeBase.length ? { merge_base_tu_tinh: coVang.mergeBase } : {}) }, null, 2), 0); }
 
 const featurePlain = pl.feature_plain || feature;
 const plainDec = id => ((pl.decisions && pl.decisions.find(x => x.id === id)) || {}).q;
@@ -1564,13 +1573,14 @@ if (yourCount) {
   }
   if (oos.length) P.push(`<div class="item"><p class="q">Xác nhận các phần đã cắt/hoãn ngoài phạm vi:</p><p class="ai">${esc(scopePlain)}</p><div class="btns"><button class="b bn">Đồng ý cắt</button><button class="b no">Không, kéo vào</button></div></div>`);
 }
-if (decsProvisional.length) {
+if (decsProvisionalG2.length) {
   P.push(`<div class="lab">Quyết định CHƯA duyệt — cần phê (ghi sau Gate 1)</div>`);
   // Nhãn Treo-<n> là mã tra cứu ngắn (N3) — khối 👉 VIỆC CỦA ANH trỏ về nó khi
   // bảo "không phê: nêu mã". Id đầy đủ của sổ quyết định quá dài cho mặt người.
-  decSort(decsProvisional).forEach((e, ti) => P.push(`<div class="item"><p class="q">Treo-${ti + 1} · ${decBaVe(e)}</p><p class="ai">${e.may === DTM_DAU ? 'máy định tuyến · ' : ''}${esc(e.stage || '')} · ${e.type === 'descope' ? 'đề nghị KHÔNG làm' : esc(e.type)}${e.revisit ? ' · xem lại khi: ' + esc(e.revisit) : ''}${e.may === DTM_DAU && e.dao ? ` · đảo: <code>${esc(e.dao)}</code>` : ''}</p><div class="btns"><button class="b bn">Phê</button><button class="b no">Không phê</button></div></div>`));
+  decSort(decsProvisionalG2).forEach((e, ti) => P.push(`<div class="item"><p class="q">Treo-${ti + 1} · ${decBaVe(e)}</p><p class="ai">${e.may === DTM_DAU ? 'máy định tuyến · ' : ''}${esc(e.stage || '')} · ${e.type === 'descope' ? 'đề nghị KHÔNG làm' : esc(e.type)}${e.revisit ? ' · xem lại khi: ' + esc(e.revisit) : ''}${e.may === DTM_DAU && e.dao ? ` · đảo: <code>${esc(e.dao)}</code>` : ''}</p><div class="btns"><button class="b bn">Phê</button><button class="b no">Không phê</button></div></div>`));
 }
-if (decsApproved.length) P.push(`<div class="lab">Đã duyệt từ Gate 1</div><div class="grp gnot">${decSort(decsApproved).map(e => `<p class="li">${decBaVe(e)}</p>`).join('')}</div>`);
+if (decsApprovedG2.length) P.push(`<div class="lab">Đã duyệt từ Gate 1</div><div class="grp gnot">${decSort(decsApprovedG2).map(e => `<p class="li">${decBaVe(e)}</p>`).join('')}</div>`);
+if (capBiThay.length) P.push(`<div data-khoi="bi-thay" class="flag finfo">${capBiThay.length} dòng sổ đã bị thay — không in: ${esc(capBiThay.map(c => `${c.cu} → ${c.moi}`).join(', '))}</div>`);
 if (ledger.broken) P.push(`<div class="flag fwarn">⚠ ${ledger.broken} dòng ledger hỏng, đã bỏ qua.</div>`);
 const flags = [];
 if (thuocVat && thuocVat.hong) flags.push(['fwarn', esc(THUOC_VAT_HONG_FLAG)]);
@@ -1651,7 +1661,7 @@ if (DA_KHEP) {
   // «VIỆC CỦA ANH» dựng độc lập với bảng định tuyến, nên thẻ in hai dòng trả
   // lời đá nhau: dòng mẫu 5 ô trống ngay trên dòng lệnh có 3 (S4-r1).
   if (oos.length) ymItems.push(`<b>Phần cắt/hoãn — máy đã điền «đồng ý cắt»</b> — làm gì: đọc mục xác nhận phạm vi ở trên; ở đâu: trả lời trong phiên đang trình thẻ; trả lời dạng: sửa ô «cắt/hoãn» trong dòng lệnh thành «kéo vào: nêu mục» nếu anh không đồng ý.`);
-  if (decsProvisional.length) ymItems.push(`<b>${decsProvisional.length} quyết định ghi sau Cổng 1 (Treo-1…Treo-${decsProvisional.length}) — máy đã điền «phê hết»</b> — làm gì: đọc khối "Quyết định CHƯA duyệt"; ở đâu: trả lời trong phiên đang trình thẻ; trả lời dạng: sửa ô «Treo» trong dòng lệnh thành «không phê: Treo-số» nếu có mục anh không phê.`);
+  if (decsProvisionalG2.length) ymItems.push(`<b>${decsProvisionalG2.length} quyết định ghi sau Cổng 1 (Treo-1…Treo-${decsProvisionalG2.length}) — máy đã điền «phê hết»</b> — làm gì: đọc khối "Quyết định CHƯA duyệt"; ở đâu: trả lời trong phiên đang trình thẻ; trả lời dạng: sửa ô «Treo» trong dòng lệnh thành «không phê: Treo-số» nếu có mục anh không phê.`);
   // Hồ sơ máy ĐÃ đi tiếp hợp lệ thì việc-của-người KHÔNG phải ký, mà là kéo lại nếu
   // muốn. Bỏ sót chỗ này là thẻ nói «máy đã đi tiếp» ở đầu rồi vẫn bảo «Ký hay
   // trả» ở cuối — mâu thuẫn ngay trong chính thẻ, và đúng thứ AC-8 cấm. Ô «đi tiếp
