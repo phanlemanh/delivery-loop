@@ -67,7 +67,7 @@ function lsTepGit(root) {
       .split('\0').filter(Boolean), loi: '' };
   } catch (e) {
     const chi = String((e && e.stderr) || (e && e.message) || e).split('\n').filter(Boolean)[0] || 'lỗi không rõ';
-    return { ds: null, loi: `git ls-files lỗi ở ${root}: ${chi.slice(0, 160)}` };
+    return { ds: null, loi: `git ls-files lỗi: ${chi.slice(0, 160)}` };
   }
 }
 function dsTepGit(root) { return lsTepGit(root).ds; }

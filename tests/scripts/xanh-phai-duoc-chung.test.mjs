@@ -338,7 +338,7 @@ test('XC-04 da-ky', () => {
 });
 test('XC-04-do the-khong-goi', () => {
   assert.deepEqual(kiemBiThay(), [], 'bản lành phải xanh trước');
-  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const biThayG2 = dangTrinhKyG2 ? WR_BI_THAY.idBiThay(ledger.entries) : new Set();', 'const biThayG2 = new Set();');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', "const biThayG2 = /^(implemented|verified)$/i.test(status) ? WR_BI_THAY.idBiThay(ledger.entries) : new Set();", 'const biThayG2 = new Set();');
   assert.ok(kiemBiThay(goi).includes('d-1 in như còn hiệu lực'), kiemBiThay(goi).join(' | '));
 });
 test('XC-04-do lib-so-nham', () => {
