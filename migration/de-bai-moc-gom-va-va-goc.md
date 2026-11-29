@@ -1,8 +1,10 @@
-# Đề bài vòng mốc — cắt mốc gom vòng vá và vòng gốc (ĐÃ MỞ 29/11 17:35)
+# Đề bài vòng mốc — cắt mốc gom vòng vá và vòng gốc (chủ kho đã bảo mở; phiên CHƯA mở được)
 
 Viết 29/11/2026, phiên giữ đợt (Mac Studio). Chủ kho gõ 29/11 ở phiên giữ đợt: «Duyệt kế hoạch» — kế hoạch
 `migration/ke-hoach-xu-ly-issue-ton-dong.md`, mục 5.3: cắt MỘT mốc sau khi vòng gốc gộp, Inventory nâng một lần lên mốc ấy.
-**Trạng thái: ĐÃ MỞ** — chủ kho gõ «Mở mốc» ở phiên giữ đợt 29/11 17:33; đo lại 17:35: `origin/main` = `9a3a1ef8` (`tests` xanh 16:54), thẻ gần nhất `v3.2.0`, PR mở chỉ có #21 (nháp, không thuộc mốc). Phiên của vòng chỉ mở khi (a) PR của vòng gốc `xanh-phai-duoc-chung` đã gộp vào `main` và `tests`
+**Trạng thái: CHỜ MỞ TAY** — chủ kho gõ «Mở mốc» ở phiên giữ đợt 29/11 17:33, nhưng ứng dụng từ chối mở phiên ở thư mục khác
+(`~/dev/delivery-loop-main`) khi chủ kho đang điều khiển từ xa. Mở ở ứng dụng trên máy: phiên mới tại `~/dev/delivery-loop-main`, dán
+dòng ở mục «Lời mở phiên» cuối tệp — hoặc gõ lại «Mở mốc» ở phiên giữ đợt khi ngồi tại máy. Đo lại 17:35: `origin/main` = `9a3a1ef8` (`tests` xanh 16:54), thẻ gần nhất `v3.2.0`, PR mở chỉ có #21 (nháp, không thuộc mốc). Phiên của vòng chỉ mở khi (a) PR của vòng gốc `xanh-phai-duoc-chung` đã gộp vào `main` và `tests`
 xanh trên commit gộp, VÀ (b) chủ kho gõ «Mở mốc» ở phiên giữ đợt. Mọi số dưới đây đo 29/11; phiên giữ đợt đo lại và sửa
 tệp này trước khi mở.
 
@@ -100,3 +102,21 @@ Hồ sơ nào không ghim lại thì nêu tên và lý do trên thẻ. Không s�
 PR mốc gộp vào `main` bằng commit gộp; CI trên chính commit gộp xanh ở ô `tests`; thẻ mới trỏ đúng commit theo luật;
 `kiem-ban-cai.mjs --ref <thẻ>` đạt; bản phát hành GitHub theo lời chủ kho. Báo cáo cuối như mục «Xong là» của đề bài Mốc A,
 thêm: issue nào của kho kit có chỗ sửa nằm trong thẻ này (để phiên giữ đợt đối chiếu với danh sách đóng của kế hoạch issue).
+
+Báo cáo cuối thêm ba điều nữa: hồ sơ nào đã ghim lại, hồ sơ nào không và vì sao · năm dòng số của mốc theo luật (c) · số lượt
+gọi chủ kho, tách trong thiết kế và ngoài thiết kế.
+
+## Bổ sung lúc mở (29/11 17:35)
+
+- Chiến dịch ghim lại: chạy lưới trước-gộp KHÔNG kèm `--slug` — vòng gốc đã hụt một lần gộp vì chạy lưới kèm `--slug` nên
+  không thấy hồ sơ `s4-scope-triage` hoá cũ.
+- Không gắn thẻ, không tạo bản phát hành GitHub, không gộp PR trước chữ ký Cổng Bằng chứng; sau chữ ký làm đúng ô «gộp» của lời ký.
+- Không dùng từ khoá tự đóng issue trong PR; không đóng hay mở lại issue nào.
+- Không sửa nhánh `chuyen-nha`, không sửa `migration/`, không đụng nhánh `claude/the-cong-pham-vi-noi-that-thu-tu`.
+- Chờ CI dài bằng một truy vấn mỗi phút, không `gh run watch`. Node 24: `export PATH=/opt/homebrew/opt/node@24/bin:$PATH`.
+
+## Lời mở phiên (dán vào phiên mới tại `~/dev/delivery-loop-main`, cây làm việc riêng cắt từ `main`)
+
+> Chạy vòng phát hành «mốc gom» của kit. Trước mọi việc: `git fetch origin chuyen-nha main`, rồi đọc
+> `git show origin/chuyen-nha:migration/de-bai-moc-gom-va-va-goc.md` và `git show origin/chuyen-nha:migration/de-bai-moc-a.md`,
+> làm đúng theo tệp thứ nhất (ba mục luật, bẫy, ràng buộc của tệp thứ hai áp nguyên). Trả lời bằng tiếng Việt.
