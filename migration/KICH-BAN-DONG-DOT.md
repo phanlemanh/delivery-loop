@@ -71,7 +71,7 @@ Kèm bốn mục máy đề xuất, anh gạch được từng dòng:
 2. **Hạt giống của kho crm** (mục 5 của `hat-giong-giai-doan-2.md`: suite api xanh ở mọi thứ tự tệp) — trao cho kho ấy
    bằng một vấn đề trên GitHub của crm; không vào kit.
 3. **Khối bọc Node 24 trong tệp cấu hình shell** — đề xuất GIỮ tới khi cả ba kho hết ghim Node 24. Máy không sửa tệp ấy.
-4. **Lộ trình còn dở** (vòng vá lỗi đợt `nen`, V2a, DL5, V2b, Mốc B, DL3, Mốc C) — hai tệp đề xuất và các đề bài chưa
+4. **Lộ trình còn dở** (vòng gốc «xanh phải được chứng», V2a, DL5, V2b, Mốc B, DL3, Mốc C; vòng vá lỗi đợt `nen` đã gộp 29/11, PR #56) — hai tệp đề xuất và các đề bài chưa
    dùng dời sang `docs/plans/`, mỗi việc thành một hàng ở lộ trình của kit; từ đó không còn «phiên giữ đợt».
 
 ## 4. Hạt giống dời đi đâu
@@ -101,7 +101,7 @@ Rà lại trọn sổ ngày 02/12; danh sách dưới là những mục phiên g
 | Câu báo Repo Standards về tên khoá bản uỷ quyền | chưa gửi — chủ kho quyết gửi hay bỏ |
 | Chuông hằng ngày của phiên giữ đợt | hết cùng đợt; không đặt lại sau khi đóng |
 | II.0 (3) phép thử phiên thật trên MacBook Pro | giữ nguyên kết cục 21/11: mở lại khi máy ấy làm vòng |
-| PR #40 (tổng kết đợt `nen`) | đang xung đột với nhánh chính; phiên của PR ấy gỡ rồi chủ kho gộp — ngoài đợt này |
+| PR #40 (tổng kết đợt `nen`) | **ĐÃ GỘP 28/11** — commit gộp `a4df8fea`, chỉ tài liệu |
 
 ## 6. Đường đảo
 
