@@ -271,7 +271,7 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-11-29-hat-giong-bang-be-mat-luc-cat-luot.md` — 29/11 onehub-inventory: bốn hàng cùng thêm giao diện vào hồ
   sơ căn ngoài bản đồ khuôn; 16/70 hàng lộ trình khai cùng mô-đun giao diện, phụ thuộc chỉ theo dữ liệu.
 - `docs/plans/2026-11-29-hat-giong-khong-co-later-mo-coi.md` — 29/11 onehub-inventory: bốn lát «Later» của hai hợp đồng đã
-  ký, 0/70 dòng lộ trình; thứ tự chỉ còn ở dòng 3086 của sổ luật.
+  ký, 0/70 dòng lộ trình; thứ tự chỉ còn ở mục G-2811-15 của sổ luật (khoảng dòng 3 100).
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.

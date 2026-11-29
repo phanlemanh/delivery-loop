@@ -15,18 +15,20 @@ về thứ tự» (chặng 2 — lưới ở CỔNG; tệp này là lưới ở 
 
 Sáng 29/11 bốn hàng tính năng của Inventory (12, 15, 3c, 19b) mở cùng lúc và cả bốn thêm giao diện vào hồ sơ căn — một vùng
 lớn trong màn Bảng hàng mà bản đồ khuôn (`design/patterns/`) không có nhóm nào nhận. Không bộ kiểm nào đỏ; chủ kho tự phát hiện
-bằng câu hỏi (G-2911-39, G-2911-40), rồi phải quyết «Chuẩn hoá đi trước» (G-2911-42). Bốn câu và một quyết định trong 22 phút,
-ngoài cổng.
+bằng câu hỏi, rồi phải quyết «Chuẩn hoá đi trước» (G-2911-42). Từ 12:42 tới 13:04 là bốn câu về thứ tự và độ đồng nhất của
+bề mặt (G-2911-35, 39, 40, 41) và một quyết định (G-2911-42) — 22 phút, ngoài cổng.
 
-Lỗ nằm ở lúc CẮT lộ trình, trước mọi cổng: lộ trình xếp phụ thuộc theo dữ liệu, không theo bề mặt.
+Lỗ nằm ở lúc CẮT lộ trình, trước mọi cổng: luật cắt chỉ ĐÒI phụ thuộc theo dữ liệu (luật 2 của khối `CAT-LUOT-SAU-LUAT`,
+skill `scope-slice`). `dung_tren` nói được «đứng sau một bề mặt» khi bề mặt ấy có hàng khuôn để đứng sau — như App Shell —
+còn hồ sơ căn không có hàng khuôn nào.
 
 | Số đo trên `lo-trinh.json` @ `d14549be` | Giá trị |
 |---|---|
 | Hàng lộ trình | 70 |
 | Hàng có `vung` dưới `src/modules/listings/ui/` | **16 / 70** |
 | Hàng có chữ «hồ sơ căn» | **11 / 70** |
-| Hàng có `dung_tren` | 65 / 70 — mọi phụ thuộc là phụ thuộc dữ liệu (bảng, thực thể), không dòng nào nói «đứng sau khuôn của màn X» |
-| Hàng khuôn cho hồ sơ căn | 0 — tới G-2911-42 khuôn mới được gán vào VP10 lát 2 |
+| Hàng có `dung_tren` | 65 / 70. Có phụ thuộc theo bề mặt ở nơi có hàng khuôn: 3 hàng đứng sau hàng App Shell `1o` (`1r`, `2a`, `9c`). 8 hàng đứng sau hàng `3` (`3a`–`3f`, `2b`, `9e`) — hàng dựng hồ sơ căn. Hàng `12`, `13` chỉ chờ hàng dữ liệu `10`; `15` chờ `10`, `3b`, `3g` |
+| Hàng khuôn cho hồ sơ căn | 0 — hàng `3` đã dựng hồ sơ căn nhưng là hàng tính năng, xong mà không để lại nhóm khuôn; tới G-2911-42 khuôn mới được gán vào VP10 lát 2 |
 
 Hàng đợi của đợt lúc 13:45 ngày 29/11: 23/74 hàng khai vùng dưới `src/modules/listings/ui/`, 19 trong số đó khai cả mô-đun
 (`src/modules/listings/ui/**`).
@@ -47,8 +49,9 @@ Hàng đợi của đợt lúc 13:45 ngày 29/11: 23/74 hàng khai vùng dưới
 > **Bề mặt chưa có khuôn:** `<tệp hay thư mục màn>` — `<n>` hàng cắm (`<mã…>`); không nhóm khuôn nào nhận, không hàng khuôn
 > nào đứng trước.
 
-Ngưỡng một dòng: từ hai hàng cùng nhắm một bề mặt mà bề mặt ấy (a) ngoài `nhan_dien` mọi nhóm và (b) không hàng nào trong số
-đó, hay hàng chúng `dung_tren`, khai «để lại nhóm khuôn» ở `bat_khi`. Đi làn cờ (`cảnh báo:`), không đổi mã thoát ở lần đầu —
+Ngưỡng một dòng: từ hai hàng cùng nhắm một bề mặt mà bề mặt ấy (a) ngoài `nhan_dien` mọi nhóm và (b) không hàng nào đứng
+trước chúng (`dung_tren`) khai `vung` chạm `design/patterns/`. Cả hai vế neo vào khuôn kit định nghĩa (bản đồ khuôn, trường
+`vung`, `dung_tren`), không vào chữ của `bat_khi` — từ vựng ấy là của từng kho. Đi làn cờ (`cảnh báo:`), không đổi mã thoát ở lần đầu —
 theo thứ tự chọn nghiệm của luật cân trên mọi kho: bộ đọc khoan dung + cờ vàng trước, đổi mặc định sau.
 
 Giới hạn khai sẵn: bảng chỉ sắc khi `vung` khai ở cấp tệp hay thư mục màn; với `src/modules/listings/ui/**` nó chỉ nói được
@@ -69,5 +72,5 @@ Giới hạn khai sẵn: bảng chỉ sắc khi `vung` khai ở cấp tệp hay 
 
 Đếm ca thứ nhất bằng bảng bề mặt trong PR cắt lại lộ trình của Inventory; ca thứ hai bằng phán quyết của giám sát đợt kho ấy.
 
-**Trace:** nguyên tố 3 (chủ kho không phải hỏi về thứ tự ngoài cổng — 29/11: bốn câu, một quyết định) và nguyên tố 1 (khuôn
+**Trace:** nguyên tố 3 (chủ kho không phải hỏi về thứ tự ngoài cổng — 29/11: bốn câu về thứ tự và độ đồng nhất, một quyết định) và nguyên tố 1 (khuôn
 của bề mặt chốt trước khi hàng vẽ lên nó). **Người hưởng:** chủ kho của kho tiêu thụ có bản đồ khuôn, và phiên cắt lộ trình.

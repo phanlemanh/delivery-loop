@@ -21,7 +21,7 @@ Hai hợp đồng đã ký nêu tên bốn lát chuẩn hoá để sau:
 | `chuan-hoa-he-design` (VP11 lát 1) | lát 2 `chuan-hoa-he-design-2` · lát 3 `chuan-hoa-he-design-3` | 0 |
 
 Đếm trên `lo-trinh.json` @ `d14549be`: **0 / 70** dòng nhắc một trong bốn slug hay mã VP12. Bốn lát không có trong hàng đợi của
-đợt cho tới G-2911-42 (29/11 13:04). Thứ tự của chúng chỉ còn trong sổ luật của giám sát — dòng 3086 / 4 553 — và rơi khỏi trí
+đợt cho tới G-2911-42 (29/11 13:04). Thứ tự của chúng chỉ còn trong sổ luật của giám sát — mục G-2811-15, khoảng dòng 3 100 của sổ hơn 4 500 dòng — và rơi khỏi trí
 nhớ của phiên giám sát sau lần nén: sáng 29/11 bốn hàng tính năng mở trước, các lát chuẩn hoá thành «một dòng nợ PR lộ trình»
 (G-2911-41, chính giám sát ghi là lỗi của mình). Hệ quả: bốn hàng vẽ lên một bề mặt chưa có khuôn (xem hạt giống cùng họ).
 
@@ -34,7 +34,7 @@ dặn-bằng-lời, hiến pháp cấm dùng làm nghiệm.
 Mỗi mục «Later» (và mỗi lát nêu tên ở mục ngoài-phạm-vi) của hợp đồng mang đúng MỘT trong ba con trỏ:
 
 1. một dòng lộ trình của kho (`ma` hay `slug` có trong tệp lộ trình);
-2. một mục chờ điều kiện (mốc ngoài hay `bat_khi` đã có tên);
+2. một mục chờ điều kiện — mục cấp tệp `chan_troi` của lộ trình, có `ly_do` và `mo_lai_khi`;
 3. «đã bỏ», kèm một dòng lý do.
 
 Thiếu con trỏ → thẻ Cổng Bằng chứng của hàng mẹ in dòng đỏ «Later chưa có chỗ đứng: `<tên lát>`», ở khối đã có, không thêm lượt
@@ -42,7 +42,8 @@ gọi người. Lối ra một chạm cho người ký: «ghi vào lộ trình»
 
 ## Cân trên mọi kho
 
-- Kho không khai tệp lộ trình → chỉ nhận con trỏ (2) và (3); không đỏ vì thiếu (1).
+- Kho không khai tệp lộ trình → không có dòng lộ trình lẫn `chan_troi`, nên chỉ còn con trỏ (3) «đã bỏ»; thiếu nó thì thẻ
+  cờ vàng, không đỏ — kho chưa có lộ trình không bị chặn vì một chỗ đứng nó không có.
 - Hợp đồng không có mục «Later» → không đổi một byte.
 - Hồ sơ đã ký trước mốc cài → đường đọc-cũ: cờ vàng, không đỏ ngược (luật đổi schema artifact).
 
