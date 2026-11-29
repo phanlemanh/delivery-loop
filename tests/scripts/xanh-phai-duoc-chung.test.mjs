@@ -759,3 +759,70 @@ test('XC-09-do bo-ve-nang', () => {
   const goi = banSaoTiem('acceptance-gate/scripts/dinh-tuyen-may.cjs', 'if (laNang(f)) nang.push(i + 1); else ghi.push(', 'ghi.push(');
   assert.ok(kiemMucNang(goi).includes('Ngoài-1 bị máy định tuyến'), kiemMucNang(goi).join(' | '));
 });
+
+// ══ AC-10 — hồ sơ đã ký giữ thẻ, bảng số bốn kho, hạt giống ═════════════════════════════════════════
+const HS_DIR = path.join(KIT, '_acceptance', 'xanh-phai-duoc-chung');
+test('XC-10 ho-so-da-ky', async () => {
+  const acc = path.join(KIT, '_acceptance');
+  const { readdirSync } = await import('node:fs');
+  const daKy = readdirSync(acc, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).filter(s => {
+    try { return /^status:\s*(signed-off|machine-cleared)\s*$/m.test(readFileSync(path.join(acc, s, 'contract.md'), 'utf8')); } catch (_) { return false; }
+  });
+  assert.ok(daKy.length > 50, `chỉ thấy ${daKy.length} hồ sơ đã ký`);
+  const { spawn } = await import('node:child_process');
+  const mot = s => new Promise(res => {
+    const p = spawn(process.execPath, [path.join(GOI_LANH, 'acceptance-gate', 'scripts', 'gate-card.js'), '--root', KIT, '--slug', s, '--extract'], { stdio: ['ignore', 'pipe', 'ignore'] });
+    let out = ''; p.stdout.on('data', d => { out += d; }); p.on('close', () => { try { res({ s, ex: JSON.parse(out) }); } catch (_) { res({ s, ex: null }); } });
+  });
+  const loi = [];
+  for (let i = 0; i < daKy.length; i += 12) {
+    for (const { s, ex } of await Promise.all(daKy.slice(i, i + 12).map(mot))) {
+      if (!ex) { loi.push(`${s}: --extract không đọc được`); continue; }
+      for (const k of ['bang_dieu_kien', 'bi_thay', 'khong_doc']) if (k in ex) loi.push(`${s}: có khoá ${k}`);
+    }
+  }
+  assert.deepEqual(loi, []);
+});
+const PASS_CU = path.join(HS_DIR, 'do', 'pass-cu.md');
+async function kiemSoDo(mdText) {
+  const { doKho, LOAI } = await import(path.join(HS_DIR, 'do', 'pass-cu.mjs'));
+  const hang = mdText.split('\n').filter(l => /^\| [^-|]/.test(l) && !l.startsWith('| Kho |')).map(l => l.split('|').slice(1, -1).map(c => c.trim()));
+  const loi = [];
+  for (const ten of ['kit', 'Inventory', 'crm', 'Quỹ hàng']) if (!hang.some(h => h[0] === ten)) loi.push(`thiếu kho ${ten}`);
+  const kit = hang.find(h => h[0] === 'kit');
+  if (kit) {
+    const ref = kit[1].replace(/`/g, '');
+    const k = doKho({ duong: KIT, ref });
+    const so = c => Number(String(c).split(' ')[0]);
+    const mong = [k.pass, k.coHang, k.coHangLoi, ...LOAI.map(([key]) => k.dem[key])];
+    const thay = [so(kit[2]), so(kit[3]), so(kit[4]), ...kit.slice(5).map(so)];
+    if (JSON.stringify(mong) !== JSON.stringify(thay)) loi.push(`hàng kit ${JSON.stringify(thay)} ≠ đo lại ${JSON.stringify(mong)}`);
+  }
+  // Kho riêng tư: không tên hồ sơ nào của nó được nằm trong tệp (kiểm khi bản sao có trên máy; CI không có kho ấy).
+  const qh = path.join(process.env.HOME || '', 'dev', 'onehub-quy-hang');
+  if (existsSync(path.join(qh, '.git'))) {
+    const ref = (hang.find(h => h[0] === 'Quỹ hàng') || [])[1];
+    const ten = execFileSync('git', ['-C', qh, 'ls-tree', '-d', '--name-only', String(ref || '').replace(/`/g, ''), '_acceptance/'], { encoding: 'utf8' }).split('\n').filter(Boolean).map(p => p.split('/')[1]).filter(s => s && s.length >= 8);
+    const lo = ten.filter(s => mdText.includes(s));
+    if (lo.length) loi.push(`lộ ${lo.length} tên hồ sơ của kho riêng tư`);
+  }
+  return loi;
+}
+test('XC-10 so-do', async () => { assert.deepEqual(await kiemSoDo(readFileSync(PASS_CU, 'utf8')), []); });
+test('XC-10-do so-do-thieu-kho', async () => {
+  const md = readFileSync(PASS_CU, 'utf8');
+  assert.deepEqual(await kiemSoDo(md), [], 'bản lành phải xanh trước');
+  const bo = md.split('\n').filter(l => !l.startsWith('| crm |')).join('\n');
+  assert.notEqual(bo, md, 'bước tiêm không đổi tệp');
+  assert.ok((await kiemSoDo(bo)).includes('thiếu kho crm'));
+});
+test('XC-10 hat-giong', () => {
+  const hd = readFileSync(path.join(HS_DIR, 'contract.md'), 'utf8');
+  for (const tep of ['2026-11-29-hat-giong-bang-dieu-kien-buoc-2-dao-mac-dinh.md', '2026-11-29-hat-giong-bao-cao-do-ma-dung.md']) {
+    const p = path.join(KIT, 'docs', 'plans', tep);
+    assert.ok(existsSync(p), `thiếu ${tep}`);
+    const goc = readFileSync(p, 'utf8').match(/^Gốc:\s*`?(_acceptance\/[\w-]+)\//m);
+    assert.ok(goc && existsSync(path.join(KIT, goc[1])), `${tep}: dòng Gốc: không trỏ một thư mục _acceptance/ có thật`);
+    assert.ok(hd.includes(tep), `hợp đồng không trích ${tep}`);
+  }
+});
