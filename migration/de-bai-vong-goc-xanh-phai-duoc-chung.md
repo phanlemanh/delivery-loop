@@ -1,7 +1,7 @@
-# Đề bài vòng gốc «xanh phải được chứng» — lát A và lát B bước 1 (SẴN SÀNG — vòng vá đã gộp 29/11)
+# Đề bài vòng gốc «xanh phải được chứng» — lát A và lát B bước 1 (ĐÃ MỞ 29/11 — phiên `vong-goc`)
 
 Viết 28/11/2026, phiên giữ đợt (Mac Studio). Chủ kho bảo 28/11 ở phiên giữ đợt: «Làm vòng gốc» — trả lời câu «Sau vòng vá,
-làm một vòng gốc (lát A và B bước 1) trước Mốc B?». **Trạng thái: SẴN SÀNG, chưa mở** — PR #56 của vòng vá gộp 29/11 07:13 (commit gộp `ce86ecd7`); phiên của vòng mở khi chủ
+làm một vòng gốc (lát A và B bước 1) trước Mốc B?». **Trạng thái: ĐÃ MỞ 29/11 07:47, phiên `vong-goc`** — PR #56 của vòng vá gộp 29/11 07:13 (commit gộp `ce86ecd7`); chủ
 kho gõ «Mở vòng gốc» ở phiên giữ đợt. Điều kiện gốc: phiên của vòng chỉ mở sau khi PR của vòng vá lỗi
 đợt `nen` (hồ sơ `va-loi-dot-nen`) đã gộp vào `main`: hai vòng cùng sửa `gate-card.js` và `acceptance-verify.js`, không
 chạy song song. Gốc nhánh là `origin/main` lúc ấy.
