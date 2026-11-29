@@ -346,3 +346,239 @@ test('XC-04-do lib-so-nham', () => {
   const goi = banSaoTiem('acceptance-gate/lib/workspace-record.cjs', 'if (e && e.supersedes != null && String(e.supersedes) !== String(e.id)) s.add(String(e.supersedes));', 'if (e && e.supersedes != null && String(e.supersedes) !== String(e.id)) s.add(String(e.id));');
   assert.ok(kiemMotLuat(goi).includes('nghỉ không bị mở lại'), kiemMotLuat(goi).join(' | '));
 });
+
+// ══ AC-5 / AC-6 — bảng điều kiện của PASS: bên viết (workflow qua harness) và bên đọc (lib) ═══════════════
+const { runWorkflow } = await import(path.join(KIT, 'tests', 'workflows', 'harness.mjs'));
+const WF_REL = 'feature-loop/workflows/acceptance-verify.js';
+const rutKhoi = (src, ten) => { const m = src.match(new RegExp(`// <<<${ten}\\n([\\s\\S]*?)\\n// ${ten}>>>`)); if (!m) throw new Error(`thiếu marker ${ten}`); return m[1]; };
+
+// Kho thử cho s4-args (args THẬT do bên viết của kit sinh, rồi mỗi ô vá đúng phần của nó).
+const CONFIG_KHO = 'schema_version: 1\nexecutors:\n  test:\n    suite: "true"\nfeature_loop:\n  suite_keys:\n    - executors.test.suite\n';
+const EVALS_KHO = 'schema_version: 1\nfeature_slug: x\nevals:\n'
+  + '  - id: E1\n    criterion: AC-1\n    executor: test\n    cmd: bash scripts/a.sh\n    expected: thoat 0\n'
+  + '  - id: E2\n    criterion: AC-2\n    executor: test\n    cmd: bash scripts/b.sh\n    expected: thoat 0\n';
+function khoS4({ evals = EVALS_KHO, tepThem = {} } = {}) {
+  const d = thuMucMoi('kho');
+  execFileSync('git', ['init', '-q', '-b', 'main', d]);
+  git(d, 'config', 'user.email', 't@t.t'); git(d, 'config', 'user.name', 'T');
+  const tep = { 'scripts/a.sh': '#!/usr/bin/env bash\nexit 0\n', 'scripts/b.sh': '#!/usr/bin/env bash\nexit 0\n', 'src/a.js': 'a\n', ...tepThem };
+  for (const [f, s] of Object.entries(tep)) { mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); writeFileSync(path.join(d, f), s); }
+  mkdirSync(path.join(d, '_acceptance', 'x'), { recursive: true });
+  writeFileSync(path.join(d, '_acceptance', 'config.yaml'), CONFIG_KHO);
+  writeFileSync(path.join(d, '_acceptance', 'x', 'contract.md'), '---\nschema_version: 1\nslug: x\nrisk_tier: T2\nstatus: implemented\n---\n\n## Criteria\n\n- **AC-1** — Given a, When b, Then c.\n- **AC-2** — Given a, When b, Then d.\n');
+  writeFileSync(path.join(d, '_acceptance', 'x', 'evals.yaml'), evals);
+  git(d, 'add', '-A'); git(d, 'commit', '-qm', 'goc');
+  const goc = git(d, 'rev-parse', 'HEAD');
+  writeFileSync(path.join(d, 'src', 'a.js'), 'b\n');
+  git(d, 'add', '-A'); git(d, 'commit', '-qm', 'vat');
+  return { d, goc, slug: 'x' };
+}
+function s4Args(kho, goi = GOI_LANH) {
+  const out = path.join(kho.d, 'args.json');
+  const r = spawnSync(process.execPath, [path.join(goi, 'feature-loop', 'scripts', 's4-args.mjs'), '--slug', kho.slug, '--root', kho.d,
+    '--ag-root', path.join(goi, 'acceptance-gate'), '--out', out, '--diff-base', kho.goc], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`s4-args thoát ${r.status}: ${r.stderr.split('\n').filter(Boolean).slice(-3).join(' | ')}`);
+  return { args: JSON.parse(readFileSync(out, 'utf8')), stderr: r.stderr };
+}
+let ARGS_GOC = null;
+const argsGoc = () => (ARGS_GOC ||= s4Args(khoS4()).args);
+
+// Trả lời giả của mọi tác tử. `o` đè từng nhãn: o.may[cmd] = {exitCode} | null · o.ui[id] · o.judge[id] = [verdict…] ·
+// o.review[key] = findings | null · o.triage = rows | null · o.refute = null (chết) · o.baseline = trả lời.
+function baoCaoGiaWf(args) {
+  const ids = (args.evals || []).map(e => e.id);
+  return ['---', 'feature_slug: x', 'verdict: PASS', `verified_commit: ${VC}`, '---', '', '# Evidence Report: x', '', '| Eval | Criterion | Executor | Verdict |', '|---|---|---|---|',
+    ...ids.map(id => `| ${id} | AC-1 | test | PASS |`), '', '## Evidence', '', ...ids.flatMap(id => [`- eval: ${id}`, `  run_id: run-${id}-0001`, '  exit_code: 0', '  verifier: script', '']), ''].join('\n');
+}
+function traLoi(args, o = {}) {
+  const dem = new Map();
+  return (call) => {
+    const l = call.label;
+    if (l.startsWith('machine:')) {
+      const cmdNhan = l.slice('machine:'.length).replace(/#\d+$/, '');
+      const k = Object.keys(o.may || {}).find(c => cmdNhan === c.slice(0, 40) || cmdNhan.includes(' ' + c));
+      if (k) {
+        const v = o.may[k];
+        if (typeof v === 'function') { const n = (dem.get(k) || 0) + 1; dem.set(k, n); return v(n); }
+        return v === null ? null : { outputTail: 'x', runId: '', cannotRun: false, ...v };
+      }
+      return { exitCode: 0, outputTail: 'ok\n__EXIT=0', runId: '', cannotRun: false };
+    }
+    if (l.startsWith('ui:')) { const id = l.slice(3); const v = (o.ui || {})[id]; return v === null ? null : { exitCode: 0, outputTail: 'ok', screenshotPath: '', observed: 'thấy đủ màn', cannotRun: false, ...(v || {}) }; }
+    if (l.startsWith('judge:')) { const [, id, lens] = l.split(':'); const ds = (o.judge || {})[id]; if (ds === null) return null; const i = ['domain-correctness', 'operational-feasibility', 'spec-alignment'].indexOf(lens); return { verdict: ds ? ds[i] : 'PASS', rationale: 'ok' }; }
+    if (l.startsWith('review:')) { const key = l.slice(7); const v = (o.review || {})[key]; if (v === null) return null; return { findings: v || o.findings || [] }; }
+    if (l === 'triage') return o.triage === null ? null : { triaged: o.triage || [] };
+    if (l.startsWith('refute:')) return o.refute === null ? null : { refuted: false, reason: 'that' };
+    if (l.startsWith('baseline:') || l === 'baseline') return o.baseline === undefined ? { results: [] } : o.baseline;
+    if (l === 'capture:provenance') return { bypass_used: false, enforcement_mode: 'strict', verified_commit: VC };
+    if (l === 'synthesize:report') return o.baoCao === undefined ? { report: baoCaoGiaWf(args), findings: '# Findings\n' } : o.baoCao;
+    return null;
+  };
+}
+async function chayWf(args, o = {}, goi = GOI_LANH) {
+  const src = readFileSync(path.join(goi, WF_REL), 'utf8');
+  const { result } = await runWorkflow(path.join(goi, WF_REL), args, traLoi(args, o), src);
+  return result;
+}
+const dongBang = r => (r.runLog || []).map(l => JSON.parse(l)).filter(o => o.kind === 'bang-dieu-kien');
+const bangCua = r => { const d = dongBang(r); return d.length === 1 ? Object.fromEntries(d[0].hang.map(h => [h.ma, h.trang_thai])) : { __so_dong: d.length }; };
+
+const FD = (title, severity, file = 'src/a.js') => ({ title, file, line: 1, severity, detail: 'chi tiết', source: 'bugs' });
+const TR = (f, inContract, extra = {}) => ({ title: f.title, file: f.file, inContract, acRef: inContract ? 'AC-1' : null, rationale: 'vì', proposal: inContract ? null : 'known-limits', plain: inContract ? null : 'người dùng gặp', can_cu: 'căn cứ', ...extra });
+const JE = { id: 'E5', criterion: 'AC-2', executor: 'judgment', question: 'đủ chưa?', inputs: ['/tmp/x.md'], expected: 'đủ' };
+const UE = { id: 'E4', criterion: 'AC-2', executor: 'ui-check', steps: ['mở'], expected: 'thấy', paths: [] };
+const KHONG_NEN = { runBaseline: false, carriedAnalyst: { fromRound: 1, nonDiscriminating: [] } };
+// Hàng của ô gốc (args do s4-args sinh, không đường nền, mọi tác tử trả lành) — viết TRƯỚC; mỗi ô chỉ ghi phần khác.
+const GOC = { E1: 'dat', E2: 'dat', 'lenh:true': 'dat', may: 'dat', 'duong-nen': 'mang-sang', 'tim-loi:conventions': 'dat', 'tim-loi:bugs': 'dat', 'tim-loi:measurement': 'khong-chay', 'soat-kho': 'khong-chay' };
+// Ma trận: một ô cho mỗi nhánh luật của bảng ở design doc §4. `mong` đè GOC (null = hàng không được có).
+const MA_TRAN = [
+  { ten: 'goc', mong: {} },
+  { ten: 'eval-do', o: { may: { 'scripts/b.sh': { exitCode: 1 } } }, mong: { E2: 'do' }, verdict: 'REJECT' },
+  { ten: 'eval-khong-chay-duoc', o: { may: { 'scripts/b.sh': { cannotRun: true, reason: 'thiếu môi trường' } } }, mong: { E2: 'khong-doc', may: 'khong-doc' } },
+  { ten: 'eval-tac-tu-chet', o: { may: { 'scripts/b.sh': null } }, mong: { E2: 'khong-doc', may: 'khong-doc' } },
+  { ten: 'eval-pass-rate', a: a => ({ ...a, evals: a.evals.map(e => (e.id === 'E2' ? { ...e, runs: 3 } : e)) }), o: { may: { 'scripts/b.sh': n => ({ exitCode: n === 2 ? 1 : 0, outputTail: 'x', runId: '', cannotRun: false }) } }, mong: { E2: 'do' } },
+  { ten: 'eval-mang-sang', a: a => ({ ...a, carriedEvals: [{ id: 'E2', runId: 'run-goc-E2', fromRound: 2, verifiedAt: '2026-11-01T00:00:00Z', cmd: 'bash scripts/b.sh' }] }), mong: { E2: 'mang-sang' } },
+  { ten: 'eval-not-run', a: a => ({ ...a, evalsNotRun: ['E9'] }), mong: { E9: 'khong-chay' } },
+  { ten: 'co-c6', a: a => ({ ...a, coVangEval: { pathsVang: [{ id: 'E1', muc: 'src/vang.js' }], mergeBase: [] } }), mong: { E1: 'chay-ma-rong' } },
+  { ten: 'co-c7', a: a => ({ ...a, coVangEval: { pathsVang: [], mergeBase: [{ id: 'E2', tep: 'scripts/b.sh' }] } }), mong: { E2: 'chay-ma-rong' } },
+  { ten: 'ui-dat', a: a => ({ ...a, evals: [...a.evals, UE] }), mong: { E4: 'dat', 'giao-dien': 'dat' } },
+  { ten: 'ui-do', a: a => ({ ...a, evals: [...a.evals, UE] }), o: { ui: { E4: { exitCode: 1 } } }, mong: { E4: 'do', 'giao-dien': 'dat' }, verdict: 'REJECT' },
+  { ten: 'ui-chet', a: a => ({ ...a, evals: [...a.evals, UE] }), o: { ui: { E4: null } }, mong: { E4: 'khong-doc', 'giao-dien': 'khong-doc' } },
+  { ten: 'ui-mang-sang', a: a => ({ ...a, evals: [...a.evals, UE], carriedEvals: [{ id: 'E4', runId: 'run-goc-E4', fromRound: 1, verifiedAt: '2026-11-01T00:00:00Z' }] }), mong: { E4: 'mang-sang' } },
+  { ten: 'hoi-dong-pass', a: a => ({ ...a, evals: [...a.evals, JE] }), mong: { E5: 'dat', 'hoi-dong': 'dat' } },
+  { ten: 'hoi-dong-fail', a: a => ({ ...a, evals: [...a.evals, JE] }), o: { judge: { E5: ['FAIL', 'FAIL', 'PASS'] } }, mong: { E5: 'do', 'hoi-dong': 'dat' } },
+  { ten: 'hoi-dong-khong-da-so', a: a => ({ ...a, evals: [...a.evals, JE] }), o: { judge: { E5: ['PASS', 'FAIL', 'UNCERTAIN'] } }, mong: { E5: 'khong-doc', 'hoi-dong': 'dat' } },
+  { ten: 'hoi-dong-chet', a: a => ({ ...a, evals: [...a.evals, JE] }), o: { judge: { E5: null } }, mong: { E5: 'khong-doc', 'hoi-dong': 'khong-doc' } },
+  { ten: 'hoi-dong-khong-input', a: a => ({ ...a, evals: [...a.evals, { ...JE, inputs: [] }] }), mong: { E5: 'khong-doc', 'hoi-dong': 'dat' } },
+  { ten: 'hoi-dong-mang-sang', a: a => ({ ...a, evals: [...a.evals, JE], carriedPanels: [{ evalId: 'E5', proposal: 'PASS', votes: [], fromRound: 1 }] }), mong: { E5: 'mang-sang', 'hoi-dong': 'mang-sang' } },
+  { ten: 'tim-loi-chet', o: { review: { bugs: null } }, mong: { 'tim-loi:bugs': 'khong-doc' } },
+  { ten: 'soat-kho-co', a: a => ({ ...a, reviewSkillPath: '/kho/.claude/skills/soat/SKILL.md' }), mong: { 'tim-loi:conventions': null, 'tim-loi:invariants': 'dat', 'soat-kho': 'dat' } },
+  { ten: 'soat-kho-chet', a: a => ({ ...a, reviewSkillPath: '/kho/.claude/skills/soat/SKILL.md' }), o: { review: { invariants: null } }, mong: { 'tim-loi:conventions': null, 'tim-loi:invariants': 'khong-doc', 'soat-kho': 'khong-doc' } },
+  { ten: 'tim-loi-khong-spawn', a: a => ({ ...a, vungVat: [] }), mong: { 'tim-loi:conventions': 'khong-chay', 'tim-loi:bugs': 'khong-chay' } },
+  { ten: 'phan-loai-hong', o: { findings: [FD('lỗi a', 'medium')], triage: null }, mong: { 'phan-loai': 'khong-doc', 'phan-bac': 'dat', 'muc:chua-phan-loai': 'do' }, verdict: 'PENDING-JUDGMENT' },
+  { ten: 'refuter-chet', o: { findings: [FD('lỗi a', 'medium')], triage: [TR(FD('lỗi a', 'medium'), true)], refute: null }, mong: { 'phan-loai': 'dat', 'phan-bac': 'khong-doc', 'muc:chua-bac-bo': 'khong-doc' } },
+  { ten: 'muc-trong-vua-thap', o: { findings: [FD('lỗi v', 'medium'), FD('lỗi t', 'low')], triage: [TR(FD('lỗi v', 'medium'), true), TR(FD('lỗi t', 'low'), true)] }, mong: { 'phan-loai': 'dat', 'phan-bac': 'dat', 'muc:trong:medium': 'do', 'muc:trong:low': 'do' }, verdict: 'PASS' },
+  { ten: 'muc-ngoai-nang-vua', o: { findings: [FD('lỗi n', 'high'), FD('lỗi v', 'medium')], triage: [TR(FD('lỗi n', 'high'), false), TR(FD('lỗi v', 'medium'), false)] }, mong: { 'phan-loai': 'dat', 'muc:ngoai:high': 'do', 'muc:ngoai:medium': 'do' }, verdict: 'PASS' },
+  { ten: 'muc-mang-sang', a: a => ({ ...a, round: 2, carriedFindings: [{ file: 'src/a.js', title: 'lỗi cũ', severity: 'medium', fromRound: 1, plain: 'p', can_cu: 'c', proposal: 'known-limits' }] }), mong: { 'muc:ngoai:mang-sang': 'mang-sang' } },
+  { ten: 'nen-do-tron', a: a => ({ ...a, runBaseline: true }), o: { baseline: { results: [{ cmd: 'bash scripts/a.sh', baselineExit: 1 }, { cmd: 'bash scripts/b.sh', baselineExit: 1 }] } }, mong: { 'duong-nen': 'dat' } },
+  { ten: 'nen-khong-phan-biet', a: a => ({ ...a, runBaseline: true }), o: { baseline: { results: [{ cmd: 'bash scripts/a.sh', baselineExit: 0 }, { cmd: 'bash scripts/b.sh', baselineExit: 1 }] } }, mong: { 'duong-nen': 'chay-ma-rong' } },
+  { ten: 'nen-ha-tang', a: a => ({ ...a, runBaseline: true }), o: { baseline: null }, mong: { 'duong-nen': 'khong-doc' } },
+  { ten: 'lenh-chung-do', o: { may: { true: { exitCode: 1 } } }, mong: { 'lenh:true': 'do' }, verdict: 'REJECT' },
+];
+const argsO = (o) => { const a0 = JSON.parse(JSON.stringify(argsGoc())); const a1 = { ...a0, ...KHONG_NEN }; return o.a ? o.a(a1) : a1; };
+async function kiemMaTran(goi = GOI_LANH) {
+  const loi = []; let soO = 0;
+  for (const o of MA_TRAN) {
+    const r = await chayWf(argsO(o), o.o || {}, goi);
+    soO += 1;
+    const mong = { ...GOC, ...o.mong };
+    for (const k of Object.keys(mong)) if (mong[k] === null) delete mong[k];
+    const thay = bangCua(r);
+    for (const k of new Set([...Object.keys(mong), ...Object.keys(thay)])) if (mong[k] !== thay[k]) loi.push(`${o.ten}: ${k} thấy ${thay[k]}, mong ${mong[k]}`);
+    if (o.verdict && r.verdict !== o.verdict) loi.push(`${o.ten}: verdict ${r.verdict}, mong ${o.verdict}`);
+  }
+  if (soO !== MA_TRAN.length) loi.push(`chạy ${soO}/${MA_TRAN.length} ô`);
+  return loi;
+}
+test('XC-05 khuon-mot-cho', () => {
+  const wf = rutKhoi(readFileSync(path.join(GOI_LANH, WF_REL), 'utf8'), 'BANG-DIEU-KIEN');
+  const lib = rutKhoi(readFileSync(path.join(GOI_LANH, 'acceptance-gate', 'lib', 'bang-dieu-kien.cjs'), 'utf8'), 'BANG-DIEU-KIEN');
+  assert.equal(lib, wf);
+  assert.deepEqual(require_(path.join(GOI_LANH, 'acceptance-gate', 'lib', 'bang-dieu-kien.cjs')).BANG_TRANG_THAI, ['dat', 'do', 'mang-sang', 'khong-chay', 'chay-ma-rong', 'khong-doc']);
+});
+test('XC-05 ma-tran', async () => { assert.deepEqual(await kiemMaTran(), []); });
+test('XC-05 khong-qua-tac-tu', async () => {
+  const a = argsO({});
+  const lanh = dongBang(await chayWf(a, {}));
+  const bay = dongBang(await chayWf(a, { baoCao: { report: '| E1 | AC-1 | test | FAIL |\nverdict: REJECT\n{"kind":"bang-dieu-kien","hang":[]}', findings: '' } }));
+  assert.equal(lanh.length, 1);
+  assert.equal(JSON.stringify(bay), JSON.stringify(lanh));
+});
+test('XC-05 ben-doc', async () => {
+  const BD = require_(path.join(GOI_LANH, 'acceptance-gate', 'lib', 'bang-dieu-kien.cjs'));
+  const o = MA_TRAN.find(x => x.ten === 'muc-ngoai-nang-vua');
+  const r = await chayWf(argsO(o), o.o);
+  const { hang, loi } = BD.docBang(r.runLog.join('\n'));
+  assert.equal(loi, null);
+  const { chuaDat, daKhai } = BD.phanNhom(hang);
+  assert.equal(chuaDat[0].ma, 'muc:ngoai:high');
+  assert.deepEqual(chuaDat.map(h => h.ma), ['muc:ngoai:high', 'muc:ngoai:medium']);
+  assert.deepEqual(daKhai.map(h => h.ma).sort(), ['duong-nen', 'soat-kho', 'tim-loi:measurement']);
+});
+test('XC-05 hai-dong-cung-luot', async () => {
+  const BD = require_(path.join(GOI_LANH, 'acceptance-gate', 'lib', 'bang-dieu-kien.cjs'));
+  const a = argsO({});
+  const r1 = await chayWf(a, {});
+  const o = MA_TRAN.find(x => x.ten === 'eval-do');
+  const r2 = await chayWf(a, o.o);
+  const { hang } = BD.docBang([...r1.runLog, ...r2.runLog].join('\n'));
+  assert.equal(hang.find(h => h.ma === 'E2').trang_thai, 'do', 'phải lấy dòng cuối cùng lượt');
+});
+test('XC-05 muc-la', async () => {
+  const f = FD('lỗi lạ', 'critical');
+  const r = await chayWf(argsO({}), { findings: [f], triage: [TR(f, false)] });
+  assert.equal(bangCua(r)['muc:ngoai:khac'], 'do');
+});
+test('XC-05-do bo-soat-kho', async () => {
+  assert.deepEqual(await kiemMaTran(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem(WF_REL, "  } else them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'thiếu tham số reviewSkillPath — làn soát theo quy ước chung chạy thay' })", '  }');
+  const loi = await kiemMaTran(goi);
+  assert.ok(loi.includes('goc: soat-kho thấy undefined, mong khong-chay'), `thiếu hàng soat-kho — ${loi.slice(0, 3).join(' | ')}`);
+});
+test('XC-05-do khong-doc-thanh-do', async () => {
+  assert.deepEqual(await kiemMaTran(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem(WF_REL, "else if (m.cannotRun) them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: String(m.reason || 'không chạy được') })\n    else if (m.variance)", "else if (m.cannotRun) them('eval', e.id, nhanEval(e), 'do', { ly_do: String(m.reason || 'không chạy được') })\n    else if (m.variance)");
+  const loi = await kiemMaTran(goi);
+  assert.ok(loi.includes('eval-khong-chay-duoc: E2 thấy do, mong khong-doc'), `E2 mong khong-doc — ${loi.join(' | ')}`);
+});
+test('XC-05-do trang-thai-la', async () => {
+  const BD = require_(path.join(GOI_LANH, 'acceptance-gate', 'lib', 'bang-dieu-kien.cjs'));
+  const lanh = await chayWf(argsO({}), {});
+  assert.equal(BD.docBang(lanh.runLog.join('\n')).loi, null, 'bản lành phải xanh trước');
+  const goi = banSaoTiem(WF_REL, "them('lan', 'may', BANG_NHAN_LAN.may, chet.length ? 'khong-doc' : 'dat'", "them('lan', 'may', BANG_NHAN_LAN.may, chet.length ? 'khong-doc' : 'xanh'");
+  const r = await chayWf(argsO({}), {}, goi);
+  assert.equal(BD.docBang(r.runLog.join('\n')).loi, 'trạng thái lạ: xanh');
+});
+
+// AC-6 — phán quyết bằng nhau có/không khối dựng bảng.
+const goiKhongBang = () => {
+  const src = readFileSync(path.join(GOI_LANH, WF_REL), 'utf8');
+  const i = src.indexOf('// <<<DUNG-BANG'), j = src.indexOf('// DUNG-BANG>>>');
+  if (i < 0 || j < 0) throw new Error('thiếu hai chú thích DUNG-BANG');
+  return banSaoTiem(WF_REL, src.slice(i, j + '// DUNG-BANG>>>'.length), '');
+};
+async function kiemPhanQuyet(goiSo) {
+  const loi = []; const coVerdict = new Set();
+  for (const o of MA_TRAN) {
+    const a = await chayWf(argsO(o), o.o || {});
+    const b = await chayWf(argsO(o), o.o || {}, goiSo);
+    coVerdict.add(a.verdict);
+    for (const k of ['verdict', 'failedEvals', 'rejectFindings']) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) loi.push(`${o.ten}: ${k} đổi ${JSON.stringify(a[k])} → ${JSON.stringify(b[k])}`);
+  }
+  return { loi, coVerdict };
+}
+test('XC-06 phan-quyet-giu', async () => {
+  const { loi, coVerdict } = await kiemPhanQuyet(goiKhongBang());
+  assert.deepEqual(loi, []);
+  for (const v of ['PASS', 'REJECT', 'PENDING-JUDGMENT']) assert.ok(coVerdict.has(v), `ma trận thiếu ô verdict ${v}`);
+});
+test('XC-06 khong-khoa-moi', async () => {
+  const src = readFileSync(path.join(GOI_LANH, WF_REL), 'utf8');
+  const khoi = src.slice(src.indexOf('// <<<DUNG-BANG'), src.indexOf('// DUNG-BANG>>>'));
+  const khoa = [...khoi.matchAll(/args\.([A-Za-z_]+)/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(khoa)].sort(), ['coVangEval', 'evals', 'reviewSkillPath', 'round'].sort(), 'khối chỉ đọc các args đã có');
+  assert.ok(!/\bverdict\s*=/.test(khoi), 'khối không được gán verdict');
+});
+test('XC-06-do hang-do-keo-reject', async () => {
+  assert.deepEqual((await kiemPhanQuyet(goiKhongBang())).loi, [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem(WF_REL, "  runLogLines.push(JSON.stringify({ ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, kind: 'bang-dieu-kien', hang }))",
+    "  runLogLines.push(JSON.stringify({ ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, kind: 'bang-dieu-kien', hang }))\n  if (hang.some(h => h.trang_thai === 'do')) verdict = 'REJECT'");
+  const goiSo = goiKhongBang();
+  const loi = [];
+  for (const o of MA_TRAN.filter(x => x.ten === 'muc-trong-vua-thap')) {
+    const a = await chayWf(argsO(o), o.o || {}, goi);
+    const b = await chayWf(argsO(o), o.o || {}, goiSo);
+    if (a.verdict !== b.verdict) loi.push(`${o.ten}: verdict đổi ${b.verdict} → ${a.verdict}`);
+  }
+  assert.deepEqual(loi, ['muc-trong-vua-thap: verdict đổi PASS → REJECT']);
+});
