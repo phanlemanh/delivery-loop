@@ -41,6 +41,7 @@ vào khối. Mô-đun tuỳ chọn mà lỗi KHÁC `MODULE_NOT_FOUND` là lỗi 
 | lop-nhin-thay-2 | `LNT2 = require(` | nối khối | trước: cờ bằng chứng lớp nhìn-thấy ở Cổng 2 biến mất; vắng mô-đun → (c) |
 | ma-thoat-khai | `const maDaKhai = (() =>` | nối khối | trước: đếm «phép kiểm máy đạt» trên kỳ vọng mã 0 mà không nói |
 | co-vang | `ghiLoi('co-vang'` | nối khối | vòng vá Ngoài-7: lỗi soát cờ C6/C7 làm thẻ trông như đã soát và sạch |
+| bang-dieu-kien | `const BDK = (() =>` | nối khối | lỗi nạp bộ đọc bảng điều kiện làm khối Điều kiện của PASS biến mất; vắng mô-đun → (c) |
 | luat-san-pham-2 | `luatG2 = require('./luat-san-pham.cjs')` | nối khối | như luat-san-pham-1, ở Cổng 2 |
 | khuon-2 | `khuonG2 = loiKhuon(e)` | im đúng | (a) cờ «không dựng được khối Khuôn» |
 | dinh-tuyen-may | `dtmLib = require('./dinh-tuyen-may.cjs')` | nối khối | trước: mục máy định tuyến mất đề xuất; vắng mô-đun → (c) |

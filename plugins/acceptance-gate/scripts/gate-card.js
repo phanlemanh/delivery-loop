@@ -121,6 +121,9 @@ const MSG_OOC_SUSPECT = 'mục «Ngoài hợp đồng» có chữ nhưng máy kh
 const MSG_PROPOSAL_LA = 'đề xuất không đọc được';
 // Tiêu đề khối «không đọc được» (hồ sơ xanh-phai-duoc-chung AC-2) — chữ thuật ở commands/acceptance-card.md.
 const MSG_KHONG_DOC = 'Thẻ không đọc được — các phần dưới có thể đang thiếu';
+// Khối bảng điều kiện của PASS (hồ sơ xanh-phai-duoc-chung AC-7) — chữ thuật ở commands/acceptance-card.md.
+const MSG_BANG_LAB = 'Điều kiện của PASS';
+const MSG_BANG_DA_KHAI = 'Đã khai — không chạy hoặc mang sang';
 // Hai cờ khối «Nền hạ tầng» trên thẻ Cổng Phạm vi (thuoc-co-cua AC-8) — chữ thuật ở commands/acceptance-card.md.
 const NEN_DO_FLAG = 'Nền hạ tầng có chân ĐỎ — đỏ ở đây không phải lỗi của vòng này; quyết nó trong gói này trước khi duyệt.';
 // Nhãn mục «Dòng vàng» của duong-nen.md (hồ sơ nen-khong-tinh-tep-cua-vong): tệp/vi phạm của CHÍNH vòng —
@@ -1215,6 +1218,20 @@ const coVang = dangTrinhKy ? (() => {
   } catch (e) { ghiLoi('co-vang', 'cờ «phép đo khai đo tệp không có» và «tự tính điểm rẽ nhánh»', e); return { pathsVang: [], mergeBase: [] }; }
 })() : { pathsVang: [], mergeBase: [] };
 if (coVang.khongDoc) ghiKhongDoc('git ls-files', coVang.khongDoc, 'cờ «phép đo khai đo tệp không có trong kho»');
+// ── Bảng điều kiện của PASS (hồ sơ xanh-phai-duoc-chung AC-7): dòng `bang-dieu-kien` của lượt chấm cuối, đọc bằng
+// lib/bang-dieu-kien.cjs. Chỉ hồ sơ đang trình ký. Bảng có mặt thì bốn cờ rời C2/C3/C6/C7 không in (cùng điều đã ở hàng
+// của bảng); bảng vắng hay hỏng thì bốn cờ in như cũ, và bảng hỏng vào khối «Thẻ không đọc được».
+const BDK = (() => { try { return require('../lib/bang-dieu-kien.cjs'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') ghiLoi('bang-dieu-kien', 'khối Điều kiện của PASS', e); return null; } })();
+const bangDK = dangTrinhKy && BDK ? BDK.docBang(read(path.join(dir, 'run-log.jsonl'))) : { hang: null, loi: null };
+if (bangDK.loi) ghiKhongDoc('run-log.jsonl: bảng điều kiện', bangDK.loi, 'khối Điều kiện của PASS — bốn cờ cũ in lại');
+const coBang = !!bangDK.hang;
+const nhomBang = coBang ? BDK.phanNhom(bangDK.hang) : null;
+const coKhoiBang = !!nhomBang && (nhomBang.chuaDat.length > 0 || nhomBang.daKhai.length > 0);
+const dongBang = h => `${h.nhan} — ${BDK.nhanTrangThai(h)}${typeof h.so === 'number' ? ` (${h.so})` : ''}${h.ly_do ? ` · ${h.ly_do}` : ''}${Array.isArray(h.chi_tiet) && h.chi_tiet.length ? ` · ${h.chi_tiet.map(c => c.title).join('; ')}` : ''}`;
+const khoiBangDK = () => `<div data-khoi="bang-dieu-kien"><div class="lab">${esc(MSG_BANG_LAB)} — ${nhomBang.chuaDat.length ? `${nhomBang.chuaDat.length} điều chưa đạt` : 'không điều nào chưa đạt'}</div>`
+  + nhomBang.chuaDat.map(h => `<div class="flag ${h.trang_thai === 'do' ? 'fred' : 'fwarn'}">${esc(dongBang(h))}</div>`).join('')
+  + (nhomBang.daKhai.length ? `<div class="flag finfo">${esc(MSG_BANG_DA_KHAI)}: ${esc(nhomBang.daKhai.map(dongBang).join('; '))}</div>` : '')
+  + `</div>`;
 
 // Scope-triage: lỗi THẬT nhưng ngoài phạm vi đã duyệt. Đọc thẳng từ artifact —
 // KHÔNG qua key overlay, cùng luật với gap-probe: cái gì phải hiện trên thẻ thì
@@ -1395,7 +1412,7 @@ const yDinh = (() => {
   const dong = section(t, 'Vấn đề & ai gặp').filter(l => l.trim());
   return { feature: unquote(frontmatter(t).feature || ''), dong: dong.slice(0, Y_DINH_MAX), cat: dong.length > Y_DINH_MAX };
 })();
-if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 2, ...khongDocJson(), ...(capBiThay.length ? { bi_thay: capBiThay } : {}), feature, tier, verdict, approvable, one_shot: oneShotG2, routing: { hoi: routingHoi, bao: routingBao }, decisions: decisions.map(d => ({ id: d.id, gwt: d.q, rationale: d.why })), scope: oos, analyst: '', out_of_contract: { present: ooc.present, findings: ooc.findings, unclassified: ooc.unclassified, cluster: ooc.cluster, suspect_empty: ooc.suspect_empty, dinh_tuyen_may: dinhTuyenMay }, decisions_approved: decsApprovedG2.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, decision: e.decision, impact: e.impact })), decisions_provisional: decsProvisionalG2.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, ui_observed: uiObserved2, chot_may: { ac_khong: cm.ac_khong, ac_khong_mo: cm.ac_khong_mo, touched: cm.touched, ...(cm.do_san ? { do_san: cm.do_san } : {}) }, thuoc_vat: thuocVat, ...(doiChung ? { doi_chung: doiChung } : {}), canh_gay: { trangThai: cg.trangThai, round: cg.round, muc: cg.muc, lech: cg.lech, daThuLai: cg.daThuLai, ...(cg.cay ? { cay: cg.cay } : {}) }, y_dinh: yDinh, luat: luatG2 ? luatG2.khoa : { co_tep: false }, ...(LR ? { loi_ra: LR } : {}), ...(mangSangIds.length ? { mang_sang: { n: mangSangIds.length, ids: mangSangIds } } : {}), ...(trongHopDongVua.length ? { trong_hop_dong_vua: trongHopDongVua } : {}), ...(coVang.pathsVang.length ? { paths_vang: coVang.pathsVang } : {}), ...(coVang.mergeBase.length ? { merge_base_tu_tinh: coVang.mergeBase } : {}) }, null, 2), 0); }
+if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 2, ...khongDocJson(), ...(capBiThay.length ? { bi_thay: capBiThay } : {}), ...(coKhoiBang ? { bang_dieu_kien: { chua_dat: nhomBang.chuaDat, da_khai: nhomBang.daKhai } } : {}), feature, tier, verdict, approvable, one_shot: oneShotG2, routing: { hoi: routingHoi, bao: routingBao }, decisions: decisions.map(d => ({ id: d.id, gwt: d.q, rationale: d.why })), scope: oos, analyst: '', out_of_contract: { present: ooc.present, findings: ooc.findings, unclassified: ooc.unclassified, cluster: ooc.cluster, suspect_empty: ooc.suspect_empty, dinh_tuyen_may: dinhTuyenMay }, decisions_approved: decsApprovedG2.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, decision: e.decision, impact: e.impact })), decisions_provisional: decsProvisionalG2.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, ui_observed: uiObserved2, chot_may: { ac_khong: cm.ac_khong, ac_khong_mo: cm.ac_khong_mo, touched: cm.touched, ...(cm.do_san ? { do_san: cm.do_san } : {}) }, thuoc_vat: thuocVat, ...(doiChung ? { doi_chung: doiChung } : {}), canh_gay: { trangThai: cg.trangThai, round: cg.round, muc: cg.muc, lech: cg.lech, daThuLai: cg.daThuLai, ...(cg.cay ? { cay: cg.cay } : {}) }, y_dinh: yDinh, luat: luatG2 ? luatG2.khoa : { co_tep: false }, ...(LR ? { loi_ra: LR } : {}), ...(mangSangIds.length ? { mang_sang: { n: mangSangIds.length, ids: mangSangIds } } : {}), ...(trongHopDongVua.length ? { trong_hop_dong_vua: trongHopDongVua } : {}), ...(coVang.pathsVang.length ? { paths_vang: coVang.pathsVang } : {}), ...(coVang.mergeBase.length ? { merge_base_tu_tinh: coVang.mergeBase } : {}) }, null, 2), 0); }
 
 const featurePlain = pl.feature_plain || feature;
 const plainDec = id => ((pl.decisions && pl.decisions.find(x => x.id === id)) || {}).q;
@@ -1492,10 +1509,11 @@ if (ooc.unclassified) {
     + (thuocVat && !thuocVat.hong ? `<p class="li">Vật +${thuocVat.vat[0]}/−${thuocVat.vat[1]} · thước +${thuocVat.thuoc[0]}/−${thuocVat.thuoc[1]} · nhát sửa thước ${thuocVat.nhat} (lẫn ${thuocVat.lan})</p>` : '')
     + `</div>`);
 }
-if (trongHopDongVua.length) P.push(`<div data-khoi="trong-hop-dong"><div class="lab">Trong hợp đồng — còn ${trongHopDongVua.length} lỗi máy không tự trả lại (chỉ lỗi mức nặng mới kéo phán quyết về trả lại)</div><div class="grp gnot">${trongHopDongVua.map(m => `<p class="li">${esc(m.title)}${m.file ? ` · <code>${esc(m.file)}</code>` : ''}${m.ac ? ` · ${esc(m.ac)}` : ''}</p>`).join('')}</div></div><!--/trong-hop-dong-->`);
-if (mangSangIds.length) P.push(`<div class="flag fwarn">${mangSangIds.length} eval mang kết quả từ lượt trước — lượt này không chạy lại: ${esc(mangSangIds.join(', '))}</div>`);
-if (coVang.pathsVang.length) P.push(`<div class="flag fwarn">Phép đo khai đo tệp không có trong kho: ${esc(coVang.pathsVang.map(v => `${v.id} → ${v.muc}`).join(', '))}</div>`);
-if (coVang.mergeBase.length) P.push(`<div class="flag fwarn">Tệp lệnh tự tính điểm rẽ nhánh — sau khi gộp phép đo có thể xanh rỗng: ${esc(coVang.mergeBase.map(m => `${m.id} → ${m.tep}`).join(', '))}</div>`);
+if (coKhoiBang) P.push(khoiBangDK());
+if (trongHopDongVua.length && !coBang) P.push(`<div data-khoi="trong-hop-dong"><div class="lab">Trong hợp đồng — còn ${trongHopDongVua.length} lỗi máy không tự trả lại (chỉ lỗi mức nặng mới kéo phán quyết về trả lại)</div><div class="grp gnot">${trongHopDongVua.map(m => `<p class="li">${esc(m.title)}${m.file ? ` · <code>${esc(m.file)}</code>` : ''}${m.ac ? ` · ${esc(m.ac)}` : ''}</p>`).join('')}</div></div><!--/trong-hop-dong-->`);
+if (mangSangIds.length && !coBang) P.push(`<div class="flag fwarn">${mangSangIds.length} eval mang kết quả từ lượt trước — lượt này không chạy lại: ${esc(mangSangIds.join(', '))}</div>`);
+if (coVang.pathsVang.length && !coBang) P.push(`<div class="flag fwarn">Phép đo khai đo tệp không có trong kho: ${esc(coVang.pathsVang.map(v => `${v.id} → ${v.muc}`).join(', '))}</div>`);
+if (coVang.mergeBase.length && !coBang) P.push(`<div class="flag fwarn">Tệp lệnh tự tính điểm rẽ nhánh — sau khi gộp phép đo có thể xanh rỗng: ${esc(coVang.mergeBase.map(m => `${m.id} → ${m.tep}`).join(', '))}</div>`);
 if (ooc.suspect_empty) P.push(`<div class="flag fwarn">⚠ ${esc(MSG_OOC_SUSPECT)}</div>`);
 if (luatG2) { for (const [c, t] of luatG2.co) P.push(`<div class="flag ${c}">${esc(t)}</div>`); if (luatG2.html) P.push(luatG2.html); }
 if (khuonG2) {
