@@ -1,0 +1,150 @@
+schema_version: 1
+feature_slug: the-cong-pham-vi-noi-that-thu-tu
+# Một tệp ca mới (tests/scripts/the-cong-thu-tu.test.mjs, node:test), tên ca = mã tiêu chí («TT-04 …» đo AC-4). Đợt mẫu do
+# mã sinh trong lượt: kho git tạm có bản đồ khuôn của tests/scripts/khuon-loi-kho-mau.mjs, hàng đợi ghi bằng `hang them` /
+# `hang vung` thật của gói điều phối, bảng đợt ghi bằng một nhịp phat-lich.mjs thật với io giả (tập «đã gộp» do io quyết).
+# `rang/chay.sh AC-n` chạy đúng các ca của tiêu chí và ĐÒI từng tên ca có dòng TAP «ok» — mẫu lọc không khớp ca nào, ca bỏ
+# qua hay «todo» đều thoát 1. Mỗi ca «-do» chạy CHÍNH phép đo trên bản sao TRỌN thư mục scripts/ và lib/ của
+# plugins/acceptance-gate bị tiêm một nhát, SAU khi bản sao lành xanh trên cùng fixture; kiểm nhát tiêm khớp đúng một lần;
+# ghim thông điệp của đúng lỗi được tiêm. Bản gốc vòng cho AC-1 lấy bằng git archive trọn thư mục ở merge-base, không chép
+# danh sách tệp tay. Đường dẫn suy từ vị trí tệp ca.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/chay.sh AC-1
+    paths: [plugins/acceptance-gate/scripts/thu-tu-dot.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/the-cong-thu-tu.test.mjs, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "TT-01 ngoai-dot" (kho mẫu không liên kết đợt: HTML và --extract của thẻ Cổng 1 bằng từng
+      byte thẻ do gate-card của merge-base dựng trên cùng kho), "TT-01 khong-co-hang" (liên kết đợt có, hàng đợi không có
+      slug → bằng từng byte), "TT-01 da-khep" (hồ sơ approved trong đợt có hàng chờ chưa gộp → không «Còn chờ:», không khoá
+      thu_tu_dot), "TT-01-do bo-dieu-kien" (bản sao bộ đọc bỏ nhánh không-liên-kết → đỏ nêu «thẻ đổi ngoài đợt»); «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/chay.sh AC-2
+    paths: [plugins/acceptance-gate/scripts/thu-tu-dot.cjs, plugins/acceptance-gate/scripts/gate-card.js, plugins/dispatch/scripts/hang.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/scripts/the-cong-thu-tu.test.mjs, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/**]
+    expected: >
+      exit 0; TAP «ok» cho "TT-02 dang-lam" (A sau B, B đang làm dãy Q chưa gộp → HTML khối «Cần chú ý trước khi duyệt» có
+      dòng chứa «Còn chờ:», mã và slug của B, «đang làm ở dãy Q», giờ nhip_cuoi của bảng đợt; extract thu_tu_dot.con_cho
+      đúng một mục slug B), "TT-02 da-gop" (cùng fixture, io cho B đã gộp → không «Còn chờ:», con_cho rỗng), "TT-02 da-ky"
+      («đã ký, chưa gộp»), "TT-02 chua-mo" («chưa mở»), "TT-02-do bo-dong" (bản sao bộ đọc không đẩy cờ còn chờ → đỏ nêu
+      «thiếu dòng Còn chờ cho B»); «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/chay.sh AC-3
+    paths: [plugins/acceptance-gate/scripts/thu-tu-dot.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/the-cong-thu-tu.test.mjs, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/**]
+    expected: >
+      exit 0; TAP «ok» cho "TT-03 mo-coi" (sau trỏ mã Z9 không có hàng → dòng chứa «Z9» và «không có hàng mang mã này»),
+      "TT-03 chua-co-tap-gop" (đợt chỉ có hàng đợi ghi bằng hang them, chưa nhịp nào, không có trang-thai.json → dòng
+      chứa «chưa biết đã gộp chưa»; không «flag fred»; không cờ «không dựng được»), "TT-03 tap-gop-rong" (một nhịp phat-lich
+      thật, chưa hàng nào gộp, gop_da_bao là [] → B vào «Còn chờ:», không chữ «chưa biết»), "TT-03 tep-hong" (hang-viec.json hỏng → đúng một cờ vàng chứa «không dựng được dòng thứ tự đợt:» và
+      «hang-viec.json», thẻ thoát 0; trang-thai.json hỏng → cờ gọi «trang-thai.json»), "TT-03-do coi-la-da-gop" (bản sao coi
+      thiếu tập đã gộp là đã gộp → đỏ nêu «chưa-co-tap-gop: dòng biến mất»), "TT-03-do rong-la-chua-biet" (bản sao coi
+      tập rỗng là chưa biết → đỏ nêu «tap-gop-rong: in chưa biết»); «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/chay.sh AC-4
+    paths: [plugins/acceptance-gate/scripts/thu-tu-dot.cjs, plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/scripts/ban-do-khuon.cjs, tests/scripts/the-cong-thu-tu.test.mjs, tests/scripts/khuon-loi-kho-mau.mjs, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/**]
+    expected: >
+      exit 0; TAP «ok» cho "TT-04 do-cung-tep" (A và C đang mở ở hai dãy, vùng cùng chứa tệp giao diện ngoài bản đồ T →
+      HTML có đúng một div class «flag fred» chứa mã và slug của C, dãy của C, «đang làm», số tệp chung, tên T, «tạo nhóm
+      khuôn cho bề mặt này trước» và «chỉ định một hàng làm chủ tệp»; extract thu_tu_dot.cung_tep một mục cho C), "TT-04
+      du-tep" (năm tệp chung → extract mang đủ năm, HTML in đúng ba tên và «…»), "TT-04-do bo-co-do" (bản sao không đẩy cờ đỏ
+      → đỏ nêu «thiếu cờ đỏ cho C»); «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/chay.sh AC-5
+    paths: [plugins/acceptance-gate/scripts/thu-tu-dot.cjs, plugins/acceptance-gate/scripts/ban-do-khuon.cjs, tests/scripts/the-cong-thu-tu.test.mjs, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/**]
+    expected: >
+      exit 0; TAP «ok» cho "TT-05 co-nhom" (fixture TT-04 thêm nhóm màn có nhan_dien phủ T → không «flag fred», cung_tep
+      rỗng), "TT-05 khai-roi" (nhóm phủ T nhưng ngoai_le khai T rời nhóm có ly_do → cờ đỏ quay lại), "TT-05-do bo-loc-ban-do"
+      (bản sao bỏ bộ lọc «ngoài bản đồ» → TT-05 co-nhom đỏ nêu «cờ đỏ khi tệp đã có nhóm»), "TT-05 bang-buoc-cham" (trên kho
+      mẫu, ba bản đồ — không nhóm phủ · nhóm phủ · nhóm phủ mà khai rời: tập tệp ngoài bản đồ của bộ đọc bằng tập mà
+      design-floor-khuon.mjs --kiem đếm vào ngoai_ban_do cho diff chạm đúng các tệp ấy, in «N/N tệp»), "TT-05-do bo-ngoai-le"
+      (bản sao bộ đọc khớp nhan_dien thô thay cho nhomCuaTep → TT-05 bang-buoc-cham đỏ nêu «lệch bước chấm: khai-roi»);
+      «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/chay.sh AC-6
+    paths: [plugins/acceptance-gate/scripts/thu-tu-dot.cjs, tests/scripts/the-cong-thu-tu.test.mjs, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/**]
+    expected: >
+      exit 0; TAP «ok» cho "TT-06 khong-giao" (vùng không giao → không «flag fred»), "TT-06 khong-giao-dien" (giao ở tệp
+      ngoài design.surface_globs → không cờ đỏ), "TT-06 da-gop" (C đã gộp, hay C không còn trên bảng đợt → không cờ đỏ),
+      "TT-06 acceptance" (giao chỉ ở glob _acceptance/** → không cờ đỏ), "TT-06-do bo-loc-giao-dien" (bản sao bỏ lọc
+      surface_globs → đỏ nêu «cờ đỏ ở tệp không giao diện»), "TT-06-do tinh-acceptance" (bản sao đổi loại trừ _acceptance
+      thành bao gồm → đỏ nêu «cờ đỏ từ vùng hồ sơ»); «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/chay.sh AC-7
+    paths: [plugins/acceptance-gate/scripts/thu-tu-dot.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/the-cong-thu-tu.test.mjs, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/**]
+    expected: >
+      exit 0; TAP «ok» cho "TT-07 khong-ban-do" (đợt mẫu không có design/patterns/ mà có hàng chờ chưa gộp và hai hàng cùng
+      tệp → có «Còn chờ:», không «flag fred», không cờ nào chứa «bản đồ» hay «khuôn»), "TT-07 khong-surface-globs" (có bản đồ,
+      config không khai design.surface_globs → không cờ đỏ, số cờ bằng số cờ của ca không có hàng cùng tệp), "TT-07-do
+      bo-dieu-kien-ban-do" (bản sao bỏ điều kiện có bản đồ → đỏ nêu «cờ ở kho không có bản đồ»); «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/chay.sh AC-8
+    paths: [plugins/acceptance-gate/scripts/thu-tu-dot.cjs, plugins/dispatch/scripts/dot.mjs, plugins/dispatch/scripts/glob.mjs, plugins/dispatch/scripts/hang.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/scripts/the-cong-thu-tu.test.mjs, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/**]
+    expected: >
+      exit 0; TAP «ok» cho "TT-08 ben-ghi-that" (bộ dựng đợt mẫu của tệp ca chỉ ghi hang-viec.json qua hang them/hang vung và
+      trang-thai.json qua một nhịp phat-lich; ca kiểm hai tệp có mtime sau lệnh và mang khoá do bên ghi đặt — gop_da_bao,
+      nhip_cuoi, day[].tien_do), "TT-08 ten-lien-ket" (hằng TEN_LIEN_KET của bộ đọc bằng hằng của plugins/dispatch/scripts/dot.mjs),
+      "TT-08 ma-tran-glob" (bản chép phép khớp cho cùng kết quả với khop của plugins/dispatch/scripts/glob.mjs trên ma trận
+      viết sẵn, in «N/N hàng»), "TT-08-do doi-khoa-gop" (bản sao đọc khoá khác tên → TT-02 da-gop đỏ nêu «B coi như chưa
+      gộp»), "TT-08-do bo-nhanh-sao-sao" (bản sao phép khớp bỏ nhánh «**/» → ma trận đỏ nêu hàng lệch), "TT-08 tim-hang-nhu-lich"
+      (ma trận viết sẵn — mã thuần · slug thuần · chuỗi vừa là mã hàng này vừa là slug hàng kia · mồ côi: với mỗi hàng, chonHangKe
+      của lich.mjs mở nó ⟺ bộ đọc không in «Còn chờ:» cho nó, cùng tập đã gộp; in «N/N hàng»), "TT-08-do dao-ma-slug" (bản sao
+      tìm slug trước mã → đỏ nêu hàng lệch «ma-trung-slug»); «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/chay.sh AC-9
+    paths: [plugins/acceptance-gate/scripts/thu-tu-dot.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/the-cong-thu-tu.test.mjs, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/**]
+    expected: >
+      exit 0; TAP «ok» cho "TT-09 hinh-dang-2911" (đợt mẫu do mã sinh, tên giả: bốn hàng khai cả mô-đun giao diện, một hàng
+      khai thêm vùng hẹp, một hàng sau một hàng chưa gộp, bốn nhóm khuôn không nhóm nào nhận mô-đun; thẻ Cổng 1 của hàng vùng
+      hẹp có đúng bốn «flag fred», mỗi cờ gọi một trong bốn hàng; thẻ của hàng chờ có «Còn chờ:»), "TT-09 them-nhom" (cùng
+      đợt mẫu, thêm một nhóm màn phủ tệp chung → bốn cờ đỏ biến mất, ca in 4→0), "TT-09 khong-du-lieu-kho-khac" (git ls-files
+      của kho kit không có tệp nào dưới tests/ hay _acceptance/<slug>/ mang chuỗi «hang-viec» hay «trang-thai» ngoài tệp ca và
+      rang/), "TT-09-do bo-loc-ban-do" (bản sao bỏ bộ lọc «ngoài bản đồ» → TT-09 them-nhom đỏ nêu «cờ đỏ khi tệp đã có nhóm:
+      4»); «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-9
+    executor: script
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/ca-2911.sh
+    paths: [plugins/acceptance-gate/scripts/thu-tu-dot.cjs, plugins/acceptance-gate/scripts/gate-card.js, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/ca-2911.sh]
+    expected: >
+      exit 0 khi onehub-inventory có trên máy (KHO_INVENTORY, mặc định ~/dev/onehub-inventory) và còn hàng để so; in một dòng
+      mỗi hàng tính năng còn mở cùng vùng với hàng mang khuôn hồ sơ căn: «<mã> cờ đỏ có tệp hồ sơ căn: có»; in «Còn chờ tin
+      rao: có/không — tin rao <đã/chưa> gộp» và hai vế phải khớp; in «onehub-inventory không đổi: git status và băm hai tệp
+      đợt như trước». Chiều đỏ: biến KIEM_DO=1 cho lệnh dựng kho tạm bỏ tệp hồ sơ căn → lệnh thoát 1 nêu «thiếu cờ đỏ có tệp hồ
+      sơ căn». Kho vắng hay không còn hàng → thoát 2 «không dựng lại được ở đây» (mù).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: test
+    cmd: bash _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/chay.sh AC-10
+    paths: [plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/scripts/thu-tu-dot.cjs, tests/scripts/the-cong-thu-tu.test.mjs, tests/scripts/fixtures/routing-baseline.txt, _acceptance/the-cong-pham-vi-noi-that-thu-tu/rang/**]
+    expected: >
+      exit 0; TAP «ok» cho "TT-10 routing-bang" (fixture TT-04: JSON routing của --extract bằng nhau khi có cờ đỏ và khi
+      thêm nhóm phủ T), "TT-10-do routing-doi" (bản sao đẩy nhãn vào routing.hoi khi có cờ đỏ → đỏ nêu «routing đổi vì cờ
+      đỏ»); rồi ca LM20 của tests/scripts/gate-card-lmcms.test.mjs (LMCMS_ONLY=LM20) in «PASS: LM20» và
+      tests/scripts/routing-baseline-t1.test.mjs thoát 0.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
