@@ -2,7 +2,7 @@
 
 Viết 29/11/2026, phiên giữ đợt (Mac Studio). Chủ kho gõ 29/11 ở phiên giữ đợt: «Duyệt kế hoạch» — kế hoạch
 `migration/ke-hoach-xu-ly-issue-ton-dong.md`, mục 5.3: cắt MỘT mốc sau khi vòng gốc gộp, Inventory nâng một lần lên mốc ấy.
-**Trạng thái: CHỜ** (đo lại 29/11 16:02 — vòng gốc đã gộp `9a3a1ef8`; `tests` trên commit ấy đang chạy lúc ghi). Phiên của vòng chỉ mở khi (a) PR của vòng gốc `xanh-phai-duoc-chung` đã gộp vào `main` và `tests`
+**Trạng thái: CHỜ LỜI «Mở mốc»** (đo lại 29/11 16:55 — điều kiện (a) đã đủ: vòng gốc gộp `9a3a1ef8`, `tests` trên commit ấy xanh 16:54). Phiên của vòng chỉ mở khi (a) PR của vòng gốc `xanh-phai-duoc-chung` đã gộp vào `main` và `tests`
 xanh trên commit gộp, VÀ (b) chủ kho gõ «Mở mốc» ở phiên giữ đợt. Mọi số dưới đây đo 29/11; phiên giữ đợt đo lại và sửa
 tệp này trước khi mở.
 
