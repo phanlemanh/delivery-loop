@@ -5,7 +5,7 @@ slug: release-3-3-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: 5 tệp khai + câu khớp-phiên-bản của GUIDE + CHANGELOG + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Phan Le Manh
 approved_at: 2026-11-29
 ---
@@ -169,3 +169,4 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v3.3.0` gắn vào commit g�
   với năm dòng «ĐỎ: bằng chứng của <hồ sơ> không còn mới ở HEAD (mã 2)» (`dac-ta-ux-doc-so-man`, `doi-ten-ban-uy-quyen`,
   `giam-sat-doc-ban-uy-quyen`, `tep-chung-khong-chan-gop`, `va-loi-dot-nen`) và hai dòng «còn mới» (`s4-scope-triage`,
   `xanh-phai-duoc-chung`); đối chứng dương `GHIM_LAI=xanh-phai-duoc-chung chay.sh ghim-lai` thoát 0 «XANH: 1/1 …».
+- Ngoài-1 (máy định tuyến 2026-11-29, đề xuất S4 known-limits): Bước kiểm tra bảy hồ sơ đã ghim lại dùng một danh sách gõ tay. Nếu sau này chiến dịch ghim thêm hoặc bớt hồ sơ mà danh sách không đổi theo, kiểm tra vẫn báo xanh. Hiện bảy hồ sơ khớp đúng nên người dùng chưa thấy kết quả sai nào. — `_acceptance/release-3-3-0/chay.sh`

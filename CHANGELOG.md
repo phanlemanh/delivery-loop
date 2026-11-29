@@ -88,9 +88,10 @@ gốc».
   bộ đọc hai dạng cũ. Lượt chấm kế của hồ sơ giữa vòng sẽ ghi bảng điều kiện và thẻ in khối của nó.
 - **Cổng trước-gộp xét lại hồ sơ đã ký khi PR chạm `paths` của nó** (C8 nửa hẹp, tiêu chí AC-5 của vòng vá; mục «Sửa
   2026-11-28» của ADR 0028): PR vừa sửa một tệp trong thư mục hồ sơ đã ký VỪA đổi tệp mà `paths` của chính hồ sơ ấy trỏ tới
-  (kể cả tệp dưới `_acceptance/` ngoài thư mục hồ sơ, như `_acceptance/config.yaml`) thì hồ sơ bị xét bằng chứng cũ như
-  trước #468 — bằng chứng cũ là VIOLATION, chặn gộp. Trước đây chỗ ấy xanh. Hồ sơ không có tệp nào trong diff không bị kéo
-  (nửa rộng giữ nguyên). Tần suất đo trên lịch sử từ 01/11: 2 lần gộp bị kéo trên 392 (kit 0/57, Inventory 0/117, crm
+  thì hồ sơ bị xét bằng chứng cũ như trước #468 — tệp đổi ngoài `_acceptance/` làm bằng chứng cũ thành VIOLATION, chặn
+  gộp. Trước đây chỗ ấy xanh. Tệp dưới `_acceptance/` ngoài thư mục hồ sơ (như `_acceptance/config.yaml`) mà `paths` khai
+  cũng kéo hồ sơ vào diện xét — mất dòng NOTE miễn xét — nhưng tự nó không thành VIOLATION, vì phép bằng chứng cũ bỏ qua
+  mọi tệp `_acceptance/**`. Hồ sơ không có tệp nào trong diff không bị kéo (nửa rộng giữ nguyên). Tần suất đo trên lịch sử từ 01/11: 2 lần gộp bị kéo trên 392 (kit 0/57, Inventory 0/117, crm
   1/19, kho riêng tư 1/199). Lối gỡ: ghim lại hồ sơ ấy bằng làn máy (`repin-lane.mjs`) trong chính PR, hoặc tách phần sửa hồ
   sơ ra PR riêng.
 - **Máy tự định tuyến mục ngoài hợp đồng không còn tự ghi mục MỨC NẶNG** (#45, tiêu chí AC-9 của vòng gốc): ở kho bật
