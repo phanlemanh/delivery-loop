@@ -3,10 +3,10 @@ schema_version: 1
 slug: the-cong-pham-vi-noi-that-thu-tu
 feature: Thẻ Cổng Phạm vi nói thật về thứ tự — hàng còn chờ hàng chưa gộp, và hàng cùng chạm một tệp giao diện ngoài bản đồ khuôn với một hàng đang mở khác
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:     # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by:
-decided_at:     # Cổng Đáng gộp vào Cổng Phạm vi như tiền lệ KH1, KH2: chữ duyệt của chủ kho ở Cổng Phạm vi điền cả hai
+stage: decided                # discovery | decided | archived
+decision: build   # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Manh Phan
+decided_at: 2026-11-29T08:11:02Z   # chủ kho gõ «/acceptance-gate:approve the-cong-pham-vi-noi-that-thu-tu duyệt» 29/11, gộp Cổng Đáng vào Cổng Phạm vi như tiền lệ KH1, KH2
 prototype:
   base_commit:
   disposition:

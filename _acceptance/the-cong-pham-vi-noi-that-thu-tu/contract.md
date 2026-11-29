@@ -5,9 +5,9 @@ slug: the-cong-pham-vi-noi-that-thu-tu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Manh Phan
+approved_at: 2026-11-29T08:11:02Z
 design_doc: _acceptance/the-cong-pham-vi-noi-that-thu-tu/design.md
 ---
 
