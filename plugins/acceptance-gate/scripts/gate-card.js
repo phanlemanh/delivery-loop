@@ -1205,6 +1205,7 @@ const coVang = dangTrinhKy ? (() => {
     return require(path.join(__dirname, '..', 'lib', 'tep-lenh.cjs')).coVangEval({ root: path.resolve(root), slug, evalsText: read(path.join(dir, 'evals.yaml')), configText: read(path.join(root, '_acceptance', 'config.yaml')) });
   } catch (e) { ghiLoi('co-vang', 'cờ «phép đo khai đo tệp không có» và «tự tính điểm rẽ nhánh»', e); return { pathsVang: [], mergeBase: [] }; }
 })() : { pathsVang: [], mergeBase: [] };
+if (coVang.khongDoc) ghiKhongDoc('git ls-files', coVang.khongDoc, 'cờ «phép đo khai đo tệp không có trong kho»');
 
 // Scope-triage: lỗi THẬT nhưng ngoài phạm vi đã duyệt. Đọc thẳng từ artifact —
 // KHÔNG qua key overlay, cùng luật với gap-probe: cái gì phải hiện trên thẻ thì

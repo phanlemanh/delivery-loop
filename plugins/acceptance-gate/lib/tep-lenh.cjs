@@ -59,12 +59,18 @@ function tuTinhMergeBase(text) {
   });
 }
 
-function dsTepGit(root) {
+// Danh sách tệp git kèm lý do khi KHÔNG đọc được (hồ sơ xanh-phai-duoc-chung AC-3, vòng vá Ngoài-4/Ngoài-8): «không
+// đọc được git» phải nói ra, không được rơi thành danh sách rỗng rồi báo mọi mục `paths` là vắng.
+function lsTepGit(root) {
   try {
-    return execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 })
-      .split('\0').filter(Boolean);
-  } catch (_) { return null; }
+    return { ds: execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 })
+      .split('\0').filter(Boolean), loi: '' };
+  } catch (e) {
+    const chi = String((e && e.stderr) || (e && e.message) || e).split('\n').filter(Boolean)[0] || 'lỗi không rõ';
+    return { ds: null, loi: `git ls-files lỗi ở ${root}: ${chi.slice(0, 160)}` };
+  }
 }
+function dsTepGit(root) { return lsTepGit(root).ds; }
 
 // → [{ id, muc }] theo thứ tự khai. `files` = danh sách tệp git tương đối gốc (vắng → tự gọi git ls-files).
 function pathsVang(evalsText, slug, files) {
@@ -83,9 +89,11 @@ function pathsVang(evalsText, slug, files) {
   return out;
 }
 
-// Gom hai cờ vàng của một hồ sơ: { pathsVang: [{id,muc}], mergeBase: [{id,tep}] }.
+// Gom hai cờ vàng của một hồ sơ: { pathsVang: [{id,muc}], mergeBase: [{id,tep}], khongDoc? } — git không đọc được thì
+// `khongDoc` mang lý do và `pathsVang` rỗng (không kiểm được, KHÔNG phải «mọi mục vắng»).
 function coVangEval({ root, slug, evalsText, configText, files }) {
-  const ds = files || dsTepGit(root) || [];
+  const g = files ? { ds: files, loi: '' } : lsTepGit(root);
+  const ds = g.ds || [];
   const mergeBase = [];
   let evs = [];
   try { evs = parseEvals(String(evalsText || ''), ['cmd']); } catch (_) { evs = []; }
@@ -99,6 +107,7 @@ function coVangEval({ root, slug, evalsText, configText, files }) {
       if (tuTinhMergeBase(text)) { mergeBase.push({ id: e.id, tep: rel }); break; }
     }
   }
+  if (!g.ds) return { pathsVang: [], mergeBase, khongDoc: g.loi };
   return { pathsVang: pathsVang(evalsText, slug, ds), mergeBase };
 }
 

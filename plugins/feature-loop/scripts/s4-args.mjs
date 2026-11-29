@@ -386,6 +386,7 @@ const diffTatCa = git('diff', '--name-only', `${diffBase}..HEAD`).split('\n').fi
 // thẻ Cổng Bằng chứng tính lại bằng CÙNG hàm trên cây sẽ ký.
 if (tepLenh) {
   const cv = tepLenh.coVangEval({ root, slug: flags.slug, evalsText, configText });
+  if (cv.khongDoc) console.error(`s4-args: cảnh báo: không kiểm được paths — ${cv.khongDoc}`);
   for (const v of cv.pathsVang) console.error(`s4-args: cảnh báo: eval ${v.id} khai paths «${v.muc}» không khớp tệp nào`);
   for (const m of cv.mergeBase) console.error(`s4-args: cảnh báo: eval ${m.id} — tệp lệnh ${m.tep} tự tính điểm rẽ nhánh (merge-base); sau khi gộp phép đo có thể xanh rỗng — đưa mốc so vào lệnh`);
 }
