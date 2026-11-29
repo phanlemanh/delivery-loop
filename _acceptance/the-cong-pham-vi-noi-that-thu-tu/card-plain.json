@@ -1,0 +1,37 @@
+{
+  "feature_plain": "Khi một hàng trong đợt tới Cổng Phạm vi, thẻ nói ra hai điều máy đã biết mà hôm nay chủ kho phải tự hỏi: hàng này còn chờ hàng nào chưa gộp, và hàng này đang cùng vẽ lên một bề mặt giao diện chưa có khuôn với hàng nào đang mở.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ giữ nguyên thẻ từng byte ở kho không chạy đợt, ở hàng không có trong hàng đợi, và ở hồ sơ đã khép."},
+    {"id": "AC-2", "p": "Sẽ in «Còn chờ: …» khi hàng này đứng sau một hàng chưa gộp — gọi tên hàng ấy và nó đang ở đâu (đang làm ở dãy nào · đã ký chưa gộp · chưa mở)."},
+    {"id": "AC-3", "p": "Sẽ nói thẳng khi không biết: hàng chờ trỏ mã không có, đợt chưa chạy nhịp nào, hay sổ đợt hỏng — không im, không coi là đã gộp."},
+    {"id": "AC-4", "p": "Sẽ in một cờ đỏ cho mỗi hàng đang mở cùng chạm một tệp giao diện chưa thuộc khuôn nào, kèm tên tệp và hai lối ra: tạo khuôn trước, hoặc chỉ định hàng làm chủ."},
+    {"id": "AC-5", "p": "Sẽ thôi đỏ ngay khi tệp đã có khuôn nhận — theo đúng luật bước chấm khuôn đang dùng, kể cả tệp được khai rời khuôn."},
+    {"id": "AC-7", "p": "Sẽ chỉ in dòng «còn chờ» ở kho có đợt mà chưa có bản đồ khuôn hay chưa khai vùng giao diện — không cờ đỏ, không cờ nào thêm."},
+    {"id": "AC-8", "p": "Sẽ đọc đúng những gì hàng đợi và bộ xếp lịch thật ghi ra — ca đo dựng đợt bằng chính lệnh thật, và luật khớp vùng, luật tìm hàng chờ được so với bản gốc."},
+    {"id": "AC-9", "p": "Sẽ dựng lại được ca 29/11 của Inventory trên máy này mà không đưa dữ liệu của kho ấy vào kho kit, cộng một ca cùng hình dạng chạy ở mọi máy."}
+  ],
+  "wont_do": [
+    {"id": "AC-6", "p": "Sẽ KHÔNG đỏ khi hai hàng khác tệp, chỉ chung tệp không phải giao diện, hàng kia đã gộp, hay chỉ chung thư mục hồ sơ."},
+    {"id": "AC-10", "p": "Sẽ KHÔNG đổi đường đi của cổng: cờ đỏ chỉ hiện trên thẻ, câu duyệt và lối đi tiếp giữ nguyên."},
+    {"id": "OOS-1", "p": "KHÔNG tự ghi lựa chọn của anh ở cờ đỏ vào hàng đợi — anh trả lời ở dòng «sửa:» như mọi lựa chọn."},
+    {"id": "OOS-2", "p": "KHÔNG sửa lệnh khai vùng (chỉ thêm, không thay) — đã nằm ở hạt giống tổng kết đợt nền."},
+    {"id": "OOS-3", "p": "KHÔNG đổi bộ xếp lịch: dòng «còn chờ» chỉ nói, không chặn mở hàng."},
+    {"id": "OOS-4", "p": "KHÔNG chạm thẻ Cổng Bằng chứng, bảng đợt hay lệnh xem của điều phối."},
+    {"id": "OOS-5", "p": "KHÔNG làm bảng bề mặt lúc cắt lộ trình — đã ghi hạt giống riêng."},
+    {"id": "OOS-6", "p": "KHÔNG làm luật «không có Later mồ côi» — đã ghi hạt giống riêng."}
+  ],
+  "scope_plain": "Vòng này chỉ làm thẻ nói thật; mọi thứ đổi lịch hay tự ghi lựa chọn để lại.",
+  "coverage_plain": [
+    {"i": 0, "p": "Loại kho: không đợt · đợt không bản đồ · đợt có bản đồ mà không khai vùng giao diện · đủ cả — mỗi loại có tiêu chí (AC-1 ngoài đợt, AC-7 thiếu bản đồ)."},
+    {"i": 1, "p": "Hàng chờ: không có · đã gộp · đang làm · đã ký chưa gộp · chưa mở · mã mồ côi · đợt chưa chạy nhịp — đủ các nhánh của bộ xếp lịch (AC-2, AC-3)."},
+    {"i": 2, "p": "Tệp chung với hàng khác: không giao · không phải giao diện · đã có khuôn · khai rời khuôn · ngoài bản đồ · hàng kia đã gộp · chỉ thư mục hồ sơ — đủ theo luật bước chấm khuôn (AC-4 đến AC-6)."},
+    {"i": 3, "p": "Chỗ đọc: trang thẻ · bản máy đọc · đường đi của cổng · hồ sơ đã khép (AC-1, AC-10)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Bản nháp định đưa dữ liệu thật của Inventory vào kho kit công khai như một việc máy tự quyết. Đã sửa: không commit dữ liệu nào — ca 29/11 đọc kho ấy trên máy (chỉ đọc), cộng một ca cùng hình dạng với tên giả."},
+    {"i": 1, "p": "Ba lựa chọn máy ghi là «chỉ một lối» trong khi lối kia còn sống. Đã sửa: thành hai câu cho anh (Hỏi-3 nguồn đọc, Hỏi-4 điểm mù tệp mới trên nhánh kia), điểm mù khai kèm ngưỡng."},
+    {"i": 2, "p": "Hai luật mượn từ chỗ khác (khuôn nào nhận tệp, hàng chờ trỏ hàng nào) chỉ có vài ca chọn tay. Đã sửa: thẻ gọi chính luật của bước chấm khuôn, và thêm ca so với bản gốc trên bảng viết sẵn."},
+    {"i": 3, "p": "Trạng thái «chưa biết đã gộp chưa» dễ nói sai vào đầu đợt. Đã sửa: máy đọc lại bộ xếp lịch — nó ghi tập đã gộp ở mọi nhịp — nên chỉ nói «chưa biết» khi đợt chưa chạy nhịp nào, và ca đo dựng cả hai trạng thái bằng lệnh thật."},
+    {"i": 4, "p": "Ngưỡng sống/chết sau phát hành không đo được. Đã sửa: thước chính là số câu anh hỏi về thứ tự ngoài cổng, mỗi câu gắn mã hàng; thẻ của hàng ấy dựng lại được thì biết thẻ có in dòng không, không dựng được thì ghi «không đọc được», không ghi 0."}
+  ]
+}
