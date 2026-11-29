@@ -1,26 +1,5 @@
 {
-  "feature_plain": "Cắt bản kit 3.3.0 (mốc gom) để kho tiêu thụ nhận hai việc đã ký sau bản 3.2.0 — vòng vá bảy lỗi của đợt nen và vòng gốc «xanh phải được chứng» — để onehub-inventory nâng kit một lần.",
-  "will_do": [
-    {"id": "AC-1", "p": "Sẽ đưa năm gói lõi lên cùng số 3.3.0, mô tả gói và câu «Khớp phiên bản» trong GUIDE nói đúng số ấy (ca kiểm P200)."},
-    {"id": "AC-2", "p": "Sẽ để mọi bộ kiểm của lượt chấm và bản đồ sản phẩm chạy xanh trên cây đã sửa."},
-    {"id": "AC-3", "p": "Sẽ đối chiếu bằng máy rằng sau thẻ v3.2.0 có đúng hai hồ sơ được ký (vòng vá, vòng gốc), không thừa không thiếu."},
-    {"id": "AC-5", "p": "Sẽ chỉ đổi dòng số phiên bản ở hai gói roadmap và knowledge — không đổi gì khác."},
-    {"id": "AC-6", "p": "Sẽ ghi rõ kho chép lớp CI phải chép lại đúng ba tệp đã đổi, và máy kiểm điều đó đúng."},
-    {"id": "AC-7", "p": "Sẽ kiểm bằng máy, trước khi cắt thẻ, rằng bằng chứng của mọi hồ sơ mà làn ghim lại của mốc đã ghim vẫn còn mới (hồ sơ làn không ghim được nêu tên và lý do trong hồ sơ)."},
-    {"id": "AC-8", "p": "Sẽ viết mục 3.3.0 trong CHANGELOG chép đúng chữ hai hồ sơ, năm dòng số khớp nguồn đếm, nói thẳng kho nhận thấy gì khác (thẻ, hồ sơ giữa vòng, cổng trước-gộp, máy tự định tuyến, lớp chép CI) và mang sang đủ bốn giới hạn vòng gốc đã khai — một hội đồng máy đọc đối chiếu."},
-    {"id": "AC-9", "p": "Sẽ cài thử kit từ chính cây này như kho tiêu thụ sẽ cài và đòi kết quả ĐẠT trước khi cắt thẻ."}
-  ],
-  "wont_do": [
-    {"id": "AC-4", "p": "Sẽ KHÔNG đổi gói diagram-design — giữ số 3.0.0 vì thư mục của nó không đổi từ thẻ trước."},
-    {"id": "OOS-1", "p": "KHÔNG đổi mã cổng hay mã gói nào — mốc chỉ đổi số, tài liệu và ghim lại hồ sơ; thấy lỗi ở mã thì dừng và báo."},
-    {"id": "OOS-2", "p": "KHÔNG cài lên kho tiêu thụ nào và không soạn đề bài nâng kit của từng kho — việc của phiên giữ đợt sau khi có thẻ."},
-    {"id": "OOS-3", "p": "KHÔNG sửa các mục CHANGELOG cũ từ 3.2.0 trở về trước."},
-    {"id": "OOS-4", "p": "KHÔNG sửa tay sổ giới hạn (lệch một hàng ở vòng vá) và không sửa lệnh đo giờ máy của vòng — hai hạt giống đã có, vòng riêng; số liệu của mốc nêu kèm giới hạn ấy."},
-    {"id": "OOS-5", "p": "KHÔNG ghim lại hồ sơ đã cũ từ trước cửa sổ mà làn không nhận — nêu tên và lý do trong hồ sơ."},
-    {"id": "OOS-6", "p": "KHÔNG mang vòng «thẻ Cổng Phạm vi nói thật về thứ tự» đang làm ở máy khác — trừ khi anh chọn chờ nó ở Hỏi-2."}
-  ],
-  "scope_plain": "Sáu việc để ngoài mốc này:",
-  "coverage_plain": [
-    {"i": 0, "p": "Phủ mọi phần của một lần cắt số như bốn mươi mốc trước — số trong tệp khai, câu khớp phiên bản, mô tả gói, gói đổi hay giữ số, lớp chép CI, bản cài khớp thẻ (AC-1 tới AC-6, AC-9) — thêm chiến dịch ghim lại (AC-7) và lời ghi chú cho kho nhận (AC-8). Bộ kiểm trên commit gộp thử chạy riêng ngoài lượt chấm."}
-  ]
+  "feature_plain": "Kho tiêu thụ nhận bản kit 3.3.0: hai hồ sơ được ký sau 3.2.0 tới tay họ trong một lần nâng, kèm ghi chú nói rõ phải làm gì khi nhận.",
+  "analyst_plain": "Hai phép kiểm (bộ kiểm vùng 3 của gói) xanh cả trên bản cũ lẫn bản mới: chúng giữ cho kit không hỏng chứ không chứng điều gì mới của mốc; chiều đỏ của chúng nằm ở các ca đột biến riêng.",
+  "decisions_plain": []
 }
