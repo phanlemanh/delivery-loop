@@ -38,3 +38,7 @@ Chú thích nhỏ dưới hình: «Hai lượt gọi người trong thiết kế
 xanh.»
 
 AC liên quan: AC-7 (nút 3), AC-1…AC-9 (nút 4), AC-9 (kiểm bản cài trên HEAD ở nút 4; kiểm theo thẻ ở nút 9).
+
+Giới hạn của hình (tác tử vẽ báo 29/11): 14 hình khối và 18 đường nối, vượt trần 9 nút / 12 mũi tên của
+`docs/reference/DIAGRAM-RULE.md` — giữ một hình vì đề bài đòi chín bước nối tiếp cộng ba nhánh rẽ đọc trong một lần nhìn
+(như hình mốc 3.2.0). Hỏi-2 không có ô rẽ riêng: hai mũi tên có nhãn ra từ nút 1. PNG xuất bằng Chrome headless.
