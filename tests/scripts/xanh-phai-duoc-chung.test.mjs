@@ -246,7 +246,7 @@ function kiemDaKyDocCu(goi = GOI_LANH) {
 test('XC-10 da-ky-doc-cu', () => { assert.deepEqual(kiemDaKyDocCu(), []); });
 test('XC-10-do da-ky-doc-moi', () => {
   assert.deepEqual(kiemDaKyDocCu(), [], 'bản lành phải xanh trước');
-  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const DA_KY_RE = /^(signed-off|machine-cleared)$/i;', 'const DA_KY_RE = /^$^/;');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const DA_KY_RE = new RegExp(`^(${require(\'../lib/workspace-record.cjs\').DA_THONG_CONG_2.join(\'|\')})$`, \'i\');', 'const DA_KY_RE = /^$^/;');
   assert.ok(kiemDaKyDocCu(goi).includes('khong_doc thừa ở hồ sơ đã ký'), kiemDaKyDocCu(goi).join(' | '));
 });
 
@@ -766,7 +766,7 @@ test('XC-10 ho-so-da-ky', async () => {
   const acc = path.join(KIT, '_acceptance');
   const { readdirSync } = await import('node:fs');
   const daKy = readdirSync(acc, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).filter(s => {
-    try { return /^status:\s*(signed-off|machine-cleared)\s*$/m.test(readFileSync(path.join(acc, s, 'contract.md'), 'utf8')); } catch (_) { return false; }
+    try { return new RegExp(`^status:\\s*(${DA_THONG_CONG_2.join('|')})\\s*$`, 'm').test(readFileSync(path.join(acc, s, 'contract.md'), 'utf8')); } catch (_) { return false; }
   });
   assert.ok(daKy.length > 50, `chỉ thấy ${daKy.length} hồ sơ đã ký`);
   const { spawn } = await import('node:child_process');

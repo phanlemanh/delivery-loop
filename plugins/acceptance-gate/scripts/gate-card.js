@@ -66,7 +66,7 @@ if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(slug)) { process.stderr.write('gate-car
 // (bảng rà: _acceptance/xanh-phai-duoc-chung/ra-soat-catch.md). Hồ sơ ĐÃ KÝ giữ cách đọc cũ — trần 1 MB, không danh
 // sách, không khối — để thẻ đã ký không đổi một byte (luật đề bài, câu hỏi chính sách đọc ở Cổng Phạm vi).
 const DOC_TEP = require('../lib/doc-tep.cjs');
-const DA_KY_RE = /^(signed-off|machine-cleared)$/i;
+const DA_KY_RE = new RegExp(`^(${require('../lib/workspace-record.cjs').DA_THONG_CONG_2.join('|')})$`, 'i');   // một nguồn: workspace-record
 let DA_KY_HS = false;
 const KHONG_DOC = new Map();
 const PHAN_TEP = { 'evidence-report.md': 'phán quyết, bảng eval và bằng chứng', 'run-log.jsonl': 'cạnh gãy, lối ra, dòng vật/thước, định tuyến máy', 'review-findings.md': 'mục trong và ngoài hợp đồng', 'decisions.jsonl': 'sổ quyết định', 'evals.yaml': 'tiêu chí đo và mã thoát đã khai', 'contract.md': 'hợp đồng', 'gap-probe.md': 'phản biện context sạch', 'config.yaml': 'cấu hình kho' };
