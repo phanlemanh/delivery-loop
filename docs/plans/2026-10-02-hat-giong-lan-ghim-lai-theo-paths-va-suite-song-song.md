@@ -61,3 +61,29 @@ không đi; không thay làn ghim.
 
 Bất kỳ một trong hai: (i) (a) xong và số đo tuần đầu cho làn/tuần ≥ 50 ở crm; (ii) owner gọi tên
 sau mốc kế được một kho nhận. Mở ô thì `Gốc:` trỏ hồ sơ điều tra + dòng run-log crm ở trên.
+
+## Ca đo thứ hai — onehub-inventory, 28/11 (issue #46)
+
+Ghi 29/11 từ issue phanlemanh/delivery-loop#46. Số dưới đây là số của issue, đo ở hàng 11 (hồ sơ `nhap-excel`) trong
+đợt `nen`, kit 3.1.x; phiên ghi KHÔNG đo lại. Nguồn: `onehub-inventory/_acceptance/nhap-excel/run-log.jsonl` (dòng
+`kind: repin`, nhánh `claude/agitated-dewdney-3cdf78`) và trang đo `.acceptance-runs/dieu-phoi-nen/` của kho ấy.
+
+- **Làn ghim `repin-20261128T091000Z`** (23 hồ sơ, 16:10–17:56): **106,4 phút**, 324 phép, 84 lệnh, ghim được 22/23.
+  **62 phút** trong đó là của hai hồ sơ thuộc hàng khác: `bo-kiem-chung-khi-dang-nhap` 42,4 phút ·
+  `khung-luoi-va-ngan-chi-tiet` 20,1 phút. Khoảng 48 phút đi vào ba phép săn ca chập chờn (lặp 20 lần, hãm CPU) và một bộ
+  trình duyệt đầy đủ — chạy lại chỉ vì hồ sơ của chúng nằm trong danh sách «cũ».
+- **Vòng chấm lại** 8, 9, 12 của hàng 11: mỗi vòng chạy đủ 26 phép, khoảng 18 phút; issue ước khoảng 8 phút nếu chỉ chạy
+  phép bị phần sửa chạm, tức phí khoảng 30 phút cho ba vòng (số ước).
+
+**Điều đã biết trên `ce86ecd7`** (phiên đánh giá issue, 29/11):
+- Món (a) đã có: dòng `kind: repin` mang `wall_s` và `so_lenh` (`repin-lane.mjs`, dòng ghi `kind: repin`) [đọc mã]. Số
+  106,4 phút và 84 lệnh ở trên đọc được chính nhờ món ấy.
+- Làn ghim vẫn chỉ có hai đơn vị: cả hồ sơ, hoặc bỏ cả hồ sơ khi cây bằng pin (`--skip-unchanged`); không có lối chạy theo
+  phép [đọc mã]. Tức ca này nằm ở tầng PHÉP — dưới tầng hồ sơ mà món (b) và hồ sơ `lan-ghim-lai-theo-paths` giải.
+- Vế «chấm lại chạy đủ 26 phép» có điều kiện: kit đã mang sang phép máy theo `paths` (lượt chấm 3 của vòng `va-loi-dot-nen`
+  mang sang 9/9), nhưng mang sang rơi về 0 khi `paths` chạm tệp ca dùng chung (lượt chấm 2 của cùng vòng: 0/9) [đã chạy:
+  đọc báo cáo lượt chấm thật của vòng ấy].
+
+**Đọc ca này với ngưỡng ở trên.** Ngưỡng (i) đo làn/tuần ở crm; ca Inventory là GIÁ một làn, không phải nhịp làn, nên không
+tự làm ngưỡng (i) đủ. Nó là ca đo đầu tiên cho câu hỏi tầng phép mà ô `lan-ghim-lai-giu-tron-loi-loi` đã hoãn kèm ngưỡng.
+Đổi xuống tầng phép vẫn phải giữ điều ADR 0014 chặn (làn chạy lại eval của hồ sơ, tiền lệ «hợp nhất 88 commit vẫn xanh»).

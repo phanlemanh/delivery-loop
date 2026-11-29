@@ -184,3 +184,24 @@ người vận hành giữ tươi (mục 4), mọi kho bật `stale_scope: paths
 **Đợt thử thứ hai (onehub-invest `dieu-phoi-dot0-cam-mau`, 23–26/10) vấp lại mục 1 — ngưỡng ĐỦ cho mục 1–4.** Đánh thức
 báo «giám sát không có nhịp sống» gần như mỗi lần lịch 30′ chạy; thêm một gốc thứ hai: phiên giám sát mở trước khi cài
 hay nâng gói thì hook không nạp (kit #403). Xem `docs/plans/2026-10-26-hat-giong-muoi-loi-kit-tu-dot-cam-mau-onehub-invest.md` mục 2.
+
+**Ca đo ở kho thứ hai cho mục 5 — onehub-inventory, 28/11 (issue #54).** Ghi 29/11 từ issue phanlemanh/delivery-loop#54;
+số của issue, đo ở phiên «khai vùng cho phép đo» của đợt `nen` (main `b9fcdd11`, kit 3.1.1), tệp đo
+`onehub-inventory/_acceptance/khai-vung-cho-phep-do/rang/{ke,va,tach,rong}.mjs` (nhánh dãy H, `f2879962`); phiên ghi
+KHÔNG đo lại.
+- Bộ lọc `stale_scope: paths` áp cho **31/88** hồ sơ. 57 hồ sơ còn lại rơi về luật cũ vì **61 phép thiếu `paths`** (42 phán
+  xét · 15 phép bộ chung · 4 tệp `rang/`) và **72 phép có `paths` bị từ chối** vì tệp đã dời chỗ.
+- Mức giảm trên ba PR lớn đang mở: **0**. Với diff cỡ nhỏ: 83 → 54 hồ sơ cũ. Vá hết các dòng `paths` thì **46 hồ sơ đã ký**
+  bị coi là cũ (khoảng 3,5 giờ máy ghim lại).
+- Ba ghi chú của issue: **K1** — tệp dời chỗ làm mục `paths` «không trỏ tới tệp» âm thầm, 33 hồ sơ mất bộ lọc từ 17/11 và
+  23/11 mà không gì đỏ · **K2** — phép bộ chung (`make check`, build, e2e) không có vật riêng mà vẫn bị đòi `paths` ·
+  **K3** — tệp bài và `rang/` mà `cmd` gọi không tự vào vùng của phép.
+
+Còn lại trên `ce86ecd7`, sau PR #56 (vòng `va-loi-dot-nen`): **K1 một nửa** — hồ sơ ĐANG chấm nay có cờ vàng «mục `paths`
+không khớp tệp nào» ở `s4-args` và trên thẻ (C6; ca VN-06 xanh) [đã chạy]; hồ sơ ĐÃ ký mất bộ lọc vẫn chỉ có một dòng NOTE
+«bộ lọc paths không áp (…) — giữ luật cũ» trong nhật ký lưới trước-gộp (`pre-merge-check.sh`), không đỏ, không cờ ở đâu
+khác [đọc mã]. **K2 còn**: một eval máy thiếu `paths` là cả hồ sơ về luật cũ (`evidence-core.cjs`, nhánh «eval máy thiếu
+`paths`») [đọc mã] — chính câu hỏi (a) ở trên. **K3 còn**: không chỗ nào suy vùng của phép từ tệp mà `cmd` gọi [đọc mã].
+
+Ngưỡng mục 5 đòi «kho thứ hai có tỉ lệ hồ sơ đã ký cũ > 50 %». Số của issue cho Inventory 83/88 cũ dưới diff nhỏ, nếu 88 là
+mẫu số hồ sơ đã ký; issue không nói rõ điều đó, nên phiên ghi KHÔNG tuyên ngưỡng đã đủ — người mở hàng đếm lại mẫu số trước.
