@@ -96,6 +96,9 @@ if (typeof evalListsOf !== 'function' || typeof moTaCanhBao !== 'function') die(
 const { parseEvals, expectedExits } = require_(path.join(agRoot, 'lib', 'eval-yaml.cjs'));
 // Bên đọc DUY NHẤT của nhãn cạnh gãy (chet · mu · vat) — s4-args GỌI nó, không chép luật.
 const nhanCanhGay = require_(path.join(agRoot, 'lib', 'nhan-canh-gay.cjs'));
+// Hồ sơ va-loi-dot-nen: tệp lệnh của eval (C1), paths vắng (C6), tự tính điểm rẽ (C7) — một nguồn với thẻ Cổng Bằng
+// chứng. Gốc acceptance-gate đời cũ không có lib → bỏ qua ba việc ấy, args như trước.
+const tepLenh = fs.existsSync(path.join(agRoot, 'lib', 'tep-lenh.cjs')) ? require_(path.join(agRoot, 'lib', 'tep-lenh.cjs')) : null;
 
 // ── Bảng trường bắt buộc: RÚT TỪ CHÍNH BÊN ĐỌC, không gõ tay ──────────────
 // Bên viết (script này) và bên đọc (acceptance-verify.js) từng trôi khỏi nhau:
@@ -134,7 +137,7 @@ const LONG_RUNNING = (() => {
 })();
 
 // ── evals: scalar qua parser dùng chung + list fields quét cục bộ ──────────
-const evals = parseEvals(evalsText, uniq([...REQ_STR, 'executor', 'expected', 'runs', 'long_running']));
+const evals = parseEvals(evalsText, uniq([...REQ_STR, 'executor', 'expected', 'runs', 'long_running', 'ref']));
 if (!evals.length) die('evals.yaml không có eval nào (hoặc không parse được)');
 // ── ô tự khai `status: not-run`: CÙNG hàm với làn ghim lại và bên đọc pin
 // (lib/evidence-core.cjs). Lượt chấm không thi hành ô ấy; tệp args GỌI TÊN nó để
@@ -213,6 +216,16 @@ for (const e of evals) {
     const val = resolveConfigKey(configText, ref.slice('config:'.length));
     if (!val) die(`ref không giải được trong config.yaml: ${ref} (eval ${e.id})`);
     e.ref = ref; e.cmd = val;
+  } else if (e.cmd && !e.ref) {
+    // C1 (hồ sơ va-loi-dot-nen): eval lệnh chữ mang `ref` = tệp lệnh mà CHÍNH bên đọc L2 nhận (lib/tep-lenh.cjs hỏi
+    // isAuthenticVerifier) — bước tổng hợp chép `verifier:` từ đây, không tự điền. `ref:` tự khai thì giữ. Không tệp nào
+    // được nhận → nói thẳng «không có nguồn» (workflow chốt đúng chữ ấy), không để bước tổng hợp bịa.
+    const t = tepLenh ? tepLenh.tepLenhCua(e.cmd, root) : { tep: null };
+    if (t.tep) e.ref = t.tep;
+    else if (tepLenh) {
+      e.refKhongNguon = true;
+      console.error(`s4-args: cảnh báo: eval ${e.id} là lệnh chữ không trỏ tệp lệnh nào bên đọc nhận — verifier sẽ ghi «không có nguồn»`);
+    }
   }
   // Răng hỏi-ngoài-inputs (hồ sơ thuoc-biet-truoc-khong-phan-duoc): hội đồng chỉ
   // đọc đúng các tệp trong `inputs` — không diff, không lệnh (lời giao việc ở
@@ -368,6 +381,13 @@ const diffTatCa = git('diff', '--name-only', `${diffBase}..HEAD`).split('\n').fi
       process.stderr.write(`s4-args: cảnh báo: eval ${e.id} dùng ${e.ref} — khoá thêm trong vòng này và chỉ hồ sơ này dùng.${cau}\n`);
     }
   }
+}
+// ── Cờ vàng C6/C7 (hồ sơ va-loi-dot-nen): mục paths không khớp tệp nào; tệp lệnh tự tính điểm rẽ nhánh. Không chặn —
+// thẻ Cổng Bằng chứng tính lại bằng CÙNG hàm trên cây sẽ ký.
+if (tepLenh) {
+  const cv = tepLenh.coVangEval({ root, slug: flags.slug, evalsText, configText });
+  for (const v of cv.pathsVang) console.error(`s4-args: cảnh báo: eval ${v.id} khai paths «${v.muc}» không khớp tệp nào`);
+  for (const m of cv.mergeBase) console.error(`s4-args: cảnh báo: eval ${m.id} — tệp lệnh ${m.tep} tự tính điểm rẽ nhánh (merge-base); sau khi gộp phép đo có thể xanh rỗng — đưa mốc so vào lệnh`);
 }
 // ── Lưới khuôn (hồ sơ khuon-loi, AC-11): kho khai bản đồ khuôn, vòng chạm vùng một nhóm mà evals.yaml không có eval
 // mang config:executors.design.khuon → dừng, không sinh tệp. Nhờ đó «màn ngoài khuôn bị trả lại» không phụ thuộc tác tử

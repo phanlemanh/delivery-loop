@@ -1,0 +1,125 @@
+schema_version: 1
+feature_slug: va-loi-dot-nen
+# Một tệp ca mới (tests/scripts/va-loi-dot-nen.test.mjs, node:test), tên ca = mã tiêu chí («VN-01 …» đo AC-1). Fixture do
+# mã sinh trong lượt (kho git tạm, evals.yaml, báo cáo do workflow chạy thật qua tests/workflows/harness.mjs, đợt mở bằng
+# CLI thật). `rang/chay.sh AC-n` chạy đúng các ca của tiêu chí và ĐÒI từng tên ca có dòng TAP «ok» — mẫu lọc không khớp
+# ca nào thì thoát 1. Mỗi ca «-do» chạy CHÍNH phép đo trên bản sao gói bị tiêm, sau khi bản lành xanh trên cùng fixture,
+# kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm. Không ca nào so với bản kit cũ ghim cứng.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/va-loi-dot-nen/rang/chay.sh AC-1
+    paths: [plugins/feature-loop/scripts/s4-args.mjs, plugins/acceptance-gate/lib/tep-lenh.cjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/scripts/va-loi-dot-nen.test.mjs, _acceptance/va-loi-dot-nen/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VN-01 ref-tep-lenh" (eval lệnh chữ `bash rang/x.sh` và `node t/y.test.mjs` mang ref = đường
+      tương đối gốc kho; đưa ref vào isAuthenticVerifier → ok), "VN-01 ref-tu-khai" (ref: tự khai giữ nguyên), "VN-01
+      config-nhu-cu" (eval config: chỉ có ref = chữ config: gốc và cmd đã giải, không refKhongNguon), "VN-01 khong-nguon"
+      (lệnh `true && echo x` → stderr nêu eval ấy «là lệnh chữ không trỏ tệp lệnh nào», refKhongNguon: true, không ref,
+      thoát 0), "VN-01 duoi-khac" (lệnh `node t/z.cjs`, tệp có thật do mã sinh → không ref, refKhongNguon: true, stderr nêu
+      eval), "VN-01 chot-verifier" (workflow chạy qua harness với args do s4-args sinh trên cùng fixture; tác tử tổng hợp giả
+      ghi `verifier: script` cho mọi khối → báo cáo ra: khối của từng eval mang verifier = ref của CHÍNH eval ấy, khối eval
+      refKhongNguon mang «không có nguồn»), "VN-01-do bo-dat-ref", "VN-01-do bo-loc-ben-doc", "VN-01-do bo-chot"; «# fail
+      0». Chiều đỏ: bản sao s4-args bỏ bước đặt ref → đỏ nêu «E2 thiếu ref»; bỏ phép lọc qua bên đọc → đỏ nêu «E5 mang ref
+      bên đọc không nhận»; bản sao workflow bỏ bước chốt → đỏ nêu «E2 verifier: script».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/va-loi-dot-nen/rang/chay.sh AC-2
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/va-loi-dot-nen.test.mjs, _acceptance/va-loi-dot-nen/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VN-02 khu-hoi" (khuôn rút từ marker CARRY-VERDICT-CELL của workflow; workflow chạy qua harness
+      với tác tử tổng hợp ghi ô mang sang là «PASS (carry)»; báo cáo ra mang ô đúng khuôn; gate-card --extract đếm eval đó là
+      đạt và có cờ mang sang nêu 1 eval), "VN-02 khong-pass" (ô «FAIL (mang từ vòng 2)» không được đếm), "VN-02 doc-cu"
+      (báo cáo viết tay có ô «PASS (mang từ vòng 3)» được đếm), "VN-02-do so-dung-chu", "VN-02 tra-lai" (thẻ trả lại liệt
+      «Eval chưa đạt» chỉ eval đỏ, không liệt eval mang sang — thêm sau lượt chấm 1, finding t1/t5), "VN-02-do
+      tra-lai-so-chu"; «# fail 0». Chiều đỏ: bản sao gate-card so đúng chữ PASS → khứ hồi đỏ nêu «đạt 1/2, mong 2/2»;
+      nhánh trả lại so đúng chữ PASS → thẻ liệt E1, E2.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/va-loi-dot-nen/rang/chay.sh AC-3
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/lib/out-of-contract.cjs, tests/scripts/va-loi-dot-nen.test.mjs, _acceptance/va-loi-dot-nen/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VN-03 co-muc" (workflow qua harness: một finding trong hợp đồng mức vừa, verdict vẫn PASS;
+      review-findings.md có mục theo khuôn IN-CONTRACT-ITEM-TEMPLATE; thẻ Cổng Bằng chứng in khối có tiêu đề, tệp:dòng và
+      AC), "VN-03 khong-muc" (cùng hồ sơ bỏ mục: HTML thẻ bằng HTML có mục trừ đúng khối mới), "VN-03 doc-cu" (review-findings
+      tự do hai gạch đầu dòng → bộ đọc ra 2 mục), "VN-03 da-ky" (cùng hồ sơ đổi status signed-off → thẻ không in khối),
+      "VN-03-do bo-khoi"; «# fail 0». Chiều đỏ: bản sao thẻ bỏ khối → ca co-muc
+      đỏ nêu «thẻ không in mục trong hợp đồng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/va-loi-dot-nen/rang/chay.sh AC-4
+    paths: [plugins/dispatch/scripts/ghi.mjs, plugins/dispatch/scripts/dot.mjs, tests/scripts/va-loi-dot-nen.test.mjs, _acceptance/va-loi-dot-nen/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VN-04 ghi-nha" (đợt mở bằng CLI thật, khoá cấp bằng bộ phát lịch thật, `nha` → đúng một dòng
+      loai nha có tai_nguyen, phien, slug, ma, luc), "VN-04 khong-khoa" (nha khi không khoá → số dòng sổ không đổi),
+      "VN-04 ben-doc" (dem --json, the khoi-tao --json, hoi, viec-cho trên sổ có dòng nha = trên sổ đã lọc bỏ), "VN-04-do
+      bo-ghi"; «# fail 0». Chiều đỏ: bản sao nhaKhoa bỏ lời ghi → ca đỏ nêu «không có dòng nha».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/va-loi-dot-nen/rang/chay.sh AC-5
+    paths: [plugins/acceptance-gate/lib/evidence-core.cjs, plugins/acceptance-gate/scripts/pre-merge-check.sh, tests/scripts/va-loi-dot-nen.test.mjs, _acceptance/va-loi-dot-nen/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VN-05 cham-paths" (kho git tạm, hồ sơ đã ký pin cũ, PR đổi src/a.js mà paths trỏ + một dòng
+      decisions.jsonl → pre-merge-check --base có VIOLATION stale cho hồ sơ, không có dòng NOTE tệp chữ), "VN-05 chi-chu"
+      (PR chỉ đổi decisions.jsonl → đúng dòng NOTE «sửa tệp chữ, không xét bằng chứng cũ», không VIOLATION), "VN-05 ngoai-diff"
+      (PR chỉ đổi src/a.js → hồ sơ không bị xét, như guard STALE-DIFF-SCOPE), "VN-05 phan-tep" (phanTepHoSo trả src/a.js
+      trong vat), "VN-05 config-yaml" (paths khai _acceptance/config.yaml; PR đổi config.yaml + một dòng decisions.jsonl →
+      hồ sơ vào nhánh xét theo lối A ở Cổng Phạm vi: KHÔNG còn dòng NOTE miễn xét; phép «bằng chứng cũ» vốn bỏ qua
+      _acceptance/** nên không thành VIOLATION — dòng sổ S3 fix), "VN-05-do bo-so-paths", "VN-05-do loc-acceptance" (bản
+      sao lọc bỏ _acceptance/** → ca config-yaml đỏ nêu «hồ sơ được miễn xét»); «# fail 0». Chiều đỏ: bản sao lib bỏ phép so paths ngoài thư mục hồ sơ → ca
+      cham-paths đỏ nêu «hồ sơ được miễn xét».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/va-loi-dot-nen/rang/chay.sh AC-6
+    paths: [plugins/acceptance-gate/lib/tep-lenh.cjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/va-loi-dot-nen.test.mjs, _acceptance/va-loi-dot-nen/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VN-06 muc-vang" (paths src/khong-co.ts → s4-args stderr nêu E1 và mục, thoát 0; thẻ hồ sơ
+      verified in một dòng nêu E1 → src/khong-co.ts), "VN-06 muc-khop" (paths khớp và _acceptance/<slug>/evidence/** → không
+      dòng nào), "VN-06-do bo-soat"; «# fail 0». Chiều đỏ: bản sao bỏ phép soát → ca muc-vang đỏ nêu «không có dòng paths
+      vắng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/va-loi-dot-nen/rang/chay.sh AC-7
+    paths: [plugins/acceptance-gate/lib/tep-lenh.cjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/va-loi-dot-nen.test.mjs, _acceptance/va-loi-dot-nen/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VN-07 tu-tinh" (tệp lệnh có `BASE=$(git merge-base origin/main HEAD)` → cờ nêu tệp ở s4-args
+      và thẻ), "VN-07 moc-dua" (tệp lệnh dùng `BASE="${1:?}"` → im), "VN-07 chu-thich" (merge-base chỉ trong dòng `#` → im),
+      "VN-07 config" (eval config: trỏ tệp lệnh tự tính → có cờ), "VN-07-do bo-do"; «# fail 0». Chiều đỏ: bản sao bỏ phép
+      dò → ca tu-tinh đỏ nêu «không có cờ merge-base».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: bash _acceptance/va-loi-dot-nen/rang/chay.sh AC-8
+    paths: [docs/adr/0028-bang-chung-cu-chi-keo-ho-so-khi-cham-tep-vat.md, docs/plans/**, plugins/acceptance-gate/skills/acceptance/references/eval-executors.md, plugins/feature-loop/workflows/acceptance-verify.js, _acceptance/va-loi-dot-nen/rang/**]
+    expected: >
+      exit 0; in «AC-8: đạt» khi đủ cả: ADR 0028 có tiêu đề «Sửa 2026-11-28» và các đoạn trước tiêu đề ấy bằng hệt bản ở
+      c3ecef50 (c3ecef50 là tổ tiên của nhánh chính sau khi gộp nên phép so chạy được ở mọi mốc sau); có đúng một tệp
+      docs/plans/*-hat-giong-*resume*.md có dòng `Gốc:` mà mọi đường dẫn trong dòng tồn tại; eval-executors.md có câu chứa
+      «merge-base» và «cờ vàng». Chiều đỏ: thiếu một điều → thoát 1 nêu đúng điều thiếu (chay.sh tự chạy ba bản tiêm trong
+      thư mục tạm, mỗi bản phải đỏ đúng thông điệp, trước khi in đạt).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/va-loi-dot-nen/rang/chay.sh AC-9
+    paths: [plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/lib/out-of-contract.cjs, plugins/acceptance-gate/lib/tep-lenh.cjs, tests/scripts/va-loi-dot-nen.test.mjs, _acceptance/va-loi-dot-nen/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VN-09 ho-so-da-ky" (mọi hồ sơ signed-off/machine-cleared của kho: --extract không có khoá
+      trong_hop_dong_vua, paths_vang, merge_base_tu_tinh; khoá mang_sang chỉ ở hồ sơ có hàng mang sang — in số hồ sơ đã
+      quét), "VN-09-do c3-moi-trang-thai" và "VN-09-do c6-moi-trang-thai" (bản sao thẻ tính C3 / C6 cho mọi trạng thái → đỏ
+      nêu một hồ sơ đã ký; fixture hồ sơ đã ký có mục mức vừa và paths vắng do mã sinh); và chay.sh chạy
+      thêm LMCMS_ONLY=LM13,LM20 của gate-card-lmcms.test.mjs và ca routing-baseline, thoát 0; «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

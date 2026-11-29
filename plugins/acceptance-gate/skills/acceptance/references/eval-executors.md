@@ -276,6 +276,10 @@ Three traps of a repo-rule script (the first row):
   base = HEAD the diff is empty and the check passes on nothing — in the re-pin
   lane too. Measure the state ("0 comments in the files this round touches",
   "0 key reads outside the one module allowed to read it"), not "lines added".
+  A command file that computes its own branch point (`git merge-base …`) is
+  this trap in disguise: `s4-args.mjs` and the Evidence Gate card raise a cờ
+  vàng (yellow flag) naming the eval and the file — pass the base into the
+  command instead (an argument or a pinned sha). The flag never blocks.
 - **Measuring the state goes red on a tree already dirty**: a red machine eval
   routes the round to REJECT and the baseline column does not rescue it. The
   script must be green on the current tree before it is accepted (positive

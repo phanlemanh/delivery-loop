@@ -64,7 +64,7 @@ test('TCG-7-duong eval bang duong dan tep di tron s4-args, L2, lan ghim lai', ()
   const lenh = 'bash _acceptance/demo/rang/do.sh';
   const d = khoThu({ cfgGoc: CFG(''), evalsDemo: EV(lenh), rang: true });
   const x = s4(d); assert.equal(x.status, 0, x.stderr);
-  const e1 = x.args.evals.find(e => e.id === 'E1'); assert.equal(e1.cmd, lenh); assert.ok(!('ref' in e1), 'eval duong dan khong duoc mang ref');
+  const e1 = x.args.evals.find(e => e.id === 'E1'); assert.equal(e1.cmd, lenh); assert.equal(e1.ref, '_acceptance/demo/rang/do.sh', 'eval duong dan mang ref = tep lenh (ho so va-loi-dot-nen, C1)');
   const core = req(path.join(AG, 'lib', 'evidence-core.cjs'));
   const ws = path.join(d, '_acceptance', 'demo'); const cfgP = path.join(d, '_acceptance', 'config.yaml'); const cfgT = readFileSync(cfgP, 'utf8');
   assert.equal(core.isAuthenticVerifier(lenh, ws, cfgP, cfgT).ok, true, 'L2 tu choi verifier la duong dan tep co that');

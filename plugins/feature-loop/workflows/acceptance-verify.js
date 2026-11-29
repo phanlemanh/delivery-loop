@@ -425,6 +425,77 @@ function chenKhungCarry(report, carriedForReport) {
   }
   return dong.join('\n')
 }
+// ── Hồ sơ va-loi-dot-nen: ba thứ tác tử tổng hợp từng viết tay, nay MÃ chốt theo khuôn đặt một chỗ ───────────────
+// C2 — ô phán quyết của hàng eval mang sang. Bên đọc là gate-card.js (đếm ô `PASS (mang từ vòng N)` là đạt). Ca khứ
+// hồi rút khuôn từ khối marker này (tests/scripts/va-loi-dot-nen.test.mjs, VN-02).
+// <<<CARRY-VERDICT-CELL
+const CARRY_VERDICT_CELL = 'PASS (mang từ vòng {N})'
+// CARRY-VERDICT-CELL>>>
+// C3 — một mục «## Trong hợp đồng» của review-findings.md. Bên đọc là parseTrongHopDong của lib/out-of-contract.cjs.
+// <<<IN-CONTRACT-ITEM-TEMPLATE
+const IN_CONTRACT_ITEM_TEMPLATE = '- **{title}** — `{file}:{line}` · {severity} · AC: {acRef}\n  {detail}'
+// IN-CONTRACT-ITEM-TEMPLATE>>>
+// C1 — dòng `verifier:` của từng khối `- eval: <id>` = `ref` của chính eval ấy (s4-args đặt), hoặc «không có nguồn»
+// khi s4-args khai `refKhongNguon`. Eval không có cả hai thì để nguyên. Không thêm dòng khối không có.
+function chotVerifier(report, evals) {
+  const muc = new Map()
+  for (const e of Array.isArray(evals) ? evals : []) {
+    if (e && e.ref) muc.set(String(e.id), String(e.ref))
+    else if (e && e.refKhongNguon) muc.set(String(e.id), 'không có nguồn')
+  }
+  if (!muc.size) return { text: report, doi: 0 }
+  let id = null
+  let doi = 0
+  const dong = String(report || '').split('\n').map(l => {
+    const m = l.match(/^-\s+eval:\s*(\S+)\s*$/)
+    if (m) { id = m[1]; return l }
+    if (/^\S/.test(l)) { id = null; return l }
+    const v = l.match(/^(\s+)verifier:(.*)$/)
+    if (!v || id === null || !muc.has(id)) return l
+    const moi = `${v[1]}verifier: ${muc.get(id)}`
+    if (moi !== l) doi += 1
+    return moi
+  })
+  return { text: dong.join('\n'), doi }
+}
+// C2 — ô thứ tư (phán quyết) của hàng `| <id> | … |` trong bảng kết quả, cho mọi eval mang sang, về đúng khuôn.
+// Hàng vắng thì không bịa hàng; vòng gốc không rõ thì giữ nguyên ô.
+function chuanHoaOMangSang(report, carried) {
+  const ds = (Array.isArray(carried) ? carried : []).filter(c => c && typeof c.carried_from_round === 'number')
+  if (!ds.length) return report
+  const vong = new Map(ds.map(c => [String(c.id), c.carried_from_round]))
+  return String(report || '').split('\n').map(l => {
+    const m = l.match(/^(\|\s*)(E\w+)(\s*\|[^|]*\|[^|]*\|)([^|]*)(\|.*)$/)
+    if (!m || !vong.has(m[2])) return l
+    return `${m[1]}${m[2]}${m[3]} ${CARRY_VERDICT_CELL.replace('{N}', String(vong.get(m[2])))} ${m[5]}`
+  }).join('\n')
+}
+// C3 — dựng thân mục «## Trong hợp đồng» bằng mã từ các finding trong hợp đồng (đã qua bác bỏ). Không finding nào → tệp
+// giữ nguyên. Mục vắng → chèn trước «## Ngoài hợp đồng», hoặc cuối tệp.
+function dungMucTrongHopDong(findings, items) {
+  const ds = Array.isArray(items) ? items : []
+  if (!ds.length || !findings) return findings
+  const than = ds.map(f => IN_CONTRACT_ITEM_TEMPLATE
+    .replace('{title}', String(f.title || '').replace(/\n/g, ' '))
+    .replace('{file}', String(relFile(f) || f.file || ''))
+    .replace('{line}', f.line == null ? '?' : String(f.line))
+    .replace('{severity}', String(f.severity || ''))
+    .replace('{acRef}', String(f.acRef || ''))
+    .replace('{detail}', String(f.detail || f.rationale || '').replace(/\n/g, ' '))).join('\n')
+  const dong = String(findings).split('\n')
+  const dau = dong.findIndex(l => /^## Trong hợp đồng/.test(l))
+  if (dau !== -1) {
+    let het = dau + 1
+    while (het < dong.length && !/^## /.test(dong[het])) het += 1
+    dong.splice(dau + 1, het - dau - 1, '', ...than.split('\n'), '')
+    return dong.join('\n')
+  }
+  const ngoai = dong.findIndex(l => /^## Ngoài hợp đồng/.test(l))
+  const khoi = ['## Trong hợp đồng', '', ...than.split('\n'), '']
+  if (ngoai !== -1) dong.splice(ngoai, 0, ...khoi)
+  else dong.push('', ...khoi)
+  return dong.join('\n')
+}
 const OOC_ITEM_TEMPLATE = `<<<OOC-ITEM-TEMPLATE\n- **{title}**\n  Người dùng thấy gì: {plain}\n  Căn cứ: {can_cu}\n  file: \`{file}\`\n  severity: {severity}\n  Đề xuất: {proposal}\nOOC-ITEM-TEMPLATE>>>`
 
 // Chỉ dẫn viết căn cứ (hồ sơ bang-ngoai-n-co-can-cu) — MỘT nguồn: lời nhắc phân loại chèn nguyên khối này, và
@@ -2140,7 +2211,7 @@ run_id cua TUNG eval: chep NGUYEN VAN tu map nay — JS da tinh san va DA GHI va
 EVAL CARRY-FORWARD (P1 — delta staleness khong cham paths cua cac eval nay, round nay KHONG chay lai): moi item van la MOT block eval PASS trong bang + Evidence, ghi run_id va verified_at NGUYEN VAN tu payload (id da nam trong run-log tu round goc), exit_code: 0, verifier = field ref, THEM dong "carried_from_round: <N>" va ghi chu 1 dong "carry-forward tu round <N> — delta khong cham paths cua eval". Item ui-check co field screenshot/observed/network_observed trong payload = KHUNG CUA LUOT GOC (cung run_id, anh con tren dia): ghi NGUYEN VAN ba field do vao block carried ("observed: |" roi tung dong noi dung thut le) — may se chen neu ban bo sot; item KHONG co cac field do thi KHONG ghi screenshot:/observed: (may khong bia khung): ${JSON.stringify(carriedForReport)}` : ''}
 A/B BASELINE: moi block eval may ghi them field "baseline: <green|red|n-a>" lay tu field "baseline" trong ket qua may o tren (green=pass tren code cu diffBase, red=fail tren code cu nghia la eval CO phan biet, n-a=khong chay duoc tren baseline). Field baseline DUNG TU green/red/n-a, TUYET DOI KHONG ghi exit-code so o day hay trong section Analyst — hook L1 CONSISTENCY se chan oan report PASS neu thay token exit khac 0.${baselineHaTang ? `\nBASELINE BLOCKED HA TANG: ${baselineHaTang}. Mo dau section Analyst bang dong "baseline: BLOCKED ha tang — ${baselineHaTang}"; moi field baseline ghi n-a; danh sach eval khong-phan-biet ben duoi KHONG do duoc o round nay.` : ''}${baselineKhongDo.length ? `\nBASELINE KHONG DO (lenh baseline khong chay hoac khong ra ket qua — field baseline cua chung la n-a): trong section Analyst them muc "Baseline khong do", MOI lenh mot dong "- <cmd>: <ly_do>" chep NGUYEN VAN: ${JSON.stringify(baselineKhongDo)}` : ''}
 Them section "## Analyst" ngay sau bang ket qua: liet ke eval KHONG-PHAN-BIET (pass tren CA HEAD lan baseline, chung minh harness chu khong phai feature; nen viet lai de assert hanh vi moi hoac xac nhan la regression-guard co chu y): ${JSON.stringify(nonDiscriminating)}. ${runBaseline ? 'Rong thi ghi "none — moi eval feature deu red tren baseline (co phan biet)".' : `BASELINE ROUND NAY KHONG DO LAI (P2 — evals.yaml khong doi tu lan baseline cuoi${carriedAnalyst && typeof carriedAnalyst.fromRound === 'number' ? `, round ${carriedAnalyst.fromRound}` : ''}): mo dau section Analyst bang dong "carried tu round ${carriedAnalyst && typeof carriedAnalyst.fromRound === 'number' ? carriedAnalyst.fromRound : 'truoc'} — baseline khong do lai round nay"; field "baseline:" cua tung block eval ghi "n-a" (round nay khong do).`} Lenh suite xanh-ca-hai-phia la regression-guard binh thuong, KHONG liet ke.
-VARIANCE-N: eval co field "runs" > 1 = eval NGAU NHIEN (da chay nhieu lan, gop lai). Voi eval do ghi them "runs: <N>" va "pass_rate: <passes>/<runs>" (dang phan so vd "4/5" — DUNG so exit). Eval khong co runs hoac runs=1 (deterministic) KHONG ghi pass_rate. Eval co field "variance": true (pass_rate khac 0 va khac full) → tin hieu PHUONG SAI: feature ngau nhien chua on dinh; verdict tong DA la PENDING-JUDGMENT; ghi eval do vao section moi "## Variance" kem pass_rate de NGUOI quyet nguong o Gate 2 (giong judgment item). Eval deterministic ma variance=true = test flaky/racy → cung vao "## Variance", ghi ro "flaky".\nDinh nghia eval (ghi "verifier:" = field "ref" — config: ref GOC, hook L2 chi chap nhan config: ref hoac script path, KHONG ghi lenh resolved): ${JSON.stringify(args.evals.map(e => ({ id: e.id, criterion: e.criterion, executor: e.executor, ref: e.ref, expected: e.expected, evidence_required: e.evidence_required })))}\nJudge panels (DE XUAT — ghi de xuat panel + rationale tung judge, de human_override TRONG cho moi item; T3 thi MOI judgment item deu cho human). QUAN TRONG format: trong section judge, ghi vote dang "- <lens>: FAIL — <rationale>" / "- <lens>: PASS — ...", TUYET DOI KHONG dung chuoi "verdict: FAIL" (hook L1 CONSISTENCY scan token nay trong report PASS) — moi dissent phai hien thi day du, khong duoc om/viet lai. Panel co "carried": true (P3) = inputs khong doi tu round "fromRound" (hash khop) nen KHONG cham lai: ghi ro "panel giu nguyen tu round <fromRound> — inputs khong doi, khong cham lai; rationale xem round do", votes carried chi co lens+verdict (ghi "- <lens>: <verdict> (r<fromRound>)"). Panel co "ungrounded": true = eval KHONG khai input nao nen KHONG hoi dong nao duoc cham (votes rong la DUNG, khong phai thieu du lieu): ghi ro "khong khai input — may khong co can cu, nguoi quyet o Cong 2" va de human_override TRONG; TUYET DOI khong ghi no nhu mot muc da dat: ${JSON.stringify(panels)}\n\nSau do soan NOI DUNG file thu hai review-findings.md — TRA VE trong field "findings", KHONG ghi file (informational, NGOAI hook — TUYET DOI khong them section/field nao cua no vao evidence-report.md).\nFile nay chia theo ket qua SCOPE-TRIAGE, moi finding ghi title, file:line, severity, detail, source:\n- "## Trong hợp đồng" — findings da map duoc vao AC; moi dong ghi them "AC: <acRef>". Findings: ${JSON.stringify(triaged.filter(f => f.inContract && !f.unverified))}\n- "## Ngoài hợp đồng — người quyết ở Gate 2" — findings THAT nhung khong AC nao phu. Mo dau ngan bang DUNG mot cau: "Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa." Roi MOI MUC viet DUNG khuon duoi day, KHONG doi thu tu dong, KHONG bo dau gach dau dong hay hai dau sao (bo doc lai file nay bang may — sai khuon la khoi bien mat khoi the, khong bao loi):\n${OOC_ITEM_TEMPLATE}\n{plain} chep NGUYEN VAN truong plain (cot "Nguoi dung gap gi" the Cong 2 in ra cho nguoi quyet doc); {can_cu} chep NGUYEN VAN truong can_cu (cot "Can cu"; rong thi de trong sau dau hai cham); {proposal} chep NGUYEN VAN tu truong proposal cua finding — gia tri hop le: ${OOC_GLOSS}. TUYET DOI khong doi sang gia tri khac. Findings: ${JSON.stringify(triaged.filter(f => !f.inContract && !f.unclassified))}\nCARRIED (T5 — muc ngoai hop dong tu round TRUOC, round nay KHONG cham lai): ${carriedFindings.length ? `${carriedFindings.length} muc — MAY tu chen vao muc "## Ngoài hợp đồng" sau khi ban tra ve, mang nhan "(r<N>)"; KHONG in lai cac muc nay (titles: ${JSON.stringify(carriedFindings.map(c => c.title))})` : "khong co"}\n${triaged.some(f => f.unclassified) ? '- "## Chưa phân loại (triage-failed)" — buoc phan loai pham vi hong nen KHONG finding nao duoc coi la trong hop dong; mo dau bang dong "phân loại phạm vi không chạy được — không lỗi nào bị máy tự sửa, người xem lại toàn bộ". Findings: ' + JSON.stringify(triaged.filter(f => f.unclassified)) + '\n' : ''}- Finding co unverified=true liet ke RIENG duoi heading VIET DUNG NGUYEN VAN "## Chưa adversarial-verify (refuter chết)" (bat buoc muc ##: heading khac cap hoac dong tran se lam cac muc nay bi may doc nham thanh finding ngoai-hop-dong tren the): ${JSON.stringify(confirmedFindings.filter(f => f.unverified))}\n${coverageCluster ? `Cuoi file ghi DUNG mot dong co: "⚠ Cụm ngoài vùng phủ: ${coverageCluster.count}/${coverageCluster.total} lỗi rơi vào file không bộ đo nào phủ (${coverageCluster.files.join(', ')}) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi."\n` : 'Cuoi file ghi DUNG mot dong: "Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm)." TUYET DOI khong bia co canh bao.\n'}Tra ve {report, findings} — hai CHUOI NOI DUNG day du, khong phai duong dan.`,
+VARIANCE-N: eval co field "runs" > 1 = eval NGAU NHIEN (da chay nhieu lan, gop lai). Voi eval do ghi them "runs: <N>" va "pass_rate: <passes>/<runs>" (dang phan so vd "4/5" — DUNG so exit). Eval khong co runs hoac runs=1 (deterministic) KHONG ghi pass_rate. Eval co field "variance": true (pass_rate khac 0 va khac full) → tin hieu PHUONG SAI: feature ngau nhien chua on dinh; verdict tong DA la PENDING-JUDGMENT; ghi eval do vao section moi "## Variance" kem pass_rate de NGUOI quyet nguong o Gate 2 (giong judgment item). Eval deterministic ma variance=true = test flaky/racy → cung vao "## Variance", ghi ro "flaky".\nDinh nghia eval (ghi "verifier:" = field "ref" — config: ref GOC hoac duong tep lenh, hook L2 chi chap nhan config: ref hoac script path, KHONG ghi lenh resolved; eval co "refKhongNguon": true ghi "verifier: không có nguồn" — KHONG tu bia nguon; may chot lai dong nay sau khi ban tra ve): ${JSON.stringify(args.evals.map(e => ({ id: e.id, criterion: e.criterion, executor: e.executor, ref: e.ref, ...(e.refKhongNguon ? { refKhongNguon: true } : {}), expected: e.expected, evidence_required: e.evidence_required })))}\nJudge panels (DE XUAT — ghi de xuat panel + rationale tung judge, de human_override TRONG cho moi item; T3 thi MOI judgment item deu cho human). QUAN TRONG format: trong section judge, ghi vote dang "- <lens>: FAIL — <rationale>" / "- <lens>: PASS — ...", TUYET DOI KHONG dung chuoi "verdict: FAIL" (hook L1 CONSISTENCY scan token nay trong report PASS) — moi dissent phai hien thi day du, khong duoc om/viet lai. Panel co "carried": true (P3) = inputs khong doi tu round "fromRound" (hash khop) nen KHONG cham lai: ghi ro "panel giu nguyen tu round <fromRound> — inputs khong doi, khong cham lai; rationale xem round do", votes carried chi co lens+verdict (ghi "- <lens>: <verdict> (r<fromRound>)"). Panel co "ungrounded": true = eval KHONG khai input nao nen KHONG hoi dong nao duoc cham (votes rong la DUNG, khong phai thieu du lieu): ghi ro "khong khai input — may khong co can cu, nguoi quyet o Cong 2" va de human_override TRONG; TUYET DOI khong ghi no nhu mot muc da dat: ${JSON.stringify(panels)}\n\nSau do soan NOI DUNG file thu hai review-findings.md — TRA VE trong field "findings", KHONG ghi file (informational, NGOAI hook — TUYET DOI khong them section/field nao cua no vao evidence-report.md).\nFile nay chia theo ket qua SCOPE-TRIAGE, moi finding ghi title, file:line, severity, detail, source:\n- "## Trong hợp đồng" — findings da map duoc vao AC; moi dong ghi them "AC: <acRef>". Findings: ${JSON.stringify(triaged.filter(f => f.inContract && !f.unverified))}\n- "## Ngoài hợp đồng — người quyết ở Gate 2" — findings THAT nhung khong AC nao phu. Mo dau ngan bang DUNG mot cau: "Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa." Roi MOI MUC viet DUNG khuon duoi day, KHONG doi thu tu dong, KHONG bo dau gach dau dong hay hai dau sao (bo doc lai file nay bang may — sai khuon la khoi bien mat khoi the, khong bao loi):\n${OOC_ITEM_TEMPLATE}\n{plain} chep NGUYEN VAN truong plain (cot "Nguoi dung gap gi" the Cong 2 in ra cho nguoi quyet doc); {can_cu} chep NGUYEN VAN truong can_cu (cot "Can cu"; rong thi de trong sau dau hai cham); {proposal} chep NGUYEN VAN tu truong proposal cua finding — gia tri hop le: ${OOC_GLOSS}. TUYET DOI khong doi sang gia tri khac. Findings: ${JSON.stringify(triaged.filter(f => !f.inContract && !f.unclassified))}\nCARRIED (T5 — muc ngoai hop dong tu round TRUOC, round nay KHONG cham lai): ${carriedFindings.length ? `${carriedFindings.length} muc — MAY tu chen vao muc "## Ngoài hợp đồng" sau khi ban tra ve, mang nhan "(r<N>)"; KHONG in lai cac muc nay (titles: ${JSON.stringify(carriedFindings.map(c => c.title))})` : "khong co"}\n${triaged.some(f => f.unclassified) ? '- "## Chưa phân loại (triage-failed)" — buoc phan loai pham vi hong nen KHONG finding nao duoc coi la trong hop dong; mo dau bang dong "phân loại phạm vi không chạy được — không lỗi nào bị máy tự sửa, người xem lại toàn bộ". Findings: ' + JSON.stringify(triaged.filter(f => f.unclassified)) + '\n' : ''}- Finding co unverified=true liet ke RIENG duoi heading VIET DUNG NGUYEN VAN "## Chưa adversarial-verify (refuter chết)" (bat buoc muc ##: heading khac cap hoac dong tran se lam cac muc nay bi may doc nham thanh finding ngoai-hop-dong tren the): ${JSON.stringify(confirmedFindings.filter(f => f.unverified))}\n${coverageCluster ? `Cuoi file ghi DUNG mot dong co: "⚠ Cụm ngoài vùng phủ: ${coverageCluster.count}/${coverageCluster.total} lỗi rơi vào file không bộ đo nào phủ (${coverageCluster.files.join(', ')}) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi."\n` : 'Cuoi file ghi DUNG mot dong: "Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm)." TUYET DOI khong bia co canh bao.\n'}Tra ve {report, findings} — hai CHUOI NOI DUNG day du, khong phai duong dan.`,
   { label: 'synthesize:report', phase: 'Synthesize', schema: REPORT_SCHEMA, ...vaiOpt('synthesize') }
 )
 
@@ -2195,8 +2266,8 @@ return {
   // run_id trong report với log, nên log phải nằm trên đĩa trước report.
   runLog: (ghiLoaiVang(runLogLines), runLogLines),
   runLogWriteFailed,
-  report: chot.loi ? '' : chot.text,
+  report: chot.loi ? '' : chotVerifier(chuanHoaOMangSang(chot.text, carriedForReport), args.evals).text,
   // Mục carry do MÁY chèn (AC-3) — chỉ khi tác tử trả bản findings; rỗng = tác tử chết, lượt chạy lại.
-  findings: chot.loi || !(report && report.findings) ? '' : chenMucCarry(report.findings, carriedFindings),
+  findings: chot.loi || !(report && report.findings) ? '' : dungMucTrongHopDong(chenMucCarry(report.findings, carriedFindings), rejectFindings),
   ...khoaLoaiVang(),
 }

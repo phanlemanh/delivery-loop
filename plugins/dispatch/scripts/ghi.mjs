@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { daGopTrenNhanhChinh, DA_THONG, trangThaiHopDong } from './phat-lich.mjs';
-import { docJson, ghiJsonNguyenTu, phienCuaCwd, timThuMucDot } from './dot.mjs';
+import { docJson, ghiJsonNguyenTu, ghiSuKien, phienCuaCwd, timThuMucDot } from './dot.mjs';
 import { ghiNhatKy } from './hang.mjs';
 import { docHangViec, kiemDon, kiemTraLoi, kiemYeuCau } from './hinh-dang.mjs';
 import { docVai, laGiamSat } from './vai.mjs';
@@ -110,6 +110,9 @@ export function nhaKhoa(cwd, ten, { ma = null, haTang = null } = {}) {
   if (chu?.phien !== day.id) throw new Error(`nha: khoá ${taiNguyen} không do ${day.id} giữ (${chu?.phien ?? '?'})`);
   ghiKetQuaNha(thuMuc, taiNguyen, { ma: maSo, haTang: typeof haTang === 'string' && haTang !== '' ? haTang : null });
   fs.rmSync(d, { recursive: true, force: true });
+  // Hồ sơ va-loi-dot-nen (C4): sổ đợt có dòng `cap` mỗi lần cấp mà không có dòng nào khi nhả — giám sát không biết lượt
+  // nào đã xong. Một dòng `nha` sau khi khoá đã nhả; khoá vắng thì đã thoát ở trên, không ghi.
+  ghiSuKien(thuMuc, { loai: 'nha', tai_nguyen: taiNguyen, phien: day.id, slug: chu?.slug ?? null, ma: maSo });
   return `nha: đã nhả ${taiNguyen}${taiNguyen !== ten ? ` (loại ${ten})` : ''}`;
 }
 

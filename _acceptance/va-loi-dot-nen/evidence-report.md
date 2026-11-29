@@ -1,0 +1,197 @@
+---
+schema_version: 2
+feature_slug: va-loi-dot-nen
+verdict: PASS
+failed_evals: []
+reason:
+verified_by: fresh-context verification subagent
+enforcement_mode: strict
+bypass_used: false
+verified_commit: 3619201fc1292c1af61a90e7937b13f18347a6c1
+human_signoff: Phan Le Manh 2026-11-29
+---
+
+# Evidence Report: va-loi-dot-nen
+
+| Eval | Criterion | Executor | Verdict |
+|---|---|---|---|
+| E1 | AC-1 | test | PASS (mang từ vòng 2) |
+| E2 | AC-2 | test | PASS (mang từ vòng 2) |
+| E3 | AC-3 | test | PASS (mang từ vòng 2) |
+| E4 | AC-4 | test | PASS (mang từ vòng 2) |
+| E5 | AC-5 | test | PASS (mang từ vòng 2) |
+| E6 | AC-6 | test | PASS (mang từ vòng 2) |
+| E7 | AC-7 | test | PASS (mang từ vòng 2) |
+| E8 | AC-8 | script | PASS (mang từ vòng 2) |
+| E9 | AC-9 | test | PASS (mang từ vòng 2) |
+
+## Evidence
+
+Chín eval E1–E9 mang sang từ vòng 2: delta không chạm paths của chúng, vòng này không chạy lại. Mỗi khối giữ nguyên run_id và verified_at của lượt gốc.
+
+- eval: E1
+  run_id: minted-va-loi-dot-nen-E1-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/va-loi-dot-nen/rang/chay.sh
+  verified_at: 2026-11-28T17:25:56Z
+  carried_from_round: 2
+  output: |
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+- eval: E2
+  run_id: minted-va-loi-dot-nen-E2-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/va-loi-dot-nen/rang/chay.sh
+  verified_at: 2026-11-28T17:25:56Z
+  carried_from_round: 2
+  output: |
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+- eval: E3
+  run_id: minted-va-loi-dot-nen-E3-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/va-loi-dot-nen/rang/chay.sh
+  verified_at: 2026-11-28T17:25:56Z
+  carried_from_round: 2
+  output: |
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+- eval: E4
+  run_id: minted-va-loi-dot-nen-E4-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/va-loi-dot-nen/rang/chay.sh
+  verified_at: 2026-11-28T17:25:56Z
+  carried_from_round: 2
+  output: |
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+- eval: E5
+  run_id: minted-va-loi-dot-nen-E5-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/va-loi-dot-nen/rang/chay.sh
+  verified_at: 2026-11-28T17:25:56Z
+  carried_from_round: 2
+  output: |
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+- eval: E6
+  run_id: minted-va-loi-dot-nen-E6-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/va-loi-dot-nen/rang/chay.sh
+  verified_at: 2026-11-28T17:25:56Z
+  carried_from_round: 2
+  output: |
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+- eval: E7
+  run_id: minted-va-loi-dot-nen-E7-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/va-loi-dot-nen/rang/chay.sh
+  verified_at: 2026-11-28T17:25:56Z
+  carried_from_round: 2
+  output: |
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+- eval: E8
+  run_id: minted-va-loi-dot-nen-E8-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/va-loi-dot-nen/rang/chay.sh
+  verified_at: 2026-11-28T17:25:56Z
+  carried_from_round: 2
+  output: |
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+- eval: E9
+  run_id: minted-va-loi-dot-nen-E9-r2
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/va-loi-dot-nen/rang/chay.sh
+  verified_at: 2026-11-28T17:25:56Z
+  carried_from_round: 2
+  output: |
+    carry-forward tu round 2 — delta khong cham paths cua eval
+
+### Lệnh suite (hồi quy)
+
+- cmd: bash tests/scripts/run-tests.sh --manh bash
+  run_id: minted-va-loi-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_bas-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+- cmd: bash tests/scripts/run-tests.sh --manh mjs:1/3
+  run_id: minted-va-loi-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__c1a79c-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+- cmd: bash tests/scripts/run-tests.sh --manh mjs:2/3
+  run_id: minted-va-loi-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__376d1c-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+- cmd: bash tests/scripts/run-tests.sh --manh mjs:3/3
+  run_id: minted-va-loi-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__b44527-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+- cmd: bash tests/hooks/run-tests.sh
+  run_id: minted-va-loi-dot-nen-SUITE-bash_tests_hooks_run_tests_sh-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+- cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:1 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
+  run_id: minted-va-loi-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__d30305-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+- cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:2 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
+  run_id: minted-va-loi-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__838f95-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+- cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:3 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
+  run_id: minted-va-loi-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__513534-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+- cmd: bash tests/workflows/run-tests.sh
+  run_id: minted-va-loi-dot-nen-SUITE-bash_tests_workflows_run_tests_sh-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+- cmd: node plugins/acceptance-gate/scripts/product-map.mjs --root . --check
+  run_id: minted-va-loi-dot-nen-SUITE-node_plugins_acceptance_gate_scripts_pro-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+- cmd: node tests/scripts/kiem-ban-cai.ca.mjs --chi-luot-moc
+  run_id: minted-va-loi-dot-nen-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r3
+  exit_code: 0
+  verified_at: 2026-11-28T18:35:27Z
+
+## Known limits
+
+## Ngoài hợp đồng
+
+## Analyst
+
+carried tu round 2 — baseline khong do lai round nay
+
+Không có eval nào bị liệt kê là không-phân-biệt: danh sách rỗng. Mọi eval ghi baseline n-a vì vòng này không đo lại; các lệnh suite xanh cả hai phía là regression-guard bình thường.
+
+## Variance
+
+none — every multi-run eval is uniform
+
+## Iterations
+
+Round 1: lượt chấm 1 đạt 9/9 eval, một lỗi trong hợp đồng (thẻ trả lại liệt nhầm eval mang sang) đã sửa ở a8a2b711.
+Round 2: 9/9 eval đạt nhưng bị trả lại chỉ vì sổ known-limits thiếu hàng (P179); đã ghi chín hàng của hồ sơ vào sổ ở 3619201f.
+Round 3: E1–E9 mang sang từ round 2 (delta không chạm paths của chúng), 11 lệnh suite chạy lại đều xanh. Verdict PASS.
