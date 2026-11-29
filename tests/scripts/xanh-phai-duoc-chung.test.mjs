@@ -249,3 +249,49 @@ test('XC-10-do da-ky-doc-moi', () => {
   const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const DA_KY_RE = /^(signed-off|machine-cleared)$/i;', 'const DA_KY_RE = /^$^/;');
   assert.ok(kiemDaKyDocCu(goi).includes('khong_doc thừa ở hồ sơ đã ký'), kiemDaKyDocCu(goi).join(' | '));
 });
+
+// ══ AC-3 — git hỏng không bị trình như «mọi tệp đo vắng» (vòng vá Ngoài-4, Ngoài-7, Ngoài-8) ═══════
+const EVALS_PATHS = 'schema_version: 1\nfeature_slug: x\nevals:\n'
+  + '  - id: E1\n    criterion: AC-1\n    executor: test\n    cmd: config:executors.test.suite\n    expected: thoat 0\n    paths: [src/a.js, src/vang.js]\n'
+  + '  - id: E2\n    criterion: AC-1\n    executor: test\n    cmd: bash scripts/chay.sh\n    expected: thoat 0\n    paths: [src/a.js]\n';
+const CO_C6 = 'Phép đo khai đo tệp không có trong kho';
+function hoSoPaths({ coGit }) {
+  const hs = hoSo({ tep: { 'evals.yaml': EVALS_PATHS } });
+  mkdirSync(path.join(hs.d, 'src'), { recursive: true });
+  writeFileSync(path.join(hs.d, 'src', 'a.js'), 'a\n');
+  if (coGit) {
+    execFileSync('git', ['init', '-q', '-b', 'main', hs.d]);
+    git(hs.d, 'config', 'user.email', 't@t.t'); git(hs.d, 'config', 'user.name', 'T');
+    git(hs.d, 'add', '-A'); git(hs.d, 'commit', '-qm', 'goc');
+  }
+  return hs;
+}
+function kiemGitHong(goi = GOI_LANH) {
+  const hs = hoSoPaths({ coGit: false });
+  const TL = require_(path.join(goi, 'acceptance-gate', 'lib', 'tep-lenh.cjs'));
+  const cv = TL.coVangEval({ root: hs.d, slug: 'x', evalsText: EVALS_PATHS, configText: CONFIG });
+  const loi = [];
+  if (cv.pathsVang.length) loi.push('mọi mục báo vắng');
+  if (!cv.khongDoc || !/git ls-files/.test(cv.khongDoc)) loi.push(`khongDoc «${cv.khongDoc}»`);
+  const ex = chayThe(hs, { gate: 2, extract: true, goi });
+  if (!(ex.khong_doc || []).some(k => /git ls-files/.test(k.ly_do))) loi.push(`thẻ thiếu dòng git ls-files: ${JSON.stringify(ex.khong_doc)}`);
+  if (chayThe(hs, { gate: 2, goi }).includes(CO_C6)) loi.push('thẻ vẫn in cờ C6');
+  return loi;
+}
+test('XC-03 git-hong', () => { assert.deepEqual(kiemGitHong(), []); });
+test('XC-03 git-lanh', () => {
+  const hs = hoSoPaths({ coGit: true });
+  const html = chayThe(hs, { gate: 2 });
+  assert.ok(html.includes(CO_C6) && html.includes('E1 → src/vang.js'), 'cờ C6 phải in như cũ');
+  assert.equal(chayThe(hs, { gate: 2, extract: true }).khong_doc, undefined);
+});
+test('XC-03 co-vang-nem', () => {
+  const goi = banSaoTiem('acceptance-gate/lib/tep-lenh.cjs', 'function coVangEval({ root, slug, evalsText, configText, files }) {', "function coVangEval({ root, slug, evalsText, configText, files }) { throw new Error('tiem co vang');");
+  const ex = chayThe(hoSoPaths({ coGit: true }), { gate: 2, extract: true, goi });
+  assert.ok((ex.khong_doc || []).some(k => k.nguon.endsWith('co-vang') && /tiem co vang/.test(k.ly_do)), JSON.stringify(ex.khong_doc));
+});
+test('XC-03-do git-hong-rong', () => {
+  assert.deepEqual(kiemGitHong(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/lib/tep-lenh.cjs', "if (!g.ds) return { pathsVang: [], mergeBase, khongDoc: g.loi };", '');
+  assert.ok(kiemGitHong(goi).includes('mọi mục báo vắng'), kiemGitHong(goi).join(' | '));
+});
