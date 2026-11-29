@@ -1,4 +1,9 @@
-# Đề bài — Inventory nhận kit Mốc A (thẻ `v3.2.0` đã có; CHƯA mở phiên)
+# Đề bài — Inventory nhận kit Mốc A (thẻ `v3.2.0` đã có; GIỮ LẠI từ 29/11, không mở)
+
+> **GIỮ LẠI 29/11.** Chủ kho gõ «Duyệt kế hoạch» ở phiên giữ đợt (kế hoạch `ke-hoach-xu-ly-issue-ton-dong.md`, mục 5.3):
+> Inventory nâng MỘT lần lên mốc gom vòng vá và vòng gốc (`de-bai-moc-gom-va-va-goc.md`), không lên `v3.2.0` trước. Tệp này
+> KHÔNG dùng để mở phiên nữa; khi thẻ mốc gom có, phiên giữ đợt viết lại đề bài nâng từ tệp này (bảng khoá, ghi chú phát
+> hành của cả hai mốc). Phần dưới giữ nguyên làm nguồn.
 
 Viết 28/11/2026, phiên giữ đợt (Mac Studio). **Trạng thái: SẴN SÀNG, chưa mở.** Thẻ `v3.2.0` gắn
 28/11 19:30 (+07) vào commit gộp `c3ecef50` của PR mốc #42; phiên giữ đợt đã kiểm: `tests` xanh trên commit gộp, kiểm bản

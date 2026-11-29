@@ -1,8 +1,11 @@
-# Kế hoạch xử lý 20 issue còn mở của kho kit — TRÌNH chủ kho, chưa duyệt
+# Kế hoạch xử lý 20 issue còn mở của kho kit — ĐÃ DUYỆT 29/11
 
 Soạn 29/11/2026, phiên giữ đợt (Mac Studio). Chủ kho bảo 29/11: «Lập kế hoạch cho phiên "Kiểm và đánh giá 22 issue còn mở
 của kho kit" trình tôi». Nguồn: `migration/danh-gia-issue-ton-dong-2026-11-29.md` (phiên `danh-gia-issue`, đo trên
-`ce86ecd7`). **Trạng thái: TRÌNH.** Chưa bước nào dưới đây được làm, trừ mục «Đã xong».
+`ce86ecd7`). **Trạng thái: ĐÃ DUYỆT** — chủ kho gõ «Duyệt kế hoạch» ở phiên giữ đợt 29/11, theo cả ba khuyến nghị của mục 5: #49 vào
+vòng gốc (kèm điểm dừng một lượt gọi) · #7 trước, gói điều phối sau Mốc B · một mốc gom vòng vá và vòng gốc, Inventory nâng
+một lần. Lời duyệt này KHÔNG phải lời duyệt cổng của vòng nào: bước 1 vẫn do chủ kho gõ ở phiên vòng gốc; lời gộp và lời
+đóng issue (bước 4, 5) vẫn gõ khi tới bước. Tiến độ từng bước ghi ở sổ đợt `TRANG-THAI.md`.
 
 ## 1. Một phút
 
