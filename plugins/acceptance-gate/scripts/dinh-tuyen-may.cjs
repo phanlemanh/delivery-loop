@@ -108,6 +108,7 @@ const { tieuDeGoc, cungMuc } = ooc;
 // Đề xuất (token máy) của một dòng sổ, từ chữ người sau dấu hai chấm — thẻ dùng cho dòng máy.
 const deXuatCua = decision => GLOSS_TOKEN[String(decision || '').replace(/^[^:]*:\s*/, '').trim()] || '';
 
+const laNang = f => String((f && f.severity) || '').trim().toLowerCase() === 'high';
 // Kế hoạch thuần (không I/O) — bên CLI và test cùng gọi.
 function keHoach({ contract, evidence, findings, ledger, config, runLog }) {
   if (!docKhoa(config).bat) return { tat: true };
@@ -119,9 +120,11 @@ function keHoach({ contract, evidence, findings, ledger, config, runLog }) {
   // Dòng người theo số ghi trước một lượt chấm: mục người từng quyết có thể đã đổi số — máy không ghi đè.
   if (g.soCu.length && chuaCo) return { cu: { luot: g.luotCuoi, so: g.soCu } };
   const lech = g.moCoi.filter(m => m.may === DAU_MAY).map(m => ({ n: m.n, cu: m.tieu_de, moi: m.n && p.findings[m.n - 1] ? p.findings[m.n - 1].title : '(không còn mục ở vị trí này)' }));
-  const ghi = [];
-  p.findings.forEach((f, i) => { if (!g.gan[i] && TOKEN_MAY.includes(f.proposal)) ghi.push({ n: i + 1, token: f.proposal, f }); });
-  return { lech, ghi };
+  // Mục mức NẶNG không bao giờ được máy tự ghi giới hạn (hồ sơ xanh-phai-duoc-chung AC-9, issue #45): mất dữ liệu, dữ
+  // liệu cá nhân là việc khó đảo — về tay người, kể cả khi chính máy đề xuất known-limits/wont-fix.
+  const ghi = [], nang = [];
+  p.findings.forEach((f, i) => { if (!g.gan[i] && TOKEN_MAY.includes(f.proposal)) { if (laNang(f)) nang.push(i + 1); else ghi.push({ n: i + 1, token: f.proposal, f }); } });
+  return { lech, ghi, nang };
 }
 
 const soDong = t => (t === '' ? 0 : t.split('\n').length - (t.endsWith('\n') ? 1 : 0));
@@ -209,6 +212,7 @@ function chay(argv) {
     console.error('dinh-tuyen-may: dòng máy trỏ mục đã đổi — ' + k.lech.map(x => `Ngoài-${x.n}: dòng máy «${x.cu}» ≠ mục hiện tại «${x.moi}»`).join(' · '));
     return 2;
   }
+  for (const n of k.nang || []) console.log(`không định tuyến: Ngoài-${n} mức nặng — người quyết`);
   if (!k.ghi.length) { console.log('dinh-tuyen-may: 0 mục'); return 0; }
   const now = new Date();
   const base = soDong(ledger);
@@ -231,6 +235,6 @@ function chay(argv) {
   return 0;
 }
 
-module.exports = { KHOA, DAU_MAY, KHUON_DONG, VE, docKhoa, veTruot, soNhan, docDinhTuyen, keHoach, themNotes, lenhDao, tieuDeGoc, cungMuc, deXuatCua, soatLech };
+module.exports = { laNang, KHOA, DAU_MAY, KHUON_DONG, VE, docKhoa, veTruot, soNhan, docDinhTuyen, keHoach, themNotes, lenhDao, tieuDeGoc, cungMuc, deXuatCua, soatLech };
 
 if (require.main === module) process.exit(chay(process.argv.slice(2)));

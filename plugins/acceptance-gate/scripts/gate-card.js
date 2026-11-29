@@ -1556,7 +1556,9 @@ if (ooc.findings.length) {
   const NHOM = ['Cần anh quyết', 'Máy khuyên — chỉ đổi khi anh nghĩ khác', 'Máy đã định tuyến'];
   // «Máy khuyên» = mọi token đề xuất hợp lệ trừ mở hợp đồng mới — rút từ MỘT nguồn OOC-PROPOSALS, không chép tay.
   const KHUYEN = new Set(outOfContract.PROPOSALS.filter(p => p !== 'new-contract'));
-  const nhomCua = (f, fi) => (dtmMay(fi) ? 2 : KHUYEN.has(f.proposal) ? 1 : 0);
+  // Mục mức nặng của hồ sơ đang trình ký luôn ở «Cần anh quyết» (hồ sơ xanh-phai-duoc-chung AC-9, #45) — hồ sơ đã ký giữ nhóm cũ.
+  const nangCanNguoi = f => dangTrinhKy && String(f.severity || '').trim().toLowerCase() === 'high';
+  const nhomCua = (f, fi) => (dtmMay(fi) ? 2 : nangCanNguoi(f) ? 0 : KHUYEN.has(f.proposal) ? 1 : 0);
   const hang = ooc.findings.map((f, fi) => ({ f, fi, g: nhomCua(f, fi) }));
   // <<<XEP-NHOM
   hang.sort((a, b) => a.g - b.g || a.fi - b.fi);

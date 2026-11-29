@@ -756,6 +756,6 @@ test('XC-09 khong-nang', () => {
 });
 test('XC-09-do bo-ve-nang', () => {
   assert.deepEqual(kiemMucNang(), [], 'bản lành phải xanh trước');
-  const goi = banSaoTiem('acceptance-gate/scripts/dinh-tuyen-may.cjs', 'if (laNang(f)) { nang.push(i + 1); return; }', '');
+  const goi = banSaoTiem('acceptance-gate/scripts/dinh-tuyen-may.cjs', 'if (laNang(f)) nang.push(i + 1); else ghi.push(', 'ghi.push(');
   assert.ok(kiemMucNang(goi).includes('Ngoài-1 bị máy định tuyến'), kiemMucNang(goi).join(' | '));
 });
