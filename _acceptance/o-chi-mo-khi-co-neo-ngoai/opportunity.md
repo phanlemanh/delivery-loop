@@ -262,6 +262,16 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-11-28-hat-giong-tong-ket-dot-nen-onehub-inventory.md` — 26–28/11 đợt `nen` của onehub-inventory (kit
   3.1.x): chín lỗi kit C1–C9 kiểm lại trên `main` `36d29fed`, cả chín còn; làm lại sau chấm đạt là chặng đắt nhất; tám chỗ
   thiếu B1–B8 đối chiếu với các hạt giống đã có.
+- `docs/plans/2026-11-29-hat-giong-chieu-do-cua-bai-da-ky-chet-am-tham.md` — 28/11 onehub-inventory (issue #55): phép E6
+  của hồ sơ đã ký `don-no-bo-kiem` phá thử vào tệp kho đã bỏ khỏi git, chiều đỏ chết âm thầm tới làn ghim 22/23.
+- `docs/plans/2026-11-29-hat-giong-giam-sat-chu-dong-phan-con-lai.md` — 10–11/11 đợt `nen` (issue #5): phần đã thành bản
+  uỷ quyền (ADR 0030, DL6, V1), bốn loại quyền còn «vẫn hỏi chủ kho» và bốn lệnh chưa ở sổ nào.
+- `docs/plans/2026-11-29-hat-giong-goi-phan-hoi-2-37-0-onehub-invest.md` — 11–13/11 onehub-invest (issue #6): tám mục — hai
+  đã có hạt giống, một đổi một phần trong mã, một còn nguyên, bốn chưa đối chiếu được vì kho gửi không có bản sao ở đây.
+- `docs/plans/2026-11-29-hat-giong-bang-be-mat-luc-cat-luot.md` — 29/11 onehub-inventory: bốn hàng cùng thêm giao diện vào hồ
+  sơ căn ngoài bản đồ khuôn; 16/70 hàng lộ trình khai cùng mô-đun giao diện, phụ thuộc chỉ theo dữ liệu.
+- `docs/plans/2026-11-29-hat-giong-khong-co-later-mo-coi.md` — 29/11 onehub-inventory: bốn lát «Later» của hai hợp đồng đã
+  ký, 0/70 dòng lộ trình; thứ tự chỉ còn ở mục G-2811-15 của sổ luật (khoảng dòng 3 100).
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
