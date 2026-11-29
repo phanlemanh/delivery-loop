@@ -62,7 +62,7 @@ function hoSo({ status = 'verified', tep = {} } = {}) {
   for (const [f, s] of Object.entries({ ...mac, ...tep })) {
     if (s === null) continue;
     const p = path.join(ws, f);
-    if (s && typeof s === 'object' && s.thuMuc) { mkdirSync(p, { recursive: true }); continue; }
+    if (s && typeof s === 'object' && s.thuMuc) { rmSync(p, { force: true }); mkdirSync(p, { recursive: true }); continue; }
     writeFileSync(p, s);
   }
   return { d, ws, slug: 'x' };

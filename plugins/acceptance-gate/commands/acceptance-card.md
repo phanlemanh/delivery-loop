@@ -85,6 +85,9 @@ Steps:
    - `evals.yaml không phải YAML chuẩn — công cụ khác của kho (Bun.YAML, PyYAML) sẽ không đọc được; kit vẫn đọc theo dòng, không chặn:` → cờ vàng trên thẻ Cổng Phạm vi và thẻ Cổng Bằng chứng: tệp tiêu chí có chỗ viết sai cú pháp YAML chuẩn; cờ nêu từng chỗ bằng số dòng và tên lớp (chữ đứng sau nháy đóng, thoát sai trong nháy kép, …); kit vẫn đọc theo dòng nên phán quyết không đổi — việc kế là sửa các dòng ấy để công cụ khác của kho đọc được.
    - `Không kiểm được YAML chuẩn của evals.yaml — bộ dò của kit không nạp được.` → cờ vàng: bản kit đang chạy thiếu bộ dò, thẻ không biết tệp tiêu chí có chuẩn hay không.
 
+   Từ hồ sơ xanh-phai-duoc-chung thêm một khối, cũng mã thoát 0, một lời thuật:
+   - `Thẻ không đọc được — các phần dưới có thể đang thiếu` → khối đỏ ở cuối thẻ (cả hai cổng, chỉ hồ sơ CHƯA ký): một tệp của hồ sơ có mà máy không đọc được (quá cỡ, không có quyền, là một thư mục), hoặc một bước dựng thẻ gặp lỗi; mỗi dòng nêu tệp hay bước, nguyên nhân, và phần thẻ đang thiếu vì nó. Tệp chưa có (hồ sơ chưa tới bước ấy) không lên khối. Việc kế là sửa đúng tệp ấy rồi dựng thẻ lại — đừng ký trên phần thẻ đang thiếu. `--extract` mang cùng danh sách ở khoá `khong_doc`. Hồ sơ đã ký giữ cách đọc cũ nên không bao giờ có khối này.
+
 3. **Extract** the bits to translate (gate auto-detected: `evidence-report.md`
    present → Gate 2, else Gate 1):
    `node <gate-card.js> --root . --slug <slug> --extract`

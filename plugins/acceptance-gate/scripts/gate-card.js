@@ -59,13 +59,38 @@ if (!slug) { process.stderr.write('gate-card: --slug required\n'); process.exit(
 // slug must be a single safe path segment — no traversal / separators
 if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(slug)) { process.stderr.write('gate-card: invalid --slug (expect one name, got "' + slug + '")\n'); process.exit(2); }
 
-const MAX = 1024 * 1024; // cap artifact reads at 1MB (the card parses only small fields)
-const read = p => { try { if (fs.statSync(p).size > MAX) { process.stderr.write('gate-card: ' + p + ' too large, skipped\n'); return ''; } return fs.readFileSync(p, 'utf8'); } catch (_) { return ''; } };
+// ── Bên đọc ba trạng thái (hồ sơ xanh-phai-duoc-chung, lát A) ─────────────────────────────────────────────────
+// `read(p)` giữ chữ ký trả chuỗi cho mọi chỗ gọi, nhưng đi qua bộ đọc chung lib/doc-tep.cjs: tệp VẮNG (hồ sơ chưa tới
+// bước ấy) im như cũ; tệp có mà KHÔNG ĐỌC ĐƯỢC (quá trần, quyền, thư mục, lỗi khác) vào MỘT danh sách in thành một khối
+// «Thẻ không đọc được» ở cuối thẻ. Chỗ bắt lỗi nào làm một phần thẻ im thành rỗng thì gọi `ghiLoi` vào cùng danh sách
+// (bảng rà: _acceptance/xanh-phai-duoc-chung/ra-soat-catch.md). Hồ sơ ĐÃ KÝ giữ cách đọc cũ — trần 1 MB, không danh
+// sách, không khối — để thẻ đã ký không đổi một byte (luật đề bài, câu hỏi chính sách đọc ở Cổng Phạm vi).
+const DOC_TEP = require('../lib/doc-tep.cjs');
+const DA_KY_RE = /^(signed-off|machine-cleared)$/i;
+let DA_KY_HS = false;
+const KHONG_DOC = new Map();
+const PHAN_TEP = { 'evidence-report.md': 'phán quyết, bảng eval và bằng chứng', 'run-log.jsonl': 'cạnh gãy, lối ra, dòng vật/thước, định tuyến máy', 'review-findings.md': 'mục trong và ngoài hợp đồng', 'decisions.jsonl': 'sổ quyết định', 'evals.yaml': 'tiêu chí đo và mã thoát đã khai', 'contract.md': 'hợp đồng', 'gap-probe.md': 'phản biện context sạch', 'config.yaml': 'cấu hình kho' };
+const ghiKhongDoc = (nguon, ly_do, phan) => { if (!DA_KY_HS && !KHONG_DOC.has(nguon)) KHONG_DOC.set(nguon, { nguon, ly_do, phan }); };
+const ghiLoi = (ma, phan, e) => ghiKhongDoc(`lỗi dựng thẻ: ${ma}`, String((e && e.message) || e).split('\n')[0].slice(0, 200), phan);
+const read = p => {
+  const r = DOC_TEP.docTep(p, { max: DA_KY_HS ? DOC_TEP.CO_CHU : DOC_TEP.tranCua(p) });
+  if (r.trang_thai === 'co') return r.noi_dung;
+  if (r.trang_thai === 'khong-doc') {
+    process.stderr.write('gate-card: ' + p + ' — ' + r.ly_do + '\n');
+    const rel = path.relative(path.resolve(root), path.resolve(p)) || p;
+    ghiKhongDoc(rel, r.ly_do, PHAN_TEP[path.basename(p)] || 'phần đọc từ tệp này');
+  }
+  return '';
+};
+const khongDocJson = () => (!DA_KY_HS && KHONG_DOC.size ? { khong_doc: [...KHONG_DOC.values()] } : {});
+const khoiKhongDoc = () => (DA_KY_HS || !KHONG_DOC.size ? '' : `<div data-khoi="khong-doc"><div class="lab">${esc(MSG_KHONG_DOC)}</div>${[...KHONG_DOC.values()].map(k => `<div class="flag fred">${esc(k.nguon)} — ${esc(k.ly_do)} · phần thẻ bị ảnh hưởng: ${esc(k.phan)}</div>`).join('')}</div>`);
 // Lỗi dựng khối «Khuôn» → MỘT cờ gọi tên lỗi, thẻ vẫn dựng xong (khoi-khuon-tren-the-cong AC-7).
 const loiKhuon = e => ({ dong: [], co: [`không dựng được khối Khuôn: ${e && e.message ? e.message : e}`] });
 const dir = path.join(root, '_acceptance', slug);
+// Trạng thái hồ sơ đọc TRƯỚC mọi tệp khác (trần 1 MB như cũ, không ghi danh sách): nó quyết cách đọc của cả thẻ.
+DA_KY_HS = DA_KY_RE.test(((DOC_TEP.docTep(path.join(dir, 'contract.md'), { max: DOC_TEP.CO_CHU }).noi_dung.match(/^---\r?\n[\s\S]*?^status\s*:\s*["']?([A-Za-z-]+)/m)) || [])[1] || '');
 const contract = read(path.join(dir, 'contract.md'));
-const evalsT = read(path.join(dir, 'evals.yaml'));
+const evalsT =read(path.join(dir, 'evals.yaml'));
 const report = read(path.join(dir, 'evidence-report.md'));
 const probeT = read(path.join(dir, 'gap-probe.md'));
 
@@ -94,6 +119,8 @@ const MSG_HO_SO_HONG   = 'gate-card: hồ sơ hỏng';
 // (khuôn gmpick), không gõ literal — đổi chữ mà quên test là đỏ ngay.
 const MSG_OOC_SUSPECT = 'mục «Ngoài hợp đồng» có chữ nhưng máy không đọc ra finding nào — sai khuôn OOC-ITEM-TEMPLATE, khối đang bị GIẤU khỏi thẻ; soi review-findings.md trước khi ký';
 const MSG_PROPOSAL_LA = 'đề xuất không đọc được';
+// Tiêu đề khối «không đọc được» (hồ sơ xanh-phai-duoc-chung AC-2) — chữ thuật ở commands/acceptance-card.md.
+const MSG_KHONG_DOC = 'Thẻ không đọc được — các phần dưới có thể đang thiếu';
 // Hai cờ khối «Nền hạ tầng» trên thẻ Cổng Phạm vi (thuoc-co-cua AC-8) — chữ thuật ở commands/acceptance-card.md.
 const NEN_DO_FLAG = 'Nền hạ tầng có chân ĐỎ — đỏ ở đây không phải lỗi của vòng này; quyết nó trong gói này trước khi duyệt.';
 // Nhãn mục «Dòng vàng» của duong-nen.md (hồ sơ nen-khong-tinh-tep-cua-vong): tệp/vi phạm của CHÍNH vòng —
@@ -105,7 +132,7 @@ const THUOC_VAT_HONG_FLAG = 'Không đọc được dòng đếm vật/thước 
 // Cờ danh sách không đọc được (hồ sơ evals-sat-le-doc-du AC-8) — chữ thuật ở commands/acceptance-card.md.
 // Bên đọc là MỘT bộ đọc ở lib (danhSachKhongDoc): cờ hiện ở Cổng Phạm vi, TRƯỚC khi một lượt chấm bị đốt.
 const DANH_SACH_KHONG_DOC_FLAG = 'Tệp tiêu chí có danh sách máy không đọc được — lượt chấm sẽ thiếu đúng các trường này; viết lại thành danh sách rồi dựng thẻ lại:';
-const danhSachKhongDocCua = d => { try { return typeof evidenceCore.danhSachKhongDoc === 'function' ? evidenceCore.danhSachKhongDoc(read(path.join(d, 'evals.yaml'))) : []; } catch (_) { return []; } };
+const danhSachKhongDocCua = d => { try { return typeof evidenceCore.danhSachKhongDoc === 'function' ? evidenceCore.danhSachKhongDoc(read(path.join(d, 'evals.yaml'))) : []; } catch (e) { ghiLoi('danh-sach-khong-doc', 'cờ «danh sách máy không đọc được»', e); return []; } };
 // Cờ evals.yaml không phải YAML chuẩn (hồ sơ bo-doc-ho-so-khoan-dung AC-3): kit vẫn đọc theo dòng, cờ chỉ NÓI RA chỗ
 // công cụ khác của kho sẽ vấp. Bộ dò nạp mềm — vắng/lỗi thì thẻ vẫn dựng, mang cờ «không kiểm được».
 const YAML_KHONG_CHUAN_FLAG = 'evals.yaml không phải YAML chuẩn — công cụ khác của kho (Bun.YAML, PyYAML) sẽ không đọc được; kit vẫn đọc theo dòng, không chặn:';
@@ -251,7 +278,7 @@ if (!contract.trim()) {
 // Purity note: gate-card is otherwise a pure file reader. git is touched ONLY
 // when --glossary-base is passed, so every existing call site is unchanged.
 let glossaryLib = null;
-try { glossaryLib = require(path.join(__dirname, '..', 'lib', 'context-glossary.js')); } catch (_) {}
+try { glossaryLib = require(path.join(__dirname, '..', 'lib', 'context-glossary.js')); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') ghiLoi('thuat-ngu', 'khối từ vựng', e); }
 const glossaryText = read(path.join(root, 'CONTEXT.md'));
 const glossaryPresent = !!glossaryText.trim();
 let glossaryDelta = null;      // [{term, added}] | null = not computed
@@ -271,7 +298,7 @@ if (glossaryPresent && glossaryLib) {
 let plain = null;
 if (plainPath && fs.existsSync(plainPath)) {
   try { plain = JSON.parse(read(plainPath)); }
-  catch (e) { process.stderr.write('gate-card: ignoring malformed --plain (' + e.message + ') — rendering without overlay\n'); plain = null; }
+  catch (e) { process.stderr.write('gate-card: ignoring malformed --plain (' + e.message + ') — rendering without overlay\n'); ghiLoi('ban-dich', 'chữ dịch của thẻ — thẻ đang in chữ gốc', e); plain = null; }
 }
 
 // ---- parsers ----
@@ -300,7 +327,7 @@ function chotMay(dir) {
   const evalsText = read(path.join(dir, 'evals.yaml'));
   if (!evalsText.trim()) return rong;
   let recs = [];
-  try { recs = evalYamlLib.parseEvals(evalsText, ['executor', 'status', 'criterion']); } catch (_) { return rong; }
+  try { recs = evalYamlLib.parseEvals(evalsText, ['executor', 'status', 'criterion']); } catch (e) { ghiLoi('chot-may', 'cờ chốt máy khi ghim lại', e); return rong; }
   const theoAc = new Map();   // Map giữ thứ tự chèn = thứ tự xuất hiện trong evals.yaml
   for (const e of recs) {
     const ac = String(e.criterion || '').trim();
@@ -598,7 +625,7 @@ if (gate === '1') {
   let canCu = null; try { canCu = require('./can-cu-s1.cjs'); } catch (_) { canCu = null; }
   const ccDraft = /^draft$/i.test(status);
   // Luật sản phẩm của kho (bat-bien-san-pham): chữ + cờ rút ở luat-san-pham.cjs; kho không có tệp → không đổi gì.
-  let luatG1 = null; try { luatG1 = require('./luat-san-pham.cjs').theCong1({ root, entries: ledger.entries, draft: ccDraft }); } catch (_) { luatG1 = null; }
+  let luatG1 = null; try { luatG1 = require('./luat-san-pham.cjs').theCong1({ root, entries: ledger.entries, draft: ccDraft }); } catch (e) { luatG1 = null; if (e.code !== 'MODULE_NOT_FOUND') ghiLoi('luat-san-pham-1', 'khối luật sản phẩm', e); }
   // Dòng «đã tra tri thức» (hồ sơ thiet-ke-nap-tri-thuc): kho không khai tri_thuc → null, thẻ không đổi một byte. Vắng
   // mô-đun ở kho đã khai → một cờ vàng nói ra, không chặn (fail-visible).
   let ttG1 = null, ttLoi = null;
@@ -872,7 +899,7 @@ if (gate === '1') {
   // ── Bảng trạng thái ↔ sổ màn (dac-ta-ux-doc-so-man AC-8): chỉ ở kho có lệnh đọc màn, hồ sơ nháp. Khối THÔNG TIN —
   // không vào routing.hoi, không đổi câu gộp, không vào --extract; kho không có lệnh đọc → null, thẻ không đổi một byte.
   let soManG1 = null;
-  try { soManG1 = require('./so-man.cjs').theCong1({ root, contractTxt: contract }); } catch (e) { process.stderr.write(`gate-card: khối sổ màn không dựng được: ${e.message}\n`); }
+  try { soManG1 = require('./so-man.cjs').theCong1({ root, contractTxt: contract }); } catch (e) { process.stderr.write(`gate-card: khối sổ màn không dựng được: ${e.message}\n`); if (e.code !== 'MODULE_NOT_FOUND') ghiLoi('so-man', 'khối bảng trạng thái ↔ sổ màn', e); }
   // Câu gộp MÁY SINH cho Cổng 1 — đặt SAU mọi nguồn cờ đỏ và TRƯỚC --extract
   // (thứ tự khai có thật: blindSpot 349 · roiBac 401 · rangHong/mienDo ~549).
   // Ô duy nhất của cổng này là CHỮ QUYẾT: thẻ sạch → điền sẵn «duyệt»; có cờ
@@ -890,7 +917,7 @@ if (gate === '1') {
   const DA_KHEP_G1 = G1_CO_THE_KHEP && daKhepTu(quetHoSo().hit);
   const DA_KHEP_G1_VI = DA_KHEP_G1 && (quetHoSo().hit || {}).nghi ? 'đã nghỉ' : 'đã chấm bởi thực tế';
   const oneShotG1 = DA_KHEP_G1 ? null : `${ONE_SHOT_CMD_APPROVE} ${slug} ${(roiBac || g1Blocked) ? '___' : 'duyệt'}`;
-  if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 1, feature, tier, blind_spot: blindSpot ? { kind: blindSpot.kind, suspect: blindSpot.suspect, parsed: blindSpot.parsed, lines: blindSpot.lines, heading: blindSpot.heading } : null, co_hop_dong: coHD, will_do: willDo.map(x => ({ id: x.id, gwt: x.gwt })), wont_do: wontDo.map(x => ({ id: x.id, gwt: x.gwt })), scope: oosItems.map(x => ({ id: x.id, text: x.text })), coverage: covLines, coverage_missing: !covPresent || !covLines.length, glossary_delta: { present: glossaryPresent, computed: glossaryDelta !== null, error: glossaryDeltaErr, terms: glossaryDelta || [] }, one_shot: oneShotG1, goal_line: DA_KHEP_G1 ? null : goalLine(slug), routing: { hoi: DA_KHEP_G1 ? [] : ['duyệt hay sửa', ...(ccDraft ? ccCauHoi.map(d => d.nhan) : [])], bao: [] }, roi_bac: { on: roiBac, reason: roiBacReason }, gap_probe: { present: gpPresent, verdict: gpPresent ? (gpVerdict || null) : null, p0: gpP0, p1: gpP1, p2: gpP2, rows: gpRows.map(r => ({ sev: r.sev, artifact: r.artifact, summary: r.summary, disposition: r.disposition })), parse_dropped: gpDropped, descoped: !!gpDescope }, decisions: decsAll.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, can_cu: { ...(ccMacKy ? { mac_ky: ccMacKy.map(d => ({ id: d.id, decision: d.e.decision, ...baVeRut(d.e), khuyen: d.e.can_cu.khuyen, loi_khac: d.e.can_cu.loi_khac, loai_cau: d.mac_ky.loai_cau, lop: d.mac_ky.lop })), kiem_mau: !!cc.kiem_mau } : {}), cau_hoi: ccCauHoi.map(d => ({ nhan: d.nhan, id: d.id, decision: d.e.decision, ...baVeRut(d.e), khuyen: d.e.can_cu.khuyen, loi_khac: d.e.can_cu.loi_khac, kho_dao: d.e.can_cu.kho_dao === true })), da_quyet: ccMayQuyet.map(d => ({ id: d.id, decision: d.e.decision, ...baVeRut(d.e), nguon: d.e.can_cu.nguon, tep: d.e.can_cu.tep || null, trich: d.e.can_cu.trich || null, loi_chet: d.e.can_cu.loi_chet || null, ghi_chu: d.ghi_chu || null, ...(d.e.can_cu.tri_thuc !== undefined ? { tri_thuc: d.e.can_cu.tri_thuc } : {}) })), do: cc.do.map(d => ({ id: d.id, ma: d.ma, thong_diep: d.thong_diep })), doi_truoc: cc.doi_truoc, bi_thay: cc.bi_thay, goc: cc.goc }, design_pass: dp.present ? { material: dp.material, context: dp.context, context_label: CONTEXT_LABEL[dp.context] || null, scenes: dp.scenes, reaction: dp.reaction, reaction_label: REACTION_LABEL[dp.reaction] || null, options: dp.options, host_embed: he, flags: dpFlags } : { present: false }, uat_threshold: ut, cong_gia_tri: { mien_do_co_nguoi_dung: mienDoCoNguoiDung }, ui_observed: uiObserved, chot_may: { ac_khong: cmG1.ac_khong, ac_khong_mo: cmG1.ac_khong_mo }, duong_do: { applicable: ddApplicable, present: ddPresent, lines: ddLines, descoped: ddDescope ? ddDescope.id : null }, nen, luat: luatG1 ? luatG1.khoa : { co_tep: false }, ...(ttG1 ? { tri_thuc: ttG1.khoa } : {}), ...(sanTk ? { san_thiet_ke: sanTk } : {}), ...(khuonG1 ? { khuon_g1: khuonG1 } : {}) }, null, 2), 0); }
+  if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 1, ...khongDocJson(), feature, tier, blind_spot: blindSpot ? { kind: blindSpot.kind, suspect: blindSpot.suspect, parsed: blindSpot.parsed, lines: blindSpot.lines, heading: blindSpot.heading } : null, co_hop_dong: coHD, will_do: willDo.map(x => ({ id: x.id, gwt: x.gwt })), wont_do: wontDo.map(x => ({ id: x.id, gwt: x.gwt })), scope: oosItems.map(x => ({ id: x.id, text: x.text })), coverage: covLines, coverage_missing: !covPresent || !covLines.length, glossary_delta: { present: glossaryPresent, computed: glossaryDelta !== null, error: glossaryDeltaErr, terms: glossaryDelta || [] }, one_shot: oneShotG1, goal_line: DA_KHEP_G1 ? null : goalLine(slug), routing: { hoi: DA_KHEP_G1 ? [] : ['duyệt hay sửa', ...(ccDraft ? ccCauHoi.map(d => d.nhan) : [])], bao: [] }, roi_bac: { on: roiBac, reason: roiBacReason }, gap_probe: { present: gpPresent, verdict: gpPresent ? (gpVerdict || null) : null, p0: gpP0, p1: gpP1, p2: gpP2, rows: gpRows.map(r => ({ sev: r.sev, artifact: r.artifact, summary: r.summary, disposition: r.disposition })), parse_dropped: gpDropped, descoped: !!gpDescope }, decisions: decsAll.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, can_cu: { ...(ccMacKy ? { mac_ky: ccMacKy.map(d => ({ id: d.id, decision: d.e.decision, ...baVeRut(d.e), khuyen: d.e.can_cu.khuyen, loi_khac: d.e.can_cu.loi_khac, loai_cau: d.mac_ky.loai_cau, lop: d.mac_ky.lop })), kiem_mau: !!cc.kiem_mau } : {}), cau_hoi: ccCauHoi.map(d => ({ nhan: d.nhan, id: d.id, decision: d.e.decision, ...baVeRut(d.e), khuyen: d.e.can_cu.khuyen, loi_khac: d.e.can_cu.loi_khac, kho_dao: d.e.can_cu.kho_dao === true })), da_quyet: ccMayQuyet.map(d => ({ id: d.id, decision: d.e.decision, ...baVeRut(d.e), nguon: d.e.can_cu.nguon, tep: d.e.can_cu.tep || null, trich: d.e.can_cu.trich || null, loi_chet: d.e.can_cu.loi_chet || null, ghi_chu: d.ghi_chu || null, ...(d.e.can_cu.tri_thuc !== undefined ? { tri_thuc: d.e.can_cu.tri_thuc } : {}) })), do: cc.do.map(d => ({ id: d.id, ma: d.ma, thong_diep: d.thong_diep })), doi_truoc: cc.doi_truoc, bi_thay: cc.bi_thay, goc: cc.goc }, design_pass: dp.present ? { material: dp.material, context: dp.context, context_label: CONTEXT_LABEL[dp.context] || null, scenes: dp.scenes, reaction: dp.reaction, reaction_label: REACTION_LABEL[dp.reaction] || null, options: dp.options, host_embed: he, flags: dpFlags } : { present: false }, uat_threshold: ut, cong_gia_tri: { mien_do_co_nguoi_dung: mienDoCoNguoiDung }, ui_observed: uiObserved, chot_may: { ac_khong: cmG1.ac_khong, ac_khong_mo: cmG1.ac_khong_mo }, duong_do: { applicable: ddApplicable, present: ddPresent, lines: ddLines, descoped: ddDescope ? ddDescope.id : null }, nen, luat: luatG1 ? luatG1.khoa : { co_tep: false }, ...(ttG1 ? { tri_thuc: ttG1.khoa } : {}), ...(sanTk ? { san_thiet_ke: sanTk } : {}), ...(khuonG1 ? { khuon_g1: khuonG1 } : {}) }, null, 2), 0); }
   const featurePlain = pl.feature_plain || feature;
   const pmap = (arr, id) => (((arr || []).find(x => x.id === id)) || {}).p;
   const willText = x => pmap(pl.will_do, x.id) || stripMd(x.gwt);
@@ -1015,6 +1042,7 @@ if (gate === '1') {
   // điều khoản GATE-INVITE-CLAUSE trong human-facing-language.md).
   if (DA_KHEP_G1) P.push(`<div class="lab">👉 VIỆC CỦA ANH</div><div class="grp gdo"><p class="li"><b>Hồ sơ đã khép (${DA_KHEP_G1_VI}) — không còn câu hỏi nào cho người.</b> Mở lại hồ sơ là một quyết định riêng.</p></div>`);
   else P.push(`<div class="lab">👉 VIỆC CỦA ANH</div><div class="grp gdo"><p class="li"><b>Duyệt hay trả hồ sơ này</b> — làm gì: đọc hai khối SẼ làm / KHÔNG làm và các cờ chú ý ở trên; ở đâu: trả lời ngay trong phiên đang trình thẻ; trả lời dạng: «Duyệt» hoặc «Sửa: nêu điều cần đổi».</p>${ccDraft ? ccCauHoi.map(d => `<p class="li"><b>${esc(d.nhan)}</b> — ${esc(stripMd(d.e.decision || ''))}: máy khuyên ${esc(stripMd(d.e.can_cu.khuyen))}; «duyệt» là nhận khuyến nghị, chọn lối khác thì trả lời «sửa: ${esc(d.nhan)} = &lt;lối&gt;».</p>`).join('') : ''}<p class="li">Trả lời mẫu (một dòng, điền vào chỗ trống): «duyệt hay sửa: ___»</p></div><div class="mach">Dòng lệnh ${(roiBac || g1Blocked) ? 'CHƯA điền sẵn được — thẻ đang có cờ đỏ, đọc cờ trước' : 'đã điền sẵn khuyến nghị'}: <b>${esc(oneShotG1)}</b></div><div class="mach goal">Sau khi trả lời (duyệt hay sửa), dán dòng này để đoạn máy chạy tới cổng kế: <b>${esc(goalLine(slug))}</b></div>`);
+  { const kd = khoiKhongDoc(); if (kd) P.push(kd); }
   P.push(`<div class="foot"><span class="rev">↻ Sửa 1 dòng tiêu chí GIỜ rẻ hơn 10× phát hiện sai sau khi code.</span><div class="btns"><button class="b no">Sửa lại</button><button class="b yes">Duyệt, cho code</button></div></div>
 </div></div>`);
   return ghiRoiThoat(P.join('\n'), 0);
@@ -1026,7 +1054,7 @@ function docSanTk(t) {
   try {
     const j = JSON.parse(t);
     return Array.isArray(j.dong) && j.dong.length && j.dong.every(x => typeof x === 'string') ? { bac: j.bac || null, dong: j.dong } : null;
-  } catch { return null; }
+  } catch (e) { ghiLoi('san-thiet-ke', 'khối sàn thiết kế', e); return null; }
 }
 
 // Bộ đọc `duong-nen.md` — MỘT hàm cho Cổng 1 (khối «Nền hạ tầng») và Cổng 2 (câu «đỏ từ
@@ -1053,7 +1081,7 @@ const reason = unquote(rfm.reason);
 // phân loại → khoá như trước vòng (fail-closed); dòng «thước lệch» vẫn đọc được.
 const NCG = require('../lib/nhan-canh-gay.cjs');
 const cgNguon = NCG.nguonNhan();
-const cgExpected = (() => { try { const r = evalYamlLib.expectedExits(read(path.join(dir, 'evals.yaml'))); return r.errs.length ? {} : Object.fromEntries(r.byId); } catch (_) { return {}; } })();
+const cgExpected = (() => { try { const r = evalYamlLib.expectedExits(read(path.join(dir, 'evals.yaml'))); return r.errs.length ? {} : Object.fromEntries(r.byId); } catch (e) { ghiLoi('ma-thoat-cg', 'mã thoát đã khai của cạnh gãy', e); return {}; } })();
 const cg = NCG.canhGay({ runLogText: read(path.join(dir, 'run-log.jsonl')), verdict, expectedExit: cgExpected, nguon: cgNguon });
 const CANH_MO = verdict === 'BLOCKED' && cg.trangThai === 'mo';
 // Đối chứng của lượt cuối không đo (bị từ chối / chết / chạy dở): mọi màu xanh của lượt chưa từng được thấy
@@ -1073,7 +1101,7 @@ const doiChung = (() => {
 const approvable = cg.trangThai !== 'lech' && cg.trangThai !== 'cay-doi' && (verdict === 'PASS' || verdict === 'PENDING-JUDGMENT' || CANH_MO);
 
 const critText = {}; for (const ac of parseACBlock(contract)) { if (!critText[ac.id]) critText[ac.id] = ac.gwt; }
-const cgEvalMeta = (() => { try { return Object.fromEntries(evalYamlLib.parseEvals(read(path.join(dir, 'evals.yaml')), ['criterion', 'cmd']).map(e => [e.id, { ac: clean(e.criterion), cmd: clean(e.cmd) }])); } catch (_) { return {}; } })();
+const cgEvalMeta = (() => { try { return Object.fromEntries(evalYamlLib.parseEvals(read(path.join(dir, 'evals.yaml')), ['criterion', 'cmd']).map(e => [e.id, { ac: clean(e.criterion), cmd: clean(e.cmd) }])); } catch (e) { ghiLoi('eval-meta', 'tiêu chí của từng eval trên khối chỗ mù', e); return {}; } })();
 // Dời logic cờ nền đỏ của Cổng 1 sang Cổng 2 (AC-5): cùng tệp đường nền, cùng bộ đọc dòng đỏ.
 const cgNenDo = docNen(read(path.join(dir, 'duong-nen.md'))).do || [];
 const cgDoTruoc = m => { const k = (cgEvalMeta[m.evalId] || {}).cmd; const key = k && k.startsWith('config:') ? k.slice(7) : ''; return cgNenDo.some(l => (key && l.includes(key)) || (m.cmd && l.includes(m.cmd)) || (String(m.evalId).startsWith('SUITE-') && /^nen suite:/.test(l))); };
@@ -1126,7 +1154,7 @@ const evid = {};
 // là CHUỖI PIN của ca LNT4.
 const UI_OBS_G2_NONE = 'Bằng chứng lớp nhìn-thấy: KHÔNG có';
 const UI_OBS_G2_OK = 'Bằng chứng lớp nhìn-thấy:';
-let LNT2 = null; try { LNT2 = require(path.join(__dirname, '..', 'lib', 'lop-nhin-thay.cjs')); } catch (_) {}
+let LNT2 = null; try { LNT2 = require(path.join(__dirname, '..', 'lib', 'lop-nhin-thay.cjs')); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') ghiLoi('lop-nhin-thay-2', 'cờ bằng chứng lớp nhìn-thấy', e); }
 const uo2 = LNT2 ? LNT2.classify(dir) : { applicable: false, reason: 'no-lib' };
 const uiIds = (LNT2 && !uo2.reason) ? LNT2.uiCheckIds(LNT2.parseEvalsText(read(path.join(dir, 'evals.yaml')))) : [];
 // Ảnh phải là TỆP có thật dưới evidence/ của hồ sơ (hồ sơ anh-co-that-trong-ho-so) — chuỗi `screenshot:` một mình không
@@ -1156,7 +1184,7 @@ const machineRows = rows.filter(r => r.exec === 'test' || r.exec === 'script' ||
 // mã 0 nên một eval trả ĐÚNG giới hạn đã khai bị gọi «CHƯA đủ trường», nói ngược
 // `failed_evals` của chính báo cáo (crm 16/09). Bản khai sai luật → coi như không khai,
 // như evidence-core. Mã 0 luôn đạt: giới hạn đã khai không còn thì không bị phạt.
-const maDaKhai = (() => { try { const r = evalYamlLib.expectedExits(read(path.join(dir, 'evals.yaml'))); return r.errs.length ? new Map() : r.byId; } catch (_) { return new Map(); } })();
+const maDaKhai = (() => { try { const r = evalYamlLib.expectedExits(read(path.join(dir, 'evals.yaml'))); return r.errs.length ? new Map() : r.byId; } catch (e) { ghiLoi('ma-thoat-khai', 'đếm phép kiểm máy đạt (mã thoát đã khai)', e); return new Map(); } })();
 const maDat = (id, code) => { const c = String(code == null ? '' : code).trim(); return c === '0' || c === String(maDaKhai.get(id) || 0); };
 // Eval có mã trong báo cáo mà mã ấy KHÔNG đạt thì không tính là đạt, dù bảng ghi PASS.
 // ── Hồ sơ va-loi-dot-nen (C2): ô «PASS (mang từ vòng N)» — khuôn CARRY-VERDICT-CELL của workflow — là đạt; ô khác
@@ -1175,7 +1203,7 @@ const trongHopDongVua = dangTrinhKy ? outOfContract.parseTrongHopDong(read(path.
 const coVang = dangTrinhKy ? (() => {
   try {
     return require(path.join(__dirname, '..', 'lib', 'tep-lenh.cjs')).coVangEval({ root: path.resolve(root), slug, evalsText: read(path.join(dir, 'evals.yaml')), configText: read(path.join(root, '_acceptance', 'config.yaml')) });
-  } catch (_) { return { pathsVang: [], mergeBase: [] }; }
+  } catch (e) { ghiLoi('co-vang', 'cờ «phép đo khai đo tệp không có» và «tự tính điểm rẽ nhánh»', e); return { pathsVang: [], mergeBase: [] }; }
 })() : { pathsVang: [], mergeBase: [] };
 
 // Scope-triage: lỗi THẬT nhưng ngoài phạm vi đã duyệt. Đọc thẳng từ artifact —
@@ -1183,7 +1211,7 @@ const coVang = dangTrinhKy ? (() => {
 // script render, để không thể quên hay điền sai.
 const ooc = outOfContract.parse(read(path.join(dir, 'review-findings.md')));
 // Luật sản phẩm của kho (bat-bien-san-pham): khối, ô, cờ rút ở luat-san-pham.cjs; kho không khai luật → null, thẻ y nguyên.
-let luatG2 = null; try { luatG2 = require('./luat-san-pham.cjs').theCong2({ root, slug, contractTxt: read(path.join(dir, 'contract.md')), evidenceTxt: read(path.join(dir, 'evidence-report.md')), esc }); } catch (_) { luatG2 = null; }
+let luatG2 = null; try { luatG2 = require('./luat-san-pham.cjs').theCong2({ root, slug, contractTxt: read(path.join(dir, 'contract.md')), evidenceTxt: read(path.join(dir, 'evidence-report.md')), esc }); } catch (e) { luatG2 = null; if (e.code !== 'MODULE_NOT_FOUND') ghiLoi('luat-san-pham-2', 'khối luật sản phẩm', e); }
 // Bản đồ khuôn của kho (khuon-loi): một dòng số đo + cờ rút ở ban-do-khuon.cjs; kho không khai bản đồ → null, thẻ y nguyên.
 let khuonG2 = null; try { khuonG2 = require('./ban-do-khuon.cjs').theCong2({ root, slug, contractTxt: read(path.join(dir, 'contract.md')), evidenceTxt: read(path.join(dir, 'evidence-report.md')) }); } catch (e) { khuonG2 = loiKhuon(e); }
 // Mục máy tự định tuyến (hồ sơ ngoai-n-tu-dinh-tuyen): dòng gate2 định tuyến mục mang dấu máy → mục là
@@ -1192,7 +1220,7 @@ let khuonG2 = null; try { khuonG2 = require('./ban-do-khuon.cjs').theCong2({ roo
 // Dòng sổ → mục đi qua bộ phân giải CHUNG của lib (`ganDinhTuyen`, hồ sơ dinh-tuyen-theo-ma-muc): khớp
 // theo mã mục (tiêu đề gỡ nhãn lượt + tệp), dòng chỉ số ghi trước một lượt chấm là «dòng cũ» → cờ vàng.
 const DTM_DAU = 'dinh-tuyen-ngoai-n';
-let dtmLib = null; try { dtmLib = require('./dinh-tuyen-may.cjs'); } catch (_) {}
+let dtmLib = null; try { dtmLib = require('./dinh-tuyen-may.cjs'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') ghiLoi('dinh-tuyen-may', 'định tuyến máy của mục ngoài hợp đồng', e); }
 const ganG = outOfContract.ganDinhTuyen(ooc, read(path.join(dir, 'decisions.jsonl')), read(path.join(dir, 'run-log.jsonl')));
 const dtmMay = fi => {
   const x = ganG.gan[fi]; const d = x && x.dong;
@@ -1357,7 +1385,7 @@ const yDinh = (() => {
   const dong = section(t, 'Vấn đề & ai gặp').filter(l => l.trim());
   return { feature: unquote(frontmatter(t).feature || ''), dong: dong.slice(0, Y_DINH_MAX), cat: dong.length > Y_DINH_MAX };
 })();
-if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 2, feature, tier, verdict, approvable, one_shot: oneShotG2, routing: { hoi: routingHoi, bao: routingBao }, decisions: decisions.map(d => ({ id: d.id, gwt: d.q, rationale: d.why })), scope: oos, analyst: '', out_of_contract: { present: ooc.present, findings: ooc.findings, unclassified: ooc.unclassified, cluster: ooc.cluster, suspect_empty: ooc.suspect_empty, dinh_tuyen_may: dinhTuyenMay }, decisions_approved: decsApproved.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, decision: e.decision, impact: e.impact })), decisions_provisional: decsProvisional.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, ui_observed: uiObserved2, chot_may: { ac_khong: cm.ac_khong, ac_khong_mo: cm.ac_khong_mo, touched: cm.touched, ...(cm.do_san ? { do_san: cm.do_san } : {}) }, thuoc_vat: thuocVat, ...(doiChung ? { doi_chung: doiChung } : {}), canh_gay: { trangThai: cg.trangThai, round: cg.round, muc: cg.muc, lech: cg.lech, daThuLai: cg.daThuLai, ...(cg.cay ? { cay: cg.cay } : {}) }, y_dinh: yDinh, luat: luatG2 ? luatG2.khoa : { co_tep: false }, ...(LR ? { loi_ra: LR } : {}), ...(mangSangIds.length ? { mang_sang: { n: mangSangIds.length, ids: mangSangIds } } : {}), ...(trongHopDongVua.length ? { trong_hop_dong_vua: trongHopDongVua } : {}), ...(coVang.pathsVang.length ? { paths_vang: coVang.pathsVang } : {}), ...(coVang.mergeBase.length ? { merge_base_tu_tinh: coVang.mergeBase } : {}) }, null, 2), 0); }
+if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 2, ...khongDocJson(), feature, tier, verdict, approvable, one_shot: oneShotG2, routing: { hoi: routingHoi, bao: routingBao }, decisions: decisions.map(d => ({ id: d.id, gwt: d.q, rationale: d.why })), scope: oos, analyst: '', out_of_contract: { present: ooc.present, findings: ooc.findings, unclassified: ooc.unclassified, cluster: ooc.cluster, suspect_empty: ooc.suspect_empty, dinh_tuyen_may: dinhTuyenMay }, decisions_approved: decsApproved.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, decision: e.decision, impact: e.impact })), decisions_provisional: decsProvisional.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, ui_observed: uiObserved2, chot_may: { ac_khong: cm.ac_khong, ac_khong_mo: cm.ac_khong_mo, touched: cm.touched, ...(cm.do_san ? { do_san: cm.do_san } : {}) }, thuoc_vat: thuocVat, ...(doiChung ? { doi_chung: doiChung } : {}), canh_gay: { trangThai: cg.trangThai, round: cg.round, muc: cg.muc, lech: cg.lech, daThuLai: cg.daThuLai, ...(cg.cay ? { cay: cg.cay } : {}) }, y_dinh: yDinh, luat: luatG2 ? luatG2.khoa : { co_tep: false }, ...(LR ? { loi_ra: LR } : {}), ...(mangSangIds.length ? { mang_sang: { n: mangSangIds.length, ids: mangSangIds } } : {}), ...(trongHopDongVua.length ? { trong_hop_dong_vua: trongHopDongVua } : {}), ...(coVang.pathsVang.length ? { paths_vang: coVang.pathsVang } : {}), ...(coVang.mergeBase.length ? { merge_base_tu_tinh: coVang.mergeBase } : {}) }, null, 2), 0); }
 
 const featurePlain = pl.feature_plain || feature;
 const plainDec = id => ((pl.decisions && pl.decisions.find(x => x.id === id)) || {}).q;
@@ -1394,7 +1422,7 @@ if (!approvable) {
 <div class="h"><div><div class="ft">${esc(featurePlain)}</div><div class="sub">Cổng 2 · ${tier === 'T3' ? 'tier T3 · ' : ''}CHƯA ký được</div></div><span class="chip ${ch.c}">${esc(ch.t)}</span></div>
 <div class="lab">Vì sao chưa ký được</div>${notes.map(([c, t]) => `<div class="flag ${c}">${t}</div>`).join('')}
 ${LR ? LRM.khoiHtml(LR, esc) : `<div class="lab">👉 VIỆC CỦA ANH</div><div class="grp gnot"><p class="li">không cần làm gì — ${cg.trangThai === 'lech' ? 'máy chấm lại lượt mới; thước đổi giữa lượt nên lượt này không dùng được' : cg.trangThai === 'cay-doi' ? 'máy hoàn lại thay đổi lạ rồi chấm lại cùng vòng — không đếm vào trần' : cg.trangThai === 'chet-lan-dau' ? 'máy thử lại lượt chấm một lần' : verdict === 'REJECT' ? 'máy đang quay lại sửa code rồi tự chấm vòng mới' : verdict === 'BLOCKED' ? 'máy đang khắc phục nguyên nhân kẹt rồi chạy lại vòng chấm' : 'máy phải chạy lại vòng chấm để có kết luận đọc được'}; thẻ này chỉ báo trạng thái. Khi máy cần bạn quyết, nó hỏi bằng tin nhắn riêng.</p></div>`}
-<div class="foot"><span class="rev">↻ Trả lại → quay về code; trạng thái này không có nút ký.</span><div class="btns"><button class="b no">Quay về code</button></div></div>
+${khoiKhongDoc()}<div class="foot"><span class="rev">↻ Trả lại → quay về code; trạng thái này không có nút ký.</span><div class="btns"><button class="b no">Quay về code</button></div></div>
 </div></div>`);
   return ghiRoiThoat(P.join('\n'), 0);
 }
@@ -1637,6 +1665,7 @@ if (DA_KHEP) {
   }
   P.push(`<div class="lab">👉 VIỆC CỦA ANH</div><div class="grp gdo">${ymItems.map(t => `<p class="li">${t}</p>`).join('')}<p class="li">Trả lời mẫu (một dòng, điền vào chỗ trống): «${ymSlots.length ? esc(ymSlots.join('; ')) : '— không có ô nào cần anh điền —'}»</p></div>${oneShotG2 ? `<div class="mach">Dòng lệnh đã điền sẵn khuyến nghị — sửa ô nào anh nghĩ khác: <b>${esc(oneShotG2)}</b></div>` : ''}`);
 }
+{ const kd = khoiKhongDoc(); if (kd) P.push(kd); }
 P.push(DA_KHEP
   ? `<div class="foot"><span class="rev">↻ Hồ sơ đã khép — mở lại bằng một dòng sổ có người và lý do.</span></div></div>`
   : MAY_DI_TIEP
