@@ -79,6 +79,13 @@ Thêm từ phiên giám sát, chưa có ở sổ:
 - Một tệp ngoài mã (`.github/workflows/deploy.yml`) làm 10 hồ sơ cũ lại khi kho chưa bật `stale_scope: paths` — Inventory đã
   bật; đây là cấu hình của kho, không phải lỗi kit.
 - `hang them` với vùng quá rộng và `hang vung` chỉ thêm, không thay — một hàng mới bị xếp sau hàng không liên quan.
+  **Ca thứ hai (29/11/2026):** hàng VP10 lát 2 `khung-luoi-va-ngan-chi-tiet-2` khai thêm vùng hẹp
+  `src/modules/listings/ui/record-parts/` ở Cổng Phạm vi nhưng vùng cả mô-đun `src/modules/listings/ui/**` vẫn đứng cạnh nó
+  trong `hang-viec.json` — `khaiVungTrongKhoa` (`plugins/dispatch/scripts/hang.mjs:118–121`) chỉ nối thêm. Sổ sự kiện vì thế
+  ghi bốn `trung-tep` lúc Cổng Phạm vi với 12, 15, 3c, 19b trên cặp `src/modules/listings/ui/** × src/modules/listings/**`,
+  không cặp nào nói được hai hàng có chung một tệp thật hay không. Lúc ghi, hàng đợi có 19/74 hàng khai cả mô-đun ấy; kế hoạch
+  cắt lại lộ trình theo bề mặt (thu vùng về cấp tệp hay khe) phải sửa tay `hang-viec.json` có bản lưu `.bak` vì không có lệnh
+  thay vùng. Ca này cũng là giới hạn đã biết của vòng «Thẻ Cổng Phạm vi nói thật về thứ tự»: dòng trùng-tệp chỉ sắc khi vùng hẹp.
 - Hàng mới bị coi là trùng tệp với chính PR của nó khi nhánh PR khác nhánh worktree của dãy.
 - Thước «máy rảnh» theo tải trung bình bị Spotlight và XProtect của macOS làm lệch (14 lõi rảnh 75 % mà tải 10–14). Luật
   tay của đợt: bộ xử lý rảnh ≥ 60 % và không phiên nào chạy bài.
