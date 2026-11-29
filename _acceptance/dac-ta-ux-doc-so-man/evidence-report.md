@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8c3b871f2a52ad413abc896372f1034827a0b8f7
+verified_commit: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619
 human_signoff: Phan Le Manh 2026-11-23
 ---
 
@@ -222,3 +222,7 @@ sha: 4625ed4dc7cf99dd0b1951f0922e0303de7e4697 · suites: 11 lệnh exit 0 · eva
 ### Re-pin lần 2 — 2026-11-28, do chiến dịch ghim lại của mốc 3.2.0 (GUIDE mục 7.1) — năm hồ sơ của cửa sổ, sau commit nâng số
 run_id: repin-20261128T071601Z-73825
 sha: 8c3b871f2a52ad413abc896372f1034827a0b8f7 · suites: 11 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-11-29, do chiến dịch ghim lại của mốc 3.3.0 (commit nâng số 3fd825e3)
+run_id: repin-20261129T111123Z-25425
+sha: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619 · suites: 11 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng

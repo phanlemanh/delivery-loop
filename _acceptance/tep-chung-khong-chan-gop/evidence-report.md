@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: a9e900e55096e4a3f4f06d070c87a4cb68d38199
+verified_commit: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619
 human_signoff: Phan Le Manh 2026-11-22 — ký lượt chấm round 2; Ngoài-1 đến Ngoài-9 và Ngoài-11 đến Ngoài-16 ghi Known limits, Ngoài-10 chấp nhận không sửa; cắt/hoãn đồng ý cắt; Treo phê hết; gộp khi CI xanh
 ---
 
@@ -207,3 +207,7 @@ Round 2: E1-E6, E9-E11 chay lai tren c5a80162 va xanh; E7, E8 carry-forward tu r
 ### Re-pin lần 1 — 2026-11-22, do ghim «bản trước vòng» của TCG-1 vào 50840764 thay merge-base — ca đỏ trên main từ PR #17
 run_id: repin-20261122T061105Z-58608
 sha: a9e900e55096e4a3f4f06d070c87a4cb68d38199 · suites: 11 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-11-29, do chiến dịch ghim lại của mốc 3.3.0 (commit nâng số 3fd825e3)
+run_id: repin-20261129T111123Z-25425
+sha: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619 · suites: 11 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
