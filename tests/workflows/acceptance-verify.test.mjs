@@ -87,7 +87,10 @@ console.log('W03 happy path: PASS + run-log may-tinh, main loop ghi file (khong 
   // GỘP: mỗi eval một dòng + mỗi lệnh suite một dòng + một dòng round-tally.
   // Dòng kind triage của trạm phân loại (vòng do-tin-tram-phan-loai, 15/09) KHÔNG nằm
   // trong đếm này — nó là sổ của trạm, không phải dòng main loop cần để dựng báo cáo.
-  const runLog03 = result.runLog.filter(l => !/"kind":"triage"/.test(l))
+  // Dòng kind bang-dieu-kien (bảng điều kiện của PASS, hồ sơ xanh-phai-duoc-chung) cũng không nằm trong đếm này — đúng một
+  // dòng mỗi lượt, khẳng định riêng ngay dưới.
+  const runLog03 = result.runLog.filter(l => !/"kind":"(triage|bang-dieu-kien)"/.test(l))
+  check('W03 runLog: dung mot dong bang-dieu-kien moi luot', result.runLog.filter(l => /"kind":"bang-dieu-kien"/.test(l)).length === 1)
   check('W03 runLog: 1 dong moi eval + 1 moi lenh suite (+ 1 tally AC-9)', runLog03.length === 4
     && all03.filter(l => l.kind === 'round-tally').length === 1
     && all03.filter(l => String(l.evalId || '').startsWith('SUITE-')).length === 1, String(result.runLog.length));
@@ -253,7 +256,7 @@ console.log('W12 run-log: main loop append la duong DUY NHAT (khong con scribe)'
   const { result, logs } = await runWorkflow(WF, baseArgs(), responder());
   check('W12 flag set khi co dong can ghi', result.runLogWriteFailed === true);
   check('W12 log nhac main loop tu append', logs.some(l => /TU append/.test(l)));
-  const runLog12 = result.runLog.filter(l => !/"kind":"triage"/.test(l)) // dòng sổ của trạm phân loại không tính (xem W03)
+  const runLog12 = result.runLog.filter(l => !/"kind":"(triage|bang-dieu-kien)"/.test(l)) // dòng sổ của trạm phân loại và dòng bảng điều kiện không tính (xem W03)
   check('W12 runLog mang du dong cho main loop (2 eval + 1 suite + 1 tally)', runLog12.length === 4, String(runLog12.length));
 }
 
