@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 3619201fc1292c1af61a90e7937b13f18347a6c1
-human_signoff:
+human_signoff: Phan Le Manh 2026-11-29
 ---
 
 # Evidence Report: va-loi-dot-nen

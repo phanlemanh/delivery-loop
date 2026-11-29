@@ -5,7 +5,7 @@ slug: va-loi-dot-nen
 owner: phanlemanh@gmail.com
 risk_tier: T3               # vật chạm plugins/acceptance-gate/scripts/pre-merge-check.sh và lib/** — khớp t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-28-va-loi-dot-nen-design.md
 approved_by: Phan Le Manh
 approved_at: 2026-11-28
@@ -82,3 +82,15 @@ tới 20/11 — chỉ số đếm gộp; cửa sổ từ 01/11):
 Lệch đã giải thích: C1 kit +6 là hồ sơ `release-3-2-0` gộp lúc 18:39; C8 crm 7 hồ sơ thay vì 1 vì luật tính cả tệp
 `_acceptance/` ngoài hồ sơ mà `paths` khai (`_acceptance/config.yaml`, `rang/**` của hồ sơ khác) — đề xuất chỉ tính tệp
 ngoài `_acceptance/`. C6 không tái tạo được số đề xuất (luật khớp khác); C7 đo một tầng tệp lệnh, gồm cả `config:`.
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: Từ lượt chấm thứ hai, tệp args máy ghi ở lượt trước có thể bị coi là phần việc mới và bị soi lại, tốn thêm chi phí máy mà không đổi kết quả chấm.
+  - Ngoài-2: Hồ sơ tự khai sai nguồn `ref:` thì báo cáo vẫn ghi nguồn ấy làm phép đo đã chạy.
+  - Ngoài-3: Mô tả lỗi chứa ký hiệu `$'`, `$&`, `$$` có thể làm dòng mục «Trong hợp đồng» trên thẻ bị cắt hoặc ghi sai tệp.
+  - Ngoài-4: Máy không đọc được kho git thì thẻ báo mọi mục `paths` là không có trong kho thay vì nói không kiểm được.
+  - Ngoài-5: Lệnh chuyển thư mục rồi gọi tệp tương đối có thể bị ghi «không có nguồn» và chặn một báo cáo PASS hợp lệ.
+  - Ngoài-6: Ký tự `$` hay chữ giữ chỗ trong mô tả lỗi có thể làm dòng mục trên thẻ sai tệp hoặc mất ký tự.
+  - Ngoài-7: Bước soát cờ vàng C6/C7 gặp lỗi thì thẻ trông như đã soát và sạch.
+  - Ngoài-8: Cùng lớp Ngoài-4, do một làn tìm lỗi khác nêu: không đọc được git thì mọi mục `paths` bị báo vắng.
+  - Ngoài-9: Ca VN-09 chỉ nhận các dạng ô mang sang mà chính bên đọc nhận, nên có thể bỏ sót dạng cũ đang có trong kho.
+  - Ngoài-10: Ca VN-05 ngoai-diff không kiểm mã thoát và không có đối chứng dương, nên có thể xanh khi bước kiểm chết sớm.
