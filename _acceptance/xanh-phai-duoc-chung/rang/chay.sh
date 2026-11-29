@@ -14,7 +14,7 @@ case "$AC" in
   AC-2) CA=("XC-02 mot-khoi" "XC-02 khong-hong" "XC-02 bang-ra-soat" "XC-02-do catch-moi" "XC-02-do bo-ghi-loi") ;;
   AC-3) CA=("XC-03 git-hong" "XC-03 git-lanh" "XC-03 co-vang-nem" "XC-03-do git-hong-rong") ;;
   AC-4) CA=("XC-04 bi-thay" "XC-04 mot-luat" "XC-04 da-ky" "XC-04-do the-khong-goi" "XC-04-do lib-so-nham") ;;
-  AC-5) CA=("XC-05 khuon-mot-cho" "XC-05 ma-tran" "XC-05 khong-qua-tac-tu" "XC-05 ben-doc" "XC-05 hai-dong-cung-luot" "XC-05 muc-la" "XC-05-do bo-soat-kho" "XC-05-do khong-doc-thanh-do" "XC-05-do trang-thai-la") ;;
+  AC-5) CA=("XC-05 khuon-mot-cho" "XC-05 ma-tran" "XC-05 khong-qua-tac-tu" "XC-05 ben-doc" "XC-05 hai-dong-cung-luot" "XC-05 muc-la" "XC-05 gan-so-khong-doi-hanh-vi" "XC-05-do nhanh-khong-o" "XC-05-do bo-o" "XC-05-do bo-soat-kho" "XC-05-do khong-doc-thanh-do" "XC-05-do trang-thai-la") ;;
   AC-6) CA=("XC-06 phan-quyet-giu" "XC-06 khong-khoa-moi" "XC-06-do hang-do-keo-reject") ;;
   AC-7) CA=("XC-07 khoi" "XC-07 tat-ca-dat" "XC-07 mot-lan" "XC-07 khong-bang" "XC-07 bang-hong" "XC-07 bang-luot-cu" "XC-07-do khong-doc-bang" "XC-07-do in-hai-lan") ;;
   AC-8) CA=("XC-08 i43" "XC-08 i44" "XC-08 i45" "XC-08 c6c7") ;;

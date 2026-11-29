@@ -455,6 +455,7 @@ const MA_TRAN = [
   { ten: 'soat-kho-co', a: a => ({ ...a, reviewSkillPath: '/kho/.claude/skills/soat/SKILL.md' }), mong: { 'tim-loi:conventions': null, 'tim-loi:invariants': 'dat', 'soat-kho': 'dat' } },
   { ten: 'soat-kho-chet', a: a => ({ ...a, reviewSkillPath: '/kho/.claude/skills/soat/SKILL.md' }), o: { review: { invariants: null } }, mong: { 'tim-loi:conventions': null, 'tim-loi:invariants': 'khong-doc', 'soat-kho': 'khong-doc' } },
   { ten: 'tim-loi-khong-spawn', a: a => ({ ...a, vungVat: [] }), mong: { 'tim-loi:conventions': 'khong-chay', 'tim-loi:bugs': 'khong-chay' } },
+  { ten: 'soat-kho-vung-vat-rong', a: a => ({ ...a, vungVat: [], reviewSkillPath: '/kho/.claude/skills/soat/SKILL.md' }), mong: { 'tim-loi:conventions': null, 'tim-loi:invariants': 'khong-chay', 'tim-loi:bugs': 'khong-chay', 'soat-kho': 'khong-chay' } },
   { ten: 'phan-loai-hong', o: { findings: [FD('lỗi a', 'medium')], triage: null }, mong: { 'phan-loai': 'khong-doc', 'phan-bac': 'dat', 'muc:chua-phan-loai': 'do' }, verdict: 'PENDING-JUDGMENT' },
   { ten: 'refuter-chet', o: { findings: [FD('lỗi a', 'medium')], triage: [TR(FD('lỗi a', 'medium'), true)], refute: null }, mong: { 'phan-loai': 'dat', 'phan-bac': 'khong-doc', 'muc:chua-bac-bo': 'khong-doc' } },
   { ten: 'muc-trong-vua-thap', o: { findings: [FD('lỗi v', 'medium'), FD('lỗi t', 'low')], triage: [TR(FD('lỗi v', 'medium'), true), TR(FD('lỗi t', 'low'), true)] }, mong: { 'phan-loai': 'dat', 'phan-bac': 'dat', 'muc:trong:medium': 'do', 'muc:trong:low': 'do' }, verdict: 'PASS' },
@@ -464,20 +465,54 @@ const MA_TRAN = [
   { ten: 'nen-khong-phan-biet', a: a => ({ ...a, runBaseline: true }), o: { baseline: { results: [{ cmd: 'bash scripts/a.sh', baselineExit: 0 }, { cmd: 'bash scripts/b.sh', baselineExit: 1 }] } }, mong: { 'duong-nen': 'chay-ma-rong' } },
   { ten: 'nen-ha-tang', a: a => ({ ...a, runBaseline: true }), o: { baseline: null }, mong: { 'duong-nen': 'khong-doc' } },
   { ten: 'lenh-chung-do', o: { may: { true: { exitCode: 1 } } }, mong: { 'lenh:true': 'do' }, verdict: 'REJECT' },
+  { ten: 'lenh-chung-chet', o: { may: { true: null } }, mong: { 'lenh:true': 'khong-doc', may: 'khong-doc' } },
+  { ten: 'lenh-chung-khong-chay-duoc', o: { may: { true: { cannotRun: true, reason: 'thiếu môi trường' } } }, mong: { 'lenh:true': 'khong-doc', may: 'khong-doc' } },
+  { ten: 'ui-khong-chay-duoc', a: a => ({ ...a, evals: [...a.evals, UE] }), o: { ui: { E4: { cannotRun: true, reason: 'không mở được trình duyệt' } } }, mong: { E4: 'khong-doc', 'giao-dien': 'dat' } },
+  { ten: 'nen-thieu-lenh', a: a => ({ ...a, runBaseline: true }), o: { baseline: { results: [{ cmd: 'bash scripts/a.sh', baselineExit: 1 }] } }, mong: { 'duong-nen': 'khong-doc' } },
+  { ten: 'eval-het-gioi-han', a: a => ({ ...a, evals: a.evals.map(e => (e.id === 'E2' ? { ...e, expected_exit: 2 } : e)) }), mong: { E2: 'dat' } },
+  { ten: 'muc-trong-nang', o: { findings: [FD('lỗi n', 'high')], triage: [TR(FD('lỗi n', 'high'), true)] }, mong: { 'phan-loai': 'dat', 'phan-bac': 'dat', 'muc:trong:high': 'do' }, verdict: 'REJECT' },
 ];
 const argsO = (o) => { const a0 = JSON.parse(JSON.stringify(argsGoc())); const a1 = { ...a0, ...KHONG_NEN }; return o.a ? o.a(a1) : a1; };
-async function kiemMaTran(goi = GOI_LANH) {
-  const loi = []; let soO = 0;
-  for (const o of MA_TRAN) {
-    const r = await chayWf(argsO(o), o.o || {}, goi);
-    soO += 1;
+
+// Danh sách nhánh RÚT TỪ BÊN VIẾT (không từ ma trận): mỗi lời gọi `them(` trong khối DUNG-BANG là một chỗ ghi hàng,
+// và mỗi trạng thái đóng viết nguyên văn trên dòng ấy là một nhánh. Bản đo gắn số chỗ ghi `_nhanh` vào từng hàng
+// (đổi tên lời gọi, không đổi hành vi), nên ma trận biết ô nào chạm nhánh nào — thêm một nhánh vào bên viết mà
+// không thêm ô là đỏ.
+const TRANG_THAI_DONG = ['dat', 'do', 'mang-sang', 'khong-chay', 'chay-ma-rong', 'khong-doc'];
+function nhanhBenViet(src) {
+  const i = src.indexOf('// <<<DUNG-BANG'), j = src.indexOf('// DUNG-BANG>>>');
+  if (i < 0 || j < 0) throw new Error('thiếu hai chú thích DUNG-BANG');
+  const khoi = src.slice(i, j);
+  const nhanh = []; let k = 0;
+  const doMa = khoi.split('\n').map((dong) => {
+    const so = (dong.match(/\bthem\(/g) || []).length;
+    if (!so) return dong;
+    if (so > 1) throw new Error(`một dòng có ${so} lời gọi them( — không gán được nhánh: ${dong.trim()}`);
+    k += 1;
+    const tt = [...dong.matchAll(/'([a-z-]+)'/g)].map(m => m[1]).filter(s => TRANG_THAI_DONG.includes(s));
+    if (!tt.length) throw new Error(`chỗ ghi hàng ${k} không có trạng thái đóng viết nguyên văn: ${dong.trim()}`);
+    for (const t of new Set(tt)) nhanh.push(`${k}:${t}`);
+    return dong.replace(/\bthem\(/, `themN(${k})(`);
+  }).join('\n').replace(/(const them = [^\n]*\n)/, '$1  const themN = n => (l, m, nh, t, x = {}) => them(l, m, nh, t, { ...x, _nhanh: n })\n');
+  if (!/const themN = /.test(doMa)) throw new Error('không chèn được bộ gắn số nhánh');
+  return { nhanh, srcDo: src.slice(0, i) + doMa + src.slice(j) };
+}
+async function kiemMaTran(goi = GOI_LANH, maTran = MA_TRAN) {
+  const loi = [];
+  const { nhanh, srcDo } = nhanhBenViet(readFileSync(path.join(goi, WF_REL), 'utf8'));
+  const cham = new Set();
+  for (const o of maTran) {
+    const a = argsO(o);
+    const { result: r } = await runWorkflow(path.join(goi, WF_REL), a, traLoi(a, o.o || {}), srcDo);
+    for (const d of dongBang(r)) for (const h of d.hang) cham.add(`${h._nhanh}:${h.trang_thai}`);
     const mong = { ...GOC, ...o.mong };
     for (const k of Object.keys(mong)) if (mong[k] === null) delete mong[k];
     const thay = bangCua(r);
     for (const k of new Set([...Object.keys(mong), ...Object.keys(thay)])) if (mong[k] !== thay[k]) loi.push(`${o.ten}: ${k} thấy ${thay[k]}, mong ${mong[k]}`);
     if (o.verdict && r.verdict !== o.verdict) loi.push(`${o.ten}: verdict ${r.verdict}, mong ${o.verdict}`);
   }
-  if (soO !== MA_TRAN.length) loi.push(`chạy ${soO}/${MA_TRAN.length} ô`);
+  for (const n of nhanh) if (!cham.has(n)) loi.push(`nhánh ${n} của bên viết không có ô nào chạm`);
+  for (const c of cham) if (!nhanh.includes(c)) loi.push(`ô chạm ${c} không có trong danh sách nhánh rút từ bên viết`);
   return loi;
 }
 test('XC-05 khuon-mot-cho', () => {
@@ -524,6 +559,30 @@ test('XC-05-do bo-soat-kho', async () => {
   const goi = banSaoTiem(WF_REL, "  } else them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'thiếu tham số reviewSkillPath — làn soát theo quy ước chung chạy thay' })", '  }');
   const loi = await kiemMaTran(goi);
   assert.ok(loi.includes('goc: soat-kho thấy undefined, mong khong-chay'), `thiếu hàng soat-kho — ${loi.slice(0, 3).join(' | ')}`);
+});
+test('XC-05 gan-so-khong-doi-hanh-vi', async () => {
+  // Bản đo chỉ đổi tên lời gọi: bảng của nó (bỏ `_nhanh`) phải bằng bảng của bản gốc trên cùng ô.
+  const { srcDo } = nhanhBenViet(readFileSync(path.join(GOI_LANH, WF_REL), 'utf8'));
+  for (const ten of ['goc', 'muc-ngoai-nang-vua', 'nen-thieu-lenh']) {
+    const o = MA_TRAN.find(x => x.ten === ten); const a = argsO(o);
+    const goc = dongBang(await chayWf(a, o.o || {}))[0].hang;
+    const { result } = await runWorkflow(path.join(GOI_LANH, WF_REL), a, traLoi(a, o.o || {}), srcDo);
+    const doHang = dongBang(result)[0].hang.map(({ _nhanh, ...h }) => { assert.ok(Number.isInteger(_nhanh), `${ten}: hàng ${h.ma} thiếu số nhánh`); return h; });
+    assert.equal(JSON.stringify(doHang), JSON.stringify(goc), ten);
+  }
+});
+test('XC-05-do nhanh-khong-o', async () => {
+  assert.deepEqual(await kiemMaTran(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem(WF_REL, "  if (args.reviewSkillPath) {\n    // Làn không spawn", "  if (args.__nhanhMoi) them('lan', 'moi', 'moi', 'chay-ma-rong')\n  if (args.reviewSkillPath) {\n    // Làn không spawn");
+  const loi = await kiemMaTran(goi);
+  assert.equal(loi.length, 1, loi.join(' | '));
+  assert.match(loi[0], /^nhánh \d+:chay-ma-rong của bên viết không có ô nào chạm$/);
+});
+test('XC-05-do bo-o', async () => {
+  assert.deepEqual(await kiemMaTran(), [], 'bản lành phải xanh trước');
+  const loi = await kiemMaTran(GOI_LANH, MA_TRAN.filter(o => o.ten !== 'nen-thieu-lenh'));
+  assert.equal(loi.length, 1, loi.join(' | '));
+  assert.match(loi[0], /^nhánh \d+:khong-doc của bên viết không có ô nào chạm$/);
 });
 test('XC-05-do khong-doc-thanh-do', async () => {
   assert.deepEqual(await kiemMaTran(), [], 'bản lành phải xanh trước');

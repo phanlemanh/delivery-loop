@@ -2134,13 +2134,14 @@ else verdict = 'PASS'
     const c = carriedById.get(e.id)
     if (c) { them('eval', e.id, nhanEval(e), 'mang-sang', { vong: typeof c.fromRound === 'number' ? c.fromRound : null }); continue }
     if (e.executor === 'judgment') {
+      // Mỗi eval judgment luôn có một panel (chấm mới · mang sang · không khai input); `!p` chỉ là phòng thủ, gộp vào
+      // chỗ ghi khong-doc cuối để bên viết không có chỗ ghi hàng nào ma trận XC-05 không chạm được.
       const p = panelById.get(e.id)
-      if (!p) them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: 'không có phán quyết của hội đồng' })
-      else if (p.carried) them('eval', e.id, nhanEval(e), 'mang-sang', { vong: p.fromRound })
-      else if (p.ungrounded) them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: 'eval không khai input nào' })
-      else if (p.proposal === 'PASS') them('eval', e.id, nhanEval(e), 'dat')
-      else if (p.proposal === 'FAIL') them('eval', e.id, nhanEval(e), 'do', { ly_do: 'hội đồng đa số FAIL' })
-      else them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: p.votes && p.votes.length ? 'hội đồng không ra đa số' : 'tác tử hội đồng không trả kết quả' })
+      if (p && p.carried) them('eval', e.id, nhanEval(e), 'mang-sang', { vong: p.fromRound })
+      else if (p && p.ungrounded) them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: 'eval không khai input nào' })
+      else if (p && p.proposal === 'PASS') them('eval', e.id, nhanEval(e), 'dat')
+      else if (p && p.proposal === 'FAIL') them('eval', e.id, nhanEval(e), 'do', { ly_do: 'hội đồng đa số FAIL' })
+      else them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: !p ? 'không có phán quyết của hội đồng' : p.votes && p.votes.length ? 'hội đồng không ra đa số' : 'tác tử hội đồng không trả kết quả' })
       continue
     }
     if (e.executor === 'ui-check') {
@@ -2199,8 +2200,12 @@ else verdict = 'PASS'
     else them('lan', `tim-loi:${d.key}`, nhan, 'dat')
   }
   if (args.reviewSkillPath) {
+    // Làn không spawn vì vùng vật rỗng là bỏ qua theo thiết kế (cùng trạng thái với dòng `tim-loi:invariants` ở trên),
+    // không phải «không đọc được»: chỉ làn đã spawn mà chết mới là khong-doc.
     const inv = REVIEWERS.find(d => d.key === 'invariants')
-    them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], inv && REVIEWERS_ACTIVE.includes(inv) && !reviewIncomplete.includes('invariants') ? 'dat' : 'khong-doc', inv && REVIEWERS_ACTIVE.includes(inv) && !reviewIncomplete.includes('invariants') ? {} : { ly_do: 'làn soát theo quy trình của kho không chạy trọn' })
+    if (!inv || !REVIEWERS_ACTIVE.includes(inv)) them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'vùng vật rỗng — làn soát theo quy trình của kho không spawn' })
+    else if (reviewIncomplete.includes('invariants')) them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-doc', { ly_do: 'làn soát theo quy trình của kho không chạy trọn' })
+    else them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'dat')
   } else them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'thiếu tham số reviewSkillPath — làn soát theo quy ước chung chạy thay' })
   if (triaged.length || triageFailed) them('lan', 'phan-loai', BANG_NHAN_LAN['phan-loai'], triageFailed ? 'khong-doc' : 'dat', triageFailed ? { ly_do: 'bước phân loại phạm vi không chạy trọn' } : {})
   if (toRefute.length) {
