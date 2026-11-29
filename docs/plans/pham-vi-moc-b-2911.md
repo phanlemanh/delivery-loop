@@ -13,7 +13,7 @@ neo — trừ `V2b` (xem cuối tệp).
 ```
 dot: moc-b-2911
 dang: lan-va
-nguon: issue #7, #44, #12, #4, #9, #53 của phanlemanh/delivery-loop; đề xuất lộ trình sau DL6 đã phê 28/11 và kế hoạch xử lý issue đã duyệt 29/11 (nhánh chuyen-nha, thư mục migration/)
+nguon: issue #7 #44 #12 #4 #9 #53 của phanlemanh/delivery-loop · migration/de-xuat-sau-dl6.md (phê 28/11) · migration/ke-hoach-xu-ly-issue-ton-dong.md (duyệt 29/11), nhánh chuyen-nha
 
 - `#7` — người ký Cổng Bằng chứng không thấy ảnh ui-check: trang bằng chứng gắn ảnh bằng đường tương đối, thẻ chỉ ghi «xem frame ở trang bằng chứng», slideshow nhiều frame không in tên tệp, khung xếp theo chữ (step10 trước step2)
 - `V2a` — sổ khoá một nguồn: tên khoá tiếng Anh, tên cũ vẫn đọc được kèm cờ vàng, lệnh kiểm chỉ đọc in lợi ích · đánh đổi · cách đảo, làn «máy bật» ghi khoá vào cấu hình kho; khoá tu_merge đổi tên ở đây
