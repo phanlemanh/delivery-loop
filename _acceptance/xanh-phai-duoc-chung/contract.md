@@ -5,7 +5,7 @@ slug: xanh-phai-duoc-chung
 owner: phanlemanh@gmail.com
 risk_tier: T3               # vật chạm plugins/acceptance-gate/lib/** (workspace-record, tep-lenh, doc-tep, bang-dieu-kien) — khớp t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-29-xanh-phai-duoc-chung-design.md
 approved_by: Phan Le Manh
 approved_at: 2026-11-29

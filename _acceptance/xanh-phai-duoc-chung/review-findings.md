@@ -1,14 +1,12 @@
-# Review findings: xanh-phai-duoc-chung (round 2)
-
 ## Trong hợp đồng
 
-(không có finding)
+Không có.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-(không có mục mới ở round này; 12 mục mang sang từ round trước do máy tự chèn)
+(Vòng này không có mục mới; các mục mang sang từ vòng trước do máy tự chèn.)
 
 - **Luật «mục mức nặng về tay người» được chép tay ở ba chỗ, mỗi chỗ chuẩn hoá severity một kiểu (vi phạm luật một nguồn cho bên viết/bên đọc) (r1)**
   Người dùng thấy gì: Nếu một mục lỗi nặng được ghi với chữ hoa khác thường, thẻ có thể không xếp nó lên đầu danh sách cần quyết dù máy đã không tự xử lý nó. Người ký có thể bỏ sót mục đó.
@@ -31,7 +29,7 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: high
   Đề xuất: new-contract
 
-- **Mục ngoài hợp đồng mang sang lọt vào nhóm xám «Đã khai — không phải lỗi» bất kể mức nặng (r1 · tệp đã đổi)**
+- **Mục ngoài hợp đồng mang sang lọt vào nhóm xám «Đã khai — không phải lỗi» bất kể mức nặng (r1)**
   Người dùng thấy gì: Một lỗi nặng ngoài phạm vi từ lượt trước, chưa ai quyết, có thể hiện ở dòng xám «không phải lỗi» và thẻ vẫn nói không có điều chưa đạt.
   Căn cứ: Người ký có thể bỏ sót một lỗi nặng còn mở, nhưng mục này vẫn được liệt kê ở dòng đã khai và đã từng được hiện ở lượt gốc của nó.
   file: `plugins/feature-loop/workflows/acceptance-verify.js`
@@ -52,46 +50,48 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 5 (ma trận không toàn phần so với lời hứa): XC-06 phan-quyet-giu bỏ verdict BLOCKED (r1 · tệp đã đổi)**
+- **Hình dạng 5 (ma trận không toàn phần so với lời hứa): XC-06 phan-quyet-giu bỏ verdict BLOCKED (r1)**
   Người dùng thấy gì: Đường lượt chấm bị chặn chưa được thử xem bảng có làm đổi kết luận hay không, nên điều đó chưa được chứng minh ở đường này.
   Căn cứ: Bảng chỉ được in thêm, không có đường nào đã biết làm đổi kết luận; rủi ro thấp và có thể bổ sung ca thử sau.
   file: `tests/scripts/xanh-phai-duoc-chung.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 1 (đo văn bản mã thay vì đầu ra): XC-06 khong-khoa-moi grep `args.X` trong nguồn thay cho phép thử hành vi đã hứa (r1 · tệp đã đổi)**
+- **Hình dạng 1 (đo văn bản mã thay vì đầu ra): XC-06 khong-khoa-moi grep `args.X` trong nguồn thay cho phép thử hành vi đã hứa (r1)**
   Người dùng thấy gì: Việc kiểm «không đọc cấu hình lạ» dựa vào soi chữ trong mã, nên một cách viết khác có thể lọt mà bài kiểm vẫn xanh.
   Căn cứ: Rủi ro thực tế là một khoá cấu hình ẩn đổi kết quả, hiếm và dễ lộ khi đọc mã; sửa là thêm ca thử, chi phí vừa.
   file: `tests/scripts/xanh-phai-duoc-chung.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 4 (assertion âm-tính-một-mình): XC-07 bang-luot-cu chỉ khẳng định khối vắng, không có đối chứng dương trên cùng fixture (r1 · tệp đã đổi)**
+- **Hình dạng 4 (assertion âm-tính-một-mình): XC-07 bang-luot-cu chỉ khẳng định khối vắng, không có đối chứng dương trên cùng fixture (r1)**
   Người dùng thấy gì: Bài kiểm xác nhận thẻ không in bảng của lượt cũ nhưng không chứng minh rằng thẻ thật sự in bảng khi lẽ ra phải in, nên màu xanh có thể đến từ lý do sai.
   Căn cứ: Chỉ làm bài kiểm yếu đi, không ảnh hưởng người dùng trực tiếp; thêm đối chứng dương là việc nhỏ và rẻ.
   file: `tests/scripts/xanh-phai-duoc-chung.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 5/3 (điểm-case cho lời hứa về cả lớp hàng; có mặt phần tử đầu thay cho quan hệ đủ danh sách): XC-07 khoi (r1 · tệp đã đổi)**
+- **Hình dạng 5/3 (điểm-case cho lời hứa về cả lớp hàng; có mặt phần tử đầu thay cho quan hệ đủ danh sách): XC-07 khoi (r1)**
   Người dùng thấy gì: Bài kiểm chỉ xác nhận vị trí một trong các hàng «đã khai» ở cuối khối, nên hai hàng còn lại chưa được kiểm vị trí.
   Căn cứ: Hậu quả nhẹ, chỉ là độ phủ kiểm thử thiếu ở hàng phụ; không có lỗi người dùng thấy được, nên không đáng mở việc riêng.
   file: `tests/scripts/xanh-phai-duoc-chung.test.mjs`
   severity: low
   Đề xuất: wont-fix
 
-- **Hình dạng 6 (đường dẫn hardcode vào checkout của tác giả): kiểm «không lộ tên hồ sơ Quỹ hàng» trong XC-10 so-do (r1 · tệp đã đổi)**
+- **Hình dạng 6 (đường dẫn hardcode vào checkout của tác giả): kiểm «không lộ tên hồ sơ Quỹ hàng» trong XC-10 so-do (r1)**
   Người dùng thấy gì: Trên máy khác, phần kiểm tên hồ sơ riêng tư không chạy mà vẫn báo xanh, nên có thể lỡ lọt tên hồ sơ riêng tư vào tệp công khai mà không ai hay.
   Căn cứ: Rủi ro là lộ tên hồ sơ nội bộ chứ không mất dữ liệu; chỉ kiểm được trên máy tác giả nên cần ghi rõ giới hạn.
   file: `tests/scripts/xanh-phai-duoc-chung.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 2 (fixture là bản chụp đã commit, không do mã sinh trong lượt): XC-11 đọc o-mang-sang.txt mà không chạy lại o-mang-sang.mjs (r1 · tệp đã đổi)**
+- **Hình dạng 2 (fixture là bản chụp đã commit, không do mã sinh trong lượt): XC-11 đọc o-mang-sang.txt mà không chạy lại o-mang-sang.mjs (r1)**
   Người dùng thấy gì: Danh sách dạng ô mang sang là bản đã lưu, nên về lý thuyết có thể bị sửa tay cho khớp mà bài kiểm vẫn xanh.
   Căn cứ: Bản lưu có nguồn gốc và lệnh dựng ghi rõ, rủi ro bị sửa tay thấp, sửa phải gọi lại ba kho nên đắt hơn hậu quả.
   file: `tests/scripts/xanh-phai-duoc-chung.test.mjs`
   severity: low
   Đề xuất: wont-fix
+
+## Chưa adversarial-verify (refuter chết)
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
