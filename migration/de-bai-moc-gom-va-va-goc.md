@@ -1,8 +1,8 @@
-# Đề bài vòng mốc — cắt mốc gom vòng vá và vòng gốc (CHỜ vòng gốc gộp; CHƯA mở phiên)
+# Đề bài vòng mốc — cắt mốc gom vòng vá và vòng gốc (ĐÃ MỞ 29/11 17:35)
 
 Viết 29/11/2026, phiên giữ đợt (Mac Studio). Chủ kho gõ 29/11 ở phiên giữ đợt: «Duyệt kế hoạch» — kế hoạch
 `migration/ke-hoach-xu-ly-issue-ton-dong.md`, mục 5.3: cắt MỘT mốc sau khi vòng gốc gộp, Inventory nâng một lần lên mốc ấy.
-**Trạng thái: CHỜ LỜI «Mở mốc»** (đo lại 29/11 16:55 — điều kiện (a) đã đủ: vòng gốc gộp `9a3a1ef8`, `tests` trên commit ấy xanh 16:54). Phiên của vòng chỉ mở khi (a) PR của vòng gốc `xanh-phai-duoc-chung` đã gộp vào `main` và `tests`
+**Trạng thái: ĐÃ MỞ** — chủ kho gõ «Mở mốc» ở phiên giữ đợt 29/11 17:33; đo lại 17:35: `origin/main` = `9a3a1ef8` (`tests` xanh 16:54), thẻ gần nhất `v3.2.0`, PR mở chỉ có #21 (nháp, không thuộc mốc). Phiên của vòng chỉ mở khi (a) PR của vòng gốc `xanh-phai-duoc-chung` đã gộp vào `main` và `tests`
 xanh trên commit gộp, VÀ (b) chủ kho gõ «Mở mốc» ở phiên giữ đợt. Mọi số dưới đây đo 29/11; phiên giữ đợt đo lại và sửa
 tệp này trước khi mở.
 
@@ -25,6 +25,8 @@ của tệp ấy ÁP NGUYÊN cho vòng này, trừ các chỗ khác nêu ở dư
 
 - **Số của mốc do vòng chốt** theo luật đánh số của kho. Cửa sổ có bề mặt mới trên thẻ (khối «Trong hợp đồng», hai cờ
   vàng, khối «thẻ không đọc được», khối điều kiện của PASS), nên phiên giữ đợt dự kiến `3.3.0`; vòng tự đối chiếu.
+- **Issue đã đóng trỏ vào cửa sổ này (29/11 17:31):** #45, #48, #49, #50 đóng «completed», bình luận ghi «đã vào `main`, chưa vào
+  mốc phát hành nào» — mốc này là mốc đầu mang chúng. #43, #44 còn mở (vòng gốc mới in hàng, chưa đổi phán quyết).
 - **Kho chờ nhận:** `onehub-inventory` (ghim `v3.1.1`, chưa nhận `v3.2.0`) — chủ kho đã chọn nó nhận mốc này một lần.
   Kho ấy đang có một hồ sơ trình ký dính cùng lúc issue #48 và #49 trên thẻ; đó là neo ngoài của mốc. `crm-onehub` ghim
   `v3.1.1`, `onehub-quy-hang` ghim `v3.0.0`: chủ kho quyết ở phiên giữ đợt sau khi thẻ có. Vòng này KHÔNG đụng kho nào.
