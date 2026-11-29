@@ -384,8 +384,12 @@ const diffTatCa = git('diff', '--name-only', `${diffBase}..HEAD`).split('\n').fi
 }
 // ── Cờ vàng C6/C7 (hồ sơ va-loi-dot-nen): mục paths không khớp tệp nào; tệp lệnh tự tính điểm rẽ nhánh. Không chặn —
 // thẻ Cổng Bằng chứng tính lại bằng CÙNG hàm trên cây sẽ ký.
+// Hai cờ ấy cũng đi sang lượt chấm (hồ sơ xanh-phai-duoc-chung, lát B): bảng điều kiện của PASS ghi eval mang cờ là
+// «chạy mà rỗng» thay vì «đạt». Không cờ nào thì khoá vắng hẳn — args như trước.
+let coVangChoBang = null;
 if (tepLenh) {
   const cv = tepLenh.coVangEval({ root, slug: flags.slug, evalsText, configText });
+  if (cv.pathsVang.length || cv.mergeBase.length) coVangChoBang = { pathsVang: cv.pathsVang, mergeBase: cv.mergeBase };
   if (cv.khongDoc) console.error(`s4-args: cảnh báo: không kiểm được paths — ${cv.khongDoc}`);
   for (const v of cv.pathsVang) console.error(`s4-args: cảnh báo: eval ${v.id} khai paths «${v.muc}» không khớp tệp nào`);
   for (const m of cv.mergeBase) console.error(`s4-args: cảnh báo: eval ${m.id} — tệp lệnh ${m.tep} tự tính điểm rẽ nhánh (merge-base); sau khi gộp phép đo có thể xanh rỗng — đưa mốc so vào lệnh`);
@@ -736,6 +740,7 @@ const args = {
   riskTier,
   evals,
   ...(evalsNotRun.length ? { evalsNotRun } : {}),
+  ...(coVangChoBang ? { coVangEval: coVangChoBang } : {}),
   ...(canhBaoDanhSach.length ? { canhBaoDanhSach } : {}),
   ...(evalsChayRieng.length ? { evalsChayRieng } : {}),
   ...(typeof devServerUrl === 'string' && devServerUrl.trim() ? { devServerUrl: devServerUrl.trim() } : {}),

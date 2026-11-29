@@ -53,6 +53,8 @@ export const meta = {
 //   runBaseline: true,                 // P2: false → không spawn baseline agent (evals.yaml không đổi từ lần baseline cuối)
 //   carriedAnalyst: { fromRound, nonDiscriminating: [{cmd, evals}] },  // P2: Analyst carry khi runBaseline=false
 //   evalsHash: '<sha256 evals.yaml>',  // P2: ghi vào dòng run-log kind:"baseline" cho round sau so hash
+//   coVangEval: { pathsVang: [{id, muc}], mergeBase: [{id, tep}] },  // OPTIONAL (xanh-phai-duoc-chung): cờ C6/C7 s4-args tính —
+//                                      // bảng điều kiện của PASS ghi eval mang cờ là «chạy mà rỗng». Vắng → không eval nào.
 //   evalsNotRun: ['E9', ...],           // OPTIONAL (thuoc-co-cua AC-1): id eval máy tự khai `status: not-run` — s4-args ĐÃ bỏ
 //                                      // chúng khỏi `evals`; workflow KHÔNG chạy gì cho chúng, chỉ chuyển cho bước tổng hợp
 //                                      // thành MỘT dòng «không chạy theo hồ sơ: <id, id>». Vắng/rỗng → không chữ nào thêm.
@@ -435,6 +437,15 @@ const CARRY_VERDICT_CELL = 'PASS (mang từ vòng {N})'
 // <<<IN-CONTRACT-ITEM-TEMPLATE
 const IN_CONTRACT_ITEM_TEMPLATE = '- **{title}** — `{file}:{line}` · {severity} · AC: {acRef}\n  {detail}'
 // IN-CONTRACT-ITEM-TEMPLATE>>>
+// ── Hồ sơ xanh-phai-duoc-chung (lát B bước 1): bảng điều kiện của PASS — mỗi thứ lượt chấm PHẢI làm là một hàng, mang
+// đúng một trạng thái của danh sách đóng dưới. Bên đọc là lib/bang-dieu-kien.cjs của acceptance-gate (chép khối này
+// nguyên văn — lib được chép sang kho tiêu thụ, nơi không có workflow); ca XC-05 khuon-mot-cho so hai khối từng ký tự.
+// <<<BANG-DIEU-KIEN
+const BANG_TRANG_THAI = ['dat', 'do', 'mang-sang', 'khong-chay', 'chay-ma-rong', 'khong-doc']
+const BANG_NHAN_TRANG_THAI = { dat: 'đạt', do: 'đỏ', 'mang-sang': 'mang sang từ vòng trước', 'khong-chay': 'không chạy', 'chay-ma-rong': 'chạy mà rỗng', 'khong-doc': 'không đọc được' }
+const BANG_NHAN_LAN = { may: 'Bước chạy lệnh máy', 'giao-dien': 'Bước nhìn giao diện', 'hoi-dong': 'Hội đồng phán xét', 'duong-nen': 'Đối chứng trên code cũ', 'tim-loi': 'Bước tìm lỗi', 'soat-kho': 'Quy trình soát của kho', 'phan-loai': 'Phân loại phạm vi', 'phan-bac': 'Phản bác đối kháng' }
+const BANG_NHAN_MUC = { high: 'nặng', medium: 'vừa', low: 'thấp', khac: 'mức không rõ' }
+// BANG-DIEU-KIEN>>>
 // C1 — dòng `verifier:` của từng khối `- eval: <id>` = `ref` của chính eval ấy (s4-args đặt), hoặc «không có nguồn»
 // khi s4-args khai `refKhongNguon`. Eval không có cả hai thì để nguyên. Không thêm dòng khối không có.
 function chotVerifier(report, evals) {
@@ -2104,6 +2115,118 @@ else verdict = 'PASS'
   const returned = (machineRaw || []).filter(Boolean).length + (uiRaw || []).filter(Boolean).length
   runLogLines.push(tallyLine(verdict, blocked.length, expected, returned))
 }
+// <<<DUNG-BANG — khối dựng bảng điều kiện của PASS (xanh-phai-duoc-chung AC-5). CHỈ ĐỌC biến đã tính, đặt SAU
+// `verdict`, không gán lại biến nào ngoài khối: phán quyết bằng nhau có hay không có khối (ca XC-06 gỡ đúng đoạn giữa
+// hai chú thích này rồi so). Một dòng run-log `kind: "bang-dieu-kien"` mỗi lượt; không qua tay tác tử nào.
+{
+  const hang = []
+  const them = (loai, ma, nhan, trang_thai, them_ = {}) => hang.push({ loai, ma, nhan, trang_thai, ...them_ })
+  const nhanEval = e => `${e.id} (${e.criterion || '?'})`
+  const coVangIds = new Map()
+  const cv = args.coVangEval && typeof args.coVangEval === 'object' ? args.coVangEval : {}
+  for (const v of Array.isArray(cv.pathsVang) ? cv.pathsVang : []) if (v && v.id) coVangIds.set(v.id, `khai đo tệp không có trong kho: ${v.muc}`)
+  for (const m of Array.isArray(cv.mergeBase) ? cv.mergeBase : []) if (m && m.id && !coVangIds.has(m.id)) coVangIds.set(m.id, `tệp lệnh ${m.tep} tự tính điểm rẽ nhánh — sau khi gộp có thể xanh rỗng`)
+  const carriedById = new Map(carriedEvals.map(c => [c.id, c]))
+  const panelById = new Map(panels.map(p => [p.evalId, p]))
+  const machineCua = id => machine.find(m => Array.isArray(m.evals) && m.evals.includes(id) && !String(m.cmd).startsWith('ui-check:'))
+  const uiCua = id => machine.find(m => m.cmd === `ui-check:${id}`)
+  for (const e of args.evals) {
+    const c = carriedById.get(e.id)
+    if (c) { them('eval', e.id, nhanEval(e), 'mang-sang', { vong: typeof c.fromRound === 'number' ? c.fromRound : null }); continue }
+    if (e.executor === 'judgment') {
+      const p = panelById.get(e.id)
+      if (!p) them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: 'không có phán quyết của hội đồng' })
+      else if (p.carried) them('eval', e.id, nhanEval(e), 'mang-sang', { vong: p.fromRound })
+      else if (p.ungrounded) them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: 'eval không khai input nào' })
+      else if (p.proposal === 'PASS') them('eval', e.id, nhanEval(e), 'dat')
+      else if (p.proposal === 'FAIL') them('eval', e.id, nhanEval(e), 'do', { ly_do: 'hội đồng đa số FAIL' })
+      else them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: p.votes && p.votes.length ? 'hội đồng không ra đa số' : 'tác tử hội đồng không trả kết quả' })
+      continue
+    }
+    if (e.executor === 'ui-check') {
+      const m = uiCua(e.id)
+      if (!m) them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: 'tác tử giao diện không trả kết quả' })
+      else if (m.cannotRun) them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: String(m.reason || 'không chạy được') })
+      else if (m.exitCode === 0) them('eval', e.id, nhanEval(e), 'dat')
+      else them('eval', e.id, nhanEval(e), 'do', { ly_do: `mã thoát ${m.exitCode}` })
+      continue
+    }
+    const m = machineCua(e.id)
+    if (!m) them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: 'tác tử chạy lệnh không trả kết quả' })
+    else if (m.cannotRun) them('eval', e.id, nhanEval(e), 'khong-doc', { ly_do: String(m.reason || 'không chạy được') })
+    else if (m.variance) them('eval', e.id, nhanEval(e), 'do', { ly_do: `kết quả không ổn định: đạt ${m.passes}/${m.runs} lần` })
+    else if (m.exitCode === expCmd(m.cmd) || isHetHan(m.exitCode, m.cmd)) {
+      if (coVangIds.has(e.id)) them('eval', e.id, nhanEval(e), 'chay-ma-rong', { ly_do: coVangIds.get(e.id) })
+      else them('eval', e.id, nhanEval(e), 'dat')
+    } else them('eval', e.id, nhanEval(e), 'do', { ly_do: `mã thoát ${m.exitCode}, mong ${expCmd(m.cmd)}` })
+  }
+  for (const id of evalsNotRun) them('eval', id, id, 'khong-chay', { ly_do: 'hồ sơ khai status: not-run' })
+  const ranCmd = new Set(machine.map(m => m.cmd))
+  for (const cmd of distinctCmds.filter(c => !(byCmd.get(c) || []).length)) {
+    const m = machine.find(x => x.cmd === cmd)
+    const nhan = `Lệnh chung: ${cmd}`
+    if (!m) them('lenh', `lenh:${cmd}`, nhan, 'khong-doc', { ly_do: 'tác tử chạy lệnh không trả kết quả' })
+    else if (m.cannotRun) them('lenh', `lenh:${cmd}`, nhan, 'khong-doc', { ly_do: String(m.reason || 'không chạy được') })
+    else if (m.exitCode === expCmd(cmd) || isHetHan(m.exitCode, cmd)) them('lenh', `lenh:${cmd}`, nhan, 'dat')
+    else them('lenh', `lenh:${cmd}`, nhan, 'do', { ly_do: `mã thoát ${m.exitCode}` })
+  }
+  const cmdMay = distinctCmds
+  if (cmdMay.length) {
+    const chet = cmdMay.filter(c => !ranCmd.has(c) || (machine.find(x => x.cmd === c) || {}).cannotRun)
+    them('lan', 'may', BANG_NHAN_LAN.may, chet.length ? 'khong-doc' : 'dat', chet.length ? { ly_do: `${chet.length}/${cmdMay.length} lệnh không có kết quả dùng được` } : {})
+  }
+  if (uiEvals.length) {
+    const chet = uiEvals.filter(e => !ranCmd.has(`ui-check:${e.id}`))
+    them('lan', 'giao-dien', BANG_NHAN_LAN['giao-dien'], chet.length ? 'khong-doc' : 'dat', chet.length ? { ly_do: `${chet.length}/${uiEvals.length} eval không có kết quả` } : {})
+  }
+  if (judgmentEvals.length) {
+    const tuoi = freshJudgmentEvals
+    const thieu = tuoi.filter(e => judges.filter(j => j.evalId === e.id).length < LENSES.length)
+    if (!tuoi.length && carriedPanels.length) them('lan', 'hoi-dong', BANG_NHAN_LAN['hoi-dong'], 'mang-sang', { vong: carriedPanels[0].fromRound })
+    else them('lan', 'hoi-dong', BANG_NHAN_LAN['hoi-dong'], thieu.length ? 'khong-doc' : 'dat', thieu.length ? { ly_do: `${thieu.length}/${tuoi.length} eval thiếu phiếu của hội đồng` } : {})
+  }
+  if (!runBaseline) them('lan', 'duong-nen', BANG_NHAN_LAN['duong-nen'], 'mang-sang', { vong: carriedAnalyst && typeof carriedAnalyst.fromRound === 'number' ? carriedAnalyst.fromRound : null, ly_do: 'evals.yaml không đổi từ lần đo trước' })
+  else if (baselineCmds.length) {
+    if (baselineHaTang) them('lan', 'duong-nen', BANG_NHAN_LAN['duong-nen'], 'khong-doc', { ly_do: baselineHaTang })
+    else if (baselineKhongDo.length) them('lan', 'duong-nen', BANG_NHAN_LAN['duong-nen'], 'khong-doc', { ly_do: `${baselineKhongDo.length} lệnh không đo được trên code cũ` })
+    else if (nonDiscriminating.length) them('lan', 'duong-nen', BANG_NHAN_LAN['duong-nen'], 'chay-ma-rong', { ly_do: `${nonDiscriminating.length} lệnh xanh cả trên code cũ — không phân biệt được: ${nonDiscriminating.map(n => n.cmd).join(', ')}` })
+    else them('lan', 'duong-nen', BANG_NHAN_LAN['duong-nen'], 'dat')
+  }
+  for (const d of REVIEWERS) {
+    const nhan = `${BANG_NHAN_LAN['tim-loi']}: ${d.key}`
+    if (!REVIEWERS_ACTIVE.includes(d)) them('lan', `tim-loi:${d.key}`, nhan, 'khong-chay', { ly_do: d.key === 'measurement' ? 'diff không chạm tệp đo' : 'vùng vật rỗng' })
+    else if (reviewIncomplete.includes(d.key)) them('lan', `tim-loi:${d.key}`, nhan, 'khong-doc', { ly_do: 'tác tử tìm lỗi chết hoặc không trả kết quả' })
+    else them('lan', `tim-loi:${d.key}`, nhan, 'dat')
+  }
+  if (args.reviewSkillPath) {
+    const inv = REVIEWERS.find(d => d.key === 'invariants')
+    them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], inv && REVIEWERS_ACTIVE.includes(inv) && !reviewIncomplete.includes('invariants') ? 'dat' : 'khong-doc', inv && REVIEWERS_ACTIVE.includes(inv) && !reviewIncomplete.includes('invariants') ? {} : { ly_do: 'làn soát theo quy trình của kho không chạy trọn' })
+  } else them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'thiếu tham số reviewSkillPath — làn soát theo quy ước chung chạy thay' })
+  if (triaged.length || triageFailed) them('lan', 'phan-loai', BANG_NHAN_LAN['phan-loai'], triageFailed ? 'khong-doc' : 'dat', triageFailed ? { ly_do: 'bước phân loại phạm vi không chạy trọn' } : {})
+  if (toRefute.length) {
+    const chua = triaged.filter(f => f.unverified)
+    them('lan', 'phan-bac', BANG_NHAN_LAN['phan-bac'], chua.length ? 'khong-doc' : 'dat', chua.length ? { ly_do: `${chua.length} mục chưa được phản bác (tác tử phản bác chết)` } : {})
+  }
+  const mucDo = f => (['high', 'medium', 'low'].includes(f.severity) ? f.severity : 'khac')
+  const chiTiet = arr => arr.slice(0, 10).map(f => ({ title: f.title, file: relFile(f), ac: f.acRef || '' }))
+  const nhom = (loc, phia, nhanPhia) => {
+    const theoMuc = new Map()
+    for (const f of triaged.filter(loc)) { const k = mucDo(f); if (!theoMuc.has(k)) theoMuc.set(k, []); theoMuc.get(k).push(f) }
+    for (const k of ['high', 'medium', 'low', 'khac']) {
+      const ds = theoMuc.get(k)
+      if (ds && ds.length) them('muc', `muc:${phia}:${k}`, `Mục còn mở — ${nhanPhia}, mức ${BANG_NHAN_MUC[k]}`, 'do', { so: ds.length, chi_tiet: chiTiet(ds) })
+    }
+  }
+  nhom(f => f.inContract && !f.unverified && !f.unclassified, 'trong', 'trong hợp đồng')
+  nhom(f => !f.inContract && !f.unverified && !f.unclassified, 'ngoai', 'ngoài hợp đồng')
+  const chuaPhanLoai = triaged.filter(f => f.unclassified)
+  if (chuaPhanLoai.length) them('muc', 'muc:chua-phan-loai', 'Mục chưa phân loại được phạm vi', 'do', { so: chuaPhanLoai.length, chi_tiet: chiTiet(chuaPhanLoai) })
+  const chuaBacBo = triaged.filter(f => f.unverified)
+  if (chuaBacBo.length) them('muc', 'muc:chua-bac-bo', 'Mục chưa qua phản bác', 'khong-doc', { so: chuaBacBo.length, chi_tiet: chiTiet(chuaBacBo) })
+  if (carriedFindings.length) them('muc', 'muc:ngoai:mang-sang', 'Mục ngoài hợp đồng mang sang từ lượt trước', 'mang-sang', { so: carriedFindings.length, vong: Math.min(...carriedFindings.map(c => (typeof c.fromRound === 'number' ? c.fromRound : args.round - 1))) })
+  runLogLines.push(JSON.stringify({ ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, kind: 'bang-dieu-kien', hang }))
+}
+// DUNG-BANG>>>
 
 log(`Verdict: ${verdict}${failedEvalIds.length ? ' — failed: ' + failedEvalIds.join(', ') : ''}${blocked.length ? ' — blocked: ' + blocked.length + ' lenh' : ''}${varianceCmds.length ? ' — variance: ' + varianceCmds.length : ''} — findings xac nhan: ${confirmedFindings.length}${triaged.length ? ` (trong hop dong: ${rejectFindings.length}, ngoai: ${triaged.filter(f => !f.inContract && !f.unclassified).length}${triageFailed ? ', TRIAGE HONG' : ''})` : ''}`)
 
