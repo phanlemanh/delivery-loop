@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: a0c3e92435ea254c63b77ac0bb98bc81afbcbf4a
-human_signoff:
+human_signoff: Phan Le Manh 2026-11-29
 ---
 
 # Evidence Report: xanh-phai-duoc-chung

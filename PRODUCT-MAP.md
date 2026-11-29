@@ -11,8 +11,8 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>24 việc"]
   GD --> DB["Đã bác từ khám phá<br/>11 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>3 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>171 việc"]
+  GP --> DL["Đang làm<br/>2 việc"] --> GB{"Cổng Bằng chứng"}
+  GB --> DG["Đã giao<br/>172 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>74 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
@@ -46,7 +46,6 @@ flowchart TD
 
 - Cờ qua-timebox cắt ngang cả nhóm «đã xong» — bộ quét gắn cờ cho hồ sơ park/bác, archived và đã có phán quyết giá trị (`co-qua-timebox-nhom-da-xong`)
 - Làn ghim lại gặp lớp acceptance-gate cũ phải dừng có tên (tệp · export · bản cần · lối đi tiếp --ag-root) thay vì TypeError thô đọc thành làn đỏ (`ghim-lai-tren-lop-cu`)
-- Vòng gốc «xanh phải được chứng» — thẻ phân biệt tệp vắng với tệp không đọc được và in một khối cho mọi thứ không đọc được, áp luật supersedes dùng chung, và lượt chấm ghi một bảng điều kiện của PASS mà thẻ in mọi hàng chưa đạt, không đổi phán quyết (`xanh-phai-duoc-chung`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -298,6 +297,7 @@ flowchart TD
 - Đợt 2 «người về biên» — trạng thái veto-có-dấu-vết cho Cổng Phạm vi T2 và Cổng Bằng chứng xanh-sạch thôi mời ký; sửa đồng bộ ba tầng luật-văn-bản + hook chặn-lúc-ghi + lưới trước-merge (`veto-co-dau-vet`) — đã giao — đã nghỉ, giữ sử liệu
 - Gom luật đọc hồ sơ xưởng về một chỗ — mọi bên đọc phải cho cùng một kết luận (`workspace-reader-unification`) · liên quan: product-map-uat-session
 - Xả stdout trước khi thoát — thẻ cổng và JSON trích của gate-card, và JSON làn đỏ của repin-lane, không còn bị cắt im lặng ở 65 536 byte khi stdout là pipe (`xa-stdout-truoc-khi-thoat`)
+- Vòng gốc «xanh phải được chứng» — thẻ phân biệt tệp vắng với tệp không đọc được và in một khối cho mọi thứ không đọc được, áp luật supersedes dùng chung, và lượt chấm ghi một bảng điều kiện của PASS mà thẻ in mọi hàng chưa đạt, không đổi phán quyết (`xanh-phai-duoc-chung`)
 
 ## Đã nghiệm thu giá trị
 

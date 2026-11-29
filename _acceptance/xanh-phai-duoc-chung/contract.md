@@ -5,7 +5,7 @@ slug: xanh-phai-duoc-chung
 owner: phanlemanh@gmail.com
 risk_tier: T3               # vật chạm plugins/acceptance-gate/lib/** (workspace-record, tep-lenh, doc-tep, bang-dieu-kien) — khớp t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-29-xanh-phai-duoc-chung-design.md
 approved_by: Phan Le Manh
 approved_at: 2026-11-29
@@ -137,4 +137,16 @@ kế hoạch). Ô «PASS (đạt có giới hạn)», «PASS (cached)», «PASS 
 Hạt giống của vòng: lát B bước 2 — `docs/plans/2026-11-29-hat-giong-bang-dieu-kien-buoc-2-dao-mac-dinh.md` · lát C —
 `docs/plans/2026-11-29-hat-giong-bao-cao-do-ma-dung.md` · #51 — `docs/plans/2026-11-29-hat-giong-khai-khong-chay-cho-phep-nhin-va-phan-xet.md`
 · #47 — `docs/plans/2026-11-29-hat-giong-gap-probe-man-hua-may-ghi.md` · #52 — `docs/plans/2026-11-29-hat-giong-the-dien-san-sua-vat.md`
-· bộ sinh hàng sổ giới hạn — `docs/plans/2026-11-29-hat-giong-so-gioi-han-so-noi-dung.md`.
+· bộ sinh hàng sổ giới hạn — `docs/plans/2026-11-29-hat-giong-so-gioi-han-so-noi-dung.md`
+· Ngoài-3 (chủ kho chọn «mở hợp đồng mới» ở Cổng Bằng chứng) — `docs/plans/2026-11-29-hat-giong-bang-giau-co-c6-c7.md`.
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-11-29:
+  - Ngoài-1: Luật «mục mức nặng về tay người» chép ở ba chỗ, mỗi chỗ chuẩn hoá mức nặng một kiểu, nên một mục ghi mức nặng bằng chữ hoa lạ có thể không được xếp lên đầu thẻ.
+  - Ngoài-2: Thẻ đọc trạng thái hồ sơ đã ký bằng một bộ đọc thứ hai, nên một hồ sơ hỏng frontmatter mà thân có dòng «status: signed-off» có thể bị coi là đã ký.
+  - Ngoài-4: Mục ngoài hợp đồng mang sang từ lượt trước nằm ở dòng xám «Đã khai» của bảng điều kiện bất kể mức nặng, nên bảng có thể nói «không điều nào chưa đạt» khi còn một mục nặng chưa ai quyết.
+  - Ngoài-5: Thẻ bỏ qua lỗi thiếu mô-đun cả khi mô-đun thiếu là phụ thuộc bắt buộc, không riêng mô-đun tuỳ chọn.
+  - Ngoài-6: Số đo «lượt PASS cũ có hàng không đạt» đếm eval mang sang bằng bộ đọc hai dạng cũ, nên có thể đếm thiếu ở vài kho.
+  - Ngoài-7: Ca XC-06 kiểm «phán quyết giữ nguyên» không phủ phán quyết BLOCKED.
+  - Ngoài-8: Ca XC-06 kiểm «không đọc khoá cấu hình mới» bằng cách soi chữ trong mã, nên một cách viết khác có thể lọt mà ca vẫn xanh.
+  - Ngoài-9: Ca XC-07 kiểm thẻ không in bảng của lượt cũ nhưng không có đối chứng dương trên cùng hồ sơ.
+  - Ngoài-11: Ca XC-10 kiểm «không lộ tên hồ sơ Quỹ hàng» đọc một đường dẫn gắn cứng vào bản checkout của tác giả.
