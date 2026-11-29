@@ -1420,13 +1420,7 @@
       "phu": [
         "#7"
       ],
-      "vung": [
-        "plugins/acceptance-gate/scripts/gate-card.js",
-        "plugins/acceptance-gate/scripts/evidence-page.js",
-        "plugins/acceptance-gate/scripts/anh-ho-so.cjs",
-        "plugins/acceptance-gate/commands/acceptance-card.md"
-      ],
-      "ghi_chu": "Vùng chồng vòng the-cong-pham-vi-noi-that-thu-tu (cùng sửa gate-card.js; lúc cắt 29/11 vòng ấy dừng ở Cổng Phạm vi 76f61954, chưa có PR): vòng ấy chưa gộp thì AN1 chưa nhận chữ build và dãy D1 bắt đầu từ V2a (đề bài đợt, mục 0). Đầu tệp evidence-page.js ghi chủ ý «không base64»: nhúng ảnh hay thêm cờ nhúng (truong-tep: tám ảnh ~490 KB) là chỗ chọn ở bước thiết kế, cân trên mọi kho. Không CỘNG. Ước giá máy 3–5 giờ; S4 1–3 lượt. Mỗi phép kiểm mới có một ca làm nó đỏ."
+      "ghi_chu": "Vùng chồng vòng the-cong-pham-vi-noi-that-thu-tu (cùng sửa gate-card.js; lúc cắt 29/11 vòng ấy dừng ở Cổng Phạm vi 76f61954, chưa có PR): vòng ấy chưa gộp thì AN1 chưa nhận chữ build và dãy D1 bắt đầu từ V2a (đề bài đợt, mục 0). Đầu tệp evidence-page.js ghi chủ ý «không base64»: nhúng ảnh hay thêm cờ nhúng (truong-tep: tám ảnh ~490 KB) là chỗ chọn ở bước thiết kế, cân trên mọi kho. Không CỘNG. Ước giá máy 3–5 giờ; S4 1–3 lượt. Mỗi phép kiểm mới có một ca làm nó đỏ. Vùng mã dự kiến (không ghi trường vung — lộ trình kit chưa dùng vùng, LT-168; ranh_gioi của gói đợt mang vùng này): plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/scripts/evidence-page.js, plugins/acceptance-gate/scripts/anh-ho-so.cjs, plugins/acceptance-gate/commands/acceptance-card.md."
     },
     {
       "ma": "V2a",
@@ -1445,17 +1439,7 @@
         "#44",
         "#12"
       ],
-      "vung": [
-        "plugins/acceptance-gate/scripts/config-patch.mjs",
-        "plugins/acceptance-gate/scripts/*-khoa.cjs",
-        "plugins/acceptance-gate/commands/acceptance-init.md",
-        "plugins/feature-loop/scripts/s4-args.mjs",
-        "GUIDE.md",
-        "plugins/dispatch/scripts/pha.mjs",
-        "plugins/dispatch/scripts/tho.mjs",
-        "plugins/dispatch/scripts/gop.mjs"
-      ],
-      "ghi_chu": "CỘNG — chủ kho phê đích danh ở Cổng Phạm vi của chính hàng (ADR 0018). Không lật nghĩa khoá vắng: «bật sẵn» là máy ghi khoá vào cấu hình kho ở acceptance-init và ở PR nâng kit, người gạch được từng dòng. Ba làn (máy bật · chính sách rủi ro · người quyết) theo đề xuất 28/11 §3. Đổi tên khoá tu_merge chạm plugins/dispatch — chồng vùng DP9, lịch biết tệp tự xếp V2a sau DP9 nếu DP9 còn dở. Vòng gốc (PR #59) đã in hàng «quy trình soát của kho: không chạy»; V2a lo phần khoá. Hồ sơ Mốc B thêm dòng «khoá đã phát hành: k/N kho bật». Ước giá máy 8–10 giờ; T3 có Gate 1.5."
+      "ghi_chu": "CỘNG — chủ kho phê đích danh ở Cổng Phạm vi của chính hàng (ADR 0018). Không lật nghĩa khoá vắng: «bật sẵn» là máy ghi khoá vào cấu hình kho ở acceptance-init và ở PR nâng kit, người gạch được từng dòng. Ba làn (máy bật · chính sách rủi ro · người quyết) theo đề xuất 28/11 §3. Đổi tên khoá tu_merge chạm plugins/dispatch — chồng vùng DP9, lịch biết tệp tự xếp V2a sau DP9 nếu DP9 còn dở. Vòng gốc (PR #59) đã in hàng «quy trình soát của kho: không chạy»; V2a lo phần khoá. Hồ sơ Mốc B thêm dòng «khoá đã phát hành: k/N kho bật». Ước giá máy 8–10 giờ; T3 có Gate 1.5. Vùng mã dự kiến (không ghi trường vung — lộ trình kit chưa dùng vùng, LT-168; ranh_gioi của gói đợt mang vùng này): plugins/acceptance-gate/scripts/config-patch.mjs, plugins/acceptance-gate/scripts/*-khoa.cjs, plugins/acceptance-gate/commands/acceptance-init.md, plugins/feature-loop/scripts/s4-args.mjs, GUIDE.md, plugins/dispatch/scripts/pha.mjs, plugins/dispatch/scripts/tho.mjs, plugins/dispatch/scripts/gop.mjs."
     },
     {
       "ma": "DL5",
@@ -1475,14 +1459,7 @@
       "dung_tren": [
         "V2a"
       ],
-      "vung": [
-        "tools/so-gioi-han.mjs",
-        "docs/research/known-limits-ledger.tsv",
-        "tests/plugins/run-tests.sh",
-        "plugins/acceptance-gate/scripts/dinh-tuyen-may.cjs",
-        "plugins/acceptance-gate/commands/signoff.md"
-      ],
-      "ghi_chu": "CỘNG — chủ kho phê ở Cổng Phạm vi của chính hàng (ADR 0018); không cần ADR riêng (chủ kho 28/11, câu 3). Việc meta: neo ở chính kho kit vì P179 và sổ giới hạn chỉ có ở đây — vào đợt vì chủ kho gọi tên («Phê cả bốn» 28/11, «Đợt tới Mốc B» 29/11). Đứng trên V2a để khoá mới của DL5 vào sổ khoá bằng tên tiếng Anh ngay từ đầu. Vùng chạm docs/research/known-limits-ledger.tsv — tệp nằm trong bao_ve của đợt (chỉ thêm dòng): đổi cấu trúc sổ là ngoại lệ phải khai ở Cổng Phạm vi của DL5. Ước giá máy 4–6 giờ."
+      "ghi_chu": "CỘNG — chủ kho phê ở Cổng Phạm vi của chính hàng (ADR 0018); không cần ADR riêng (chủ kho 28/11, câu 3). Việc meta: neo ở chính kho kit vì P179 và sổ giới hạn chỉ có ở đây — vào đợt vì chủ kho gọi tên («Phê cả bốn» 28/11, «Đợt tới Mốc B» 29/11). Đứng trên V2a để khoá mới của DL5 vào sổ khoá bằng tên tiếng Anh ngay từ đầu. Vùng chạm docs/research/known-limits-ledger.tsv — tệp nằm trong bao_ve của đợt (chỉ thêm dòng): đổi cấu trúc sổ là ngoại lệ phải khai ở Cổng Phạm vi của DL5. Ước giá máy 4–6 giờ. Vùng mã dự kiến (không ghi trường vung — lộ trình kit chưa dùng vùng, LT-168; ranh_gioi của gói đợt mang vùng này): tools/so-gioi-han.mjs, docs/research/known-limits-ledger.tsv, tests/plugins/run-tests.sh, plugins/acceptance-gate/scripts/dinh-tuyen-may.cjs, plugins/acceptance-gate/commands/signoff.md."
     },
     {
       "ma": "DP9",
@@ -1506,12 +1483,7 @@
         "#9",
         "#53"
       ],
-      "vung": [
-        "plugins/dispatch/scripts/**",
-        "plugins/dispatch/commands/open.md",
-        "tests/dieu-phoi/**"
-      ],
-      "ghi_chu": "Đo lại trên main c3db0a5c (29/11): tám mục còn đúng (docs/plans/pham-vi-moc-b-2911.md). Mục 6 (lối gộp ngoài hàng) và mục 16 (rút đơn) thêm cờ hay lệnh: Cổng Phạm vi xếp là CỘNG thì chủ kho phê ở đó (ADR 0018), không phê thì cắt sang hạt giống. Cỡ ước 10; Cổng Phạm vi đếm vượt 12 thì tách hai hàng trong D2 (tin và chẩn đoán · mở đợt và gộp). Đợt moc-b-2911 chạy TRÊN chính gói này (lõi chép lúc mở): DP9 gộp giữa đợt không đổi bản đang chạy; mỗi lần giám sát lách tay ghi vào BAO-CAO.md làm số đo của hàng. Ước giá máy 6–8 giờ."
+      "ghi_chu": "Đo lại trên main c3db0a5c (29/11): tám mục còn đúng (docs/plans/pham-vi-moc-b-2911.md). Mục 6 (lối gộp ngoài hàng) và mục 16 (rút đơn) thêm cờ hay lệnh: Cổng Phạm vi xếp là CỘNG thì chủ kho phê ở đó (ADR 0018), không phê thì cắt sang hạt giống. Cỡ ước 10; Cổng Phạm vi đếm vượt 12 thì tách hai hàng trong D2 (tin và chẩn đoán · mở đợt và gộp). Đợt moc-b-2911 chạy TRÊN chính gói này (lõi chép lúc mở): DP9 gộp giữa đợt không đổi bản đang chạy; mỗi lần giám sát lách tay ghi vào BAO-CAO.md làm số đo của hàng. Ước giá máy 6–8 giờ. Vùng mã dự kiến (không ghi trường vung — lộ trình kit chưa dùng vùng, LT-168; ranh_gioi của gói đợt mang vùng này): plugins/dispatch/scripts/**, plugins/dispatch/commands/open.md, tests/dieu-phoi/**."
     }
   ],
   "chan_troi": [
