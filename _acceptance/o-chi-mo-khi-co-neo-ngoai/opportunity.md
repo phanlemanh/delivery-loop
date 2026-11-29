@@ -268,6 +268,10 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   uỷ quyền (ADR 0030, DL6, V1), bốn loại quyền còn «vẫn hỏi chủ kho» và bốn lệnh chưa ở sổ nào.
 - `docs/plans/2026-11-29-hat-giong-goi-phan-hoi-2-37-0-onehub-invest.md` — 11–13/11 onehub-invest (issue #6): tám mục — hai
   đã có hạt giống, một đổi một phần trong mã, một còn nguyên, bốn chưa đối chiếu được vì kho gửi không có bản sao ở đây.
+- `docs/plans/2026-11-29-hat-giong-bang-be-mat-luc-cat-luot.md` — 29/11 onehub-inventory: bốn hàng cùng thêm giao diện vào hồ
+  sơ căn ngoài bản đồ khuôn; 16/70 hàng lộ trình khai cùng mô-đun giao diện, phụ thuộc chỉ theo dữ liệu.
+- `docs/plans/2026-11-29-hat-giong-khong-co-later-mo-coi.md` — 29/11 onehub-inventory: bốn lát «Later» của hai hợp đồng đã
+  ký, 0/70 dòng lộ trình; thứ tự chỉ còn ở dòng 3086 của sổ luật.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.

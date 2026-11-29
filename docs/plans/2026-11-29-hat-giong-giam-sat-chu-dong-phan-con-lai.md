@@ -47,6 +47,15 @@ Chưa đo (issue tự khai): thời gian tiết kiệm của hai lần xếp l�
 Dò bằng tên lệnh trong `plugins/dispatch/scripts` và `commands`: không có `duong-gang`, `chuyen-chu`, `thanh-luat`,
 `--cong`, `ngoai-hang`; `dung_tren` chỉ có ở `nguon-hang.mjs`.
 
+**Số đo 29/11/2026 cho vế «phán quyết phải ghim ở đầu sổ luật»** (đợt `nen` của onehub-inventory, sổ
+`.acceptance-runs/dieu-phoi-nen/LUAT.md`): thứ tự các lát chuẩn hoá giám sát đã phán 27–28/11 («… VP11 lọc → VP10 lát 2 → VP12
+→ 15») chỉ còn ở dòng 3086 của một sổ 4 553 dòng (~1,08 MB). Sau lần nén ngữ cảnh, giám sát mở bốn hàng tính năng trước và
+bốn lát ấy rơi khỏi hàng đợi — giám sát tự ghi là lỗi của mình (G-2911-41); chủ kho phải hỏi hai câu và quyết lại «Chuẩn hoá đi
+trước» (G-2911-42). Cách vá tạm của đợt là ghim tay ba dòng ở ĐẦU sổ (mục «GHIM — thứ tự và khuôn», G-2911-48), tự khai «dặn
+bằng lời, hết hạn khi kit có lối mở sớm». Đây là ca thứ nhất đo được cho đích của `phan-quyet`: phán quyết về THỨ TỰ phải sống ở
+chỗ phiên kế nhiệm đọc trước tiên, không ở vị trí thời gian trong sổ; hàng đợi tự nó cũng là chỗ ấy (hạt giống
+`2026-11-29-hat-giong-khong-co-later-mo-coi.md`). Đếm vào ngưỡng dưới: lần chủ kho bị hỏi lại vì phán quyết thứ tự bị mất.
+
 ## Ngưỡng mở thành hàng lộ trình
 
 - Phần đã có hạt giống lát 2: theo ngưỡng của hạt giống ấy (đợt đầu chạy bản lát 1 mà chủ kho vẫn phải trả lời ≥ 1 câu
