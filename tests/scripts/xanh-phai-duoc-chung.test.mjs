@@ -295,3 +295,54 @@ test('XC-03-do git-hong-rong', () => {
   const goi = banSaoTiem('acceptance-gate/lib/tep-lenh.cjs', "if (!g.ds) return { pathsVang: [], mergeBase, khongDoc: g.loi };", '');
   assert.ok(kiemGitHong(goi).includes('mọi mục báo vắng'), kiemGitHong(goi).join(' | '));
 });
+
+// ══ AC-4 — luật supersedes dùng chung (#50) ═══════════════════════════════════════════════════════
+const dongSo = (id, extra = {}) => JSON.stringify({ id, type: 'approach', stage: 'S3', at: '2026-11-29T00:00:00Z', decision: `quyết định ${id} riêng`, why: 'vì thử', cost_if_wrong: 'không', ...extra });
+const SO_THAY = [JSON.stringify({ id: 'd-0', type: 'seal', gate: 1, at: '2026-11-29T00:00:00Z' }), dongSo('d-1'), dongSo('d-2'),
+  dongSo('d-3', { supersedes: 'd-1' }), dongSo('d-4'), dongSo('d-5', { supersedes: 'd-4' }), dongSo('d-6', { supersedes: 'd-5' })].join('\n') + '\n';
+const khoiTreo = html => { const i = html.indexOf('Quyết định CHƯA duyệt'); if (i < 0) return ''; const j = html.indexOf('class="lab"', i + 30); return html.slice(i, j < 0 ? undefined : j); };
+function kiemBiThay(goi = GOI_LANH) {
+  const html = chayThe(hoSo({ tep: { 'decisions.jsonl': SO_THAY } }), { gate: 2, goi });
+  const treo = khoiTreo(html);
+  const loi = [];
+  for (const id of ['d-1', 'd-4', 'd-5']) if (treo.includes(`quyết định ${id} riêng`)) loi.push(`${id} in như còn hiệu lực`);
+  for (const id of ['d-2', 'd-3', 'd-6']) if (!treo.includes(`quyết định ${id} riêng`)) loi.push(`${id} vắng khỏi Treo`);
+  const k = (html.split('data-khoi="bi-thay"')[1] || '').split('</div>')[0];
+  for (const c of ['d-1 → d-3', 'd-4 → d-5', 'd-5 → d-6']) if (!k.includes(c)) loi.push(`khối bị thay thiếu «${c}»`);
+  return loi;
+}
+test('XC-04 bi-thay', () => { assert.deepEqual(kiemBiThay(), []); });
+function kiemMotLuat(goi = GOI_LANH) {
+  const WR = require_(path.join(goi, 'acceptance-gate', 'lib', 'workspace-record.cjs'));
+  const loi = [];
+  if (typeof WR.idBiThay !== 'function') return ['workspace-record không xuất idBiThay'];
+  const s = WR.idBiThay([{ id: 'a' }, { id: 'b', supersedes: 'a' }, { id: 'c', supersedes: 'c' }]);
+  if (!s.has('a') || s.has('b') || s.has('c')) loi.push(`idBiThay ra ${JSON.stringify([...s])}`);
+  const nghi = JSON.stringify({ id: 'n-1', type: 'nghi', by: 'A', at: '2026-11-29T00:00:00Z', decision: 'nghỉ' });
+  if (!WR.hoSoNghi({ ledgerText: nghi })) loi.push('dòng nghỉ không được đọc');
+  if (WR.hoSoNghi({ ledgerText: nghi + '\n' + JSON.stringify({ id: 'm-1', supersedes: 'n-1' }) })) loi.push('nghỉ không bị mở lại');
+  const tt = JSON.stringify({ id: 't-1', type: 'thuc-te', by: 'A', at: '2026-11-29T00:00:00Z', build_sha: 'abc', decision: 'xong' });
+  if (WR.thucTe(tt + '\n' + JSON.stringify({ id: 'm-2', supersedes: 't-1' }))) loi.push('quan sát không bị mở lại');
+  const src = readFileSync(path.join(goi, 'acceptance-gate', 'lib', 'workspace-record.cjs'), 'utf8');
+  if ((src.match(/e\.supersedes && String\(e\.supersedes\)/g) || []).length) loi.push('còn vị từ supersedes viết tay trong thư viện');
+  return loi;
+}
+test('XC-04 mot-luat', () => { assert.deepEqual(kiemMotLuat(), []); });
+test('XC-04 da-ky', () => {
+  const coKhoa = hoSo({ status: DA_KY, tep: { 'decisions.jsonl': SO_THAY } });
+  const boKhoa = hoSo({ status: DA_KY, tep: { 'decisions.jsonl': SO_THAY.replace(/,"supersedes":"d-\d"/g, '') } });
+  const exA = chayThe(coKhoa, { gate: 2, extract: true });
+  assert.equal(exA.bi_thay, undefined);
+  const chuan = s => s.split(coKhoa.d).join('<goc>').split(boKhoa.d).join('<goc>');
+  assert.equal(chuan(chayThe(coKhoa, { gate: 2 })), chuan(chayThe(boKhoa, { gate: 2 })), 'thẻ đã ký phải như khi sổ không có supersedes');
+});
+test('XC-04-do the-khong-goi', () => {
+  assert.deepEqual(kiemBiThay(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const biThayG2 = dangTrinhKyG2 ? WR_BI_THAY.idBiThay(ledger.entries) : new Set();', 'const biThayG2 = new Set();');
+  assert.ok(kiemBiThay(goi).includes('d-1 in như còn hiệu lực'), kiemBiThay(goi).join(' | '));
+});
+test('XC-04-do lib-so-nham', () => {
+  assert.deepEqual(kiemMotLuat(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/lib/workspace-record.cjs', 'if (e && e.supersedes != null && String(e.supersedes) !== String(e.id)) s.add(String(e.supersedes));', 'if (e && e.supersedes != null && String(e.supersedes) !== String(e.id)) s.add(String(e.id));');
+  assert.ok(kiemMotLuat(goi).includes('nghỉ không bị mở lại'), kiemMotLuat(goi).join(' | '));
+});
