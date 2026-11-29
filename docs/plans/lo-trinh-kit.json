@@ -217,6 +217,19 @@
         "KM2",
         "KM3"
       ]
+    },
+    {
+      "ten": "Mốc B (số đặt lúc cắt) — gom AN1, V2a, DL5, DP9 của đợt moc-b-2911; kho nhận: Inventory (crm và Quỹ hàng nhận hay chờ, chủ kho quyết ở Cổng Phạm vi của mốc)",
+      "ngay": "2026-12-07",
+      "ly_do": "Chủ kho 29/11 «Đợt tới Mốc B». Ngày là ước của đề xuất 28/11 («Mốc B quanh 07/12»), không phải hứa: nhịp T2 của kho đọc trung vị 0 ngày nên không suy được ngày từ nhịp. V2b không vào mốc này (chưa có neo). Mở khi cả bốn hàng đã gộp, hoặc khi chủ kho bảo cắt sớm với số hàng đã gộp.",
+      "loai": "phat-hanh",
+      "ai": "Owner",
+      "hang": [
+        "AN1",
+        "V2a",
+        "DL5",
+        "DP9"
+      ]
     }
   ],
   "hang": [
@@ -1391,6 +1404,86 @@
         "KH2"
       ],
       "ghi_chu": "CỘNG — chủ kho phê đích danh ở Cổng Phạm vi của chính hàng (ADR 0018). Mở trước điều kiện cũ «kho nhận chạy 2.37.0»: khối thẻ dựng trên khuôn tệp KH1 đã định (bộ kiểm kit sinh), chưa có tệp lượt chấm thật từ kho nhận — giới hạn này khai trong hồ sơ."
+    },
+    {
+      "ma": "AN1",
+      "nhom": "cong-bang-chung",
+      "hang": "T2",
+      "slug": "anh-ui-check-tren-the-ky",
+      "ten_ngan": "Người ký thấy ảnh ui-check",
+      "cau_giao": "Người ký Cổng Bằng chứng mở thẻ hay trang bằng chứng của một hồ sơ có ui-check và thấy ngay ảnh từng frame kèm tên tệp, đúng thứ tự bước, kể cả khi trang được gửi sang máy khác",
+      "vai": "Người ký Cổng Bằng chứng",
+      "tieu_chi": 8,
+      "vi_sao": "Gốc: crm-onehub/_acceptance/truong-tep/ — S4 vòng 3 (22/10, acceptance-gate 2.32.0): eval ui-check E10 có tám ảnh evidence/E10-step1..8.png đã commit, chủ kho hỏi «có bằng chứng hình ảnh không?» và thẻ không cho thấy ảnh nào (issue #7). Cùng lớp ở Inventory: dãy K của đợt nen dựng tay bản trang tự chứa sáu ảnh rồi gửi lần hai (issue #4 mục 12). Ba kho đã gặp; người chịu là người ký mọi hồ sơ có ui-check.",
+      "bat_khi": "Hồ sơ mẫu tám frame: trang chép sang thư mục khác vẫn hiện đủ tám ảnh; thẻ Cổng Bằng chứng liệt đường dẫn từng frame; step10 đứng sau step2; hồ sơ không có ui-check thì thẻ và trang không đổi byte",
+      "dot": "moc-b-2911",
+      "phu": [
+        "#7"
+      ],
+      "ghi_chu": "Vùng chồng vòng the-cong-pham-vi-noi-that-thu-tu (cùng sửa gate-card.js; lúc cắt 29/11 vòng ấy dừng ở Cổng Phạm vi 76f61954, chưa có PR): vòng ấy chưa gộp thì AN1 chưa nhận chữ build và dãy D1 bắt đầu từ V2a (đề bài đợt, mục 0). Đầu tệp evidence-page.js ghi chủ ý «không base64»: nhúng ảnh hay thêm cờ nhúng (truong-tep: tám ảnh ~490 KB) là chỗ chọn ở bước thiết kế, cân trên mọi kho. Không CỘNG. Ước giá máy 3–5 giờ; S4 1–3 lượt. Mỗi phép kiểm mới có một ca làm nó đỏ. Vùng mã dự kiến (không ghi trường vung — lộ trình kit chưa dùng vùng, LT-168; ranh_gioi của gói đợt mang vùng này): plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/scripts/evidence-page.js, plugins/acceptance-gate/scripts/anh-ho-so.cjs, plugins/acceptance-gate/commands/acceptance-card.md."
+    },
+    {
+      "ma": "V2a",
+      "nhom": "so-khoa",
+      "hang": "T3",
+      "slug": "so-khoa-mot-nguon",
+      "ten_ngan": "Sổ khoá một nguồn",
+      "cau_giao": "Mọi khoá cấu hình kit đọc có một dòng trong một sổ khoá một nguồn — tên tiếng Anh, tên cũ, giải thích tiếng Việt, làn, lợi ích, đánh đổi, cách đảo — và một lệnh chỉ đọc in trạng thái từng khoá của kho; tên cũ vẫn đọc được kèm cờ vàng, khoá vắng vẫn là hành vi cũ",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "vi_sao": "Gốc: onehub-inventory/_acceptance/nhap-excel/ — quyết định d-20261128T050401Z-98: vòng chấm 7 chạy thiếu quy trình soát của kho mà máy vẫn ghi PASS; chạy lại đủ tham số thì lộ một lỗi mất dữ liệu trong hợp đồng (AC-6), giá ~15 phút (issue #44). Kho không có chỗ khai quy trình soát của mình; khuôn kho mới thiếu model_carry_cmd qua bốn mốc 2.35–2.38 (issue #12). Đề xuất lộ trình sau DL6 (28/11, chủ kho «Phê cả bốn»): 21/62 khoá cấp 1–2 trong cấu hình bốn kho là tiếng Việt không dấu, lẫn khoá tiếng Anh trong cùng một khối.",
+      "bat_khi": "Trên bản sao cấu hình các kho tiêu thụ ở sha ghim: mọi khoá đọc ra cùng giá trị trước và sau (đọc-cũ), tên cũ kèm đúng một cờ vàng; tên cũ và tên mới cùng có mà khác giá trị → đỏ gọi tên cả hai; bộ đọc bash và bộ đọc JS rút cùng một bảng tên cũ; khuôn acceptance-init, GUIDE và lệnh kiểm rút từ sổ (model_carry_cmd có mặt); kho khai quy trình soát mà tham số không tới lượt chấm → lượt chấm không ghi PASS",
+      "dot": "moc-b-2911",
+      "phu": [
+        "V2a",
+        "#44",
+        "#12"
+      ],
+      "ghi_chu": "CỘNG — chủ kho phê đích danh ở Cổng Phạm vi của chính hàng (ADR 0018). Không lật nghĩa khoá vắng: «bật sẵn» là máy ghi khoá vào cấu hình kho ở acceptance-init và ở PR nâng kit, người gạch được từng dòng. Ba làn (máy bật · chính sách rủi ro · người quyết) theo đề xuất 28/11 §3. Đổi tên khoá tu_merge chạm plugins/dispatch — chồng vùng DP9, lịch biết tệp tự xếp V2a sau DP9 nếu DP9 còn dở. Vòng gốc (PR #59) đã in hàng «quy trình soát của kho: không chạy»; V2a lo phần khoá. Hồ sơ Mốc B thêm dòng «khoá đã phát hành: k/N kho bật». Ước giá máy 8–10 giờ; T3 có Gate 1.5. Vùng mã dự kiến (không ghi trường vung — lộ trình kit chưa dùng vùng, LT-168; ranh_gioi của gói đợt mang vùng này): plugins/acceptance-gate/scripts/config-patch.mjs, plugins/acceptance-gate/scripts/*-khoa.cjs, plugins/acceptance-gate/commands/acceptance-init.md, plugins/feature-loop/scripts/s4-args.mjs, GUIDE.md, plugins/dispatch/scripts/pha.mjs, plugins/dispatch/scripts/tho.mjs, plugins/dispatch/scripts/gop.mjs."
+    },
+    {
+      "ma": "DL5",
+      "nhom": "chung-khong-tu-doi",
+      "hang": "T2",
+      "slug": "so-gioi-han-co-nguong",
+      "ten_ngan": "Sổ giới hạn có ngưỡng",
+      "cau_giao": "Sổ giới hạn đã biết có ngưỡng theo lớp, hạn cho từng hàng và bộ đếm lần một giới hạn quay lại; lượt chấm tự ghi hàng sổ cho mục known-limits của nó, nên P179 không còn đốt một lượt chấm hay làm đỏ CI sau chữ ký",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "vi_sao": "Gốc: kit/_acceptance/bang-chung-cu-theo-dau-vao/ — quyết định d-20261127T011057Z-22: lượt chấm 2 REJECT chỉ vì P179 (sổ thiếu 13 hàng), vật không đổi. Cùng lớp trong ba ngày: va-loi-dot-nen lượt 2 REJECT chỉ vì P179 (3619201f, 29/11) · giam-sat-doc-ban-uy-quyen thêm sáu hàng sổ SAU chữ ký (6949a32e sau f8dc53b2) · xanh-phai-duoc-chung ghi sổ P179 ở lượt 2 (a0c3e924). Bản vá hẹp tools/so-gioi-han.mjs (móc --moc) không bắt bằng chứng ghi bằng lệnh. Sổ 1 462 dòng; ba vòng gần nhất thêm 15, 14, 6 hàng (đề xuất 28/11).",
+      "bat_khi": "Hồ sơ mẫu có k mục known-limits mới: sau lượt chấm sổ có đủ k hàng mà không ai chạy tay, P179 xanh; xoá một hàng → P179 đỏ đúng tên hồ sơ (đối chứng); một lớp vượt ngưỡng → thẻ mốc in đúng lớp; hàng quá hạn → hiện ở thẻ Cổng Bằng chứng kế; ghi lại một giới hạn lần hai → bộ đếm quay lại tăng; hàng cũ của sổ giữ nguyên từng byte",
+      "dot": "moc-b-2911",
+      "phu": [
+        "DL5"
+      ],
+      "dung_tren": [
+        "V2a"
+      ],
+      "ghi_chu": "CỘNG — chủ kho phê ở Cổng Phạm vi của chính hàng (ADR 0018); không cần ADR riêng (chủ kho 28/11, câu 3). Việc meta: neo ở chính kho kit vì P179 và sổ giới hạn chỉ có ở đây — vào đợt vì chủ kho gọi tên («Phê cả bốn» 28/11, «Đợt tới Mốc B» 29/11). Đứng trên V2a để khoá mới của DL5 vào sổ khoá bằng tên tiếng Anh ngay từ đầu. Vùng chạm docs/research/known-limits-ledger.tsv — tệp nằm trong bao_ve của đợt (chỉ thêm dòng): đổi cấu trúc sổ là ngoại lệ phải khai ở Cổng Phạm vi của DL5. Ước giá máy 4–6 giờ. Vùng mã dự kiến (không ghi trường vung — lộ trình kit chưa dùng vùng, LT-168; ranh_gioi của gói đợt mang vùng này): tools/so-gioi-han.mjs, docs/research/known-limits-ledger.tsv, tests/plugins/run-tests.sh, plugins/acceptance-gate/scripts/dinh-tuyen-may.cjs, plugins/acceptance-gate/commands/signoff.md."
+    },
+    {
+      "ma": "DP9",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "va-dieu-phoi-sau-dot-nen",
+      "ten_ngan": "Gói vá điều phối",
+      "cau_giao": "Trong một đợt Điều phối – Thợ, tin gửi giám sát chỉ tới phiên giám sát thật; dãy đang chờ khoá hay chờ người ở cổng không bị báo giăng lại hay mời mở chip; lệnh mở đợt đưa ô Cổng Đáng đã quyết tới worktree của dãy, ghi dung_tren thành sau và từ chối mã dãy G; giám sát gộp được PR ngoài hàng, dãy rút được đơn đã xếp",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "vi_sao": "Gốc: onehub-inventory/_acceptance/so-do-moi-vong/ — quyết định d-20261111T021131Z-23: PR việc chung của giám sát đợt nen bị cổng của kit chặn vì không có lối gộp ngoài hàng (issue #4 mục 6), bản sửa phải đi nhờ hồ sơ hàng 1h. Đợt nen (gói 2.38.0, 10–11/11): 10 lần giám sát phán trong 2 giờ 45 phút đầu, 6 lần cùng gốc mục 1 và 5; tin gửi giám sát đưa nhầm phiên ít nhất 9 lần (issue #4). #53: báo động oan hai lần 28/11 ở Inventory, ca đầu ở crm 20/10 (hạt giống docs/plans/2026-10-20-hat-giong-nam-loi-kit-tu-dot-lo-trinh-tin-hieu.md). #9: tin HỎI chặn rơi vào phiên dãy G ở đợt dau-khach-nhap (03/11). Mọi kho chạy đợt; người chịu là phiên giám sát, qua đó là chủ kho.",
+      "bat_khi": "Thư mục đợt mẫu do mã sinh: phiên khác ở gốc kho không nhận tin «→ G» và không đánh dấu đã đưa; dãy có lệnh chờ khoá còn sống → không ra nhan-giang-lai, lệnh chờ đã chết → vẫn ra (đối chứng); dãy dừng ở Cổng Phạm vi → không mo-chip; gói có dãy G → mo thoát 1 nêu lý do; hàng có dung_tren → sau có mặt sau mo; worktree của dãy thấy ô đã quyết; đợt mở bằng bản gói cũ vẫn đọc được; kho không có đợt → mọi hook im từng byte",
+      "dot": "moc-b-2911",
+      "phu": [
+        "#4-1",
+        "#4-2",
+        "#4-3",
+        "#4-4",
+        "#4-6",
+        "#4-16",
+        "#9",
+        "#53"
+      ],
+      "ghi_chu": "Đo lại trên main c3db0a5c (29/11): tám mục còn đúng (docs/plans/pham-vi-moc-b-2911.md). Mục 6 (lối gộp ngoài hàng) và mục 16 (rút đơn) thêm cờ hay lệnh: Cổng Phạm vi xếp là CỘNG thì chủ kho phê ở đó (ADR 0018), không phê thì cắt sang hạt giống. Cỡ ước 10; Cổng Phạm vi đếm vượt 12 thì tách hai hàng trong D2 (tin và chẩn đoán · mở đợt và gộp). Đợt moc-b-2911 chạy TRÊN chính gói này (lõi chép lúc mở): DP9 gộp giữa đợt không đổi bản đang chạy; mỗi lần giám sát lách tay ghi vào BAO-CAO.md làm số đo của hàng. Ước giá máy 6–8 giờ. Vùng mã dự kiến (không ghi trường vung — lộ trình kit chưa dùng vùng, LT-168; ranh_gioi của gói đợt mang vùng này): plugins/dispatch/scripts/**, plugins/dispatch/commands/open.md, tests/dieu-phoi/**."
     }
   ],
   "chan_troi": [
@@ -1661,6 +1754,16 @@
         "G3"
       ],
       "mo_lai_khi": "KM2 đã giao mà nhóm ngan-ban-ghi của crm vẫn báo oan ≥1 chỗ, hoặc một kho tiêu thụ thứ hai khai nhóm khuôn theo mô hình sổ đăng ký"
+    },
+    {
+      "ma": "V2b",
+      "dot": "moc-b-2911",
+      "cau_giao": "Lệnh cấu hình sửa và gỡ được một khoá đang sống, giữ bản sao lưu và tự kiểm sau khi ghi; khoá thuộc làn «người quyết» chỉ đổi khi người gõ lệnh và vào nhánh chính qua PR",
+      "ly_do": "Chưa có neo ngoài: dò hồ sơ của crm, Inventory, Quỹ hàng ngày 29/11 không thấy lần nào người phải sửa hay gỡ tay một khoá đang sống vì config-patch.mjs từ chối. Đứng trên V2a — sổ khoá cho biết khoá nào được đặt lại theo làn nào; trước V2a không có gì để dựa. Bản phạm vi docs/plans/pham-vi-moc-b-2911.md.",
+      "phu": [
+        "V2b"
+      ],
+      "mo_lai_khi": "V2a đã gộp và ≥1 hồ sơ ở một kho tiêu thụ ghi một lần người phải sửa hay gỡ tay một khoá đang sống (vì config-patch từ chối, hay vì lệnh kiểm của V2a in một khoá kho cần đặt lại)"
     }
   ],
   "da_bac": [
