@@ -1,0 +1,89 @@
+{
+ "dot": "moc-b-2911",
+ "muc_tieu": "Người ký thấy ảnh ui-check ngay trên thẻ; kho đọc và đặt khoá cấu hình bằng tiếng Anh qua một sổ khoá; sổ giới hạn không còn đốt lượt chấm; điều phối không còn bắt giám sát lách tay — bốn hàng gộp vào main rồi cắt Mốc B cho Inventory nhận",
+ "day": [
+  {
+   "id": "D1",
+   "worktree": "/CHUA-CO-WORKTREE/D1",
+   "link": ""
+  },
+  {
+   "id": "D2",
+   "worktree": "/CHUA-CO-WORKTREE/D2",
+   "link": ""
+  }
+ ],
+ "hang": [
+  {
+   "ma": "AN1",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "anh-ui-check-tren-the-ky",
+   "day": "D1",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/acceptance-gate/scripts/gate-card.js",
+    "plugins/acceptance-gate/scripts/evidence-page.js",
+    "plugins/acceptance-gate/scripts/anh-ho-so.cjs",
+    "plugins/acceptance-gate/commands/acceptance-card.md",
+    "_acceptance/anh-ui-check-tren-the-ky/**"
+   ],
+   "moc": "2026-12-07"
+  },
+  {
+   "ma": "V2a",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "so-khoa-mot-nguon",
+   "day": "D1",
+   "uu_tien": 1,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/acceptance-gate/scripts/config-patch.mjs",
+    "plugins/acceptance-gate/scripts/*-khoa.cjs",
+    "plugins/acceptance-gate/commands/acceptance-init.md",
+    "plugins/feature-loop/scripts/s4-args.mjs",
+    "GUIDE.md",
+    "plugins/dispatch/scripts/pha.mjs",
+    "plugins/dispatch/scripts/tho.mjs",
+    "plugins/dispatch/scripts/gop.mjs",
+    "_acceptance/so-khoa-mot-nguon/**"
+   ],
+   "moc": "2026-12-07"
+  },
+  {
+   "ma": "DL5",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "so-gioi-han-co-nguong",
+   "day": "D1",
+   "uu_tien": 2,
+   "s4": "local",
+   "ranh_gioi": [
+    "tools/so-gioi-han.mjs",
+    "docs/research/known-limits-ledger.tsv",
+    "tests/plugins/run-tests.sh",
+    "plugins/acceptance-gate/scripts/dinh-tuyen-may.cjs",
+    "plugins/acceptance-gate/commands/signoff.md",
+    "_acceptance/so-gioi-han-co-nguong/**"
+   ],
+   "moc": "2026-12-07",
+   "sau": [
+    "V2a"
+   ]
+  },
+  {
+   "ma": "DP9",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "va-dieu-phoi-sau-dot-nen",
+   "day": "D2",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/**",
+    "plugins/dispatch/commands/open.md",
+    "tests/dieu-phoi/**",
+    "_acceptance/va-dieu-phoi-sau-dot-nen/**"
+   ],
+   "moc": "2026-12-07"
+  }
+ ]
+}
