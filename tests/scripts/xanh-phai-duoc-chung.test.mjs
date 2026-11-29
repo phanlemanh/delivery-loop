@@ -716,3 +716,46 @@ test('XC-08 c6c7', async () => {
   assert.equal(s4Args(lanh).args.coVangEval, undefined);
   assert.equal(bangCua(r2).E1, 'dat');
 });
+
+// ══ AC-9 — máy không tự định tuyến mục ngoài hợp đồng mức nặng (#45) ════════════════════════════════
+// Mục ngoài hợp đồng dựng từ khuôn OOC-ITEM-TEMPLATE của bên viết thật (workflow lượt chấm).
+const OOC_KHUON = (() => { const m = readFileSync(path.join(GOI_LANH, WF_REL), 'utf8').match(/<<<OOC-ITEM-TEMPLATE\\n([\s\S]*?)\\nOOC-ITEM-TEMPLATE>>>/); if (!m) throw new Error('thiếu khuôn OOC-ITEM-TEMPLATE'); return m[1].replace(/\\n/g, '\n'); })();
+const mucNgoai = (title, severity) => OOC_KHUON.replace('{title}', title).replace('{plain}', `người dùng gặp ${title}`).replace('{can_cu}', 'căn cứ').replace('{file}', 'src/a.js').replace('{severity}', severity).replace('{proposal}', 'known-limits');
+function hoSoDinhTuyen(sevNgoai1) {
+  const findings = ['# Review findings', '', '## Ngoài hợp đồng — người quyết ở Gate 2', '',
+    'Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.', '',
+    mucNgoai('lỗi một', sevNgoai1), '', mucNgoai('lỗi hai', 'medium'), ''].join('\n');
+  const hs = hoSo({ tep: { 'review-findings.md': findings } });
+  writeFileSync(path.join(hs.d, '_acceptance', 'config.yaml'), CONFIG + '  ngoai_n_tu_dinh_tuyen: true\n');
+  return hs;
+}
+function chayDinhTuyen(hs, goi = GOI_LANH) {
+  return spawnSync(process.execPath, [path.join(goi, 'acceptance-gate', 'scripts', 'dinh-tuyen-may.cjs'), '--write', '--root', hs.d, '--slug', hs.slug], { encoding: 'utf8' });
+}
+const dongMayCua = hs => { try { return readFileSync(path.join(hs.ws, 'decisions.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(e => e.may === 'dinh-tuyen-ngoai-n'); } catch (_) { return []; } };
+function kiemMucNang(goi = GOI_LANH) {
+  const hs = hoSoDinhTuyen('high');
+  const r = chayDinhTuyen(hs, goi);
+  const loi = [];
+  if (r.status !== 0) return [`thoát ${r.status}: ${r.stderr}`];
+  const may = dongMayCua(hs);
+  if (may.some(d => d.decision.startsWith('Ngoài-1:'))) loi.push('Ngoài-1 bị máy định tuyến');
+  if (!may.some(d => d.decision.startsWith('Ngoài-2:'))) loi.push('Ngoài-2 không được định tuyến');
+  if (!r.stdout.includes('không định tuyến: Ngoài-1 mức nặng — người quyết')) loi.push(`thiếu dòng báo: ${r.stdout}`);
+  const html = chayThe(hs, { gate: 2, goi });
+  const iCan = html.indexOf('Cần anh quyết'), iMot = html.indexOf('>Ngoài-1<'), iMay = html.indexOf('Máy đã định tuyến');
+  if (!(iCan >= 0 && iMot > iCan && (iMay < 0 || iMot < iMay))) loi.push('Ngoài-1 không ở nhóm «Cần anh quyết»');
+  return loi;
+}
+test('XC-09 muc-nang', () => { assert.deepEqual(kiemMucNang(), []); });
+test('XC-09 khong-nang', () => {
+  const hs = hoSoDinhTuyen('medium');
+  const r = chayDinhTuyen(hs);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(dongMayCua(hs).map(d => d.decision.split(':')[0]).sort(), ['Ngoài-1', 'Ngoài-2']);
+});
+test('XC-09-do bo-ve-nang', () => {
+  assert.deepEqual(kiemMucNang(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/scripts/dinh-tuyen-may.cjs', 'if (laNang(f)) { nang.push(i + 1); return; }', '');
+  assert.ok(kiemMucNang(goi).includes('Ngoài-1 bị máy định tuyến'), kiemMucNang(goi).join(' | '));
+});
