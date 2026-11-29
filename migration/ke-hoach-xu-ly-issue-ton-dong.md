@@ -37,12 +37,13 @@ sang của phép máy được bên đọc cũ nhận — tổng **46/333**, kh�
 | 1 | **#49 phần đọc cũ vào vòng gốc.** Hợp đồng đã niêm ở Cổng Phạm vi nên thêm tiêu chí phải duyệt lại | phiên `vong-goc` trình; chủ kho gõ ở phiên ấy | **1** (lượt thứ 4 trên trần 4 của hạng T3) | hợp đồng có tiêu chí cho #49, ca kiểm rút dạng ô từ báo cáo thật |
 | 2 | **Vòng gốc đi hết** (lát A, lát B bước 1) | phiên `vong-goc` | Cổng Bằng chứng — đã trong thiết kế | PR gộp, `tests` xanh trên commit gộp |
 | 3 | **Kiểm lại trên commit gộp.** Chạy lại các phép tái hiện «đã chạy» của báo cáo đánh giá cho #45, #48, #49, #50 và phần thẻ của #43: trước đỏ, nay phải xanh | phiên giữ đợt | 0 | bảng «issue · lệnh · kết quả» ghi vào sổ đợt |
-| 4 | **Một PR tài liệu ghi hạt giống** cho năm issue không sửa mã: chép số đo vào hạt giống đã có (#46, #54) và ghi hạt giống mới (#55, #5, #6); mỗi tệp có dòng `Gốc:` | phiên `danh-gia-issue` (đang giữ đủ số), cây làm việc riêng cắt từ `origin/main` SAU bước 2 | **1** (lời gộp) | PR hạng T1 gộp bằng commit gộp |
+| 4 | **Một PR tài liệu ghi hạt giống** cho năm issue không sửa mã: chép số đo vào hạt giống đã có (#46, #54) và ghi hạt giống mới (#55, #5, #6); mỗi tệp có dòng `Gốc:` | phiên `danh-gia-issue` (đang giữ đủ số), cây làm việc riêng cắt từ `origin/main`; **đổi 29/11: chạy SONG SONG với bước 2** (chủ kho: «Chỉ PR hạt giống») | **1** (lời gộp) | PR hạng T1 gộp bằng commit gộp |
 | 5 | **Đóng theo danh sách, một lượt** (mục 4, cột «Đóng»): mỗi issue một bình luận trỏ commit gộp hoặc tên hạt giống | phiên `danh-gia-issue`, khi chủ kho bảo | **1** | kho còn 8 issue mở, mỗi cái có chủ |
 | 6 | **Đưa tới kho** — câu hỏi ở mục 5.3 | theo lời chủ kho | theo lối chọn | một kho cài mốc có PR #56 và vòng gốc |
 
-Bước 4 đứng SAU bước 2 có lý do: PR hạt giống và PR vòng gốc cùng thêm tên hạt giống vào một hồ sơ trích tên tệp (luật neo),
-chạy song song thì xung đột khi gộp.
+**Sửa 29/11 09:35:** bản đầu xếp bước 4 SAU bước 2 vì cho rằng PR hạt giống và PR vòng gốc cùng sửa một hồ sơ trích tên
+tệp. Đo lại trên cây của vòng gốc: nó KHÔNG chạm hồ sơ ấy (sáu hạt giống của nó chỉ thêm tệp ở `docs/plans/`). Bước 4 nay chạy
+song song với bước 2; PR tài liệu gộp giữa vòng đã có tiền lệ (PR #40 gộp trong lúc vòng vá chạy). Bước 5 vẫn sau bước 2.
 
 ## 4. Từng issue đi đâu
 
