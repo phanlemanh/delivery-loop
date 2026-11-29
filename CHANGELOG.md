@@ -114,7 +114,23 @@ gốc».
 **onehub-inventory**: kho nhận của mốc. Mốc chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở
 thẻ `v3.3.0`.
 
-**Chiến dịch ghim lại của mốc** (GUIDE §7.1): một làn máy `--tung-ho-so` tại commit đã nâng số cho bảy hồ sơ — kết quả ghi sau khi làn chạy xong.
+**Chiến dịch ghim lại của mốc** (GUIDE §7.1): vòng tự đo lại vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) trên
+mọi hồ sơ đã ký, rồi chạy một làn máy `--tung-ho-so` tại commit đã nâng số `3fd825e3` (`repin-20261129T111123Z-25425`,
+79,5 phút, 71 lệnh, mười một lệnh suite và 74 eval máy thoát 0, 0 lệnh chập chờn) cho bảy hồ sơ, và ghim lại được **cả
+bảy** (AC-7 của hồ sơ mốc): `dac-ta-ux-doc-so-man`, `doi-ten-ban-uy-quyen`, `giam-sat-doc-ban-uy-quyen`, `va-loi-dot-nen`
+(hoá cũ trong cửa sổ), `s4-scope-triage`, `xanh-phai-duoc-chung` (hoá cũ vì commit nâng số) và `tep-chung-khong-chan-gop`
+(đề bài gợi tên; đã cũ từ trước thẻ `v3.2.0`). Không ô nào ngoài làn máy có vật bị chạm (`evals_not_machine_touched` rỗng ở
+cả bảy). Đo lại sau làn: 7 trên 252 hồ sơ đã ký còn mới, 245 cũ. Hồ sơ không đưa vào làn, kèm lý do:
+- `bang-chung-cu-theo-dau-vao`, `doi-soat-ban-giao`: tiêu chí «vùng vật» so tệp đổi của HEAD với nhánh chính, đỏ theo định
+  nghĩa trên mọi nhánh khác nhánh chính — việc để lại từ mốc 3.2.0, vẫn để lại (hạt giống
+  `docs/plans/2026-11-28-hat-giong-eval-vung-vat-chan-ghim-lai.md`).
+- `nang-repo-setup-0-10-4`: tiêu chí AC-7 của nó so với một gốc ghi cứng, đỏ ở mọi nhánh khi nhánh chính đã tiến.
+- Hồ sơ mốc `release-3-0-0` … `release-3-2-0`: đo một thời điểm, các mốc trước không ghim lại hồ sơ mốc.
+- Bốn hồ sơ còn lại của cửa sổ 3.1.0–3.1.1 (`loi-gop-trong-cau-ky`, `mac-ky-co-phu-quyet`, `chuyen-gop`,
+  `va-chu-ky-giu-cho-lenh-gop`): cũ từ trước thẻ `v3.2.0`; lưới trước-gộp chỉ xét bằng chứng cũ của hồ sơ có tệp trong diff
+  của PR, nên không PR nào bị chặn vì chúng.
+- 234 hồ sơ ghim trước thẻ `v3.0.0` (trong đó 46 hồ sơ mốc 2.x): cũ từ lần đổi bố cục `plugins/<tên>/` của 3.0.0 — nợ đã
+  biết. Cộng nhóm: 3 + 4 hồ sơ mốc + 4 + 234 = 245, khớp số đo.
 
 **Năm dòng số của luật (c)**: hai vòng trong cửa sổ (giờ VN). Định nghĩa giữ như mốc 3.2.0: làm-xong = commit đầu đưa
 hợp đồng sang `implemented` · ký = commit đầu đưa `status:` sang trạng thái đã ký · gộp = commit gộp sớm nhất trên lối
