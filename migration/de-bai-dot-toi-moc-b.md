@@ -1,9 +1,28 @@
 # Đề bài — đợt Điều phối – Thợ của kho kit, chạy tới Mốc B
 
 > Viết 29/11/2026 ở phiên giữ đợt, theo lời chủ kho cùng ngày: «Đợt tới Mốc B» (trả lời câu «Mở phiên điều phối chạy tới
-> hạng mục Mốc C luôn được không sau đó cắt mốc tại đấy?»). **CHƯA MỞ.** Phiên giám sát chỉ mở khi chủ kho gọi tên, và
-> chỉ sau khi ba điều kiện ở mục 2 đạt. Tệp này là đầu vào cho phiên giám sát; nó không phải gói đợt và không phải lời
-> duyệt cổng nào.
+> hạng mục Mốc C luôn được không sau đó cắt mốc tại đấy?»). **CHỦ KHO GỌI MỞ 29/11 21:31 — «Mở vòng Mốc B»**, khi
+> ba điều kiện ở mục 2 chưa đạt; cách đi lúc ấy ghi ở mục 0. Tệp này là đầu vào cho phiên giám sát; nó không phải gói đợt
+> và không phải lời duyệt cổng nào.
+
+## 0. Bổ sung lúc mở (29/11 21:31)
+
+Chủ kho gọi mở sớm hơn điều kiện. Trạng thái lúc ấy, phiên giữ đợt đọc trực tiếp:
+
+- PR #60 (mốc 3.3.0) đã gộp 21:27, commit gộp `c3db0a5c` (hai cha `9a3a1ef8` + `c9b376f6`); `gate` xanh, `tests` đang
+  chạy trên commit gộp; **chưa có thẻ `v3.3.0`**.
+- Inventory còn ghim `v3.1.1`.
+- Nhánh `claude/the-cong-pham-vi-noi-that-thu-tu` vẫn ở `76f61954`, chưa có PR.
+
+Vì thế phiên giám sát đi theo ba nấc:
+
+1. **Làm ngay:** việc chuẩn bị ở mục 4, bước 1 đến 4 (bản phạm vi, cắt lượt, gói đợt, PR chuẩn bị). Các bước này chỉ là
+   tài liệu và dữ liệu lộ trình, không cần thẻ. Gốc của nhánh chuẩn bị là `origin/main` ở `c3db0a5c` hoặc mới hơn.
+2. **Chờ cứng:** lệnh mở đợt (mục 4 bước 6) chỉ chạy khi điều kiện 1 đạt — thẻ `v3.3.0` có và bản sao nạp sáu gói ở đúng
+   thẻ ấy. Chưa đạt thì dừng ở PR chuẩn bị, không mở đợt trên bản kit cũ.
+3. **Trình ở thẻ khởi tạo, không thêm lượt gọi:** điều kiện 2 và 3 nếu lúc ấy còn chưa đạt thì hiện thành hai dòng trên
+   thẻ khởi tạo, mỗi dòng một khuyến nghị — chủ kho quyết đi tiếp hay chờ cùng lúc với chữ duyệt thẻ. Riêng hàng H7:
+   vòng thẻ Cổng Phạm vi chưa gộp thì H7 chưa nhận chữ `build`, D1 bắt đầu từ V2a.
 
 ## 1. Chủ kho đã quyết gì
 
@@ -160,5 +179,5 @@ kiểm bản cài đạt; Inventory gộp lần nâng lên Mốc B; `BAO-CAO.md`
 ## 12. Lời mở phiên (dán ở ứng dụng máy bàn, thư mục `~/dev/delivery-loop-main`)
 
 ```text
-Phiên giám sát của đợt Điều phối – Thợ «tới Mốc B» ở kho kit. Đọc đề bài `migration/de-bai-dot-toi-moc-b.md` trên nhánh `chuyen-nha` (git show origin/chuyen-nha:migration/de-bai-dot-toi-moc-b.md), rồi CLAUDE.md và README của gói dispatch. Trước hết kiểm ba điều kiện ở mục 2 của đề bài và nói kết quả; thiếu một điều thì dừng. Đủ thì làm việc chuẩn bị ở mục 4 theo thứ tự (bản phạm vi, cắt lượt, gói đợt, một PR chuẩn bị), dừng ở PR xanh chờ tôi bảo gộp, rồi mới chạy lệnh mở đợt. Không sửa gì ngoài phạm vi đề bài; lời duyệt cổng của từng hàng tôi gõ ở phiên của hàng ấy.
+Phiên giám sát của đợt Điều phối – Thợ «tới Mốc B» ở kho kit. Đọc đề bài `migration/de-bai-dot-toi-moc-b.md` trên nhánh `chuyen-nha` (git show origin/chuyen-nha:migration/de-bai-dot-toi-moc-b.md), rồi CLAUDE.md và README của gói dispatch. Trước hết kiểm ba điều kiện ở mục 2 của đề bài và nói kết quả, rồi đi theo ba nấc ở mục 0: làm ngay việc chuẩn bị ở mục 4 bước 1 đến 4 (bản phạm vi, cắt lượt, gói đợt, một PR chuẩn bị), dừng ở PR xanh chờ tôi bảo gộp; lệnh mở đợt chỉ chạy khi thẻ v3.3.0 đã có và máy nạp gói ở đúng thẻ ấy; hai điều kiện còn lại trình ở thẻ khởi tạo. Không sửa gì ngoài phạm vi đề bài; lời duyệt cổng của từng hàng tôi gõ ở phiên của hàng ấy.
 ```
