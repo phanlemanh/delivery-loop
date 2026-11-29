@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 3619201fc1292c1af61a90e7937b13f18347a6c1
+verified_commit: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619
 human_signoff: Phan Le Manh 2026-11-29
 ---
 
@@ -195,3 +195,7 @@ none — every multi-run eval is uniform
 Round 1: lượt chấm 1 đạt 9/9 eval, một lỗi trong hợp đồng (thẻ trả lại liệt nhầm eval mang sang) đã sửa ở a8a2b711.
 Round 2: 9/9 eval đạt nhưng bị trả lại chỉ vì sổ known-limits thiếu hàng (P179); đã ghi chín hàng của hồ sơ vào sổ ở 3619201f.
 Round 3: E1–E9 mang sang từ round 2 (delta không chạm paths của chúng), 11 lệnh suite chạy lại đều xanh. Verdict PASS.
+
+### Re-pin lần 1 — 2026-11-29, do chiến dịch ghim lại của mốc 3.3.0 (commit nâng số 3fd825e3)
+run_id: repin-20261129T111123Z-25425
+sha: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619 · suites: 11 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng

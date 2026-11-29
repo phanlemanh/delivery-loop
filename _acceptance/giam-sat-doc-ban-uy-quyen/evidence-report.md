@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8c3b871f2a52ad413abc896372f1034827a0b8f7
+verified_commit: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619
 human_signoff: Phan Le Manh 2026-11-27
 ---
 
@@ -226,3 +226,7 @@ Round 1: E1–E10 xanh; E11 (judgment) UNCERTAIN — cụm «tự gộp» ở LU
 ### Re-pin lần 1 — 2026-11-28, do chiến dịch ghim lại của mốc 3.2.0 (GUIDE mục 7.1) — năm hồ sơ của cửa sổ, sau commit nâng số
 run_id: repin-20261128T071601Z-73825
 sha: 8c3b871f2a52ad413abc896372f1034827a0b8f7 · suites: 11 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E11 · diff chạm vật đo ngoài làn máy: E11 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-11
+
+### Re-pin lần 2 — 2026-11-29, do chiến dịch ghim lại của mốc 3.3.0 (commit nâng số 3fd825e3)
+run_id: repin-20261129T111123Z-25425
+sha: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619 · suites: 11 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E11 · AC không có chốt máy: AC-11
