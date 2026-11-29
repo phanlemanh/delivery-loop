@@ -92,7 +92,9 @@ function pathsVang(evalsText, slug, files) {
 // Gom hai cờ vàng của một hồ sơ: { pathsVang: [{id,muc}], mergeBase: [{id,tep}], khongDoc? } — git không đọc được thì
 // `khongDoc` mang lý do và `pathsVang` rỗng (không kiểm được, KHÔNG phải «mọi mục vắng»).
 function coVangEval({ root, slug, evalsText, configText, files }) {
-  const g = files ? { ds: files, loi: '' } : lsTepGit(root);
+  // Git chỉ cần khi có eval khai `paths` — không có gì để kiểm thì không có gì «không kiểm được».
+  const coPaths = [...EC.evalListsOf(String(evalsText || ''), ['paths']).byId.values()].some(f => Array.isArray(f.paths) && f.paths.length);
+  const g = files ? { ds: files, loi: '' } : coPaths ? lsTepGit(root) : { ds: [], loi: '' };
   const ds = g.ds || [];
   const mergeBase = [];
   let evs = [];
