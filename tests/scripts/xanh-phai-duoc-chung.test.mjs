@@ -582,3 +582,137 @@ test('XC-06-do hang-do-keo-reject', async () => {
   }
   assert.deepEqual(loi, ['muc-trong-vua-thap: verdict đổi PASS → REJECT']);
 });
+
+// ══ AC-7 / AC-8 — khối «Điều kiện của PASS» trên thẻ; khứ hồi bên viết (workflow qua harness) → bên đọc (thẻ) ═══════
+const CO_C2 = 'eval mang kết quả từ lượt trước', CO_C7 = 'Tệp lệnh tự tính điểm rẽ nhánh';
+const khoiBang = html => { const i = html.indexOf('data-khoi="bang-dieu-kien"'); if (i < 0) return ''; const j = html.indexOf('</div></div>', i); return html.slice(i, j); };
+// Ghi kết quả lượt chấm (do workflow viết) vào hồ sơ của kho rồi dựng thẻ.
+function theTuLuot(kho, r, { status = 'verified', boBang = false, sua = null } = {}) {
+  const ws = path.join(kho.d, '_acceptance', kho.slug);
+  let log = r.runLog.filter(l => !(boBang && JSON.parse(l).kind === 'bang-dieu-kien'));
+  if (sua) log = log.map(l => (JSON.parse(l).kind === 'bang-dieu-kien' ? sua(l) : l));
+  writeFileSync(path.join(ws, 'run-log.jsonl'), log.join('\n') + '\n');
+  writeFileSync(path.join(ws, 'evidence-report.md'), r.report);
+  writeFileSync(path.join(ws, 'review-findings.md'), r.findings || '# Findings\n');
+  const c = path.join(ws, 'contract.md');
+  writeFileSync(c, readFileSync(c, 'utf8').replace(/^status: .*$/m, `status: ${status}`));
+  return { d: kho.d, slug: kho.slug };
+}
+async function luotO(ten, { argsVa = a => a, goi = GOI_LANH } = {}) {
+  const o = MA_TRAN.find(x => x.ten === ten);
+  return chayWf(argsVa(argsO(o)), o.o || {}, goi);
+}
+function kiemKhoi(goi = GOI_LANH) {
+  return luotO('muc-ngoai-nang-vua').then(r => {
+    const hs = theTuLuot(khoS4(), r);
+    const html = chayThe(hs, { gate: 2, goi });
+    const loi = [];
+    if (html.split('data-khoi="bang-dieu-kien"').length - 1 !== 1) return ['khối bang-dieu-kien vắng'];
+    const k = khoiBang(html);
+    const iNang = k.indexOf('ngoài hợp đồng, mức nặng'), iVua = k.indexOf('ngoài hợp đồng, mức vừa'), iKhai = k.indexOf('Đã khai — không chạy hoặc mang sang');
+    if (iNang < 0 || iVua < 0 || iNang > iVua) loi.push('hàng mức nặng không đứng đầu');
+    if (iKhai < 0 || k.indexOf('Quy trình soát của kho') < iKhai) loi.push('hàng không chạy lọt vào nhóm chưa đạt');
+    const ex = chayThe(hs, { gate: 2, extract: true, goi });
+    if (!ex.bang_dieu_kien || ex.bang_dieu_kien.chua_dat[0].ma !== 'muc:ngoai:high') loi.push(`--extract ${JSON.stringify(ex.bang_dieu_kien)}`);
+    return loi;
+  });
+}
+test('XC-07 khoi', async () => { assert.deepEqual(await kiemKhoi(), []); });
+test('XC-07 tat-ca-dat', async () => {
+  const va = a => { const b = { ...a, reviewSkillPath: '/kho/.claude/skills/soat/SKILL.md' }; delete b.fileDoTrongDiff; return b; };
+  const r = await luotO('nen-do-tron', { argsVa: va });
+  const bang = bangCua(r);
+  assert.ok(Object.values(bang).every(s => s === 'dat'), `ô phải toàn đạt: ${JSON.stringify(bang)}`);
+  const a = theTuLuot(khoS4(), r), b = theTuLuot(khoS4(), r, { boBang: true });
+  const chuan = s => s.split(a.d).join('<goc>').split(b.d).join('<goc>');
+  assert.equal(chuan(chayThe(a, { gate: 2 })), chuan(chayThe(b, { gate: 2 })));
+});
+// Hồ sơ có đủ bốn điều cờ rời nói: mục trong hợp đồng (C3), eval mang sang (C2), paths vắng (C6), tệp lệnh tự tính (C7).
+const EVALS_BON = 'schema_version: 1\nfeature_slug: x\nevals:\n'
+  + '  - id: E1\n    criterion: AC-1\n    executor: test\n    cmd: bash scripts/a.sh\n    expected: thoat 0\n    paths: [src/vang.js]\n'
+  + '  - id: E2\n    criterion: AC-2\n    executor: test\n    cmd: bash scripts/tu-tinh.sh\n    expected: thoat 0\n';
+const TU_TINH = { 'scripts/tu-tinh.sh': '#!/usr/bin/env bash\nBASE=$(git merge-base origin/main HEAD)\ngit diff --name-only "$BASE" HEAD\n' };
+async function hoSoBon(goi = GOI_LANH) {
+  const kho = khoS4({ evals: EVALS_BON, tepThem: TU_TINH });
+  const { args } = s4Args(kho, goi);
+  const f = [FD('lỗi v', 'medium')];
+  const r = await chayWf({ ...args, ...KHONG_NEN, round: 2, carriedEvals: [{ id: 'E1', runId: 'run-goc-E1', fromRound: 1, verifiedAt: '2026-11-01T00:00:00Z', cmd: 'bash scripts/a.sh' }] },
+    { findings: f, triage: [TR(f[0], true)], baoCao: { report: baoCao(['E1', 'E2'], id => (id === 'E1' ? 'PASS (mang từ vòng 1)' : 'PASS')), findings: '# Findings\n' } }, goi);
+  return { kho, r };
+}
+const bonCo = html => ({ c3: html.includes('data-khoi="trong-hop-dong"'), c2: html.includes(CO_C2), c6: html.includes(CO_C6), c7: html.includes(CO_C7) });
+async function kiemMotLan(goi = GOI_LANH) {
+  const { kho, r } = await hoSoBon(goi);
+  const co = bonCo(chayThe(theTuLuot(kho, r), { gate: 2, goi }));
+  return Object.entries(co).filter(([, v]) => v).map(([k]) => `cờ ${k.toUpperCase()} in hai lần`);
+}
+test('XC-07 mot-lan', async () => { assert.deepEqual(await kiemMotLan(), []); });
+test('XC-07 khong-bang', async () => {
+  const { kho, r } = await hoSoBon();
+  assert.deepEqual(bonCo(chayThe(theTuLuot(kho, r, { boBang: true }), { gate: 2 })), { c3: true, c2: true, c6: true, c7: true });
+});
+test('XC-07 bang-hong', async () => {
+  const { kho, r } = await hoSoBon();
+  for (const sua of [l => l.slice(0, -5), l => l.replace('"trang_thai":"dat"', '"trang_thai":"xanh"')]) {
+    const hs = theTuLuot(kho, r, { sua });
+    const ex = chayThe(hs, { gate: 2, extract: true });
+    assert.ok((ex.khong_doc || []).some(k => k.nguon === 'run-log.jsonl: bảng điều kiện'), JSON.stringify(ex.khong_doc));
+    assert.deepEqual(bonCo(chayThe(hs, { gate: 2 })), { c3: true, c2: true, c6: true, c7: true });
+  }
+});
+test('XC-07 bang-luot-cu', async () => {
+  const { kho, r } = await hoSoBon();
+  const tally = r.runLog.map(l => JSON.parse(l)).find(o => o.kind === 'round-tally');
+  const r2 = { ...r, runLog: [...r.runLog, JSON.stringify({ ...tally, ts: '2026-12-01T00:00:00Z', round: 3, verdict: 'BLOCKED' })] };
+  const html = chayThe(theTuLuot(kho, r2), { gate: 2 });
+  assert.equal(khoiBang(html), '', 'không được in bảng của lượt trước');
+});
+test('XC-07-do khong-doc-bang', async () => {
+  assert.deepEqual(await kiemKhoi(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', "const bangDK = dangTrinhKy && BDK ? BDK.docBang(read(path.join(dir, 'run-log.jsonl'))) : { hang: null, loi: null };", 'const bangDK = { hang: null, loi: null };');
+  assert.ok((await kiemKhoi(goi)).includes('khối bang-dieu-kien vắng'));
+});
+test('XC-07-do in-hai-lan', async () => {
+  assert.deepEqual(await kiemMotLan(), [], 'bản lành phải xanh trước');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'if (coVang.pathsVang.length && !coBang)', 'if (coVang.pathsVang.length)');
+  assert.ok((await kiemMotLan(goi)).includes('cờ C6 in hai lần'), (await kiemMotLan(goi)).join(' | '));
+});
+
+// AC-8 — bốn ca issue, mỗi ca có đối chứng dương trên cùng fixture.
+async function khoiCuaO(ten, argsVa) { const r = await luotO(ten, { argsVa }); return { r, k: khoiBang(chayThe(theTuLuot(khoS4(), r), { gate: 2 })) }; }
+test('XC-08 i43', async () => {
+  const { r, k } = await khoiCuaO('muc-trong-vua-thap');
+  assert.equal(r.verdict, 'PASS');
+  assert.ok(k.includes('trong hợp đồng, mức vừa') && k.includes('trong hợp đồng, mức thấp'), k);
+  assert.ok(!(await khoiCuaO('goc')).k.includes('trong hợp đồng'), 'không mục thì không hàng');
+});
+test('XC-08 i44', async () => {
+  const { k } = await khoiCuaO('goc');
+  const iKhai = k.indexOf('Đã khai');
+  assert.ok(iKhai >= 0 && k.slice(iKhai).includes('Quy trình soát của kho') && k.slice(iKhai).includes('không chạy') && k.slice(iKhai).includes('reviewSkillPath'), k);
+  const co = (await khoiCuaO('soat-kho-co')).k;
+  assert.ok(!co.includes('Quy trình soát của kho'), 'có reviewSkillPath thì hàng soát kho đạt, không lên khối');
+});
+test('XC-08 i45', async () => {
+  const { k } = await khoiCuaO('muc-ngoai-nang-vua');
+  const dau = k.match(/class="flag f(?:red|warn)">([^<]*)/);
+  assert.ok(dau && dau[1].includes('ngoài hợp đồng, mức nặng'), `hàng đầu: ${dau && dau[1]}`);
+  const f = [FD('lỗi v', 'medium')];
+  const r = await chayWf(argsO({}), { findings: f, triage: [TR(f[0], false)] });
+  assert.ok(!khoiBang(chayThe(theTuLuot(khoS4(), r), { gate: 2 })).includes('mức nặng'));
+});
+test('XC-08 c6c7', async () => {
+  const kho = khoS4({ evals: EVALS_BON, tepThem: TU_TINH });
+  const { args } = s4Args(kho);
+  assert.deepEqual(args.coVangEval, { pathsVang: [{ id: 'E1', muc: 'src/vang.js' }], mergeBase: [{ id: 'E2', tep: 'scripts/tu-tinh.sh' }] });
+  const r = await chayWf({ ...args, ...KHONG_NEN }, {});
+  assert.equal(bangCua(r).E1, 'chay-ma-rong'); assert.equal(bangCua(r).E2, 'chay-ma-rong');
+  const html = chayThe(theTuLuot(kho, r), { gate: 2 });
+  const k = khoiBang(html);
+  assert.ok(k.includes('E1 (AC-1) — chạy mà rỗng') && k.includes('E2 (AC-2) — chạy mà rỗng'), k);
+  assert.ok(!html.includes(CO_C6) && !html.includes(CO_C7), 'cờ C6/C7 rời không được in');
+  const lanh = khoS4();
+  const r2 = await chayWf({ ...s4Args(lanh).args, ...KHONG_NEN }, {});
+  assert.equal(s4Args(lanh).args.coVangEval, undefined);
+  assert.equal(bangCua(r2).E1, 'dat');
+});
