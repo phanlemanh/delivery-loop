@@ -1,8 +1,8 @@
-# Đề bài vòng mốc — cắt mốc gom vòng vá và vòng gốc (chủ kho đã bảo mở; phiên CHƯA mở được)
+# Đề bài vòng mốc — cắt mốc gom vòng vá và vòng gốc (ĐÃ MỞ 29/11 — phiên `moc-gom`)
 
 Viết 29/11/2026, phiên giữ đợt (Mac Studio). Chủ kho gõ 29/11 ở phiên giữ đợt: «Duyệt kế hoạch» — kế hoạch
 `migration/ke-hoach-xu-ly-issue-ton-dong.md`, mục 5.3: cắt MỘT mốc sau khi vòng gốc gộp, Inventory nâng một lần lên mốc ấy.
-**Trạng thái: CHỜ MỞ TAY** — chủ kho gõ «Mở mốc» ở phiên giữ đợt 29/11 17:33, nhưng ứng dụng từ chối mở phiên ở thư mục khác
+**Trạng thái: ĐÃ MỞ** — chủ kho gõ lại «Mở mốc» và phiên `moc-gom` đã mở tại `~/dev/delivery-loop-main` (cây riêng cắt từ `main`). Sử liệu của lần gõ đầu: chủ kho gõ «Mở mốc» ở phiên giữ đợt 29/11 17:33, nhưng ứng dụng từ chối mở phiên ở thư mục khác
 (`~/dev/delivery-loop-main`) khi chủ kho đang điều khiển từ xa. Mở ở ứng dụng trên máy: phiên mới tại `~/dev/delivery-loop-main`, dán
 dòng ở mục «Lời mở phiên» cuối tệp — hoặc gõ lại «Mở mốc» ở phiên giữ đợt khi ngồi tại máy. Đo lại 17:35: `origin/main` = `9a3a1ef8` (`tests` xanh 16:54), thẻ gần nhất `v3.2.0`, PR mở chỉ có #21 (nháp, không thuộc mốc). Phiên của vòng chỉ mở khi (a) PR của vòng gốc `xanh-phai-duoc-chung` đã gộp vào `main` và `tests`
 xanh trên commit gộp, VÀ (b) chủ kho gõ «Mở mốc» ở phiên giữ đợt. Mọi số dưới đây đo 29/11; phiên giữ đợt đo lại và sửa
