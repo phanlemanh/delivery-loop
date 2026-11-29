@@ -1,0 +1,154 @@
+schema_version: 1
+feature_slug: xanh-phai-duoc-chung
+# Một tệp ca mới (tests/scripts/xanh-phai-duoc-chung.test.mjs, node:test), tên ca = mã tiêu chí («XC-01 …» đo AC-1). Fixture
+# do mã sinh trong lượt (kho git tạm, tệp hồ sơ, sổ chạy 2 MB và trên trần, báo cáo do workflow chạy thật qua
+# tests/workflows/harness.mjs). `rang/chay.sh AC-n` chạy đúng các ca của tiêu chí và ĐÒI từng tên ca có dòng TAP «ok» — mẫu
+# lọc không khớp ca nào thì thoát 1. Mỗi ca «-do» chạy CHÍNH phép đo trên bản sao gói `plugins/` bị tiêm, sau khi bản lành
+# xanh trên cùng fixture, kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm. Không ca nào so với bản kit
+# cũ ghim cứng.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/xanh-phai-duoc-chung/rang/chay.sh AC-1
+    paths: [plugins/acceptance-gate/lib/doc-tep.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/xanh-phai-duoc-chung.test.mjs, _acceptance/xanh-phai-duoc-chung/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "XC-01 ba-trang-thai" (docTep trả co / vang / khong-doc cho tệp có, tệp vắng, thư mục mang tên
+      tệp, tệp chữ 1 MB + 1 byte — mỗi ca đúng một trạng thái và lý do khác rỗng cho khong-doc), "XC-01 vang-im" (tệp tuỳ
+      chọn vắng: --extract không có dòng nào nêu tệp ấy), "XC-01 qua-co" (evidence-report.md 1 MB + 1 byte: khối khong-doc
+      có đúng một dòng nêu «evidence-report.md» và «quá cỡ»), "XC-01 loi-doc" (review-findings.md là thư mục: một dòng nêu
+      tên tệp và mã lỗi), "XC-01 so-chay-2mb" (run-log.jsonl 2 MB do mã sinh, dòng thuoc-vat ở cuối: thẻ in «Vật +»
+      lấy từ dòng ấy, không có dòng khong-doc cho run-log), "XC-01 so-chay-tren-tran" (run-log trên trần tệp nhật ký: một
+      dòng khong-doc nêu run-log.jsonl), "XC-01-do qua-co-rong", "XC-01-do loi-doc-gop-vang", "XC-01-do tran-1mb-nhat-ky";
+      «# fail 0». Chiều đỏ: bản sao doc-tep trả co rỗng cho tệp quá cỡ → đỏ nêu «evidence-report.md thiếu dòng khong-doc»;
+      bản sao xếp mọi lỗi vào vang → đỏ nêu «review-findings.md thiếu dòng khong-doc»; bản sao dùng trần 1 MB cho *.jsonl
+      → đỏ nêu «dòng vật/thước vắng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/xanh-phai-duoc-chung/rang/chay.sh AC-2
+    paths: [plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/lib/doc-tep.cjs, _acceptance/xanh-phai-duoc-chung/ra-soat-catch.md, tests/scripts/xanh-phai-duoc-chung.test.mjs, _acceptance/xanh-phai-duoc-chung/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "XC-02 mot-khoi" (hai tệp hỏng + một lỗi tiêm ở mô-đun luat-san-pham ném lỗi khi gọi: HTML có
+      đúng một data-khoi="khong-doc", ba dòng, --extract khong_doc có ba mục với nguon/ly_do/phan), "XC-02 khong-hong"
+      (hồ sơ lành: không có data-khoi="khong-doc", --extract không có khoá khong_doc), "XC-02 bang-ra-soat" (mọi dòng chứa
+      `catch` trong gate-card.js khớp đúng một hàng của ra-soat-catch.md theo chuỗi nhận diện, mọi hàng khớp đúng một dòng,
+      mỗi hàng có kết cục «nối khối: <mã>» hoặc «im đúng: <lý do>»; mọi chỗ «nối khối» chứa lời gọi ghiLoi('<mã>'),
+      không chỗ «im đúng» nào gọi ghiLoi), "XC-02-do catch-moi", "XC-02-do bo-ghi-loi"; «# fail 0». Chiều đỏ: bản sao
+      thêm một `catch (_) { }` mới → đỏ nêu «dòng <n> không có hàng trong bảng rà»; bản sao bỏ lời gọi ghiLoi ở một chỗ nối
+      khối → đỏ nêu mã của hàng ấy.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/xanh-phai-duoc-chung/rang/chay.sh AC-3
+    paths: [plugins/acceptance-gate/lib/tep-lenh.cjs, plugins/acceptance-gate/scripts/gate-card.js, plugins/feature-loop/scripts/s4-args.mjs, tests/scripts/xanh-phai-duoc-chung.test.mjs, _acceptance/xanh-phai-duoc-chung/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "XC-03 git-hong" (thư mục kho không phải git, evals có hai mục paths: coVangEval trả khongDoc
+      khác rỗng và pathsVang rỗng; thẻ của hồ sơ verified có dòng khong-doc nêu «git ls-files» và KHÔNG có chữ «Phép đo khai
+      đo tệp không có trong kho»), "XC-03 git-lanh" (cùng hồ sơ trong kho git, một mục vắng: cờ C6 như cũ, không dòng
+      khong-doc), "XC-03 co-vang-nem" (bản sao tep-lenh ném lỗi trong coVangEval: thẻ có dòng khong-doc nêu nguồn cờ vàng),
+      "XC-03-do git-hong-rong"; «# fail 0». Chiều đỏ: bản sao trả files rỗng khi git lỗi → đỏ nêu «mọi mục báo vắng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/xanh-phai-duoc-chung/rang/chay.sh AC-4
+    paths: [plugins/acceptance-gate/lib/workspace-record.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/xanh-phai-duoc-chung.test.mjs, _acceptance/xanh-phai-duoc-chung/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "XC-04 bi-thay" (hồ sơ verified, sổ d-1..d-6 sau seal: HTML khối Treo không chứa decision của
+      d-1, d-4, d-5; có data-khoi="bi-thay" nêu «d-1 → d-3», «d-4 → d-5», «d-5 → d-6»; d-2, d-3, d-6 có trong Treo),
+      "XC-04 mot-luat" (idBiThay xuất từ workspace-record; mã nghi và thucTe gọi idBiThay — đọc bằng require và kiểm hành vi:
+      dòng nghỉ bị một dòng supersedes trỏ id thì hết hiệu lực), "XC-04 da-ky" (cùng sổ, status signed-off: --extract không có
+      khoá bi_thay, Treo/Đã duyệt in như trước khi có luật — so quan hệ với cùng hồ sơ bỏ các dòng mang supersedes),
+      "XC-04-do the-khong-goi", "XC-04-do lib-so-nham"; «# fail 0». Chiều đỏ: bản sao thẻ bỏ lời gọi idBiThay → đỏ nêu «d-1
+      in như còn hiệu lực»; bản sao thư viện so e.id thay e.supersedes → ca dòng nghỉ đỏ nêu «nghỉ không bị mở lại».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/xanh-phai-duoc-chung/rang/chay.sh AC-5
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/feature-loop/scripts/s4-args.mjs, plugins/acceptance-gate/lib/bang-dieu-kien.cjs, tests/scripts/xanh-phai-duoc-chung.test.mjs, _acceptance/xanh-phai-duoc-chung/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "XC-05 khuon-mot-cho" (khối BANG-DIEU-KIEN rút từ workflow bằng nhau từng ký tự với khối trong
+      lib/bang-dieu-kien.cjs; sáu trạng thái), "XC-05 ma-tran" (ma trận viết trước trong tệp ca, một ô cho mỗi cặp (loại hàng, nhánh luật) của
+      bảng design doc §4 — gồm mọi nhánh khong-doc: lệnh máy không chạy được, tác tử giao diện không trả, hội đồng không đa
+      số, không khai input, tác tử làn chết, refuter chết, phân loại hỏng, đường nền hạ tầng hỏng; mỗi ô chạy workflow qua
+      harness: đúng một dòng kind bang-dieu-kien; tập (ma, trang_thai) thấy BẰNG tập mong của ô; số ô đã chạy bằng số nhánh
+      khai trong ma trận), "XC-05 khong-qua-tac-tu" (tác tử tổng hợp giả trả report rỗng và trả chuỗi bậy: dòng bảng giống hệt),
+      "XC-05 ben-doc" (lib đọc dòng bảng do workflow viết, trả hàng không đạt theo thứ tự xếp), "XC-05-do bo-soat-kho",
+      "XC-05-do khong-doc-thanh-do", "XC-05-do trang-thai-la"; «# fail 0». Chiều đỏ: bản sao workflow bỏ hàng soat-kho → đỏ nêu «thiếu hàng soat-kho»;
+      bản sao xếp lệnh không chạy được thành do → đỏ nêu «E<n> mong khong-doc»; bản sao viết trang_thai «xanh» → bên
+      đọc đỏ nêu «trạng thái lạ: xanh».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/xanh-phai-duoc-chung/rang/chay.sh AC-6
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/scripts/xanh-phai-duoc-chung.test.mjs, _acceptance/xanh-phai-duoc-chung/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "XC-06 phan-quyet-giu" (mọi ô ma trận AC-5: verdict, failedEvals, rejectFindings của bản lành
+      bằng bản sao gỡ khối dựng bảng giữa hai marker; ít nhất một ô mỗi verdict PASS, REJECT, PENDING-JUDGMENT, BLOCKED
+      có mặt), "XC-06 khong-khoa-moi" (khối dựng bảng không đọc args nào ngoài các biến đã tính — kiểm bằng bản sao đặt mọi
+      khoá cấu hình lạ: verdict không đổi), "XC-06-do hang-do-keo-reject"; «# fail 0». Chiều đỏ: bản sao thêm
+      `if (bang.some(h => h.trang_thai === 'do')) verdict = 'REJECT'` → đỏ nêu ô có verdict đổi.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/xanh-phai-duoc-chung/rang/chay.sh AC-7
+    paths: [plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/lib/bang-dieu-kien.cjs, tests/scripts/xanh-phai-duoc-chung.test.mjs, _acceptance/xanh-phai-duoc-chung/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "XC-07 khoi" (hồ sơ verified có dòng bảng với hàng không đạt: đúng một data-khoi="bang-dieu-kien",
+      nhóm «Chưa đạt» có hàng muc:ngoai:high đứng trước mọi hàng khác, hàng khong-chay và mang-sang chỉ ở dòng «Đã khai»
+      cuối khối, không nằm trong nhóm «Chưa đạt»; --extract bang_dieu_kien liệt đúng các hàng không đạt kèm nhóm), "XC-07 tat-ca-dat"
+      (dòng bảng chỉ có hàng dat: HTML bằng từng byte HTML của cùng hồ sơ bỏ dòng bảng), "XC-07 mot-lan" (bảng có mặt + hồ sơ
+      có mục trong hợp đồng, eval mang sang, cờ C6, C7: không có data-khoi="trong-hop-dong", không có chữ cờ C2/C6/C7),
+      "XC-07 khong-bang" (cùng hồ sơ bỏ dòng bảng: bốn cờ in như cũ), "XC-07 bang-hong" (dòng bảng JSON hỏng và dòng mang
+      trạng thái lạ: dòng khong-doc nêu bảng, bốn cờ in lại), "XC-07-do khong-doc-bang", "XC-07-do in-hai-lan"; «# fail 0».
+      Chiều đỏ: bản sao thẻ không đọc dòng bảng → đỏ nêu «khối bang-dieu-kien vắng»; bản sao bỏ điều kiện ẩn cờ → đỏ nêu
+      «cờ C6 in hai lần».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/xanh-phai-duoc-chung/rang/chay.sh AC-8
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/feature-loop/scripts/s4-args.mjs, plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/lib/bang-dieu-kien.cjs, tests/scripts/xanh-phai-duoc-chung.test.mjs, _acceptance/xanh-phai-duoc-chung/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "XC-08 i43" (workflow qua harness, triage trả mục trong hợp đồng mức vừa và thấp, verdict PASS;
+      thẻ đọc run-log ấy: khối có hàng nêu «trong hợp đồng» với «vừa» và «thấp»; cùng fixture không mục → không hàng ấy),
+      "XC-08 i44" (không reviewSkillPath → khối nêu «quy trình soát của kho» + «không chạy» + «reviewSkillPath»; có
+      reviewSkillPath → hàng soat-kho dat, không trong khối), "XC-08 i45" (mục ngoài hợp đồng high + medium → hàng đầu khối là
+      «ngoài hợp đồng, mức nặng»; chỉ medium → không có hàng mức nặng), "XC-08 c6c7" (args do s4-args sinh trên kho fixture
+      có một eval paths vắng và một eval tệp lệnh tự tính merge-base → hai hàng eval chay-ma-rong nêu lý do; thẻ không có cờ
+      C6/C7 rời; kho fixture không có hai thứ ấy → hai hàng dat); «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/xanh-phai-duoc-chung/rang/chay.sh AC-9
+    paths: [plugins/acceptance-gate/scripts/dinh-tuyen-may.cjs, tests/scripts/xanh-phai-duoc-chung.test.mjs, _acceptance/xanh-phai-duoc-chung/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "XC-09 muc-nang" (hồ sơ T2 PASS verified, config bật ngoai_n_tu_dinh_tuyen, Ngoài-1 high +
+      Ngoài-2 medium đều known-limits: --write in «không định tuyến: Ngoài-1 mức nặng» và ghi đúng một dòng máy cho Ngoài-2;
+      thẻ để Ngoài-1 ở nhóm «Cần anh quyết»), "XC-09 khong-nang" (cùng hồ sơ hạ Ngoài-1 xuống medium: cả hai được định tuyến
+      — đối chứng dương), "XC-09-do bo-ve-nang"; «# fail 0». Chiều đỏ: bản sao bỏ vế mức nặng → đỏ nêu «Ngoài-1 bị máy định
+      tuyến».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: test
+    cmd: bash _acceptance/xanh-phai-duoc-chung/rang/chay.sh AC-10
+    paths: [plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/lib/doc-tep.cjs, _acceptance/xanh-phai-duoc-chung/do/**, docs/plans/2026-11-29-hat-giong-*.md, tests/scripts/xanh-phai-duoc-chung.test.mjs, _acceptance/xanh-phai-duoc-chung/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "XC-10 ho-so-da-ky" (mọi hồ sơ signed-off/machine-cleared của kho: --extract không có khoá
+      bang_dieu_kien, bi_thay, khong_doc), "XC-10 da-ky-doc-cu" (hồ sơ signed-off do mã sinh có run-log.jsonl 2 MB và
+      evidence-report.md 1 MB + 1 byte: HTML và --extract bằng từng byte của cùng hồ sơ bỏ hai tệp ấy), "XC-10-do
+      da-ky-doc-moi" (bản sao bỏ điều kiện trạng thái: đỏ nêu «khong_doc thừa ở hồ sơ đã ký»), "XC-10 so-do" (_acceptance/xanh-phai-duoc-chung/do/pass-cu.md có bảng bốn kho:
+      kit, Inventory, crm, Quỹ hàng; mỗi kho một hàng số «lượt PASS / có hàng không đạt» và cột theo loại hàng; tệp không
+      chứa tên hồ sơ nào của Quỹ hàng; lệnh pass-cu.mjs chạy trên kho kit cho cùng số của hàng kit), "XC-10 hat-giong" (hai
+      tệp docs/plans/2026-11-29-hat-giong-*.md cho lát B bước 2 và lát C, mỗi tệp có dòng «Gốc:» trỏ một thư mục
+      _acceptance/ có thật, và hợp đồng này trích tên tệp), "XC-10-do so-do-thieu-kho"; ca LM13, LM20 và routing-baseline-t1
+      xanh; «# fail 0». Chiều đỏ: bản sao pass-cu.md bỏ hàng crm → đỏ nêu «thiếu kho crm».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
