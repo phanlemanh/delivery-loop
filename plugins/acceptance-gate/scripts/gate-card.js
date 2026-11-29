@@ -1192,7 +1192,10 @@ const maDat = (id, code) => { const c = String(code == null ? '' : code).trim();
 // Eval có mã trong báo cáo mà mã ấy KHÔNG đạt thì không tính là đạt, dù bảng ghi PASS.
 // ── Hồ sơ va-loi-dot-nen (C2): ô «PASS (mang từ vòng N)» — khuôn CARRY-VERDICT-CELL của workflow — là đạt; ô khác
 // không. Báo cáo đời cũ có ô ấy viết tay — kể cả «PASS (carry-forward rN)» — cũng được đếm (đường đọc cũ).
-const O_MANG_SANG_RE = /^PASS\s*\((mang từ vòng \d+|carry-forward r\d+)\)$/iu;   // dạng tiếng Anh: báo cáo đời cũ (issue #49)
+const O_MANG_SANG_RE_MOI = /^PASS\s*\((?=[^)]*(?:carr|mang))(?=[^)]*\d)[^)]*\)$/iu;   // mọi dạng «PASS (… carr|mang … <số>)» (issue #49; tập dạng thật: _acceptance/xanh-phai-duoc-chung/do/o-mang-sang.txt)
+// Hồ sơ đã ký giữ bộ đọc hai dạng của vòng vá — thẻ đã ký không đổi (luật của vòng xanh-phai-duoc-chung).
+const O_MANG_SANG_RE_DA_KY = /^PASS\s*\((mang từ vòng \d+|carry-forward r\d+)\)$/iu;
+const O_MANG_SANG_RE = DA_KY_HS ? O_MANG_SANG_RE_DA_KY : O_MANG_SANG_RE_MOI;
 const laDat = v => v === 'PASS' || O_MANG_SANG_RE.test(v);
 const mangSangIds = rows.filter(r => O_MANG_SANG_RE.test(r.verdict)).map(r => r.id);
 const machinePass = machineRows.filter(r => laDat(r.verdict) && !(evid[r.id] && evid[r.id].exit_code && !maDat(r.id, evid[r.id].exit_code))).length;

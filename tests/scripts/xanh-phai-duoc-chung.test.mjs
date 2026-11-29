@@ -846,8 +846,13 @@ test('XC-11 gioi-han', () => { assert.equal(datCuaO('PASS (đạt có giới h�
 test('XC-11-do hai-dang-cu', () => {
   assert.deepEqual(kiemMoiDang(), [], 'bản lành phải xanh trước');
   const src = theTextCua();
-  const dong = src.split('\n').find(l => l.startsWith('const O_MANG_SANG_RE = '));
-  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', dong, 'const O_MANG_SANG_RE = /^PASS\\s*\\((mang từ vòng \\d+|carry-forward r\\d+)\\)$/iu;');
+  const dong = src.split('\n').find(l => l.startsWith('const O_MANG_SANG_RE_MOI = '));
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', dong, 'const O_MANG_SANG_RE_MOI = /^PASS\\s*\\((mang từ vòng \\d+|carry-forward r\\d+)\\)$/iu;');
   const loi = kiemMoiDang(goi);
   assert.ok(loi.includes('«PASS (carry-forward từ round N)» đếm 1/2, mong 2/2'), loi.join(' | '));
+});
+test('XC-11 da-ky', () => {
+  // Hồ sơ đã ký giữ bộ đọc cũ: dạng mới vẫn đếm như trước vòng (thẻ đã ký không đổi).
+  const hs = hoSo({ status: DA_KY, tep: { 'evidence-report.md': baoCao(['E1', 'E2'], id => (id === 'E2' ? 'PASS (carry-forward từ round 2)' : 'PASS')) } });
+  assert.equal(demDat(chayThe(hs, { gate: 2 })), '1/2');
 });

@@ -162,6 +162,7 @@ evals:
       từ báo cáo thật — hồ sơ verified có E1 PASS và E2 mang ô dạng ấy (thay N bằng số): thẻ in «2/2 phép kiểm máy đều đạt»;
       số dạng đã thử bằng số dòng của tệp dạng), "XC-11 khong-dat" (ô «FAIL (mang từ vòng 2)» và «UNCERTAIN (carried r1)»:
       thẻ in «1/2»), "XC-11 gioi-han" (ô «PASS (đạt có giới hạn)»: cách đếm như trước vòng — so quan hệ với chính biểu thức
-      cũ chép trong ca), "XC-11-do hai-dang-cu"; «# fail 0». Chiều đỏ: bản sao bên đọc chỉ nhận «mang từ vòng N» và
+      cũ chép trong ca), "XC-11 da-ky" (hồ sơ đã ký giữ bộ đọc hai dạng: ô «PASS (carry-forward từ round 2)» vẫn đếm 1/2 —
+      thẻ đã ký không đổi), "XC-11-do hai-dang-cu"; «# fail 0». Chiều đỏ: bản sao bên đọc chỉ nhận «mang từ vòng N» và
       «carry-forward rN» → đỏ nêu từng dạng bị đếm sai, gồm «PASS (carry-forward từ round N)».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

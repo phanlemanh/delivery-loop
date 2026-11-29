@@ -20,7 +20,7 @@ case "$AC" in
   AC-8) CA=("XC-08 i43" "XC-08 i44" "XC-08 i45" "XC-08 c6c7") ;;
   AC-9) CA=("XC-09 muc-nang" "XC-09 khong-nang" "XC-09-do bo-ve-nang") ;;
   AC-10) CA=("XC-10 ho-so-da-ky" "XC-10 da-ky-doc-cu" "XC-10 so-do" "XC-10 hat-giong" "XC-10-do da-ky-doc-moi" "XC-10-do so-do-thieu-kho") ;;
-  AC-11) CA=("XC-11 moi-dang" "XC-11 khong-dat" "XC-11 gioi-han" "XC-11-do hai-dang-cu") ;;
+  AC-11) CA=("XC-11 moi-dang" "XC-11 khong-dat" "XC-11 gioi-han" "XC-11 da-ky" "XC-11-do hai-dang-cu") ;;
   *) echo "chay.sh: không có tiêu chí $AC"; exit 2 ;;
 esac
 [ -f "$TEP" ] || { echo "chay.sh $AC: chưa có tệp ca $TEP"; exit 1; }
