@@ -1,5 +1,8 @@
 # Đề bài — Inventory nhận kit Mốc A (thẻ `v3.2.0` đã có; GIỮ LẠI từ 29/11, không mở)
 
+> **ĐÃ THAY 29/11 22:05** bằng `de-bai-inventory-3-3-0.md` (chủ kho gọi mở vòng nâng lên `v3.3.0`). Tệp này chỉ còn là
+> nguồn của bảng khoá đo 28/11.
+
 > **GIỮ LẠI 29/11.** Chủ kho gõ «Duyệt kế hoạch» ở phiên giữ đợt (kế hoạch `ke-hoach-xu-ly-issue-ton-dong.md`, mục 5.3):
 > Inventory nâng MỘT lần lên mốc gom vòng vá và vòng gốc (`de-bai-moc-gom-va-va-goc.md`), không lên `v3.2.0` trước. Tệp này
 > KHÔNG dùng để mở phiên nữa; khi thẻ mốc gom có, phiên giữ đợt viết lại đề bài nâng từ tệp này (bảng khoá, ghi chú phát
