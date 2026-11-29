@@ -11,6 +11,161 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## 3.3.0 — 29/11/2026
+
+Mốc gom (chủ kho 29/11: «Mở mốc»): mang tới kho tiêu thụ mọi thứ đã gộp vào nhánh chính sau thẻ `v3.2.0`, để
+`onehub-inventory` nâng kit MỘT lần. Có **hai hồ sơ được ký** trong cửa sổ — tập đối chiếu bằng
+`_acceptance/release-3-3-0/chay.sh cua-so` (AC-3 của hồ sơ mốc): `va-loi-dot-nen` (#56, vòng vá) và `xanh-phai-duoc-chung`
+(#59, vòng gốc). Ba PR khác gộp trong cửa sổ không mang hồ sơ được ký mới: #40, #57, #58 (tổng kết đợt `nen` và hạt
+giống — chỉ tài liệu). Năm gói `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` cùng lên `3.3.0`
+(`acceptance-gate`, `feature-loop`, `dispatch` đổi vật; `roadmap`, `knowledge` chỉ đổi số — AC-5); `diagram-design` giữ
+`3.0.0` vì thư mục của nó không đổi từ thẻ trước (AC-4). Thẻ `v3.3.0` gắn vào commit gộp của PR mốc.
+
+**Vì sao 3.3.0** (minor): theo nếp «minor cho bề mặt mới», cửa sổ thêm bề mặt mới trên thẻ Cổng Bằng chứng — khối «Trong
+hợp đồng», hai cờ vàng (mục `paths` không khớp tệp nào; tệp lệnh tự tính điểm rẽ), khối «Thẻ không đọc được», dòng «đã bị
+thay — không in», khối «Điều kiện của PASS» — và một luật mới ở lưới trước-gộp (PR chạm `paths` của hồ sơ đã ký thì hồ sơ
+ấy bị xét lại). Không khoá cấu hình mới; không đổi khuôn hồ sơ; không đổi luật phán quyết của lượt chấm. Hai đổi hành vi
+chạm kho đang dùng mà không qua khoá, khai thẳng ở «Kho tiêu thụ làm gì khi nhận»: lưới trước-gộp chặt hơn ở một ca hẹp,
+và máy tự định tuyến không còn tự ghi mục ngoài hợp đồng mức nặng.
+
+### Vá bảy lỗi kit của đợt nen (hồ sơ `va-loi-dot-nen`, T3 — vòng vá)
+
+Gốc: `migration/de-bai-va-chin-loi-dot-nen.md` và `migration/de-xuat-sua-chin-loi-dot-nen.md` (nhánh `chuyen-nha`) · hạt
+giống KY3 `docs/plans/2026-10-20-hat-giong-the-pass-giau-muc-trong-hop-dong.md` · ngưỡng mở lại (a) của
+`docs/adr/0028-bang-chung-cu-chi-keo-ho-so-khi-cham-tep-vat.md` · chủ kho mở vòng ở phiên giữ đợt: «Mở sau Mốc A», «Mở
+vòng vá».
+
+- **Vật:** Vá bảy chỗ trong chín lỗi kit của đợt nen — eval lệnh chữ có ref là tệp lệnh, ô PASS mang sang được đếm, thẻ in
+  mục trong hợp đồng mức vừa, nhả khoá ghi sự kiện sổ đợt, PR chạm paths của hồ sơ đã ký thì xét lại, và hai cờ vàng
+  (paths vắng, tệp lệnh tự tính điểm rẽ)
+- **Giới hạn đã khai:** 10 mục chọn ở Cổng Bằng chứng 29/11, cả 10 ghi ở Notes hợp đồng — đáng nhớ nhất: Ngoài-4 «Máy
+  không đọc được kho git thì thẻ báo mọi mục `paths` là không có trong kho thay vì nói không kiểm được.» (vòng gốc sửa đúng
+  chỗ này — tiêu chí AC-3 của `xanh-phai-duoc-chung`). Hạt giống của vòng: C5 —
+  `docs/plans/2026-11-28-hat-giong-moc-chan-luot-cham-doc-resume.md` · phần CỘNG của C7 —
+  `docs/plans/2026-11-28-hat-giong-dua-moc-so-cho-lenh.md`.
+
+### Xanh phải được chứng (hồ sơ `xanh-phai-duoc-chung`, T3 — vòng gốc)
+
+Gốc: `_acceptance/va-loi-dot-nen/` (mười mục ngoài hợp đồng, Ngoài-4/7/8 cùng gốc) · đề bài
+`migration/de-bai-vong-goc-xanh-phai-duoc-chung.md` và bản truy nguyên `migration/truy-nguyen-goc-re-tu-issue.md` (nhánh
+`chuyen-nha`) · issue #43, #44, #45, #48, #49, #50, #51 · chủ kho bảo ở phiên giữ đợt 28/11 «Làm vòng gốc», 29/11 «Mở vòng
+gốc».
+
+- **Vật:** Vòng gốc «xanh phải được chứng» — thẻ phân biệt tệp vắng với tệp không đọc được và in một khối cho mọi thứ không
+  đọc được, áp luật supersedes dùng chung, và lượt chấm ghi một bảng điều kiện của PASS mà thẻ in mọi hàng chưa đạt, không
+  đổi phán quyết
+- **Issue có chỗ sửa trong mốc:** #45 (mục ngoài hợp đồng mức nặng về tay người — AC-9), #48 (tệp không đọc được lên khối
+  — AC-1, AC-2), #49 (ô PASS mang sang mọi dạng được đếm — AC-11; vòng vá sửa phần hai dạng cũ), #50 (dòng sổ đã bị thay
+  không in — AC-4). #43 và #44 chỉ được IN (hàng của bảng điều kiện), phán quyết chưa đổi — hai issue ấy còn mở.
+- **Giới hạn đã khai:** 12 mục chọn ở Cổng Bằng chứng 29/11 — 9 ghi ở Notes hợp đồng, 2 chấp nhận không sửa, 1 thành hạt
+  giống (Ngoài-3, `docs/plans/2026-11-29-hat-giong-bang-giau-co-c6-c7.md`) — đáng nhớ nhất: Ngoài-4 «Mục ngoài hợp đồng mang
+  sang từ lượt trước nằm ở dòng xám «Đã khai» của bảng điều kiện bất kể mức nặng, nên bảng có thể nói «không điều nào chưa
+  đạt» khi còn một mục nặng chưa ai quyết.» Hạt giống của vòng: lát B bước 2 (đảo mặc định), lát C (báo cáo do mã dựng),
+  #51, #47, #52, bộ sinh hàng sổ giới hạn — tên tệp ở Notes hợp đồng.
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.3.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ
+  `v3.3.0` rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.3.0 --root <bản clone kit đã git
+  fetch --tags>` — `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Kho đang ở 3.1.1 (chưa nhận 3.2.0) làm thêm phần «Kho tiêu thụ làm gì
+  khi nhận» của mục 3.2.0.
+- **Lớp chép CI: chép lại ba tệp** — `lib/evidence-core.cjs`, `lib/out-of-contract.cjs`, `lib/workspace-record.cjs` (khối
+  INIT-CI-COPY-LIST, 39 tệp; 36 tệp còn lại không đổi từ `v3.2.0`). Kho chép lớp CI mà không chép lại thì CI của kho chạy
+  luật cổng của 3.2.0: không có luật xét lại C8 hẹp dưới đây và không có luật «dòng bị thay» dùng chung — không vỡ, nhưng
+  lệch với thẻ.
+- **Thẻ Cổng Bằng chứng ở kho KHÔNG có sự cố nào:** hồ sơ ĐÃ KÝ giữ thẻ như cũ từng byte — các khoá mới vắng ở mọi hồ sơ
+  `signed-off`/`machine-cleared` (tiêu chí AC-9 của vòng vá, AC-10 của vòng gốc). Hồ sơ ĐANG TRÌNH KÝ (status
+  `implemented`/`verified`) có thể thêm, mỗi khối chỉ hiện khi có điều để nói: khối «Điều kiện của PASS» khi lượt chấm cuối
+  chạy bằng kit 3.3.0 có ghi bảng và còn hàng không đạt (bảng đủ «đạt» thì thẻ bằng từng byte thẻ không bảng); khối «Thẻ
+  không đọc được» khi một tệp của hồ sơ có mà không đọc được (quá cỡ, không quyền, là thư mục) hay một bước dựng thẻ lỗi —
+  tệp chưa có không lên khối; dòng «đã bị thay — không in» khi sổ quyết định có dòng `supersedes`; khối «Trong hợp đồng» khi
+  lượt PASS còn mục trong hợp đồng mức vừa/thấp; cờ vàng `paths` vắng và cờ vàng tệp lệnh tự tính điểm rẽ (`merge-base`)
+  khi có. Không khối nào đổi phán quyết: PASS vẫn là PASS.
+- **Hồ sơ đang GIỮA VÒNG lúc nâng kit:** số phép đạt trên thẻ có thể TĂNG — ô eval mang sang mà báo cáo đời cũ ghi theo
+  dạng khác hai dạng chuẩn (`PASS (carry-forward rN)`, `PASS (mang từ vòng N)`…, 15 dạng rút từ báo cáo thật bốn kho) nay
+  được đếm là đạt (#49, tiêu chí AC-11 của vòng gốc); ô FAIL, UNCERTAIN vẫn không đếm. Ca thật: hồ sơ `nhap-excel` của
+  Inventory, thẻ đổi từ «20/24 · 4 CHƯA đạt» sang «24/24 đều đạt» (phiên giữ đợt đo trên `9a3a1ef8`). Số nền (của issue #49, đếm 29/11 trên ref cục bộ của bốn kho, không đo lại trên `9a3a1ef8`): trong 333 ô eval máy mang sang ở mọi báo cáo bằng chứng, bộ đọc cũ chỉ nhận 46 — đây là số TỒN trong lịch sử báo cáo, không phải số hồ sơ đang bị ảnh hưởng; lỗi chỉ lộ ở hồ sơ giữa vòng, và hôm đo chỉ một hồ sơ đang trình ký có ô lệch. Hồ sơ đã ký giữ
+  bộ đọc hai dạng cũ. Lượt chấm kế của hồ sơ giữa vòng sẽ ghi bảng điều kiện và thẻ in khối của nó.
+- **Cổng trước-gộp xét lại hồ sơ đã ký khi PR chạm `paths` của nó** (C8 nửa hẹp, tiêu chí AC-5 của vòng vá; mục «Sửa
+  2026-11-28» của ADR 0028): PR vừa sửa một tệp trong thư mục hồ sơ đã ký VỪA đổi tệp mà `paths` của chính hồ sơ ấy trỏ tới
+  (kể cả tệp dưới `_acceptance/` ngoài thư mục hồ sơ, như `_acceptance/config.yaml`) thì hồ sơ bị xét bằng chứng cũ như
+  trước #468 — bằng chứng cũ là VIOLATION, chặn gộp. Trước đây chỗ ấy xanh. Hồ sơ không có tệp nào trong diff không bị kéo
+  (nửa rộng giữ nguyên). Tần suất đo trên lịch sử từ 01/11: 2 lần gộp bị kéo trên 392 (kit 0/57, Inventory 0/117, crm
+  1/19, kho riêng tư 1/199). Lối gỡ: ghim lại hồ sơ ấy bằng làn máy (`repin-lane.mjs`) trong chính PR, hoặc tách phần sửa hồ
+  sơ ra PR riêng.
+- **Máy tự định tuyến mục ngoài hợp đồng không còn tự ghi mục MỨC NẶNG** (#45, tiêu chí AC-9 của vòng gốc): ở kho bật
+  `feature_loop.ngoai_n_tu_dinh_tuyen`, mục mức nặng mà máy đề xuất ghi giới hạn hay chấp nhận nay in một dòng «không định
+  tuyến: Ngoài-<n> mức nặng — người quyết» và nằm ở «Cần anh quyết» trên thẻ — thêm câu hỏi ở Cổng Bằng chứng. Ước lượng
+  từ lịch sử kho kit (237 hồ sơ đã ký): 98 trên 1 554 mục máy đề xuất ghi hay chấp nhận là mức nặng (6,3 %), rải ở 62 hồ sơ
+  (26 %) — khoảng một phần tư hồ sơ T2 xanh sẽ có thêm ít nhất một câu. Kho không bật khoá: không đổi.
+- **Giới hạn vòng gốc đã khai, mang sang:**
+  - Bảng «Điều kiện của PASS» có mặt thì thẻ không in bốn cờ rời đời trước (mục trong hợp đồng, eval mang sang, tệp đo
+    không có, tệp lệnh tự tính điểm rẽ) — cùng điều đã ở hàng của bảng; giới hạn: bảng giấu cờ C6/C7 của eval mang sang
+    (Ngoài-3, hạt giống `docs/plans/2026-11-29-hat-giong-bang-giau-co-c6-c7.md`).
+  - Bảng có thể ghi «không điều nào chưa đạt» trong khi mục ngoài hợp đồng mang sang nằm ở dòng xám «Đã khai» bất kể mức
+    nặng (Ngoài-4) — đọc dòng xám trước khi ký.
+  - Bảng là «bước 1»: chỉ in, chưa đổi phán quyết (hạt giống
+    `docs/plans/2026-11-29-hat-giong-bang-dieu-kien-buoc-2-dao-mac-dinh.md`) — vì thế issue #43 và #44 còn mở.
+  - Hồ sơ có báo cáo đời cũ (sổ chạy không có dòng `bang-dieu-kien`) không có bảng; thẻ in bốn cờ cũ như trước.
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.3.0` (KC1).
+Đối chiếu tập hồ sơ của mốc sau bằng `_acceptance/release-2-39-0/cua-so.sh <mốc-trước> <slug…>`.
+
+**onehub-inventory**: kho nhận của mốc. Mốc chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở
+thẻ `v3.3.0`.
+
+**Chiến dịch ghim lại của mốc** (GUIDE §7.1): một làn máy `--tung-ho-so` tại commit đã nâng số cho bảy hồ sơ — kết quả ghi sau khi làn chạy xong.
+
+**Năm dòng số của luật (c)**: hai vòng trong cửa sổ (giờ VN). Định nghĩa giữ như mốc 3.2.0: làm-xong = commit đầu đưa
+hợp đồng sang `implemented` · ký = commit đầu đưa `status:` sang trạng thái đã ký · gộp = commit gộp sớm nhất trên lối
+cha-đầu của nhánh chính có commit ký là tổ tiên — đo bằng `_acceptance/release-3-1-1/do-dong-1.sh` (bảng ở
+`_acceptance/release-3-3-0/do-dong-1.md`). Bộ đo `do-gop.mjs` của kit trả 11 phút cho `va-loi-dot-nen` (do-dong-1: 10 —
+làm tròn khác) và trả rỗng cho `xanh-phai-duoc-chung`, vòng có commit sau chữ ký (hạt giống
+`docs/plans/2026-11-23-hat-giong-do-gop-cha-thu-hai.md`). Dòng 2 đếm từ sổ quyết định. Dòng 4–5 lấy từ bảng vai trò của
+`usage-report.md`: vật = baseline + machine + judge · tìm-lỗi = review + refute · tổng hợp = triage + capture + synthesize.
+Hai hồ sơ T3 (trần 4: ba cổng thiết kế cộng Gate 1.5).
+
+| Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người trong / ngoài (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
+|---|---|---|---|---|---|
+| `va-loi-dot-nen` (#56, T3) | 7 g 55 · 0 g 10 · 3 (lượt 1 PASS với một mục trong hợp đồng, đã sửa; lượt 2 REJECT chỉ vì ca P179, sổ giới hạn thiếu hàng; lượt 3 PASS) | 3 / 0 (4): Phạm vi, kế hoạch (Gate 1.5), Bằng chứng | 1 (P179 ở lượt 2) | 196 776 · 44,7 / 41,5 / 13,8 | 66 · 66 · 65 = 197 |
+| `xanh-phai-duoc-chung` (#59, T3) | 3 g 51 · 1 g 40 · 3 (lượt 1 REJECT: hai mục trong hợp đồng ở AC-5; lượt 2 REJECT chỉ vì ca P179; lượt 3 PASS) | 3 / 1 (4): Phạm vi, kế hoạch (Gate 1.5), Bằng chứng — ngoài thiết kế: duyệt lại phạm vi khi thêm AC-11 (#49) | 1 (P179 ở lượt 2) | 190 323 · 48,8 / 35,2 / 16,0 | 72 · 69 · 70 = 211 |
+
+- Lời giao mở vòng không đếm, như các mốc trước. «0 ngoài thiết kế» nghĩa là «0 ghi được»: không đọc được phiên chat.
+- Sau chữ ký (theo `do-dong-1.md` và ghi chú của phiên vòng): `va-loi-dot-nen` không có commit nào; `xanh-phai-duoc-chung`
+  lần gộp đầu bị CI `gate` chặn vì hồ sơ `s4-scope-triage` cũ (lưới trước-gộp chạy kèm `--slug` không thấy), thêm một làn
+  ghim lại 69 phút (`repin-20261129T072028Z-77787`, xanh) và gộp nhánh chính vào nhánh 1 lần — phần lớn của 1 g 40 ký →
+  gộp. Không lượt gọi người nào thêm.
+- **Gộp hai vòng:** 387 099 out-token S4, vật 46,7 / tìm-lỗi 38,4 / tổng hợp 14,9 %; 408 phút S4 qua 6 lượt chạy. Trung
+  vị làm-xong → ký **5 g 53**; ký → gộp **0 g 55**. Gọi người: 6 trong thiết kế cho 2 kết quả đã gộp, 1 ngoài thiết kế. Hạ
+  tầng đốt **2 / 6** lượt chạy (cả hai là P179). **Ký chưa gộp: 0.**
+- **Giới hạn của dòng 4–5:** số token và phút ở bảng là của các lượt chấm S4, đọc từ bản ghi của chính lượt. Chi phí máy
+  ngoài lượt chấm (thiết kế, thi công, làn ghim lại sau chữ ký, chờ CI, gộp) KHÔNG nằm trong bảng. Dòng `gio-may` của lệnh
+  đo vòng lẽ ra phủ phần ấy nhưng vẫn đếm sai theo ba hướng (cộng cả phiên chỉ nhắc tên vòng — sổ chạy của hai vòng mang bản
+  ghi của phiên `dl2-…`, `dl6-…`, `danh-gia-issue-…`; mở cửa sổ ở commit đầu của hồ sơ; đo trước khi gộp), nên mốc này không
+  dùng nó làm số. Hạt giống: `docs/plans/2026-11-28-hat-giong-do-vong-dem-sai-phien-va-cua-so.md`.
+
+**Đọc số:**
+- **Ca P179 (sổ giới hạn thiếu hàng) đốt đúng một lượt chấm ở CẢ HAI vòng** — 2/6 lượt, cùng ở lượt 2. Mốc 3.2.0 ghi nó
+  chạm năm trên sáu vòng. Hạt giống đã có: `docs/plans/2026-11-23-hat-giong-so-gioi-han-sau-luot-cham.md`.
+- **Ký → gộp dài ở vòng gốc (1 g 40)** do một hồ sơ khác hoá cũ trong chính PR mà lưới chạy kèm `--slug` không thấy — bài
+  học đã ghi vào cách chạy chiến dịch của mốc này (lưới trọn, không `--slug`).
+- **Gọi người chạm trần T3 ở vòng gốc (4/4)**, một lượt ngoài thiết kế vì phạm vi nở sau Cổng Phạm vi (thêm #49).
+
+**Điều kiện tin cậy:**
+- **(i)** Đường phán quyết ĐỔI thành phần: `git diff --stat v3.2.0 HEAD -- plugins/feature-loop/workflows/
+  plugins/feature-loop/agents/` không rỗng (`acceptance-verify.js` +202/−3, khối dựng bảng điều kiện). Đổi KÈM răng cả hai
+  chiều: tiêu chí AC-6 của `xanh-phai-duoc-chung` chạy workflow trên bản lành và bản bỏ khối dựng bảng, đòi verdict,
+  `failedEvals`, `rejectFindings` bằng nhau ở mọi ô; bản sao để hàng `do` kéo verdict về REJECT thì ca đỏ. Điều kiện giữ.
+- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được.
+
+**Dự báo năm dòng cho thay đổi của mốc này** (hai hồ sơ không ghi bảng dự báo; dự báo dưới là của mốc): dòng 1 = ở kho
+không sự cố, ↓ ký → gộp ở kho từng bị thẻ đếm sai ô mang sang (#49) · dòng 2 trong thiết kế ↑ nhẹ ở kho bật máy tự định
+tuyến (mục mức nặng thành câu hỏi — ước lượng một phần tư hồ sơ T2 xanh), ngoài thiết kế = · dòng 3 = · dòng 4 = · dòng 5
+= (khối dựng bảng là tính toán thuần, không thêm tác tử).
+
+**Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`, đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
+--root .` (29/11). N = 1 từ mốc 2.36.0 và không tăng ở cửa sổ này — dòng vô hiệu, cấm đọc thành «0 sự cố».
+
 ## 3.2.0 — 28/11/2026
 
 Mốc A của lộ trình sau DL6 (chủ kho 28/11: «Mở Mốc A»): mang tới kho tiêu thụ mọi thứ đã gộp vào nhánh chính sau thẻ
