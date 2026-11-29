@@ -2,7 +2,7 @@
 
 Viết 29/11/2026, phiên giữ đợt (Mac Studio). Chủ kho gõ 29/11 ở phiên giữ đợt: «Duyệt kế hoạch» — kế hoạch
 `migration/ke-hoach-xu-ly-issue-ton-dong.md`, mục 5.3: cắt MỘT mốc sau khi vòng gốc gộp, Inventory nâng một lần lên mốc ấy.
-**Trạng thái: CHỜ.** Phiên của vòng chỉ mở khi (a) PR của vòng gốc `xanh-phai-duoc-chung` đã gộp vào `main` và `tests`
+**Trạng thái: CHỜ** (đo lại 29/11 16:02 — vòng gốc đã gộp `9a3a1ef8`; `tests` trên commit ấy đang chạy lúc ghi). Phiên của vòng chỉ mở khi (a) PR của vòng gốc `xanh-phai-duoc-chung` đã gộp vào `main` và `tests`
 xanh trên commit gộp, VÀ (b) chủ kho gõ «Mở mốc» ở phiên giữ đợt. Mọi số dưới đây đo 29/11; phiên giữ đợt đo lại và sửa
 tệp này trước khi mở.
 
@@ -19,8 +19,9 @@ của tệp ấy ÁP NGUYÊN cho vòng này, trừ các chỗ khác nêu ở dư
 |---|---|---|
 | #40 tổng kết đợt `nen` | `a4df8fea` | chỉ tài liệu và hạt giống |
 | #56 vòng vá `va-loi-dot-nen` | `ce86ecd7` | `acceptance-gate` 5 tệp · `feature-loop` 2 · `dispatch` 1 |
-| vòng gốc `xanh-phai-duoc-chung` | chưa gộp | `acceptance-gate` (thẻ, `lib/`) · `feature-loop` (workflow lượt chấm) — đo lại khi gộp |
-| PR hạt giống của kế hoạch issue (bước 4) | chưa mở | chỉ `docs/plans/` và một hồ sơ trích tên tệp |
+| #57 hạt giống năm issue (kế hoạch issue bước 4) | `678629e5` | chỉ `docs/plans/` và một hồ sơ trích tên tệp |
+| #58 hạt giống chặng 3 «thứ tự và khuôn» (phiên tư vấn, ngoài sổ đợt) | `e10cb161` | chỉ tài liệu, năm tệp |
+| #59 vòng gốc `xanh-phai-duoc-chung` | `9a3a1ef8` (29/11 15:57) | `acceptance-gate` 7 tệp (`gate-card.js`, `dinh-tuyen-may.cjs`, bốn tệp `lib/`, `commands/acceptance-card.md`) · `feature-loop` 2 (`s4-args.mjs`, workflow lượt chấm) · `dispatch` 0 |
 
 - **Số của mốc do vòng chốt** theo luật đánh số của kho. Cửa sổ có bề mặt mới trên thẻ (khối «Trong hợp đồng», hai cờ
   vàng, khối «thẻ không đọc được», khối điều kiện của PASS), nên phiên giữ đợt dự kiến `3.3.0`; vòng tự đối chiếu.
@@ -47,7 +48,10 @@ vòng tự đo lại toàn bộ, đừng tin danh sách:
 | `doi-soat-ban-giao` | dư từ chiến dịch Mốc A |
 | `nang-repo-setup-0-10-4` | dư từ chiến dịch Mốc A |
 | `tep-chung-khong-chan-gop` | PR #56 đổi ca TCG-7 trong `tests/scripts/tcg-lenh-ho-so.test.mjs`, tệp nằm trong `paths` của hai eval của hồ sơ |
-| `va-loi-dot-nen` | vòng gốc sửa tiếp `gate-card.js` và `tep-lenh.cjs` mà hồ sơ ấy đo — đo lại khi vòng gốc gộp |
+| `va-loi-dot-nen` | vòng gốc sửa tiếp `gate-card.js` và `tep-lenh.cjs` mà hồ sơ ấy đo (PR #59 đã gộp) |
+
+`s4-scope-triage` KHÔNG còn trong danh sách: vòng gốc đã ghim lại nó trong chính vòng (commit `980a5318`, `verified_commit` = `831335bb`).
+Phiên giữ đợt CHƯA đo lại bảng này trên `9a3a1ef8` — vòng đo.
 
 Hồ sơ nào không ghim lại thì nêu tên và lý do trên thẻ. Không sửa tay hồ sơ đã ký ngoài đường ghim lại của kit.
 
@@ -56,8 +60,8 @@ Hồ sơ nào không ghim lại thì nêu tên và lý do trên thẻ. Không s�
 - **Thẻ Cổng Bằng chứng đổi gì ở kho KHÔNG có sự cố nào:** hồ sơ đã ký giữ thẻ như cũ (nếp AC-9 của vòng vá, AC-10 của
   vòng gốc); hồ sơ đang trình ký có thêm khối nào, khi nào khối ấy vắng.
 - **Hồ sơ đang GIỮA VÒNG lúc kho nâng kit:** số phép đạt trên thẻ đổi thế nào (issue #49: ô mang sang do báo cáo đời cũ
-  ghi). Nếu vòng gốc KHÔNG nhận #49, ghi thẳng giới hạn: thẻ còn đếm thiếu ở hồ sơ có ô mang sang dạng cũ, kèm số đo
-  46/333 và cách nhận ra.
+  ghi). Vòng gốc ĐÃ nhận #49 (tiêu chí AC-11): trên hồ sơ `nhap-excel` thật của Inventory thẻ
+  đổi từ «20/24 · 4 CHƯA đạt» sang «24/24 đều đạt» (phiên giữ đợt đo trên `9a3a1ef8`); nêu số ấy và số nền 46/333.
 - **Cổng trước-gộp:** PR chạm `paths` của hồ sơ đã ký thì hồ sơ ấy bị xét lại (vòng vá, tiêu chí về `pre-merge-check.sh`) — kho nào sẽ thấy đỏ ở chỗ
   trước đây xanh, và lối gỡ.
 - **Máy tự định tuyến mục ngoài hợp đồng:** mục mức nặng không còn được máy tự ghi «Known limits» (tiêu chí AC-9 của vòng
@@ -70,7 +74,9 @@ Hồ sơ nào không ghim lại thì nêu tên và lý do trên thẻ. Không s�
 - Bản phát hành GitHub cho thẻ mới (việc công khai) — một khuyến nghị và hệ quả từng lối.
 - Thẻ gắn vào commit gộp của PR mốc hay commit cuối nhánh mốc — theo luật của kho, nêu lối đã chọn.
 - Hạng của vòng và trần lượt gọi (dự kiến T2, trần 3; mốc phát hành đi làn V theo tiền lệ, mục tiêu ≤ 1 lượt ngoài chữ ký).
-- PR hạt giống của kế hoạch issue chưa gộp lúc trình thì nêu: chờ nó hay cắt mốc trước (nó chỉ là tài liệu).
+- Vòng kit `the-cong-pham-vi-noi-that-thu-tu` (nhánh `claude/the-cong-pham-vi-noi-that-thu-tu`, T2, Cổng Phạm vi duyệt 29/11
+  15:11, chạy ngoài sổ đợt, sửa thẻ Cổng 1 trong `gate-card.js`) chưa gộp lúc trình thì nêu: mốc chờ nó hay cắt trước —
+  một khuyến nghị và hệ quả từng lối. Lúc đo 29/11 16:02 nó chưa có PR.
 
 ## Ghi kèm, không làm
 
@@ -78,6 +84,14 @@ Hồ sơ nào không ghim lại thì nêu tên và lý do trên thẻ. Không s�
   `va-loi-dot-nen` trên `main` lệch một hàng (không hàng cho mục Ngoài-1, hai hàng cho «VN-05 ngoai-diff»). Vòng mốc KHÔNG
   sửa sổ bằng tay; nêu giới hạn ấy ở Notes của hồ sơ mốc.
 - Dòng token và phút máy của hồ sơ mốc có thể còn mang lỗi của `do-vong` (hạt giống ghi ở Mốc A): nêu cạnh con số.
+
+## Giới hạn vòng gốc đã khai — mốc phải mang sang phần «Kho tiêu thụ làm gì khi nhận»
+
+- Bảng «Điều kiện của PASS» có mặt thì thẻ không in bốn cờ rời C2/C3/C6/C7 (hạt giống
+  `docs/plans/2026-11-29-hat-giong-bang-giau-co-c6-c7.md`, mục Ngoài-3 mức nặng của lượt chấm 3).
+- Bảng ghi «không điều nào chưa đạt» trong khi mục ngoài hợp đồng mang sang nằm ở dòng xám «Đã khai».
+- Bảng là «bước 1»: chỉ in, chưa đổi phán quyết (hạt giống `…-bang-dieu-kien-buoc-2-dao-mac-dinh.md`) — issue #43 vì thế ở lại.
+- Hồ sơ có báo cáo đời cũ (không có dòng `bang-dieu-kien` trong sổ chạy) không có bảng; thẻ in bốn cờ cũ như trước.
 
 ## Xong là
 
