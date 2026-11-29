@@ -826,3 +826,28 @@ test('XC-10 hat-giong', () => {
     assert.ok(hd.includes(tep), `hợp đồng không trích ${tep}`);
   }
 });
+
+// ══ AC-11 — bên đọc của thẻ nhận mọi dạng ô mang sang (#49) ══════════════════════════════════════════════
+// Tập dạng do lệnh do/o-mang-sang.mjs rút từ báo cáo thật của bốn kho (ref cố định) — không viết tay.
+const DANG_MANG_SANG = readFileSync(path.join(HS_DIR, 'do', 'o-mang-sang.txt'), 'utf8').split('\n').filter(Boolean);
+const demDat = html => { const m = html.match(/<b>(\d+)\/(\d+) phép kiểm máy/); return m ? `${m[1]}/${m[2]}` : null; };
+const datCuaO = (o, goi = GOI_LANH) => demDat(chayThe(hoSo({ tep: { 'evidence-report.md': baoCao(['E1', 'E2'], id => (id === 'E2' ? o : 'PASS')) } }), { gate: 2, goi }));
+function kiemMoiDang(goi = GOI_LANH) {
+  const loi = []; let so = 0;
+  for (const d of DANG_MANG_SANG) { so += 1; const dat = datCuaO(d.replace(/N/g, '2'), goi); if (dat !== '2/2') loi.push(`«${d}» đếm ${dat}, mong 2/2`); }
+  if (so !== DANG_MANG_SANG.length || so < 10) loi.push(`chỉ thử ${so} dạng`);
+  return loi;
+}
+test('XC-11 moi-dang', () => { assert.deepEqual(kiemMoiDang(), []); });
+test('XC-11 khong-dat', () => {
+  for (const o of ['FAIL (mang từ vòng 2)', 'UNCERTAIN (carried r1)']) assert.equal(datCuaO(o), '1/2', o);
+});
+test('XC-11 gioi-han', () => { assert.equal(datCuaO('PASS (đạt có giới hạn)'), '1/2', 'ô không phải mang sang giữ cách đếm cũ'); });
+test('XC-11-do hai-dang-cu', () => {
+  assert.deepEqual(kiemMoiDang(), [], 'bản lành phải xanh trước');
+  const src = theTextCua();
+  const dong = src.split('\n').find(l => l.startsWith('const O_MANG_SANG_RE = '));
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', dong, 'const O_MANG_SANG_RE = /^PASS\\s*\\((mang từ vòng \\d+|carry-forward r\\d+)\\)$/iu;');
+  const loi = kiemMoiDang(goi);
+  assert.ok(loi.includes('«PASS (carry-forward từ round N)» đếm 1/2, mong 2/2'), loi.join(' | '));
+});
