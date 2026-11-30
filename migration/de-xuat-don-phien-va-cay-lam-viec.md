@@ -2,7 +2,7 @@
 
 > Viết 30/11/2026 ở phiên giữ đợt, theo lời chủ kho: «Phân tích phiên, và các repo đang có trong hệ thống tôi muốn dọn để
 > giảm khả năng phức tạp trong vận hành và đưa về phiên bản mới nhất của kit … Các phiên nào đang đóng được dọn được thì đề
-> xuất. Tôi sẽ mở lại sau khi dọn.» **CHƯA LÀM gì.** Kiểm kê chỉ đọc lúc khoảng 12:50.
+> xuất. Tôi sẽ mở lại sau khi dọn.» **ĐÃ LÀM 30/11 13:01** theo lời chủ kho «Dọn cả, gồm design-assembly» — kết quả ở sổ đợt cùng ngày. Kiểm kê chỉ đọc lúc khoảng 12:50; số cây «22» ở mục 2 đếm sai, đúng là 24.
 
 ## 0. Phần đã xong trước đó
 
