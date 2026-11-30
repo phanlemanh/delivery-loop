@@ -5,7 +5,7 @@ slug: va-dieu-phoi-sau-dot-nen
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-11-30-va-dieu-phoi-sau-dot-nen-design.md
 approved_by: Phan Le Manh
 approved_at: 2026-11-30T09:31:19Z
@@ -110,3 +110,41 @@ từng byte» của ô); AC-10 phủ các hồ sơ đã ký của gói.
 - Giới hạn đã khai: lệnh chờ chạy ở máy khác không thấy được (AC-2 rơi về hành vi cũ); Gate 1.5 và lối ra sau trần
   lượt không suy được từ trạng thái hồ sơ (AC-3 vẫn `mo-chip`). Ngưỡng mở lại: một lần giám sát mở chip trùng ở hai
   trạng thái ấy.
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-01:
+  - Ngoài-4: Một dãy việc nhỏ hoặc dãy mà phiên làm việc tắt giữa chừng có thể bị báo là đang chờ người, nên giám sát không mở lại phiên cho nó và dãy đứng yên.
+  - Ngoài-5: Nếu hai lộ trình trong cùng một đợt có hàng trùng mã, thứ tự chờ nhau có thể nối nhầm sang hàng của lộ trình kia, làm một hàng chờ sai hoặc chạy sớm.
+  - Ngoài-6: Phép kiểm tự động chưa phủ hồ sơ việc nhỏ và vài trạng thái hồ sơ khác, nên một lỗi ở những trường hợp đó có thể lọt qua mà không bị phát hiện.
+  - Ngoài-7: Hai đường đưa tin khác chưa có phép kiểm riêng, nên nếu sau này ai đó hoàn lại bản sửa ở đó thì tin gửi giám sát có thể rơi nhầm phiên mà không bị báo.
+  - Ngoài-8: Chưa có phép kiểm tự động cho trường hợp PR chưa qua kiểm tra mà giám sát vẫn gộp được, nên nếu cửa này bị hỏng thì không ai biết.
+  - Ngoài-9: Ca kiểm tự dựng trạng thái đã cấp khoá nên nếu bộ phát lịch đổi cách ghi thì ca vẫn xanh, che mất một lỗi thật.
+  - Ngoài-10: Một số ca kiểm chỉ kiểm lệnh bị từ chối mà không kiểm lý do, nên lệnh có thể hỏng vì lý do khác mà vẫn cho kết quả xanh.
+  - Ngoài-12: Với ô ghi quyết định theo cách hơi khác thường (có nháy, viết hoa, thiếu trạng thái), thợ có thể không thấy ô ở worktree dù lịch đã giao hàng đó.
+  - Ngoài-13: Một dãy việc rủi ro thấp đang làm dở mà phiên đã tắt sẽ bị báo là đang chờ người mãi, không được mời mở phiên mới.
+  - Ngoài-14: Thợ và giám sát đọc luật của đợt sẽ không biết hai lệnh mới có tồn tại, nên có thể vẫn lách tay như trước.
+  - Ngoài-17: Hiếm khi, dãy rút đơn đúng lúc hệ thống đang cấp khoá thì vẫn bị cấp và khoá treo cho đến hết hạn thuê.
+  - Ngoài-18: Khi hai lộ trình có hàng cùng mã, một dãy có thể chờ nhầm hàng, bị giữ sai hoặc giao quá sớm.
+  - Ngoài-19: Phép kiểm cho việc chép ô đã quyết chưa chứng minh nó chạy đúng với ô do chính lệnh mở ô tạo ra, nên có thể bỏ sót ô thật.
+  - Ngoài-20: Phép kiểm chưa phủ dãy rủi ro thấp, nên lỗi dãy T1 bị báo chờ người sẽ không bị bắt tự động.
+  - Ngoài-21: Hai đường đưa tin khác chưa có phép kiểm, nên nếu chúng gửi nhầm tin cho phiên không phải giám sát thì sẽ không bị phát hiện tự động.
+  - Ngoài-24: Bộ kiểm có thể báo xanh dù lệnh bị chặn vì lý do khác với lý do đã hứa. Người dùng cuối không thấy ảnh hưởng, chỉ là khó phát hiện sớm nếu lý do chặn bị lệch.
+  - Ngoài-25: Hai hook giữ hai bản chép giống nhau; nếu sau này sửa một nơi mà quên nơi kia, giám sát có thể bỏ lỡ tin. Hiện tại hai bản khớp nhau nên chưa ai thấy lỗi.
+  - Ngoài-27: Nếu hai lộ trình trong cùng một đợt có hàng trùng mã, một hàng có thể chờ nhầm hàng của lộ trình kia, giao sớm hoặc chờ mãi. Chỉ gặp khi đợt dùng nhiều lộ trình có mã trùng.
+  - Ngoài-28: Bộ kiểm «kho không đợt thì hook im» vẫn xanh kể cả khi hook bị xoá mất, nên không chứng minh hook chạy thật. Người dùng không thấy lỗi ngay nhưng có thể mất cảnh báo nếu hook hỏng.
+  - Ngoài-29: Nếu ai đó làm hỏng đường đưa tin ở hook khác, tin gửi giám sát có thể rơi nhầm phiên mà bộ kiểm không báo. Hiện đường chính đã được đo.
+  - Ngoài-30: Bộ kiểm dùng ô viết tay nên có thể bỏ lọt trường hợp ô thật còn chữ «build» trong chú thích mà chưa quyết. Khi đó dãy có thể nhận nhầm một ô chưa được quyết.
+  - Ngoài-31: Bộ kiểm có thể xanh dù lệnh bị chặn vì lý do khác lý do đã hứa. Người dùng cuối không bị ảnh hưởng trực tiếp.
+  - Ngoài-32: Nếu hình dạng khoá do bộ cấp ghi ra đổi đi, bộ kiểm vẫn xanh trong khi lệnh rút đơn có thể đọc sai. Hiện hai bên khớp nhau.
+  - Ngoài-33: Khi một dãy đang chạy lượt s4 mà người dùng rút đơn ghim-lai, hệ thống báo sai là có khoá cần nhả. Nếu làm theo lời khuyên thì lượt s4 đang chạy bị nhả mất.
+  - Ngoài-34: Hiếm khi, lệnh rút báo đã rút thành công đúng lúc hệ thống cấp khoá cho đơn đó. Khoá bị giữ không ai dùng cho tới khi hết hạn thuê.
+  - Ngoài-35: Một nhánh bảo vệ phụ của lệnh rút chưa có phép thử riêng, nên nếu ai gỡ nhầm nó thì bộ kiểm vẫn xanh. Người dùng không thấy ngay, chỉ có rủi ro sau này.
+  - Ngoài-36: Hiếm khi, lệnh rút báo thành công trong khi hệ thống vẫn cấp khoá cho đơn vừa rút. Khoá treo cho tới khi hết hạn thuê.
+  - Ngoài-37: Phép thử cho loại lượt lạ chỉ kiểm lệnh báo lỗi mà không kiểm đúng lý do, nên có thể xanh dù lệnh gãy vì chuyện khác. Người dùng không thấy ảnh hưởng trực tiếp.
+  - Ngoài-38: Phép thử giả lập khoá đã cấp bằng tệp viết tay, nên nếu bộ cấp khoá thật đổi định dạng thì phép thử vẫn xanh còn lệnh rút thật có thể sai. Người dùng chỉ thấy khi định dạng đó đổi.
+  - Ngoài-40: Một số ca kiểm tra từ chối có thể vẫn báo xanh dù lệnh bị chặn vì lý do khác với lý do mong đợi. Người dùng không thấy ngay, nhưng lưới kiểm kém tin hơn.
+  - Ngoài-41: Nếu sau này một bên đổi cách đặt tên dấu mà bên kia không đổi theo, hai hook sẽ không còn nhận ra nhau và có thể báo trùng. Hiện chưa gây lỗi gì.
+  - Ngoài-42: Hiếm khi, một lệnh rút đơn đúng lúc hệ thống đang cấp khoá sẽ báo đã rút trong khi khoá vẫn bị giữ, chặn các dãy khác cho đến khi hết hạn.
+  - Ngoài-43: Khi một đợt gồm hai lộ trình có hàng trùng mã, một hàng có thể chờ nhầm hàng của lộ trình kia, bị giao sớm hoặc bị giữ vô cớ.
+  - Ngoài-45: Hai ca từ chối gộp có thể báo xanh dù lệnh bị chặn vì một lý do khác lý do mong đợi, làm lưới kiểm kém chắc chắn hơn.
+  - Ngoài-46: Ca kiểm từ chối loại lượt lạ không phân biệt được lỗi đúng với một lỗi bất kỳ khác, dù người dùng vẫn thấy lệnh bị từ chối.
+  - Ngoài-47: Không có bằng chứng rằng hai hook thông báo và dừng thật sự chạy khi có đợt, nên việc chúng im ở kho không đợt có thể chỉ vì chúng chưa bao giờ chạy.
