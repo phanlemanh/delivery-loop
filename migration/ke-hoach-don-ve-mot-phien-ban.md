@@ -69,6 +69,9 @@ là việc đổi quyết định ấy. Chưa đo cỡ từng kho.
 
 ### Lớp D — gỡ chợ cũ
 
+**ĐÃ LÀM 30/11 12:45** theo lời chủ kho «Gỡ ngay» — không đợi lớp C (xem sổ đợt cùng ngày). Đoạn «hệ quả của việc hoãn lớp C» dưới
+đây hết hiệu lực. Chợ cũ tự quay lại khi mở phiên mới ở nơi còn khai nó cho tới khi II.4 xong.
+
 **Hệ quả của việc hoãn lớp C:** chợ cũ còn ba kho bật nên CHƯA gỡ được; lớp D chờ tới khi kho cuối cùng rời chợ cũ. Bộ đệm
 chợ cũ (khoảng 420 MB) ở lại tới lúc ấy.
 
