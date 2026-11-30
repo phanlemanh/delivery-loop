@@ -6,14 +6,15 @@
  *
  * Self-contained static HTML (file:// openable, zero deps, no CDN, no server).
  * Per eval it shows: verifier + run_id + exit + verified_at, the real output
- * excerpt, the screenshot(s) — a CSS slideshow when an eval has multiple frames
- * (evidence/<evalId>-*.png), degrading to a single image / "no screenshot" — judge
+ * excerpt, every frame of the eval (evidence/<evalId>-*.png) at once in step order, each with its file name,
+ * degrading to "no screenshot" — judge
  * rationale, and the human_override line. Plus the non-discriminating Analyst
  * note, Variance, Iterations, the Gate-2 checklist, and confirmed review findings.
  *
  * Presentation ONLY — decides nothing; evidence-report.md + the hook stay the
- * source of truth. Image src are RELATIVE (the page sits next to evidence/), so
- * the real PNGs render in a browser without base64 bloat.
+ * source of truth. Từ hồ sơ anh-ui-check-tren-the-ky ảnh khung được NHÚNG (data URI) chứ không trỏ đường tương đối:
+ * trang chép sang thư mục khác hay gửi sang máy khác vẫn đủ ảnh; trang nặng thêm đúng cỡ ảnh (base64 ≈ 4/3). Mọi khung
+ * hiện cùng lúc theo thứ tự bước, kèm tên tệp. Hồ sơ không khung nào giữ trang giống từng byte bản trước.
  *
  * Từ hồ sơ trang-ho-so-mot-viec (hàng X2) trang là TRANG HỒ SƠ một việc: dải một phút (chín ô +
  * một dòng tầng chủ kho) rồi các mục gập — vì sao làm · đã hứa · thiết kế · quyết định · bằng chứng
@@ -117,7 +118,16 @@ function dedent(lines) { const nb = lines.filter(l => l.trim()); if (!nb.length)
 // và trả kèm các giá trị bị loại để trang nói vì sao thiếu ảnh. >1 khung → trình chiếu.
 const anhHoSo = require(path.join(__dirname, 'anh-ho-so.cjs'));
 const framesFor = (id, shot) => anhHoSo.khungAnh(dir, id, shot);
+// Khung của mọi eval tính MỘT lần, trước khi vẽ đầu trang (hồ sơ anh-ui-check-tren-the-ky): hồ sơ có ≥1 khung thì đầu
+// trang thêm khối CSS của danh sách khung và mục «Bằng chứng» mở sẵn; hồ sơ không khung nào giữ trang giống từng byte.
 
+const khungMoiEval = Object.fromEntries(rows.map(r => { const e = evid[r.id] || {}; return [r.id, r.exec === 'ui-check' || e.screenshot ? framesFor(r.id, e.screenshot) : { frames: [], thieu: [] }]; }));
+const coKhung = Object.values(khungMoiEval).some(k => k.frames.length > 0);
+// Danh sách khung: mọi khung hiện cùng lúc theo thứ tự bước, ảnh nhúng (data URI) để trang chép hay gửi đi vẫn đủ ảnh.
+// Chỉ in khi coKhung — trang không khung giữ đúng khối CSS cũ.
+const CSS_KHUNG = '.khung-anh{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.khung-anh figure{margin:0}.khung-anh img{display:block;max-width:100%;height:auto;border:1px solid var(--bd);border-radius:8px;background:#fff}.khung-anh figcaption{font-size:12px;color:var(--mut);margin-top:4px;overflow-wrap:anywhere}.khung-anh figcaption b{color:var(--ink)}\n';
+const khungCua = id => khungMoiEval[id] || { frames: [], thieu: [] };
+const anhKhung = rel => anhHoSo.nhungAnh(dir, rel) || rel;
 const analyst = cleanLines(section(report, 'Analyst')).join('\n').trim();
 const variance = cleanLines(section(report, 'Variance')).join('\n').trim();
 const iterations = section(report, 'Iterations').map(l => l.replace(/^#.*$/, '').trim()).filter(Boolean);
@@ -202,7 +212,7 @@ details.muc .noi{padding:0 0 12px;font-size:13px}
 .loc{display:flex;gap:6px;margin:0 0 8px}.loc .btn[aria-pressed="true"]{background:#1f1f1d;color:#fff}
 .tl li[hidden]{display:none}
 @media (max-width:720px){.dai{grid-template-columns:1fr}}
-</style></head><body><div class="wrap">`);
+${coKhung ? CSS_KHUNG : ''}</style></head><body><div class="wrap">`);
 
 // header
 P.push(`<h1>${esc(feature)}</h1><div class="sub">Trang hồ sơ · <span class="mono">${esc(slug)}</span>${tier ? ' · tier ' + esc(tier) : ''}</div>`);
@@ -217,7 +227,7 @@ P.push(muc('vi-sao', 'Vì sao làm', CT.viSao == null ? chuaCo(H.nguon.vi_sao ||
 P.push(muc('da-hua', 'Đã hứa', CT.acs.length ? `<ol class="hua">${CT.acs.map(a => `<li data-ac="${esc(a.id)}"><b>${esc(a.id)}</b> — ${esc(a.cau)}</li>`).join('')}</ol>` : chuaCo('contract.md')));
 P.push(muc('thiet-ke', 'Thiết kế', CT.designDoc ? (H.thieu.includes(CT.designDoc) ? chuaCo(CT.designDoc) : `<p class="mono" data-design-doc>${esc(CT.designDoc)}</p>`) : '<p class="vang">hợp đồng không khai design_doc</p>'));
 P.push(muc('quyet-dinh', 'Quyết định', H.thieu.includes('decisions.jsonl') ? chuaCo('decisions.jsonl') : `<div class="loc" role="group" aria-label="Lọc quyết định"><button class="btn" data-loc="tat-ca" aria-pressed="true">Tất cả ${CT.quyetDinh.length}</button><button class="btn" data-loc="may" aria-pressed="false">Máy ${C.quyet_dinh_may}</button><button class="btn" data-loc="nguoi" aria-pressed="false">Người ${C.quyet_dinh_nguoi}</button></div><ol class="tl" data-dong-thoi-gian>${CT.quyetDinh.map(d => `<li data-loai="${d.nguoi ? 'nguoi' : 'may'}" data-id="${esc(d.id)}"><b>${esc((d.at || '').slice(0, 10) || '—')}</b> · ${d.nguoi ? 'Người' : 'Máy'}${d.ai ? ` (${esc(d.ai)})` : ''} · ${esc([d.loai, d.giai_doan].filter(Boolean).join(' · '))} — ${esc(d.cau || '')}${d.vi_sao ? `<div class="note">${esc(d.vi_sao)}</div>` : ''}</li>`).join('')}</ol>`));
-P.push(`<details class="muc" id="bang-chung"><summary>Bằng chứng</summary><div class="noi">`);
+P.push(`<details class="muc" id="bang-chung"${coKhung ? ' open' : ''}><summary>Bằng chứng</summary><div class="noi">`);
 P.push(`<div class="card" style="margin-top:12px"><span class="badge ${vc(verdict)}">${esc(verdict || '—')}</span>
 <div class="meta"><span>Verified by: <b>${esc(verifiedBy || '—')}</b></span><span>Human signoff: <b>${signoff ? esc(signoff) : 'CHƯA ký'}</b></span>${enforcement ? `<span>enforcement: <b>${esc(enforcement)}</b></span>` : ''}${bypass === 'true' ? '<span class="badge rej">bypass_used</span>' : ''}${reason ? `<span>reason: <b>${esc(reason)}</b></span>` : ''}</div></div>`);
 
@@ -241,14 +251,14 @@ for (const r of rows) {
   if (e.judged_by) kv.push(`judged_by <b>${esc(e.judged_by)}</b>`);
   if (kv.length) P.push(`<div class="kv">${kv.map(x => '<span>' + x + '</span>').join('')}</div>`);
   if (e.rationale) P.push(`<p class="note"><b>Phán đoán:</b> ${esc(e.rationale)}</p>`);
-  // screenshots / slideshow
-  const khung = r.exec === 'ui-check' || e.screenshot ? framesFor(r.id, e.screenshot) : { frames: [], thieu: [] };
+  // khung ảnh: mọi khung cùng lúc, đúng thứ tự bước, mỗi khung kèm tên tệp (hồ sơ anh-ui-check-tren-the-ky). Mã
+  // trình chiếu cũ (CSS .slide, script cuối trang) giữ nguyên để trang không khung không đổi byte.
+  const khung = khungCua(r.id);
   const frames = khung.frames;
   for (const t of khung.thieu) P.push(`<div class="flag fred">Thiếu ảnh: <code>${esc(t.gia_tri)}</code> — ${esc(t.ly_do)}; thẻ không tính eval này là có ảnh.</div>`);
-  if (frames.length === 1) {
-    P.push(`<div class="shot"><img src="${esc(frames[0])}" alt="screenshot ${esc(r.id)}" loading="lazy"></div><div class="kv"><span>${esc(frames[0])}</span></div>`);
-  } else if (frames.length > 1) {
-    P.push(`<div class="shot slide" data-n="${frames.length}">${frames.map((f, i) => `<div class="frame"><img src="${esc(f)}" alt="frame ${i + 1}" loading="lazy"></div>`).join('')}</div><div class="slidebar"><button class="btn" data-toggle>⏸ Tạm dừng</button><span>${frames.length} frame · chạy như GIF</span></div>`);
+  if (frames.length) {
+    const n = frames.length;
+    P.push(`<ol class="khung-anh" data-n="${n}" aria-label="${n} khung ảnh của ${esc(r.id)}">${frames.map((f, i) => `<li><figure><img src="${esc(anhKhung(f))}" data-tep="${esc(f)}" alt="Bước ${i + 1}/${n} — ${esc(f)}" loading="lazy"><figcaption><b>Bước ${i + 1}/${n}</b> · <code>${esc(f)}</code></figcaption></figure></li>`).join('')}</ol>`);
   } else if (r.exec === 'ui-check' && !khung.thieu.length) {
     P.push(`<div class="flag fred">Không có screenshot — ui-check có thể đã downgrade sang judgment (không có browser).</div>`);
   }

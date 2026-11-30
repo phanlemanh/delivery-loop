@@ -212,9 +212,11 @@ Steps:
    the sibling script (same `scripts/` dir as gate-card.js):
    `node "$(dirname <gate-card.js>)/evidence-page.js" --root . --slug <slug>`
    → writes `_acceptance/<slug>/evidence-page.html` (self-contained: screenshots,
-   real output, judge rationale, override status, review findings, Gate-2 checklist;
-   a ui-check eval with multiple `evidence/<id>-*.png` frames plays as a CSS
-   slideshow). Then **auto-open it for the user** — do NOT make them open it
+   real output, judge rationale, override status, review findings, Gate-2 checklist).
+   Every ui-check frame (`evidence/<id>-*.png`) is EMBEDDED in the page and shown at
+   once in step order (`step2` before `step10`), each captioned with its file name —
+   so sending or copying that ONE file is enough on another machine; the card lists
+   the same frame paths on its «Khung ảnh ui-check» line. Then **auto-open it for the user** — do NOT make them open it
    manually: macOS `open <path>`, Linux `xdg-open <path>`, Windows/WSL `start <path>`
    (the script prints the absolute path on stdout). Gate 1 has no evidence page → skip.
 

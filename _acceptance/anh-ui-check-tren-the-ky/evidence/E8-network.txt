@@ -1,0 +1,4 @@
+NETWORK
+200 file:///private/tmp/e8.g89s/gui/evidence-page.html
+CONSOLE
+
