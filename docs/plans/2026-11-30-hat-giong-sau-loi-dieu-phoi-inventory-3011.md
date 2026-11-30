@@ -14,7 +14,7 @@ sau khi đợt đã bàn giao xong. Lỗi 7 và 8 thêm cùng ngày theo lời c
 `110de6d8` của kho này; cây `plugins/` ở đó trùng từng byte với thẻ `v3.3.0` nên số dòng là số dòng của 3.3.0.
 Giờ ghi theo giờ máy (UTC+7); mục nhật ký của sổ đợt ghi giờ UTC, kèm trong ngoặc khi trích.
 
-## 1. Sáu lỗi theo thước North Star
+## 1. Tám lỗi theo thước North Star
 
 | # | Lỗi | Thước kéo | Đã có chỗ ở kit? |
 |---|---|---|---|
