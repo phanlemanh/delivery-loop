@@ -82,11 +82,13 @@ evals:
     criterion: AC-8
     executor: ui-check
     layer: ui-observed
+    # ref: tệp dựng hồ sơ mẫu — dòng verifier của báo cáo trỏ tệp có thật (luật L2 của recheck), không trỏ khoá config kho kit không có
+    ref: _acceptance/anh-ui-check-tren-the-ky/rang/dung-mau.mjs
     paths: [plugins/acceptance-gate/scripts/anh-ho-so.cjs, plugins/acceptance-gate/scripts/evidence-page.js, _acceptance/anh-ui-check-tren-the-ky/rang/dung-mau.mjs]
     steps:
-      - "Máy: `node _acceptance/anh-ui-check-tren-the-ky/rang/dung-mau.mjs --ra <thư mục tạm T>` — dựng hồ sơ mẫu trong T/kho, vẽ trang bằng chứng, chép RIÊNG evidence-page.html sang T/gui/ (không có evidence/); lệnh in đường bản chép và dòng «mau E10 8 khung · E11 4 khung» → ghi vào observed"
-      - "Mở file://<T>/gui/evidence-page.html ở khổ 1280×800 → screenshot evidence/E8-1-mo-trang.png (màn đầu)"
-      - "Cuộn tới khối E10 → screenshot evidence/E8-2-e10.png; đọc chú thích tám khung, ghi thứ tự đọc được và số ảnh vỡ (naturalWidth == 0) vào observed"
+      - "Máy: `node _acceptance/anh-ui-check-tren-the-ky/rang/dung-mau.mjs --ra <thư mục tạm T>` — dựng hồ sơ mẫu trong T/kho, vẽ trang bằng chứng, chép RIÊNG evidence-page.html sang T/gui/ (không có evidence/); lệnh in đường bản chép và dòng «mau E10 8 khung · E11 4 khung» → chép NGUYÊN VĂN dòng ấy vào observed"
+      - "Mở file://<T>/gui/evidence-page.html ở khổ 1280×800 — mở thẳng bằng file://, KHÔNG qua máy chủ http (máy chủ có thể phục vụ thư mục có evidence/) → screenshot evidence/E8-1-mo-trang.png (màn đầu)"
+      - "Cuộn tới khối E10 → screenshot evidence/E8-2-e10.png; khung 7/8 và 8/8 chưa lọt màn thì cuộn tiếp và chụp thêm evidence/E8-2b-e10.png — đủ tám chú thích phải hiện trên ảnh; đọc chú thích tám khung, ghi thứ tự đọc được và số ảnh vỡ (đếm img có naturalWidth == 0 trong khối E10, ghi con số) vào observed"
       - "Cuộn tới khối E11 → screenshot evidence/E8-3-e11.png; ghi thứ tự số bước đọc được vào observed"
     expected: "Mục «Bằng chứng» mở sẵn; E10 hiện tám ảnh, 0 ảnh vỡ, chú thích Bước 1/8 … 8/8 kèm evidence/E10-step1.png … step8.png đúng thứ tự, mỗi ảnh mang số bước của nó vẽ trong hình; E11 thứ tự bước 1, 2, 9, 10"
     evidence_required: [run_id, exit_code, verifier, verified_at, screenshot]
