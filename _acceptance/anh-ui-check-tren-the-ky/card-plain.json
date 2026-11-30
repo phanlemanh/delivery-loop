@@ -1,0 +1,55 @@
+{
+  "feature_plain": "Người ký mở thẻ hay trang bằng chứng của một việc có kiểm giao diện là thấy ngay từng ảnh kèm tên tệp, đúng thứ tự bước — kể cả khi trang được gửi sang máy khác.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ nhúng mọi ảnh vào trang bằng chứng: chép riêng trang sang chỗ khác vẫn đủ tám ảnh, mỗi ảnh đúng tệp nó mang tên."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ xếp ảnh theo số bước thật: bước 2 đứng trước bước 10, trên cả trang lẫn thẻ."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ thêm trên thẻ ký một dòng «Khung ảnh ui-check» liệt đường từng ảnh theo thứ tự, dòng cũ giữ nguyên chữ."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ giữ luật ảnh có thật: chỉ ảnh nằm thật trong evidence/ của hồ sơ mới được nhúng và liệt."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ chứng mỗi phép đo mới biết đỏ: chín bản phá thử, bản nào cũng bị bắt đúng chỗ."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ mở bản chép của trang mẫu trong trình duyệt và chụp lại: tám ảnh không vỡ, đúng thứ tự, có tên tệp."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-2",
+      "p": "Sẽ KHÔNG giấu ảnh trong trình chiếu: mọi ảnh hiện cùng lúc, ghi «Bước i/N» và tên tệp; mục Bằng chứng mở sẵn."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ KHÔNG đổi một byte nào của thẻ, dữ liệu máy đọc và trang ở việc không có ảnh; việc có ảnh chỉ thêm đúng một dòng trên thẻ."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không sửa bên chụp ảnh (tác tử chấm giao diện) — vòng này chỉ làm bên đọc."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không nhận ảnh trong thư mục con, ảnh SVG, không kiểm nội dung ảnh."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không đặt trần dung lượng hay nén ảnh — trang nặng thêm đúng cỡ ảnh (câu Hỏi-1)."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Không vẽ lại thẻ hay trang của việc đã ký ở kho nào."
+    }
+  ]
+}

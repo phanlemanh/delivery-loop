@@ -1175,6 +1175,10 @@ const uiPassed = uiKhaiAnh.filter(i => uiKhung[i].frames.length > 0);
 const uiThieuAnh = uiKhaiAnh.filter(i => !uiKhung[i].frames.length).map(i => ({ id: i, ...uiKhung[i].thieu[0] }));
 const uiObserved2 = { applicable: !!uo2.applicable, present: uiPassed.length > 0, declared: uiIds.length, passed: uiPassed.length, descoped: (!uo2.reason && uo2.descoped) || null, ...(uiThieuAnh.length ? { thieu_anh: uiThieuAnh } : {}) };
 const UI_OBS_G2_THIEU = 'Bằng chứng lớp nhìn-thấy: THIẾU ảnh';
+// Dòng liệt khung (hồ sơ anh-ui-check-tren-the-ky): mỗi eval ui-check đạt kèm đường MỌI khung theo thứ tự bước — đúng
+// danh sách khungAnh trả, nên thẻ và trang bằng chứng nói cùng một tập ảnh. Chỉ in khi có khung: thẻ không khung không đổi.
+const UI_KHUNG_G2 = 'Khung ảnh ui-check';
+const khungChu = () => uiPassed.map(i => `${esc(i)}: ${uiKhung[i].frames.map(f => `<code>${esc(f)}</code>`).join(', ')}`).join('; ');
 const thieuAnhChu = () => uiThieuAnh.map(t => `${esc(t.id)} — <code>${esc(t.gia_tri)}</code> (${esc(t.ly_do)})`).join('; ');
 
 const hasOverride = id => { const v = evid[id] && evid[id].human_override; return !!(v && v.trim() && !/^#|^<|^\{\{/.test(v.trim())); };
@@ -1611,6 +1615,7 @@ flags.push(...yamlChuanCo(dir));
 if (uiObserved2.applicable) {
   if (uiObserved2.present) {
     flags.push(['finfo', `${UI_OBS_G2_OK} ${uiPassed.length} eval ui-check đạt (${esc(uiPassed.join(', '))}) — xem frame ở trang bằng chứng.`]);
+    flags.push(['finfo', `${UI_KHUNG_G2} — ${khungChu()}`]);
     if (uiThieuAnh.length) flags.push(['fwarn', `${UI_OBS_G2_THIEU} — ${thieuAnhChu()}; thẻ không tính các eval này là có ảnh.`]);
   } else if (uiThieuAnh.length) flags.push(['fwarn', `${UI_OBS_G2_NONE} — thiếu ảnh: ${thieuAnhChu()}; báo cáo khai ảnh mà evidence/ của hồ sơ không có, nên ký nghĩa là ký trên tên ca máy, không phải trên thứ người dùng thấy.`]);
   else if (uiObserved2.descoped) flags.push(['fwarn', `${UI_OBS_G2_NONE} — đã bỏ theo ${esc(uiObserved2.descoped)}; người ký đọc tên ca máy, không nhìn frame.`]);
