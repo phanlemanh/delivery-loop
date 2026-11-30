@@ -1,2 +1,4 @@
-http://127.0.0.1:18765/evidence-page.html 200
-console: favicon.ico 404 (static, note-only)
+NETWORK
+200 file:///private/tmp/e8.g89s/gui/evidence-page.html
+CONSOLE
+

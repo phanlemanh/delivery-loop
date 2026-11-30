@@ -5,7 +5,7 @@ slug: anh-ui-check-tren-the-ky
 owner: phanlemanh@gmail.com
 risk_tier: T2      # scripts/gate-card.js + scripts/evidence-page.js + scripts/anh-ho-so.cjs + commands/acceptance-card.md + ca test — không chạm lib/**, hook, lưới trước-gộp
 surfaces: [cli, ui]
-status: implemented
+status: machine-cleared
 design_doc: _acceptance/anh-ui-check-tren-the-ky/design.md
 approved_by: Phan Le Manh
 approved_at: 2026-11-30T11:19:57Z
@@ -82,3 +82,10 @@ Bốn vế của ngưỡng ở ô cơ hội, mỗi vế một thước — số 
   danh sách qua `--ids` nên ca mới vào suite plugins.
 - Hai phép so của hồ sơ đã ký `anh-co-that-trong-ho-so` đổi theo thiết kế: LNT7 so ảnh trên trang theo quan hệ bytes
   (thay vì đường tương đối có thật); LNT8 thu phép so byte của fixture `anh-that` (có khung) về `--extract`.
+- Ngoài-1 (máy định tuyến 2026-11-30, đề xuất S4 known-limits): Khi chấm lại hồ sơ này, ảnh chụp của bước nghiệm thu bằng mắt có thể hiện sai thứ tự hoặc lẫn ảnh cũ trên trang bằng chứng, nên người ký có thể xem nhầm bước. Bản thân tính năng hiển thị ảnh cho các hồ sơ khác không bị ảnh hưởng. — `_acceptance/anh-ui-check-tren-the-ky/evals.yaml`
+- Ngoài-2 (máy định tuyến 2026-11-30, đề xuất S4 known-limits): Phép kiểm tra phát hiện khung ảnh bị lặp hay thiếu chưa có ca thử chứng minh nó thật sự báo đỏ. Nếu sau này nó bị vô hiệu mà không ai hay, ảnh lặp hoặc thiếu trên thẻ ký có thể lọt qua. — `tests/plugins/lop-nhin-thay.test.mjs`
+- Ngoài-3 (máy định tuyến 2026-11-30, đề xuất S4 known-limits): Phép kiểm tra khung ảnh lặp, thiếu hay thừa chưa có ca thử tái lập được để chứng minh nó báo đỏ đúng lúc. Nếu nó vô tình hỏng, người ký có thể không biết thẻ đang thiếu hoặc thừa ảnh. — `tests/plugins/lop-nhin-thay.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-11-30, đề xuất S4 known-limits): Một số tài liệu hướng dẫn vẫn nói trang bằng chứng chiếu ảnh tuần tự, trong khi giờ mọi ảnh hiện cùng lúc. Người đọc tài liệu có thể hiểu sai cách trang trông ra sao, nhưng kết quả chấm không bị ảnh hưởng. — `plugins/acceptance-gate/skills/acceptance/SKILL.md`
+- Ngoài-6 (máy định tuyến 2026-11-30, đề xuất S4 known-limits): Nếu một tệp ảnh bỗng không đọc được lúc dựng trang, trang vẫn tạo ra nhưng ảnh đó sẽ vỡ khi gửi sang máy khác mà không có cảnh báo. Tình huống này hiếm. — `plugins/acceptance-gate/scripts/anh-ho-so.cjs`
+- Ngoài-7 (máy định tuyến 2026-11-30, đề xuất S4 known-limits): Hồ sơ mẫu dùng để chụp ảnh nghiệm thu được dựng tay nên không phát hiện được nếu bên ghi và bên đọc ảnh sau này lệch nhau. Người ký vẫn thấy đúng ảnh của hồ sơ mẫu. — `_acceptance/anh-ui-check-tren-the-ky/rang/dung-mau.mjs`
+- Ngoài-8 (máy định tuyến 2026-11-30, đề xuất S4 known-limits): Phép kiểm xác nhận trang không còn trình chiếu và không có liên kết ngoài chưa từng được thử ở chiều đỏ, nên nếu trình chiếu quay lại có thể không bị bắt. Hiện trang vẫn đúng. — `tests/plugins/lop-nhin-thay.test.mjs`

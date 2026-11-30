@@ -1,20 +1,28 @@
+# Review findings: anh-ui-check-tren-the-ky (round 3)
+
 ## Trong hợp đồng
 
-- **E8 (AC-8) được chấm PASS nhưng ảnh bằng chứng chỉ cho thấy 6/8 khung E10; vế «tám ảnh không vỡ, Bước 1/8…8/8» chưa được nhìn** — `_acceptance/anh-ui-check-tren-the-ky/evidence/E8-step2.png:?` · medium · AC: AC-8
-  AC-8 và expected của E8 đòi: E10 hiện tám ảnh, 0 ảnh vỡ (đếm theo naturalWidth == 0), chú thích Bước 1/8 … 8/8. E8-step2.png chỉ chụp được Bước 1/8 tới 6/8 (khung 5 và 6 còn bị cắt ở mép dưới). Observed trong evidence-report.md:99 cũng tự ghi «thấy 6 khung … Bước 6/8» nhưng vẫn kết luận «Khớp Expected». Bước 7/8 và 8/8 chưa được nhìn: không có ảnh chụp và không có số naturalWidth nào được ghi. Còn hai chỗ lệch nữa với các bước đã khai. (1) Bước 2 bảo mở `file://<T>/gui/evidence-page.html`, còn E8-network.txt cho thấy trang được tải qua `http://127.0.0.1:18765/evidence-page.html`, và không có gì cho biết máy chủ phục vụ đúng thư mục gui/ (bản chép không có evidence/). Cũng chính bản báo cáo ghi `network_observed: no-app-traffic`, ngược với dòng request trong E8-network.txt. (2) Bước 1 đòi ghi dòng «mau E10 8 khung · E11 4 khung» vào observed, nhưng observed không có dòng đó. Vì vậy phán quyết PASS của eval nhìn duy nhất (AC-8) dựa trên một lời khẳng định mà chính bằng chứng đi kèm không đỡ được. Cần chụp thêm khung 7 và 8 (hoặc chụp cả trang) và ghi số ảnh vỡ.
+(không có)
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Phép đo mới «tập data-tep == khungAnh» ở LNT7 không có chiều đỏ được ghim: gỡ nó đi thì LNT7 lẫn LNT14 vẫn xanh**
+- **Khung chụp thêm E8-2b-e10.png mới khai trong bước 3 của E8 sẽ bị xếp sai thứ tự (hoặc trộn với khung cũ) trên thẻ và trang bằng chứng**
+  Người dùng thấy gì: Khi chấm lại hồ sơ này, ảnh chụp của bước nghiệm thu bằng mắt có thể hiện sai thứ tự hoặc lẫn ảnh cũ trên trang bằng chứng, nên người ký có thể xem nhầm bước. Bản thân tính năng hiển thị ảnh cho các hồ sơ khác không bị ảnh hưởng.
+  Căn cứ: Ảnh hiện sai thứ tự chỉ ảnh hưởng một lần chấm lại của chính hồ sơ này, người ký dọn ảnh cũ hoặc đặt lại tên là xem đúng ngay, và phần ghi ảnh vốn đã nằm ngoài phạm vi vòng này.
+  file: `_acceptance/anh-ui-check-tren-the-ky/evals.yaml`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Phép đo mới «tập data-tep == khungAnh» ở LNT7 không có chiều đỏ được ghim: gỡ nó đi thì LNT7 lẫn LNT14 vẫn xanh (r2)**
   Người dùng thấy gì: Phép kiểm tra phát hiện khung ảnh bị lặp hay thiếu chưa có ca thử chứng minh nó thật sự báo đỏ. Nếu sau này nó bị vô hiệu mà không ai hay, ảnh lặp hoặc thiếu trên thẻ ký có thể lọt qua.
   Căn cứ: Ảnh lặp hay thiếu ở khâu này đã được các phép đo khác bắt một phần và người ký vẫn thấy ảnh trên trang, nên nhẹ; ghi lại giới hạn rồi bổ sung nhát thử sau khá rẻ.
   file: `tests/plugins/lop-nhin-thay.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Vế so tập data-tep vừa thêm vào LNT7 chưa có nhát tiêm ghim trong LNT14 nên không có chiều đỏ tái lập được**
+- **Vế so tập data-tep vừa thêm vào LNT7 chưa có nhát tiêm ghim trong LNT14 nên không có chiều đỏ tái lập được (r2)**
   Người dùng thấy gì: Phép kiểm tra khung ảnh lặp, thiếu hay thừa chưa có ca thử tái lập được để chứng minh nó báo đỏ đúng lúc. Nếu nó vô tình hỏng, người ký có thể không biết thẻ đang thiếu hoặc thừa ảnh.
   Căn cứ: Hậu quả nhẹ vì chỉ ảnh hưởng độ tin của một phép kiểm tra phụ, không làm mất dữ liệu; thêm nhát thử sau rẻ.
   file: `tests/plugins/lop-nhin-thay.test.mjs`
@@ -49,15 +57,11 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 4 — kiểm đếm-bằng-0 «slide 0» và «http 0» trong LNT11 không có đối chứng dương, cũng không có nhát tiêm (r1 · tệp đã đổi)**
+- **Hình dạng 4 — kiểm đếm-bằng-0 «slide 0» và «http 0» trong LNT11 không có đối chứng dương, cũng không có nhát tiêm (r1)**
   Người dùng thấy gì: Phép kiểm xác nhận trang không còn trình chiếu và không có liên kết ngoài chưa từng được thử ở chiều đỏ, nên nếu trình chiếu quay lại có thể không bị bắt. Hiện trang vẫn đúng.
   Căn cứ: Rủi ro chỉ xuất hiện nếu mã sau này lùi lại, người dùng hiện tại không bị ảnh hưởng; thêm nhát tiêm là việc nhỏ cho lần sau.
   file: `tests/plugins/lop-nhin-thay.test.mjs`
   severity: low
   Đề xuất: known-limits
-
-## Chưa adversarial-verify (refuter chết)
-
-Không có.
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
