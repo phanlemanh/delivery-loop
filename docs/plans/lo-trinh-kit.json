@@ -1491,12 +1491,15 @@
       "hang": "T2",
       "slug": "luot-cham-khong-chay-lai-dieu-da-biet",
       "ten_ngan": "Lượt chấm không chạy lại điều đã biết",
-      "cau_giao": "Lượt chấm S4 không chạy lại điều đã biết: bộ test của kho được mang sang khi lần sửa không chạm tệp nó khai, lệnh eval đỏ thì lượt trả REJECT mà không chạy bộ test, phép đo khai đầu vào đóng cứng chỉ chạy lại khi đầu vào đổi; kho không khai gì thì lượt chạy như bản trước",
+      "cau_giao": "Lượt chấm S4 không chạy lại điều đã biết: từng khoá của bộ test được mang sang khi lần sửa không chạm tệp khoá ấy khai, lệnh eval đỏ thì lượt trả REJECT mà không chạy bộ test, phép đo khai đầu vào đóng cứng chỉ chạy lại khi đầu vào đổi; kho không khai gì thì lượt chạy như bản trước",
       "vai": "nen",
-      "tieu_chi": 9,
+      "tieu_chi": 10,
       "vi_sao": "Gốc: crm-onehub/_acceptance/nang-kit-3-3-0/ — ba lượt chấm 30/11 (BLOCKED → REJECT → PASS), một lệnh đo có đầu vào đóng cứng chạy lại 46–63 phút mỗi lượt, phần sửa giữa các lượt chạm 0 dòng vật. Đo 284 lượt chấm tháng 11 ở kit, Inventory và crm (135 giờ): tác tử chạy bộ test của kho chiếm khoảng 77 % thời gian S4; 79 lượt chạy sau một lần sửa không chạm vật vẫn chạy trọn bộ test (29,9 giờ); lượt có lệnh eval đỏ vẫn chạy bộ test trước khi trả REJECT (khoảng 15,7 giờ); 11 lượt có lệnh chậm nhất là thước riêng của hồ sơ, trung vị 46 phút. Người chịu: chủ kho của mọi kho chạy vòng, chờ mỗi lượt chấm 13–60 phút (trung vị theo kho).",
-      "bat_khi": "Lượt chấm mẫu do mã sinh: lần sửa chỉ chạm tệp ngoài `paths` của bộ test → lượt kế mang kết quả bộ test sang, báo cáo ghi rõ mang từ lượt nào; lần sửa chạm một tệp trong `paths` → bộ test chạy lại (đối chứng); một lệnh eval đỏ → verdict REJECT và không tác tử nào chạy bộ test; mọi lệnh eval xanh → bộ test chạy (đối chứng); phép đo khai sha đầu vào không đổi → mang sang, đổi một sha → chạy lại; args của bản trước (không khai gì) → lượt chạy đúng như bản trước",
-      "ghi_chu": "Chủ kho 30/11 ở phiên giữ đợt: «Đưa vào kế hoạch để thực hiện cho kit». Số đo, cách đo và giới hạn: docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md (hướng ②). Ước tính, chưa chạy thử: bớt khoảng 30 % thời gian S4 (khoảng 40 trên 135 giờ một tháng ở ba kho; ba nguồn trùng nhau một phần). Đường verdict không đổi thành phần — lượt PASS vẫn phải có bộ test xanh trên đúng cây ấy. Kho kit phải khai cả _acceptance/ trong `paths` của bộ test vì bộ test của nó đọc hồ sơ. Không gồm: khoá cấp máy cho lượt chấm ngoài đợt (vùng gói Điều phối). Mở sau khi đợt moc-b-2911 đóng; mốc và ngày đặt lúc chủ kho mở vòng — theo luật chiều rộng (b), một vòng sửa kit giữa hai mốc một kho nhận. Vùng mã dự kiến: plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/**. Mỗi phép kiểm mới có một ca làm nó đỏ."
+      "bat_khi": "Lượt chấm mẫu do mã sinh, bộ test có hai khoá: lần sửa chỉ chạm tệp ngoài `paths` của cả hai → lượt kế mang kết quả cả hai sang, báo cáo ghi rõ mang từ lượt nào; lần sửa chạm một tệp trong `paths` của khoá thứ nhất → khoá ấy chạy lại, khoá thứ hai vẫn mang sang (đối chứng); một lệnh eval đỏ → verdict REJECT và không tác tử nào chạy bộ test; mọi lệnh eval xanh → bộ test chạy (đối chứng); phép đo khai sha đầu vào không đổi → mang sang, đổi một sha → chạy lại; args của bản trước (không khai gì) → lượt chạy đúng như bản trước",
+      "ghi_chu": "Chủ kho 30/11 ở phiên giữ đợt: «Đưa vào kế hoạch để thực hiện cho kit». Số đo, cách đo và giới hạn: docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md (hướng ②). Ước tính, chưa chạy thử: bớt khoảng 30 % thời gian S4 (khoảng 40 trên 135 giờ một tháng ở ba kho; ba nguồn trùng nhau một phần). Đường verdict không đổi thành phần — lượt PASS vẫn phải có bộ test xanh trên đúng cây ấy. Kho kit phải khai cả _acceptance/ trong `paths` của bộ test vì bộ test của nó đọc hồ sơ. Không gồm: khoá cấp máy cho lượt chấm ngoài đợt (vùng gói Điều phối). Mở sau khi đợt moc-b-2911 đóng; mốc và ngày đặt lúc chủ kho mở vòng — theo luật chiều rộng (b), một vòng sửa kit giữa hai mốc một kho nhận. Vùng mã dự kiến: plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/**. Mỗi phép kiểm mới có một ca làm nó đỏ. Bổ sung 30/11 từ ca dãy D1 (docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, mục 9): mang sang theo TỪNG khoá của `feature_loop.suite_keys`, không theo cả bộ — lượt 2 của AN1 sửa 9 dòng trong một tệp test mà chạy lại đủ 11 lệnh, hơn 60 phút. Đứng trên TC9: ở kho kit, bộ test còn đổi kết quả theo hồ sơ của chính vòng thì không khoá nào mang sang được.",
+      "dung_tren": [
+        "TC9"
+      ]
     },
     {
       "ma": "TC8",
@@ -1513,6 +1516,48 @@
       "vi_sao": "Gốc: crm-onehub/_acceptance/nang-kit-3-3-0/ — lượt chấm 1 và 2 của vòng đỏ vì chính các lệnh đo của hồ sơ (trần chờ quá ngắn, thẻ dựng quá giờ), lần đầu các lệnh ấy chạy trọn là trong S4. Đo 393 lượt chấm của 146 hồ sơ tháng 11 ở ba kho: 38 hồ sơ (26 %) PASS lượt đầu, trung vị 2 lượt mỗi hồ sơ; 126 trên 166 lượt đỏ có lượt kế là đỏ vì lệnh máy (bộ test hay lệnh eval); 78 lượt đỏ không dẫn tới sửa vật (37,2 giờ). Luật S3 bước 3 hiện ghi «KHÔNG tự chạy evals trong main loop», nên lỗi của thước lộ ra lần đầu ở chỗ đắt nhất của vòng. Người chịu: chủ kho chờ thêm lượt, và máy trả khoảng 20 tác tử cho mỗi lượt đỏ.",
       "bat_khi": "Hồ sơ mẫu do mã sinh: một lệnh eval đỏ → lệnh chạy-thước thoát khác 0 gọi tên eval, hợp đồng không sang implemented; mọi lệnh xanh → sổ có một dòng mỗi lệnh kèm sha và mã thoát, hợp đồng sang implemented (đối chứng); thước đổi nội dung sau lần chạy ấy → dòng sổ cũ không còn được tính; lượt chấm S4 sau đó vẫn chạy lại mọi lệnh bằng tác tử; kho chưa có lệnh chạy-thước (bản gói cũ) → vòng đi như bản trước",
       "ghi_chu": "Chủ kho 30/11 ở phiên giữ đợt: «Đưa vào kế hoạch để thực hiện cho kit». Số đo: docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md (hướng ①). Đứng trên TC7 để chỉ một vòng sửa kit chạy mỗi lần và để TC8 có số đo trước–sau của TC7 làm nền. Ước tính, chưa chạy thử: bớt 25–35 % token ra của S4 (trần khoảng 32 %); thời gian bớt ít, vì chạy bộ test ở S3 tốn đúng số phút như trong S4. Việc phải làm ở S1 của vòng: đọc hồ sơ gốc của câu cấm ở S3 bước 3 để biết nó chặn lớp lỗi nào; gỡ câu cấm là đổi luật, chủ kho phê ở Cổng Phạm vi. Rủi ro đã biết: máy nới thước cho qua — lưới sẵn có là cặp phá-thử bắt buộc ở S3 (MEASURE-BIRTH-CLAUSE) và dòng thước–vật trên thẻ. Vùng mã dự kiến: plugins/feature-loop/skills/feature-loop/SKILL.md (S3), một script mới trong plugins/feature-loop/scripts/, tests/**."
+    },
+    {
+      "ma": "TC9",
+      "nhom": "luot-cham",
+      "hang": "T2",
+      "slug": "bo-test-im-truoc-ho-so-cua-vong",
+      "ten_ngan": "Bộ test im trước hồ sơ của chính vòng",
+      "cau_giao": "Bộ test mà lượt chấm S4 chạy không đổi kết quả khi chỉ hồ sơ của vòng đang chấm đổi: bài kiểm quét hồ sơ thật của kho loại hồ sơ đang chấm, hoặc đứng ở một khoá chỉ chạy trước khi gộp",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "vi_sao": "Gốc: kit/_acceptance/anh-ui-check-tren-the-ky/ — hàng AN1, dãy D1 của đợt moc-b-2911 ngày 30/11: lượt chấm 1 PASS 17/17, lượt 2 đỏ ở ba mảnh mjs khi vật không đổi; một ca gọi thẳng hồ sơ đang chấm là «hồ sơ ĐÃ KÝ» sau khi bằng chứng lượt 1 vào cây (đo được), hai ca còn lại cùng dáng nhưng chưa đo. Bộ test của kho kit có các bài tự áp quét mọi hồ sơ thật, nên mỗi lượt chấm ghi bằng chứng là đổi đầu vào của lượt kế — chiều im của nghi thức hai chiều bị thủng, và số lượt không hội tụ. Người chịu: mọi vòng sửa kit, mỗi lượt thừa khoảng 70 phút chạy cộng thời gian chờ khoá.",
+      "bat_khi": "Kho mẫu do mã sinh có một hồ sơ đang chấm: ghi thêm bằng chứng và đổi trạng thái của chính hồ sơ ấy → mọi khoá của bộ test cho cùng kết quả như trước khi ghi; đổi một hồ sơ KHÁC sang trạng thái sai → bài quét vẫn đỏ, gọi đúng tên hồ sơ ấy (đối chứng); trước khi gộp, khoá kho-rộng xét cả hồ sơ vừa chấm",
+      "ghi_chu": "Chủ kho 30/11 ở phiên giữ đợt, sau bản đánh giá dãy D1: «Đưa vào». Số đo: docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, mục 9 (B3). Việc đầu của vòng: dựng lại ba ca đỏ của lượt 2 để biết ca nào thật sự đỏ vì hồ sơ của vòng — hai trong ba còn là suy đoán; nếu không ca nào dựng lại được thì hàng về chờ điều kiện. Đứng trước TC7. Vùng mã dự kiến: tests/plugins/**, tests/scripts/**, _acceptance/config.yaml (khoá bộ test), plugins/feature-loop/scripts/s4-args.mjs nếu cần truyền slug đang chấm."
+    },
+    {
+      "ma": "TC10",
+      "nhom": "luot-cham",
+      "hang": "T2",
+      "slug": "bo-test-doc-tu-ci",
+      "ten_ngan": "Bộ test đọc từ CI",
+      "cau_giao": "Kho bật một khoá thì lượt chấm S4 không chạy bộ test tại máy: nhánh được đẩy cuối S3, CI chạy bộ test song song với lượt chấm, và thẻ Cổng Bằng chứng chỉ dựng khi lượt CI trên đúng commit đã xong, đọc kết quả ấy; kho không bật thì lượt chấm chạy như bản trước",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "dung_tren": [
+        "TC7"
+      ],
+      "vi_sao": "Gốc: kit/_acceptance/anh-ui-check-tren-the-ky/ — hàng AN1, dãy D1 của đợt moc-b-2911 ngày 30/11: dãy mở 7 giờ 37 phút mà tự làm việc khoảng 37 phút; chờ khoá 190 phút (duong-nen 35, s4 87 và 68) vì mỗi lượt chấm giữ khoá 73 phút, trong đó 61 phút là bốn mảnh bộ test chạy nối tiếp. Cùng commit cb0306df: đường nền tại máy đỏ ba khoá của bộ test, CI trên main xanh — máy là bàn đo nhiễu hơn CI. CI của kit, Inventory và crm đã chạy đúng bộ test mà lượt chấm chạy. Người chịu: chủ kho của kho chạy đợt nhiều dãy, chờ hàng sau khoá.",
+      "bat_khi": "Kho mẫu bật khoá: lượt chấm không sinh tác tử nào chạy lệnh của bộ test; lượt CI trên đúng commit xanh → thẻ ghi bộ test xanh kèm mã lượt CI; lượt CI đỏ → verdict REJECT gọi tên ô đỏ; chưa có lượt CI nào xong trên commit ấy → thẻ không dựng, in một dòng đang chờ gì (không đọc lượt của commit khác — đối chứng); có hai lượt CI trên cùng commit → đọc lượt đã xong mới nhất; kho không bật khoá → lượt chấm như bản trước từng byte",
+      "ghi_chu": "Chủ kho 30/11 ở phiên giữ đợt, sau bản đánh giá dãy D1: «Đưa vào». Trước là mục chờ điều kiện TC-C4; nâng thành hàng vì ca dãy D1 cho thấy trong đợt nhiều dãy cái đắt là hàng chờ sau khoá s4, không phải một lượt đơn lẻ (docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, mục 9, B5). Giới hạn đã biết: không rút ngắn một lượt đơn lẻ ở kho kit (CI mất 53–62 phút, ngang bộ test tại máy). Đánh đổi của chủ kho, quyết ở Cổng Đáng của hàng: tốn phút CI và phụ thuộc GitHub, đổi lấy khoá s4 chỉ giữ chặng nhanh. Thêm khoá cấu hình là CỘNG — chủ kho phê ở Cổng Phạm vi (ADR 0018). Bẫy đã biết: chuyển PR sang sẵn sàng mở thêm một lượt CI trên cùng commit. Đứng trên TC7 để có số đo trước–sau của TC7. Vùng mã dự kiến: plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/scripts/pr-san-sang.mjs, plugins/feature-loop/workflows/acceptance-verify.js, plugins/acceptance-gate/scripts/gate-card.js."
+    },
+    {
+      "ma": "NV2",
+      "nhom": "duong-nen",
+      "hang": "T2",
+      "slug": "duong-nen-mot-lan-cho-mot-commit",
+      "ten_ngan": "Đường nền một lần cho một commit",
+      "cau_giao": "Kết quả đường nền gắn với commit gốc và được dùng chung: vòng hay dãy thứ hai trên cùng commit đọc lại kết quả đã có thay vì chạy lại bộ test, và thẻ Cổng Phạm vi được trình khi nền còn chạy, ghi «nền đang đo»",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "vi_sao": "Gốc: kit/_acceptance/anh-ui-check-tren-the-ky/ — hàng AN1, dãy D1 của đợt moc-b-2911 ngày 30/11: D2 chạy đường nền 35 phút, rồi D1 chạy lại 106 phút (chậm thêm khoảng 29 phút vì chồng lượt chấm khác). Hồ sơ của D1 đủ để trình Cổng Phạm vi từ 09:12Z nhưng thẻ tới 11:17Z mới trình; chủ kho trả lời trong 2 phút. Kết quả nền là tính chất của commit gốc, không của dãy. Người chịu: chủ kho, được hỏi muộn hai giờ; và mọi dãy của một đợt.",
+      "bat_khi": "Kho mẫu do mã sinh: lần chạy nền thứ hai trên cùng commit gốc và cùng cấu hình bộ test → không lệnh nào của bộ test chạy, tệp nền ghi rõ đọc lại từ lần nào; commit gốc khác, hoặc khoá bộ test đổi → chạy lại (đối chứng); nền chưa xong → thẻ Cổng Phạm vi vẫn dựng, khối «Nền hạ tầng» ghi «đang đo»; nền xong đỏ sau khi thẻ đã trình → dòng đỏ hiện ở thẻ kế của vòng",
+      "ghi_chu": "Chủ kho 30/11 ở phiên giữ đợt, sau bản đánh giá dãy D1: «Đưa vào». Số đo: docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, mục 9 (B4). Hướng xa hơn, chưa chọn: đọc kết quả CI của nhánh chính trên đúng commit thay cho chạy nền tại máy — cùng commit cb0306df nền tại máy đỏ ba khoá mà CI xanh, nguyên nhân chưa tìm. Vùng mã dự kiến: plugins/feature-loop/scripts/duong-nen.mjs, plugins/acceptance-gate/scripts/gate-card.js (khối «Nền hạ tầng»), plugins/dispatch/scripts/** (khoá duong-nen)."
     }
   ],
   "chan_troi": [
@@ -1796,15 +1841,15 @@
     },
     {
       "ma": "TC-C3",
-      "cau_giao": "Tác tử tìm lỗi và hội đồng giám khảo chỉ chạy khi mọi lệnh máy của lượt chấm đã xanh",
-      "ly_do": "Phần lớn lợi ích trùng TC8: 128 trên 393 lượt REJECT có lệnh máy đỏ mà vẫn trả đủ phần tìm lỗi (ước 12 % token ra của S4), và TC8 nhắm đúng các lượt ấy. Không rút ngắn thời gian. Dòng hiệu chuẩn mới có N = 8 nên chưa cắt hẳn làn nào (docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, hướng ③).",
-      "mo_lai_khi": "TC8 đã giao mà trong một tháng kế vẫn trên 20 % số lượt chấm REJECT có lệnh máy đỏ"
+      "cau_giao": "Lượt chấm S4 chia hai chặng theo thời gian: chặng nhanh (lệnh eval, tìm lỗi, phân loại phạm vi, bác bỏ) chạy trước; bộ test chỉ chạy khi chặng nhanh không để lại gì phải sửa",
+      "ly_do": "Viết lại 30/11 sau ca dãy D1: làn tìm lỗi báo một lỗi trong hợp đồng ở phút thứ 2, làn máy chạy thêm 71 phút trên cây sắp bị thay (docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, mục 9, B1). Bản trước của mục này xếp «lệnh máy trước, tìm lỗi sau» — sai chiều khi thước đo là thời gian: tác tử tìm lỗi xong trong 2–4 phút, bộ test mất hàng chục phút. Còn chờ vì TC7 đã mang vế «lệnh eval đỏ thì không chạy bộ test»; vế thêm ở đây là dừng theo finding, và nó đổi luật verdict: hôm nay finding mức vừa trong hợp đồng không làm lượt REJECT.",
+      "mo_lai_khi": "TC7 đã giao, rồi thêm một lần nữa một lượt chấm chạy trọn bộ test sau khi làn tìm lỗi đã báo lỗi trong hợp đồng mà phiên chọn sửa"
     },
     {
-      "ma": "TC-C4",
-      "cau_giao": "Bộ test của kho chạy ở CI song song với lượt chấm, thẻ Cổng Bằng chứng đọc kết quả CI trên đúng commit thay cho chạy lại tại máy",
-      "ly_do": "Đánh đổi của chủ kho: tốn phút CI và phụ thuộc GitHub, đổi lấy máy không bị giành CPU khi nhiều lượt chấm chạy cùng lúc. Không rút ngắn một lượt đơn lẻ ở kho kit (CI mất 53–62 phút, ngang bộ test chạy tại máy). Chưa có số đo trước–sau của TC7 để cân (docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, hướng ④).",
-      "mo_lai_khi": "TC7 đã giao và có số đo trước–sau, rồi chủ kho quyết đánh đổi; hoặc trong một tháng có từ hai lượt chấm đỏ vì hai lượt giành máy"
+      "ma": "TC-C5",
+      "cau_giao": "Dòng giờ máy của một hồ sơ chỉ đếm nhật ký của vòng ấy, kể cả khi nhiều dãy của một đợt chạy cùng lúc",
+      "ly_do": "Dòng `gio-may` cuối sổ lượt chấm của AN1 gom 89 tệp nhật ký, 59 tệp là của dãy D2, nên 4,98 giờ máy là số của hai dãy (docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, mục 9, B6). Không mất thời gian; sai ở dòng 4–5 của hồ sơ mốc. Mới thấy kết quả, chưa đọc cách `do-vong` chọn nguồn.",
+      "mo_lai_khi": "Hồ sơ mốc kế tiếp có ít nhất một hồ sơ chạy trong đợt nhiều dãy và cần đọc dòng 4–5 theo từng hồ sơ"
     }
   ],
   "da_bac": [

@@ -15,6 +15,9 @@ hàng `TC8` (đứng trên `TC7`) của `docs/plans/lo-trinh-kit.json`; hướng
 **Đính chính cùng ngày:** đòn chính về THỜI GIAN là hướng ② (ước bớt khoảng 30 % thời gian S4). Hướng ① chủ yếu bớt token
 (ước 25–35 % token ra của S4) và lượt bị hạ tầng đốt; nó bớt ít thời gian vì chạy bộ test ở S3 tốn đúng số phút như trong S4.
 Các ước tính này suy từ số đo ở mục 3–4, chưa chạy thử.
+**Cập nhật lần hai 30/11:** sau bản đánh giá dãy D1 của đợt `moc-b-2911`, chủ kho gõ «Đưa vào». Mục 9 ghi ca ấy và sáu bổ sung:
+`TC7` mang sang theo từng khoá của bộ test và đứng trên hàng mới `TC9`; `TC-C4` thành hàng `TC10`; hàng mới `NV2`; `TC-C3` viết
+lại; mục chờ mới `TC-C5`.
 **Bộ kit:** mã đọc trên `main` `cb0306df`; plugin đang cài ở máy là 3.3.0. Giờ trong tệp ghi UTC.
 
 ## 1. Kết luận
@@ -174,3 +177,56 @@ Dự báo năm dòng số của luật (c):
 - **④** chỉ mở khi chủ kho quyết đánh đổi, sau khi ① và ② đã có số đo trước–sau.
 - **Hạ giá quét khi dựng một thẻ** (mục 5): ngưỡng là một lần nữa một phép đo hay một lượt vẽ phải dựng thẻ hàng loạt ở kho
   trên 300 hồ sơ.
+
+## 9. Bổ sung từ ca dãy D1 — đợt nhiều dãy tốn vì hàng chờ, không vì một lượt
+
+Gốc thứ hai: kit/_acceptance/anh-ui-check-tren-the-ky/ (hàng AN1, dãy D1 của đợt `moc-b-2911`, 30/11). Nguồn: báo cáo của một
+phiên chỉ đọc mở theo lời chủ kho (không trong git), sổ sự kiện đợt, sổ lượt chấm và sổ quyết định của hồ sơ trong worktree
+của dãy. Phiên giữ đợt đối chiếu lại bốn điểm với nguồn: lượt 1 PASS trên `38cd5ec8`; finding trong hợp đồng ở
+`tests/plugins/lop-nhin-thay.test.mjs`; commit sửa chỉ chạm test; giờ cấp và nhả khoá `s4`. Các điểm còn lại là lời của báo cáo.
+
+**Số đo.** Dãy mở 08:53Z; tới 16:30Z (7 giờ 37 phút) tự làm việc khoảng 37 phút, chờ chủ kho 2 phút.
+
+| Thời gian đi đâu | Phút |
+|---|--:|
+| Chờ khoá: `duong-nen` 35, `s4` 87 và 68 | 190 |
+| Chạy đường nền (chậm thêm khoảng 29 phút vì chồng lượt chấm khác) | 106 |
+| S4 lượt 1 — PASS 17/17, một finding mức vừa trong hợp đồng | 73 |
+| S4 lượt 2 — chưa xong lúc đo, ba mảnh mjs đang đỏ | ≥ 67 |
+
+- Mỗi lượt: 61–62 phút (84 %) là bốn mảnh `run-tests.sh --manh` chạy nối tiếp; tìm lỗi, bác bỏ, tổng hợp cộng lại dưới 4 phút.
+  Hai lượt của D1 đều chạy một mình trên máy.
+- Lượt 1: làn tìm lỗi báo finding lúc 12:57Z, phút thứ 2; lượt chạy tới 14:08Z. Finding là thật: ca LNT7 chỉ so từng ảnh,
+  nên khung lặp, thiếu hay thừa vẫn qua. Phiên chọn sửa thước (9 dòng test, không đổi vật) rồi chấm lượt 2 với đủ 11 lệnh của
+  bộ test (sổ quyết định `d-20261130T141252Z-14`).
+- Lượt 2: một ca đỏ gọi thẳng hồ sơ đang chấm là «hồ sơ ĐÃ KÝ» sau khi bằng chứng lượt 1 vào cây (đo được); hai ca đỏ còn lại
+  cùng dáng, chưa đo.
+- Hồ sơ đủ để trình Cổng Phạm vi từ 09:12Z; thẻ trình 11:17Z vì chờ đường nền. D2 đã chạy đường nền 35 phút ngay trước đó.
+- Cùng commit `cb0306df`: đường nền tại máy đỏ ba khoá của bộ test (`scripts_mjs_1`, `plugins_vung_1`, `product_map`), lượt
+  `gate` của CI trên `main` xanh. Nguyên nhân chưa tìm.
+- Cả đợt hôm ấy: D2 chấm ba lượt (BLOCKED, REJECT, BLOCKED), D1 hai lượt; khoá `s4` gần như không lúc nào trống từ 09:32Z.
+
+**Đọc theo North Star.** Vòng đơn lẻ tốn vì số lượt và bộ test lặp lại (mục 1–6). Đợt nhiều dãy tốn vì hàng chờ sau khoá:
+thứ nằm trong khoá dài bao nhiêu thì mọi dãy sau chờ bấy nhiêu. Thứ tự đúng trong một lượt là nhanh trước, chậm sau — tác tử
+tìm lỗi đắt token nhưng xong trong 2 phút, bộ test rẻ token nhưng mất 61 phút. Và một bộ test đổi kết quả theo hồ sơ của chính
+vòng thì không lượt nào mang sang được, số lượt không hội tụ.
+
+**Sáu bổ sung và chỗ đứng trên lộ trình:**
+
+| # | Bổ sung | Ca D1 mất vì thiếu nó | Chỗ đứng |
+|---|---|---|---|
+| B1 | Lượt chấm chia hai chặng theo thời gian, có lối ra sớm: bộ test chỉ chạy khi chặng nhanh không để lại gì phải sửa | 71 phút ở lượt 1 | `TC-C3` viết lại — vẫn chờ điều kiện, vì đổi luật verdict |
+| B2 | Mang bộ test sang theo từng khoá, không theo cả bộ | lượt 2 chạy lại cả 11 lệnh, hơn 60 phút | `TC7` (đã sửa câu giao) |
+| B3 | Bộ test im trước hồ sơ của chính vòng | lượt 2 đỏ; có thể thêm lượt 3, khoảng 70 phút cộng chờ khoá | hàng mới `TC9`, đứng trước `TC7` |
+| B4 | Đường nền tính một lần cho một commit, dùng chung; thẻ Cổng Phạm vi không chờ nền | 141 phút; thẻ trình muộn 125 phút | hàng mới `NV2` |
+| B5 | Bộ test đọc từ CI, khoá `s4` chỉ giữ chặng nhanh | phần lớn 155 phút chờ `s4` | `TC-C4` nâng thành hàng `TC10`, đứng trên `TC7` |
+| B6 | Giờ máy đo theo từng dãy | dòng `gio-may` của AN1 lẫn 59/89 tệp nhật ký của D2 | mục chờ mới `TC-C5` |
+
+Đính chính mục 6, hướng ③: «tìm lỗi chỉ chạy khi lệnh máy đã xanh» xếp sai chiều khi thước đo là thời gian; B1 thay nó. Đính
+chính hướng ④: «không rút ngắn một lượt đơn lẻ ở kho kit» vẫn đúng, nhưng trong đợt nhiều dãy nó gỡ hàng chờ.
+
+**Ước tính thô cho riêng ca này, chưa chạy thử:** có B1–B4 thì thẻ Cổng Phạm vi trình sớm hơn khoảng 2 giờ, lượt 1 dừng ở phút
+thứ 5, lượt 2 chỉ chạy một mảnh (15–20 phút) — khoảng 2 giờ tới kết quả ký được thay cho hơn 7 giờ rưỡi.
+
+**Giới hạn:** một ca; lượt 2 chưa có verdict lúc ghi; hai trong ba ca đỏ của lượt 2 chưa dựng lại; nguyên nhân nền đỏ tại máy mà
+CI xanh chưa tìm.
