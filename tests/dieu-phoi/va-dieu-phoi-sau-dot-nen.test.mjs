@@ -129,7 +129,9 @@ test('VD-1 tin G chi toi phien giam sat that', () => {
     const raKhac = hook('PostToolUse', k.kho, { session_id: ID_KHAC }, now);
     const daDenKhac = dongTin(k.dot).filter((d) => d.may === 'da-den' && d.ma === ma).length;
     const daDua = path.join(k.kho, '.acceptance-runs', 'tin', 'da-dua');
-    const tepDaDua = fs.existsSync(daDua) ? fs.readdirSync(daDua).filter((f) => JSON.stringify(docJ(path.join(daDua, f))).includes(nhan)) : [];
+    // Dấu «đã đưa» khoá theo dòng đầu của tin (mang mã tin), không theo thân — tìm theo mã.
+    const tepMangMa = () => (fs.existsSync(daDua) ? fs.readdirSync(daDua).filter((f) => JSON.stringify(docJ(path.join(daDua, f))).includes(ma)) : []);
+    const tepDaDua = tepMangMa();
     console.log(`  ${h.ten} · phiên khác: chứa tin=${raKhac.includes(nhan)} · da-den=${daDenKhac}`);
     if (!h.khacNhan) {
       assert.ok(!raKhac.includes(nhan), `${h.ten}: phiên khác nhận tin G`);
@@ -140,6 +142,8 @@ test('VD-1 tin G chi toi phien giam sat that', () => {
       console.log(`  ${h.ten} · phiên giám sát: chứa tin=${raGs.includes(nhan)} · da-den=${daDenGs}`);
       assert.ok(raGs.includes(nhan), `${h.ten}: phiên giám sát thật không nhận tin G`);
       assert.equal(daDenGs, 1, `${h.ten}: da-den của giám sát`);
+      // Đối chứng dương của phép tìm dấu: sau khi giám sát thật nhận, đúng phép tìm ấy thấy dấu mang mã tin.
+      assert.equal(tepMangMa().length, 1, `${h.ten}: dấu đã đưa của giám sát không mang mã tin — phép tìm dấu rỗng`);
     } else {
       assert.ok(raKhac.includes(nhan), `${h.ten}: vai không phien_cli mà phiên ở gốc kho không nhận tin G — đường đọc-cũ gãy`);
       assert.equal(daDenKhac, 1, `${h.ten}: da-den theo đường cũ`);
@@ -388,12 +392,13 @@ test('VD-8 day rut don da xep', () => {
   const r2 = cli(k.p1, ['rut', 's4']);
   assert.equal(r2.ma, 0);
   assert.match(r2.out, /không có đơn/);
+  // Đúng hình dạng bộ phát lịch để lại khi cấp: chu.json của P1 có, đơn của P1 đã bị xoá → rút phải báo nhả, không
+  // trả «không có đơn».
   ghiJ(path.join(k.dot, 'khoa', 's4', 'chu.json'), { phien: 'P1', slug: 'hang-a', loai: 's4' });
-  assert.equal(cli(k.p1, ['xin', 's4']).ma, 0);
+  assert.ok(!fs.existsSync(donP1), 'đối chứng đầu vào: đơn của P1 đã vắng như sau khi cấp');
   const r3 = cli(k.p1, ['rut', 's4']);
-  assert.equal(r3.ma, 1);
-  assert.match(r3.err, /nha/);
-  assert.ok(fs.existsSync(donP1), 'đơn bị rút khi khoá đã cấp');
+  assert.equal(r3.ma, 1, r3.out);
+  assert.match(r3.err, /đã cấp cho P1 — nhả lượt bằng: nha s4/);
   const r4 = cli(k.p1, ['rut', 'la']);
   assert.equal(r4.ma, 1);
 });
