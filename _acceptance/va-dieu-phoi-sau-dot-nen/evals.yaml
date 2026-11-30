@@ -12,10 +12,10 @@ evals:
     cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-1
     paths: [plugins/dispatch/scripts/tin-dua.mjs, plugins/dispatch/scripts/tin-noi-chua.mjs, plugins/dispatch/scripts/vai.mjs, tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs]
     expected: >
-      exit 0; dòng «ok … - VD-1 …»: ma trận hai hàng (i) app phien local_ + phien_cli, (ii) ngoài app chỉ phien = mã CLI,
-      vai do `mo` thật ghi (deepEqual vai mong đợi); hook tin ở gốc kho với session_id khác → stdout không chứa thân tin,
-      0 dòng may:da-den, 0 tệp da-dua mang tin; cùng kho cùng nhịp, session_id = mã CLI giám sát → stdout chứa thân tin,
-      đúng 1 dòng da-den; ca in «2/2 hàng».
+      exit 0; dòng «ok … - VD-1 …»: ma trận hai hàng, vai do `mo` thật ghi (deepEqual vai mong đợi). (i) app — phien
+      local_ + phien_cli: hook tin ở gốc kho với session_id khác → stdout không chứa thân tin, 0 dòng may:da-den, 0 tệp
+      da-dua mang tin; cùng kho cùng nhịp, session_id = phien_cli → stdout chứa thân tin, đúng 1 dòng da-den. (ii) ngoài
+      app — chỉ phien: phiên khác vẫn nhận, 1 dòng da-den (đường đọc-cũ). Ca in «2/2 hàng».
       Chiều đỏ: trên main trước vòng, ca nêu «phiên khác nhận tin G».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2

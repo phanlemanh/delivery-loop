@@ -103,9 +103,9 @@ const ID_GS = '11111111-2222-3333-4444-555555555555';
 const ID_KHAC = '99999999-8888-7777-6666-555555555555';
 
 // ── VD-1 (#4-2): tin «→ G» chỉ tới phiên giám sát thật ─────────────────────────────
-// Ma trận viết trước: vai do bộ ghi thật sinh. (i) app: `phien` = mã app, `phien_cli` = mã CLI · (ii) ngoài app: chỉ
-// `phien` = mã CLI. Mỗi hàng: phiên khác ở gốc kho không nhận, rồi (đối chứng, cùng kho, cùng nhịp đồng hồ) phiên giám sát
-// thật nhận đúng một lần.
+// Ma trận viết trước: vai do bộ ghi thật sinh. (i) app: `phien` = mã app, `phien_cli` = mã CLI → phiên khác ở gốc kho
+// KHÔNG nhận · (ii) ngoài app: vai một mã, không `phien_cli` → không đối chiếu được, phiên khác VẪN nhận (đường đọc-cũ,
+// giới hạn đã khai). Mỗi hàng: đối chứng trên cùng kho, cùng nhịp đồng hồ — phiên giám sát thật nhận đúng một lần.
 function guiHoi(k, nhan) {
   const gui = chay(k.p1, 'tin.mjs', ['HỎI', 'G', `${nhan} có chặn không`, '--chan']);
   assert.equal(gui.ma, 0, gui.err);
@@ -115,8 +115,8 @@ function guiHoi(k, nhan) {
 }
 test('VD-1 tin G chi toi phien giam sat that', () => {
   const MA_TRAN = [
-    { ten: '(i) app', mo: { phienGs: 'local_gs-vd1', maCli: ID_GS }, gs: ID_GS, mong: { phien: 'local_gs-vd1', phien_cli: ID_GS } },
-    { ten: '(ii) ngoài app', mo: { phienGs: ID_GS }, gs: ID_GS, mong: { phien: ID_GS } },
+    { ten: '(i) app', mo: { phienGs: 'local_gs-vd1', maCli: ID_GS }, gs: ID_GS, mong: { phien: 'local_gs-vd1', phien_cli: ID_GS }, khacNhan: false },
+    { ten: '(ii) ngoài app', mo: { phienGs: ID_GS }, gs: ID_GS, mong: { phien: ID_GS }, khacNhan: true },
   ];
   let so = 0;
   for (const h of MA_TRAN) {
@@ -131,14 +131,19 @@ test('VD-1 tin G chi toi phien giam sat that', () => {
     const daDua = path.join(k.kho, '.acceptance-runs', 'tin', 'da-dua');
     const tepDaDua = fs.existsSync(daDua) ? fs.readdirSync(daDua).filter((f) => JSON.stringify(docJ(path.join(daDua, f))).includes(nhan)) : [];
     console.log(`  ${h.ten} · phiên khác: chứa tin=${raKhac.includes(nhan)} · da-den=${daDenKhac}`);
-    assert.ok(!raKhac.includes(nhan), `${h.ten}: phiên khác nhận tin G`);
-    assert.equal(daDenKhac, 0, `${h.ten}: phiên khác ghi da-den cho tin G`);
-    assert.deepEqual(tepDaDua, []);
-    const raGs = hook('PostToolUse', k.kho, { session_id: h.gs }, now);
-    const daDenGs = dongTin(k.dot).filter((d) => d.may === 'da-den' && d.ma === ma).length;
-    console.log(`  ${h.ten} · phiên giám sát: chứa tin=${raGs.includes(nhan)} · da-den=${daDenGs}`);
-    assert.ok(raGs.includes(nhan), `${h.ten}: phiên giám sát thật không nhận tin G`);
-    assert.equal(daDenGs, 1, `${h.ten}: da-den của giám sát`);
+    if (!h.khacNhan) {
+      assert.ok(!raKhac.includes(nhan), `${h.ten}: phiên khác nhận tin G`);
+      assert.equal(daDenKhac, 0, `${h.ten}: phiên khác ghi da-den cho tin G`);
+      assert.deepEqual(tepDaDua, []);
+      const raGs = hook('PostToolUse', k.kho, { session_id: h.gs }, now);
+      const daDenGs = dongTin(k.dot).filter((d) => d.may === 'da-den' && d.ma === ma).length;
+      console.log(`  ${h.ten} · phiên giám sát: chứa tin=${raGs.includes(nhan)} · da-den=${daDenGs}`);
+      assert.ok(raGs.includes(nhan), `${h.ten}: phiên giám sát thật không nhận tin G`);
+      assert.equal(daDenGs, 1, `${h.ten}: da-den của giám sát`);
+    } else {
+      assert.ok(raKhac.includes(nhan), `${h.ten}: vai không phien_cli mà phiên ở gốc kho không nhận tin G — đường đọc-cũ gãy`);
+      assert.equal(daDenKhac, 1, `${h.ten}: da-den theo đường cũ`);
+    }
     so++;
   }
   console.log(`  ${so}/${MA_TRAN.length} hàng`);

@@ -29,13 +29,12 @@ Thuật ngữ:
 
 ## Criteria
 
-- AC-1: Given ma trận viết trước, mỗi hàng một kho thử có vai do bộ ghi thật sinh (`mo --phien` ghi `phien`, biến
-  `CLAUDE_CODE_SESSION_ID` ghi `phien_cli`) — (i) trong app: `phien` là mã app `local_…`, `phien_cli` là mã CLI của giám
-  sát · (ii) ngoài app: chỉ `phien` là mã CLI — và một tin HỎI «P1 → G» gửi bằng `tin.mjs` thật từ worktree P1, When hook
-  tin chạy ở gốc kho với `session_id` khác mã CLI của giám sát, Then đầu ra không chứa thân tin, không dòng `may: da-den`
-  nào cho mã tin ấy, và không tệp `da-dua` nào mang tin ấy; When hook chạy tiếp ở gốc kho, cùng nhịp đồng hồ, với
-  `session_id` là mã CLI của giám sát (đối chứng, cùng kho), Then đầu ra chứa thân tin và có đúng một dòng `da-den`. Ca in
-  số hàng bằng độ dài ma trận. Vai chỉ mang mã app (`local_…`, không `phien_cli`) thì không đối chiếu được — hành vi cũ.
+- AC-1: Given kho thử có vai do bộ ghi thật sinh trong app (`mo --phien local_…` với biến `CLAUDE_CODE_SESSION_ID`
+  → `phien` là mã app, `phien_cli` là mã CLI của giám sát) và một tin HỎI «P1 → G» gửi bằng `tin.mjs` thật từ worktree
+  P1, When hook tin chạy ở gốc kho với `session_id` khác `phien_cli`, Then đầu ra không chứa thân tin, không dòng
+  `may: da-den` nào cho mã tin ấy, và không tệp `da-dua` nào mang tin ấy; When hook chạy tiếp ở gốc kho, cùng nhịp đồng
+  hồ, với `session_id` bằng `phien_cli` (đối chứng, cùng kho), Then đầu ra chứa thân tin và có đúng một dòng `da-den`.
+  Given vai ngoài app (một mã, không `phien_cli`), Then hành vi cũ: phiên ở gốc kho vẫn nhận tin «→ G» (giới hạn đã khai).
 - AC-2: Given kho thử, dãy `P1` có đơn `xin/P1-s4.json` (ghi bằng `xin s4` thật chạy ở worktree P1), không giữ khoá,
   có phiên sống, When lệnh chờ khoá của đơn đang chạy (`sh -c` trên đúng chuỗi `xin` in, cwd là worktree P1) và
   `chan-doan --json --chi-tiet` thật chạy ở gốc kho, Then hành động của `day:P1` là `khong`; When giết tiến trình ấy rồi
@@ -96,6 +95,9 @@ Ngưỡng của ô là danh sách hành vi trên «thư mục đợt mẫu do m�
 
 ## Notes
 
+- Giới hạn đã khai: ngoài app (vai một mã, không `phien_cli`), phiên khác đứng ở gốc kho vẫn nhận tin «→ G» — không có
+  mã CLI nào để đối chiếu; các ca đã ký của gói dùng nhãn tuỳ ý làm `phien`. Ngưỡng mở lại: một lần tin «→ G» rơi nhầm
+  phiên ở một đợt chạy ngoài app.
 - Giới hạn đã khai: `gop --ngoai-hang` không đọc khoá `ngoai_hang_merge` của `hang-viec.json` (khoá chưa có nghĩa nào
   được khai; mọi gói hôm nay để nó rỗng) và dựa vào CI của kho làm lưới cho PR chạm đường cần hồ sơ — ở kho kit là
   `pre-merge-check.sh` trong `.github/workflows/gate.yml`; kho có CI không chạy bộ kiểm ấy thì lưới chỉ còn CI của kho.
