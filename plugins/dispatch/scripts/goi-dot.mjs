@@ -52,7 +52,7 @@ function apNguonHang(hangViec, nguon, gocKho) {
   for (const h of hangViec.hang ?? []) {
     const ung = h?.ma ? (theoMa.get(h.ma) ?? []).filter((r) => h.tep === undefined || r.tep === h.tep) : [];
     // Hàng thi công không khai vùng tệp nhận vùng mã dự kiến của hàng lộ trình (hồ sơ vung-giao-viec-tu-cat-luot); khai tay thắng.
-    if (ung.length === 1) hang.push({ ...h, slug: ung[0].slug, tep: ung[0].tep, ...(h.ranh_gioi === undefined && ung[0].vung ? { ranh_gioi: ung[0].vung } : {}) });
+    if (ung.length === 1) hang.push({ ...h, slug: ung[0].slug, tep: ung[0].tep, ...(ung[0].dung_tren ? { _dung_tren: ung[0].dung_tren } : {}), ...(h.ranh_gioi === undefined && ung[0].vung ? { ranh_gioi: ung[0].vung } : {}) });
     else if (ung.length > 1) {
       moHo.add(h.ma);
       canhBao.push(`mo: hàng ${h.ma} có ở ${ung.map((r) => r.tep).join(', ')} — khai \`tep\` cho hàng thi công; bỏ qua`);
@@ -61,8 +61,23 @@ function apNguonHang(hangViec, nguon, gocKho) {
   for (const { ma, tep } of tuLoTrinh) {
     if (!moHo.has(ma) && !hang.some((h) => h.ma === ma && h.tep === tep)) canhBao.push(`mo: hàng ${tep}:${ma} của lộ trình chưa có phần thi công (dãy) trong gói — bỏ qua`);
   }
-  return { hangViec: { ...hangViec, hang }, canhBao };
+  return { hangViec: { ...hangViec, hang: ghiSauTuDungTren(hang) }, canhBao };
 }
+
+// `dung_tren` của lộ trình thành `sau` (hồ sơ va-dieu-phoi-sau-dot-nen, #4-3): chỉ mã có mặt trong đợt cùng tệp lộ trình
+// (hàng ngoài đợt không do đợt giao); `sau` khai tay giữ nguyên, hợp không lặp. Không còn `sau` nào → không ghi khoá.
+function ghiSauTuDungTren(hang) {
+  return hang.map(({ _dung_tren: dungTren, ...h }) => {
+    if (!dungTren) return h;
+    const tren = dungTren.filter((ma) => ma !== h.ma && hang.some((x) => x.ma === ma && x.tep === h.tep));
+    const sau = [...new Set([...(h.sau ?? []), ...tren])];
+    return sau.length ? { ...h, sau } : h;
+  });
+}
+
+// Mã dãy dành riêng (#9): `G` là đích giám sát của tin (`tin.mjs`). Chỉ từ chối lúc MỞ đợt — bộ đọc `hang-viec.json` của
+// đợt đang chạy không từ chối, nên đợt mở bằng bản gói cũ vẫn đọc được.
+export const MA_DAY_DANH_RIENG = ['G'];
 
 // Đọc và kiểm khuôn TRỌN gói trước khi ai tạo thư mục nào.
 export function docGoi(dir, { gocKho = null } = {}) {
@@ -81,6 +96,8 @@ export function docGoi(dir, { gocKho = null } = {}) {
   let canhBao = [];
   if (cfg.nguon_hang && gocKho) ({ hangViec, canhBao } = apNguonHang(hangViec, cfg.nguon_hang, gocKho));
   hangViec = kiemHangViec(hangViec);
+  const trungDich = hangViec.day.filter((d) => MA_DAY_DANH_RIENG.includes(d.id)).map((d) => d.id);
+  if (trungDich.length) throw new Error(`goi-dot: mã dãy ${trungDich.join(', ')} trùng đích giám sát của tin (tin «→ G») — đổi tên dãy trong hang-viec.json của gói`);
   const luatRieng = fs.readFileSync(path.join(dir, 'LUAT-rieng.md'), 'utf8');
   return { cfg, hangViec, luatRieng, canhBao };
 }

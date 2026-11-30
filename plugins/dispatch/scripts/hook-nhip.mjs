@@ -7,6 +7,13 @@ import { docHangViec } from './hinh-dang.mjs';
 import { docPha } from './pha.mjs';
 import { bayGio, ghiNhipSong } from './song.mjs';
 
+// Băm FNV-1a 32 bit, hex — đủ tách dấu theo (cwd, phiên) mà không nạp node:crypto trên đường nóng của hook.
+const fnv = (s) => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, '0');
+};
+
 // Nhịp sống của phiên (DP3): mỗi lời gọi công cụ trong kho có đợt ghi `song/<session_id>.json`.
 export function ghiSong(dauVao, { timDot = timThuMucDot } = {}) {
   const thuMuc = timDot(dauVao.cwd);
@@ -86,7 +93,9 @@ async function phanTin(dauVao) {
     };
     const chuKy = () => [dot ? co(path.join(dot, 'tin.jsonl')) : -1, ...(fs.existsSync(dTin) ? fs.readdirSync(dTin).filter((f) => f.startsWith('kenh-')).sort().map((f) => co(path.join(dTin, f))) : [])].join(',');
     const now = process.env.DIEU_PHOI_NOW_MS ? Number(process.env.DIEU_PHOI_NOW_MS) : Date.now();
-    const dauNhanh = path.join(dTin, 'nhanh', Buffer.from(fs.realpathSync(dauVao.cwd)).toString('hex').slice(-40));
+    // Khoá theo cwd VÀ mã phiên (#4-2): hai phiên cùng gốc kho không được dùng chung dấu — phiên không phải giám sát đi
+    // trước thì giám sát thật không bị đường tắt bỏ qua tin vừa tới.
+    const dauNhanh = path.join(dTin, 'nhanh', `${Buffer.from(fs.realpathSync(dauVao.cwd)).toString('hex').slice(-40)}-${fnv(String(dauVao.session_id ?? ''))}`);
     let truoc = null;
     try {
       truoc = JSON.parse(fs.readFileSync(dauNhanh, 'utf8'));

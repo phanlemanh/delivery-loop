@@ -22,8 +22,18 @@ const thuc = (p) => {
   }
 };
 
+// Mã CLI của phiên giám sát mà vai đã ghi (hồ sơ va-dieu-phoi-sau-dot-nen, #4-2): `phien_cli` — bộ ghi vai chỉ ghi nó khi
+// lệnh chạy trong app (mã app `phien` khác mã CLI). Vắng → null: không đối chiếu được, giữ hành vi cũ (giới hạn đã khai:
+// ngoài app, vai một mã, phiên khác ở gốc kho vẫn nhận tin «→ G»).
+export function maCliGiamSat(vai) {
+  const ma = vai?.giam_sat?.phien_cli;
+  return typeof ma === 'string' && ma !== '' ? ma : null;
+}
+
 // Mọi «mình» của cwd: dãy hay giám sát trong đợt, và máy giữ kênh khi cwd là worktree đã `tin vai`.
-export function cacMinh(cwd) {
+// `phien` (session_id của hook, #4-2): cwd là worktree giám sát mà mã phiên khác mã CLI của giám sát trong vai → phiên
+// này KHÔNG là G — không nhận tin «→ G», không ghi «đã đưa». Vắng `phien` (lệnh CLI) hay vai không ghi mã → như cũ.
+export function cacMinh(cwd, { phien = null } = {}) {
   const ds = [];
   let goc = null;
   try {
@@ -34,8 +44,9 @@ export function cacMinh(cwd) {
   const thuMuc = timThuMucDot(cwd);
   if (thuMuc) {
     const { minh, hangViec } = minhTrongDot(thuMuc, cwd);
-    if (minh) {
-      const vai = docJson(path.join(thuMuc, 'vai.json'), null);
+    const vai = minh ? docJson(path.join(thuMuc, 'vai.json'), null) : null;
+    const maGs = minh === 'G' ? maCliGiamSat(vai) : null;
+    if (minh && !(maGs && typeof phien === 'string' && phien !== '' && phien !== maGs)) {
       const wt = minh === 'G' ? vai?.giam_sat?.worktree : hangViec?.day?.find((d) => d.id === minh)?.worktree;
       ds.push({ loai: 'dot', minh, worktree: thuc(wt ?? cwd), thuMuc, nguon: path.join(thuMuc, 'tin.jsonl'), nc: noiChuaDot(thuMuc) });
     }
@@ -129,7 +140,7 @@ function goiY(dd, ten) {
 export function duaTin(dauVao, { nowMs = null } = {}) {
   if (laTacTuCon(dauVao)) return { ngu_canh: null, canh_bao: null };
   const now = bayGio(nowMs);
-  const { goc, ds } = cacMinh(dauVao.cwd);
+  const { goc, ds } = cacMinh(dauVao.cwd, { phien: dauVao.session_id ?? null });
   if (!goc || ds.length === 0) return { ngu_canh: null, canh_bao: null };
   const phan = [];
   let canhBao = null;

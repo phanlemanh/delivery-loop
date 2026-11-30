@@ -95,6 +95,22 @@ export const lenhChoDon = (cwd, loai) => {
   return lenhChoKhoa(thuMuc, day.id, loai);
 };
 
+// Rút đơn đã xếp (hồ sơ va-dieu-phoi-sau-dot-nen, #4-16): xoá `xin/<dãy>-<loại>.json` của CHÍNH dãy khi khoá chưa cấp
+// cho dãy. Loại lạ → lỗi, không chạm gì. Không có đơn → không làm gì. Khoá đã cấp → lỗi, bảo nhả bằng `nha` (rút đơn
+// không phải nhả lượt). Lệnh chờ đang chạy của đơn không tự dừng — nó chỉ thoát khi khoá về dãy; phiên dừng lệnh nền ấy.
+export function rutDon(cwd, loai) {
+  const { thuMuc, day } = dayCua(cwd, 'rut');
+  const taiNguyen = giaiTaiNguyen(String(loai));
+  if (!taiNguyen) throw new Error(`rut: «${loai}» không phải loại lượt (${Object.keys(TAI_NGUYEN).join(', ')})`);
+  const p = path.join(thuMuc, 'xin', `${day.id}-${loai}.json`);
+  if (!fs.existsSync(p)) return `rut: không có đơn ${loai} của ${day.id} — không làm gì`;
+  const chu = docJson(path.join(thuMuc, 'khoa', taiNguyen, 'chu.json'), null);
+  if (chu?.phien === day.id) throw new Error(`rut: khoá ${taiNguyen} đã cấp cho ${day.id} — nhả lượt bằng: nha ${loai}`);
+  fs.rmSync(p, { force: true });
+  ghiSuKien(thuMuc, { loai: 'rut', loai_luot: loai, phien: day.id });
+  return `rut: đã rút đơn ${loai} của ${day.id} — dừng lệnh chờ nền của đơn này nếu còn chạy`;
+}
+
 // `ten` là loại hay tài nguyên — cùng bộ giải với bên cấp. Tên lạ thoát 1, không chạm khoá nào (#477 lỗi 3: `nha
 // ghim-lai` từng «không làm gì» mà thoát 0 trong khi `khoa/s4` còn). Khoá vắng giữ hành vi cũ: nhả lại khoá đã bị thu hồi
 // là vô hại.
