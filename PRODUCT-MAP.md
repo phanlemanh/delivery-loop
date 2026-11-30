@@ -12,8 +12,8 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>11 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>2 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>156 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>73 việc"] --> GG{"Cổng Giá trị"}
+  GB --> DG["Đã giao<br/>173 việc"]
+  GB --> CN["Chờ phiên nghiệm thu<br/>74 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
 
@@ -97,6 +97,7 @@ flowchart TD
 - Kho tiêu thụ đọc khối dữ liệu trang lộ trình và có giờ máy của từng hàng, giờ máy cùng ngày dự kiến của từng mốc — kèm cờ khi số đo chưa đủ; trang đọc bản cũ vẫn chạy y như trước (`lo-trinh-du-lieu-ngay-du-kien`)
 - Người nhìn lộ trình thấy mỗi hàng và mỗi mốc ước bằng giờ máy và phần trăm hạn mức tuần; ngày mốc do máy tính từ tổng giờ máy, mốc quá tải có cờ vàng, và mỗi vòng khép ghi giờ máy cùng token thật để ước lần sau sát hơn (`lo-trinh-gio-may`)
 - Bộ lọc hoá cũ theo paths đóng mặc định — chỉ bớt tệp khi MỌI mục paths thuộc dạng đã chứng trên cây git đang kiểm; thư mục trần có thật thành thư-mục/**; mục không trỏ tới tệp nào giữ luật cũ; làn ghim lại đọc paths bằng một nguồn (`loc-paths-dong-mac-dinh`)
+- Lời gộp đi cùng lời ký trong một câu ở Cổng Bằng chứng — ô gộp điền sẵn «gộp khi CI xanh» trên thẻ của kho đã bật, lệnh ký ghi câu người gõ thành một dòng sổ máy đọc, lệnh gộp sẵn có nhận lối vào «theo lời ký» ngoài đợt; kho không bật không đổi một byte (`loi-gop-trong-cau-ky`)
 - Lời mời cổng thành vật máy sinh — thẻ in câu gộp khuyến nghị bấm được, khối VIỆC-CỦA-ANH chỉ chứa điều-chỉ-người-biết, vá các đường fail-quiet của thẻ (`loi-moi-cong-may-sinh`)
 - Mỗi vòng thuộc một mốc — lộ trình cắm cờ vàng cho việc đang mở mà chưa thuộc mốc nào, và lúc mở vòng máy in tên phiên cùng nhóm thanh bên của mốc đó (`moc-la-chien-dich`)
 - Lời mời ở cổng chờ người kết lượt bằng chữ thường — dòng lệnh trong khối chữ, trang thẻ gửi bằng công cụ gửi tệp, không đặt dòng lệnh hay chữ quyết vào nút của hộp «bước kế» (`moi-cong-khong-qua-nut`)
@@ -127,6 +128,7 @@ flowchart TD
 
 - Thẻ Cổng Bằng chứng và trang bằng chứng chỉ tính một ảnh khi tệp có thật dưới evidence/ của chính hồ sơ; đường ra thư mục lượt chấm, đường tuyệt đối hay tệp không có thì báo thiếu ảnh kèm nguyên nhân (`anh-co-that-trong-ho-so`)
 - Đưa bài học đo lường của tuần 08–14/08 vào engine — bốn lớp lỗi mới có ca đại diện, nguyên tắc lật-allow-list, và một bánh cóc hai chiều buộc bảng lớp lỗi trace về sổ nguồn (`bai-hoc-do-luong-vao-engine`)
+- Bằng chứng cũ — pr-san-sang và làn ghim lại đọc bằng MỘT vị từ JS khớp luật của lưới trước-gộp (loại tệp hồ sơ, tệp T1 theo đúng luật glob của lưới, và — khi kho bật — tệp ngoài paths của eval); lưới bash giữ nguyên, phép vi phân bash↔JS giữ hai bên khớp; bước resume của feature-loop chạy cùng vị từ thay luật bằng chữ (`bang-chung-cu-theo-dau-vao`)
 - Thẻ Cổng Bằng chứng in các mục ngoài hợp đồng thành một bảng có cột «Căn cứ» — mỗi mục một hàng (Mục · Người dùng gặp gì · Máy đề xuất · Căn cứ), mục cần người quyết lên đầu; căn cứ do tác tử phân loại viết và đi trọn đường tới thẻ, kể cả mục mang sang lượt sau (`bang-ngoai-n-co-can-cu`)
 - Làn đối chứng S4 (baseline:diffBase) chạy MỘT lệnh do kit sinh — có trần mỗi lệnh và trần tổng, bỏ qua eval trỏ tệp chưa có ở merge-base (ghi lý do vào báo cáo), tự dọn worktree tạm khi bị dừng/hỏng; lane không về trọn là BLOCKED hạ tầng có tên, lượt chấm vẫn ra báo cáo (`baseline-tran-bo-qua-don`)
 - Kit đọc hồ sơ thật của kho tiêu thụ không im lặng sai — evals.yaml không phải YAML chuẩn lên cờ vàng có tên (thẻ hai cổng + một lệnh kiểm kho tự bật trong CI), và chữ ký ghi ngày kiểu ngày/tháng/năm được bốn mặt đọc ra ngày qua một bộ đọc chung (`bo-doc-ho-so-khoan-dung`)
@@ -137,10 +139,12 @@ flowchart TD
 - Luật bằng chứng cũ chỉ kéo hồ sơ vào xét khi PR chạm tệp vật của hồ sơ, không phải khi chỉ sửa tệp chữ (`chi-tep-vat-keo-xet-lai`) — đã giao — không đo, khai ở Cổng Đáng
 - Chốt máy trường-của-người sau bước tổng hợp S4 — workflow tự ép rỗng human_signoff / human_override / bypass_ack và ép verified_at bằng giờ engine trước khi trả báo cáo; tác tử tổng hợp hết quyền viết bốn trường ấy (`chot-may-chu-ky-sau-synthesize`)
 - Chữ ký không tự làm bằng chứng hoá cũ (bản ghi định tuyến là vật T1 máy sinh) và làn trước chữ ký bỏ qua khi cây bằng pin (`chu-ky-khong-tu-lam-hoa-cu`)
+- Chuyến gộp kiểm một lần trên ngọn, chuyến đỏ tách đôi, và cửa proof cho hồ sơ mặc-ký (`chuyen-gop`)
 - Gói Codex mang đủ mọi công cụ mà chỉ dẫn của nó bảo người dùng chạy — hết con trỏ chết, và có chốt máy canh quan hệ đó cho mọi lần thêm công cụ về sau (`codex-script-packaging`)
 - Cổng Đáng có cửa — thẻ cổng thứ ba + ký một lượt bằng lệnh duyệt sẵn có (`cong-dang-co-cua`) — đã giao — đã nghỉ, giữ sử liệu
 - Cổng người đọc đủ nguồn — thẻ đọc được tiêu chí khai bằng tiêu đề, ba bên gọi cùng một bộ bóc, mục Coverage viết bằng bảng thôi bị báo thiếu oan (`cong-nguoi-doc-du-nguon`)
 - Chữ ký người ở Cổng Bằng chứng đóng cửa veto — lưới trước-merge và máy quét /start thôi nói «owner chưa veto» về hồ sơ người đã ký (`cua-veto-sau-chu-ky`) — đã giao — đã nghỉ, giữ sử liệu
+- Đặc tả UX đọc sổ màn — điền sẵn kiểm kê màn và bảng trạng thái từ lệnh đọc màn của kho, và một lệnh kiểm bảng trạng thái so với sổ (`dac-ta-ux-doc-so-man`)
 - Dải tóm tắt hồ sơ nói đúng trên dữ liệu thật — ô production tách «đã triển khai» (máy suy, khi kho khai nhánh production) khỏi «đã thấy chạy» (người ghi), ô chưa làm đếm đủ giới hạn người đã chọn và gọi đúng tên phần để ngoài phạm vi, ô vì sao không cụt ở câu dẫn và không quá 400 ký tự (`dai-tom-tat-doc-dung`)
 - design-gate chế độ chặt tuỳ chọn — cờ `--require-measured` làm «không đo được» (đích không phải HTML) thoát mã 5 thay vì 0, ở cả static lẫn dom; vắng cờ mọi ô y như bản gốc (`design-gate-che-do-chat`)
 - Đổi tài khoản giữa đợt Điều phối – Thợ không mất việc — đọc mức dùng (CLI han-muc, mod đọc mức dùng), báo trước và tự bàn giao theo ngưỡng, hai pha ★, lệnh /dieu-phoi:ban-giao, ban-giao.json dựng từ git, tiếp tục dưới tài khoản kia bằng một lệnh, lưới cuối StopFailure, răng an toàn của lớp mod (`dieu-phoi-doi-tai-khoan`)
@@ -158,12 +162,15 @@ flowchart TD
 - Bên viết và bên đọc không trôi nhau ở hai chỗ crm đo đêm 07–08/10 — mục ngoài hợp đồng mang sang với nhãn (rN) ngoài dấu sao vẫn hiện trên thẻ Cổng 2 (và không bị in hai lần), run_id rỗng không còn được ghi và được gọi tên khi đọc lại (`doc-ghi-troi-mang-sang-run-id`)
 - Bước chấm khuôn đọc đúng thuộc tính thẻ có hàm mũi tên, và lượt chấm dừng khi tệp bản đồ khuôn hỏng làm mất nhóm (`doc-jsx-va-ban-do-hong`)
 - Ba lượt đổi hành vi ở cổng người — khối 👉 thôi làm luật mỗi-tin, quét độ phủ thôi phỏng vấn, khởi tạo một-lần-gạch; lời hứa hành vi chấm bằng hội đồng bắt buộc (hạng mục T1 đã thu phạm vi 14/08) (`doi-hanh-vi-cong-nguoi`) — đã giao — đã nghỉ, giữ sử liệu
+- Đối soát bàn giao — lúc nối lại đợt sau khi đổi tài khoản, lệnh nối lại so bản bàn giao với trạng thái hiện tại của từng dãy và chỉ nói ra chỗ lệch; nhánh chưa đẩy lộ ra; tài khoản quá ngưỡng thì không mở chip (`doi-soat-ban-giao`)
+- V1 — khoá và tên quyền của bản uỷ quyền governance/delegation.yaml đổi sang tiếng Anh trước mốc đầu tiên mang bộ đọc; tệp mang tên cũ bị từ chối cả tệp kèm câu gọi đúng tên mới; kho không có tệp chạy từng byte như trước vòng (`doi-ten-ban-uy-quyen`)
 - Đường đo nằm trong định-nghĩa-xong — contract có ô «Đường đo» khi hồ sơ có ngưỡng; thẻ Cổng Phạm vi cờ vàng khi thiếu, cửa bỏ có tên; gap-probe cross-check ngưỡng↔đường đo (`duong-do-trong-dinh-nghia-xong`) — đã giao — không đo, khai ở Cổng Đáng
 - Đường lùi phải sống — làn máy-đi-trước có đường lùi thật ở hai cửa: người veto bằng một chữ và ô kết máy-đã-thông có đường ghi; máy không coi «không đo được» là sạch, làn V vẫn bị kiểm hoá cũ, lệnh ký chạy làn máy trước chữ ký (`duong-lui-phai-song`) — đã giao — đã nghỉ, giữ sử liệu
 - Eval máy khai mã thoát mong đợi (expected_exit) — một giới hạn đã khai không còn bị năm bộ đọc coi là thất bại (`eval-khai-ma-thoat-mong-doi`) — đã giao — đã nghỉ, giữ sử liệu
 - Pre-merge enforce gap-probe presence (merge-boundary, thay cho hook write-time) (`gap-probe-presence-hook`)
 - Làn ghim lại phải NÓI RA ô nó không đo — eval ngoài làn máy (ui-check/judgment), vật đo của chúng đã đổi, và AC không có chốt máy — ở dòng pin, section Re-pin, thẻ hai cổng và lint W8; không đổi hành vi chặn nào (`ghim-lai-noi-ra-o-khong-do`)
 - Giá làn ghim lại, Vòng A — chạy lại lệnh đỏ một lần, trần mỗi lượt và dọn sạch tiến trình khi dừng hay bị ngắt, tổng kết cuối lượt, suite ở môi trường giống CI (kho tự bật) (`gia-lan-ghim-lai`)
+- Phiên giám sát của gói dispatch đọc bản uỷ quyền governance/delegation.yaml của kho ở đỉnh nhánh chính — danh sách loại đóng, vùng cấm cứng, sự kiện dung-quyen ghi trước hành động; giám sát gộp theo quyền khi ô tu_merge bật và xếp lại thứ tự gộp; khối uỷ quyền trên thẻ khởi tạo và dòng đếm trong báo cáo đợt (ADR 0030, lát 1) (`giam-sat-doc-ban-uy-quyen`)
 - Bộ khớp glob của cổng hiểu `**/` là không-hoặc-nhiều thư mục — `**/*.md` bắt cả markdown ở gốc kho (`glob-hai-sao-khop-goc-kho`)
 - Mục paths viết theo thành ngữ thoát ngoặc của glob («[[]slug]» = thư mục «[slug]») được hiểu đúng ở cả làn ghim lại, bộ lọc hoá cũ và kế hoạch mang sang của S4 — không còn gắn oan «ô ngoài làn máy có vật đổi», không còn mang sang eval mà tệp của nó đã đổi (`glob-thoat-ngoac`)
 - sổ vàng in cho người được máy đo thật đầu-ra (render round-trip, ma trận đồng thuận toàn phần) + từ điển biệt ngữ lời ký để lớp giám khảo ngôn-ngữ có đường PASS sạch (`gold-output-measure`)
@@ -191,11 +198,13 @@ flowchart TD
 - Lượt sửa giữ đủ, đếm đúng — mục ngoài hợp đồng lượt trước không rụng khi tệp bị sửa; khối ui-check carry giữ khung lượt gốc; thước-vật không đếm nội dung nhập từ nhánh nền (`luot-sua-giu-du-dem-dung`)
 - Lưu kho harness Codex và khai tử nghi lễ design-loop — chỉ TRỪ, có mốc git để đảo và 2 ADR (`luu-kho-codex-va-nghi-le-design`) — đã giao — đã nghỉ, giữ sử liệu
 - Mã sổ quyết định duy nhất — khuôn mã d-<UTC>-<n> ở bên ghi, khoá overlay theo dòng ở bên đọc để thẻ không lặp một câu dịch lên mọi dòng chung mã (`ma-so-quyet-dinh-duy-nhat`)
+- Mặc-ký có phủ quyết, giữ-quyền và sổ đếm thăng cấp cho câu chỉ-người ở bước thiết kế (`mac-ky-co-phu-quyet`)
 - lớp lỗi đo-lường thành luật ở 2 điểm cắm: gap-probe S1 (7 câu đối chiếu chéo) + review lens measurement S4 (6 hình dạng, một chỗ, mutation-covered); không nới finder cũ (`matrix-measure-law`)
 - Ca MC-11 đọc tên kho từ thư mục checkout thay vì viết cứng tên acceptance-gate-kit (`mc11-ten-kho`) — đã giao — máy thông, cửa veto còn mở
 - Khuôn khai sinh phép đo — mọi phép đo mới phải tự chứng minh biết báo đỏ (đối chứng dương xanh + phá-vật-thật đổi kết luận + thông điệp ghim) ngay lúc viết, trước khi được tính là xong (`measure-birth-certificate`)
 - Trả răng cho năm phép đo đã bị ghi là mất răng — chúng phải phân biệt được bản đúng với bản hỏng, và có một chốt canh để lần sau không lặp lại (`measure-teeth-cleanup`)
 - Một sổ quyết định, ba vế một câu — dòng sổ decision · why · cost_if_wrong viết cho người ký; thẻ Cổng 1/2 in một dòng ba vế ở cả ba khối; cầu nối máy gặt ruling superpowers vào sổ, hook chặn lệnh xoá workspace cho tới khi đã gặt; đường đọc-cũ cho dòng chỉ có impact (`mot-so-ba-ve`)
+- Nâng repo-setup của kho kit từ 0.5.0 lên 0.10.4 bằng đường nâng cấp của chính repo-setup, và đóng năm mục doctor đang trượt (agent_permissions, plugin_ci_validates, language_policy, upgrade_wall, plugin_versions) (`nang-repo-setup-0-10-4`)
 - Chân suite của đường nền gọi đúng tên tệp mà suite làm bẩn — không cắt ký tự đầu của đường dẫn, và không đổ cho suite một tệp đã bẩn sẵn trước lượt chạy (`nen-cay-ban-dong-dau`)
 - Đường nền chạy lệnh bằng môi trường của người gọi — tra công cụ và chạy suite qua MỘT cửa `bash -c` + môi trường người gọi, không qua shell đăng nhập nạp lại profile; công cụ vắng thật vẫn đỏ gọi đúng tên khoá ở cả hai chân (`nen-chay-bang-moi-truong-nguoi-goi`)
 - Chân công cụ của đường nền đọc đúng lệnh chỉ-gán mang lệnh con — `B=$(git merge-base …) && …` tra `git`, không tra `merge-base`; lệnh con của một chương trình không bị coi là chương trình riêng; lệnh mở đầu bằng tên chương trình thật sự vắng vẫn đỏ gọi đúng tên (`nen-cong-cu-gan-bang-lenh-con`)
@@ -257,6 +266,11 @@ flowchart TD
 - Phát hành kit 2.7.0 — đóng số cho vòng «lời mời cổng thành vật máy sinh» (#136), để repo tiêu thụ nhận thẻ điền sẵn + ba đường fail-quiet đã đóng theo mốc có chủ đích (`release-2-7-0`)
 - Phát hành kit 2.8.0 — đóng số cho vòng «vũ trang /goal lúc gọi tên» (#140), để repo tiêu thụ nhận thẻ Cổng 1 in sẵn dòng /goal và skill feature-loop vũ trang ở mọi lượt người đứng trước đoạn máy, theo mốc có chủ đích (`release-2-8-0`)
 - Phát hành kit 2.9.0 — đóng số cho ba vòng sửa của cửa sổ 2.8→2.9 (PR 146 inputs-tinh-tu-goc-kho · 149 co-qua-timebox-nhom-da-xong · 151 thuoc-khai-mot-dang-do-mot-neo), bộ audit 05/09 + giấy phép MIT, và bộ tài liệu playbook 07/09 — để repo tiêu thụ nhận bộ máy theo mốc có chủ đích (`release-2-9-0`)
+- Phát hành kit 3.0.0 — mốc «Chuyển nhà»: kho delivery-loop thành nguồn, sáu plugin ở plugins/<tên>/ với tên mới, kho cũ đóng băng ở 2.39.0; kho chờ nhận onehub-quy-hang (`release-3-0-0`)
+- Phát hành kit 3.1.0 — mốc «Trợ lý quyết định»: mang bốn hồ sơ được ký sau 3.0.0 (lời gộp trong câu ký, ba tệp chung thôi chặn gộp, mặc-ký có phủ quyết, chuyến gộp); kho chờ nhận onehub-inventory (`release-3-1-0`)
+- Phát hành kit 3.1.1 — bản vá mang «chữ ký giữ chỗ không còn qua vế chữ ký của lệnh gộp theo lời» (PR (`release-3-1-1`)
+- Phát hành kit 3.2.0 — Mốc A, mang sáu hồ sơ được ký sau thẻ v3.1.1 (đặc tả UX đọc sổ màn, đối soát bàn giao, nâng repo-setup, bằng chứng cũ theo đầu vào, giám sát đọc bản uỷ quyền, đổi tên bản uỷ quyền) tới kho tiêu thụ; chiến dịch ghim lại của mốc; kho chờ nhận onehub-inventory (`release-3-2-0`)
+- Phát hành kit 3.3.0 — mốc gom, mang hai hồ sơ được ký sau thẻ v3.2.0 (vòng vá va-loi-dot-nen và vòng gốc xanh-phai-duoc-chung) tới kho tiêu thụ; chiến dịch ghim lại của mốc; kho chờ nhận onehub-inventory (`release-3-3-0`)
 - Repo khai plugin — acceptance-init ghi .claude/settings.json (marketplace + 4 plugin) bằng script hợp nhất JSON, tên plugin lấy từ marketplace.json ship cùng plugin; GUIDE §5.1 từ 5 lệnh còn 1 cho máy sau; diagram-design bắt buộc (`repo-khai-plugin`)
 - Road-map dễ dùng — cắt lượt theo luật 17/10 (không mốc ngoài; việc vận hành ra khỏi kho, không vào bản phạm vi), khối Mốc của trang đọc bằng tên tiếng sản phẩm kèm trạng thái, luật «chỉ việc phát triển» kiểm trên mọi lần đọc tệp, ngày dự kiến nối tiếp theo làn (`road-map-de-dung`)
 - Mã lượt chạy chỉ được ghi khi đúng hình dạng mã — mã rác của tác tử (dấu huyền, chữ không có số, chuỗi có khoảng trắng) thành mã máy đúc, và lượt sau không mang sang eval có mã rác trong sổ cũ (`run-id-danh-sach-cho-phep`) — đã giao — không đo, khai ở Cổng Đáng
@@ -271,16 +285,20 @@ flowchart TD
 - Vế chữ ký của luật code t3_paths không được tắt im lặng (`t3-arm-chu-ky-khong-im`)
 - Code t3_paths phải có hồ sơ thật sự bị cổng chấm (`t3-can-ho-so-arm`)
 - Tên ca chập chờn đọc được qua tiền tố của bộ chạy monorepo — dòng pin chap_chon gọi đúng tên ca khi suite chạy qua turbo (`ten-ca-qua-tien-to-turbo`)
+- Ba tệp mọi PR cùng chạm thôi chặn gộp — hai view máy sinh rời git theo lựa chọn của kho (`ban_do.ngoai_git`), lệnh kiểm riêng của hồ sơ về thư mục hồ sơ thay vì tệp cấu hình chung, và sổ giới hạn được máy sinh hàng nên P179 thôi đốt lượt chấm (`tep-chung-khong-chan-gop`)
 - thước biết trước là không phán được — chặn eval judgment hỏi diff/lệnh ở bước sinh args S4, chọn người chấm theo từng vế (`thuoc-biet-truoc-khong-phan-duoc`)
 - Thước có cửa — đổi thước trong vòng có tên, có đếm, có trần như «Ngoài hợp đồng» đã có; thêm trục đỉnh-có-sẵn ở S0 (vật trước vòng · tiền đề tách khỏi tiêu chí) để giá trị mới trên vật có sẵn không thành vòng sửa thước mặc áo hợp đồng vật (`thuoc-co-cua`) — đã giao — đã nghỉ, giữ sử liệu
 - Hai thước tự khai một đằng đo một nẻo — răng lane có chiều đỏ sống trên cây hôm nay, và P86 so quan hệ ngân sách thay vì hỏi chữ số có mặt (`thuoc-khai-mot-dang-do-mot-neo`) — đã giao — đã nghỉ, giữ sử liệu
 - Thước nhãn-đè-khối cho diagram-design (`thuoc-nhan-de-khoi`)
 - Quy trình Tier B có lối đọc cho kết quả không đo được, kèm phép kiểm máy gắn bên viết với bên đọc (`tier-b-doc-khong-do-duoc`)
 - Luật «lệnh bị công cụ ngắt ≠ lệnh fail» thành MỘT nguồn ở acceptance-gate cho cả đường vòng lặp (workflow nhận qua args) lẫn đường VERIFY độc lập của skill acceptance; đóng bộ đo hành vi bên viết bằng hội đồng phiên sạch (`tool-kill-duong-doc-lap`)
+- Lệnh gộp theo lời của gói điều phối đọc chữ ký bằng vị từ của lõi — chữ ký giữ chỗ («pending», «TBD»…) không còn qua vế chữ ký; gốc lõi đến từ bộ định vị sẵn có của kit (`va-chu-ky-giu-cho-lenh-gop`)
+- Vá bảy chỗ trong chín lỗi kit của đợt nen — eval lệnh chữ có ref là tệp lệnh, ô PASS mang sang được đếm, thẻ in mục trong hợp đồng mức vừa, nhả khoá ghi sự kiện sổ đợt, PR chạm paths của hồ sơ đã ký thì xét lại, và hai cờ vàng (paths vắng, tệp lệnh tự tính điểm rẽ) (`va-loi-dot-nen`)
 - Vào có ô, ra có tên — ý khai thác xong có ô máy đọc (stub opportunity.md), bộ quét /start tách «đang cân nhắc» khỏi «chờ Cổng Đáng» theo ngưỡng đã điền, thẻ nói số ý và tuổi; 7 hạt giống kit nhận ô, trạng thái sống một chỗ (`vao-co-o-ra-co-ten`)
 - Đợt 2 «người về biên» — trạng thái veto-có-dấu-vết cho Cổng Phạm vi T2 và Cổng Bằng chứng xanh-sạch thôi mời ký; sửa đồng bộ ba tầng luật-văn-bản + hook chặn-lúc-ghi + lưới trước-merge (`veto-co-dau-vet`) — đã giao — đã nghỉ, giữ sử liệu
 - Gom luật đọc hồ sơ xưởng về một chỗ — mọi bên đọc phải cho cùng một kết luận (`workspace-reader-unification`) · liên quan: product-map-uat-session
 - Xả stdout trước khi thoát — thẻ cổng và JSON trích của gate-card, và JSON làn đỏ của repin-lane, không còn bị cắt im lặng ở 65 536 byte khi stdout là pipe (`xa-stdout-truoc-khi-thoat`)
+- Vòng gốc «xanh phải được chứng» — thẻ phân biệt tệp vắng với tệp không đọc được và in một khối cho mọi thứ không đọc được, áp luật supersedes dùng chung, và lượt chấm ghi một bảng điều kiện của PASS mà thẻ in mọi hàng chưa đạt, không đổi phán quyết (`xanh-phai-duoc-chung`)
 
 ## Đã nghiệm thu giá trị
 

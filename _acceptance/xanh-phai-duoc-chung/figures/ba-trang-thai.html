@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ba trạng thái của bên đọc và một khối</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Lora', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1080px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+    .sub { color: var(--color-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 840px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Lưu đồ · xanh-phai-duoc-chung · lát A · AC-1 · AC-2 · AC-3</p>
+    <h1>Ba trạng thái của bên đọc và một khối</h1>
+    <p class="sub">Vắng và không đọc được thôi ra cùng một chuỗi rỗng im lặng: thứ không đọc được có tên, và mọi tên gom về một chỗ trên thẻ.</p>
+
+    <svg viewBox="0 0 1040 712" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <style>
+          .nm { font-family: 'Geist', sans-serif; font-size: 12px; font-weight: 600; fill: #2d3142; }
+          .sb { font-family: 'Geist Mono', monospace; font-size: 9px; fill: #4f5d75; }
+          .vx { font-family: 'Geist Mono', monospace; font-size: 9px; fill: #2d3142; }
+          .lb { font-family: 'Geist Mono', monospace; font-size: 9px; fill: #4f5d75; letter-spacing: 0.06em; }
+          .zn { font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 500; fill: #4f5d75; letter-spacing: 0.14em; }
+          .co { font-family: 'Instrument Serif', 'Lora', serif; font-style: italic; font-size: 14px; fill: #4f5d75; }
+          .lg { font-family: 'Geist', sans-serif; font-size: 9px; fill: #4f5d75; }
+        </style>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- Cạnh (vẽ trước nút) -->
+      <line x1="520" y1="96" x2="520" y2="126" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- docTep → có -->
+      <path d="M360 232 V256 Q360 264 352 264 H148 Q140 264 140 272 V302" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- docTep → vắng -->
+      <line x1="520" y1="232" x2="520" y2="302" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- docTep → không đọc được -->
+      <line x1="680" y1="232" x2="680" y2="302" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- không đọc được → khối -->
+      <line x1="800" y1="376" x2="800" y2="526" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- 32 chỗ bắt lỗi → khối -->
+      <line x1="520" y1="564" x2="638" y2="564" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+      <!-- Nhãn cạnh -->
+      <rect x="146" y="280" width="48" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="150" y="292" class="lb">CÒN LẠI</text>
+      <rect x="526" y="260" width="92" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="530" y="272" class="lb">ENOENT·ENOTDIR</text>
+      <rect x="686" y="260" width="92" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="690" y="272" class="lb">QUÁ TRẦN · LỖI</text>
+      <rect x="806" y="444" width="64" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="810" y="456" class="lb">DANH SÁCH</text>
+      <rect x="550" y="542" width="60" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="580" y="554" class="lb" text-anchor="middle">NỐI KHỐI</text>
+
+      <!-- Bắt đầu: 51 chỗ gọi read(p) -->
+      <rect x="400" y="40" width="240" height="56" rx="28" fill="#f5f5f5"/>
+      <rect x="400" y="40" width="240" height="56" rx="28" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="520" y="64" class="nm" text-anchor="middle">51 chỗ gọi read(p)</text>
+      <text x="520" y="82" class="sb" text-anchor="middle">không chỗ gọi nào phải sửa</text>
+
+      <!-- docTep(p) — bộ đọc chung mới -->
+      <polygon points="200,180 240,128 800,128 840,180 800,232 240,232" fill="#f5f5f5"/>
+      <polygon points="200,180 240,128 800,128 840,180 800,232 240,232" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="520" y="152" class="nm" text-anchor="middle">docTep(p)</text>
+      <text x="520" y="172" class="vx" text-anchor="middle">ENOENT/ENOTDIR → vắng</text>
+      <text x="520" y="188" class="vx" text-anchor="middle">quá trần (1 MB chữ / 16 MB *.jsonl) hoặc lỗi khác → không đọc được</text>
+      <text x="520" y="204" class="vx" text-anchor="middle">còn lại → có</text>
+      <text x="520" y="222" class="sb" text-anchor="middle" style="fill:#ba4513">lib/doc-tep.cjs · MỚI</text>
+
+      <!-- có -->
+      <rect x="40" y="304" width="200" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="40" y="304" width="200" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="140" y="334" class="nm" text-anchor="middle">có</text>
+      <text x="140" y="352" class="sb" text-anchor="middle">nội dung như cũ</text>
+
+      <!-- vắng -->
+      <rect x="280" y="304" width="320" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="280" y="304" width="320" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="440" y="328" class="nm" text-anchor="middle">vắng</text>
+      <text x="440" y="346" class="sb" text-anchor="middle">chuỗi rỗng, không dòng nào</text>
+      <text x="440" y="362" class="sb" text-anchor="middle">(thẻ như cũ)</text>
+
+      <!-- không đọc được -->
+      <rect x="640" y="304" width="320" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="640" y="304" width="320" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="800" y="328" class="nm" text-anchor="middle">không đọc được</text>
+      <text x="800" y="346" class="sb" text-anchor="middle">chuỗi rỗng + ghi vào danh sách</text>
+      <text x="800" y="362" class="sb" text-anchor="middle">KHONG_DOC · một dòng mỗi đường dẫn</text>
+
+      <!-- 32 chỗ bắt lỗi -->
+      <rect x="160" y="528" width="360" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="160" y="528" width="360" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="340" y="552" class="nm" text-anchor="middle">32 chỗ bắt lỗi</text>
+      <text x="340" y="570" class="sb" text-anchor="middle">nối khối → ghiLoi(mã)</text>
+      <text x="340" y="586" class="sb" text-anchor="middle">im đúng (bảng rà)</text>
+      <text x="160" y="628" class="co">im đúng: chỗ ấy đã có tên ở nơi khác trên thẻ — mỗi chỗ một hàng ở bảng rà.</text>
+
+      <!-- MỘT khối Thẻ không đọc được — tô nổi -->
+      <rect x="640" y="528" width="320" height="72" rx="6" fill="#f5f5f5"/>
+      <rect x="640" y="528" width="320" height="72" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="800" y="552" class="nm" text-anchor="middle">MỘT khối Thẻ không đọc được</text>
+      <text x="800" y="570" class="sb" text-anchor="middle">cuối thẻ, cả hai cổng — hồ sơ đã ký giữ cách đọc cũ</text>
+      <text x="800" y="586" class="sb" text-anchor="middle">data-khoi="khong-doc" · --extract: khong_doc</text>
+
+      <!-- Chú giải -->
+      <line x1="40" y1="656" x2="1000" y2="656" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="688" class="zn">CHÚ GIẢI</text>
+      <rect x="140" y="676" width="28" height="16" rx="8" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="176" y="688" class="lg">đầu vào</text>
+      <polygon points="244,684 252,676 276,676 284,684 276,692 252,692" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="292" y="688" class="lg">điều kiện</text>
+      <rect x="368" y="676" width="28" height="16" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="404" y="688" class="lg">trạng thái / nguồn</text>
+      <rect x="512" y="676" width="28" height="16" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="548" y="688" class="lg">mới — bộ đọc chung và khối khong-doc</text>
+      <line x1="752" y1="684" x2="780" y2="684" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <text x="788" y="688" class="lg">nhánh</text>
+    </svg>
+  </div>
+</body>
+</html>

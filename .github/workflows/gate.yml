@@ -32,7 +32,7 @@ jobs:
           - { ten: 'plugins vung 1', zsh: false, lenh: 'bash tests/plugins/run-tests.sh --manh vung:1' }
           - { ten: 'plugins vung 2', zsh: false, lenh: 'bash tests/plugins/run-tests.sh --manh vung:2' }
           - { ten: 'plugins vung 3', zsh: false, lenh: 'bash tests/plugins/run-tests.sh --manh vung:3' }
-          - { ten: 'hooks + workflows + ban do', zsh: false, lenh: 'bash tests/hooks/run-tests.sh && bash tests/workflows/run-tests.sh && node scripts/product-map.mjs --root . --check' }
+          - { ten: 'hooks + workflows + ban do', zsh: false, lenh: 'bash tests/hooks/run-tests.sh && bash tests/workflows/run-tests.sh && node plugins/acceptance-gate/scripts/product-map.mjs --root . --check' }
           - { ten: 'dieu-phoi', zsh: false, lenh: 'bash tests/bo-chay.sh node && node --test --test-reporter=tap "tests/dieu-phoi/**/*.test.mjs"' }
     steps:
       # fetch-depth: 0 — nhiều ca đọc lịch sử git (bản base từ commit cũ, product-map --check hỏi lần xoá).
@@ -54,16 +54,37 @@ jobs:
       - name: ${{ matrix.ten }}
         run: ${{ matrix.lenh }}
 
+  # ── Khung kho (hồ sơ nang-repo-setup-0-10-4) — chạy ở MỌI sự kiện, không điều kiện ──────────────────────────
+  # Tệp khai chợ + tệp khai plugin (plugin_lint.py) và dấu xung đột còn sót của một lần nâng repo-setup
+  # (upgrade_markers.py). Chỉ thư viện chuẩn Python, không cần Node. Đứng ở job riêng, không chen vào ma trận
+  # mảnh: ca LKN-AC1 đòi ma trận khớp đúng lượt trọn. `tests` chờ job này và đỏ theo nó.
+  khung:
+    name: khung
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: tệp khai chợ và tệp khai plugin
+        run: python3 tools/plugin_lint.py
+      - name: dấu xung đột của lần nâng repo-setup
+        run: python3 tools/upgrade_markers.py
+
   # ── Kiểm bắt buộc `tests` (luật nhánh chính đòi đúng tên này) ─────────────────────────────────────────────
   # PR: GOM kết quả các mảnh. `if: always()` là bắt buộc — thiếu nó, một mảnh đỏ làm việc này bị BỎ QUA, và
   #     việc bị bỏ qua được GitHub tính là ĐẠT khi xét kiểm bắt buộc: PR đỏ vẫn gộp được.
   # Đẩy lên nhánh chính: chạy TRỌN năm bộ không chia mảnh như trước — lỗi chỉ lộ khi chạy trọn không lọt.
   tests:
     name: tests
-    needs: [manh]
+    needs: [manh, khung]
     if: always()
     runs-on: ubuntu-latest
     steps:
+      # Không điều kiện sự kiện: khung đỏ (hay bị bỏ qua) chặn cả PR lẫn lần đẩy lên nhánh chính.
+      - name: gom kết quả khung
+        env:
+          KET_QUA_KHUNG: ${{ needs.khung.result }}
+        run: |
+          echo "kết quả khung: $KET_QUA_KHUNG"
+          if [ "$KET_QUA_KHUNG" != success ]; then echo "::error::khung không xanh (kết quả: $KET_QUA_KHUNG)"; exit 1; fi
       - name: gom kết quả các mảnh (PR)
         if: github.event_name == 'pull_request'
         env:
@@ -106,9 +127,9 @@ jobs:
       # cổng người hứa với người ký rằng "CI bắt drift" — bước này là chỗ lời hứa đó có thật.
       - name: bản đồ sản phẩm khớp hồ sơ xưởng
         if: github.event_name == 'push'
-        run: node scripts/product-map.mjs --root . --check
+        run: node plugins/acceptance-gate/scripts/product-map.mjs --root . --check
 
-  # design-floor bước 1 — hợp đồng nhập cho mã Design OS sẽ vendor (design-floor/HOP-DONG-NHAP.md).
+  # design-floor bước 1 — hợp đồng nhập cho mã Design OS sẽ vendor (plugins/acceptance-gate/design-floor/HOP-DONG-NHAP.md).
   # Job riêng vì nó cần mạng: lấy ĐÚNG commit upstream đã ghim (sparse, depth 1) + deps runtime của nó,
   # dựng `ui` bằng esbuild rồi chấm. 0 token. Giới hạn đã khai là xfail CHẶT: đỏ đúng chữ ký thì xanh,
   # upstream sửa xong mà giới hạn còn khai thì ĐỎ (XPASS) — gỡ giới hạn ở khối máy của hợp đồng.
@@ -184,7 +205,7 @@ jobs:
             echo "T1_ESCAPE_FLAG=--no-t1-escape" >> "$GITHUB_ENV"
           fi
       - name: pre-merge check (evidence + signoff + stale + run-log)
-        run: bash scripts/pre-merge-check.sh . $T1_ESCAPE_FLAG
+        run: bash plugins/acceptance-gate/scripts/pre-merge-check.sh . $T1_ESCAPE_FLAG
       # ── Răng T1-escape — chỉ trên pull_request ───────────────────────────
       # Mọi PR chạm path T3 (hooks/ lib/ pre-merge-check.sh recheck-evidence.cjs)
       # phải kèm artifact `_acceptance/<slug>/`. Lý do chỉ chạy trên
@@ -197,7 +218,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           set -o pipefail
-          out="$(bash scripts/pre-merge-check.sh . --base "origin/${{ github.base_ref }}" 2>&1)" || st=$?
+          out="$(bash plugins/acceptance-gate/scripts/pre-merge-check.sh . --base "origin/${{ github.base_ref }}" 2>&1)" || st=$?
           printf '%s\n' "$out"
           # base ĐÃ KHAI mà không resolve nay là VIOLATION [scope] + exit 2
           # (fail-closed, tự truyền qua exit st). Nhánh "backstop skipped"

@@ -127,7 +127,7 @@ export function kiemManh(yml, K) {
     'bash tests/hooks/run-tests.sh',
     'bash tests/workflows/run-tests.sh',
     'node --test --test-reporter=tap "tests/dieu-phoi/**/*.test.mjs"',
-    'node scripts/product-map.mjs --root . --check',
+    'node plugins/acceptance-gate/scripts/product-map.mjs --root . --check',
   ]);
   const boQua = new Set(['bash tests/bo-chay.sh node']);
   for (const l of can) if (!co.has(l)) { const m = /--manh (\S+)$/.exec(l); return `mảnh thiếu: ${m ? m[1] : l}`; }
@@ -151,7 +151,7 @@ export function kiemTron(yml) {
     scripts: 'bash tests/scripts/run-tests.sh', hooks: 'bash tests/hooks/run-tests.sh',
     plugins: 'bash tests/plugins/run-tests.sh', workflows: 'bash tests/workflows/run-tests.sh',
     'dieu-phoi': 'node --test --test-reporter=tap "tests/dieu-phoi/**/*.test.mjs"',
-    'bản đồ': 'node scripts/product-map.mjs --root . --check',
+    'bản đồ': 'node plugins/acceptance-gate/scripts/product-map.mjs --root . --check',
   };
   for (const [bo, lenh] of Object.entries(can)) if (!runs.includes(lenh)) return `lượt trọn thiếu bộ: ${bo}`;
   return { so: runs.length };
@@ -314,14 +314,15 @@ await ca('LKN-AC3', () => {
   return 'failure → đỏ · cancelled → đỏ · success → xanh';
 });
 await ca('LKN-AC3-do-always', () => {
-  const kim = "    needs: [manh]\n    if: always()\n";
+  // `tests` chờ cả job `khung` (hồ sơ nang-repo-setup-0-10-4) — kim ghim đúng dòng needs hiện có.
+  const kim = "    needs: [manh, khung]\n    if: always()\n";
   motLan(YML, kim, 'if: always() của việc gom');
-  phaiDo(kiemGom(YML.replace(kim, "    needs: [manh]\n")), 'việc gom bị bỏ qua khi mảnh đỏ — PR đỏ vẫn gộp được');
+  phaiDo(kiemGom(YML.replace(kim, "    needs: [manh, khung]\n")), 'việc gom bị bỏ qua khi mảnh đỏ — PR đỏ vẫn gộp được');
 });
 await ca('LKN-AC3-do-needs', () => {
-  const kim = "    needs: [manh]\n";
+  const kim = "    needs: [manh, khung]\n";
   motLan(YML, kim, 'needs của việc gom');
-  phaiDo(kiemGom(YML.replace(kim, '')), 'việc gom không chờ mảnh');
+  phaiDo(kiemGom(YML.replace(kim, "    needs: [khung]\n")), 'việc gom không chờ mảnh');
 });
 
 // AC-4: ma trận mười hai hàng viết trước

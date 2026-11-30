@@ -51,8 +51,12 @@ lệnh nào: bản sao thứ hai là bản sao sẽ trôi.
 
 Tối thiểu (chỉ gate, không vòng lặp): cài marketplace + `acceptance-gate` là đủ.
 
-> Repo `phanlemanh/acceptance-gate-kit` là **public** — không cần xin quyền đọc.
+> Repo `phanlemanh/delivery-loop` là **public** — không cần xin quyền đọc.
 > Sau khi cài, mở phiên Claude Code mới để runtime nạp plugin.
+
+**Đang ở kit cũ (chợ `acceptance-gate-kit`, bản 2.39 trở về trước)?** Từ 3.0.0 kit sống ở kho `delivery-loop`.
+Cài chợ mới không tự chuyển kho đang dùng: nó thêm plugin mới cạnh plugin cũ, và một phiên có thể nạp cả hai bản.
+Các bước chuyển — tệp khai plugin của kho, lượt kiểm tự động, tên lệnh đã đổi — ở **GUIDE §5.4 «Chuyển từ chợ cũ»**.
 
 ## Cập nhật plugin (quan trọng với cả đội)
 
@@ -93,6 +97,10 @@ bước checkout (shallow clone mặc định làm base không resolve, gate exi
 Chỉ copy mỗi `pre-merge-check.sh` là repo âm thầm **mất lớp re-check** evidence
 đã commit (chống report bị sửa tay sau hook). Job chạy trên `push` (không phải
 PR) cần thêm `--no-t1-escape` — xem GUIDE §5.3.
+
+**Cách gộp:** kho gộp PR bằng commit gộp (merge commit), không squash — bộ đo ký → gộp và lệnh gộp
+của gói điều phối cần nó. Kho dùng `repo-setup` từ 0.10.3 khai `merge_method: merge` trong
+`governance/autonomy.yaml` — xem GUIDE §5.3.
 
 **Repo có web UI:** chạy thêm `npm i -D jsdom` — design gate chạy chế độ DOM
 cần jsdom; thiếu nó mọi eval design sẽ ra `BLOCKED`. Ngoài ra skill
@@ -164,10 +172,10 @@ trả lời mua bằng giá một vòng dựng, không phải thất bại của
 **Duyệt Cổng 1 nhanh:** `/acceptance-gate:approve <slug>` · **Ký Cổng 2:** `/acceptance-gate:signoff <slug>` ·
 **Đo sức khoẻ cổng:** `/acceptance-gate:acceptance-report` (verdict mix, số vòng verify, vệ sinh gate)
 
-**Chạy nhiều hàng song song (gói dieu-phoi, bật theo kho):** khai ổ cắm `dieu_phoi.goi_dot` một lần,
-rồi `/dieu-phoi:mo-dot <tên>` mở đợt (duyệt thẻ khởi tạo là đi) · `/dieu-phoi:xem` xem đợt ở bất kỳ
-phiên nào · `/dieu-phoi:dong-dot` đóng đợt · `/dieu-phoi:tiep-tuc` nối lại sau khi app khởi động lại hay
-hết ngữ cảnh · `/dieu-phoi:ban-giao` bàn giao trước khi đổi tài khoản (rồi `/dieu-phoi:tiep-tuc` ở tài khoản kia).
+**Chạy nhiều hàng song song (plugin dispatch, bật theo kho):** khai ổ cắm `dieu_phoi.goi_dot` một lần,
+rồi `/dispatch:open <tên>` mở đợt (duyệt thẻ khởi tạo là đi) · `/dispatch:status` xem đợt ở bất kỳ
+phiên nào · `/dispatch:close` đóng đợt · `/dispatch:resume` nối lại sau khi app khởi động lại hay
+hết ngữ cảnh · `/dispatch:handoff` bàn giao trước khi đổi tài khoản (rồi `/dispatch:resume` ở tài khoản kia).
 Chi tiết: GUIDE §6.6.
 
 ---
@@ -264,4 +272,4 @@ luôn vào gói Cổng 2.
 
 ---
 
-Chi tiết kỹ thuật: [README.md](README.md) · feature-loop: [feature-loop/README.md](feature-loop/README.md) · Thiết kế: [docs/specs/](docs/superpowers/specs/2026-06-10-acceptance-gate-kit-design.md)
+Chi tiết kỹ thuật: [README.md](README.md) · feature-loop: [plugins/feature-loop/README.md](plugins/feature-loop/README.md) · Thiết kế: [docs/specs/](docs/superpowers/specs/2026-06-10-acceptance-gate-kit-design.md)

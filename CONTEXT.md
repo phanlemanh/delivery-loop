@@ -110,7 +110,9 @@ _Avoid_: «giả lập UAT» (máy không phán giá trị), test log, hồ sơ 
 View máy sinh `PRODUCT-MAP.md` ở gốc repo — vẽ từ hồ sơ xưởng bởi
 `product-map.mjs`, kiểm bằng `--check` (view phải khớp hồ sơ). Trạng
 thái vắng mặt phân biệt "đã xoá" với "chưa bật" theo bảng nhãn chung trong
-`lib/workspace-record.cjs`.
+`lib/workspace-record.cjs`. Kho khai `ban_do.ngoai_git: true` thì bản đồ và trang lộ trình **vẽ tại chỗ**, không
+được git theo dõi (trạng thái `ve-tai-cho`); khai thêm `ban_do.nhanh_ve` thì một job sau gộp đẩy hai view lên
+**nhánh view** cho bên đọc qua git (hồ sơ `tep-chung-khong-chan-gop`).
 _Avoid_: roadmap, dashboard; sửa tay (nó là view, sửa hồ sơ rồi vẽ lại).
 
 **Lộ trình**:
@@ -269,6 +271,15 @@ _Avoid_: sign (đó là Gate 2), duyệt tự động.
 Động từ của Gate 2 + trường `human_signoff`: người phát ngôn, máy ghi hộ rồi
 commit một lượt; trách nhiệm đọc ở forge. Viết liền.
 _Avoid_: sign-off, approval (đó là Gate 1).
+
+**Lời gộp**:
+Vế của câu ký Cổng Bằng chứng nói PR có được gộp sau chữ ký không — «gộp: khi CI xanh» hoặc «gộp: chưa» (danh sách
+đóng `GATE-ONESHOT-GOP`). Chỉ có ở kho khai `feature_loop.gop_theo_loi_ky: true`: thẻ điền sẵn ô gộp như một dòng báo,
+lệnh ký chép nguyên văn trọn câu người gõ thành một dòng sổ `loi_gop` cùng commit với chữ ký, và lệnh gộp của gói điều
+phối (`gop --theo-loi`) tự đọc lại câu ấy trên đầu nhánh của PR rồi mới gộp. Lời gộp không có chữ ký trong cùng câu thì
+vô nghĩa; hồ sơ máy đã thông không có lời gộp (ADR 0029).
+_Avoid_: «tự gộp» (đó là `--auto` của GitHub, kit không dùng); coi ô điền sẵn là chữ quyết máy viết hộ; đoán lời gộp
+từ câu gõ ngoài danh sách đóng.
 
 **Máy đã thông** (`machine-cleared`):
 Trạng thái KẾT của làn V: máy qua Cổng Bằng chứng bằng sáu điều kiện xanh-sạch,
@@ -570,7 +581,8 @@ _Avoid_: heartbeat, «phiên còn sống» khi chỉ có nhịp (nói «có nh�
 Dừng đợt ở ranh giới trước khi đổi tài khoản Claude: bộ phát lịch ngừng cấp lượt (pha `dang-ban-giao`), mỗi
 thợ commit WIP và báo xong (`ban-giao-xong`), máy dựng `ban-giao.json` từ git và thư mục đợt rồi chuyển sang
 `cho-tiep-tuc`; tài khoản kia nối lại bằng `/dieu-phoi:tiep-tuc`. Kích hoạt bằng lệnh `/dieu-phoi:ban-giao`
-hoặc tự động khi mức dùng chạm ngưỡng `han_muc` của đợt.
+hoặc tự động khi mức dùng chạm ngưỡng `han_muc` của đợt. Lúc nối lại, lệnh **đối soát** bản bàn giao đang mở với hiện
+trạng từng dãy và chỉ nói chỗ lệch; dãy chưa đẩy nhánh được gọi tên «CHƯA ĐẨY».
 _Avoid_: «vật tạo ra bàn giao» (sáu thứ vật tự phát ra — nghĩa khác, CLAUDE.md), «handover» khi nói về một vòng
 feature-loop, «tạm dừng» (pha khác — chữ của người).
 

@@ -1,0 +1,39 @@
+{
+  "feature_plain": "Bảy chỗ vá để màu xanh của lượt chấm, của thẻ Cổng Bằng chứng và của cổng trước khi gộp nói đúng sự thật ở mọi kho dùng kit, và để giám sát đợt thấy được lúc một khoá được nhả.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ tự ghi nguồn của mỗi phép đo viết bằng lệnh chữ là đúng tệp lệnh nó gọi, và nói thẳng «không có nguồn» khi lệnh không gọi tệp nào — bước tổng hợp hết đường tự bịa (lỗi C1)."},
+    {"id": "AC-2", "p": "Sẽ đếm đúng phép đo mang kết quả từ lượt chấm trước là đạt, kèm một cờ vàng nói lượt này không chạy lại nó (lỗi C2)."},
+    {"id": "AC-3", "p": "Sẽ in lên thẻ của hồ sơ đang trình ký các lỗi mức vừa nằm trong hợp đồng mà máy không tự trả lại — phán quyết vẫn như cũ (lỗi C3)."},
+    {"id": "AC-4", "p": "Sẽ ghi một dòng vào sổ đợt mỗi lần một phiên nhả khoá, để giám sát đếm được lượt nào đã xong (lỗi C4)."},
+    {"id": "AC-5", "p": "Sẽ bắt xét lại bằng chứng của hồ sơ đã ký khi PR vừa sửa sổ quyết định của nó vừa đổi chính tệp mà phép đo của nó đo (lỗi C8 nửa hẹp)."},
+    {"id": "AC-6", "p": "Sẽ báo một dòng khi một phép đo khai đo một tệp không có trong kho — chỉ báo, không chặn (lỗi C6)."},
+    {"id": "AC-7", "p": "Sẽ báo một dòng khi tệp lệnh của phép đo tự tính điểm rẽ nhánh, thứ làm phép đo xanh rỗng sau khi gộp — chỉ báo, không chặn (lỗi C7)."},
+    {"id": "AC-8", "p": "Sẽ ghi lại lần sửa này vào quyết định cũ về luật bằng chứng (mục «Sửa»), ghi hạt giống cho lỗi C5, và thêm câu trỏ cờ C7 vào chỉ dẫn viết phép đo."},
+    {"id": "AC-9", "p": "Sẽ để nguyên thẻ của mọi hồ sơ đã ký: ba khối mới chỉ hiện ở hồ sơ đang trình ký, và các bộ kiểm hiện có của thẻ vẫn xanh."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "Không làm C9 (đường dẫn quy trình soát riêng thành khoá cấu hình) — để vòng sổ khoá V2a."},
+    {"id": "OOS-2", "p": "Không làm C5 (lượt chấm chạy tiếp bị móc chặn) — chỉ ghi hạt giống, mở khi có số đo nhả khoá."},
+    {"id": "OOS-3", "p": "Không đổi C8 nửa rộng: hồ sơ không có tệp nào trong PR vẫn không bị xét lại — kit ghim lại theo mốc, không theo từng lần gộp."},
+    {"id": "OOS-4", "p": "Không dựng đường kit đưa mốc so cho lệnh đo — chỉ ghi hạt giống."},
+    {"id": "OOS-5", "p": "Không đụng các mục B1–B8 của PR #40, không sửa kho tiêu thụ nào, không cắt thẻ hay phát hành."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Mọi dạng phép đo đều có ca: lệnh trong cấu hình, lệnh chữ gọi tệp, lệnh chữ gọi tệp đuôi lạ, lệnh không gọi tệp, nguồn tự khai (AC-1 nguồn phép đo, AC-7 điểm rẽ)."},
+    {"i": 1, "p": "Ô phán quyết của bảng: đạt thường, mang sang đúng khuôn mới, mang sang viết tay đời cũ, và ô không đạt vẫn không được đếm (AC-2 ô mang sang)."},
+    {"i": 2, "p": "Lỗi trong hợp đồng: không có, mức vừa khi phán quyết đạt, sổ đời cũ viết tự do (AC-3 thẻ in lỗi mức vừa)."},
+    {"i": 3, "p": "Khoá đợt: có khoá, không có khoá, và các bên đọc sổ đợt không đổi kết quả (AC-4 nhả khoá ghi sổ)."},
+    {"i": 4, "p": "PR so với hồ sơ đã ký: chỉ sửa chữ, sửa chữ cùng tệp được đo, chỉ tệp được đo, không chạm gì (AC-5 xét lại)."},
+    {"i": 5, "p": "Tệp phép đo khai: có trong kho, không có, nằm trong thư mục bằng chứng của chính hồ sơ (AC-6 tệp khai vắng)."},
+    {"i": 6, "p": "Tệp lệnh: tự tính điểm rẽ, dùng mốc được đưa, chỉ nhắc trong chú thích (AC-7 điểm rẽ)."},
+    {"i": 7, "p": "Hồ sơ đã ký giữ nguyên thẻ, và tài liệu được ghi đủ (AC-9 không đổi mặc định, AC-8 tài liệu)."},
+    {"i": 8, "p": "Để sau: C9, C5, đường đưa mốc so; không bao giờ: C8 nửa rộng, vì nó kéo 76–83 % số lần gộp ở mọi kho vào xét lại."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Bộ đo C1 dừng ở tệp chuẩn bị lượt chấm, chưa chứng bước tổng hợp thật sự ghi đúng nguồn — đã sửa: máy tự chốt nguồn trong từng khối báo cáo và có ca chạy thật bước tổng hợp với tác tử ghi sai."},
+    {"i": 1, "p": "Khối lỗi mức vừa chưa nói có hiện trên hồ sơ đã ký không — đã sửa: chỉ hiện ở hồ sơ đang trình ký, có ca cho hồ sơ đã ký và bản phá thử."},
+    {"i": 2, "p": "Lối A/B của câu C8 chưa có ca đo — đã sửa: thêm ca sửa tệp cấu hình chung cùng sổ quyết định, ghim theo lối anh chọn."},
+    {"i": 3, "p": "Vài lựa chọn máy ghi là tự quyết thực ra còn lối khác sống (bỏ đường nền, bỏ C5/C9) — đã sửa: chuyển thành câu hỏi cho anh, hoặc trích đúng luật kho."},
+    {"i": 4, "p": "Lệnh gọi tệp đuôi mà bên đọc không nhận chưa có ca — đã sửa: thêm ca và bản phá thử."}
+  ]
+}

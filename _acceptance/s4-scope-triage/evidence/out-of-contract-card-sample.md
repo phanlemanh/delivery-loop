@@ -10,15 +10,13 @@ Mục
 Người dùng gặp gì
 Máy đề xuất
 Căn cứ
-Cần anh quyết
-Ngoài-2
-Tiện ích cài đúng theo hướng dẫn trong tài liệu vẫn bị nhận nhầm là đã dời chỗ, nên lần cập nhật sau có thể bị gỡ đi.
-Máy đề xuất: tách thành một việc riêng.
-chưa có căn cứ
-Máy khuyên — chỉ đổi khi anh nghĩ khác
 Ngoài-1
 Bấm "Cập nhật" có thể làm mất tiện ích đang cài, nếu mạng hỏng giữa chừng thì kết quả là "đã gỡ cài" chứ không phải bản mới.
 Máy đề xuất: ghi vào hạn chế đã biết rồi ship.
+chưa có căn cứ
+Ngoài-2
+Tiện ích cài đúng theo hướng dẫn trong tài liệu vẫn bị nhận nhầm là đã dời chỗ, nên lần cập nhật sau có thể bị gỡ đi.
+Máy đề xuất: tách thành một việc riêng.
 chưa có căn cứ
 Mỗi mục: ghi Known limits · mở hợp đồng mới · nâng phạm vi sửa ngay — đổi bằng dòng lệnh ký.
 2/2 mục chưa có căn cứ — hồ sơ chấm bằng bản kit trước khi có trường này; lý do của đề xuất nằm trong review-findings.md nếu có

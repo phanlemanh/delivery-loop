@@ -1,8 +1,8 @@
-# Hướng dẫn sử dụng đầy đủ — Acceptance-Gate Kit
+# Hướng dẫn sử dụng đầy đủ — Delivery Loop
 
 > Đọc nhanh 5 phút → [QUICKSTART.md](QUICKSTART.md). Tài liệu này là **bản đầy đủ**:
 > kiến trúc, cài đặt, vận hành hằng ngày, tra cứu enforcement, xử lý sự cố và tinh chỉnh.
-> Khớp phiên bản: acceptance-gate 2.39.0 · feature-loop 2.39.0 · diagram-design 2.7.1 · dieu-phoi 2.39.0.
+> Khớp phiên bản: acceptance-gate 3.3.0 · feature-loop 3.3.0 · diagram-design 3.0.0 · dieu-phoi 3.3.0.
 
 ## Mục lục
 
@@ -628,12 +628,12 @@ Repo dựng trước 1.31.0 không tự bật: các thân cổng đọc `t1_skip
 thấy `PRODUCT-MAP.md` thì **bỏ qua** bước vẽ lại và in hai dòng chỉ cách bật.
 Không có bước này thì chính commit chữ ký làm bằng chứng cũ đi và merge kẹt.
 
-**Kho cài gói `road-map`** (hồ sơ kho-moi-cai-goi-road-map): chạy `/acceptance-gate:acceptance-init` (an toàn trên kho
+**Kho cài plugin `roadmap`** (hồ sơ kho-moi-cai-goi-road-map): chạy `/acceptance-gate:acceptance-init` (an toàn trên kho
 đã có cấu hình) — bước 5d làm sẵn mọi việc dưới đây: tệp `docs/plan/lo-trinh.json` rỗng đúng khuôn, khoá, miễn trừ,
-bản chép CI, trang. Chỉ khi `.claude/settings.json` của kho bật `road-map`; kho không cài gói thì không đổi byte nào.
+bản chép CI, trang. Chỉ khi `.claude/settings.json` của kho bật `roadmap`; kho không cài plugin thì không đổi byte nào.
 
 **Kho cam kết có lộ trình — chặn mở việc ngoài kế hoạch** (hồ sơ kho-cam-ket-co-lo-trinh, nấc 4 + nấc 3 của ADR 0025).
-Mặc định TẮT. Kho bật bằng hai điều kiện cùng lúc: gói `road-map` cài cho cả đội (`--scope project`, tức bật ở
+Mặc định TẮT. Kho bật bằng hai điều kiện cùng lúc: plugin `roadmap` cài cho cả đội (`--scope project`, tức bật ở
 `.claude/settings.json` — `settings.local.json` và phạm vi người dùng không tính) và một dòng `chan: true` (khoá `lo_trinh.chan`) trong khối
 `lo_trinh:` của `_acceptance/config.yaml`. Khi bật: (1) ghi `contract.md` hay `opportunity.md` mở một hồ sơ MỚI không thuộc
 hàng nào bị chặn lúc ghi, thông điệp nêu hai lối — mở từ một hàng, hoặc để máy thêm hàng; (2) lưới trước-merge chặn hồ sơ
@@ -657,7 +657,7 @@ lo_trinh:
 dương hoặc cặp `[thấp, cao]`; sai dạng thì trang có cờ và hàng coi như chưa khai. Đường đọc-cũ: hàng thiếu khoá: máy tự ước
 — theo luật (T2 4–7 · T3 7–10 · hàng nhóm `phat-hanh` là phần cắt bản 1,5–2), hoặc theo số đo khi kho đã có từ năm vòng
 cùng hạng mang dòng `gio-may` — và trang đếm số hàng máy tự ước trong một dòng. Mốc cộng giờ máy các hàng chưa giao, cộng
-gộp 1–1,5 mỗi hàng và cắt bản ở mốc phát hành; `ngay` của mốc đọc là MỤC TIÊU. `lo-trinh.mjs --xem` (lệnh xem bản đồ của gói road-map) in ngày bắt đầu và hoàn tất
+gộp 1–1,5 mỗi hàng và cắt bản ở mốc phát hành; `ngay` của mốc đọc là MỤC TIÊU. `lo-trinh.mjs --xem` (lệnh xem bản đồ của plugin `roadmap`) in ngày bắt đầu và hoàn tất
 dự kiến; `--mo-o` đóng băng dự báo vào `_acceptance/<slug>/du-bao.json`; bước đo vòng (khối `S4-DO-VONG` của feature-loop)
 ghi giờ máy và token thật; `lo-trinh.mjs --do-lech` so dự báo đóng băng với ngày khép thật.
 
@@ -712,7 +712,48 @@ chạy driver của máy nên trên web PR vẫn báo xung đột ở hai tệp 
 trước khi nhánh có hai dòng vẫn xung đột ở lần gộp đầu. Bật không bớt lần gộp lại khi nhánh chính dời, chỉ bớt phần gỡ tay.
 Kho không khai thì không có gì đổi.
 
-Từ vòng `lo-trinh-cat-luot` (lát 2): **cắt lượt** — skill `/acceptance-gate:cat-luot` biến một bản phạm
+**Hai view rời git — PR thôi chạm chúng, bật theo lựa chọn** (vòng `tep-chung-khong-chan-gop`). Kho khai
+`ban_do.ngoai_git: true` thì `PRODUCT-MAP.md` và `LO-TRINH.html` không còn được git theo dõi: bốn lệnh cổng vẫn vẽ lại tại
+chỗ nhưng không đưa chúng vào commit, nên PR không còn xung đột ở hai tệp — cả ở máy lẫn trên web của forge — và lối gộp
+không-trùng-tệp của gói điều phối dùng được. `--check` khi bật đo đúng vật của chế độ này: hai tệp không trong git, bị
+`.gitignore` bỏ qua, và vẽ được từ nguồn; sửa hồ sơ mà không vẽ lại không làm đỏ. Bật bằng ba bước, trong MỘT PR:
+<!-- <<<BAN-DO-NGOAI-GIT -->
+```
+printf 'PRODUCT-MAP.md\nLO-TRINH.html\n' >> .gitignore
+git rm --cached -- PRODUCT-MAP.md LO-TRINH.html
+printf 'ban_do:\n  ngoai_git: true\n' >> _acceptance/config.yaml
+```
+<!-- BAN-DO-NGOAI-GIT>>> -->
+**Kho có bên đọc hai view qua git hay forge** (một trang đọc tệp qua GitHub, một workflow chạy khi tệp đổi — đo 21/11:
+`crm-onehub` có cả hai) PHẢI khai thêm nhánh view và dán job sau gộp dưới đây trong CÙNG PR bật, rồi trỏ bên đọc sang
+nhánh ấy; không thì bên đọc mất nguồn. Kho bật mà không khai nhánh view thì `--check` in một dòng cảnh báo. Job vẽ hai view
+từ nhánh chính và đẩy chúng thành một commit lên nhánh view (không đổi nhánh chính; view không đổi thì không đẩy) — nhánh
+view không được nằm trong luật khoá nhánh của kho:
+<!-- <<<BAN-DO-NHANH-VE -->
+```yaml
+# _acceptance/config.yaml:   ban_do:  ngoai_git: true  ·  nhanh_ve: ban-do
+# .github/workflows/ban-do.yml
+on:
+  push:
+    branches: [main]          # nhánh mặc định của kho
+permissions:
+  contents: write
+concurrency: { group: ban-do, cancel-in-progress: false }
+jobs:
+  ve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - run: node scripts/product-map.mjs --root . --day-nhanh-ve   # bản chép của kho; không có thì đường gói
+```
+<!-- BAN-DO-NHANH-VE>>> -->
+Giới hạn: PR mở trước lần bật vẫn vấp một lần (sửa ↔ xoá) ở lần gộp đầu; kho bật không còn đọc hai view trên web ở nhánh
+chính — đọc ở nhánh view, hoặc vẽ tại chỗ.
+
+Từ vòng `lo-trinh-cat-luot` (lát 2): **cắt lượt** — skill `/acceptance-gate:scope-slice` biến một bản phạm
 vi (tệp markdown trong git, khuôn `skills/acceptance/references/pham-vi-template.md`) thành hàng và
 chân trời của lộ trình, mỗi hàng mang `dot` và `phu`. Răng `scripts/cat-luot.mjs --pham-vi <tệp>
 --lo-trinh <tệp>` chỉ đọc: mỗi mã ở đúng một chỗ cùng đợt, chân trời có lý do, hàng cùng đợt qua khuôn
@@ -873,17 +914,17 @@ Repo đã chạy `/acceptance-gate:acceptance-init` **khai sẵn bộ plugin** t
 (khoá `extraKnownMarketplaces` + `enabledPlugins`), nên chỉ **máy đầu tiên** của một
 repo phải cài tay đủ để chạy init; **máy sau** mở repo là Claude Code nhắc bật đúng bộ:
 
-- acceptance-gate@acceptance-gate-kit
-- feature-loop@acceptance-gate-kit
-- diagram-design@acceptance-gate-kit
+- acceptance-gate@delivery-loop
+- feature-loop@delivery-loop
+- diagram-design@delivery-loop
 - superpowers@claude-plugins-official
 
 <!-- <<<GUIDE-MAY-DAU -->
 **Máy đầu tiên của repo** (repo chưa có `.claude/settings.json`):
 
 ```bash
-claude plugin marketplace add phanlemanh/acceptance-gate-kit
-claude plugin install acceptance-gate@acceptance-gate-kit
+claude plugin marketplace add phanlemanh/delivery-loop
+claude plugin install acceptance-gate@delivery-loop
 ```
 
 rồi chạy `/acceptance-gate:acceptance-init` — bước 5b của nó ghi file khai plugin; **commit file đó**.
@@ -893,7 +934,7 @@ rồi chạy `/acceptance-gate:acceptance-init` — bước 5b của nó ghi fil
 **Máy sau** (repo đã có file khai):
 
 ```bash
-claude plugin marketplace add phanlemanh/acceptance-gate-kit
+claude plugin marketplace add phanlemanh/delivery-loop
 ```
 
 rồi mở repo trong Claude Code — harness đọc `enabledPlugins` và nhắc bật phần còn thiếu.
@@ -907,9 +948,9 @@ nhau (verifier bị chặn "oan", feature lọt eval). Chạy khi có release ho
 **cả bốn, không bỏ cái nào**:
 
 ```bash
-claude plugin update acceptance-gate@acceptance-gate-kit
-claude plugin update feature-loop@acceptance-gate-kit
-claude plugin update diagram-design@acceptance-gate-kit
+claude plugin update acceptance-gate@delivery-loop
+claude plugin update feature-loop@delivery-loop
+claude plugin update diagram-design@delivery-loop
 claude plugin update superpowers@claude-plugins-official
 ```
 <!-- GUIDE-PLUGIN-DECLARE>>> -->
@@ -961,6 +1002,18 @@ nhận, cờ khi màn mẫu đổi sau khi đọc); `--nhom-moi <tên> [--gan <n
 dòng câu hỏi chỉ-người cho sổ, lên thẻ thành một Hỏi-n. Thẻ Cổng Bằng chứng gọi tên tệp và khối lệch (tối đa năm dòng)
 và cờ khi vật chạm nhóm khác nhóm đã chọn. Kho không có `design/patterns/` → mọi lệnh khuôn im.
 
+**Đặc tả UX từ sổ màn (`scripts/so-man.cjs`).** Kho có lệnh đọc màn `tools/design-assembly/screen-facts.mjs` thì kit
+GỌI lệnh ấy (không tự mở sổ màn hay bảng trạng thái bắt buộc của kho): `so-man.cjs --root . --dien [--man <mã,mã>]` in
+sẵn hàng «Kiểm kê màn» và khối «Bảng trạng thái» (mã `ST-<mã màn>-<trạng thái>`, trạng thái sổ bắt phải có đứng trước,
+cột chỉ việc biết để ô khuôn); `so-man.cjs --root . --kiem --slug <hồ sơ>` (hoặc `--tep <bản thiết kế>`) so bảng với
+sổ và nêu đích danh màn, trạng thái lệch. Thoát 0 xanh · 1 đỏ · 2 không kiểm được ở đây (lệnh đọc lỗi, quá hạn 10 giây —
+`SO_MAN_HAN_MS` đổi được —, câu trả lời hỏng). Thẻ Cổng Phạm vi của hồ sơ nháp in khối «Bảng trạng thái ↔ sổ màn»
+(thông tin, tối đa năm câu đỏ); khối không chặn cổng, không vào pre-merge, không thành eval mặc định. Ô «Màn» phải là mã
+màn hoặc đường dẫn của sổ — hồ sơ cũ viết tên riêng sẽ thấy câu đỏ trong khối: chạy `--dien` rồi chép lại các cột người
+viết. Giới hạn: lệnh kiểm so với sổ LÚC CHẠY, nên màn mới của chính việc đỏ cho tới khi sổ ghi nó (khối `UX-SO-MAN-S1`
+dặn giữ hàng); ô có `\|` không đọc được; sổ ghi tên dạng tách dấu sẽ không khớp vì kit gửi tên dạng NFC. Kho không có lệnh
+đọc → hai lệnh im, thẻ không đổi.
+
 `floor` chỉ đọc: hex thô trên tệp giao diện mà vòng chạm, độ phủ token trên trang HTML ở M2/M3, chặn theo bậc (M1 hex
 thô · M2 hex thô, độ phủ token chỉ cảnh báo · M3 cả hai). `<acceptance-gate>` là đường bản kit đang cài — ghim lại theo
 mỗi bản phát hành như `product_map`. Cuối S3, khối `DESIGN-FLOOR-S3` của feature-loop autofix và chạy `sinh_lai` rồi
@@ -1004,13 +1057,14 @@ thư mục của **chính nó**, nên chạy từ bản kit là đủ.
 Ba bước, mỗi bước một dòng cấu hình của kho:
 
 1. **Ghim sha.** Lấy đúng sha mà máy dev đang chạy, để bản ở máy và bản ở CI là
-   một: `git -C ~/.claude/plugins/marketplaces/acceptance-gate-kit rev-parse HEAD`.
+   một: `git -C ~/.claude/plugins/marketplaces/delivery-loop rev-parse HEAD`.
    Nâng kit = đổi một dòng sha này trong tệp workflow, bằng PR có chủ đích mỗi
    mốc — không auto-follow, vì đổi engine dưới chân một vòng đang chạy là điều
    kit cấm (§7.1).
 2. **Trong job CI**, lấy kit về NGOÀI cây repo (để `_acceptance/` của kit không bị
-   quét lẫn với hồ sơ của kho), rồi trỏ `CLAUDE_PLUGIN_ROOT` vào đó — mọi lệnh
-   trong khuôn `_acceptance/config.yaml` vốn đã viết theo biến này:
+   quét lẫn với hồ sơ của kho), rồi trỏ `CLAUDE_PLUGIN_ROOT` vào thư mục plugin lõi
+   `plugins/acceptance-gate` của bản ấy (từ 3.0 gốc kho kit không còn là gốc plugin lõi) —
+   mọi lệnh trong khuôn `_acceptance/config.yaml` vốn đã viết theo biến này:
 
    ```yaml
    acceptance-gate:
@@ -1023,9 +1077,9 @@ Ba bước, mỗi bước một dòng cấu hình của kho:
        - name: Lấy kit ở sha ghim
          run: |
            git init -q "$RUNNER_TEMP/kit"
-           git -C "$RUNNER_TEMP/kit" fetch -q --depth 1 https://github.com/phanlemanh/acceptance-gate-kit "$KIT_SHA"
+           git -C "$RUNNER_TEMP/kit" fetch -q --depth 1 https://github.com/phanlemanh/delivery-loop "$KIT_SHA"
            git -C "$RUNNER_TEMP/kit" checkout -q FETCH_HEAD
-           echo "CLAUDE_PLUGIN_ROOT=$RUNNER_TEMP/kit" >> "$GITHUB_ENV"
+           echo "CLAUDE_PLUGIN_ROOT=$RUNNER_TEMP/kit/plugins/acceptance-gate" >> "$GITHUB_ENV"
        - run: bash "$CLAUDE_PLUGIN_ROOT/scripts/pre-merge-check.sh" . --base "origin/$GITHUB_BASE_REF"
        - run: node "$CLAUDE_PLUGIN_ROOT/scripts/product-map.mjs" --root . --check
    ```
@@ -1052,8 +1106,8 @@ chúng sẽ không tìm thấy cổng, đổi sang `"$CLAUDE_PLUGIN_ROOT/scripts
 hoặc ghi nợ có tên. Kho có hồ sơ `status: machine-cleared` (grep `contract.md`) chờ mốc kế
 vì hai dòng 376/397 nêu dưới.
 
-Chạy ở máy dev: cùng lệnh, với `CLAUDE_PLUGIN_ROOT` = **bản clone marketplace**
-(`~/.claude/plugins/marketplaces/acceptance-gate-kit`, chính nơi lấy sha ở bước 1 —
+Chạy ở máy dev: cùng lệnh, với `CLAUDE_PLUGIN_ROOT` = thư mục plugin lõi của **bản clone marketplace**
+(`~/.claude/plugins/marketplaces/delivery-loop/plugins/acceptance-gate`; bản clone là nơi lấy sha ở bước 1 —
 không phải thư mục `cache/…/<phiên bản>`), và phải **`export`** trước: viết
 `CLAUDE_PLUGIN_ROOT=… bash "$CLAUDE_PLUGIN_ROOT/…"` trên một dòng thì shell mở
 rộng `$CLAUDE_PLUGIN_ROOT` TRƯỚC khi gán, lệnh rỗng. Job chạy trên `push` không có
@@ -1070,7 +1124,7 @@ thể ghim `KIT_SHA` bằng sha hoặc lấy kit bằng tag — `git fetch --dep
 sửa riêng của cổng: đo trước bằng cách chạy hai gate cạnh nhau trên vài merge
 gần nhất (`--base <cha thứ nhất>`), như đã làm cho oneflow.
 
-**Đường cũ — còn chạy, không còn khuyến nghị, sẽ xoá ở mốc kế:** Copy **đủ 38 file**
+**Đường cũ — còn chạy, không còn khuyến nghị, sẽ xoá ở mốc kế:** Copy **đủ 39 file**
 từ plugin vào repo, giữ đúng layout (re-check `require ../lib`; đuôi `.cjs` là cố
 ý — repo khai `"type": "module"` sẽ đọc file `.js` chép sang thành ESM và
 `require()` bên trong nổ ReferenceError, lớp cưỡng chế chết câm). Danh sách này
@@ -1117,6 +1171,7 @@ DANH SÁCH, không theo con số «thêm N tệp» của CHANGELOG. Thiếu mộ
 - `scripts/tri-thuc-tra.cjs` — bộ đọc dòng tra tri thức và bộ tra sổ hồ sơ trước `traSo`; `tri-thuc.mjs` chỉ nạp ở lối `--tra` — bước vẽ bản đồ không nạp — chỉ cần khi kho khai `tri_thuc`
 - `scripts/can-cu-s1.cjs` — ngưỡng độ dài câu trích MỘT nguồn `TRICH_MIN` mà `tri-thuc-tra.cjs` nạp lười khi dựng căn cứ từ một dòng sổ trước — bước vẽ bản đồ không nạp — chỉ cần khi kho khai `tri_thuc`
 - `scripts/luat-san-pham.cjs` — bộ đọc luật sản phẩm mà `can-cu-s1.cjs` nạp khoan dung lúc nạp — cùng lối `--tra` — chỉ cần khi kho khai `tri_thuc`
+- `scripts/tro-ly-quyet-dinh.cjs` — bộ đọc mặc-ký mà `can-cu-s1.cjs` nạp khoan dung lúc nạp (vắng thì mọi câu chỉ-người vẫn là câu hỏi) — cùng lối `--tra` — chỉ cần khi kho khai `tri_thuc`
 - `skills/acceptance/references/tri-thuc-template.md` — khuôn MỘT nguồn của kho tri thức (frontmatter trang, loại, dòng raw, đường trỏ băm) mà `tri-thuc.mjs` và `tri-thuc-nguon.cjs` đọc lúc chạy; thiếu → `ENOENT` ở lần đọc tri thức đầu — chỉ cần khi kho khai `tri_thuc`
 <!-- GUIDE-CI-COPY-LIST>>> -->
 
@@ -1205,6 +1260,13 @@ các ca do lỗi thêm một dòng `::warning` lên PR. Chế độ luôn thoát
 thoát 2 — vì bước phân loại đỏ là test bị bỏ. Giới hạn đã biết: `git diff` bọc tên tệp có dấu, nên cổng (và chế độ)
 coi tệp ấy ngoài T1 — chạy đủ (hạt giống `docs/plans/2026-10-11-hat-giong-ba-ngu-nghia-glob-t1-skip.md`).
 
+**Cách gộp của kho: commit gộp.** Bật «Allow merge commits» cho kho và gộp PR bằng commit gộp, không gộp dồn
+(squash). Hai chỗ của kit dựa vào nó: bộ đo ký → gộp (`plugins/dispatch/scripts/do-gop.mjs`) đọc commit gộp mang chữ
+ký — vòng gộp dồn không có lúc ký riêng nên không đo được; và lệnh gộp của gói điều phối luôn gộp bằng `--merge`, kho
+chỉ cho gộp dồn thì `gh` từ chối. Kho dùng một công cụ dựng kho có khoá cách gộp thì khai commit gộp ở chính khoá ấy.
+Ví dụ `repo-setup` từ 0.10.3: đặt `merge_method: merge` trong `governance/autonomy.yaml` ngay trong PR nâng bản, vì
+bản nâng tự thêm `merge_method: squash` cho kho chưa khai và lượt áp cài đặt GitHub kế tiếp sẽ đặt kho về gộp dồn.
+
 ### Sổ luật-đã-chạy (acceptance-gate 1.22.0+)
 
 `pre-merge-check.sh` chỉ in `clean` khi CHỨNG MINH được rằng các luật đã chạy:
@@ -1278,6 +1340,79 @@ Lý do và trade-off: [ADR 0006](docs/adr/0006-rules-ledger-fail-closed-at-outpu
 `--base` bật **backstop chống né T1**: PR đổi code gated mà không mang artifact
 `_acceptance/` nào → VIOLATION. Không truyền base → backstop chỉ in NOTE (chủ đích,
 để nâng cấp kit không làm đỏ CI cũ — nhưng hãy wire nó).
+
+### 5.4 Chuyển từ chợ cũ `acceptance-gate-kit`
+
+Dành cho kho đang chạy kit 2.39 trở về trước, cài từ chợ `acceptance-gate-kit`. Từ 3.0.0 kit sống ở kho
+`phanlemanh/delivery-loop`: chợ tên `delivery-loop`, sáu plugin ở `plugins/<tên>/`. Ba plugin đổi tên (`dieu-phoi` →
+`dispatch`, `road-map` → `roadmap`, `tri-thuc` → `knowledge`), mười hai lệnh và hai skill đổi tên, **không có bí danh
+tên cũ**. Bảng tên đủ ở CHANGELOG, mục 3.0.0 «Ai bị ảnh hưởng»; dạng máy đọc ở `migration/chay-thu-phien/bang-ten.json`.
+
+**Cài chợ mới KHÔNG tự chuyển một kho đang dùng kit cũ.** Nó thêm sáu plugin mới CẠNH plugin cũ. Máy còn bật plugin
+của chợ cũ ở phạm vi người dùng thì một phiên nạp CẢ HAI bản và có lệnh trùng tên. Vì thế kho phải tự đổi năm chỗ dưới
+đây; bốn chỗ đầu đi chung MỘT PR, chỗ thứ năm làm trên từng máy trước khi gộp PR ấy.
+
+1. **`.claude/settings.json` của kho.** Khai chợ `delivery-loop`, bật sáu plugin dạng `<tên>@delivery-loop`, và TẮT
+   ĐÍCH DANH (`false`) sáu plugin của chợ cũ dạng `<tên>@acceptance-gate-kit` — dòng tắt ở phạm vi kho thắng dòng bật ở
+   phạm vi người dùng, nên máy nào còn bật bản cũ cũng không nạp nó trong kho này. Mười hai dòng bật/tắt:
+
+   ```json
+   {
+     "extraKnownMarketplaces": {
+       "delivery-loop": {
+         "source": { "source": "github", "repo": "phanlemanh/delivery-loop" }
+       }
+     },
+     "enabledPlugins": {
+       "acceptance-gate@delivery-loop": true,
+       "feature-loop@delivery-loop": true,
+       "diagram-design@delivery-loop": true,
+       "dispatch@delivery-loop": true,
+       "roadmap@delivery-loop": true,
+       "knowledge@delivery-loop": true,
+       "acceptance-gate@acceptance-gate-kit": false,
+       "feature-loop@acceptance-gate-kit": false,
+       "diagram-design@acceptance-gate-kit": false,
+       "dieu-phoi@acceptance-gate-kit": false,
+       "road-map@acceptance-gate-kit": false,
+       "tri-thuc@acceptance-gate-kit": false
+     }
+   }
+   ```
+
+   Các dòng khác đang có trong tệp (ví dụ `superpowers@claude-plugins-official`) giữ nguyên. `dispatch`, `roadmap`,
+   `knowledge` là ba plugin bật theo lựa chọn của kho: kho trước đây không bật bản cũ của plugin nào thì bỏ dòng
+   `true` của plugin ấy, vẫn giữ đủ sáu dòng `false`.
+2. **Lượt kiểm tự động (§5.3).** Đổi kho kéo kit sang `https://github.com/phanlemanh/delivery-loop`, ghim ở thẻ
+   `v3.0.0` (`KIT_SHA` mang sha của thẻ, hoặc bước «Lấy kit» lấy `refs/tags/v3.0.0`), và đặt `CLAUDE_PLUGIN_ROOT` vào
+   `<bản kit>/plugins/acceptance-gate` — gốc kho kit không còn là gốc plugin lõi. Kho nào tự gọi thêm script của
+   feature-loop qua gốc lõi thì đổi sang `<bản kit>/plugins/feature-loop/scripts/…`. Hồ sơ nào có eval kéo kit theo
+   thẻ thì ghim lại sau khi đổi.
+3. **Tệp của kho đọc khoá `<tên>@acceptance-gate-kit` để tìm gốc kit** (script, cấu hình — tìm bằng
+   `git grep -n 'acceptance-gate-kit'`): đổi sang khoá `<tên>@delivery-loop`, ba plugin đổi tên thì đổi cả tên. Gốc
+   plugin lõi trong bản clone chợ nay là `~/.claude/plugins/marketplaces/delivery-loop/plugins/acceptance-gate`.
+4. **Tệp sống còn nhắc tên lệnh cũ** (tài liệu, cấu hình, lời dặn cho phiên như `CLAUDE.md`): đổi theo bảng tên. Hồ
+   sơ đã khép là sử liệu — để nguyên.
+5. **Trên từng máy dev, TRƯỚC khi gộp PR.** Thêm chợ mới rồi cài sáu plugin `<tên>@delivery-loop`, để phiên mở sau
+   khi gộp có sẵn bản mới. Lệnh thêm chợ và lệnh cài ở §5.1 — mục này không chép lại; ba plugin bật theo lựa chọn
+   cài ở phạm vi kho, như README trong `plugins/<tên>/` của từng plugin dặn. Kiểm bản cài bằng chế độ `--may` của §7.2.
+
+**Không phải đổi:** hồ sơ `_acceptance/` đã có (phán quyết của lưới trước-merge trên chúng không đổi) · khoá cấu
+hình trong `_acceptance/config.yaml` (không khoá mới, không khoá đổi tên) · giá trị trạng thái hồ sơ và khuôn hồ sơ ·
+tên tác tử chấm, chữ người đọc (thẻ, thông báo, tên các cổng), tên script nội bộ.
+
+**PR chuyển chợ có thể là một vòng có cổng người.** PR ấy chạm tệp workflow và `.claude/settings.json`; đường nào
+trong đó kho khai ở `risk_tiers.t3_paths` thì lưới trước-merge đòi PR mang một hồ sơ nghiệm thu được chấm cho chính
+thay đổi ấy. Mở vòng bằng `/feature-loop:feature-loop` như mọi việc T3 — không sửa tay rồi gộp.
+
+**Tự kiểm bằng tay sau khi gộp.** Mở một phiên MỚI ở gốc kho rồi xem danh sách plugin phiên đã nạp: plugin của kit
+chỉ còn sáu dòng `@delivery-loop` (hoặc ít hơn, đúng số dòng `true` kho giữ), không dòng `@acceptance-gate-kit` nào,
+và không lệnh nào hiện hai lần.
+
+**Lỗi sau khi chuyển: sửa đi lên, không lùi về chợ cũ.** Kho cũ đã đóng băng ở `v2.39.0` và không nhận bản vá nào
+nữa. Gặp lỗi do bản mới thì mở vấn đề ở kho này; bản vá đi trong một mốc 3.x kế tiếp, rồi kho đổi thẻ đã ghim ở
+bước 2 (và `ref` của chợ trong `.claude/settings.json`, nếu kho có ghim) sang mốc ấy. Hồ sơ `_acceptance/` không
+phải đổi khi đổi mốc.
 
 ## 6. Vận hành hằng ngày
 
@@ -1390,9 +1525,9 @@ Mục này là khuyến nghị vận hành, **không có răng máy** — không
 chặn theo nó; finding của lượt soi là chất liệu cho người quyết tại cổng,
 không thay được evidence của eval.
 
-### 6.6 Chạy đợt Điều phối – Thợ (gói dieu-phoi)
+### 6.6 Chạy đợt Điều phối – Thợ (plugin dispatch)
 
-Khi kho có nhiều hàng làm song song, gói thứ tư `dieu-phoi` chạy chúng thành một
+Khi kho có nhiều hàng làm song song, plugin thứ tư `dispatch` chạy chúng thành một
 **đợt**: một **phiên giám sát**, vài **dãy** (mỗi dãy một phiên thợ làm tuần tự
 các hàng của nó bằng `/feature-loop:feature-loop`), và một **bộ phát lịch** giữ
 khoá tài nguyên (S4, đường nền, merge) để hai dãy không chấm chồng nhau. Từ vựng
@@ -1407,18 +1542,18 @@ không tự bật nó; ở kho không có đợt, bốn hook của gói im.
 `goi/dot-{ten}`). Thư mục ấy có `dieu-phoi.config.json`, `hang-viec.json` (các dãy
 và hàng) và `LUAT-rieng.md` (luật riêng của kho cho thợ). Hàng có thể lấy thẳng từ
 lộ trình bằng khoá `nguon_hang` (`<tệp>:<mã>` hoặc `<tệp>@<ngày mốc>`); gói chỉ khai
-phần thi công (dãy, ưu tiên). Vắng khoá → `/dieu-phoi:mo-dot` dừng và nói đúng việc
+phần thi công (dãy, ưu tiên). Vắng khoá → `/dispatch:open` dừng và nói đúng việc
 khai, không dựng đợt tay.
 
 **Năm lệnh:**
 
 | Lệnh | Làm gì | Ai gõ |
 |---|---|---|
-| `/dieu-phoi:mo-dot <tên>` | Dựng đợt từ gói, trình **thẻ khởi tạo** (dãy, hàng; hỏi quyền tự merge và `build` cho hàng còn chờ Cổng Đáng), rồi khi người duyệt thì chạy bộ phát lịch và mở chip cho từng dãy. Chạy lại được: chẩn đoán trước, làm đúng phần thiếu | người, ở phiên sẽ làm giám sát |
-| `/dieu-phoi:xem` | Pha, khoá đang giữ, hàng chờ lượt, chờ người, tiến độ từng dãy kèm nhóm kế hoạch. Chỉ đọc; cùng hàm mô hình với **bảng đợt** `bang.html` | bất kỳ phiên nào |
-| `/dieu-phoi:dong-dot` | Trình **thẻ đóng đợt** (hàng phát sinh, lớp phủ ưu tiên), khi người duyệt thì hoàn tất merge dở, dừng bộ phát lịch, dọn | người, ở phiên giám sát |
-| `/dieu-phoi:tiep-tuc` | Nối lại đợt sau khi app khởi động lại, hết ngữ cảnh, Monitor hết hạn hay đổi tài khoản: nhận vai giám sát, chạy lại bộ phát lịch nếu chết, giăng lại Monitor và lịch 30′, chỉ mở chip cho dãy không còn **nhịp sống**. Dạng `--nhe` cho mỗi lần thức | người, ở bất kỳ phiên nào trong kho |
-| `/dieu-phoi:ban-giao [lý do]` | Bàn giao trước khi đổi tài khoản: ngừng cấp lượt mới, nhắc thợ commit WIP và báo xong, máy dựng hồ sơ bàn giao từ git rồi báo một câu để tài khoản kia gõ `/dieu-phoi:tiep-tuc`. Bộ phát lịch cũng tự vào bàn giao khi mức dùng chạm ngưỡng của đợt | người, hoặc giám sát khi nhận sự kiện chạm hạn mức |
+| `/dispatch:open <tên>` | Dựng đợt từ gói, trình **thẻ khởi tạo** (dãy, hàng; hỏi quyền tự merge và `build` cho hàng còn chờ Cổng Đáng), rồi khi người duyệt thì chạy bộ phát lịch và mở chip cho từng dãy. Chạy lại được: chẩn đoán trước, làm đúng phần thiếu | người, ở phiên sẽ làm giám sát |
+| `/dispatch:status` | Pha, khoá đang giữ, hàng chờ lượt, chờ người, tiến độ từng dãy kèm nhóm kế hoạch. Chỉ đọc; cùng hàm mô hình với **bảng đợt** `bang.html` | bất kỳ phiên nào |
+| `/dispatch:close` | Trình **thẻ đóng đợt** (hàng phát sinh, lớp phủ ưu tiên), khi người duyệt thì hoàn tất merge dở, dừng bộ phát lịch, dọn | người, ở phiên giám sát |
+| `/dispatch:resume` | Nối lại đợt sau khi app khởi động lại, hết ngữ cảnh, Monitor hết hạn hay đổi tài khoản: nhận vai giám sát, chạy lại bộ phát lịch nếu chết, giăng lại Monitor và lịch 30′, chỉ mở chip cho dãy không còn **nhịp sống**. Dạng `--nhe` cho mỗi lần thức | người, ở bất kỳ phiên nào trong kho |
+| `/dispatch:handoff [lý do]` | Bàn giao trước khi đổi tài khoản: ngừng cấp lượt mới, nhắc thợ commit WIP và báo xong, máy dựng hồ sơ bàn giao từ git rồi báo một câu để tài khoản kia gõ `/dispatch:resume`. Bộ phát lịch cũng tự vào bàn giao khi mức dùng chạm ngưỡng của đợt | người, hoặc giám sát khi nhận sự kiện chạm hạn mức |
 
 Cả năm lệnh **không** khoá model-invocation (khác bảy thao tác cổng người), nhưng
 `mo-dot` và `dong-dot` mang khối «chữ quyết của người»: chữ duyệt thẻ, chữ `build`,
@@ -1436,10 +1571,10 @@ hai kho chạy đợt trên cùng máy không bao giờ chấm S4 chồng nhau; 
 đóng hay đã chết được thu hồi.
 
 **Vào phiên khi đợt đang chạy.** `/acceptance-gate:start` in một dòng «đợt <tên>
-đang chạy → /dieu-phoi:xem», và hàng kế của lộ trình mà một dãy đang giữ không còn
+đang chạy → /dispatch:status», và hàng kế của lộ trình mà một dãy đang giữ không còn
 là lựa chọn mở — tránh hai phiên mở cùng một hàng.
 
-**Sau sự cố: một lệnh `/dieu-phoi:tiep-tuc`.** CLI tính kế hoạch cho từng dãy — không làm gì (còn nhịp sống
+**Sau sự cố: một lệnh `/dispatch:resume`.** CLI tính kế hoạch cho từng dãy — không làm gì (còn nhịp sống
 hoặc giữ khoá), nhắn dãy giăng lại lệnh chờ, mở chip, hay báo người (worktree mất, dãy đứng chờ người, đợt
 chưa có nhịp sống) — phiên chỉ làm đúng hành động ấy. Lịch 30′ của đợt chạy `danh-thuc`: chỉ khi CÓ việc chờ
 (yêu cầu chưa trả lời, dãy chờ người, sự kiện cần phán sau lần thức cuối) thì mới nhắn giám sát, và báo chủ
@@ -1447,13 +1582,13 @@ kho khi giám sát không còn nhịp sống. Thợ và giám sát ghi vào thư
 `yeu-cau`, `tra-loi`, `nhat-ky`) — không dùng công cụ ghi tệp, vì thư mục đợt nằm ngoài worktree của phiên.
 Kho khai thêm phép kiểm môi trường riêng (`.env`, Docker…) bằng khoá `kiem_moi_truong` của cấu hình đợt.
 
-**Đổi tài khoản giữa đợt: `/dieu-phoi:ban-giao` rồi `/dieu-phoi:tiep-tuc`.** Mức dùng hạn mức đọc từ mod của
+**Đổi tài khoản giữa đợt: `/dispatch:handoff` rồi `/dispatch:resume`.** Mức dùng hạn mức đọc từ mod của
 gói (mỗi khi một cửa sổ nhích một điểm), từ `get_usage` mỗi lần giám sát thức và mỗi lần lịch 30′ chạy, vào
 `han-muc.json` của đợt. Khoá `han_muc` của cấu hình đợt khai bốn ngưỡng (khuôn đề xuất `80 · 90 · 20 · 45`;
 chủ kho duyệt khẩu vị ở thẻ khởi tạo): chạm ngưỡng báo trước → một dòng báo; chạm ngưỡng bàn giao mà cửa sổ sắp
 đặt lại → máy tự chờ, không đổi tài khoản; còn xa → đợt tự vào **bàn giao tài khoản**. Thợ nhận lời nhắc ngay
 trong phiên, commit WIP và báo xong; máy dựng `ban-giao.json` từ git; chủ kho đăng nhập tài khoản kia, mở một
-phiên trong kho và gõ `/dieu-phoi:tiep-tuc` — lệnh đọc mức dùng của tài khoản mới, đóng bàn giao vào lịch sử và
+phiên trong kho và gõ `/dispatch:resume` — lệnh đọc mức dùng của tài khoản mới, đóng bàn giao vào lịch sử và
 đưa đợt về đúng pha trước đó. Thợ chết vì hạn mức giữa chừng thì hook `StopFailure` commit WIP thay (trừ khi
 đang chấm) và đưa đợt vào bàn giao.
 
@@ -1564,7 +1699,7 @@ làn re-pin chỉ chạy bốn lệnh suite của kho; dòng `kind:repin` chỉ 
 (kho `crm-onehub`, sổ vấp 07/09): một hồ sơ đã ký mất tiền đề sau lần hợp nhất
 88 commit vẫn ghim lại xanh và đi thẳng nhánh chính, CI xanh suốt — luật
 lệch-cây chỉ so `verified_commit` với cây, còn cái pin thì làn dời được. Nay làn
-là **một script**, không phải lời dặn: `feature-loop/scripts/repin-lane.mjs`
+là **một script**, không phải lời dặn: `plugins/feature-loop/scripts/repin-lane.mjs`
 chạy `feature_loop.suite_keys` **và mọi eval `test`/`script` của từng hồ sơ**
 tại HEAD (lệnh trùng chạy một lần), đỏ thì exit 1 và không ghi gì, xanh thì tự
 ghi dòng repin có `evals_exit` + section Re-pin rồi tự kiểm bằng
@@ -1790,7 +1925,7 @@ có thể làm cũ hồ sơ đã ký của người khác; cái đỏ thường 
 tới PR đã gây ra nó. Lệnh giữ tươi xử lý theo một khoảng gộp:
 
 ```bash
-node <kit>/feature-loop/scripts/giu-tuoi.mjs --root . --tu <sha đầu khoảng> [--write] [--json]
+node <kit>/plugins/feature-loop/scripts/giu-tuoi.mjs --root . --tu <sha đầu khoảng> [--write] [--json]
 ```
 
 - **Khi nào chạy:** sau một đợt gộp, trên cây sạch ở đỉnh nhánh chính (`--den` mặc định là đỉnh).
@@ -1823,12 +1958,21 @@ node <kit>/feature-loop/scripts/giu-tuoi.mjs --root . --tu <sha đầu khoảng>
   VIOLATION, thẻ và bản đồ hiện nhãn và không bao giờ in «ĐẠT» cạnh nó. Lệch vế nào → đỏ như cũ, kèm
   câu nêu vế hỏng. Khoá tắt: lưới, thẻ, bản đồ và lượt ghim lại cho đầu ra như trước bản này (đo trên
   bộ hồ sơ thật của các kho có trên máy — `tests/scripts/ho-so-da-ky-giu-tuoi-cac-kho.mjs`).
+- **Lời gộp trong câu ký — kho tự bật:** `feature_loop.gop_theo_loi_ky: true` trong
+  `_acceptance/config.yaml` (chỉ `true` là bật; vắng, `false` hay giá trị khác = tắt). Khi bật, thẻ
+  Cổng Bằng chứng của hồ sơ chờ chữ ký người in sẵn `gộp: khi CI xanh` ngay trước `ký hay trả: ___`;
+  người dán dòng và gõ chữ ký, hoặc sửa ô thành `gộp: chưa` để ký mà chưa gộp. Lệnh ký chép trọn câu
+  vào sổ; vòng chạy ngoài đợt thì máy gộp bằng `dieu-phoi.mjs gop <số PR> --theo-loi --slug <slug>
+  --cho-ci 30` khi mọi check của PR xanh — commit gộp, đúng commit đã kiểm, không tự gộp của GitHub.
+  Cần gói `dispatch` cài cho kho; chưa cài thì lời gộp chỉ được ghi, việc gộp vẫn của người. Kho có
+  check không bắt buộc hay đỏ thì máy không gộp và báo một dòng. Khoá tắt: thẻ và hành vi như trước bản
+  này từng byte (ADR 0029; hồ sơ `loi-gop-trong-cau-ky`).
 - **Giới hạn:** nhãn chỉ áp cho eval — suite chung đỏ vẫn chặn mọi vòng. Tồn đọng không được ghim
   (cần một vòng dọn riêng của kho). Quy về PR theo `paths` cộng một lần chạy lại ở đầu khoảng, không
   chia đôi; eval không khai `paths` thì mọi gộp có mã trong khoảng là ứng viên, bảng ghi chú «eval
   không khai paths».
 
-### 7.2 Kiểm bản cài sau phát hành (`scripts/kiem-ban-cai.mjs`)
+### 7.2 Kiểm bản cài sau phát hành (`plugins/acceptance-gate/scripts/kiem-ban-cai.mjs`)
 
 Thứ kho tiêu thụ cài về không phải lúc nào cũng là thứ đã chấm: chợ plugin của kit là kiểu THƯ MỤC, nên bản
 cài chép cây đang checkout lúc cài; và bộ đệm khoá theo số — lệnh cập nhật plugin báo «đã mới nhất» mà giữ
@@ -1836,11 +1980,11 @@ nội dung cũ (ca «2.27.0 = main» ở M5), còn bản cài thiếu `feature-l
 Lệnh kiểm bản cài có hai chế độ, mỗi dòng `[kiem-ban-cai] ĐẠT|ĐỎ|VÀNG <mục>: …`, dòng cuối `TỔNG KẾT:` —
 **đọc dòng TỔNG KẾT** (`ĐẠT` · `ĐỎ` · `KHÔNG CHẠY ĐƯỢC`), không đọc mã thoát một mình:
 
-- `node scripts/kiem-ban-cai.mjs --ref <tag|sha>` — cài đúng cây của ref vào một cấu hình Claude cách ly
+- `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref <tag|sha>` — cài đúng cây của ref vào một cấu hình Claude cách ly
   (`CLAUDE_CONFIG_DIR` tạm, không chạm `~/.claude`) + một kho giả lập do code sinh, rồi kiểm tám mục: số phiên
   bản · khớp tag (thiếu/lệch đỏ, tệp thừa chỉ vàng) · thư mục gói · tác tử chấm · móc nối · thẻ cổng · lưới
   trước-gộp (hai chiều) · gói `dieu-phoi`.
-- `node scripts/kiem-ban-cai.mjs --may --ref <tag>` — CHỈ ĐỌC sổ cài `plugins/installed_plugins.json` của máy
+- `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --may --ref <tag>` — CHỈ ĐỌC sổ cài `plugins/installed_plugins.json` của máy
   và so mọi bản ghi của chợ kit cùng số với cây của tag. `ĐỎ may:` = bản cài lệch tag hoặc thiếu thư mục → gỡ
   rồi cài lại theo bốn bước của mục A1 (CHANGELOG 2.27.0); `VÀNG may:` = bản ghi còn số cũ (cây phụ chưa nâng).
 
@@ -1956,19 +2100,24 @@ biết luật sản phẩm — chặn nằm ở thẻ và làn V.
 ## 10. Dành cho người bảo trì kit
 
 ```bash
-# chạy toàn bộ 6 suite test của kit (fixture-driven, không cần framework)
-for t in hooks scripts plugins design-eval workflows skills; do bash tests/$t/run-tests.sh; done
+# chạy toàn bộ 8 suite test của kit (fixture-driven, không cần framework)
+# design-floor cần `npm ci --prefix tests/design-floor` trước; design-eval cần `npm ci --prefix tests/design-eval` cho ca dom
+for t in hooks scripts plugins design-eval workflows skills design-floor; do bash tests/$t/run-tests.sh; done
+node --test --test-reporter=tap "tests/dieu-phoi/**/*.test.mjs"
 ```
 
-- Luật gate mới → thêm vào `lib/evidence-core.cjs` (hook + CI tự hưởng), kèm case trong
+CI chạy 7 trong 8 suite trên (mọi suite trừ `skills`) — nguồn là
+[`.github/workflows/gate.yml`](.github/workflows/gate.yml), danh sách ở đây là bản chiếu của nó.
+
+- Luật gate mới → thêm vào `plugins/acceptance-gate/lib/evidence-core.cjs` (hook + CI tự hưởng), kèm case trong
   `tests/hooks` hoặc `tests/scripts`, và cập nhật prompt synthesize trong
-  `feature-loop/workflows/acceptance-verify.js` nếu luật ảnh hưởng report.
-- 2 file workflow **không** parse được bằng `node --check` (top-level return) — suite
-  `tests/workflows` nạp chúng qua `vm` với harness giả lập; bảng routing bị pin bởi test
-  W10/E05.
-- Bump version khi ship (minor cho luật gate mới) → 6 suite xanh → commit theo
+  `plugins/feature-loop/workflows/acceptance-verify.js` nếu luật ảnh hưởng report.
+- 2 file workflow trong `plugins/feature-loop/workflows/` **không** parse được bằng `node --check`
+  (top-level return) — suite `tests/workflows` nạp chúng qua `vm` với harness giả lập; bảng routing
+  bị pin bởi test W10/E05.
+- Bump version khi ship (minor cho luật gate mới) → 8 suite xanh → commit theo
   nhóm logic. Lưu ý: suite `plugins` PIN version release (skill-routing) — bump
-  release là phải chạy CẢ 6 suite, không chỉ suite của phần vừa sửa (đợt 1.16 từng
+  release là phải chạy CẢ 8 suite, không chỉ suite của phần vừa sửa (đợt 1.16 từng
   để một suite đỏ 1 ngày vì chỉ chạy 3 suite).
 
 ### Chuẩn tự phản biện trước push (áp dụng từ 1.17)
@@ -1981,7 +2130,7 @@ không có bằng chứng là một ô FAIL, không phải "chắc ổn":
 | **A. Đúng hướng** | Đợt phục vụ mục tiêu số mấy (§0)? Có thêm điểm dừng người? Enforcement mới có tất định? | Trả lời 3 câu §0 thành văn |
 | **B. Đúng lời** | Mọi con số/khẳng định trong docs và commit message đối chiếu được với artifact thật? | Lệnh đếm + output thật |
 | **C. Code** | Review bởi context sạch (doer ≠ grader)? File <800 dòng, function tập trung, không secret/debug sót? | Báo cáo reviewer độc lập + grep |
-| **D. Kiểm chứng** | Mỗi behavior mới có test? TDD có RED thật trước GREEN? 6 suite xanh? | Output 6 suite, log RED |
+| **D. Kiểm chứng** | Mỗi behavior mới có test? TDD có RED thật trước GREEN? 8 suite xanh? | Output 8 suite, log RED |
 | **E. Nhất quán** | Version khớp 3 tầng (manifest × pin test × docs)? | `git status` rỗng |
 | **F. Giới hạn** | Giới hạn và rủi ro đã ghi thành văn (spec/report), không im lặng? | Trỏ tới mục known-limits |
 

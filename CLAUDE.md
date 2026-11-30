@@ -267,8 +267,8 @@
   Kit từng nuôi hai bản dựng song sinh: mọi thay đổi lõi phải sửa hai lần rồi
   dựng lại một bản sao phẳng và commit nó cùng lượt. Bản song sinh và bản sao
   đó **đã lưu kho**, nên luật «sửa hai lần» hết hiệu lực — sửa ở
-  `skills/`, `feature-loop/`, `commands/`, `scripts/`, `lib/`, `hooks/`,
-  `vendor/` là xong, không còn bước dựng lại nào. Đường lấy về: **ADR 0008** và **ADR 0009** trong `docs/adr/`.
+  `plugins/<tên>/` (plugin lõi ở `plugins/acceptance-gate/`: `skills/`, `commands/`, `scripts/`, `lib/`, `hooks/`,
+  `vendor/`) là xong, không còn bước dựng lại nào. Đường lấy về: **ADR 0008** và **ADR 0009** trong `docs/adr/`.
 
 - **[CONTEXT.md](CONTEXT.md) là glossary phát triển của kit** (authoring-time).
   Khi viết/sửa SKILL.md, docs, message của script: dùng đúng term chuẩn và
@@ -370,3 +370,13 @@
   vào `docs/adr/` (đủ cả 3 điều kiện mới ghi, thiếu 1 thì bỏ). Đề xuất đã
   TỪ CHỐI mà có nguy cơ quay lại → 1 file trong `.out-of-scope/` kèm mục
   "Prior requests".
+
+## Language
+
+- Chữ người đọc — tài liệu, hồ sơ `_acceptance/`, thẻ cổng, thông điệp của script, commit, `CHANGELOG.md`, mô tả PR —
+  viết tiếng Việt, theo bản luật ngôn ngữ mặt người
+  (`plugins/acceptance-gate/skills/acceptance/references/human-facing-language.md`) và đúng term của
+  [CONTEXT.md](CONTEXT.md).
+- Tên tệp, tên script, khoá cấu hình, định danh trong mã và tiền tố commit (`feat:`, `fix:`…) giữ đúng như kho đang
+  dùng — không dịch, không đổi theo mẫu của repo-setup.
+- Trò chuyện với chủ kho: tiếng Việt.
