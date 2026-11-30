@@ -50,3 +50,41 @@ wall: 5731s
 - **claude-sonnet-5-5**: 6 agent · 17 calls · out 28,317 · in 34 · cache_read 476,650 · cache_create 306,315
 - **claude-haiku-5-5**: 21 agent · 82 calls · out 32,938 · in 164 · cache_read 2,414,866 · cache_create 982,025
 
+### S4 round 3 — wf_e19c8144-96d (18 agent, 83,002 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:measurement | claude-opus-5-5 | 16 | 17,525 | 32 | 1,337,070 | 231 |
+| review:bugs | claude-opus-5-5 | 27 | 16,900 | 54 | 2,526,069 | 255 |
+| review:conventions | claude-opus-5-5 | 18 | 13,056 | 36 | 1,564,288 | 185 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 8,846 | 4 | 56,918 | 49 |
+| machine:bash tests/scripts/run-tests.sh --manh m | claude-haiku-5-5 | 13 | 7,344 | 26 | 491,142 | 1382 |
+| triage | claude-sonnet-5-5 | 2 | 4,527 | 4 | 41,213 | 31 |
+| machine:bash tests/scripts/run-tests.sh --manh m | claude-haiku-5-5 | 4 | 3,819 | 8 | 86,599 | 902 |
+| machine:bash tests/scripts/run-tests.sh --manh m | claude-haiku-5-5 | 6 | 2,632 | 12 | 178,246 | 624 |
+| machine:bash tests/hooks/run-tests.sh | claude-haiku-5-5 | 2 | 1,733 | 4 | 38,223 | 15 |
+| machine:bash tests/scripts/run-tests.sh --manh b | claude-haiku-5-5 | 2 | 1,239 | 4 | 0 | 403 |
+| machine:bash tests/workflows/run-tests.sh | claude-haiku-5-5 | 2 | 1,114 | 4 | 38,223 | 111 |
+| machine:bash _acceptance/va-dieu-phoi-sau-dot-ne | claude-haiku-5-5 | 2 | 800 | 4 | 6,762 | 447 |
+| machine:node plugins/acceptance-gate/scripts/pro | claude-haiku-5-5 | 2 | 686 | 4 | 38,239 | 7 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 668 | 4 | 38,249 | 6 |
+| machine:bash -c 'set -o pipefail; bash tests/plu | claude-haiku-5-5 | 2 | 622 | 4 | 38,279 | 118 |
+| machine:bash -c 'set -o pipefail; bash tests/plu | claude-haiku-5-5 | 2 | 613 | 4 | 38,279 | 183 |
+| machine:bash -c 'set -o pipefail; bash tests/plu | claude-haiku-5-5 | 2 | 525 | 4 | 38,279 | 124 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 353 | 4 | 33,606 | 6 |
+
+
+wall: 3961s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 12 | 21,795 | 1,030,520 | 3875 | 14:12:35 | 15:17:10 |
+| review | 3 | 47,481 | 5,427,427 | 256 | 14:12:35 | 14:16:51 |
+| triage | 1 | 4,527 | 41,213 | 31 | 15:17:10 | 15:17:41 |
+| capture | 1 | 353 | 33,606 | 6 | 15:17:41 | 15:17:47 |
+| synthesize | 1 | 8,846 | 56,918 | 49 | 15:17:47 | 15:18:36 |
+
+- **claude-opus-5-5**: 3 agent · 61 calls · out 47,481 · in 122 · cache_read 5,427,427 · cache_create 372,538
+- **claude-sonnet-5-5**: 3 agent · 6 calls · out 13,726 · in 12 · cache_read 131,737 · cache_create 161,974
+- **claude-haiku-5-5**: 12 agent · 41 calls · out 21,795 · in 82 · cache_read 1,030,520 · cache_create 646,300
+
