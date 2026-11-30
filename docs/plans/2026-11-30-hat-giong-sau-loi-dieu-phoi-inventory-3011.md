@@ -1,4 +1,4 @@
-# Hạt giống — sáu lỗi kit đo ở đợt `dieu-phoi-nen` của onehub-inventory ngày 30/11 (kit 3.3.0)
+# Hạt giống — tám lỗi kit đo ở đợt `dieu-phoi-nen` của onehub-inventory ngày 30/11 (kit 3.3.0)
 
 Gốc: onehub-inventory/_acceptance/lich-su-cua-can/ (hàng 3c, dãy C — lượt chấm vòng 1 sáng 30/11 phải khai tay mốc so, và
 dãy bị chẩn đoán xếp «giăng lại» oan trong lúc chờ khoá đúng cách). Cùng ngày, cùng đợt: làn ghim lại của PR #139 (dãy H)
@@ -9,7 +9,7 @@ nhật ký 30/11; thẻ nối lại `noi-lai-2026-11-30/` (H-139, D-VP10-4); b�
 (`TU-VAN-bat-va-don-2026-11-30.md`, ghi chú liên phiên, không trong git).
 
 **Trạng thái:** hạt giống (SỔ, chưa là ô). Ghi 30/11/2026 theo lời chủ kho ở phiên tư vấn của Inventory: «Mở phiên kho kit»,
-sau khi đợt đã bàn giao xong. Tệp này không sửa mã kit và không mở vòng nào — việc-kit vẫn đóng băng tới khi chủ kho gọi tên.
+sau khi đợt đã bàn giao xong. Lỗi 7 và 8 thêm cùng ngày theo lời chủ kho do giám sát đợt chuyển: «Thêm hai lỗi vào PR kit». Tệp này không sửa mã kit và không mở vòng nào — việc-kit vẫn đóng băng tới khi chủ kho gọi tên.
 **Bộ kit trong đợt:** plugin 3.3.0 (nâng giữa đợt, 11:14 ngày 30/11, PR #148 của Inventory). Mã kit dưới đây đọc trên `main`
 `110de6d8` của kho này; cây `plugins/` ở đó trùng từng byte với thẻ `v3.3.0` nên số dòng là số dòng của 3.3.0.
 Giờ ghi theo giờ máy (UTC+7); mục nhật ký của sổ đợt ghi giờ UTC, kèm trong ngoặc khi trích.
@@ -24,6 +24,8 @@ Giờ ghi theo giờ máy (UTC+7); mục nhật ký của sổ đợt ghi giờ 
 | 4 | `s4-args` lấy mốc so từ nhánh chính cục bộ đã cũ | giờ máy mỗi lần gộp (khối tìm-lỗi soi vật ngoài vòng) | CÓ — hai hạt giống, chưa thành hàng |
 | 5 | Bản cài kit của worktree cũ hơn bản CI ghim, không chỗ nào chặn | bằng chứng không tự dối; làm-xong→gộp | một phần — lệnh kiểm bản cài thấy nhưng chỉ báo vàng |
 | 6 | Môi trường riêng của dãy không được kiểm trước khi cấp làn | giờ máy mỗi lần gộp; ký→gộp của PR đang ghim | không |
+| 7 | Dãy đã cho nghỉ vẫn bị chẩn đoán đòi worktree | lượt của giám sát mỗi nhịp; chẩn đoán không bao giờ sạch | không |
+| 8 | Hồ sơ bàn giao dựng xong ngay khi dãy cuối nhả khoá, trước khi dãy ấy kịp báo xong | bằng chứng không tự dối (hồ sơ bàn giao sai về dãy cuối) | không |
 
 Ghi chú về thước: lỗi 1 và 3 tốn lượt của phiên giám sát (máy gọi máy), không phải lượt gọi người — chưa thấy lần nào sáng
 30/11 kéo chủ kho vào. Lỗi 1 thành lượt gọi người khi giám sát làm đúng điều chẩn đoán bảo (mở chip cho một dãy đang sống).
@@ -170,11 +172,58 @@ báo `thieu` khi khác bản đang chạy ở checkout chính; hoặc `kiem-ban-
 thay vào lệnh), bộ phát lịch chạy nó ngay trước khi cấp; đỏ thì đơn ở lại hàng chờ kèm lý do, không cấp. Phép thử: thời gian
 kiểm (vài giây) so với 44,9 phút máy đã đốt; kho không có cơ sở dữ liệu theo dãy thì không khai gì, không đổi gì.
 
+### Lỗi 7 — dãy đã cho nghỉ vẫn bị đòi worktree
+
+**Quan sát.** Worktree của dãy K mất (nhiều khả năng app dọn khi cất phiên vào lưu trữ). Chủ kho trả lời «Cho nghỉ»; giám sát
+chạy `hang nghi K`, `hang-viec.json` ghi `nghi: true`. Từ đó chẩn đoán vẫn báo `day:K` `thieu` «worktree-mat — người quyết
+dựng lại hay cho dãy nghỉ», và `tiep-tuc --nhe` vẫn trả `worktree-mat` — tức máy hỏi lại đúng câu người vừa trả lời.
+
+**Số đo — 30/11.** 13:14 (06:15Z) chẩn đoán báo K `worktree-mat`; 13:17 chủ kho «Cho nghỉ», giám sát chạy `hang nghi K`; 13:21
+(06:21Z) nhịp kế vẫn báo `worktree-mat`, và mọi nhịp sau đó cũng vậy. Hồ sơ bàn giao `bg-20261130T055017Z` cũng ghi K là
+`worktree-mat`, không phải `nghi`. Mỗi nhịp 30′ giám sát phải giải thích lại một dòng đã có người trả lời.
+
+**Chỗ trong mã 3.3.0.**
+- `plugins/dispatch/scripts/tiep-tuc.mjs:87-88` (`xetDay`) — phép «worktree không phải thư mục» chạy ĐẦU TIÊN, trước mọi xét
+  khác; khoá `nghi` không được đọc ở đây. Chỉ khi worktree còn thì dãy nghỉ mới tới được `hangKeTuTiep` (`lich.mjs:105`)
+  và ra `khong-hang` với lý do `nghi`.
+- `plugins/dispatch/scripts/muc-day.mjs:62` — cùng thứ tự ở mục dãy của hồ sơ bàn giao: `!conWt` thắng `d.nghi === true`.
+- Hai chỗ cùng một lớp: hai trạng thái loại trừ nhau xét theo thứ tự cố định, và trạng thái người đã quyết đứng sau.
+
+**Hướng nghiệm, chưa chọn.** Dãy `nghi: true` thì bỏ phép kiểm worktree — trả `khong-hang` lý do `nghi` (chẩn đoán `du`), và
+mục dãy của hồ sơ bàn giao ghi `nghi`. Phép đỏ: dãy nghỉ mất worktree → `du`; dãy KHÔNG nghỉ mất worktree → vẫn
+`worktree-mat` (đối chứng); `hang chay-lai K` → lại `worktree-mat`. Kho không cho dãy nào nghỉ thì không đổi gì.
+
+### Lỗi 8 — hồ sơ bàn giao dựng xong trước khi dãy cuối kịp báo xong
+
+**Quan sát.** Bàn giao `bg-20261130T055017Z` vào lúc 12:50 (05:50:17Z). Năm dãy báo `ban-giao-xong` trong ba phút. Dãy H
+đang giữ khoá `s4` cho làn ghim lại #139 nên chạy tiếp — đúng lời nhắc của chính kit: «đang chạy lượt chấm thì để lượt chạy
+hết rồi nhả khoá — dãy được xếp «đang xong»». H nhả khoá lúc 13:47:09 (06:47:09.8Z, `nha s4 --ma 1`). Chưa tới một giây
+sau (06:47:10.4Z) bộ phát lịch dựng `ban-giao.json`, phát `ban-giao-dung` và đưa đợt sang `cho-tiep-tuc`. H commit, đẩy
+`ee95026b`, chạy `ban-giao-xong` thì bị từ chối «đợt không đang bàn giao (pha cho-tiep-tuc)».
+
+**Số đo.** Hồ sơ bàn giao ghi H `ban_giao: do` ở đầu cũ `f1b71a7e`, trong khi H đã xong ở `ee95026b`. Khoảng cách giữa lúc
+nhả khoá và lúc dựng: 0,6 giây. Lần nối lại kế tiếp sẽ đối soát hồ sơ ấy với hiện trạng và báo lệch giả ở dãy H.
+
+**Chỗ trong mã 3.3.0.** `plugins/dispatch/scripts/ban-giao.mjs`:
+- `:119` — `XONG` gồm `dang-xong` (dãy đang giữ `s4`, `muc-day.mjs:62`). `:133-135` — quá hạn chờ (`cho_ban_giao_phut`, mặc
+  định 20′; Inventory không khai, nên quá hạn từ 06:10Z) thì dựng bất kể trạng thái từng dãy.
+- `:150` — chuyển `cho-tiep-tuc` ngay ở nhịp đầu tiên khoá `s4` không còn sống. Lúc ấy dãy vừa nhả đã rơi từ `dang-xong`
+  xuống `do`, và không còn khoảng nào để nó chạy `ban-giao-xong`.
+- `:67` — `ban-giao-xong` từ chối khi pha khác `dang-ban-giao`, nên không có đường cập nhật muộn.
+- Lời nhắc ở `hook-nhip.mjs:46` dặn «chạy hết rồi nhả khoá» như thể nhả khoá xong còn kịp báo — hai nửa của kit nói trái nhau.
+
+**Hướng nghiệm, chưa chọn.** (a) Dãy vừa nhả khoá khi đợt đang bàn giao được giữ `dang-xong` thêm một khoảng ngắn (hoặc tới
+khi nó chạy `ban-giao-xong`), rồi mới chuyển pha; hoặc (b) cho `ban-giao-xong` ở pha `cho-tiep-tuc` cập nhật mục của chính
+dãy trong hồ sơ đã dựng, khi hồ sơ chưa được nối lại. (b) không làm chậm bàn giao. Phép đỏ: thư mục đợt do mã sinh, dãy cuối
+nhả khoá rồi `ban-giao-xong` trong vài giây → hồ sơ ghi `xong` ở đầu mới; dãy không báo → vẫn `do` (đối chứng).
+
 ## 3. Ngưỡng mở thành ô
 
 - **Lỗi 1 và 3** đã có hàng (DP9, Mốc B). Tệp này chỉ thêm số đo: Cổng Phạm vi của DP9 đọc mục 2 ở đây để phép đỏ của `#53`
   có cả nửa `mo-chip`, và để bản sửa ghi dấu «đang chờ» chứ không chỉ in lệnh đã bọc.
 - **Lỗi 4** đã vấp năm lần, hai hạt giống, chưa thành hàng. Ngưỡng: chủ kho gọi tên, hoặc lượt chấm kế tiếp ở bất kỳ kho nào
   phải khai tay `--diff-base`.
+- **Lỗi 7 và 8** cùng tệp với hàng DP9 (`tiep-tuc.mjs`, `ban-giao.mjs`). Đề nghị Cổng Phạm vi của DP9 cân nhập hai lỗi này
+  vào hàng nếu cỡ còn dưới trần 12; vượt thì để ở sổ tới lần bàn giao kế tiếp lại vấp.
 - **Lỗi 2, 5, 6** mới. Ngưỡng mở: một lần nữa ở bất kỳ kho nào — việc ngắn chờ sau một lượt chấm dài quá 30 phút (lỗi 2);
   một lượt vẽ hay chấm chạy bản kit khác bản CI ghim (lỗi 5); một làn cấp xong rồi đỏ vì môi trường của dãy (lỗi 6).
