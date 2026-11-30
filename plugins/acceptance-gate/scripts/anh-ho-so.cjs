@@ -58,8 +58,22 @@ function xetAnh(dir, giaTri) {
   return { ok: true, rel: 'evidence/' + ten };
 }
 
-// Khung ảnh của một eval: ảnh khai ở `screenshot:` (nếu đạt) + mọi evidence/<id>[-_.]*.<đuôi ảnh> có thật, sắp theo tên
-// → { frames: [rel…], thieu: [{gia_tri, ly_do}] }. Ảnh theo id cũng qua xetAnh — không tệp nào được tính mà không xét.
+// Thứ tự tự nhiên (hồ sơ anh-ui-check-tren-the-ky): phần số so như số, nên `step2` đứng trước `step10`. Hai tên chỉ
+// khác số không đầu (`step02` / `step2`) giữ thứ tự chữ để kết quả tất định.
+const soSanhTuNhien = (a, b) => {
+  const ta = String(a).split(/(\d+)/), tb = String(b).split(/(\d+)/);
+  for (let i = 0; i < Math.min(ta.length, tb.length); i++) {
+    if (ta[i] === tb[i]) continue;
+    const so = i % 2 === 1;   // split với nhóm bắt: phần lẻ là số
+    if (so) { const d = Number(ta[i]) - Number(tb[i]); if (d) return d; }
+    return ta[i] < tb[i] ? -1 : 1;
+  }
+  return ta.length - tb.length || (a < b ? -1 : a > b ? 1 : 0);
+};
+
+// Khung ảnh của một eval: ảnh khai ở `screenshot:` (nếu đạt) + mọi evidence/<id>[-_.]*.<đuôi ảnh> có thật, TẤT CẢ sắp
+// theo thứ tự tự nhiên của tên → { frames: [rel…], thieu: [{gia_tri, ly_do}] }. Ảnh khai không còn luôn đứng đầu — nó
+// đứng đúng chỗ của bước nó mang. Ảnh theo id cũng qua xetAnh — không tệp nào được tính mà không xét.
 function khungAnh(dir, id, giaTri) {
   const frames = [], thieu = [];
   if (giaTriSach(giaTri)) {
@@ -69,11 +83,21 @@ function khungAnh(dir, id, giaTri) {
   let ds = [];
   try { ds = fs.readdirSync(path.join(dir, 'evidence')); } catch (_) {}
   const re = new RegExp('^' + String(id).replace(/[^\w]/g, '') + '[-_.].*' + DUOI_ANH.source, 'i');
-  ds.filter(f => re.test(f)).sort().forEach(f => {
+  ds.filter(f => re.test(f)).forEach(f => {
     const r = xetAnh(dir, f);
     if (r.ok && frames.indexOf(r.rel) < 0) frames.push(r.rel);
   });
-  return { frames, thieu };
+  return { frames: frames.sort(soSanhTuNhien), thieu };
 }
 
-module.exports = { LY_DO, giaTriSach, xetAnh, khungAnh };
+// Bytes của một khung đã qua xetAnh → data URI để trang bằng chứng tự chứa (chép hay gửi đi vẫn đủ ảnh). Không đọc được
+// → null; bên gọi giữ đường tương đối, để phép đo thấy ảnh không được nhúng.
+const KIEU_ANH = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
+function nhungAnh(dir, rel) {
+  const duoi = (String(rel).match(/\.([A-Za-z]+)$/) || [])[1];
+  const kieu = duoi && KIEU_ANH[duoi.toLowerCase()];
+  if (!kieu) return null;
+  try { return `data:${kieu};base64,${fs.readFileSync(path.join(dir, rel)).toString('base64')}`; } catch (_) { return null; }
+}
+
+module.exports = { LY_DO, giaTriSach, xetAnh, khungAnh, soSanhTuNhien, nhungAnh };

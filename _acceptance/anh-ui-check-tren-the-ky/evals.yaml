@@ -1,0 +1,94 @@
+schema_version: 1
+feature_slug: anh-ui-check-tren-the-ky
+# Ca đo sống ở tests/plugins/lop-nhin-thay.test.mjs (LNT11 = AC-1 + AC-2, LNT12 = AC-3 + AC-4, LNT13 = AC-5,
+# LNT7 + LNT9 = AC-6, LNT14 = AC-7); tệp tự xuất danh sách ca qua --ids nên ca mới tự vào suite plugins. Lệnh riêng của
+# hồ sơ (LENH-HO-SO — không thêm khoá vào _acceptance/config.yaml): rang/chay.sh <ca,…> chạy đúng các ca ấy và đỏ khi
+# thiếu dòng «PASS: [<ca>]» của từng ca. Fixture do code sinh trong lượt (thư mục tạm, khuôn hợp đồng + vùng chép báo
+# cáo + khối UI-CHECK-BLOCK-TEMPLATE); mỗi tệp khung = 8 byte chữ ký PNG + một byte riêng. «Commit gốc của vòng» =
+# cb0306df, bung bằng git archive trong lượt. Đường dẫn suy từ vị trí tệp ca.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/anh-ui-check-tren-the-ky/rang/chay.sh LNT11
+    paths: [plugins/acceptance-gate/scripts/anh-ho-so.cjs, plugins/acceptance-gate/scripts/evidence-page.js, tests/plugins/lop-nhin-thay.test.mjs]
+    expected: >
+      exit 0; stdout có "PASS: [LNT11]" và dòng "LNT11 ban-chep E10 nhung 8/8 · bytes khop 8/8 · tep=khungAnh · E12 nhung
+      1/1 · src-tuong-doi 0 · http 0". Ca giải mã từng data URI của bản chép và so bytes với tệp khung cùng tên (data-tep);
+      tập data-tep mỗi eval deep-equal frames của khungAnh — quan hệ, không chuỗi có mặt. Mỗi tệp khung mang một byte
+      riêng nên ảnh gắn nhầm tên thì lệch bytes. Chiều đỏ: AC-7 nhát (b), (e).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/anh-ui-check-tren-the-ky/rang/chay.sh LNT11
+    paths: [plugins/acceptance-gate/scripts/evidence-page.js, tests/plugins/lop-nhin-thay.test.mjs]
+    expected: >
+      exit 0; stdout có "PASS: [LNT11]" và dòng "LNT11 khung E10 · chu-thich 8/8 · slide 0 · bang-chung open"; với mỗi
+      khung i, chú thích «Bước i/8» và đường trong chú thích BẰNG data-tep của ảnh cùng khung. Chiều đỏ: AC-7 nhát (f), (g).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/anh-ui-check-tren-the-ky/rang/chay.sh LNT12
+    paths: [plugins/acceptance-gate/scripts/anh-ho-so.cjs, plugins/acceptance-gate/scripts/evidence-page.js, plugins/acceptance-gate/scripts/gate-card.js, tests/plugins/lop-nhin-thay.test.mjs]
+    expected: >
+      exit 0; stdout có "PASS: [LNT12]" và dòng "LNT12 thu-tu E11 · trang 1,2,9,10 · the 1,2,9,10" — số bước đọc theo vị
+      trí xuất hiện của từng đường trên trang (data-tep) và trên thẻ. Chiều đỏ: AC-7 nhát (a).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/anh-ui-check-tren-the-ky/rang/chay.sh LNT12
+    paths: [plugins/acceptance-gate/scripts/anh-ho-so.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/plugins/lop-nhin-thay.test.mjs]
+    expected: >
+      exit 0; stdout có "PASS: [LNT12]" và dòng "LNT12 the dong-khung 1 · E10 8=khungAnh · E11 4=khungAnh · dong-dat giu ·
+      khong-khung 0"; danh sách đường của mỗi eval trên dòng «Khung ảnh ui-check» deep-equal frames của khungAnh (gọi bộ
+      xét của cây trên cùng hồ sơ); chuỗi dòng đạt rút từ hằng UI_OBS_G2_OK của gate-card.js. Chiều đỏ: AC-7 nhát (c).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/anh-ui-check-tren-the-ky/rang/chay.sh LNT13
+    paths: [plugins/acceptance-gate/scripts/anh-ho-so.cjs, plugins/acceptance-gate/scripts/evidence-page.js, plugins/acceptance-gate/scripts/gate-card.js, tests/plugins/lop-nhin-thay.test.mjs]
+    expected: >
+      exit 0; stdout có "PASS: [LNT13]" và dòng "LNT13 khong-khung 7/7 giong byte (the · extract · trang) · co-khung 2/2
+      extract giong · the bo-dong-khung giong"; bản gốc bung được (đối chứng: bản gốc chạy thoát 0, đầu ra khác rỗng);
+      dòng khung gỡ khỏi thẻ đúng một lần (đếm số lần gỡ == 1). Chiều đỏ: AC-7 nhát (d), (i).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/anh-ui-check-tren-the-ky/rang/chay.sh LNT7,LNT9
+    paths: [plugins/acceptance-gate/scripts/anh-ho-so.cjs, plugins/acceptance-gate/scripts/evidence-page.js, plugins/acceptance-gate/scripts/gate-card.js, tests/plugins/lop-nhin-thay.test.mjs]
+    expected: >
+      exit 0; stdout có "PASS: [LNT7]" và "PASS: [LNT9]"; dòng "LNT7 trang 21/21" — mỗi ảnh trên trang là data URI mà
+      bytes BẰNG bytes tệp data-tep có thật dưới evidence/ của hồ sơ, tập data-tep mỗi eval deep-equal frames của
+      khungAnh, và có ảnh ⟺ thẻ tính đạt; ba nhát tiêm sẵn có của LNT9 vẫn đỏ đúng hàng. Chiều đỏ: AC-7 nhát (h).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/anh-ui-check-tren-the-ky/rang/chay.sh LNT14
+    paths: [plugins/acceptance-gate/scripts/anh-ho-so.cjs, plugins/acceptance-gate/scripts/evidence-page.js, plugins/acceptance-gate/scripts/gate-card.js, tests/plugins/lop-nhin-thay.test.mjs]
+    expected: >
+      exit 0; stdout có "PASS: [LNT14]", dòng "LNT14 lanh 0 lat" và một dòng "LNT14 <nhát> lat …" cho mỗi nhát (a)…(i)
+      mang đúng thông điệp ghim của AC-7: thứ tự E11 · bản chép E10 0/8 ảnh nhúng · thẻ thiếu dòng Khung ảnh · đổi byte:
+      … trang · bản chép E10 bytes lệch data-tep · chú thích lệch data-tep · Bằng chứng không mở sẵn · trang tron … E11
+      img 1 · thẻ có khung đổi ngoài dòng Khung ảnh; mỗi nhát tiêm khớp đúng một chỗ trong nguồn (ca đỏ khi chuỗi gốc khớp
+      ≠ 1 lần hay bước tiêm không áp).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: ui-check
+    layer: ui-observed
+    # ref: tệp dựng hồ sơ mẫu — dòng verifier của báo cáo trỏ tệp có thật (luật L2 của recheck), không trỏ khoá config kho kit không có
+    ref: _acceptance/anh-ui-check-tren-the-ky/rang/dung-mau.mjs
+    paths: [plugins/acceptance-gate/scripts/anh-ho-so.cjs, plugins/acceptance-gate/scripts/evidence-page.js, _acceptance/anh-ui-check-tren-the-ky/rang/dung-mau.mjs]
+    steps:
+      - "Máy: `node _acceptance/anh-ui-check-tren-the-ky/rang/dung-mau.mjs --ra <thư mục tạm T>` — dựng hồ sơ mẫu trong T/kho, vẽ trang bằng chứng, chép RIÊNG evidence-page.html sang T/gui/ (không có evidence/); lệnh in đường bản chép và dòng «mau E10 8 khung · E11 4 khung» → chép NGUYÊN VĂN dòng ấy vào observed"
+      - "Mở file://<T>/gui/evidence-page.html ở khổ 1280×800 — mở thẳng bằng file://, KHÔNG qua máy chủ http (máy chủ có thể phục vụ thư mục có evidence/) → screenshot evidence/E8-1-mo-trang.png (màn đầu)"
+      - "Cuộn tới khối E10 → screenshot evidence/E8-2-e10.png; khung 7/8 và 8/8 chưa lọt màn thì cuộn tiếp và chụp thêm evidence/E8-2b-e10.png — đủ tám chú thích phải hiện trên ảnh; đọc chú thích tám khung, ghi thứ tự đọc được và số ảnh vỡ (đếm img có naturalWidth == 0 trong khối E10, ghi con số) vào observed"
+      - "Cuộn tới khối E11 → screenshot evidence/E8-3-e11.png; ghi thứ tự số bước đọc được vào observed"
+    expected: "Mục «Bằng chứng» mở sẵn; E10 hiện tám ảnh, 0 ảnh vỡ, chú thích Bước 1/8 … 8/8 kèm evidence/E10-step1.png … step8.png đúng thứ tự, mỗi ảnh mang số bước của nó vẽ trong hình; E11 thứ tự bước 1, 2, 9, 10"
+    evidence_required: [run_id, exit_code, verifier, verified_at, screenshot]
