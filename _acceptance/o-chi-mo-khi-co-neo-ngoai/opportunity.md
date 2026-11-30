@@ -272,6 +272,13 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   sơ căn ngoài bản đồ khuôn; 16/70 hàng lộ trình khai cùng mô-đun giao diện, phụ thuộc chỉ theo dữ liệu.
 - `docs/plans/2026-11-29-hat-giong-khong-co-later-mo-coi.md` — 29/11 onehub-inventory: bốn lát «Later» của hai hợp đồng đã
   ký, 0/70 dòng lộ trình; thứ tự chỉ còn ở mục G-2811-15 của sổ luật (khoảng dòng 3 100).
+- `docs/plans/2026-11-30-hat-giong-giai-doan-2-chuyen-nha.md` — 19–21/11 đợt chuyển nhà: tách nhật ký thay đổi, ba giới hạn
+  Design Assembly, ba chỗ engine 3.0 vấp ở vòng chuyển kho đầu, sáu mục đối chiếu Repo Standards.
+- `docs/plans/2026-11-30-hat-giong-goi-cheo-loi-dieu-phoi.md` — 13/11 vòng B1: lõi gọi thẳng thư mục điều phối, hằng mã tra
+  plugin theo tên cũ.
+- `docs/plans/2026-11-30-hat-giong-sau-goi-dl-ba-kho.md` — 18/11: sáu gói DL1–DL6 của thiết kế ba kho soi theo luật của kit.
+- `docs/plans/2026-11-30-hat-giong-chin-muc-mo-cua-kho-cu.md` — 19/11 bước 1.9: ba PR và sáu vấn đề của kho cũ ghi lại
+  trước khi đóng.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
