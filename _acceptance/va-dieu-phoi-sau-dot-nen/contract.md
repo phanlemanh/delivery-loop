@@ -81,9 +81,14 @@ từng byte» của ô); AC-10 phủ các hồ sơ đã ký của gói.
 
 ## Đường đo
 
-Ngưỡng của ô là danh sách hành vi trên «thư mục đợt mẫu do mã sinh» — chính các ca VD-1…VD-9 của
-`tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`. Số đo ngoài đời (lượt giám sát lách tay) đọc từ `BAO-CAO.md` của
-đợt kế, theo luật 12 của đợt `moc-b-2911`.
+- Tin «→ G» chỉ tới giám sát thật: số từ ca VD-1 trên kho thử do mã sinh · AC-1.
+- Không báo giăng lại khi lệnh chờ còn sống, vẫn báo khi đã chết: ca VD-2 · AC-2.
+- Dãy dừng ở cổng không bị mời chip: ca VD-3 (ma trận bốn trạng thái) · AC-3.
+- Gói có dãy G bị từ chối, đợt cũ vẫn đọc được: ca VD-4 · AC-4.
+- dung_tren thành sau: ca VD-5 · AC-5.
+- Worktree của dãy thấy ô đã quyết: ca VD-6 · AC-6.
+- Kho không đợt im từng byte, đợt mở bằng bản gói cũ vẫn đọc: ca VD-9 · AC-9 (cùng VD-4).
+- Số lượt giám sát lách tay ngoài đời: dòng `BAO-CAO.md` của đợt kế (luật 12 của đợt `moc-b-2911`) — đo sau giao, không AC nào bảo đảm.
 
 ## Out of scope
 
