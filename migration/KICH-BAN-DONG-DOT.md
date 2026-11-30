@@ -1,5 +1,7 @@
 # Kịch bản đóng đợt — chặng II.4, làm một lần từ 02/12/2026
 
+> **ĐÃ CHẠY 30/11** — sớm hơn hẹn 02/12 theo lời chủ kho; chạm 1 thay bằng việc gỡ hẳn chợ cũ (30/11 12:45), chạm 2 bỏ (vế 3 khai giới hạn), chạm 3 là một câu hỏi gộp. Kết quả ở dòng nhật ký cuối của `TRANG-THAI.md`.
+
 Soạn 28/11/2026, phiên giữ đợt (Mac Studio). Chủ kho bảo 28/11: «Giữ 02/12, soạn sẵn» — trả lời câu «Đóng PR #21 lúc
 nào?». Tệp này là bản SOẠN SẴN: chưa việc nào dưới đây được làm. Mọi số là số đo 28/11; ngày làm thật phải đo lại.
 

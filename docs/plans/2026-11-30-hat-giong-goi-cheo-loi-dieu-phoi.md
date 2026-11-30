@@ -1,5 +1,9 @@
 # Hạt giống — chỗ plugin lõi bám vào plugin điều phối và tên plugin cũ (sửa ở kho cũ trước ngày cắt)
 
+Gốc: delivery-loop/_acceptance/release-3-0-0/ — mốc 3.0.0, cây do kịch bản chuyển nhà dựng.
+**Chân VC8 (cơ học, KHÔNG phải neo):** `_acceptance/o-chi-mo-khi-co-neo-ngoai/` trích lại tệp này.
+**Dời 30/11/2026** từ `migration/` của đợt chuyển nhà khi đóng đợt (chặng II.4); đường `migration/…` trong thân tệp là đường cũ, các tệp ấy vẫn ở nhánh chính làm sử liệu.
+
 Ghi 13/11/2026 từ vòng B1 `kich-ban-chuyen-nha` (hồ sơ `_acceptance/kich-ban-chuyen-nha/`, dòng sổ S3 thay
 `d-20261113T114101Z-21`). Đây là SỔ, không phải ô: mở vòng khi chủ kho gọi tên, ở kho cũ `acceptance-gate-kit`, trước ngày cắt.
 

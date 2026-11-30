@@ -1,5 +1,9 @@
 # Hạt giống — các việc giai đoạn 2 đo ra mà không làm trong đợt
 
+Gốc: delivery-loop/_acceptance/release-3-0-0/ — mốc 3.0.0 của đợt chuyển nhà, nơi các việc dưới đây được đo ra.
+**Chân VC8 (cơ học, KHÔNG phải neo):** `_acceptance/o-chi-mo-khi-co-neo-ngoai/` trích lại tệp này.
+**Dời 30/11/2026** từ `migration/` của đợt chuyển nhà khi đóng đợt (chặng II.4); đường `migration/…` trong thân tệp là đường cũ, các tệp ấy vẫn ở nhánh chính làm sử liệu.
+
 **Ngày:** 19/11/2026 · **Trạng thái:** hạt giống (SỔ, chưa là ô) · ghi theo `KE-HOACH-GIAI-DOAN-2.md` mục 5 và việc II.0 (5),
 kế hoạch chủ kho duyệt 19/11. Không mở vòng, không tạo ô. Khi đợt đóng, tệp dời sang `docs/plans/` cùng PR đóng đợt.
 
@@ -189,20 +193,8 @@ chiếu. Các mục còn lại của bản ấy đã có chỗ (DL1, DL2, DL3, D
 - **Ngưỡng mở:** ngưỡng (a) đủ (thêm một lượt chấm sai do phép-đo-tự-dối trước mốc kế), hoặc cảnh báo cùng luật xuất hiện
   ở kho tiêu thụ thứ hai, hoặc chủ kho gọi tên.
 
-## 5. Của kho crm, không phải của kit: suite api xanh ở mọi thứ tự tệp (21/11)
+## 5. Của kho crm, không phải của kit — đã trao
 
-Chủ kho đồng ý giữ làm hạt giống 21/11 («Đồng ý cả ba đề xuất còn treo»). Hạt giống này thuộc kho `crm-onehub`. Ở chặng
-II.4 nó KHÔNG chuyển vào `docs/plans/` của kit (kit là engine, không chứa việc sản phẩm của kho tiêu thụ); nó được trao
-cho kho crm, cách trao do chủ kho quyết lúc đóng đợt.
-
-**Đo được ở PR #621 của crm (gộp 20/11 tại `5e2c0b39d`).** Chín ca api đỏ trên nền có ba gốc: bom giờ trong mã test ·
-bốn chỗ rò trạng thái giữa các tệp test, chỉ lộ ra theo thứ tự tệp của CI Linux (máy Mac chạy thứ tự khác nên xanh) ·
-một hồi quy 27 ca do chính lần sửa đầu. PR #621 sửa đủ để suite xanh ở thứ tự tệp của CI (2171 đạt · 18 bỏ qua · 0 đỏ
-trên commit gộp). Nó không chứng minh suite xanh ở MỌI thứ tự tệp: còn chỗ rò nào chưa lộ thì chưa ai đo.
-
-**Nhát sửa đúng tầng (việc của kho crm).** Một phép đo chạy suite api ở vài thứ tự tệp khác nhau (xáo có hạt giống ghi
-lại được), cộng cách ly trạng thái giữa các tệp. Chiều đỏ: gỡ một nhát cách ly của PR #621 → phép đo đỏ ở ít nhất một
-thứ tự. Chiều im: đổi một tệp tài liệu → phép đo không đổi.
-
-**Ngưỡng mở.** Suite api của crm đỏ thêm một lần trên CI mà xanh trên máy làm việc, hoặc chủ kho đưa nó vào lộ trình
-của kho ấy.
+Hạt giống «suite api xanh ở mọi thứ tự tệp» thuộc kho `crm-onehub`, không vào kit. Khi đóng đợt (30/11) chủ kho chọn trao
+nó cho kho ấy bằng một issue: phanlemanh/crm-onehub#624. Nội dung đầy đủ ở issue ấy và ở bản cũ của tệp này trong lịch sử
+nhánh `chuyen-nha`.

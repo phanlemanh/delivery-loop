@@ -1,5 +1,9 @@
 # Hạt giống — chín mục mở của kho cũ, ghi lại trước khi đóng
 
+Gốc: delivery-loop/_acceptance/release-3-0-0/ — mốc 3.0.0, bước 1.9 đóng các mục mở của kho cũ.
+**Chân VC8 (cơ học, KHÔNG phải neo):** `_acceptance/o-chi-mo-khi-co-neo-ngoai/` trích lại tệp này.
+**Dời 30/11/2026** từ `migration/` của đợt chuyển nhà khi đóng đợt (chặng II.4); đường `migration/…` trong thân tệp là đường cũ, các tệp ấy vẫn ở nhánh chính làm sử liệu.
+
 **Ngày:** 19/11/2026 · **Trạng thái:** hạt giống (SỔ, chưa là ô) · bước 1.9 của đợt chuyển nhà, theo bảng
 `migration/bang-ket-cuc-kho-cu.md` chủ kho duyệt 19/11 («Duyệt theo đề xuất»). Không mở vòng, không tạo ô.
 Khi đợt đóng, tệp dời sang `docs/plans/` cùng PR đóng đợt; lúc đó mỗi mục phải trỏ được về một hồ sơ `_acceptance/` theo

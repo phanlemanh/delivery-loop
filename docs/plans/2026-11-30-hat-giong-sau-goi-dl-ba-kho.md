@@ -1,5 +1,9 @@
 # Hạt giống — sáu gói DL1–DL6 của thiết kế ba kho, soi theo luật của kit
 
+Gốc: delivery-loop/_acceptance/bang-chung-cu-theo-dau-vao/ — gói DL2, gói đầu tiên trong sáu gói đã dựng.
+**Chân VC8 (cơ học, KHÔNG phải neo):** `_acceptance/o-chi-mo-khi-co-neo-ngoai/` trích lại tệp này.
+**Dời 30/11/2026** từ `migration/` của đợt chuyển nhà khi đóng đợt (chặng II.4); đường `migration/…` trong thân tệp là đường cũ, các tệp ấy vẫn ở nhánh chính làm sử liệu.
+
 **Ngày:** 2026-11-18 · **Trạng thái:** hạt giống (SỔ, chưa là ô) · **Loại:** lẫn — DL1 là TRỪ, phần P179 của DL5 là sửa
 lỗi, phần còn lại là CỘNG (chủ kho phê từng ca).
 Chủ kho bảo ghi: «Ghi hạt giống» (18/11, phiên giữ đợt). Tệp này KHÔNG mở vòng nào và không tạo ô nào.
