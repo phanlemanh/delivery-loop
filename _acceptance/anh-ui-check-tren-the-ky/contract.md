@@ -5,10 +5,10 @@ slug: anh-ui-check-tren-the-ky
 owner: phanlemanh@gmail.com
 risk_tier: T2      # scripts/gate-card.js + scripts/evidence-page.js + scripts/anh-ho-so.cjs + commands/acceptance-card.md + ca test — không chạm lib/**, hook, lưới trước-gộp
 surfaces: [cli, ui]
-status: draft
+status: approved
 design_doc: _acceptance/anh-ui-check-tren-the-ky/design.md
-approved_by:
-approved_at:
+approved_by: Phan Le Manh
+approved_at: 2026-11-30T11:19:57Z
 ---
 
 # Acceptance Contract: anh-ui-check-tren-the-ky
