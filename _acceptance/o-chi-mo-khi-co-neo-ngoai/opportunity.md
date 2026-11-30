@@ -279,6 +279,8 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-11-30-hat-giong-sau-goi-dl-ba-kho.md` — 18/11: sáu gói DL1–DL6 của thiết kế ba kho soi theo luật của kit.
 - `docs/plans/2026-11-30-hat-giong-chin-muc-mo-cua-kho-cu.md` — 19/11 bước 1.9: ba PR và sáu vấn đề của kho cũ ghi lại
   trước khi đóng.
+- `docs/plans/2026-11-30-hat-giong-ghi-chu-phat-hanh-rong-hon-thuoc.md` — 30/11 onehub-inventory: ghi chú phát hành 3.3.0
+  nói thẻ hồ sơ đã ký giữ nguyên từng byte; thẻ của `english-query-words` (đã ký) thêm khoá `mang_sang`, 12 eval.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
