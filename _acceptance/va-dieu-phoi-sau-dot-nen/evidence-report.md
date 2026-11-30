@@ -1,19 +1,19 @@
 ---
 schema_version: 2
 feature_slug: va-dieu-phoi-sau-dot-nen
-verdict: BLOCKED
-failed_evals: ["E10"]
-reason: "Lệnh `bash tests/scripts/run-tests.sh --manh mjs:2/3` bị công cụ chuyển sang nền sau 600 giây (timeout công cụ) và chưa xong; chưa có dòng __EXIT=. Chưa có kết quả thật để khai PASS hay FAIL."
+verdict: REJECT
+failed_evals: []
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: cb558ec4e8aa1468ebddc6bf2adc245308b85350
+verified_commit: 80961e704f0cdf4e8ecd35ab066be09fa182c9e7
 human_signoff:
 ---
 
 # Evidence Report: va-dieu-phoi-sau-dot-nen
 
-Round 3. Nội dung thay trọn round cũ; lịch sử các round nằm ở mục Iterations.
+Vòng 4. Mười eval đều xanh (E1–E9 mang từ vòng 2, E10 chạy lại vòng này). Verdict vẫn REJECT vì một lệnh suite không gắn eval nào đỏ: `tests/plugins/run-tests.sh --manh vung:3`, ca P179 [MBC] E6 ledger known-limits. Chi tiết ở khối lệnh suite bên dưới.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -26,176 +26,171 @@ Round 3. Nội dung thay trọn round cũ; lịch sử các round nằm ở mụ
 | E7 | AC-7 | test | PASS (mang từ vòng 2) |
 | E8 | AC-8 | test | PASS (mang từ vòng 2) |
 | E9 | AC-9 | test | PASS (mang từ vòng 2) |
-| E10 | AC-10 | script | FAIL |
+| E10 | AC-10 | script | PASS |
 
 ## Evidence
 
 - eval: E1
   run_id: minted-va-dieu-phoi-sau-dot-nen-E1-r2
   exit_code: 0
-  carried_from_round: 2
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
   verified_at: 2026-11-30T11:17:24Z
+  carried_from_round: 2
   output: |
-    carry-forward từ round 2 — delta không chạm paths của eval
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E2
   run_id: minted-va-dieu-phoi-sau-dot-nen-E2-r2
   exit_code: 0
-  carried_from_round: 2
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
   verified_at: 2026-11-30T11:17:24Z
+  carried_from_round: 2
   output: |
-    carry-forward từ round 2 — delta không chạm paths của eval
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E3
   run_id: minted-va-dieu-phoi-sau-dot-nen-E3-r2
   exit_code: 0
-  carried_from_round: 2
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
   verified_at: 2026-11-30T11:17:24Z
+  carried_from_round: 2
   output: |
-    carry-forward từ round 2 — delta không chạm paths của eval
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E4
   run_id: minted-va-dieu-phoi-sau-dot-nen-E4-r2
   exit_code: 0
-  carried_from_round: 2
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
   verified_at: 2026-11-30T11:17:24Z
+  carried_from_round: 2
   output: |
-    carry-forward từ round 2 — delta không chạm paths của eval
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E5
   run_id: minted-va-dieu-phoi-sau-dot-nen-E5-r2
   exit_code: 0
-  carried_from_round: 2
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
   verified_at: 2026-11-30T11:17:24Z
+  carried_from_round: 2
   output: |
-    carry-forward từ round 2 — delta không chạm paths của eval
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E6
   run_id: minted-va-dieu-phoi-sau-dot-nen-E6-r2
   exit_code: 0
-  carried_from_round: 2
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
   verified_at: 2026-11-30T11:17:24Z
+  carried_from_round: 2
   output: |
-    carry-forward từ round 2 — delta không chạm paths của eval
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E7
   run_id: minted-va-dieu-phoi-sau-dot-nen-E7-r2
   exit_code: 0
-  carried_from_round: 2
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
   verified_at: 2026-11-30T11:17:24Z
+  carried_from_round: 2
   output: |
-    carry-forward từ round 2 — delta không chạm paths của eval
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E8
   run_id: minted-va-dieu-phoi-sau-dot-nen-E8-r2
   exit_code: 0
-  carried_from_round: 2
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
   verified_at: 2026-11-30T11:17:24Z
+  carried_from_round: 2
   output: |
-    carry-forward từ round 2 — delta không chạm paths của eval
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E9
   run_id: minted-va-dieu-phoi-sau-dot-nen-E9-r2
   exit_code: 0
-  carried_from_round: 2
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
   verified_at: 2026-11-30T11:17:24Z
+  carried_from_round: 2
   output: |
-    carry-forward từ round 2 — delta không chạm paths của eval
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E10
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E10-r3
-  exit_code: 1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E10-r4
+  exit_code: 0
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/suite.sh
-  verified_at: 2026-11-30T14:10:43Z
+  verified_at: 2026-11-30T16:43:50Z
   output: |
-    not ok 81 - DP4-09 nhac
-    not ok 662 - GT-07 tin-tu-den
-    # tests 800
-    # pass 798
-    # fail 2
+    suite dieu-phoi: 800 ca xanh · KN-5 xanh
 
 ### Lệnh suite (hồi quy)
 
-- cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/suite.sh
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E10-r3
-  exit_code: 1
-  verified_at: 2026-11-30T14:10:43Z
-  ghi chú: lệnh fail gắn eval E10; hai ca đỏ DP4-09 và GT-07 (xem output ở khối E10).
-
 - cmd: bash tests/scripts/run-tests.sh --manh bash
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_bas-r3
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_bas-r4
   exit_code: 0
-  verified_at: 2026-11-30T14:10:43Z
+  verified_at: 2026-11-30T16:43:50Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:1/3
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__c1a79c-r3
+  run_id: btfeniek1
   exit_code: 0
-  verified_at: 2026-11-30T14:10:43Z
+  verified_at: 2026-11-30T16:43:50Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:2/3
-  run_id: bkkqrj3t0
-  exit_code: n-a (bị công cụ chuyển sang nền sau 600 giây, chưa có dòng __EXIT=)
-  verified_at: 2026-11-30T14:10:43Z
-  ghi chú: BLOCKED — chưa có kết quả thật; cần chạy lại với timeout công cụ dài hơn.
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__376d1c-r4
+  exit_code: 0
+  verified_at: 2026-11-30T16:43:50Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:3/3
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__b44527-r3
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__b44527-r4
   exit_code: 0
-  verified_at: 2026-11-30T14:10:43Z
+  verified_at: 2026-11-30T16:43:50Z
 
 - cmd: bash tests/hooks/run-tests.sh
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_hooks_run_tests_sh-r3
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_hooks_run_tests_sh-r4
   exit_code: 0
-  verified_at: 2026-11-30T14:10:43Z
+  verified_at: 2026-11-30T16:43:50Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:1 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__d30305-r3
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__d30305-r4
   exit_code: 0
-  verified_at: 2026-11-30T14:10:43Z
+  verified_at: 2026-11-30T16:43:50Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:2 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__838f95-r3
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__838f95-r4
   exit_code: 0
-  verified_at: 2026-11-30T14:10:43Z
+  verified_at: 2026-11-30T16:43:50Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:3 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__513534-r3
-  exit_code: 0
-  verified_at: 2026-11-30T14:10:43Z
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__513534-r4
+  exit_code: 1
+  verified_at: 2026-11-30T16:43:50Z
+  note: lệnh đỏ, không gắn eval nào. Đuôi đầu ra, chép nguyên văn từ máy ở đúng khối này:
+  output: |
+    FAIL: P179 [MBC] E6 ledger known-limits: dem tu corpus + bat bien hang + quan he >=
+    MUTANT-6 bi bat: doc_manifest() FAIL-LOUD ghim 'site thieu so ban: feature-loop/skills/feature-loop/SKILL.md'
+    Results: 4 passed, 0 failed (ntr-observed)
+    Results: 1 failed
 
 - cmd: bash tests/workflows/run-tests.sh
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_workflows_run_tests_sh-r3
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_workflows_run_tests_sh-r4
   exit_code: 0
-  verified_at: 2026-11-30T14:10:43Z
+  verified_at: 2026-11-30T16:43:50Z
 
 - cmd: node plugins/acceptance-gate/scripts/product-map.mjs --root . --check
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-node_plugins_acceptance_gate_scripts_pro-r3
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-node_plugins_acceptance_gate_scripts_pro-r4
   exit_code: 0
-  verified_at: 2026-11-30T14:10:43Z
+  verified_at: 2026-11-30T16:43:50Z
 
 - cmd: node tests/scripts/kiem-ban-cai.ca.mjs --chi-luot-moc
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r3
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r4
   exit_code: 0
-  verified_at: 2026-11-30T14:10:43Z
+  verified_at: 2026-11-30T16:43:50Z
 
 ## Known limits
 
@@ -203,20 +198,17 @@ Round 3. Nội dung thay trọn round cũ; lịch sử các round nằm ở mụ
 
 ## Analyst
 
-carried tu round 1 — baseline khong do lai round nay.
+carried tu round 1 — baseline khong do lai round nay. Mọi `baseline:` ghi n-a. Không có eval không-phân-biệt cần liệt kê; lệnh suite xanh ở cả hai phía là regression-guard bình thường.
 
-Eval không-phân-biệt: none — không có eval nào xanh trên cả HEAD lẫn baseline được nêu. Mọi field baseline ghi n-a (round này không đo).
-
-Lệnh fail không gắn eval: không có; lệnh fail duy nhất là suite.sh và nó gắn với E10.
-
-Judge panels: không có judgment item trong round này, nên không có hội đồng nào để đề xuất.
+Lệnh fail không gắn eval: `bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:3 ...'`. Ca P179 [MBC] E6 ledger known-limits đỏ ở HEAD. Vì không eval nào sở hữu lệnh này nên `failed_evals` để trống, và lý do REJECT nằm ở lệnh suite chứ không ở eval.
 
 ## Variance
 
-none — every multi-run eval is uniform (mọi eval chạy một lần, deterministic).
+none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: BLOCKED — lượt chấm 1 không ra kết quả thật; ghi sổ sửa.
-Round 2: REJECT — P179, GT-07 (h) đỏ. Returned to implementation.
-Round 3: E10 đỏ (DP4-09 nhac, GT-07 tin-tu-den; 798/800 ca qua); E1–E9 carry-forward từ round 2; lệnh `--manh mjs:2/3` bị công cụ chuyển sang nền sau 600 giây nên BLOCKED, cần chạy lại với timeout dài hơn.
+Round 1: BLOCKED — bằng chứng lượt chấm 1, sổ sửa; kế hoạch chép tiêu đề cột của khuôn (P93).
+Round 2: REJECT — P179 và GT-07 h; sau đó thêm dòng sổ giới hạn cho hồ sơ.
+Round 3: BLOCKED — E10 đỏ hai ca đo giờ, mjs:2/3 quá 600 giây.
+Round 4: REJECT — E1–E10 xanh (E1–E9 carry-forward từ round 2), nhưng lệnh suite vung:3 đỏ ở ca P179 [MBC] E6 ledger known-limits. Trả về cho khâu thực thi sửa ca đó.

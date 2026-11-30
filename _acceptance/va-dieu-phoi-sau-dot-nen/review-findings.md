@@ -1,77 +1,159 @@
-# Review findings: va-dieu-phoi-sau-dot-nen (round 3)
-
 ## Trong hợp đồng
 
-Không có.
+(không có finding nào map được vào AC)
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **gop --ngoai-hang dùng quyền gộp của giám sát mà không qua bản uỷ quyền và không ghi sự kiện dung-quyen trước khi gộp (trái ADR 0030)**
+- **gop --ngoai-hang dùng quyền gộp của giám sát mà không đọc bản uỷ quyền, không ghi dung-quyen trước khi gộp, và nới phép kiểm của xetGop (trái ADR 0030)**
+  Người dùng thấy gì: Ở kho chưa uỷ quyền gộp, giám sát vẫn có thể gộp PR vào nhánh chính bằng lệnh mới, và lần gộp đó không để lại dấu dùng quyền nên báo cáo đợt không đếm được.
+  Căn cứ: Gộp vào nhánh chính là việc khó đảo và mất dấu kiểm toán, nên cần một hợp đồng riêng quyết cho lối này có phải qua uỷ quyền hay không.
+  file: `plugins/dispatch/scripts/gop.mjs`
+  severity: high
+  Đề xuất: new-contract
+
+- **chepODaQuyet dựng bộ đọc quyết định của ô thứ hai, lệch bộ đọc một-nguồn trangThaiQuyet/truongFm của chính gói**
+  Người dùng thấy gì: Với ô ghi quyết định theo cách hơi khác thường (có nháy, viết hoa, thiếu trạng thái), thợ có thể không thấy ô ở worktree dù lịch đã giao hàng đó.
+  Căn cứ: Chỉ ảnh hưởng ô viết lệch khuôn, người dùng tự khắc phục được bằng cách ghi đúng khuôn, và thợ chỉ thiếu ô chứ không mất dữ liệu.
+  file: `plugins/dispatch/scripts/hang.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Nhánh cho-nguoi theo trạng thái `draft` bỏ qua luật T1 của gói: hồ sơ T1 giữ draft mãi nên dãy kẹt ở «chờ người»**
+  Người dùng thấy gì: Một dãy việc rủi ro thấp đang làm dở mà phiên đã tắt sẽ bị báo là đang chờ người mãi, không được mời mở phiên mới.
+  Căn cứ: Chỉ làm dãy T1 dừng chờ chứ không mất dữ liệu, giám sát gỡ tay được, và ca này hiếm so với dãy T2.
+  file: `plugins/dispatch/scripts/tiep-tuc.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Lệnh `rut` và `gop --ngoai-hang` không có trong LUAT.md mẫu hay README: thợ và giám sát đọc luật đợt sẽ không biết lệnh tồn tại**
+  Người dùng thấy gì: Thợ và giám sát đọc luật của đợt sẽ không biết hai lệnh mới có tồn tại, nên có thể vẫn lách tay như trước.
+  Căn cứ: Chỉ là thiếu hướng dẫn, không mất dữ liệu, và bổ sung một dòng tài liệu sau này rất rẻ.
+  file: `plugins/dispatch/scripts/mau/LUAT.md`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hàm băm fnv và khối khoá dấu `tin/nhanh/` được chép y hệt vào hai hook**
+  Người dùng thấy gì: Hôm nay người dùng không thấy gì; về sau nếu một bản đổi mà bản kia không đổi thì đường tắt tin có thể lệch.
+  Căn cứ: Hai bản đang khớp và không gây hại cho người dùng, còn gộp lại là việc dọn mã chi phí nhỏ, có thể làm khi chạm vào đó.
+  file: `plugins/dispatch/scripts/hook-nhip.mjs`
+  severity: low
+  Đề xuất: wont-fix
+
+- **Hồ sơ ở draft/verified làm ghi-danh từ chối chip mới dù phiên cũ đã chết, nên đường gỡ mà ly_do chỉ ra bị chặn**
+  Người dùng thấy gì: Khi phiên chết lúc hồ sơ đang ở cổng chờ người, phiên mới mở theo lời nhắc sẽ bị từ chối ghi danh, nên giám sát phải gỡ tay worktree cũ mới nối lại được.
+  Căn cứ: Làm dãy bị kẹt và lời nhắc dẫn vào ngõ cụt, nhưng không mất dữ liệu và gỡ tay được; sửa cần quyết định thiết kế riêng nên nên dựng hợp đồng khác.
+  file: `plugins/dispatch/scripts/tiep-tuc.mjs`
+  severity: high
+  Đề xuất: new-contract
+
+- **rut báo «đã rút» trong khi bộ phát lịch vẫn có thể cấp khoá cho đơn đã chụp, khe hở chưa được đóng**
+  Người dùng thấy gì: Hiếm khi, dãy rút đơn đúng lúc hệ thống đang cấp khoá thì vẫn bị cấp và khoá treo cho đến hết hạn thuê.
+  Căn cứ: Chỉ xảy ra trong một khe thời gian rất hẹp, khoá tự hết hạn nên tự lành, và đóng khe này đòi sửa phức tạp.
+  file: `plugins/dispatch/scripts/ghi.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **dung_tren ghi `sau` bằng mã trần, mất tệp lộ trình, nên trỏ nhầm hàng khi hai tệp lộ trình cùng mã**
+  Người dùng thấy gì: Khi hai lộ trình có hàng cùng mã, một dãy có thể chờ nhầm hàng, bị giữ sai hoặc giao quá sớm.
+  Căn cứ: Chỉ xảy ra khi gói đợt có mã trùng giữa các tệp, hiếm, và người lập gói đổi mã để tránh được.
+  file: `plugins/dispatch/scripts/goi-dot.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 2 — fixture viết tay đúng khuôn bên đọc: ô đã quyết của VD-6 tự ghi sẵn `stage: decided`, không sinh từ bộ ghi thật**
+  Người dùng thấy gì: Phép kiểm cho việc chép ô đã quyết chưa chứng minh nó chạy đúng với ô do chính lệnh mở ô tạo ra, nên có thể bỏ sót ô thật.
+  Căn cứ: Là điểm yếu của bộ kiểm chứ không phải lỗi người dùng thấy ngay, và dựng thêm ca khứ hồi có thể làm sau.
+  file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 5 — ma trận VD-3 chỉ quét trục trạng thái, ghim cứng risk_tier T2 trong khi hồ sơ T1 giữ `draft` suốt vòng**
+  Người dùng thấy gì: Phép kiểm chưa phủ dãy rủi ro thấp, nên lỗi dãy T1 bị báo chờ người sẽ không bị bắt tự động.
+  Căn cứ: Chỉ là khoảng trống của bộ kiểm, gắn với giới hạn T1 đã nêu, và thêm một hàng ca khi sửa rất rẻ.
+  file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 5 — VD-1 chỉ đo một lối đưa tin (PostToolUse) trong khi diff đổi cùng phép chặn ở hai lối hook khác**
+  Người dùng thấy gì: Hai đường đưa tin khác chưa có phép kiểm, nên nếu chúng gửi nhầm tin cho phiên không phải giám sát thì sẽ không bị phát hiện tự động.
+  Căn cứ: Khoảng trống của bộ kiểm ở phần ngoài AC; nếu hỏng thì tin rơi nhầm phiên, tự phục hồi được, nên ghi lại là đủ.
+  file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 4 — nhánh chặn chỉ ghim mã thoát, không ghim thông điệp (VD-8 `rut la`, VD-7 kq2/kq5)**
+  Người dùng thấy gì: Một lệnh bị chặn vì lý do khác với lý do dự kiến vẫn khiến phép kiểm xanh, nên bộ kiểm kém nhạy hơn mức có thể.
+  Căn cứ: Mức độ thấp, chỉ làm bộ kiểm kém nhạy chứ không ảnh hưởng người dùng, và hành vi chặn đã đúng.
+  file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
+  severity: low
+  Đề xuất: wont-fix
+
+- **gop --ngoai-hang dùng quyền gộp của giám sát mà không qua bản uỷ quyền và không ghi sự kiện dung-quyen trước khi gộp (trái ADR 0030) (r3)**
   Người dùng thấy gì: Ở kho mà chủ kho chưa cho phép giám sát tự gộp, giám sát vẫn gộp được PR bằng lệnh mới này. Các lần gộp đó cũng không hiện trong báo cáo đợt hay trên thẻ cổng, nên chủ kho khó biết chúng đã xảy ra.
   Căn cứ: Lệnh mới bỏ qua phép kiểm quyền mà chủ kho đã viết, và các lần gộp không để lại dấu để người rà lại; hậu quả nặng nhưng chỉ xảy ra khi giám sát chủ động dùng cờ này, và sửa sau không đắt.
   file: `plugins/dispatch/scripts/gop.mjs`
   severity: high
   Đề xuất: new-contract
 
-- **Ca VD-7 và VD-8 kết luận nhánh chặn chỉ từ mã thoát, không ghim thông điệp (lớp «assertion âm-tính-một-mình»)**
+- **Ca VD-7 và VD-8 kết luận nhánh chặn chỉ từ mã thoát, không ghim thông điệp (lớp «assertion âm-tính-một-mình») (r3)**
   Người dùng thấy gì: Bộ kiểm có thể báo xanh dù lệnh bị chặn vì lý do khác với lý do đã hứa. Người dùng cuối không thấy ảnh hưởng, chỉ là khó phát hiện sớm nếu lý do chặn bị lệch.
   Căn cứ: Chỉ làm bộ kiểm kém nhạy, không làm sản phẩm chạy sai, và có thể siết sau mà không mất dữ liệu.
   file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hàm băm `fnv` và khối tính dấu đường tắt được chép y hệt vào hai hook**
+- **Hàm băm `fnv` và khối tính dấu đường tắt được chép y hệt vào hai hook (r3)**
   Người dùng thấy gì: Hai hook giữ hai bản chép giống nhau; nếu sau này sửa một nơi mà quên nơi kia, giám sát có thể bỏ lỡ tin. Hiện tại hai bản khớp nhau nên chưa ai thấy lỗi.
   Căn cứ: Hiện không gây sai hành vi, chỉ là rủi ro lệch về sau, và gom lại sau rất rẻ.
   file: `plugins/dispatch/scripts/hook-nhip.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Nhánh `cho-nguoi` mới theo trạng thái hồ sơ chặn `ghi-danh` của chip thay thế: dãy có phiên đã chết ở cổng không ghi danh worktree mới được**
+- **Nhánh `cho-nguoi` mới theo trạng thái hồ sơ chặn `ghi-danh` của chip thay thế: dãy có phiên đã chết ở cổng không ghi danh worktree mới được (r3)**
   Người dùng thấy gì: Khi phiên thợ chết ở một cổng và giám sát mở phiên mới cho dãy đó, lệnh ghi danh có thể bị từ chối với báo lỗi sai là «còn phiên». Dãy kẹt cho tới khi người tự gỡ worktree cũ.
   Căn cứ: Gây kẹt thật nhưng người gỡ được bằng tay và không mất dữ liệu; chỉ xảy ra ở tổ hợp hiếm, sửa cần một việc riêng.
   file: `plugins/dispatch/scripts/tiep-tuc.mjs`
   severity: medium
   Đề xuất: new-contract
 
-- **`dung_tren` → `sau` ghi MÃ trần nên mất tệp lộ trình; mã trùng giữa hai tệp lộ trình làm hàng chờ nhầm hàng**
+- **`dung_tren` → `sau` ghi MÃ trần nên mất tệp lộ trình; mã trùng giữa hai tệp lộ trình làm hàng chờ nhầm hàng (r3)**
   Người dùng thấy gì: Nếu hai lộ trình trong cùng một đợt có hàng trùng mã, một hàng có thể chờ nhầm hàng của lộ trình kia, giao sớm hoặc chờ mãi. Chỉ gặp khi đợt dùng nhiều lộ trình có mã trùng.
   Căn cứ: Hiếm gặp, người nhìn ra được vì hàng chờ sai, và đổi mã trùng là cách tránh rẻ; không mất dữ liệu.
   file: `plugins/dispatch/scripts/goi-dot.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 4 — assertion âm-tính-một-mình: VD-9 «ba hook im» xanh cả khi script hook không tồn tại**
+- **Hình dạng 4 — assertion âm-tính-một-mình: VD-9 «ba hook im» xanh cả khi script hook không tồn tại (r3)**
   Người dùng thấy gì: Bộ kiểm «kho không đợt thì hook im» vẫn xanh kể cả khi hook bị xoá mất, nên không chứng minh hook chạy thật. Người dùng không thấy lỗi ngay nhưng có thể mất cảnh báo nếu hook hỏng.
   Căn cứ: Rủi ro nằm ở khả năng bộ kiểm không phát hiện hook hỏng, sửa bằng thêm một ca đối chứng và không đụng dữ liệu người dùng.
   file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
   severity: high
   Đề xuất: known-limits
 
-- **Hình dạng 5 — tuyên lớp, chỉ đo một điểm: VD-1 «tin G chỉ tới phiên giám sát thật» chỉ đo đường PostToolUse, sửa ở hook-tin.mjs (Stop) không có ca nào đỏ**
+- **Hình dạng 5 — tuyên lớp, chỉ đo một điểm: VD-1 «tin G chỉ tới phiên giám sát thật» chỉ đo đường PostToolUse, sửa ở hook-tin.mjs (Stop) không có ca nào đỏ (r3)**
   Người dùng thấy gì: Nếu ai đó làm hỏng đường đưa tin ở hook khác, tin gửi giám sát có thể rơi nhầm phiên mà bộ kiểm không báo. Hiện đường chính đã được đo.
   Căn cứ: Rủi ro là bộ kiểm thưa, không phải lỗi đang xảy ra, và thêm ca phủ các hook còn lại là việc rẻ.
   file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 2 — fixture viết tay đúng khuôn bên đọc: ô Cổng Đáng của VD-6 không rút từ khuôn OPP-FRONTMATTER-TEMPLATE**
+- **Hình dạng 2 — fixture viết tay đúng khuôn bên đọc: ô Cổng Đáng của VD-6 không rút từ khuôn OPP-FRONTMATTER-TEMPLATE (r3)**
   Người dùng thấy gì: Bộ kiểm dùng ô viết tay nên có thể bỏ lọt trường hợp ô thật còn chữ «build» trong chú thích mà chưa quyết. Khi đó dãy có thể nhận nhầm một ô chưa được quyết.
   Căn cứ: Chỉ xảy ra nếu bộ đọc ô bị làm lỏng sau này, hậu quả là chép thừa một ô vào worktree và người xoá được dễ dàng.
   file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 4 — chặn mà không ghim thông điệp: VD-7 kq2/kq4/kq5 và VD-8 r4 chỉ ghim mã thoát 1**
+- **Hình dạng 4 — chặn mà không ghim thông điệp: VD-7 kq2/kq4/kq5 và VD-8 r4 chỉ ghim mã thoát 1 (r3)**
   Người dùng thấy gì: Bộ kiểm có thể xanh dù lệnh bị chặn vì lý do khác lý do đã hứa. Người dùng cuối không bị ảnh hưởng trực tiếp.
   Căn cứ: Chỉ làm bộ kiểm kém nhạy, không gây hỏng sản phẩm và siết lại rẻ.
   file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 2 — fixture viết tay: VD-8 dựng tay khoa/s4/chu.json thay vì để bộ phát lịch cấp thật**
+- **Hình dạng 2 — fixture viết tay: VD-8 dựng tay khoa/s4/chu.json thay vì để bộ phát lịch cấp thật (r3)**
   Người dùng thấy gì: Nếu hình dạng khoá do bộ cấp ghi ra đổi đi, bộ kiểm vẫn xanh trong khi lệnh rút đơn có thể đọc sai. Hiện hai bên khớp nhau.
   Căn cứ: Hiện không có sai hành vi, rủi ro chỉ ở lệch về sau, và sửa chỉ là đổi cách dựng dữ liệu thử.
   file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
@@ -182,5 +264,7 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   file: `tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs`
   severity: low
   Đề xuất: known-limits
+
+## Chưa adversarial-verify (refuter chết)
 
 Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
