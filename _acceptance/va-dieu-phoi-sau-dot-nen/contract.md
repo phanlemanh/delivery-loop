@@ -5,7 +5,7 @@ slug: va-dieu-phoi-sau-dot-nen
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-11-30-va-dieu-phoi-sau-dot-nen-design.md
 approved_by: Phan Le Manh
 approved_at: 2026-11-30T09:31:19Z
