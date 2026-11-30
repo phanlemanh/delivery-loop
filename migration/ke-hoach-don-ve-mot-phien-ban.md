@@ -59,12 +59,18 @@ bỏ nó ra khỏi danh sách chỉ mở phiên nâng cấp cho CRM» — Quỹ 
 
 ### Lớp C — ba kho ngoài kế hoạch rời chợ cũ
 
+**Hoãn 30/11.** Chủ kho: «Lớp C không cần thiết khi nào phát triển tiếp nâng sau». Ba kho giữ chợ cũ và bản đang cài; kho nào
+phát triển tiếp thì nâng lúc ấy, theo GUIDE §5.4 và quy trình đổi thẻ chợ đã chạy thật ở lớp A.
+
 `policy-graph-hub`, `aes`, `floorplanstudio` đang ở kit 2.15–2.19, cách bản mới một lần đổi bố cục và đổi tên gói, khoá
 (mốc 3.0.0). Mỗi kho cần một lần chuyển như crm và Quỹ hàng đã làm ở chặng II.2 (công cụ `migration/chuyen-kho/`, hướng
 dẫn GUIDE §5.4), hoặc chủ kho quyết kho ấy thôi dùng kit. Ngày 21/11 chủ kho quyết «Giữ chợ cũ» vì chính ba kho này; lớp C
 là việc đổi quyết định ấy. Chưa đo cỡ từng kho.
 
 ### Lớp D — gỡ chợ cũ
+
+**Hệ quả của việc hoãn lớp C:** chợ cũ còn ba kho bật nên CHƯA gỡ được; lớp D chờ tới khi kho cuối cùng rời chợ cũ. Bộ đệm
+chợ cũ (khoảng 420 MB) ở lại tới lúc ấy.
 
 Chỉ làm khi không còn kho nào bật chợ cũ: sau lớp C, sau khi đợt chuyển nhà đóng (thư mục phiên giữ đợt rời nhánh
 `chuyen-nha`), và sau khi kho cũ lưu trữ (II.4). Khi ấy: gỡ khai báo chợ cũ khỏi cài đặt người dùng và gỡ chợ — lệnh gỡ
