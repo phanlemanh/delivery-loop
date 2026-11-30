@@ -4,7 +4,7 @@ Hồ sơ `_acceptance/va-dieu-phoi-sau-dot-nen/` (Cổng Phạm vi duyệt 30/11
 đã commit trước vật (đỏ trên `main`). Thực thi tuần tự trong phiên chính; verify mỗi việc = ca VD tương ứng qua
 `bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-<n>`.
 
-| Người dùng thấy gì khác | Đụng đâu | Phục vụ tiêu chí |
+| Thay đổi người dùng nhận | Đụng đâu | Phục vụ tiêu chí |
 |---|---|---|
 | Tin gửi giám sát chỉ tới phiên giám sát thật | `tin-dua.mjs`, `hook-tin.mjs`, `hook-nhip.mjs`, `hook-cho-nguoi.mjs` | AC-1 (E1), AC-9 (E9) |
 | Dãy đang chờ lượt không bị báo giăng lại | `tiep-tuc.mjs` | AC-2 (E2) |
