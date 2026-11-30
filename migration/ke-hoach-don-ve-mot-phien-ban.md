@@ -53,8 +53,9 @@ Lớp này không gỡ chợ cũ và không đụng ba kho ngoài kế hoạch.
 
 ### Lớp B — hai kho trong kế hoạch lên `v3.3.0` (mỗi kho một vòng, một PR)
 
-Đề bài đã có: `de-bai-crm-quy-hang-3-3-0.md`. crm trước (nhảy một quãng, 0 PR mở), Quỹ hàng sau (nhảy ba mốc). Sau khi
-PR của kho gộp: cập nhật gói theo dự án cho kho ấy trên máy. Chủ kho đã nói «từ từ làm»; lớp này chờ chủ kho gọi tên.
+Đề bài đã có: `de-bai-crm-quy-hang-3-3-0.md`. **Sửa 30/11: chỉ crm.** Chủ kho: «Quỹ hàng không còn phát triển tiếp nên
+bỏ nó ra khỏi danh sách chỉ mở phiên nâng cấp cho CRM» — Quỹ hàng giữ nguyên ở `v3.0.0`, không mở vòng nâng. Phiên crm mở
+30/11. Sau khi PR của crm gộp: cập nhật gói theo dự án cho crm trên máy.
 
 ### Lớp C — ba kho ngoài kế hoạch rời chợ cũ
 

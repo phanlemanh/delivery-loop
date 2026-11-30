@@ -3,6 +3,10 @@
 > Viết 30/11/2026 ở phiên giữ đợt, theo lời chủ kho cùng ngày: «Nâng lên hết 3.3.0 thôi tôi đâu muốn mỗi repo một mã?».
 > Lời ấy đổi quyết định 28/11 «Chỉ Inventory»: từ nay mọi kho tiêu thụ cùng đứng ở một thẻ kit. **CHƯA MỞ phiên nào**;
 > mỗi kho một phiên riêng, mở khi chủ kho gọi tên. Lời mở phiên không phải lời duyệt cổng nào.
+>
+> **Sửa 30/11 — chỉ còn crm.** Chủ kho: «Đối với Lớp B, Quỹ hàng không còn phát triển tiếp nên bỏ nó ra khỏi danh
+> sách chỉ mở phiên nâng cấp cho CRM». Quỹ hàng KHÔNG nâng; mọi chỗ nói về Quỹ hàng dưới đây không còn hiệu lực, giữ làm
+> sử liệu. Phiên của crm mở cùng giờ.
 
 ## 0. Hiện trạng (phiên giữ đợt đọc 30/11, chỉ các dòng ghim)
 
