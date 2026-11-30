@@ -10,6 +10,11 @@ sổ sự kiện đợt `moc-b-2911` của kho kit. Cách đo ở mục 7.
 
 **Trạng thái:** hạt giống (SỔ, chưa là ô). Ghi 30/11/2026 ở phiên giữ đợt theo lời chủ kho: «Ghi hạt giống», sau bốn câu hỏi
 cùng ngày về thời gian của S4. Tệp này không sửa mã kit và không mở vòng nào — việc-kit vẫn đóng băng tới khi chủ kho gọi tên.
+**Cập nhật 30/11, sau khi ghi:** chủ kho gõ «Đưa vào kế hoạch để thực hiện cho kit». Hướng ② thành hàng `TC7`, hướng ① thành
+hàng `TC8` (đứng trên `TC7`) của `docs/plans/lo-trinh-kit.json`; hướng ③ và ④ thành hai mục chờ điều kiện `TC-C3`, `TC-C4`.
+**Đính chính cùng ngày:** đòn chính về THỜI GIAN là hướng ② (ước bớt khoảng 30 % thời gian S4). Hướng ① chủ yếu bớt token
+(ước 25–35 % token ra của S4) và lượt bị hạ tầng đốt; nó bớt ít thời gian vì chạy bộ test ở S3 tốn đúng số phút như trong S4.
+Các ước tính này suy từ số đo ở mục 3–4, chưa chạy thử.
 **Bộ kit:** mã đọc trên `main` `cb0306df`; plugin đang cài ở máy là 3.3.0. Giờ trong tệp ghi UTC.
 
 ## 1. Kết luận
