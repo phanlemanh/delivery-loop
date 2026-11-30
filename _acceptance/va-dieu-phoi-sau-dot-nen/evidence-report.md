@@ -1,13 +1,13 @@
 ---
 schema_version: 2
 feature_slug: va-dieu-phoi-sau-dot-nen
-verdict: BLOCKED
-failed_evals: []
-reason: "Hai lenh suite khong cho ra ket qua dung nghia: (1) `bash tests/scripts/run-tests.sh --manh bash` — placeholder, khong chay duoc; (2) `bash tests/scripts/run-tests.sh --manh mjs:1/3` — lenh chay qua 30 phut chua xong (khong tim thay khai bao long_running cho lenh nay trong _acceptance/va-dieu-phoi-sau-dot-nen/evals.yaml nen dung mac dinh 30 phut), lenh duoc chuyen sang nen (task br4pjpgh4), tep dau ra van rong va khong co dong __EXIT=. Khong chay lai, khong sua code, khong doi branch. Cach go: chay lai voi tool timeout dai hon hoac khai long_running trong evals.yaml. Muoi eval E1-E10 deu da xanh; mot lenh suite khac (vung:1) do rieng, khong gan eval, xem muc Lenh suite."
+verdict: REJECT
+failed_evals: ["E10"]
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: f7f8322f1ea3167c49a9ecd4947a5b635ed73f21
+verified_commit: 5ec5b7e03e5ca3e64bae9406c7417021eb0f8c1f
 human_signoff:
 ---
 
@@ -24,165 +24,164 @@ human_signoff:
 | E7 | AC-7 | test | PASS |
 | E8 | AC-8 | test | PASS |
 | E9 | AC-9 | test | PASS |
-| E10 | AC-10 | script | PASS |
+| E10 | AC-10 | script | FAIL |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E1-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E1-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
   output: |
     VD-1: 1 ca xanh
-    __EXIT=0
 
 - eval: E2
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E2-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
   output: |
     VD-2: 1 ca xanh
-    __EXIT=0
 
 - eval: E3
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E3-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E3-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
   output: |
     VD-3: 1 ca xanh
-    __EXIT=0
 
 - eval: E4
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E4-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E4-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
   output: |
     VD-4: 1 ca xanh
-    __EXIT=0
 
 - eval: E5
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E5-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E5-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
   output: |
     VD-5: 1 ca xanh
-    __EXIT=0
 
 - eval: E6
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E6-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E6-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
   output: |
     VD-6: 1 ca xanh
-    __EXIT=0
 
 - eval: E7
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E7-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E7-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
   output: |
     VD-7: 1 ca xanh
-    __EXIT=0
 
 - eval: E8
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E8-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E8-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
   output: |
     VD-8: 1 ca xanh
-    __EXIT=0
 
 - eval: E9
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E9-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E9-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
   output: |
     VD-9: 1 ca xanh
-    __EXIT=0
 
 - eval: E10
-  run_id: minted-va-dieu-phoi-sau-dot-nen-E10-r1
-  exit_code: 0
+  run_id: minted-va-dieu-phoi-sau-dot-nen-E10-r2
+  exit_code: 1
   baseline: n-a
   verifier: _acceptance/va-dieu-phoi-sau-dot-nen/rang/suite.sh
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
   output: |
-    __EXIT=0
+    not ok 662 - GT-07 tin-tu-den
+    # tests 800
+    # pass 799
+    # fail 1
 
 ### Lệnh suite (hồi quy)
 
 - cmd: bash tests/scripts/run-tests.sh --manh bash
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_bas-r1
-  ket_qua: KHONG CHAY DUOC (placeholder) — chan, xem reason
-  verified_at: 2026-11-30T09:33:17Z
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_bas-r2
+  exit_code: 0
+  verified_at: 2026-11-30T11:17:24Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:1/3
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__c1a79c-r1
-  ket_qua: KHONG CHAY DUOC (qua 30 phut chua xong, khong co dong __EXIT=, lenh con chay nen) — chan, xem reason
-  verified_at: 2026-11-30T09:33:17Z
+  run_id: b1iwq7bs3
+  exit_code: 0
+  verified_at: 2026-11-30T11:17:24Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:2/3
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__376d1c-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__376d1c-r2
   exit_code: 0
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:3/3
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__b44527-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__b44527-r2
   exit_code: 0
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
 
 - cmd: bash tests/hooks/run-tests.sh
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_hooks_run_tests_sh-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_hooks_run_tests_sh-r2
   exit_code: 0
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:1 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__d30305-r1
-  ket_qua: DO — lenh chay xong nhung bao mot ca do, khong gan eval nao: ca P93 «mot-nguon: bang luat khop tung ky tu + than khuon va CAP MARKER duy nhat toan kho (E8, E11)». Ma thoat nam o run-log.jsonl.
-  verified_at: 2026-11-30T09:33:17Z
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__d30305-r2
+  exit_code: 0
+  verified_at: 2026-11-30T11:17:24Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:2 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__838f95-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__838f95-r2
   exit_code: 0
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:3 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__513534-r1
-  exit_code: 0
-  verified_at: 2026-11-30T09:33:17Z
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__513534-r2
+  exit_code: 1
+  verified_at: 2026-11-30T11:17:24Z
+  ghi chú: lệnh này không gắn eval nào; ca P179 [MBC] E6 ledger known-limits đỏ (nhánh vung:3), còn lại xanh.
 
 - cmd: bash tests/workflows/run-tests.sh
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_workflows_run_tests_sh-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-bash_tests_workflows_run_tests_sh-r2
   exit_code: 0
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
 
 - cmd: node plugins/acceptance-gate/scripts/product-map.mjs --root . --check
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-node_plugins_acceptance_gate_scripts_pro-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-node_plugins_acceptance_gate_scripts_pro-r2
   exit_code: 0
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
 
 - cmd: node tests/scripts/kiem-ban-cai.ca.mjs --chi-luot-moc
-  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r1
+  run_id: minted-va-dieu-phoi-sau-dot-nen-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r2
   exit_code: 0
-  verified_at: 2026-11-30T09:33:17Z
+  verified_at: 2026-11-30T11:17:24Z
+
+## Judge
+
+Không có hội đồng nào được đề xuất ở vòng này (không eval judgment). human_override: để trống.
 
 ## Known limits
 
@@ -190,25 +189,17 @@ human_signoff:
 
 ## Analyst
 
-none — mọi eval feature đều red trên baseline (có phân biệt) không áp dụng: không eval nào có baseline đo được. Danh sách eval không-phân-biệt: rỗng.
+carried tu round 1 — baseline khong do lai round nay
 
-### Baseline khong do
+Baseline khong do: round này không đo lại (evals.yaml không đổi từ lần baseline cuối ở round 1); mọi eval ghi baseline n-a.
 
-- bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-1: bo qua baseline: tep _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cb0306df27042f8feb205fff092c049a58a497ec — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-2: bo qua baseline: tep _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cb0306df27042f8feb205fff092c049a58a497ec — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-3: bo qua baseline: tep _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cb0306df27042f8feb205fff092c049a58a497ec — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-4: bo qua baseline: tep _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cb0306df27042f8feb205fff092c049a58a497ec — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-5: bo qua baseline: tep _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cb0306df27042f8feb205fff092c049a58a497ec — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-6: bo qua baseline: tep _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cb0306df27042f8feb205fff092c049a58a497ec — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-7: bo qua baseline: tep _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cb0306df27042f8feb205fff092c049a58a497ec — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-8: bo qua baseline: tep _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cb0306df27042f8feb205fff092c049a58a497ec — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-9: bo qua baseline: tep _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cb0306df27042f8feb205fff092c049a58a497ec — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/suite.sh: bo qua baseline: tep _acceptance/va-dieu-phoi-sau-dot-nen/rang/suite.sh co o cay dang kiem nhung chua co o merge-base cb0306df27042f8feb205fff092c049a58a497ec — eval moi, chay tren code cu khong phan biet gi
+Eval không-phân-biệt: none.
 
 ## Variance
 
-none — mọi eval nhiều lần chạy đều đồng nhất (không eval nào có runs > 1).
+none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: BLOCKED — hai lệnh suite không cho kết quả (`--manh bash` là placeholder; `--manh mjs:1/3` quá 30 phút chưa xong, chạy nền, không có dòng kết thúc). Mười eval E1-E10 đều xanh. Một lệnh suite không gắn eval (vung:1, ca P93) báo đỏ. Cách gỡ: chạy lại hai lệnh với tool timeout dài hơn hoặc khai long_running trong evals.yaml; xem xét ca P93.
+Round 1: BLOCKED — lượt chấm 1 bị chặn (xem hồ sơ lượt 1); sổ sửa đã ghi.
+Round 2: E10 failed — suite.sh có một ca đỏ (GT-07 tin-tu-den, 799/800 qua); ngoài ra lệnh suite vung:3 đỏ ở ca P179 (không gắn eval). E1–E9 xanh. Returned to implementation.
