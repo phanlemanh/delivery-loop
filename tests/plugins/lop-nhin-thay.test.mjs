@@ -1,9 +1,9 @@
 // tests/plugins/lop-nhin-thay.test.mjs — ca hồ sơ lop-bang-chung-nhin-thay (LNT1, LNT3, LNT4, LNT6) và hồ sơ
-// anh-co-that-trong-ho-so (LNT7…LNT10).
+// anh-co-that-trong-ho-so (LNT7…LNT10) và hồ sơ anh-ui-check-tren-the-ky (LNT11…LNT14).
 // Fixture CODE-SINH từ khuôn (CONTRACT-FRONTMATTER-TEMPLATE), chạy gate-card.js / lint THẬT;
 // hằng chuỗi RÚT từ nguồn (lib + gate-card), không literal; chiều đỏ trên bản sao, ghim thông điệp.
 //   LNT_CASES=LNT1,LNT3 node tests/plugins/lop-nhin-thay.test.mjs
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, statSync, realpathSync, symlinkSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, copyFileSync, statSync, realpathSync, symlinkSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -23,7 +23,7 @@ const require = createRequire(import.meta.url);
 const BASE_LNT = '334d5d52';
 
 let failures = 0;
-const ALL_IDS = ['LNT1', 'LNT3', 'LNT4', 'LNT6', 'LNT7', 'LNT8', 'LNT9', 'LNT10'];
+const ALL_IDS = ['LNT1', 'LNT3', 'LNT4', 'LNT6', 'LNT7', 'LNT8', 'LNT9', 'LNT10', 'LNT11', 'LNT12', 'LNT13', 'LNT14'];
 if (process.argv.includes('--ids')) { console.log(ALL_IDS.join(' ')); process.exit(0); }
 const only = (process.env.LNT_CASES || '').split(',').map(s => s.trim()).filter(Boolean);
 const want = id => only.length === 0 || only.includes(id);
@@ -288,8 +288,18 @@ const extractSC = (SC, root) => { const r = chayGc(SC, root, '--extract'); if (r
 const trangSC = (SC, root) => { const r = spawnSync('node', [SC.ep, '--root', root, '--slug', 'x'], { encoding: 'utf8' }); if (r.status !== 0) throw new Error('evidence-page exit ' + r.status + ': ' + r.stderr); return readFileSync(path.join(root, '_acceptance', 'x', 'evidence-page.html'), 'utf8'); };
 // khối một eval trên trang: từ <div class="card eval" id="<id>"> tới khối eval kế
 const khoiTrang = (page, evalId) => { const i = page.indexOf(`<div class="card eval" id="${evalId}">`); if (i < 0) return null; const j = page.indexOf('<div class="card eval"', i + 1); return page.slice(i, j < 0 ? undefined : j); };
-const srcCua = khoi => [...String(khoi || '').matchAll(/<img src="([^"]+)"/g)].map(m => m[1]);
-const coThat = (root, src) => { try { const d = path.join(root, '_acceptance', 'x'); const p = path.join(d, src); const st = statSync(p); return st.isFile() && st.size > 0 && realpathSync(p).startsWith(realpathSync(path.join(d, 'evidence')) + path.sep); } catch (_) { return false; } };
+// Ảnh trên trang: `src` (data URI từ hồ sơ anh-ui-check-tren-the-ky, hay đường tương đối đời trước) + `data-tep` (tệp
+// khung mà ảnh nhúng nói nó là). srcCua giữ chữ ký trả chuỗi cho phép so byte của LNT8; anhCua trả cặp cho phép so quan hệ.
+const anhCua = khoi => [...String(khoi || '').matchAll(/<img src="([^"]+)"(?: data-tep="([^"]+)")?/g)].map(m => ({ src: m[1], tep: m[2] || null }));
+const srcCua = khoi => anhCua(khoi).map(a => a.src);
+const tepThat = (root, rel) => { try { const d = path.join(root, '_acceptance', 'x'); const p = path.join(d, rel); const st = statSync(p); return st.isFile() && st.size > 0 && realpathSync(p).startsWith(realpathSync(path.join(d, 'evidence')) + path.sep) ? p : null; } catch (_) { return null; } };
+// Có thật = QUAN HỆ ảnh ↔ tệp: data URI thì bytes giải mã BẰNG bytes tệp `data-tep` có thật dưới evidence/; đường tương đối
+// thì chính đường ấy là tệp có thật.
+const giaiMa = src => { const m = String(src).match(/^data:image\/[a-z+.-]+;base64,([A-Za-z0-9+/=]+)$/); return m ? Buffer.from(m[1], 'base64') : null; };
+const coThat = (root, a) => { const anh = typeof a === 'string' ? { src: a, tep: null } : a;
+  if (/^data:/.test(anh.src)) { const b = giaiMa(anh.src); const p = anh.tep && tepThat(root, anh.tep); return !!(b && p && b.equals(readFileSync(p))); }
+  return !!tepThat(root, anh.src); };
+const tenAnh = a => a.tep || (/^data:/.test(a.src) ? a.src.slice(0, 32) + '…' : a.src);
 const shotLa = (b, val) => b.replace(/^(\s+screenshot:).*$/m, `$1 ${val}`);
 const EV_UI = ids => EV_T + ids.map(i => `  - id: ${i}\n    criterion: AC-1\n    executor: ui-check\n    layer: ui-observed\n    expected: "frame"\n`).join('');
 const ROW_UI = ids => ids.map(i => [i, 'AC-1', 'ui-check', 'PASS']);
@@ -332,9 +342,9 @@ function doLNT7(SC, inRa) {
   // so trang ↔ thẻ cho một hồ sơ — QUAN HỆ: có <img> ⟺ thẻ tính đạt; src có thật; số cờ «Thiếu ảnh:» = số mục thieu_anh
   const soTrang = (ten, r, x, ids, coDowngrade) => {
     trangTong++; const page = trangSC(SC, r); const loi = [];
-    for (const i of ids) { const s = srcCua(khoiTrang(page, i)); const dat = (x.ui_observed.passed > 0) && !(x.ui_observed.thieu_anh || []).some(t => t.id === i);
+    for (const i of ids) { const s = anhCua(khoiTrang(page, i)); const dat = (x.ui_observed.passed > 0) && !(x.ui_observed.thieu_anh || []).some(t => t.id === i);
       if ((s.length > 0) !== dat) loi.push(`${i} img ${s.length} thẻ ${dat ? 'đạt' : 'không đạt'}`);
-      for (const src of s) if (!coThat(r, src)) loi.push(`${i} src không có thật ${src}`); }
+      for (const a of s) if (!coThat(r, a)) loi.push(`${i} src không có thật ${tenAnh(a)}`); }
     const tieu = (x.ui_observed.thieu_anh || []); const soCo = (page.match(/Thiếu ảnh:/g) || []).length;
     if (soCo !== tieu.length) loi.push(`cờ Thiếu ảnh ${soCo} ≠ thieu_anh ${tieu.length}`);
     for (const t of tieu) if (!page.split('Thiếu ảnh:').slice(1).some(p => p.includes(escH(t.gia_tri)) && p.includes(escH(t.ly_do)))) loi.push(`cờ thiếu ${t.id} không mang giá trị + nguyên nhân`);
@@ -438,12 +448,14 @@ if (want('LNT8')) {
         if (h.status !== 0 || !h.stdout.trim() || x.status !== 0 || !x.stdout.trim()) fail(id, `đối chứng gốc không chạy: ${ban} ${ten}`);
         ra[ban] = { h: h.stdout, x: x.stdout, src: JSON.stringify(srcCua(trangSC(SC, r))) };
       }
-      const khac = ['h', 'x', 'src'].filter(k => ra.cu[k] !== ra.moi[k]);
+      // Fixture `anh-that` CÓ khung thật: hồ sơ anh-ui-check-tren-the-ky đổi thẻ (dòng «Khung ảnh ui-check») và trang (ảnh
+      // nhúng) của nó theo thiết kế — byte-giống giữ ở --extract; thẻ và trang của hồ sơ có khung đo ở LNT11/LNT12.
+      const khac = (ten === 'anh-that' ? ['x'] : ['h', 'x', 'src']).filter(k => ra.cu[k] !== ra.moi[k]);
       if (khac.length) fail(id, `đọc-cũ ${ten}: khác bản main trước vòng ở ${khac.join(', ')}`); else giong++;
     }
     console.log(`LNT8 doc-cu ${giong}/${fx.length}`);
   }
-  if (failures === before) pass(id, 'hai hình dạng thật: thẻ KHÔNG có + nguyên nhân, trang 0 ảnh (bản cũ tính có ảnh); đọc-cũ byte-giống 7/7');
+  if (failures === before) pass(id, 'hai hình dạng thật: thẻ KHÔNG có + nguyên nhân, trang 0 ảnh (bản cũ tính có ảnh); đọc-cũ byte-giống 7/7 (anh-that: --extract)');
 }
 function L_UI() { return require(LIB); }
 
@@ -497,5 +509,166 @@ if (want('LNT10')) {
     if (r3.status !== 1 || !(r3.stdout || '').includes('doi 1 · du-kien 2')) fail(id, `tiêm du-kien: phải thoát 1 + «doi 1 · du-kien 2» — exit ${r3.status}`); }
   if (failures === before) pass(id, 'lệnh đo kho: kho tổng hợp đổi 1 = dự kiến 1, đủ ảnh 2/2 không đổi; không khai kho thoát 2; tiêm du-kien đỏ');
 }
+
+// ═══ Hồ sơ anh-ui-check-tren-the-ky (hàng AN1): LNT11–LNT14 ═══════════════════════════════════════════════════════
+// Kho thử do code sinh: mỗi tệp khung = 8 byte chữ ký PNG + hai byte riêng (mã eval, số bước) — hai khung không bao giờ
+// trùng bytes, nên ảnh gắn nhầm tên thì lệch bytes. Phép so là QUAN HỆ: bytes data URI == bytes tệp data-tep; tập
+// data-tep == frames của khungAnh; số bước đọc theo VỊ TRÍ. Mọi hàm đo nhận SC (bộ vẽ + bộ xét) để LNT14 chạy lại trên
+// bản sao bị tiêm; trả mảng dòng lật «nhãn · thông điệp».
+const BASE_AN1 = 'cb0306df';
+const khungPng = (ma, n) => Buffer.concat([PNG, Buffer.from([ma, n])]);
+const MA_EVAL = { E10: 10, E11: 11, E12: 12 };
+// spec: { E10: { so: [1..8], shot: 'evidence/E10-step1.png' }, … } → hồ sơ trong thư mục tạm, gốc kho trả về
+const dungKhung = spec => { const ids = Object.keys(spec); const files = {}; let blocks = '';
+  for (const id of ids) { const { so, shot } = spec[id];
+    for (const n of so) files[`_acceptance/x/evidence/${id}-step${n}.png`] = khungPng(MA_EVAL[id], n);
+    blocks += (blocks ? '\n' : '') + shotLa(uiBlock(id), shot || `evidence/${id}-step${so[0]}.png`); }
+  return dungHoSo(ids, blocks, files); };
+const SPEC_TAM = { E10: { so: [1, 2, 3, 4, 5, 6, 7, 8] }, E12: { so: [1] } };
+const SPEC_THU_TU = { E10: { so: [1, 2, 3, 4, 5, 6, 7, 8] }, E11: { so: [1, 10, 2, 9], shot: 'evidence/E11-step10.png' } };
+const shotCua = (spec, id) => spec[id].shot || `evidence/${id}-step${spec[id].so[0]}.png`;
+const soBuoc = tep => Number((String(tep).match(/step(\d+)\.png$/) || [])[1]);
+const hsDir = root => path.join(root, '_acceptance', 'x');
+// mục khung trên trang: <li><figure><img src data-tep …><figcaption><b>Bước i/n</b> · <code>đường</code>
+const khungTrang = khoi => [...String(khoi || '').matchAll(/<li><figure><img src="([^"]*)" data-tep="([^"]*)"[^>]*><figcaption><b>Bước (\d+)\/(\d+)<\/b> · <code>([^<]*)<\/code><\/figcaption>/g)]
+  .map(m => ({ src: m[1], tep: m[2], i: Number(m[3]), n: Number(m[4]), chu: m[5] }));
+const hangSo = (SC, re, w) => { const m = readFileSync(SC.gc, 'utf8').match(re); if (!m) throw new Error('gate-card.js không khai ' + w); return m[1]; };
+// dòng «Khung ảnh ui-check» trên thẻ: { [id]: [đường…] } theo thứ tự in; số dòng
+const dongKhung = (SC, h) => { const K = hangSo(SC, /UI_KHUNG_G2 = '([^']+)'/, 'UI_KHUNG_G2'); const mo = `<div class="flag finfo">${K} — `;
+  const ds = h.split(mo).slice(1).map(p => p.slice(0, p.indexOf('</div>')));
+  const theoId = {}; if (ds[0]) for (const phan of ds[0].split('; ')) { const m = phan.match(/^(E\w+): (.*)$/); if (m) theoId[m[1]] = [...m[2].matchAll(/<code>([^<]*)<\/code>/g)].map(x => x[1]); }
+  return { so: ds.length, theoId, mo }; };
+const boDongKhung = (SC, h) => { const { mo } = dongKhung(SC, h); let dem = 0, out = h, i;
+  while ((i = out.indexOf(mo)) >= 0) { const j = out.indexOf('</div>', i); out = out.slice(0, i) + out.slice(j + '</div>'.length); dem++; }
+  return { html: out, dem }; };
+
+function doLNT11(SC, inRa) {
+  const lat = []; const inn = s => { if (inRa) console.log(s); }; const A = require(SC.lib);
+  const r = dungKhung(SPEC_TAM); trangSC(SC, r);
+  const gui = tmp(); copyFileSync(path.join(hsDir(r), 'evidence-page.html'), path.join(gui, 'evidence-page.html'));
+  const page = readFileSync(path.join(gui, 'evidence-page.html'), 'utf8');
+  const doEval = (id, n) => { const k = khungTrang(khoiTrang(page, id)); const anh = anhCua(khoiTrang(page, id));
+    const nhung = anh.filter(a => /^data:/.test(a.src)).length;
+    const khop = anh.filter(a => { const b = giaiMa(a.src); const p = a.tep && tepThat(r, a.tep); return !!(b && p && b.equals(readFileSync(p))); }).length;
+    const ky = A.khungAnh(hsDir(r), id, shotCua(SPEC_TAM, id)).frames; const tepKhop = JSON.stringify(anh.map(a => a.tep)) === JSON.stringify(ky);
+    return { k, anh, nhung, khop, tepKhop, n }; };
+  const e10 = doEval('E10', 8), e12 = doEval('E12', 1);
+  const tuongDoi = (page.match(/<img src="(?!data:)/g) || []).length, http = (page.match(/(src|href)="https?:/g) || []).length;
+  inn(`LNT11 ban-chep E10 nhung ${e10.nhung}/8 · bytes khop ${e10.khop}/8 · tep${e10.tepKhop ? '=' : '≠'}khungAnh · E12 nhung ${e12.nhung}/1 · src-tuong-doi ${tuongDoi} · http ${http}`);
+  if (e10.nhung !== 8) lat.push(`ban-chep · bản chép E10 ${e10.nhung}/8 ảnh nhúng`);
+  else if (e10.khop !== 8) lat.push(`ban-chep · bản chép E10 bytes lệch data-tep: ${8 - e10.khop} khung`);
+  if (!e10.tepKhop) lat.push(`ban-chep · tập data-tep E10 khác khungAnh: ${JSON.stringify(e10.anh.map(a => a.tep))}`);
+  if (e12.nhung !== 1 || e12.khop !== 1 || !e12.tepKhop) lat.push(`ban-chep · bản chép E12 ${e12.nhung}/1 ảnh nhúng, bytes khớp ${e12.khop}/1`);
+  if (tuongDoi || http) lat.push(`ban-chep · src tương đối ${tuongDoi}, http ${http}`);
+  // AC-2: tám khung cùng lúc, chú thích Bước i/8 + đường == data-tep, không trình chiếu, mục Bằng chứng mở sẵn
+  const ct = e10.k.filter((x, j) => x.i === j + 1 && x.n === 8 && x.chu === x.tep).length;
+  const slide = (String(khoiTrang(page, 'E10') || '').match(/class="shot slide"/g) || []).length;
+  const mo = page.includes('<details class="muc" id="bang-chung" open>');
+  inn(`LNT11 khung E10 · chu-thich ${ct}/8 · slide ${slide} · bang-chung ${mo ? 'open' : 'gap'}`);
+  if (e10.k.length !== 8) lat.push(`khung · E10 có ${e10.k.length}/8 mục khung`);
+  else if (ct !== 8) lat.push(`khung · chú thích lệch data-tep: ${8 - ct} khung`);
+  if (slide) lat.push('khung · còn trình chiếu');
+  if (!mo) lat.push('khung · Bằng chứng không mở sẵn');
+  return lat;
+}
+
+function doLNT12(SC, inRa) {
+  const lat = []; const inn = s => { if (inRa) console.log(s); }; const A = require(SC.lib);
+  const r = dungKhung(SPEC_THU_TU); const page = trangSC(SC, r); const h = noAnsi(chayGc(SC, r).stdout);
+  const trangE11 = anhCua(khoiTrang(page, 'E11')).map(a => soBuoc(a.tep));
+  const dk = dongKhung(SC, h); const theE11 = (dk.theoId.E11 || []).map(soBuoc);
+  inn(`LNT12 thu-tu E11 · trang ${trangE11.join(',')} · the ${theE11.join(',')}`);
+  const KY = '1,2,9,10';
+  if (trangE11.join(',') !== KY || theE11.join(',') !== KY) lat.push(`thu-tu · thứ tự E11 trang ${trangE11.join(',')} thẻ ${theE11.join(',')} (kỳ vọng ${KY})`);
+  const OK = hangSo(SC, /UI_OBS_G2_OK = '([^']+)'/, 'UI_OBS_G2_OK'); const dongDat = `${OK} 2 eval ui-check đạt (E10, E11) — xem frame ở trang bằng chứng.`;
+  const bang = id => { const ky = A.khungAnh(hsDir(r), id, shotCua(SPEC_THU_TU, id)).frames; return JSON.stringify(dk.theoId[id] || null) === JSON.stringify(ky) ? `${ky.length}=khungAnh` : `${(dk.theoId[id] || []).length}≠khungAnh`; };
+  const rk = ws('cli', EV_T, ''); const dkK = dongKhung(SC, noAnsi(chayGc(SC, rk).stdout));
+  inn(`LNT12 the dong-khung ${dk.so} · E10 ${bang('E10')} · E11 ${bang('E11')} · dong-dat ${h.includes(dongDat) ? 'giu' : 'mat'} · khong-khung ${dkK.so}`);
+  if (dk.so === 0) lat.push('the · thẻ thiếu dòng Khung ảnh');
+  else { if (dk.so !== 1) lat.push(`the · thẻ có ${dk.so} dòng Khung ảnh`);
+    for (const id of ['E10', 'E11']) if (!/=khungAnh$/.test(bang(id))) lat.push(`the · ${id} trên thẻ khác khungAnh: ${JSON.stringify(dk.theoId[id] || null)}`); }
+  if (!h.includes(dongDat)) lat.push('the · dòng đạt cũ đổi chữ');
+  if (dkK.so !== 0) lat.push('the · hồ sơ không khung có dòng Khung ảnh');
+  return lat;
+}
+
+// Bản gốc của vòng: git archive trọn scripts/lib/skills của acceptance-gate ở BASE_AN1, bung trong lượt
+const dungBanAN1 = () => { const b = tmp(); const ar = spawnSync('bash', ['-c', `git -C "${ROOT}" archive ${BASE_AN1} plugins/acceptance-gate/scripts plugins/acceptance-gate/lib plugins/acceptance-gate/skills | tar -x -C "${b}"`], { encoding: 'utf8' });
+  const g = path.join(b, 'plugins/acceptance-gate/scripts'); return ar.status === 0 && existsSync(path.join(g, 'gate-card.js')) ? { gc: path.join(g, 'gate-card.js'), ep: path.join(g, 'evidence-page.js'), lib: path.join(g, 'anh-ho-so.cjs') } : null; };
+const KHONG_KHUNG = () => {
+  const seal = '{"id":"d-1","type":"seal","gate":1,"at":"2026-09-01T00:00:00Z"}\n';
+  const ds = `{"id":"d-2","type":"descope","stage":"S4-r1","at":"2026-09-02T00:00:00Z","decision":"${L_UI().UI_OBSERVED_DESCOPE}hạ tầng chụp hỏng","impact":"không frame"}\n`;
+  const EV1 = EV_UI(['E10']); const v = '.acceptance-runs/x/evidence/E10-step1.png';
+  return [['khong-ui', () => ws('ui', EV_T, '')], ['cli', () => ws('cli', EV_T, '')],
+    ['exit-khac-0', () => ws('ui', EV1, uiBlock('E10', { exit: 4 }), null, ROW_UI(['E10']))], ['khong-shot', () => ws('ui', EV1, uiBlock('E10', { shot: false }), null, ROW_UI(['E10']))],
+    ['ca-hai', () => ws('ui', EV1, uiBlock('E10', { exit: 4, shot: false }), null, ROW_UI(['E10']))], ['descope', () => ws('ui', EV1, uiBlock('E10', { exit: 4, shot: false }), seal + ds, ROW_UI(['E10']))],
+    ['luot-cham', () => dungHoSo(['E10'], shotLa(uiBlock('E10'), v), { [v]: PNG })]]; };
+function doLNT13(SC, CU, inRa) {
+  const lat = []; const inn = s => { if (inRa) console.log(s); };
+  const chay = (S, r) => { const h = chayGc(S, r); const x = chayGc(S, r, '--extract'); const p = spawnSync('node', [S.ep, '--root', r, '--slug', 'x'], { encoding: 'utf8' });
+    const trang = p.status === 0 ? readFileSync(path.join(hsDir(r), 'evidence-page.html'), 'utf8') : '';
+    return { ok: h.status === 0 && !!h.stdout.trim() && x.status === 0 && !!x.stdout.trim() && !!trang, h: noAnsi(h.stdout), x: x.stdout, trang }; };
+  let giong = 0; const fx = KHONG_KHUNG();
+  for (const [ten, mk] of fx) { const r = mk(); const cu = chay(CU, r), moi = chay(SC, r);
+    if (!cu.ok) { lat.push(`goc · bản gốc không chạy: ${ten}`); continue; }
+    const khac = [['the', 'h'], ['extract', 'x'], ['trang', 'trang']].filter(([, k]) => cu[k] !== moi[k]).map(([t]) => t);
+    if (khac.length) lat.push(`khong-khung · đổi byte: ${ten} ${khac.join(' ')}`); else giong++; }
+  let coGiong = 0, theGiong = 0;
+  for (const [ten, spec] of [['mot-khung', { E10: { so: [1] } }], ['tam-va-thu-tu', SPEC_THU_TU]]) { const r = dungKhung(spec); const cu = chay(CU, r), moi = chay(SC, r);
+    if (!cu.ok) { lat.push(`goc · bản gốc không chạy: ${ten}`); continue; }
+    if (cu.x === moi.x) coGiong++; else lat.push(`co-khung · đổi byte: ${ten} extract`);
+    const bo = boDongKhung(SC, moi.h);
+    if (bo.dem === 1 && bo.html === cu.h) theGiong++; else lat.push(`co-khung · thẻ có khung đổi ngoài dòng Khung ảnh: ${ten} (gỡ ${bo.dem} dòng)`); }
+  inn(`LNT13 khong-khung ${giong}/${fx.length} giong byte (the · extract · trang) · co-khung ${coGiong}/2 extract giong · the bo-dong-khung ${theGiong === 2 ? 'giong' : theGiong + '/2'}`);
+  return lat;
+}
+
+// ─── LNT11 — trang tự chứa: bản chép riêng đủ tám ảnh, bytes == tệp, chú thích + thứ tự, mục mở sẵn (AC-1, AC-2) ───
+if (want('LNT11')) { const id = 'LNT11'; const before = failures;
+  for (const l of doLNT11(SC_THAT, true)) fail(id, l);
+  if (failures === before) pass(id, 'bản chép riêng của trang: E10 8/8 + E12 1/1 ảnh nhúng, bytes == tệp data-tep, data-tep == khungAnh; chú thích Bước i/8 == data-tep; không trình chiếu; Bằng chứng mở sẵn'); }
+
+// ─── LNT12 — thứ tự tự nhiên trên trang và thẻ; dòng «Khung ảnh ui-check» == khungAnh (AC-3, AC-4) ───────────────
+if (want('LNT12')) { const id = 'LNT12'; const before = failures;
+  for (const l of doLNT12(SC_THAT, true)) fail(id, l);
+  if (failures === before) pass(id, 'E11 theo bước 1,2,9,10 trên trang và thẻ; thẻ đúng một dòng Khung ảnh == khungAnh cho E10, E11; dòng đạt cũ giữ chữ; hồ sơ không khung 0 dòng'); }
+
+// ─── LNT13 — không khung thì không đổi byte; có khung thì --extract giữ, thẻ chỉ thêm đúng một dòng (AC-5) ──────────
+if (want('LNT13')) { const id = 'LNT13'; const before = failures; const CU = dungBanAN1();
+  if (!CU) fail(id, 'không dựng được bản gốc của vòng (' + BASE_AN1 + ')');
+  else for (const l of doLNT13(SC_THAT, CU, true)) fail(id, l);
+  if (failures === before) pass(id, `7 fixture không khung giống từng byte bản ${BASE_AN1} (thẻ · --extract · trang); 2 hồ sơ có khung: --extract giống, thẻ gỡ đúng một dòng khung thì giống`); }
+
+// ─── LNT14 — chiều đỏ: chín nhát tiêm trên bản sao trọn scripts/ + lib/ + skills/ (AC-7) ───────────────────────────
+if (want('LNT14')) { const id = 'LNT14'; const before = failures; const CU = dungBanAN1();
+  const saoMoi = () => { const d = tmp(); for (const s of ['plugins/acceptance-gate/scripts', 'plugins/acceptance-gate/lib', 'plugins/acceptance-gate/skills']) cpSync(path.join(ROOT, s), path.join(d, s), { recursive: true });
+    const g = path.join(d, 'plugins/acceptance-gate/scripts'); return { gc: path.join(g, 'gate-card.js'), ep: path.join(g, 'evidence-page.js'), lib: path.join(g, 'anh-ho-so.cjs') }; };
+  const DO = { 11: SC => doLNT11(SC, false), 12: SC => doLNT12(SC, false), 13: SC => doLNT13(SC, CU, false), 7: SC => doLNT7(SC, false) };
+  if (!CU) fail(id, 'không dựng được bản gốc của vòng (' + BASE_AN1 + ')');
+  else {
+    const lanh = saoMoi(); const latLanh = [11, 12, 13, 7].flatMap(k => DO[k](lanh));
+    console.log(`LNT14 lanh ${latLanh.length} lat`); if (latLanh.length) fail(id, 'bản sao chưa tiêm phải xanh: ' + latLanh.join(' | '));
+    const KHUNG_DONG = "    flags.push(['finfo', `${UI_KHUNG_G2} — ${khungChu()}`]);\n";
+    const NHAT = [
+      ['a-sap-chu', 'lib', 'return { frames: frames.sort(soSanhTuNhien), thieu };', 'return { frames: frames.sort(), thieu };', 12, /thứ tự E11/],
+      ['b-tat-nhung', 'ep', 'const anhKhung = rel => anhHoSo.nhungAnh(dir, rel) || rel;', 'const anhKhung = rel => rel;', 11, /bản chép E10 0\/8 ảnh nhúng/],
+      ['c-bo-dong-the', 'gc', KHUNG_DONG, '', 12, /thẻ thiếu dòng Khung ảnh/],
+      ['d-css-vo-dieu-kien', 'ep', "${coKhung ? CSS_KHUNG : ''}</style>", '${CSS_KHUNG}</style>', 13, /đổi byte: \S+ .*trang/],
+      ['e-bytes-lech', 'ep', 'src="${esc(anhKhung(f))}"', 'src="${esc(anhKhung(frames[(i + 1) % n]))}"', 11, /bản chép E10 bytes lệch data-tep/],
+      ['f-chu-thich-lech', 'ep', '<code>${esc(f)}</code></figcaption>', '<code>${esc(frames[(i + 1) % n])}</code></figcaption>', 11, /chú thích lệch data-tep/],
+      ['g-bo-open', 'ep', "id=\"bang-chung\"${coKhung ? ' open' : ''}>", 'id="bang-chung">', 11, /Bằng chứng không mở sẵn/],
+      ['h-ve-gia-tri-loai', 'ep', 'const frames = khung.frames;', 'const frames = khung.frames.concat(khung.thieu.map(t => t.gia_tri));', 7, /^trang tron .*E11 img 1/],
+      ['i-them-dong-the', 'gc', KHUNG_DONG, KHUNG_DONG + "    flags.push(['finfo', 'dòng thêm']);\n", 13, /thẻ có khung đổi ngoài dòng Khung ảnh/],
+    ];
+    for (const [ten, k, goc, tiem, ca, mong] of NHAT) {
+      const SC = saoMoi(); const f = SC[k]; const src = readFileSync(f, 'utf8'); const n = src.split(goc).length - 1;
+      if (n !== 1) { fail(id, `${ten}: chuỗi gốc khớp ${n} lần (phải đúng 1) — nhát tiêm không áp`); continue; }
+      writeFileSync(f, src.replace(goc, () => tiem)); const sau = readFileSync(f, 'utf8');
+      if ((tiem && !sau.includes(tiem)) || sau.split(goc).length - 1 !== (tiem.includes(goc) ? 1 : 0)) { fail(id, `${ten}: bước tiêm không áp`); continue; }
+      const lat = DO[ca](SC); console.log(`LNT14 ${ten} lat ${lat.join(' | ') || '(không hàng nào)'}`);
+      if (!lat.some(l => mong.test(l))) fail(id, `${ten}: hàm đo LNT${ca} không nêu ${mong} — lật: ${lat.join(' | ') || '(không hàng nào)'}`);
+    }
+  }
+  if (failures === before) pass(id, 'bản sao chưa tiêm xanh; chín nhát tiêm (a)…(i) đỏ, mỗi nhát đúng thông điệp ghim'); }
 
 process.exit(failures ? 1 : 0);
