@@ -299,6 +299,10 @@ const giaiMa = src => { const m = String(src).match(/^data:image\/[a-z+.-]+;base
 const coThat = (root, a) => { const anh = typeof a === 'string' ? { src: a, tep: null } : a;
   if (/^data:/.test(anh.src)) { const b = giaiMa(anh.src); const p = anh.tep && tepThat(root, anh.tep); return !!(b && p && b.equals(readFileSync(p))); }
   return !!tepThat(root, anh.src); };
+// Giá trị `screenshot:` thô của một eval trong báo cáo của hồ sơ thử — đúng thứ bộ vẽ trang đưa vào khungAnh.
+const shotTrongBaoCao = (root, id) => { const t = readFileSync(path.join(root, '_acceptance', 'x', 'evidence-report.md'), 'utf8');
+  const i = t.indexOf(`- eval: ${id}\n`); if (i < 0) return undefined; const j = t.indexOf('\n- eval:', i + 1);
+  const m = t.slice(i, j < 0 ? undefined : j).match(/^\s+screenshot:(.*)$/m); return m ? m[1] : undefined; };
 const tenAnh = a => a.tep || (/^data:/.test(a.src) ? a.src.slice(0, 32) + '…' : a.src);
 const shotLa = (b, val) => b.replace(/^(\s+screenshot:).*$/m, `$1 ${val}`);
 const EV_UI = ids => EV_T + ids.map(i => `  - id: ${i}\n    criterion: AC-1\n    executor: ui-check\n    layer: ui-observed\n    expected: "frame"\n`).join('');
@@ -344,7 +348,10 @@ function doLNT7(SC, inRa) {
     trangTong++; const page = trangSC(SC, r); const loi = [];
     for (const i of ids) { const s = anhCua(khoiTrang(page, i)); const dat = (x.ui_observed.passed > 0) && !(x.ui_observed.thieu_anh || []).some(t => t.id === i);
       if ((s.length > 0) !== dat) loi.push(`${i} img ${s.length} thẻ ${dat ? 'đạt' : 'không đạt'}`);
-      for (const a of s) if (!coThat(r, a)) loi.push(`${i} src không có thật ${tenAnh(a)}`); }
+      for (const a of s) if (!coThat(r, a)) loi.push(`${i} src không có thật ${tenAnh(a)}`);
+      // AC-6 vế tập: tập data-tep của eval BẰNG frames của bộ xét khungAnh (cùng thứ tự) — bắt khung lặp, thiếu, thừa
+      const ky = A.khungAnh(path.join(r, '_acceptance', 'x'), i, shotTrongBaoCao(r, i)).frames;
+      if (JSON.stringify(s.map(a => a.tep)) !== JSON.stringify(ky)) loi.push(`${i} tập data-tep ${JSON.stringify(s.map(a => a.tep))} ≠ khungAnh ${JSON.stringify(ky)}`); }
     const tieu = (x.ui_observed.thieu_anh || []); const soCo = (page.match(/Thiếu ảnh:/g) || []).length;
     if (soCo !== tieu.length) loi.push(`cờ Thiếu ảnh ${soCo} ≠ thieu_anh ${tieu.length}`);
     for (const t of tieu) if (!page.split('Thiếu ảnh:').slice(1).some(p => p.includes(escH(t.gia_tri)) && p.includes(escH(t.ly_do)))) loi.push(`cờ thiếu ${t.id} không mang giá trị + nguyên nhân`);
