@@ -1,0 +1,2 @@
+http://127.0.0.1:18765/evidence-page.html 200
+console: favicon.ico 404 (static, note-only)
