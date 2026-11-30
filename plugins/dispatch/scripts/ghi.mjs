@@ -103,10 +103,16 @@ export function rutDon(cwd, loai) {
   const taiNguyen = giaiTaiNguyen(String(loai));
   if (!taiNguyen) throw new Error(`rut: «${loai}» không phải loại lượt (${Object.keys(TAI_NGUYEN).join(', ')})`);
   const p = path.join(thuMuc, 'xin', `${day.id}-${loai}.json`);
+  const pChu = path.join(thuMuc, 'khoa', taiNguyen, 'chu.json');
+  const daCap = () => docJson(pChu, null)?.phien === day.id;
+  // Khoá xét TRƯỚC đơn: bộ phát lịch cấp xong là xoá đơn, nên dãy đã được cấp thì đơn đã mất — xét đơn trước sẽ trả
+  // «không có đơn» và để khoá treo tới hết hạn thuê mà không ai được báo.
+  if (daCap()) throw new Error(`rut: khoá ${taiNguyen} đã cấp cho ${day.id} — nhả lượt bằng: nha ${loai}`);
   if (!fs.existsSync(p)) return `rut: không có đơn ${loai} của ${day.id} — không làm gì`;
-  const chu = docJson(path.join(thuMuc, 'khoa', taiNguyen, 'chu.json'), null);
-  if (chu?.phien === day.id) throw new Error(`rut: khoá ${taiNguyen} đã cấp cho ${day.id} — nhả lượt bằng: nha ${loai}`);
   fs.rmSync(p, { force: true });
+  // Bộ phát lịch chụp đơn đầu nhịp rồi mới cấp: lời rút có thể rơi vào khe ấy. Đọc lại khoá SAU khi xoá — vừa được cấp
+  // thì nói ra, không báo «đã rút».
+  if (daCap()) throw new Error(`rut: khoá ${taiNguyen} vừa được cấp cho ${day.id} trong lúc rút — nhả lượt bằng: nha ${loai}`);
   ghiSuKien(thuMuc, { loai: 'rut', loai_luot: loai, phien: day.id });
   return `rut: đã rút đơn ${loai} của ${day.id} — dừng lệnh chờ nền của đơn này nếu còn chạy`;
 }
