@@ -1,0 +1,108 @@
+schema_version: 1
+feature_slug: va-dieu-phoi-sau-dot-nen
+# Ca đo sống ở tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs (tên ca bắt đầu «VD-<n> »). Kho thử do mã sinh
+# trong lượt (git init + git worktree add thật trong thư mục tạm), đợt mở bằng `mo` thật từ gói đợt; hook chạy bằng
+# chính lệnh rút từ hooks/hooks.json. Mỗi ca mang đối chứng trên CÙNG kho thử (vật lành → xanh) và ghim thông điệp.
+# Chiều đỏ nằm trong lịch sử: commit ca đứng trước commit vật (TDD). rang/chay.sh ghim dòng TAP «ok … - VD-<n> »;
+# mẫu tên không khớp ca nào là ĐỎ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-1
+    paths: [plugins/dispatch/scripts/tin-dua.mjs, plugins/dispatch/scripts/tin-noi-chua.mjs, plugins/dispatch/scripts/vai.mjs, tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VD-1 …»: ma trận hai hàng (i) app phien local_ + phien_cli, (ii) ngoài app chỉ phien = mã CLI,
+      vai do `mo` thật ghi (deepEqual vai mong đợi); hook tin ở gốc kho với session_id khác → stdout không chứa thân tin,
+      0 dòng may:da-den, 0 tệp da-dua mang tin; cùng kho cùng nhịp, session_id = mã CLI giám sát → stdout chứa thân tin,
+      đúng 1 dòng da-den; ca in «2/2 hàng».
+      Chiều đỏ: trên main trước vòng, ca nêu «phiên khác nhận tin G».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-2
+    paths: [plugins/dispatch/scripts/tiep-tuc.mjs, plugins/dispatch/scripts/lich.mjs, plugins/dispatch/scripts/ghi.mjs, tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VD-2 …»: xin s4 thật và lệnh chờ (sh -c, cwd worktree P1) → `chan-doan --json --chi-tiet`
+      thật ở gốc kho cho day:P1 hanh_dong = khong; giết tiến trình, chờ sự kiện exit → cùng lệnh cho nhan-giang-lai;
+      chuỗi lệnh chờ bằng lenhChoKhoa(thư mục đợt, P1, s4). KN-5 (lệnh chờ không đổi byte nào) ghim ở E10.
+      Chiều đỏ: trên main trước vòng, ca nêu «lệnh chờ còn sống mà vẫn nhan-giang-lai».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-3
+    paths: [plugins/dispatch/scripts/tiep-tuc.mjs, tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VD-3 …»: ma trận bốn hàng viết trước (draft, verified, implemented, không hợp đồng) →
+      cho-nguoi, cho-nguoi, mo-chip, mo-chip; ca in «4/4 hàng»; hai hàng cho-nguoi mang ly_do chứa trạng thái.
+      Chiều đỏ: trên main trước vòng, hàng (a) ra mo-chip.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-4
+    paths: [plugins/dispatch/scripts/goi-dot.mjs, plugins/dispatch/scripts/hinh-dang.mjs, tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VD-4 …»: gói có dãy G → mo thoát 1, stderr khớp /G/ và /đích giám sát/, không thư mục
+      đợt, không liên kết dieu-phoi-hien-tai; cùng gói đổi G→Q → mo thoát 0; hang-viec.json có dãy G của đợt đã mở
+      → docHangViec và keHoachDay không ném.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-5
+    paths: [plugins/dispatch/scripts/goi-dot.mjs, plugins/dispatch/scripts/nguon-hang.mjs, tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VD-5 …»: sau mo, B.sau deepEqual ["A"]; C.sau sắp xếp deepEqual ["A","B"]; A không có
+      sau; không sau nào chứa "Z".
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-6
+    paths: [plugins/dispatch/scripts/hang.mjs, plugins/dispatch/scripts/dieu-phoi.mjs, plugins/dispatch/commands/open.md, tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VD-6 …»: ghi-danh thật từ worktree mới → ô hang-a byte-bằng ô gốc, ô hang-b vắng, stdout
+      chứa "hang-a"; ô hang-a đã có khác nội dung → giữ nguyên sau lần ghi danh thứ hai; open.md bước 4 chứa
+      "ghi-danh" và "opportunity.md".
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-7
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/dieu-phoi.mjs, tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VD-7 …»: gh giả ghi lại lời gọi; giám sát + tu_merge + CI xanh → duong moi-nhat, gh pr
+      merge được gọi, sự kiện gop có ngoai_hang true, khoa/merge vắng sau lệnh; phiên khác → chặn, 0 lời gọi merge;
+      tu_merge tắt → chặn; PR chạm .github/workflows/ → chặn nêu «vùng cấm»; khoá merge của P2 → chặn, chu.json
+      của P2 còn nguyên; gh pr merge ném lỗi → lỗi lan ra (khớp /merge that bai/), khoa/merge vắng sau lệnh.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-8
+    paths: [plugins/dispatch/scripts/ghi.mjs, plugins/dispatch/scripts/dieu-phoi.mjs, tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VD-8 …»: rut s4 thật từ worktree P1 → đơn vắng, su-kien.jsonl có dòng loai rut, thoát 0;
+      lần hai thoát 0 với «không có đơn»; xin/P2-s4.json còn; khoá s4 cấp cho P1 → thoát 1 nêu "nha"; rut la → thoát 1.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/chay.sh VD-9
+    paths: [plugins/dispatch/scripts/tin-dua.mjs, plugins/dispatch/scripts/hook-nhip.mjs, plugins/dispatch/scripts/hook-cho-nguoi.mjs, plugins/dispatch/hooks/hooks.json, tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VD-9 …»: kho không đợt → ba hook (PostToolUse, Notification, Stop) stdout rỗng, thoát 0,
+      .acceptance-runs vắng; đợt có vai.json không phien/phien_cli → hook tin ở gốc kho vẫn đưa tin «→ G».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: bash _acceptance/va-dieu-phoi-sau-dot-nen/rang/suite.sh
+    paths: [plugins/dispatch/**, tests/dieu-phoi/**]
+    expected: >
+      exit 0; tổng kết TAP «# fail 0», «# tests N» với N > 0, và một dòng «ok … - KN-5 …» (lệnh chờ khoá không đổi
+      byte nào). Glob khớp rỗng hay thiếu KN-5 là ĐỎ có tên.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
