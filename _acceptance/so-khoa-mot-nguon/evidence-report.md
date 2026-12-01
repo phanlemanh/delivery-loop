@@ -1,13 +1,13 @@
 ---
 schema_version: 2
 feature_slug: so-khoa-mot-nguon
-verdict: BLOCKED
+verdict: REJECT
 failed_evals: []
-reason: "bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-3 — agent bi skip/chet — khong co ket qua, khong duoc tinh la pass"
+reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: aeb18dc712ebca8b28f34e7c30f45ed14a84ab24
+verified_commit: 1bceb7864bf7f466f053e4715d46fc953ed614f1
 human_signoff:
 ---
 
@@ -17,7 +17,7 @@ human_signoff:
 |---|---|---|---|
 | E1 | AC-1 | test | PASS |
 | E2 | AC-2 | test | PASS |
-| E3 | AC-3 | test | BLOCKED |
+| E3 | AC-3 | test | PASS |
 | E4 | AC-4 | test | PASS |
 | E5 | AC-5 | test | PASS |
 | E6 | AC-6 | test | PASS |
@@ -26,7 +26,7 @@ human_signoff:
 | E9 | AC-9 | test | PASS |
 | E10 | AC-10 | test | PASS |
 
-E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-3` bị bỏ qua hoặc chết, không được tính là đạt. Cần chạy lại lệnh này; không phải lỗi mã.
+Verdict tổng REJECT do bước tìm lỗi: hai phát hiện trong hợp đồng (AC-10 mức high, AC-4 mức medium) chỉ ra phép đo chưa đo đúng lời hứa của tiêu chí. Chi tiết ở `review-findings.md`. Mọi eval máy đều chạy xanh.
 
 ## Evidence
 
@@ -35,7 +35,7 @@ E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/ran
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-khoa-mot-nguon/rang/chay.sh
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
   output: |
     chay.sh AC-1: đạt (3 ca)
 
@@ -44,16 +44,25 @@ E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/ran
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-khoa-mot-nguon/rang/chay.sh
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
   output: |
     chay.sh AC-2: đạt (5 ca)
+
+- eval: E3
+  run_id: minted-so-khoa-mot-nguon-E3-r1
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/so-khoa-mot-nguon/rang/chay.sh
+  verified_at: 2026-12-01T09:14:41Z
+  output: |
+    chay.sh AC-3: đạt (2 ca)
 
 - eval: E4
   run_id: minted-so-khoa-mot-nguon-E4-r1
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-khoa-mot-nguon/rang/chay.sh
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
   output: |
     chay.sh AC-4: đạt (4 ca)
 
@@ -62,7 +71,7 @@ E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/ran
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-khoa-mot-nguon/rang/chay.sh
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
   output: |
     chay.sh AC-5: đạt (2 ca)
 
@@ -71,7 +80,7 @@ E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/ran
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-khoa-mot-nguon/rang/chay.sh
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
   output: |
     chay.sh AC-6: đạt (3 ca)
 
@@ -80,7 +89,7 @@ E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/ran
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-khoa-mot-nguon/rang/chay.sh
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
   output: |
     chay.sh AC-7: đạt (5 ca)
 
@@ -89,7 +98,7 @@ E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/ran
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-khoa-mot-nguon/rang/chay.sh
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
   output: |
     chay.sh AC-8: đạt (5 ca)
 
@@ -98,7 +107,7 @@ E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/ran
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-khoa-mot-nguon/rang/chay.sh
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
   output: |
     chay.sh AC-9: đạt (2 ca)
 
@@ -107,7 +116,7 @@ E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/ran
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-khoa-mot-nguon/rang/chay.sh
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
   output: |
     chay.sh AC-10: đạt (6 ca)
 
@@ -116,57 +125,57 @@ E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/ran
 - cmd: bash tests/scripts/run-tests.sh --manh bash
   run_id: minted-so-khoa-mot-nguon-SUITE-bash_tests_scripts_run_tests_sh_manh_bas-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:1/3
   run_id: minted-so-khoa-mot-nguon-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__c1a79c-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:2/3
   run_id: minted-so-khoa-mot-nguon-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__376d1c-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:3/3
   run_id: minted-so-khoa-mot-nguon-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__b44527-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 - cmd: bash tests/hooks/run-tests.sh
   run_id: minted-so-khoa-mot-nguon-SUITE-bash_tests_hooks_run_tests_sh-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:1 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
   run_id: minted-so-khoa-mot-nguon-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__d30305-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:2 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
   run_id: minted-so-khoa-mot-nguon-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__838f95-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:3 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
   run_id: minted-so-khoa-mot-nguon-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__513534-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 - cmd: bash tests/workflows/run-tests.sh
   run_id: minted-so-khoa-mot-nguon-SUITE-bash_tests_workflows_run_tests_sh-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 - cmd: node plugins/acceptance-gate/scripts/product-map.mjs --root . --check
   run_id: minted-so-khoa-mot-nguon-SUITE-node_plugins_acceptance_gate_scripts_pro-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 - cmd: node tests/scripts/kiem-ban-cai.ca.mjs --chi-luot-moc
   run_id: minted-so-khoa-mot-nguon-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r1
   exit_code: 0
-  verified_at: 2026-12-01T07:15:55Z
+  verified_at: 2026-12-01T09:14:41Z
 
 ## Known limits
 
@@ -174,24 +183,14 @@ E3 (AC-3) không có kết quả: lệnh `bash _acceptance/so-khoa-mot-nguon/ran
 
 ## Analyst
 
-none — mọi eval feature đều chưa có baseline để so (xem mục dưới), nên không eval nào bị xác định là không-phân-biệt.
+carried tu round 1 — baseline khong do lai round nay
 
-Baseline khong do
-- bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-1: bo qua baseline: tep _acceptance/so-khoa-mot-nguon/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 9cc8ebf591f4bf28d926a6f7bf5dafcf88efc655 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-2: bo qua baseline: tep _acceptance/so-khoa-mot-nguon/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 9cc8ebf591f4bf28d926a6f7bf5dafcf88efc655 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-3: bo qua baseline: tep _acceptance/so-khoa-mot-nguon/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 9cc8ebf591f4bf28d926a6f7bf5dafcf88efc655 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-4: bo qua baseline: tep _acceptance/so-khoa-mot-nguon/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 9cc8ebf591f4bf28d926a6f7bf5dafcf88efc655 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-5: bo qua baseline: tep _acceptance/so-khoa-mot-nguon/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 9cc8ebf591f4bf28d926a6f7bf5dafcf88efc655 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-6: bo qua baseline: tep _acceptance/so-khoa-mot-nguon/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 9cc8ebf591f4bf28d926a6f7bf5dafcf88efc655 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-7: bo qua baseline: tep _acceptance/so-khoa-mot-nguon/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 9cc8ebf591f4bf28d926a6f7bf5dafcf88efc655 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-8: bo qua baseline: tep _acceptance/so-khoa-mot-nguon/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 9cc8ebf591f4bf28d926a6f7bf5dafcf88efc655 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-9: bo qua baseline: tep _acceptance/so-khoa-mot-nguon/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 9cc8ebf591f4bf28d926a6f7bf5dafcf88efc655 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-10: bo qua baseline: tep _acceptance/so-khoa-mot-nguon/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 9cc8ebf591f4bf28d926a6f7bf5dafcf88efc655 — eval moi, chay tren code cu khong phan biet gi
+Eval không-phân-biệt: không có. Lệnh suite xanh cả hai phía là regression-guard bình thường, không liệt kê. Không có bảng hội đồng judge cho round này.
 
 ## Variance
 
-none — mọi eval nhiều lần chạy đều đồng nhất (không eval nào có runs lớn hơn 1).
+none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: E3 BLOCKED — lệnh chạy AC-3 bị bỏ qua hoặc chết, không có kết quả; chín eval còn lại và 11 lệnh suite đều xanh. Cần chạy lại E3, không phải sửa mã.
+Round 1: mọi eval máy xanh nhưng bước tìm lỗi giữ lại hai phát hiện trong hợp đồng (AC-10 phép đo grep mã thay vì chạy các bên đọc; AC-4 ca pre-merge cũ = mới không thể đỏ) nên verdict REJECT. Trả về cho khâu thực hiện.

@@ -1507,3 +1507,6 @@ so-khoa-mot-nguon#may-1	so-khoa-mot-nguon	high	khac	song			Hình dạng 1 (đo C
 so-khoa-mot-nguon#may-2	so-khoa-mot-nguon	medium	khac	song			Hình dạng 1 (đo mã nguồn thay vì ĐẦU RA): vế gate-card của SK-02 ma-tran cắt mã nguồn rồi chạy bằng new Function, không đọc thẻ dựng thật [máy sinh từ review-findings.md]
 so-khoa-mot-nguon#may-3	so-khoa-mot-nguon	medium	khac	song			Hình dạng 5 (tuyên quét LỚP nhưng phần ngoài mẫu là danh sách đóng viết tay) + hình dạng 3: SK-01 do-phu [máy sinh từ review-findings.md]
 so-khoa-mot-nguon#may-4	so-khoa-mot-nguon	medium	khac	song			Hình dạng 4 (assertion âm tính không ghim thông điệp): ba lần chặn của VD-7 chỉ kiểm mã thoát 1 và không có lời gọi merge [máy sinh từ review-findings.md]
+so-khoa-mot-nguon#may-5	so-khoa-mot-nguon	low	khac	song			Hình dạng 1 (đo đoạn mã thay vì đầu ra): cột gate-card của SK-02 ma-tran eval một lát mã cắt bằng indexOf, không dựng thẻ [máy sinh từ review-findings.md]
+so-khoa-mot-nguon#may-6	so-khoa-mot-nguon	low	khac	song			Hình dạng 3 (đếm thay quan hệ): «--json cùng tập khoá» chỉ so độ dài [máy sinh từ review-findings.md]
+so-khoa-mot-nguon#may-7	so-khoa-mot-nguon	low	khac	song			Hình dạng 4 (đối chứng dương có thể tự tắt): đối chứng soat-kho=dat của SK-08 args-tay rơi về console.log [máy sinh từ review-findings.md]
