@@ -1,0 +1,26 @@
+{
+  "feature_plain": "Kho tiêu thụ nhận bản kit Mốc B: bốn việc của đợt moc-b-2911 (ảnh nghiệm thu trên thẻ ký, vá điều phối, sổ khoá một nguồn, sổ giới hạn có hạn và ngưỡng) tới tay họ trong một lần nâng, kèm ghi chú nói đúng phạm vi việc phải làm khi nhận.",
+  "will_do": [
+    {"id":"AC-1","p":"Sẽ đưa năm gói lõi lên cùng một số mới, giữ gói vẽ hình ở 3.0.0, và câu khớp phiên bản trong hướng dẫn đổi theo."},
+    {"id":"AC-2","p":"Sẽ chạy trọn bộ kiểm của kho và bản đồ sản phẩm trên cây đã nâng số — mọi lệnh phải xanh."},
+    {"id":"AC-3","p":"Sẽ rút danh sách việc được ký trong cửa sổ thẳng từ kho (kể cả việc máy tự thông) và đòi nó khớp đúng bốn việc đã kể."},
+    {"id":"AC-5","p":"Sẽ chứng hai gói lộ trình và tri thức chỉ đổi đúng dòng số phiên bản."},
+    {"id":"AC-6","p":"Sẽ chứng ghi chú «lớp chép CI» kể đúng năm tệp kho nhận phải chép lại, gồm một tệp mới."},
+    {"id":"AC-7","p":"Sẽ ghim lại bằng chứng của mười một việc đã ký một lần cho cả mốc, rồi chứng từng việc còn mới."},
+    {"id":"AC-9","p":"Sẽ cài thử bản kit từ cây đã nâng số và chỉ cắt mốc khi bản cài khớp."}
+  ],
+  "wont_do": [
+    {"id":"AC-4","p":"Sẽ KHÔNG đổi gói vẽ hình — chứng thư mục và số của nó y như ở bản 3.3.0."},
+    {"id":"OOS-1","p":"KHÔNG sửa mã cổng hay mã gói — mốc chỉ đổi số, tài liệu và ghim lại; thấy lỗi engine thì dừng và báo."},
+    {"id":"OOS-2","p":"KHÔNG cài bản mới lên kho tiêu thụ nào — việc nâng kit ở từng kho là vòng khác, sau khi có thẻ."},
+    {"id":"OOS-3","p":"KHÔNG sửa ghi chú của các bản cũ, kể cả câu «từng byte» rộng quá của 3.3.0 — ghi chú mới nói đúng phạm vi."},
+    {"id":"OOS-4","p":"KHÔNG sửa công cụ rút cửa sổ của mốc 2.39 — mốc này rút theo cùng quan hệ ngay trong hồ sơ của mình."},
+    {"id":"OOS-5","p":"KHÔNG sửa các khe đo của đợt (thước ký→gộp rỗng, đo vòng đếm sai) — đã có hạt giống riêng."},
+    {"id":"OOS-6","p":"KHÔNG ghim lại các việc đã cũ từ trước bản 3.3.0 mà mốc trước cũng không ghim."},
+    {"id":"OOS-7","p":"KHÔNG kéo vòng sửa thẻ Cổng Phạm vi vào mốc này nếu anh chọn không chờ (Hỏi-3)."}
+  ],
+  "coverage_plain": [
+    {"i":0,"p":"Phủ theo hai trục quen của bốn mươi mốt mốc trước: vật của một lần cắt số (số, câu khớp, gói đổi hay không, lớp chép CI, bản cài khớp thẻ — AC-1…AC-6, AC-9) và hành trình hồ sơ (chiến dịch ghim lại — AC-7); hai ô mới của mốc này là việc máy tự thông cũng được tính (AC-3) và ghi chú không được nói rộng hơn phép đo (AC-8)."}
+  ],
+  "scope_plain": "Mốc chỉ đổi số, ghi chú phát hành, lộ trình và ghim lại bằng chứng — mọi thứ dưới đây cố ý để ngoài:"
+}
