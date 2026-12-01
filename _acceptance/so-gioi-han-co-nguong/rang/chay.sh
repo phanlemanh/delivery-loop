@@ -12,7 +12,7 @@ case "$AC" in
   AC-3) CA=("SG-03 p179-xanh" "SG-03-do xoa-hang" "SG-03-do doi-cu" "SG-03-do bat-bien" "SG-03-do khong-khoa") ;;
   AC-4) CA=("SG-04 han" "SG-04 the-qua-han" "SG-04-do bo-loc-trang-thai" "SG-04 loi-khoi" "SG-04-do loi-khoi") ;;
   AC-5) CA=("SG-05 nguong" "SG-05 chua-khai" "SG-05 the-moc" "SG-05-do lon-hon-bang") ;;
-  AC-6) CA=("SG-06 quay-lai" "SG-06 sau-chet" "SG-06 mang-sang" "SG-06-do khong-dem") ;;
+  AC-6) CA=("SG-06 quay-lai" "SG-06 sau-chet" "SG-06 mang-sang" "SG-06-do khong-dem" "SG-06 trung-cung-ho-so" "SG-06-do trung-cung-ho-so") ;;
   AC-7) CA=("SG-07 so-khoa" "SG-07-do khoa-thieu") ;;
   AC-8) CA=("SG-08 khong-khoa-byte" "SG-08 da-ky" "SG-08-do khoi-luon-in") ;;
   AC-9) CA=("SG-09 hang-cu" "SG-09 ben-doc" "SG-09-do sua-hang-cu") ;;

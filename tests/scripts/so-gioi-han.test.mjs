@@ -414,8 +414,25 @@ test('SG-06 mang-sang', () => {
 test('SG-06-do khong-dem', () => {
   assert.equal(kiemQuayLai(), '', 'đối chứng dương');
   const g = saoGoi(); const t = path.join(g, 'scripts', 'so-gioi-han.cjs');
-  tiem(t, '.filter(([, rs]) => rs.length > 1)', '.filter(([, rs]) => new Set(rs.map(x => x.slug)).size < rs.length)', 'chỉ đếm trong cùng hồ sơ');
+  tiem(t, 'rs.slice(0, i).filter(x => x.slug === r.slug)', 'rs.slice(0, i).filter(x => x.slug !== r.slug)', 'chỉ đếm trong cùng hồ sơ');
   assert.equal(kiemQuayLai(t), 'giới hạn quay lại không được đếm');
+});
+
+// Hai mục cùng mã ghi cùng lượt của MỘT hồ sơ không phải giới hạn quay lại (lượt chấm 2, phát hiện t2).
+function kiemTrungCungHoSo(tool) {
+  const kho = mkKho({ hoSo: { x: [muc('Lỗi X', 'a.js:12'), muc('Lỗi X', 'a.js:40')] } });
+  chay(kho, ['--slug', 'x', '--write'], { tool });
+  if (hangCua(kho, 'x').length !== 2) return 'tiền đề: phải có 2 hàng cùng mã';
+  const d = chay(kho, ['--dem'], { tool }).stdout;
+  if (d.includes('quay lại:')) return `hai mục cùng hồ sơ bị đếm là quay lại: ${d.trim()}`;
+  return '';
+}
+test('SG-06 trung-cung-ho-so', () => { assert.equal(kiemTrungCungHoSo(), ''); });
+test('SG-06-do trung-cung-ho-so', () => {
+  assert.equal(kiemTrungCungHoSo(), '', 'đối chứng dương');
+  const g = saoGoi(); const t = path.join(g, 'scripts', 'so-gioi-han.cjs');
+  tiem(t, "i > 0 && rs.slice(0, i).filter(x => x.slug === r.slug).every(x => x.status === 'chet')", 'i > 0', 'đếm mọi hàng sau hàng đầu');
+  assert.match(kiemTrungCungHoSo(t), /hai mục cùng hồ sơ bị đếm là quay lại: quay lại: Lỗi X @ a\.js · 1 lần/);
 });
 
 // ══ AC-7 ═════════════════════════════════════════════════════════════════════════════════════════════

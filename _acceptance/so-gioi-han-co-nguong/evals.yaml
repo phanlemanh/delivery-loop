@@ -83,7 +83,9 @@ evals:
       exit 0; dòng «ok» cho "SG-06 quay-lai" (hồ sơ A có hàng mã K; hồ sơ B ghi mục mã K → hàng mới status song; --dem in «K … quay
       lại 1»; hồ sơ C ghi lại → «quay lại 2»), "SG-06 sau-chet" (hàng của A chet, A ghi lại mã K → hàng song mới, đếm tăng, và
       hàng ấy vào số song của lớp ở --dem), "SG-06 mang-sang" (A lượt sau có mục «<tiêu đề> (r1)» cùng tệp → không thêm hàng),
-      "SG-06-do khong-dem" (bản sao tính bộ đếm chỉ trong cùng hồ sơ → ca đỏ nêu «giới hạn quay lại không được đếm»).
+      "SG-06-do khong-dem" (bản sao tính bộ đếm chỉ trong cùng hồ sơ → ca đỏ nêu «giới hạn quay lại không được đếm»),
+      "SG-06 trung-cung-ho-so" (hai mục cùng mã cùng lượt của một hồ sơ → 2 hàng, --dem không in «quay lại») +
+      "SG-06-do trung-cung-ho-so" (bản sao đếm mọi hàng sau hàng đầu → «hai mục cùng hồ sơ bị đếm là quay lại: quay lại: Lỗi X @ a.js · 1 lần»).
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7

@@ -179,8 +179,11 @@ function dem(root, { ngay = ngayHomNay() } = {}) {
     .sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
   const nhom = new Map();
   for (const r of rows) if (r.item_key) { if (!nhom.has(r.item_key)) nhom.set(r.item_key, []); nhom.get(r.item_key).push(r); }
-  const quayLai = [...nhom].filter(([, rs]) => rs.length > 1).map(([key, rs]) => ({ key, lan: rs.length - 1, dau: rs[0].id }))
-    .sort((a, b) => b.lan - a.lan);
+  // Một hàng là «quay lại» khi mã đã có hàng trước nó VÀ mọi hàng trước cùng hồ sơ (nếu có) đều đã chet — tức xuất hiện ở hồ
+  // sơ khác, hoặc trở lại sau khi đóng (AC-6). Hai mục cùng mã ghi cùng lượt của MỘT hồ sơ không phải quay lại (lượt chấm 2, t2).
+  const quayLai = [...nhom].map(([key, rs]) => ({ key, dau: rs[0].id,
+    lan: rs.filter((r, i) => i > 0 && rs.slice(0, i).filter(x => x.slug === r.slug).every(x => x.status === 'chet')).length }))
+    .filter(q => q.lan > 0).sort((a, b) => b.lan - a.lan);
   return { vuotNguong, quaHan, quayLai, chuaKhaiNguong: nguongTxt == null };
 }
 
