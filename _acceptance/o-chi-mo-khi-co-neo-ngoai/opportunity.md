@@ -287,6 +287,9 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   chấm tháng 11 ở ba kho: 26 % hồ sơ PASS lượt đầu; bộ test của kho chiếm 77 % thời gian S4; bốn hướng nghiệm chưa chọn.
 - `docs/plans/2026-12-01-hat-giong-ba-cho-ho-sau-dp9.md` — 01/12 Cổng Bằng chứng DP9: tám mục «mở hợp đồng mới» gom thành ba
   lỗi của gói điều phối (gộp ngoài hàng bỏ qua uỷ quyền, ô đã quyết không tới worktree, phiên chết ở cổng không ghi danh lại).
+- `docs/plans/2026-12-01-hat-giong-khe-kit-tu-dot-moc-b-2911.md` — 01/12 đợt `moc-b-2911` trên gói 3.3.0: mười lăm khe của kit
+  đo ở sổ lách tay của giám sát (giảm tải theo một cờ hệ điều hành làm đợt đứng 3 giờ 38 phút, báo động oan của chẩn đoán,
+  thước ký→gộp ghi rỗng, bộ kiểm toàn kho chạy hai lần ở bước thi công).
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
