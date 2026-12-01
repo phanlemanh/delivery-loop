@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 28148c9fa52754ef3c88780ad5c9c6eb5415c26e
-human_signoff:
+human_signoff: Phan Le Manh 2026-12-01
 ---
 
 # Evidence Report: so-khoa-mot-nguon

@@ -5,7 +5,7 @@ slug: so-khoa-mot-nguon
 owner: phanlemanh@gmail.com
 risk_tier: T3               # vật chạm: plugins/acceptance-gate/lib/evidence-core.cjs · scripts/pre-merge-check.sh (t3_paths) · plugins/feature-loop · plugins/dispatch
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Phan Le Manh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-so-khoa-mot-nguon-design.md
@@ -147,3 +147,21 @@ Ngưỡng của ô («Kết quả nào là SỐNG») là chính tập tiêu chí
 
 Ca đo: `tests/scripts/so-khoa.test.mjs` (ca `SK-0n …` = AC-n), `tests/dieu-phoi/so-khoa-auto-merge.test.mjs` (AC-10), ca
 phán quyết ở `tests/workflows/` (AC-8). `rang/chay.sh AC-n` chạy đúng ca của tiêu chí và đòi từng tên ca có dòng «ok».
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-01:
+  - Ngoài-1: Một đợt làm việc cũ đã bật quyền tự gộp có thể mất quyền đó khi gộp theo uỷ quyền, mà bộ kiểm tra vẫn báo xanh. Lỗi chỉ lộ khi kho dùng đúng đường gộp này trên đợt đời trước.
+  - Ngoài-2: Khi chạy riêng nhóm ca phá thử, bộ kiểm tra không tự chứng minh bản nguyên vẹn là xanh trước, nên màu đỏ có thể kém tin cậy. Người dùng cuối không bị ảnh hưởng trực tiếp.
+  - Ngoài-8: Kiểm thử cho quyền tự gộp của đợt cũ chủ yếu đọc mã chứ chưa chạy thật, nên một lỗi đọc sai sau này có thể lọt qua mà vẫn xanh.
+  - Ngoài-9: Phần kiểm tra thẻ cổng đọc tên khoá cũ chưa dựng thẻ thật, nên nếu thẻ in sai thì kiểm thử có thể vẫn xanh.
+  - Ngoài-10: Bộ kiểm độ phủ sổ khoá dựa một phần vào danh sách viết tay, nên một khoá mới đọc theo kiểu lạ có thể không bị phát hiện thiếu trong sổ.
+  - Ngoài-11: Các ca kiểm thử việc chặn gộp chỉ xác nhận bị chặn mà không xác nhận đúng lý do, nên một lý do chặn sai có thể không bị phát hiện.
+  - Ngoài-14: Trên máy chưa cài node, cổng vẫn chặn đúng nhưng lời nhắc bảo người dùng sinh lại tệp tham số, trong khi việc cần làm là cài node. Người dùng mất thời gian làm theo chỉ dẫn sai.
+  - Ngoài-17: Đợt mở trước khi nâng gói, nếu chủ kho đổi pha bằng gói mới, sẽ mất quyền tự gộp và mọi lần gộp dở quay về chờ người bấm. Việc này làm thêm lượt gọi người ngoài thiết kế.
+  - Ngoài-18: Nếu tệp sổ khoá có mặt mà hỏng, kho dùng tên cũ sẽ bị đọc như chưa khai khoá mà không có thông báo, nên tính năng tắt lặng lẽ. Người dùng khó biết vì sao cổng đổi hành vi.
+  - Ngoài-19: Một phép thử của kit có thể báo đỏ cả khi hỏng do khâu dựng tệp tạm chứ không do bỏ chuẩn hoá. Người dùng cuối không bị ảnh hưởng, chỉ giảm độ tin của phép thử.
+  - Ngoài-21: Phép thử cho ô gộp trên thẻ cổng chỉ chạy một đoạn mã cắt ra nên nếu thẻ đổi cách dùng thì phép thử vẫn xanh. Người dùng có thể thấy thẻ sai mà phép thử không báo.
+  - Ngoài-22: Đầu ra dạng máy đọc của lệnh kiểm có thể in sai một khoá mà phép thử vẫn xanh nếu số lượng khớp. Người dùng dùng đầu ra này có thể nhận danh sách khoá sai.
+  - Ngoài-23: Nếu môi trường thử đổi, phép đối chứng có thể biến mất mà không ai hay, khiến phép thử chỉ còn một chiều. Hiện tại người dùng chưa chịu ảnh hưởng gì.
+
+Tám mục chủ kho chọn «mở hợp đồng mới» (Ngoài-3, 4, 6, 7, 13, 15, 16, 20) ghi ở hạt giống
+`docs/plans/2026-12-01-hat-giong-sau-v2a-ngoai-hop-dong.md`, không tạo ô.
