@@ -7,11 +7,11 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>10 việc"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>6 việc"]
+  GD --> B["Sắp mở vòng<br/>5 việc"]
   GD --> XL["Xếp lại sau<br/>24 việc"]
   GD --> DB["Đã bác từ khám phá<br/>11 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>2 việc"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>3 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>173 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>76 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
@@ -42,12 +42,12 @@ flowchart TD
 - Lớp vendored tự xưng — tệp khai phiên bản kit kèm băm từng tệp, danh sách chép rút từ một nguồn và gồm bộ đọc bản đồ, một lệnh kiểm chạy trong CI kho, một trang nghi thức nhận bản mới (`lop-vendored-tu-xung`)
 - Ba phép đo của vòng thuoc-co-cua tuyên đo từng ô mà ô không độc lập hoặc giá trị mẫu trùng — làm lại để chiều đỏ của từng ô là của chính ô ấy (`phep-do-o-doc-lap-thuoc-co-cua`)
 - Sổ giới hạn đã biết có ngưỡng theo lớp, hạn cho từng hàng và bộ đếm lần một giới hạn quay lại; lượt chấm tự ghi hàng sổ cho mục known-limits của nó, nên P179 không còn đốt một lượt chấm hay làm đỏ CI sau chữ ký (`so-gioi-han-co-nguong`)
-- Mọi khoá cấu hình kit đọc có một dòng trong một sổ khoá một nguồn — tên tiếng Anh, tên cũ, giải thích tiếng Việt, làn, lợi ích, đánh đổi, cách đảo — và một lệnh chỉ đọc in trạng thái từng khoá của kho; tên cũ vẫn đọc được kèm cờ vàng, khoá vắng vẫn là hành vi cũ (`so-khoa-mot-nguon`)
 
 ## Đang làm
 
 - Cờ qua-timebox cắt ngang cả nhóm «đã xong» — bộ quét gắn cờ cho hồ sơ park/bác, archived và đã có phán quyết giá trị (`co-qua-timebox-nhom-da-xong`)
 - Làn ghim lại gặp lớp acceptance-gate cũ phải dừng có tên (tệp · export · bản cần · lối đi tiếp --ag-root) thay vì TypeError thô đọc thành làn đỏ (`ghim-lai-tren-lop-cu`)
+- V2a — sổ khoá một nguồn — mọi khoá cấu hình kit đọc có một dòng trong một sổ (tên tiếng Anh, tên cũ, giải thích tiếng Việt, làn, lợi ích, đánh đổi, cách đảo) và một lệnh chỉ đọc in trạng thái từng khoá của kho; tên cũ đọc được kèm cờ vàng, khoá vắng vẫn là hành vi cũ; kho khai được quy trình soát của mình và lượt chấm thiếu nó không ghi PASS (`so-khoa-mot-nguon`)
 
 ## Đã giao — chờ phiên nghiệm thu
 

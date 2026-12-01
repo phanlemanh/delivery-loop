@@ -1,0 +1,145 @@
+schema_version: 1
+feature_slug: so-khoa-mot-nguon
+# Ca của hồ sơ này: «SK-0n …» (= AC-n) trong tests/scripts/so-khoa.test.mjs (AC-1…AC-9), «SK-10 …» trong
+# tests/dieu-phoi/so-khoa-auto-merge.test.mjs (AC-10) và «SK-08 phan-quyet…» trong tests/workflows/ (AC-8, vế lượt chấm).
+# `rang/chay.sh AC-n` chạy đúng các ca của tiêu chí và ĐÒI từng tên ca có dòng «ok <tên>» — mẫu lọc không khớp ca nào, ca bị
+# bỏ qua, hay tệp ca thoát khác 0 đều thoát 1. Mỗi ca «-do» chạy CHÍNH hàm đo trên bản sao bị tiêm, SAU khi bản lành xanh
+# trên cùng fixture, và ghim thông điệp của đúng lỗi được tiêm. Fixture do code sinh trong lượt; đường dẫn suy từ vị trí tệp.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-1
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/**/*.cjs, plugins/**/*.mjs, plugins/**/*.js, plugins/acceptance-gate/scripts/pre-merge-check.sh, tests/scripts/so-khoa.test.mjs, _acceptance/so-khoa-mot-nguon/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SK-01 do-phu" (in «quét N tệp · K khoá · thiếu 0»; K ≥ 60; mỗi khoá tìm được khớp đúng một dòng
+      sổ), "SK-01 truong" (mọi dòng sổ đủ chín trường không rỗng, `lan` ∈ {may-bat, chinh-sach, nguoi-quyet, khai-bao}; tập
+      khoá `dieu-phoi.config.json` của sổ ⊇ KHOA_CAU_HINH của plugins/dispatch/scripts/hinh-dang.mjs; mọi so_do khác null có
+      `nguon` là một đường tồn tại trong kho), "SK-01-do khoa-la"
+      (bản sao plugins/ thêm `resolveConfigKey(t, 'feature_loop.khoa_la')` vào một tệp → ca đỏ nêu «sổ thiếu khoá:
+      feature_loop.khoa_la», sau khi bản lành xanh trên cùng bản sao).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-2
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/lib/evidence-core.cjs, plugins/acceptance-gate/scripts/dinh-tuyen-may.cjs, plugins/acceptance-gate/lib/do-san-tren-nen.cjs, plugins/acceptance-gate/scripts/gate-card.js, plugins/dispatch/scripts/gop.mjs, plugins/feature-loop/scripts/repin-lane.mjs, tests/scripts/so-khoa.test.mjs, _acceptance/so-khoa-mot-nguon/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SK-02 ma-tran" (ma trận viết trước 3 khoá × {mới, cũ, vắng} × {true, false, "co"} = 27 ô, mỗi
+      ô in «<khoá> · <cách viết> · <giá trị> → <kết quả> · đúng»; với mỗi bên đọc — resolveConfigKey, docKhoa của
+      dinh-tuyen-may, khoaTuText của do-san-tren-nen, khoaGopTheoLoi của dispatch/gop.mjs, KHO_BAT_GOP của gate-card (đọc qua
+      thẻ dựng thật) — ô «cũ» cho cùng kết quả ô «mới», ô «vắng» cho tắt, giá trị sai cho lỗi nêu tên mới), "SK-02
+      dung-tung-byte" (chuanHoa trên mọi tệp *.yaml dưới tests/ không chứa tên cũ, và trên config.yaml của kit sau khi bỏ hai
+      dòng tên cũ, trả lại text === đầu vào), "SK-02 khong-phai-khoa" (tên cũ trong chú thích `#   do_san_tren_nen: false`,
+      dưới khối cha khác `design_floor:`, ở thụt lề bốn dấu cách dưới một khoá con: text === đầu vào, vang 0, do 0, và
+      resolveConfigKey của tên mới bằng giá trị dòng sống), "SK-02-do bo-chu-thich" (bản sao chuanHoa bỏ phép loại chú thích →
+      đỏ nêu «chú thích bị đọc như khoá: do_san_tren_nen»), "SK-02-do bo-ten-cu" (bản sao so-khoa.cjs làm ten_cu của
+      route_out_of_contract rỗng → đỏ nêu «feature_loop.ngoai_n_tu_dinh_tuyen · cũ đọc ra null · mới đọc ra true»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-3
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/lib/evidence-core.cjs, tests/scripts/so-khoa.test.mjs, _acceptance/so-khoa-mot-nguon/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SK-03 hai-ten" (3 khoá × {cùng giá trị, khác giá trị}: cùng → resolveConfigKey ra giá trị, vang
+      dài đúng 1, do rỗng; khác → resolveConfigKey ném lỗi có e.khoa = tên mới, câu chứa cả hai tên và hai giá trị; `--kiem`
+      thoát 1 với cùng câu), "SK-03-do bo-so" (bản sao chuanHoa coi mọi cặp là cùng giá trị → đỏ nêu «feature_loop.red_on_base ·
+      hai tên khác giá trị mà không đỏ»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-4
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/scripts/pre-merge-check.sh, plugins/acceptance-gate/lib/evidence-core.cjs, tests/scripts/so-khoa.test.mjs, _acceptance/so-khoa-mot-nguon/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SK-04 bash-js" (3 khoá × 5 cách viết = 15 ô; bộ đọc bash rút khỏi pre-merge-check.sh (hàm đọc
+      cấu hình của chính tệp, không chép tay) và resolveConfigKey cho cùng giá trị ở 12 ô, cùng đỏ ở 3 ô khác giá trị; cộng
+      ba ô tên-cũ-trong-chú-thích cho cùng giá trị dòng sống ở hai bên),
+      "SK-04 pre-merge-that" (kho thử git có hồ sơ mẫu: pre-merge-check.sh thật cho cùng mã thoát và cùng các dòng VIOLATION/NOTE
+      khi config viết tên cũ và tên mới), "SK-04 thieu-so-khoa" (bản chép CI không có so-khoa.cjs: cấu hình không tên cũ cho
+      cùng đầu ra pre-merge trước vòng (07ef2561, git archive) và sau), "SK-04-do bo-chuan-hoa" (bản sao pre-merge bỏ bước
+      chuẩn hoá → đỏ nêu «bash · cũ · feature_loop.merge_on_signoff · rỗng ≠ true»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-5
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, tests/scripts/so-khoa.test.mjs, _acceptance/so-khoa-mot-nguon/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SK-05 kiem" (kho thử viết một tên cũ, một khoá lạ, một khoá vắng: `--kiem` thoát 0, mỗi dòng sổ
+      config.yaml xuất hiện đúng một lần với trạng thái, giải thích, lợi ích, đánh đổi, cách đảo; dòng có so_do null in «chưa đo
+      được»; đúng một cờ vàng; khối «khoá lạ» nêu đúng khoá lạ; `--json` cùng tập khoá; băm mọi tệp kho thử trước = sau),
+      "SK-05-do loi-ich-rong" (bản sao in chuỗi rỗng thay «chưa đo được» → đỏ nêu «route_out_of_contract · thiếu chưa đo
+      được»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-6
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/commands/acceptance-init.md, GUIDE.md, tests/scripts/so-khoa.test.mjs, _acceptance/so-khoa-mot-nguon/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SK-06 khuon" (khối INIT-FEATURE-LOOP-KEYS === đầu ra `--khuon`; có dòng model_carry_cmd và
+      review_skill; dòng `route_out_of_contract: true` không mở đầu bằng «#»; INIT-CI-COPY-LIST có `scripts/so-khoa.cjs`),
+      "SK-06 guide" (khối GUIDE-SO-KHOA === đầu ra `--bang`), "SK-06-do bo-model-carry" (bản sao sổ bỏ dòng
+      feature_loop.model_carry_cmd → đỏ nêu «khuôn init lệch sổ: thiếu model_carry_cmd»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-7
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/scripts/config-patch.mjs, plugins/acceptance-gate/lib/chan-lo-trinh.cjs, tests/scripts/so-khoa.test.mjs, _acceptance/so-khoa-mot-nguon/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SK-07 bat-san" (bốn kho thử: (a) không khoá nào → chạy thử không đổi byte, `--write` thêm đúng
+      route_out_of_contract: true; (b) đã có route_out_of_contract: false → không đụng; (c) khai lo_trinh.tep và bật roadmap ở
+      .claude/settings.json → thêm lo_trinh.chan: true; (d) khai lo_trinh.tep mà không bật gói → không thêm; mọi kho in «chưa
+      kiểm được điều kiện» cho repin_parallel_suites; lần chạy thứ hai không đổi byte), "SK-07 lan-da-phe" (tập khoá lan
+      may-bat của sổ === {feature_loop.route_out_of_contract, lo_trinh.chan, feature_loop.repin_parallel_suites} — danh sách
+      viết trước trong ca), "SK-07-do them-lan" (bản sao sổ đổi lan của feature_loop.red_on_base thành may-bat → đỏ nêu «làn
+      máy bật ngoài danh sách đã phê: feature_loop.red_on_base»), "SK-07 vang-la-cu" (kho (a) trước
+      `--write`: docKhoa của dinh-tuyen-may cho bat false), "SK-07-do ghi-de" (bản sao bỏ phép kiểm khoá đã có → đỏ nêu «bat-san
+      · ghi đè route_out_of_contract: false»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-8
+    paths: [plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, plugins/acceptance-gate/scripts/so-khoa.cjs, tests/scripts/so-khoa.test.mjs, tests/workflows/**, _acceptance/so-khoa-mot-nguon/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SK-08 s4-args" (kho thử có hồ sơ mẫu: khai review_skill + tệp có → args mang reviewSkillPath
+      tuyệt đối và reviewSkillDeclared true; khai mà tệp vắng → thoát 2, stderr nêu đường, không sinh tệp; không khai → args
+      không có hai trường), "SK-08 phan-quyet" (hàm phán quyết của acceptance-verify.js nạp trong harness vm: args
+      reviewSkillDeclared true + không reviewSkillPath + mọi eval đạt → BLOCKED, lý do chứa «quy trình soát của kho»; cùng
+      args có reviewSkillPath → không BLOCKED vì lý do này; args không khai → verdict như bản 07ef2561 trên cùng đầu vào),
+      "SK-08 args-tay" (kho thử git khai review_skill, hồ sơ PASS có dòng bang-dieu-kien do lượt chấm sinh với args không
+      mang hai trường — hàng soat-kho khong-chay: pre-merge-check.sh thật thoát 1, có dòng VIOLATION chứa «kho khai quy trình
+      soát mà lượt chấm chạy thiếu nó»; đối chứng dương: cùng hồ sơ với hàng soat-kho dat → không dòng ấy; kho không khai →
+      không dòng ấy), "SK-08-do pre-merge-im" (bản sao pre-merge bỏ luật → đỏ nêu «args-tay · pre-merge im»),
+      "SK-08-do bo-ve" (bản sao bỏ vế → đỏ nêu «review_skill khai mà thiếu reviewSkillPath vẫn PASS»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-9
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/lib/evidence-core.cjs, tests/scripts/so-khoa.test.mjs, _acceptance/so-khoa-mot-nguon/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SK-09 kho-tieu-thu" (mỗi kho đọc được ở sha ghim trong ca: một dòng «<kho> @<sha8> · K khoá · cờ
+      vàng V = tên cũ V · lệch 0»; kho tìm ở thư mục anh em của checkout chính (cha của git-common-dir), sha ghim trong ca;
+      bộ đọc trước vòng lấy bằng git archive 07ef2561 trọn plugins/acceptance-gate; không in giá
+      trị hay đường của kho; kho vắng in «không đọc được ở đây: <kho>»; đọc được kho kit VÀ ≥1 kho tiêu thụ, không thì thoát 3), "SK-09-do bam-lech" (bản sao bộ đọc
+      mới đổi giá trị đọc của feature_loop.suite_keys → đỏ nêu «<kho> · feature_loop.suite_keys · băm lệch»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: test
+    cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-10
+    paths: [plugins/dispatch/scripts/pha.mjs, plugins/dispatch/scripts/tho.mjs, plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/chuyen-gop.mjs, plugins/dispatch/scripts/tin-giao.mjs, plugins/dispatch/scripts/chan-doan.mjs, plugins/acceptance-gate/scripts/so-khoa.cjs, tests/dieu-phoi/so-khoa-auto-merge.test.mjs, _acceptance/so-khoa-mot-nguon/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SK-10 ghi-moi" (pha dang-chay --tu-merge co → dieu-khien.json có auto_merge true, không có
+      tu_merge), "SK-10 doc-cu" (tệp do pha.mjs của git archive 07ef2561 ghi trong lượt bằng `dang-chay --tu-merge co` và
+      `khong`: tho, tin-giao, gop, chuyen-gop cho cùng quyền như auto_merge
+      cùng giá trị; chan-doan in đúng một dòng cờ vàng nêu tu_merge), "SK-10 hai-ten" (tu_merge true + auto_merge false → mọi
+      bên đọc ném lỗi chứa «tu_merge» và «auto_merge»), "SK-10 trong-dot" (đầu ra tho/trong-dot vẫn có khoá tu_merge), "SK-10
+      so-khop" (dòng sổ auto_merge có ten_cu [tu_merge] = hằng bí danh của pha.mjs), "SK-10-do bo-ten-cu" (bản sao docPha bỏ
+      tên cũ → đỏ nêu «tu_merge · đợt cũ mất quyền tự gộp»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

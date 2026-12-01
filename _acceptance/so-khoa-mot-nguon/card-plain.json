@@ -1,0 +1,35 @@
+{
+  "feature_plain": "Kit có một sổ ghi mọi khoá cấu hình nó đọc, kèm lời giải thích tiếng Việt, lợi, mất và cách đảo; một lệnh chỉ đọc cho mỗi kho biết khoá nào đang bật; ba khoá tiếng Việt và ô tự gộp của đợt đổi sang tên tiếng Anh mà tên cũ vẫn chạy; kho khai được quy trình soát của mình và lượt chấm thiếu nó không qua được.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ có đúng một dòng sổ cho mỗi khoá mà mã kit đọc; ai thêm bộ đọc khoá mới mà quên sổ thì phép đo đỏ, gọi tên khoá."},
+    {"id": "AC-2", "p": "Sẽ đọc tên cũ của ba khoá ra đúng giá trị như tên mới ở mọi bên đọc; kho không dùng tên cũ thì cấu hình được đọc y nguyên từng chữ."},
+    {"id": "AC-3", "p": "Sẽ báo đỏ, gọi tên cả hai, khi một kho viết cả tên cũ lẫn tên mới mà giá trị khác nhau."},
+    {"id": "AC-4", "p": "Sẽ cho lưới trước-gộp (viết bằng bash) đọc cùng một bảng tên cũ với phần còn lại của kit, có phép so hai bên."},
+    {"id": "AC-5", "p": "Sẽ có lệnh chỉ đọc in từng khoá của kho: đang bật hay tắt, lợi gì (số đo có nguồn, hoặc «chưa đo được»), mất gì, đảo thế nào; tên cũ hiện cờ vàng, khoá gõ sai hiện riêng."},
+    {"id": "AC-6", "p": "Sẽ sinh khuôn cấu hình cho kho mới và bảng khoá trong GUIDE từ chính sổ — khuôn nay có model_carry_cmd (issue #12) và review_skill."},
+    {"id": "AC-7", "p": "Sẽ có lệnh bật sẵn đúng ba khoá làn máy cho PR nâng kit: chỉ thêm khoá kho chưa viết và đủ điều kiện, không đụng khoá kho đã viết kể cả «false»."},
+    {"id": "AC-8", "p": "Sẽ cho kho khai quy trình soát của mình (review_skill); lượt chấm thiếu nó thì bị chặn, và nếu args soạn tay lọt qua thì lưới trước-gộp chặn hồ sơ (issue #44)."},
+    {"id": "AC-9", "p": "Sẽ chứng trên cấu hình thật của kit, Inventory, Quỹ hàng, crm ở sha ghim: mọi khoá đọc ra như trước vòng, số cờ vàng bằng số tên cũ mỗi kho viết."},
+    {"id": "AC-10", "p": "Sẽ đổi ô tự gộp của đợt sang auto_merge; đợt cũ ghi tu_merge vẫn giữ nguyên quyền tự gộp."}
+  ],
+  "scope_plain": "Những việc dưới đây cố ý để sau, mỗi việc có chỗ của nó:",
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG đổi tên các khối cấu hình tiếng Việt lớn (lộ trình, tri thức, tín hiệu, điều phối, trợ lý quyết định, bản đồ, design floor) ở vòng này — sổ ghi sẵn tên đề nghị, hạt giống giữ việc (Hỏi-1)."},
+    {"id": "OOS-2", "p": "KHÔNG làm nửa «sửa và gỡ khoá đang sống» của lệnh cấu hình, và chưa ghi câu «không» của kho — để V2b."},
+    {"id": "OOS-3", "p": "KHÔNG thêm dòng «khoá đã phát hành: k/N kho bật» — việc của vòng Mốc B."},
+    {"id": "OOS-4", "p": "KHÔNG đổi khoá tu_merge trong đầu ra cho phiên thợ, tên sự kiện, tên tệp; không sửa cấu hình của chính kho kit; không đổi số phiên bản; không ghim lại hồ sơ cũ."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Mọi cách một kho có thể viết khoá — tên mới, tên cũ, cả hai, vắng, tên cũ chỉ nằm trong chú thích, khoá gõ sai — đều có ô đo (AC-2, AC-3, AC-5)."},
+    {"i": 1, "p": "Mọi bên đọc khoá — bộ đọc chung, bộ đọc riêng từng khoá, lưới bash, lệnh gộp, tệp điều khiển đợt — đều qua cùng ma trận (AC-2, AC-4, AC-10)."},
+    {"i": 2, "p": "Mọi vật rút từ sổ — khuôn kho mới, GUIDE, lệnh kiểm, lệnh bật sẵn, quy trình soát ở lượt chấm — mỗi vật một tiêu chí (AC-5–AC-8)."},
+    {"i": 3, "p": "Ba loại kho: không dùng tên cũ (đọc y nguyên), đang dùng tên cũ (kit, Inventory, Quỹ hàng — AC-9), kho mới (khuôn bật sẵn — AC-6)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Quy trình soát chỉ được giữ bằng cờ trong args; args soạn tay sẽ lọt đúng như #44 — đã thêm lưới trước-gộp bắt hồ sơ PASS mà làn soát kho không chạy, có ca đo riêng."},
+    {"i": 1, "p": "Lệnh bật sẵn có thể ghi cả khoá chặn lộ trình mà câu xin phê không nêu tên — đã viết lại câu phê liệt đúng ba khoá kèm điều kiện, và ca đo giữ tập ba khoá ấy."},
+    {"i": 2, "p": "Ba quyết định bỏ bớt bị ghi là «chỉ một lối» trong khi lối kia còn sống — đã chạy quét độ phủ, viết mẫu đầu ra lệnh kiểm vào thiết kế, và đưa câu giữ khoá tu_merge cho anh quyết (Hỏi-3)."},
+    {"i": 3, "p": "Chưa đo ca tên cũ nằm trong chú thích hay dưới khối khác — dễ báo đỏ oan; đã thêm ô đo và một ca phá thử."},
+    {"i": 4, "p": "Ca đợt cũ dùng tệp viết tay — đã đổi sang tệp do bản cũ thật ghi; ca «bản ghi mới, bản đọc cũ» bị bác vì lõi đợt luôn chép trọn một bản."}
+  ]
+}
