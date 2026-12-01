@@ -1451,12 +1451,16 @@ XLACS
   # ── Quy trình soát của kho không chạy (hồ sơ so-khoa-mot-nguon, AC-8 · #44) ──
   # Kho khai feature_loop.review_skill mà dòng bang-dieu-kien của lượt chấm cuối không có, hoặc hàng soat-kho của nó khác
   # `dat` → PASS này chấm thiếu quy trình soát của kho (args soạn tay, tệp args cũ). Kho không khai → luật không chạy.
-  if [ -n "$REVIEW_SKILL" ]; then
+  # Chỉ hồ sơ trong diff PR (slug_in_diff, như gap-probe): kho mới bật khoá không bị đọc lại hồ sơ đã ký từ trước — không
+  # base thì luật không chạy, dòng NOTE phạm vi diff đã nói điều đó. Hàng `khong-chay` mang `bo_qua: "vung-vat-rong"` là
+  # bỏ qua theo thiết kế của lượt chấm (vùng vật rỗng, không có gì để soát) — tính là đủ.
+  if [ -n "$REVIEW_SKILL" ] && slug_in_diff "$slug"; then
     _sk_tt="$(node -e '
       const fs=require("fs"); let t=""; try{t=fs.readFileSync(process.argv[1],"utf8")}catch(_){}
       let cuoi=null; for (const l of t.split("\n")) { try { const o=JSON.parse(l); if (o && o.kind==="bang-dieu-kien") cuoi=o } catch(_){} }
       if (!cuoi) { process.stdout.write("khong-co-bang"); process.exit(0) }
       const h=(cuoi.hang||[]).find(x=>x && x.loai==="lan" && x.ma==="soat-kho");
+      if (h && h.trang_thai==="khong-chay" && h.bo_qua==="vung-vat-rong") { process.stdout.write("dat"); process.exit(0) }
       process.stdout.write(h ? String(h.trang_thai) : "khong-co-hang")' "$dir/run-log.jsonl" 2>/dev/null)"
     if [ "$_sk_tt" != "dat" ]; then
       echo "VIOLATION [$slug]: kho khai quy trình soát mà lượt chấm chạy thiếu nó (feature_loop.review_skill: $REVIEW_SKILL · làn soát kho: ${_sk_tt:-không đọc được}) — sinh lại args bằng s4-args.mjs rồi chấm lại"

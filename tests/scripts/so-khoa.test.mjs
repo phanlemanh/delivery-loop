@@ -539,19 +539,24 @@ test('SK-08-do bo-ve', async () => {
   console.log('review_skill khai mà thiếu reviewSkillPath vẫn PASS');
 });
 
-async function khoArgsTay(khai, trangThaiSoat) {
+// trangThaiSoat: 'khong' (args không mang hai trường) · 'dat' (làn soát kho chạy) · 'rong' (có đường mà vùng vật rỗng).
+// cu: hồ sơ đã ký từ trước, nằm ở nhánh chính — PR không chạm nó.
+async function khoArgsTay(khai, trangThaiSoat, { cu = false } = {}) {
   const d = mkdtempSync(path.join(TMP, 'at-'));
   execFileSync('git', ['init', '-q', '-b', 'main', d]);
   git(d, 'config', 'user.email', 't@t.t'); git(d, 'config', 'user.name', 'T');
   W(d, '_acceptance/config.yaml', `schema_version: 1\nenforcement: strict\nfeature_loop:\n  suite_keys:\n    - executors.test.api\n${khai ? '  review_skill: .claude/skills/soat/SKILL.md\n' : ''}`);
-  W(d, 'README.md', 'x\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'goc'); git(d, 'checkout', '-qb', 'vong');
+  W(d, 'README.md', 'x\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'goc');
+  if (!cu) git(d, 'checkout', '-qb', 'vong');
   // Dòng bang-dieu-kien do lượt chấm THẬT sinh (harness vm): args không mang hai trường → hàng soat-kho khong-chay.
-  const r = await runWorkflow(WF, ARGS_WF(trangThaiSoat === 'dat' ? { reviewSkillPath: '/repo/SKILL.md', vungVat: ['src/**'], diffFiles: ['src/a.js'] } : {}), traLoi);
+  const thamSo = { khong: {}, dat: { reviewSkillPath: '/repo/SKILL.md', vungVat: ['src/**'], diffFiles: ['src/a.js'] }, rong: { reviewSkillPath: '/repo/SKILL.md', vungVat: [], diffFiles: ['docs/a.md'] } }[trangThaiSoat];
+  const r = await runWorkflow(WF, ARGS_WF(thamSo), traLoi);
   const bang = r.result.runLog.filter((l) => l.includes('"kind":"bang-dieu-kien"'));
   W(d, `_acceptance/${SLUG}/run-log.jsonl`, `${r.result.runLog.join('\n')}\n`);
   W(d, `_acceptance/${SLUG}/contract.md`, `---\nschema_version: 1\nslug: ${SLUG}\nrisk_tier: T2\nstatus: verified\napproved_by: T\napproved_at: 2026-12-01\n---\n\n# C\n\n## Acceptance Criteria\n\n- AC-1: Given a, When b, Then c.\n`);
   W(d, `_acceptance/${SLUG}/evidence-report.md`, '---\nverdict: PASS\nhuman_signoff: Phan Le Manh 2026-12-01\n---\n\n# r\n');
   W(d, 'src/a.js', '// a\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'ho so');
+  if (cu) { git(d, 'checkout', '-qb', 'vong'); W(d, 'src/b.js', '// b\n'); git(d, 'add', '-A'); git(d, 'commit', '-qm', 'viec khac'); }
   const soat = bang.length ? (JSON.parse(bang[bang.length - 1]).hang.find((h) => h.ma === 'soat-kho') || {}).trang_thai : null;
   return { d, soat };
 }
@@ -563,6 +568,13 @@ async function xetArgsTay(pm) {
   if (!o1.includes(`VIOLATION [${SLUG}]: ${CAU_SOAT}`)) sai.push('args-tay · pre-merge im');
   const k3 = await khoArgsTay(false, 'khong');
   if (chayPM(pm, k3.d).stdout.includes(CAU_SOAT)) sai.push('kho không khai mà vẫn ra dòng soát');
+  // Hồ sơ đã ký từ trước, PR không chạm: kho mới bật khoá không bị đọc lại hồ sơ cũ (đối chứng dương: k1 — cùng hồ sơ trong diff thì đỏ).
+  const k4 = await khoArgsTay(true, 'khong', { cu: true });
+  if (chayPM(pm, k4.d).stdout.includes(CAU_SOAT)) sai.push('ho-so-cu · pre-merge doc lai ho so ngoai diff');
+  // Vùng vật rỗng: lượt chấm bỏ làn soát kho theo thiết kế — PASS ấy gộp được.
+  const k5 = await khoArgsTay(true, 'rong');
+  if (k5.soat !== 'khong-chay') sai.push(`vung-rong · lượt chấm ghi soat-kho ${k5.soat}, mong khong-chay`);
+  else if (chayPM(pm, k5.d).stdout.includes(CAU_SOAT)) sai.push('vung-rong · pre-merge chan PASS bo qua theo thiet ke');
   return { sai, soat: k1.soat };
 }
 test('SK-08 args-tay', async () => {
@@ -576,10 +588,20 @@ test('SK-08 args-tay', async () => {
 });
 test('SK-08-do pre-merge-im', async () => {
   assert.deepEqual((await xetArgsTay(PREMERGE)).sai, [], 'đối chứng dương');
-  const d = banSao({ 'scripts/pre-merge-check.sh': (s) => s.replace('  if [ -n "$REVIEW_SKILL" ]; then\n    _sk_tt=', '  if false; then\n    _sk_tt=') });
+  const d = banSao({ 'scripts/pre-merge-check.sh': (s) => s.replace('  if [ -n "$REVIEW_SKILL" ] && slug_in_diff "$slug"; then\n    _sk_tt=', '  if false; then\n    _sk_tt=') });
   const { sai } = await xetArgsTay(path.join(d, 'scripts', 'pre-merge-check.sh'));
   assert.ok(sai.includes('args-tay · pre-merge im'), `mutant phải đỏ, nhận: ${sai.join(' | ')}`);
   console.log('args-tay · pre-merge im');
+  // Mutant: bỏ giới hạn diff → hồ sơ cũ bị đọc lại.
+  const d2 = banSao({ 'scripts/pre-merge-check.sh': (s) => s.replace('  if [ -n "$REVIEW_SKILL" ] && slug_in_diff "$slug"; then', '  if [ -n "$REVIEW_SKILL" ]; then') });
+  const s2 = (await xetArgsTay(path.join(d2, 'scripts', 'pre-merge-check.sh'))).sai;
+  assert.ok(s2.includes('ho-so-cu · pre-merge doc lai ho so ngoai diff'), `mutant giới hạn diff phải đỏ, nhận: ${s2.join(' | ')}`);
+  console.log('ho-so-cu · pre-merge doc lai ho so ngoai diff');
+  // Mutant: bên đọc thôi nhận bo_qua vung-vat-rong → PASS bỏ qua theo thiết kế bị chặn.
+  const d3 = banSao({ 'scripts/pre-merge-check.sh': (s) => s.replace('h.bo_qua==="vung-vat-rong"', 'h.bo_qua==="khong-khop"') });
+  const s3 = (await xetArgsTay(path.join(d3, 'scripts', 'pre-merge-check.sh'))).sai;
+  assert.ok(s3.includes('vung-rong · pre-merge chan PASS bo qua theo thiet ke'), `mutant vùng rỗng phải đỏ, nhận: ${s3.join(' | ')}`);
+  console.log('vung-rong · pre-merge chan PASS bo qua theo thiet ke');
 });
 
 // ── SK-09 ────────────────────────────────────────────────────────────────────────────────────────────────────────

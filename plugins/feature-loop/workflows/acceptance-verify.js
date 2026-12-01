@@ -2207,9 +2207,10 @@ else verdict = 'PASS'
   }
   if (args.reviewSkillPath) {
     // Làn không spawn vì vùng vật rỗng là bỏ qua theo thiết kế (cùng trạng thái với dòng `tim-loi:invariants` ở trên),
-    // không phải «không đọc được»: chỉ làn đã spawn mà chết mới là khong-doc.
+    // không phải «không đọc được»: chỉ làn đã spawn mà chết mới là khong-doc. Khoá máy `bo_qua: 'vung-vat-rong'` là thứ
+    // luật soát-kho của pre-merge-check.sh đọc để nhận ca này là đủ — đổi giá trị ở đây thì đổi cả bên đọc (ca SK-08 vung-rong).
     const inv = REVIEWERS.find(d => d.key === 'invariants')
-    if (!inv || !REVIEWERS_ACTIVE.includes(inv)) them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'vùng vật rỗng — làn soát theo quy trình của kho không spawn' })
+    if (!inv || !REVIEWERS_ACTIVE.includes(inv)) them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'vùng vật rỗng — làn soát theo quy trình của kho không spawn', bo_qua: 'vung-vat-rong' })
     else if (reviewIncomplete.includes('invariants')) them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-doc', { ly_do: 'làn soát theo quy trình của kho không chạy trọn' })
     else them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'dat')
   } else them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'thiếu tham số reviewSkillPath — làn soát theo quy ước chung chạy thay' })
