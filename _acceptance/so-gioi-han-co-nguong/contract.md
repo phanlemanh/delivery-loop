@@ -5,7 +5,7 @@ slug: so-gioi-han-co-nguong
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/acceptance-gate/scripts/ (so-gioi-han.cjs mới, gate-card.js, so-khoa.cjs) · plugins/feature-loop/skills/feature-loop/SKILL.md · tools/ · tests/ — không chạm t3_paths
 surfaces: [cli]
-status: approved
+status: implemented
 approved_by: Phan Le Manh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-so-gioi-han-co-nguong-design.md
