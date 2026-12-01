@@ -1,4 +1,4 @@
-// lgck-the.test.mjs — hồ sơ loi-gop-trong-cau-ky: ở kho đã bật `feature_loop.gop_theo_loi_ky`, thẻ Cổng
+// lgck-the.test.mjs — hồ sơ loi-gop-trong-cau-ky: ở kho đã bật `feature_loop.merge_on_signoff`, thẻ Cổng
 // Bằng chứng của hồ sơ chờ chữ ký người in sẵn ô báo «gộp: khi CI xanh» ngay trước ô hỏi «ký hay trả»;
 // kho không bật thì thẻ bằng từng byte bản trước vòng (AC-1…AC-4, AC-9).
 // Hồ sơ thử do mã sinh: kịch bản bash của tests/plugins/fixtures/viec-cua-anh-scenarios.sh; dòng khoá
@@ -27,7 +27,7 @@ const LAW = path.join(KIT, LAW_REL);
 const SIGNOFF = path.join(KIT, SIGNOFF_REL);
 const SCEN = path.join(KIT, 'tests', 'plugins', 'fixtures', 'viec-cua-anh-scenarios.sh');
 const SLUG_VONG = 'loi-gop-trong-cau-ky';
-const KHOA = 'gop_theo_loi_ky';
+const KHOA = 'merge_on_signoff';
 const NHAN = 'gộp';
 const O_GOP = `${NHAN}: khi CI xanh`;
 const NHAN_KY = 'ký hay trả';

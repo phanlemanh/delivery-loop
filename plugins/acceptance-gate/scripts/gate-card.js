@@ -1366,9 +1366,12 @@ const GIA_TRI_GOP = 'khi CI xanh';
 // Bật ⇔ khoá viết TRẦN `true` (được kèm chú thích đuôi). `resolveConfigKey` bóc nháy nên `"true"` cũng
 // đọc ra `true`; vế thứ hai đòi chính dòng khoá viết trần, để thẻ và bên đọc của lệnh gộp cùng một phán
 // quyết trên mọi cách viết — thẻ in ô gộp mà lệnh gộp từ chối thì người gõ lời gộp vô ích.
-const cfgGop = read(path.join(root, '_acceptance', 'config.yaml'));
-const KHO_BAT_GOP = evidenceCore.resolveConfigKey(cfgGop, 'feature_loop.gop_theo_loi_ky') === 'true'
-  && /^[ \t]+gop_theo_loi_ky[ \t]*:[ \t]*true(?:[ \t]+#.*)?[ \t]*\r?$/m.test(cfgGop);
+// Sổ khoá (hồ sơ so-khoa-mot-nguon): tên mới merge_on_signoff, tên cũ gop_theo_loi_ky — cả hai vế đọc văn bản đã chuẩn
+// hoá (sổ khoá nằm cạnh tệp này) để cùng một tên; hai tên khác giá trị thì thẻ không in ô gộp (lệnh kiểm của sổ nói đỏ).
+const cfgGop = require(path.join(__dirname, 'so-khoa.cjs')).chuanHoa(read(path.join(root, '_acceptance', 'config.yaml')) || '');
+const KHO_BAT_GOP = cfgGop.do.length === 0
+  && evidenceCore.resolveConfigKey(cfgGop.text, 'feature_loop.merge_on_signoff') === 'true'
+  && /^[ \t]+merge_on_signoff[ \t]*:[ \t]*true(?:[ \t]+#.*)?[ \t]*\r?$/m.test(cfgGop.text);
 const GOP_THEO_LOI = KHO_BAT_GOP && approvable && !MAY_DI_TIEP && !DA_KHEP && !evidenceCore.chuKyThat(report).signed;
 if (MAY_DI_TIEP) { oneParts.push(`${NHAN_LAN_V}: đi tiếp`); routingBao.push(NHAN_LAN_V); }
 else {

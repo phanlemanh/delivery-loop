@@ -41,6 +41,7 @@ export const meta = {
 //   contractPath: '<abs>/_acceptance/<slug>/contract.md',  // input của scope-triage (finding trong/ngoài hợp đồng).
 //                                      // Vắng/không đọc được → triageFailed: KHÔNG finding nào được kéo REJECT.
 //   reviewSkillPath: '<abs>/SKILL.md',  // OPTIONAL — skill review invariant riêng của repo; thiếu → review theo conventions (CLAUDE.md)
+//   reviewSkillDeclared: true,           // s4-args ghi khi kho khai feature_loop.review_skill; có cờ mà thiếu đường → BLOCKED
 //   dryRun: false,                     // true → trả fan-out plan, KHÔNG spawn agent
 //
 //   ── Đợt 5 (P1/P2/P3 — carry-forward): TẤT CẢ optional, thiếu → hành vi 1.11 y nguyên ──
@@ -212,6 +213,11 @@ function chotTruongNguoi(report, opts) {
 
 if (!args || !Array.isArray(args.evals) || !Array.isArray(args.suiteCommands)) {
   return blockedEarly('(args)', 'args.evals / args.suiteCommands phai la array — skill feature-loop build args sai')
+}
+// Quy trình soát của kho (hồ sơ so-khoa-mot-nguon, #44): kho khai feature_loop.review_skill thì s4-args ghi cả cờ khai lẫn
+// đường; cờ có mà đường mất (args sửa tay, tệp args cũ) → không chấm, không bao giờ PASS thiếu làn soát kho.
+if (args.reviewSkillDeclared === true && !(typeof args.reviewSkillPath === 'string' && args.reviewSkillPath.trim())) {
+  return blockedEarly('(args)', 'kho khai quy trình soát của kho (feature_loop.review_skill) mà args thiếu reviewSkillPath — sinh lại args bằng s4-args.mjs, không sửa tay')
 }
 
 // Luật chống «hạ tầng mạo danh vật» (TOOL-KILL-RULE): verifier chạy lệnh qua
@@ -2201,9 +2207,10 @@ else verdict = 'PASS'
   }
   if (args.reviewSkillPath) {
     // Làn không spawn vì vùng vật rỗng là bỏ qua theo thiết kế (cùng trạng thái với dòng `tim-loi:invariants` ở trên),
-    // không phải «không đọc được»: chỉ làn đã spawn mà chết mới là khong-doc.
+    // không phải «không đọc được»: chỉ làn đã spawn mà chết mới là khong-doc. Khoá máy `bo_qua: 'vung-vat-rong'` là thứ
+    // luật soát-kho của pre-merge-check.sh đọc để nhận ca này là đủ — đổi giá trị ở đây thì đổi cả bên đọc (ca SK-08 vung-rong).
     const inv = REVIEWERS.find(d => d.key === 'invariants')
-    if (!inv || !REVIEWERS_ACTIVE.includes(inv)) them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'vùng vật rỗng — làn soát theo quy trình của kho không spawn' })
+    if (!inv || !REVIEWERS_ACTIVE.includes(inv)) them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'vùng vật rỗng — làn soát theo quy trình của kho không spawn', bo_qua: 'vung-vat-rong' })
     else if (reviewIncomplete.includes('invariants')) them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-doc', { ly_do: 'làn soát theo quy trình của kho không chạy trọn' })
     else them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'dat')
   } else them('lan', 'soat-kho', BANG_NHAN_LAN['soat-kho'], 'khong-chay', { ly_do: 'thiếu tham số reviewSkillPath — làn soát theo quy ước chung chạy thay' })

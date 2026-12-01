@@ -146,13 +146,25 @@ export function docLoiGop(soText) {
   return { co: kq.co_loi_gop, ly_do: kq.ly_do ?? 'câu ghi mang lời gộp', id, cau };
 }
 
-// Khoá kho `feature_loop.gop_theo_loi_ky`: đọc theo dòng (gói không nạp bộ đọc YAML). CHỈ `true` trần, hoặc `true` kèm
-// chú thích đuôi, là bật; vắng, `false`, `"true"`, `True`, `yes`… là tắt — cùng phán quyết với bộ dựng thẻ. Khoá phải là
-// con TRỰC TIẾP của `feature_loop`.
-function khoaGopTheoLoi(text) {
-  const dong = String(text ?? '').split(/\r?\n/);
+// Khoá kho `feature_loop.merge_on_signoff` (tên cũ `gop_theo_loi_ky` — sổ khoá, hồ sơ so-khoa-mot-nguon): đọc theo dòng
+// (gói không nạp bộ đọc YAML). CHỈ `true` trần, hoặc `true` kèm chú thích đuôi, là bật; vắng, `false`, `"true"`, `True`,
+// `yes`… là tắt — cùng phán quyết với bộ dựng thẻ. Khoá phải là con TRỰC TIẾP của `feature_loop`. `chuanHoa` là hàm của
+// sổ khoá của LÕI (nạp cùng bộ đọc chữ ký): có thì văn bản đi qua nó và đọc tên mới (tên cũ đã được đổi thành tên mới,
+// hai tên khác giá trị → tắt). Lõi đời trước không có sổ khoá → đọc tên mới, vắng thì tên cũ — kho đã đổi tên vẫn bật được
+// ở lõi cũ, kho chưa đổi tên giữ hành vi cũ.
+export function khoaGopTheoLoi(text, chuanHoa = null) {
+  let goc = String(text ?? '');
+  let ten = ['merge_on_signoff', 'gop_theo_loi_ky'];
+  if (typeof chuanHoa === 'function') {
+    const r = chuanHoa(goc);
+    if (r.do.length) return false;
+    goc = r.text;
+    ten = ['merge_on_signoff'];
+  }
+  const dong = goc.split(/\r?\n/);
   const i = dong.findIndex((d) => /^feature_loop:\s*(#.*)?$/.test(d));
   if (i < 0) return false;
+  const giaTri = {};
   let thut = null;
   for (let j = i + 1; j < dong.length; j++) {
     const d = dong[j];
@@ -161,10 +173,13 @@ function khoaGopTheoLoi(text) {
     const lui = d.length - d.trimStart().length;
     thut ??= lui;
     if (lui !== thut) continue;
-    const m = /^\s+gop_theo_loi_ky:(.*)$/.exec(d);
-    if (m) return /^\s+true(\s+#.*)?\s*$/.test(m[1]);
+    for (const t of ten) {
+      const m = new RegExp(`^\\s+${t}:(.*)$`).exec(d);
+      if (m && !(t in giaTri)) giaTri[t] = /^\s+true(\s+#.*)?\s*$/.test(m[1]);
+    }
   }
-  return false;
+  const dau = ten.find((t) => t in giaTri);
+  return dau ? giaTri[dau] : false;
 }
 
 // Bộ đọc chữ ký của LÕI (hồ sơ va-chu-ky-giu-cho-lenh-gop): vế chữ ký của lối theo lời hỏi `chuKyThat` của
@@ -186,7 +201,13 @@ export function napBoDocChuKy({ cwd = process.cwd(), loi = null } = {}) {
   } catch {
     // tệp vắng hay nạp lỗi: chặn ở dưới, không nuốt thành «có chữ là ký»
   }
-  if (typeof vi === 'function') return { chuKyThat: vi };
+  let chuanHoa = null;
+  try {
+    chuanHoa = createRequire(import.meta.url)(path.join(goc, 'scripts', 'so-khoa.cjs')).chuanHoa ?? null;
+  } catch {
+    // lõi đời trước chưa có sổ khoá: đọc tên cũ như trước vòng
+  }
+  if (typeof vi === 'function') return { chuKyThat: vi, chuanHoa };
   const viTri = loi === null ? 'bố cục nguồn cạnh gói' : 'cờ --loi';
   const ly = coTep ? `${tep} (${viTri}) không xuất chuKyThat` : `${tep} (${viTri})`;
   return { loi: `không tìm thấy bộ đọc chữ ký của lõi — đã thử: ${ly} · giải gốc lõi: ${LENH_GIAI}` };
@@ -214,7 +235,7 @@ function dongChuKy(text, chuKyThat) {
 // vế ấy. Phần tử đầu của DA_THONG là trạng thái hồ sơ do NGƯỜI ký; hồ sơ máy đã thông không có câu người gõ nên không
 // có lời gộp (ca GL-6b giữ cả hai chiều).
 const DA_KY_NGUOI = DA_THONG[0];
-export function xetLoiKy({ io, sha, slug, chuKyThat }) {
+export function xetLoiKy({ io, sha, slug, chuKyThat, chuanHoa = null }) {
   const doc = (tep) => {
     try {
       return io.chay('git', ['show', `${sha}:${tep}`]);
@@ -224,7 +245,7 @@ export function xetLoiKy({ io, sha, slug, chuKyThat }) {
   };
   const khong = (ly_do) => ({ duoc: false, ly_do });
   const hs = `_acceptance/${slug}`;
-  if (!khoaGopTheoLoi(doc('_acceptance/config.yaml'))) return khong('kho chưa bật feature_loop.gop_theo_loi_ky trên đầu nhánh');
+  if (!khoaGopTheoLoi(doc('_acceptance/config.yaml'), chuanHoa)) return khong('kho chưa bật feature_loop.merge_on_signoff trên đầu nhánh');
   const st = trangThaiHopDong(doc(`${hs}/contract.md`) ?? '');
   if (st !== DA_KY_NGUOI) return khong(`hồ sơ ${slug} trên đầu PR ở «${st ?? 'không có'}» — lời gộp chỉ có ở hồ sơ đã ký`);
   const ck = dongChuKy(doc(`${hs}/evidence-report.md`), chuKyThat);
@@ -277,7 +298,7 @@ const nguDongBo = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),
 // lấy đầu nhánh MỚI, nên các vế và lệnh gộp theo đúng sha của lượt xanh; một check đỏ hẳn → chặn ngay, không hỏi lại;
 // hết giờ → lối chờ CI (mã thoát 4). `xetGop` không trả bảng check, nên lệnh nghe lại chính câu trả lời `gh pr view`.
 const dongDauLoi = (e) => String(e?.stderr ?? '').split('\n').map((x) => x.trim()).find(Boolean) ?? String(e?.message ?? e).split('\n')[0];
-function xetTheoLoi({ io, pr, slug, choCi, ngu, chuKyThat }) {
+function xetTheoLoi({ io, pr, slug, choCi, ngu, chuKyThat, chuanHoa = null }) {
   const han = Date.now() + choCi * 60_000;
   let xem = '';
   const ioNghe = {
@@ -304,7 +325,7 @@ function xetTheoLoi({ io, pr, slug, choCi, ngu, chuKyThat }) {
       continue;
     }
     if (!GOP_DUOC.includes(kq.duong)) return kq;
-    const loi = xetLoiKy({ io, sha: kq.sha, slug, chuKyThat });
+    const loi = xetLoiKy({ io, sha: kq.sha, slug, chuKyThat, chuanHoa });
     return loi.duoc ? { ...kq, ly_do: `${kq.ly_do} · ${loi.ly_do}` } : { duong: 'chan', sha: kq.sha, ly_do: loi.ly_do };
   }
 }
@@ -331,7 +352,7 @@ function gopTheoQuyen(cwd, pr, { slug, phien, io }) {
   const thuMuc = timThuMucDot(cwd);
   if (!thuMuc) throw new Error('gop: --theo-quyen chỉ chạy trong một đợt đang chạy');
   if (laGiamSat(thuMuc, phien) !== true) return chanQuyen(`phiên ${phien} không phải giám sát của đợt`);
-  if (docPha(thuMuc).tu_merge !== true) return chanQuyen('đợt không cho tự gộp (tu_merge) — quyền merge chỉ dùng khi chủ kho bật ô ấy');
+  if (docPha(thuMuc).auto_merge !== true) return chanQuyen('đợt không cho tự gộp (auto_merge) — quyền merge chỉ dùng khi chủ kho bật ô ấy');
   const cfg = docCauHinh(thuMuc);
   const nhanh = cfg.nhanh_chinh ?? 'main';
   const uq = docUyQuyen({ gocKho: cfg.goc_kho ?? gocKhoChinh(cwd), nhanhChinh: nhanh, io });
@@ -376,7 +397,7 @@ function gopNgoaiHang(cwd, pr, { phien, io }) {
   const thuMuc = timThuMucDot(cwd);
   if (!thuMuc) throw new Error('gop: --ngoai-hang chỉ chạy trong một đợt đang chạy');
   if (laGiamSat(thuMuc, phien) !== true) return chanQuyen(`phiên ${phien} không phải giám sát của đợt`);
-  if (docPha(thuMuc).tu_merge !== true) return chanQuyen('đợt không cho tự gộp (tu_merge) — bấm gộp PR ngoài hàng là của người');
+  if (docPha(thuMuc).auto_merge !== true) return chanQuyen('đợt không cho tự gộp (auto_merge) — bấm gộp PR ngoài hàng là của người');
   const cfg = docCauHinh(thuMuc);
   const nhanh = cfg.nhanh_chinh ?? 'main';
   fs.mkdirSync(path.join(thuMuc, 'khoa'), { recursive: true });
@@ -428,7 +449,7 @@ export function gop(cwd, pr, { slug = null, xet = false, io = IO_THAT(cwd), theo
     if (loi !== null && (typeof loi !== 'string' || loi.trim() === '')) throw new Error('gop: --loi <gốc acceptance-gate> thiếu giá trị');
     const bd = napBoDocChuKy({ cwd, loi });
     if (bd.loi) return { duong: 'chan', sha: null, ly_do: bd.loi, da_gop: false, nha_merge: false };
-    const kq = xetTheoLoi({ io, pr, slug, choCi, ngu, chuKyThat: bd.chuKyThat });
+    const kq = xetTheoLoi({ io, pr, slug, choCi, ngu, chuKyThat: bd.chuKyThat, chuanHoa: bd.chuanHoa });
     return { ...kq, da_gop: bamGop(io, pr, kq, xet), nha_merge: false };
   }
   const thuMuc = timThuMucDot(cwd);
@@ -439,7 +460,7 @@ export function gop(cwd, pr, { slug = null, xet = false, io = IO_THAT(cwd), theo
   if (!xet) {
     if (!day) throw new Error('gop: cwd không thuộc dãy nào của đợt — chạy từ worktree của dãy, hoặc dùng --xet');
     if (chu?.phien !== day) throw new Error(`gop: khoá merge không do ${day} giữ (${chu?.phien ?? 'trống'}) — xin lượt merge trước`);
-    if (docPha(thuMuc).tu_merge !== true) throw new Error('gop: đợt không cho tự gộp (tu_merge) — bấm gộp là của người; dùng --xet để xem quyết định');
+    if (docPha(thuMuc).auto_merge !== true) throw new Error('gop: đợt không cho tự gộp (auto_merge) — bấm gộp là của người; dùng --xet để xem quyết định');
   }
   const s = slug ?? (chu?.phien === day ? chu?.slug : null);
   if (!s) throw new Error('gop: không suy được slug hồ sơ — ghi --slug <slug>');

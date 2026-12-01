@@ -45,7 +45,7 @@ function kiemKhoaLa(du, cho, tep, tienTo) {
   if (la.length > 0) throw new Error(`${tep}: khoá lạ ${la.map((k) => `${tienTo}${k}`).join(', ')}`);
 }
 
-const KHOA_CAU_HINH = ['nhanh_chinh', 'tick_giay', 'han_thue_phut', 'nhip_cu_phut', 'suc_khoe', 's4_tran_gom_phut', 'bao_ve', 'goc_kho', 'nguon_hang', 'kiem_moi_truong', 'han_muc', 'gop_khong_chay_lai_ci', 'chuyen_gop'];
+export const KHOA_CAU_HINH = ['nhanh_chinh', 'tick_giay', 'han_thue_phut', 'nhip_cu_phut', 'suc_khoe', 's4_tran_gom_phut', 'bao_ve', 'goc_kho', 'nguon_hang', 'kiem_moi_truong', 'han_muc', 'gop_khong_chay_lai_ci', 'chuyen_gop'];
 const KHOA_CHUYEN_GOP = ['bat', 'cua_so_phut', 'lenh_kiem'];
 const KHOA_HAN_MUC = ['bao_truoc_pct', 'ban_giao_pct', 'cho_ban_giao_phut', 'cho_dat_lai_phut'];
 const KHOA_SUC_KHOE = ['ap_luc_muc'];

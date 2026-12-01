@@ -224,7 +224,6 @@ MIEN_TRU = {
     ("README.md", "minutes"): "câu tuyên kit KHÔNG đo phút người",
     ("plugins/acceptance-gate/scripts/loop-health.mjs", "minutes"): "phút MÁY giữa hai commit (làm-xong→quyết-được của luật (c)) — không phải phút NGƯỜI ở cổng",
     ("plugins/feature-loop/scripts/lib/chay-lai.mjs", "phút"): "trần thời lượng MÁY của một lệnh trước khi được chạy lại (hồ sơ gia-lan-ghim-lai, AC-1) — không phải phút NGƯỜI ở cổng",
-    ("plugins/acceptance-gate/commands/acceptance-init.md", "minutes"): "trần MÁY của làn ghim lại (feature_loop.repin_budget_min, hồ sơ gia-lan-ghim-lai AC-2) — không phải phút NGƯỜI ở cổng",
     ("plugins/acceptance-gate/skills/acceptance/references/eval-executors.md", "minutes"): "thời lượng MÁY tối đa của một lệnh eval (khoá long_running, hồ sơ lenh-dai-chay-rieng AC-8) — không phải phút NGƯỜI ở cổng",
     ("plugins/acceptance-gate/skills/acceptance/references/tool-kill-rule.md", "phút"): "trần chờ MÁY cho lệnh bị đẩy sang nền (hồ sơ lenh-dai-chay-rieng AC-4) — không phải phút NGƯỜI ở cổng",
     ("plugins/feature-loop/workflows/acceptance-verify.js", "phút"): "thời lượng MÁY của lệnh eval trong comment khối LENH-DAI (hồ sơ lenh-dai-chay-rieng) — không phải phút NGƯỜI ở cổng",

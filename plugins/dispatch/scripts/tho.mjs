@@ -28,7 +28,9 @@ export function ngucanhTho(cwd, { slug = null } = {}) {
     day: id,
     luat: path.join(thuMuc, 'LUAT.md'),
     pha: dk.pha,
-    tu_merge: typeof dk.tu_merge === 'boolean' ? dk.tu_merge : null,
+    // Khoá đầu ra giữ tên `tu_merge` (giao diện máy→phiên mà khối TRONG-DOT của SKILL feature-loop đọc — Hỏi-3 của hồ sơ
+    // so-khoa-mot-nguon); giá trị đọc từ `auto_merge` đã chuẩn hoá của docPha.
+    tu_merge: typeof dk.auto_merge === 'boolean' ? dk.auto_merge : null,
     hang_ke: { slug: tiep?.hang ?? null, moi: tiep?.moi ?? null, quyet: null },
   };
   const ra = (viecKe, lyDo) => ({ ...kq, viec_ke: viecKe, ...(lyDo ? { ly_do: lyDo } : {}) });

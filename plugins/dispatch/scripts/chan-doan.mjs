@@ -55,6 +55,8 @@ export function chanDoan(cwd, { mo = null, goi = null, phien = null, chiTiet = f
   if (dk.pha === 'nhap') ra.push(muc('pha', 'thieu', 'trình thẻ khởi tạo; người duyệt xong thì `pha dang-chay` rồi `chay`'));
   else if (dk.pha === 'dang-dong') ra.push(muc('pha', 'thieu', 'đợt đang đóng — chạy `dong` sau khi merge dở xong'));
   else ra.push(muc('pha', 'du', dk.pha));
+  // Sổ khoá (hồ sơ so-khoa-mot-nguon): dieu-khien.json do bản gói trước ghi mang tên cũ tu_merge — đúng một cờ vàng.
+  for (const v of dk.co_vang ?? []) ra.push(muc('ten-cu', 'vang', v));
   const pid = pidSong(thuMuc);
   if (dk.pha === 'nhap') ra.push(muc('phat-lich', 'khong-ap', 'chưa chạy bộ phát lịch khi đợt còn nháp'));
   else ra.push(pid ? muc('phat-lich', 'du', `pid ${pid}`) : muc('phat-lich', 'thieu', 'chạy `chay`'));

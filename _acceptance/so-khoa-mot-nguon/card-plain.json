@@ -1,0 +1,3 @@
+{
+  "feature_plain": "Người dùng kit có một chỗ duy nhất tra mọi khoá cấu hình (tên, tên cũ, giải thích tiếng Việt, cách đảo) và một lệnh chỉ đọc in trạng thái từng khoá của kho mình; tên cũ vẫn chạy kèm cờ vàng, khoá vắng giữ hành vi cũ; kho khai được quy trình soát riêng và lượt chấm thiếu bước đó không được ghi PASS."
+}

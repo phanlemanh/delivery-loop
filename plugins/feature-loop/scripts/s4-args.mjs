@@ -730,6 +730,19 @@ const evalsChayRieng = evals.filter(e => (e.executor === 'test' || e.executor ==
 // `config:dev_server.url` đi qua args. Chỉ khi hồ sơ có eval ui-check; config không khai → khoá vắng hẳn, không dừng
 // (workflow tự nói «chưa khai» trong lời gọi). Không thêm trường nào vào eval — `target` là CỘNG chưa phê.
 const devServerUrl = evals.some(e => e.executor === 'ui-check') ? resolveConfigKey(configText, 'dev_server.url') : null;
+// Quy trình soát của kho (hồ sơ so-khoa-mot-nguon, #44): kho khai `feature_loop.review_skill` → tệp args mang đường tuyệt
+// đối + cờ khai; lượt chấm thấy cờ mà thiếu đường thì BLOCKED. Khai mà tệp không có → dừng, không sinh args. Khoá vắng →
+// không trường nào (như trước vòng).
+let reviewSkill = null;
+{
+  let khai = null;
+  try { khai = resolveConfigKey(configText, 'feature_loop.review_skill'); } catch (e) { die(String((e && e.message) || e)); }
+  if (khai) {
+    const p = path.resolve(root, String(khai));
+    if (!fs.existsSync(p) || !fs.statSync(p).isFile()) die(`feature_loop.review_skill trỏ tệp không có: ${khai} — sửa đường hay xoá khoá`);
+    reviewSkill = p;
+  }
+}
 
 const args = {
   generated_at: invokedAt,
@@ -768,6 +781,7 @@ const args = {
   ...(deltaForArgs && deltaForArgs.length ? { deltaFiles: deltaForArgs } : {}),
   ...(carriedPanels ? { carriedPanels } : {}),
   ...(models ? { models } : {}),
+  ...(reviewSkill ? { reviewSkillPath: reviewSkill, reviewSkillDeclared: true } : {}),
 };
 
 // ── ảnh chụp thước chỉ-đọc (nhan-trang-thai-va-reality AC-3) ──────────────

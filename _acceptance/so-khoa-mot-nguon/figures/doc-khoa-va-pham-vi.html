@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đường đọc tên cũ và phạm vi đổi tên</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-soft:    #636b80;
+      --color-accent:  #eb6c36;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Lora', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+    .sub { color: var(--color-muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 900px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Cổng Phạm vi · so-khoa-mot-nguon · hình 1</p>
+    <h1>Đường đọc tên cũ và phạm vi đổi tên</h1>
+    <p class="sub">Một hàm chuẩn hoá, ba bên đọc cùng một bảng tên cũ — rồi Hỏi-1: vòng này đổi bao nhiêu tên.</p>
+
+    <svg viewBox="0 0 1200 672" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- ============ Connectors (drawn first) ============ -->
+      <!-- config.yaml → chuanHoa -->
+      <line x1="240" y1="224" x2="290" y2="224" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- chuanHoa → three readers (fanned attach points 196 / 224 / 252) -->
+      <path d="M496,196 H508 Q516,196 516,188 V128 Q516,120 524,120 H546" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="496" y1="224" x2="546" y2="224" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M496,252 H524 Q532,252 532,260 V320 Q532,328 540,328 H546" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- readers → merge dot -->
+      <path d="M792,120 H824 Q832,120 832,128 V220" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+      <line x1="792" y1="224" x2="828" y2="224" stroke="#4f5d75" stroke-width="1.2"/>
+      <path d="M792,328 H824 Q832,328 832,320 V228" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+      <!-- merge dot → results -->
+      <line x1="836" y1="224" x2="866" y2="224" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+      <!-- ============ Node 1 — config (input) ============ -->
+      <rect x="40" y="176" width="200" height="96" rx="6" fill="#f5f5f5"/>
+      <rect x="40" y="176" width="200" height="96" rx="6" fill="rgba(79,93,117,0.10)" stroke="#636b80" stroke-width="1"/>
+      <rect x="48" y="182" width="32" height="16" rx="2" fill="transparent" stroke="rgba(99,107,128,0.40)" stroke-width="0.8"/>
+      <text x="64" y="194" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">VÀO</text>
+      <text x="140" y="220" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Cấu hình của kho</text>
+      <text x="140" y="240" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">_acceptance/config.yaml</text>
+      <text x="140" y="256" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">tên cũ hoặc tên mới</text>
+
+      <!-- ============ Node 2 — chuanHoa (focal) ============ -->
+      <rect x="296" y="168" width="200" height="112" rx="6" fill="#f5f5f5"/>
+      <rect x="296" y="168" width="200" height="112" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <rect x="304" y="174" width="60" height="16" rx="2" fill="transparent" stroke="rgba(235,108,54,0.50)" stroke-width="0.8"/>
+      <text x="334" y="186" fill="#ba4513" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SỔ KHOÁ</text>
+      <text x="396" y="216" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Chuẩn hoá tên</text>
+      <text x="396" y="236" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">chuanHoa() · so-khoa.cjs</text>
+      <text x="396" y="252" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">viết lại tên cũ thành tên mới</text>
+      <text x="396" y="268" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif" text-anchor="middle">dưới đúng khối cha của nó</text>
+
+      <!-- ============ Readers ============ -->
+      <!-- R1 — shared JS reader -->
+      <rect x="552" y="80" width="240" height="80" rx="6" fill="#f5f5f5"/>
+      <rect x="552" y="80" width="240" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="560" y="86" width="28" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="574" y="98" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">JS</text>
+      <text x="672" y="118" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Bộ đọc chung</text>
+      <text x="672" y="136" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">resolveConfigKey</text>
+      <text x="672" y="150" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">resolveConfigList</text>
+
+      <!-- R2 — bash reader -->
+      <rect x="552" y="184" width="240" height="80" rx="6" fill="#f5f5f5"/>
+      <rect x="552" y="184" width="240" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="560" y="190" width="40" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="580" y="202" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BASH</text>
+      <text x="672" y="222" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Bộ đọc bash</text>
+      <text x="672" y="240" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">pre-merge-check.sh</text>
+      <text x="672" y="254" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">so-khoa.cjs --chuan-hoa → sed</text>
+
+      <!-- R3 — per-key readers -->
+      <rect x="552" y="288" width="240" height="80" rx="6" fill="#f5f5f5"/>
+      <rect x="552" y="288" width="240" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="560" y="294" width="48" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="584" y="306" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RIÊNG</text>
+      <text x="672" y="326" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Bộ đọc riêng</text>
+      <text x="672" y="344" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">dinh-tuyen-may · do-san-tren-nen</text>
+      <text x="672" y="358" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">gate-card · gop</text>
+
+      <!-- Merge dot -->
+      <circle cx="832" cy="224" r="4" fill="#2d3142"/>
+
+      <!-- ============ Results container ============ -->
+      <rect x="872" y="56" width="296" height="336" rx="8" fill="#ececec" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+      <text x="888" y="80" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">KẾT QUẢ ĐỌC</text>
+
+      <!-- O1 — value -->
+      <rect x="888" y="96" width="264" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="904" y="132" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Giá trị như tên mới</text>
+      <text x="904" y="152" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">tên cũ và tên mới đọc ra cùng một giá trị</text>
+
+      <!-- O2 — yellow flag -->
+      <rect x="888" y="196" width="264" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="904" y="232" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">⚠ Cờ vàng «tên cũ»</text>
+      <text x="904" y="252" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">mỗi tên cũ có mặt · đúng một cờ</text>
+
+      <!-- O3 — red -->
+      <rect x="888" y="296" width="264" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="904" y="332" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">✖ Đỏ «hai tên khác giá trị»</text>
+      <text x="904" y="352" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">câu lỗi nêu cả hai tên và hai giá trị</text>
+
+      <!-- ============ Bottom band — Hỏi-1 scope ============ -->
+      <line x1="40" y1="432" x2="1160" y2="432" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="456" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">HỎI-1 · PHẠM VI ĐỔI TÊN — HAI LỐI</text>
+
+      <!-- Lối A (recommended, focal) -->
+      <rect x="40" y="472" width="560" height="96" rx="6" fill="#f5f5f5"/>
+      <rect x="40" y="472" width="560" height="96" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <rect x="48" y="478" width="100" height="16" rx="2" fill="transparent" stroke="rgba(235,108,54,0.50)" stroke-width="0.8"/>
+      <text x="98" y="490" fill="#ba4513" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">LỐI A · KHUYÊN</text>
+      <text x="56" y="516" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Đổi 3 khoá feature_loop + tu_merge</text>
+      <text x="56" y="536" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">route_out_of_contract · merge_on_signoff · red_on_base · auto_merge</text>
+      <text x="56" y="554" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">khối ổ cắm: dòng sổ mang doi_ten_sau + một hạt giống cho vòng sau</text>
+
+      <!-- Lối B -->
+      <rect x="624" y="472" width="544" height="96" rx="6" fill="#f5f5f5"/>
+      <rect x="624" y="472" width="544" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="632" y="478" width="48" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="656" y="490" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">LỐI B</text>
+      <text x="640" y="516" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Đổi hết ~30 tên trong vòng này</text>
+      <text x="640" y="536" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">+~20 bộ đọc riêng · mọi thẻ only-if-declared</text>
+      <text x="640" y="554" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">ước +1 lượt chấm, vượt hạn đợt</text>
+
+      <!-- ============ Legend ============ -->
+      <line x1="40" y1="600" x2="1160" y2="600" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="620" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CHÚ GIẢI</text>
+
+      <rect x="40" y="636" width="24" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#636b80" stroke-width="1"/>
+      <text x="72" y="646" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Đầu vào</text>
+
+      <rect x="200" y="636" width="24" height="12" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="232" y="646" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Điểm chính · lối khuyên</text>
+
+      <rect x="400" y="636" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="432" y="646" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Bên đọc · kết quả · lối khác</text>
+
+      <circle cx="612" cy="642" r="4" fill="#2d3142"/>
+      <text x="624" y="646" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">Điểm nhập</text>
+    </svg>
+  </div>
+</body>
+</html>

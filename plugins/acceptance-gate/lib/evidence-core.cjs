@@ -198,11 +198,36 @@ function parseFlowValue(raw) {
   return { kind: 'scalar', text, value: unquoteScalar(text) };
 }
 
+// Sổ khoá (hồ sơ so-khoa-mot-nguon): đường đọc tên cũ DUY NHẤT. Nạp lười một lần; bản chép CI thiếu
+// scripts/so-khoa.cjs → không chuẩn hoá = hành vi trước vòng. Văn bản không mang tên cũ nào được trả lại
+// đúng từng byte, nên mọi kho không dùng tên cũ đọc y như trước. Khoá được hỏi bằng TÊN CŨ thì đổi sang tên
+// mới (văn bản đã chuẩn hoá chỉ còn tên mới); khoá dính đỏ (hai tên khác giá trị) → ném lỗi có `.khoa`.
+let soKhoaMod;
+function soKhoa() {
+  if (soKhoaMod === undefined) {
+    try { soKhoaMod = require(require('path').join(__dirname, '..', 'scripts', 'so-khoa.cjs')); } catch (_) { soKhoaMod = null; }
+  }
+  return soKhoaMod;
+}
+let chuanNho = { vao: null, ra: null };
+function chuanCfg(configText, dottedKey) {
+  const sk = soKhoa();
+  const text = String(configText == null ? '' : configText);
+  if (!sk) return { text, key: dottedKey };
+  const key = sk.tenMoiCua(dottedKey) || dottedKey;
+  if (chuanNho.vao !== text) chuanNho = { vao: text, ra: sk.chuanHoa(text) };
+  const r = chuanNho.ra;
+  const d = r.do.find(x => x.moi === key);
+  if (d) { const e = new Error(d.cau); e.khoa = key; throw e; }
+  return { text: r.text, key };
+}
+
 function resolveConfigKey(configText, dottedKey) {
   // Indent-based walk for a 2-3 level dotted key (e.g. executors.test.api).
   // Returns the scalar value or null. No YAML lib — line-based on purpose.
-  const parts = dottedKey.split('.');
-  const lines = configText.split('\n');
+  const ch = chuanCfg(configText, dottedKey);
+  const parts = ch.key.split('.');
+  const lines = ch.text.split('\n');
   let depth = 0;
   let expectedIndent = 0;
   for (const line of lines) {
@@ -237,8 +262,9 @@ function resolveConfigKey(configText, dottedKey) {
 // s4-args.mjs (S4) and repin-lane.mjs (re-pin) — the two lanes cannot read
 // suite_keys differently.
 function resolveConfigList(configText, dottedKey) {
-  const parts = dottedKey.split('.');
-  const lines = String(configText || '').split('\n');
+  const ch = chuanCfg(configText, dottedKey);
+  const parts = ch.key.split('.');
+  const lines = ch.text.split('\n');
   let depth = 0; let expectedIndent = 0; let leafIndent = -1; const out = [];
   for (const raw of lines) {
     const line = raw.replace(/\t/g, '  ');

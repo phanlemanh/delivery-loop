@@ -95,7 +95,7 @@ export function suyLoiGiaoDot(thuMuc, hangViec, dich, { yDinh = null, hang = nul
   const vung = h?.ranh_gioi?.length ? h.ranh_gioi.join(', ') : 'vùng tệp chưa khai — hỏi giám sát trước khi chạm ngoài hồ sơ';
   const rg = ranhGioi ?? (worktree ? `kho ${kho ?? '?'} · worktree ${worktree} · vùng ${vung}${cfg.bao_ve?.length ? ` · không chạm ${cfg.bao_ve.join(', ')}` : ''}` : null);
   if (!rg) return { loi: 'không suy được Ranh giới — ghi --ranh-gioi "<câu>"' };
-  const tuMerge = docPha(thuMuc).tu_merge === true;
+  const tuMerge = docPha(thuMuc).auto_merge === true;
   const gm = hanXongPhut != null ? null : tronHang && h ? gioMayCua(noiDoc, h.slug) ?? gioMayCua(gocKho, h.slug) : null;
   return {
     slug: h?.slug ?? null,
