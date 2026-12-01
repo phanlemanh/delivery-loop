@@ -108,18 +108,24 @@ dev_server:
   # api_base: ["<api prefix 1>", "<api prefix 2>"]   # optional LIST: real API URL prefixes when they differ from url's origin (multi-service apps). Scopes the network rail; omit → scope = url origin.
 capture:
   ui: "<from 2c2>"           # optional: <cmd> <url> <out.png> to save ui-check frames to files (Gate-2 slideshow). Omit if no UI evidence.
-# feature_loop:              # (feature-loop plugin) S4 adds suite_keys here via scripts/config-patch.mjs
-#   models:                  # optional: override the verify-agent model per role
-#     judge: opus            # roles: machine/ui/judge/finder/refute/baseline/provenance/scribe/synthesize (+ executor for S3 fan-out)
-#     finder: session        # 'session' = inherit the main session's model
-#   ship_default: pr         # pr (default; key absent = pr) | merge | branch | ask
-#   repin_parallel_suites: true  # optional (2.21): re-pin lane fires suite commands concurrently (evals stay serial); measure same exit codes first
-#   repin_retry: 1           # optional (2.23): re-run a red lane command once, alone; name the flaky case (never a model eval)
-#   model_evals: [<slug>/<Eid>]  # optional (2.23): evals that call a real model — never re-run, counted in the lane summary; S4 runs them alone, after every other machine command
-#   repin_budget_min: 80     # optional (2.23): lane budget in minutes (set BELOW your tool's own cap); over → exit 4, repin-do vuot-tran
-#   repin_cost_cmd: "<cmd>"  # optional (2.23): prints one number that grows with spend; the summary reports the delta
-#   repin_ci_blank_env: [KEY]  # optional (2.23): suites run with these vars set EMPTY (like CI); evals keep the full env
-#                            # S5 ships by opening a PR and says so in one line — no menu
+# <<<INIT-FEATURE-LOOP-KEYS — rút từ sổ khoá (node ${CLAUDE_PLUGIN_ROOT}/scripts/so-khoa.cjs --khuon); đừng sửa tay
+feature_loop:              # (feature-loop) khoá rút từ sổ khoá — scripts/so-khoa.cjs --khuon
+#   suite_keys: [<khoá executors>]   # S4 thêm bằng scripts/config-patch.mjs
+#   models: { judge: opus, finder: session }   # tuỳ chọn: model theo vai của tác tử chấm
+#   ship_default: pr         # pr (vắng = pr) | merge | branch | ask
+#   ui_standards_skill: <skill chuẩn giao diện của kho>
+#   review_skill: <đường tới SKILL.md quy trình soát của kho>   # có thì lượt chấm thiếu nó không qua
+#   repin_parallel_suites: true  # làn ghim lại chạy suite song song (eval vẫn tuần tự); đo cùng mã thoát trước
+#   repin_retry: 1           # chạy lại lệnh đỏ một lần (không bao giờ eval model)
+#   model_evals: [<slug>/<Eid>]  # eval gọi model thật
+#   model_carry_cmd: "<lệnh>"  # in dấu vân tay môi trường model; có thì eval model dùng lại theo băm đầu vào
+#   repin_budget_min: 80     # trần phút của làn ghim lại
+#   repin_cost_cmd: "<lệnh>"  # in một số tăng theo chi phí
+#   repin_ci_blank_env: [KEY]  # suite chạy với các biến này rỗng (như CI)
+#   red_on_base: true        # chính sách: nhận nhãn «đỏ sẵn trên nền» khi nhánh chính đã ghi cùng chỗ đỏ
+  route_out_of_contract: true  # máy bật sẵn: máy tự định tuyến mục ngoài hợp đồng nó đề xuất; xoá dòng là tắt
+#   merge_on_signoff: true   # người quyết: câu ký mang «gộp: khi CI xanh» thì máy gộp
+# INIT-FEATURE-LOOP-KEYS>>>
 ```
 
 Omit executor keys for surfaces the repo does not have — do not write empty strings.
@@ -168,6 +174,7 @@ Omit the `capture` block if the repo has no UI evidence need.
    - `${CLAUDE_PLUGIN_ROOT}/scripts/pre-merge-check.sh` → `scripts/` (the merge gate itself)
    - `${CLAUDE_PLUGIN_ROOT}/scripts/recheck-evidence.cjs` → `scripts/` (committed-evidence re-check; missing → gate only NOTEs)
    - `${CLAUDE_PLUGIN_ROOT}/lib/evidence-core.cjs` → `lib/` (the evidence bar shared with the hook; the re-check cannot load without it)
+   - `${CLAUDE_PLUGIN_ROOT}/scripts/so-khoa.cjs` → `scripts/` (the ONE config-key ledger: `evidence-core` and pre-merge read old key names through it — `ngoai_n_tu_dinh_tuyen`, `gop_theo_loi_ky`, `do_san_tren_nen` — and flag a key written under both names with different values; missing → old names are not read: a key written under its old name counts as absent — for `do_san_tren_nen` that closes the gate, a pin carrying the label becomes a VIOLATION; repos on the new names are unaffected)
    - `${CLAUDE_PLUGIN_ROOT}/lib/gap-probe.cjs` → `lib/` (clean-context critique rule; missing → "GAP-PROBE: NOT ENFORCED" on every run)
    - `${CLAUDE_PLUGIN_ROOT}/lib/workspace-record.cjs` → `lib/` (shared config-list reader; missing → weaker sed fallback; ALSO read by `evidence-core` for the superseded-eval rule — missing it, an eval that declares `superseded_by` stays a conflict, `khong-tra-duoc`)
    - `${CLAUDE_PLUGIN_ROOT}/lib/ac-line.cjs` → `lib/` (criterion-line parser for the cross-layer teeth; missing → wider awk fallback, possible spurious blocks; ALSO read by `evidence-core` for the superseded-eval rule — missing it, a `superseded_by` eval stays a conflict, `khong-tra-duoc`)

@@ -77,9 +77,9 @@ await ca('GT0-bam — cùng ca khác lỗi khác băm · cùng lỗi khác giờ
 
 await ca('GT0-khoa — vắng/false tắt, true bật, giá trị sai ném gọi tên khoá', () => {
   assert.equal(DS.khoaTuText('schema_version: 1\nfeature_loop:\n  suite_keys: []\n'), false);
-  assert.equal(DS.khoaTuText('feature_loop:\n  do_san_tren_nen: false\n'), false);
-  assert.equal(DS.khoaTuText('feature_loop:\n  do_san_tren_nen: true\n'), true);
-  assert.throws(() => DS.khoaTuText('feature_loop:\n  do_san_tren_nen: co\n'), (e) => /feature_loop\.do_san_tren_nen/.test(e.message) && /true \| false/.test(e.message));
+  assert.equal(DS.khoaTuText('feature_loop:\n  red_on_base: false\n'), false);
+  assert.equal(DS.khoaTuText('feature_loop:\n  red_on_base: true\n'), true);
+  assert.throws(() => DS.khoaTuText('feature_loop:\n  red_on_base: co\n'), (e) => /feature_loop\.red_on_base/.test(e.message) && /true \| false/.test(e.message));
   assert.equal(NCG.NHAN.DO_SAN, 'đỏ sẵn trên nền');
 });
 
@@ -114,7 +114,7 @@ await ca('GT0-kiem — đạt ở ô khớp, mỗi vế hỏng một ô ghim veH
   const lac = k.git('rev-parse', 'HEAD'); k.git('checkout', '-q', nhanhGoc);
   writeFileSync(path.join(k.ws, 'run-log.jsonl'), JSON.stringify(dongNen(lac, { dinh_nghia: { E1: dn } })) + '\n');
   o({}, 'nen-khong-tren-nhanh-chinh');
-  assert.ok(DS.cauVeHong('khoa-tat').includes('feature_loop.do_san_tren_nen'));
+  assert.ok(DS.cauVeHong('khoa-tat').includes('feature_loop.red_on_base'));
   return '1 ô đạt + 5 vế hỏng';
 });
 
@@ -348,7 +348,7 @@ await ca('GT6', () => {
   const nLog = k.docLog('H5').length;
   const ks = k.lane(['H5'], ['--write']);
   assert.equal(ks.status, 2, ks.stderr);
-  assert.ok(ks.stderr.includes('feature_loop.do_san_tren_nen') && ks.stderr.includes('true | false'), ks.stderr);
+  assert.ok(ks.stderr.includes('feature_loop.red_on_base') && ks.stderr.includes('true | false'), ks.stderr);
   assert.equal(k.docLog('H5').length, nLog, 'khoá sai: không ghi dòng nào');
   return `${soO}/7 ô · ca phụ khoá "co" thoát 2 · bản trước vòng ở ô khớp thoát 1`;
 });

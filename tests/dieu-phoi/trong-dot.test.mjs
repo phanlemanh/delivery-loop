@@ -292,16 +292,18 @@ const dieuKhien = (dot) => docJ(path.join(dot, 'dieu-khien.json'));
 for (const [chu, giaTri] of [['co', true], ['khong', false]]) {
   test(`DP7-05 ${chu}`, () => {
     const { kho, dot, w } = dungDot({ tuMerge: chu });
-    assert.equal(dieuKhien(dot).tu_merge, giaTri);
+    assert.equal(dieuKhien(dot).auto_merge, giaTri); // sổ khoá (so-khoa-mot-nguon): pha ghi tên mới
+    assert.equal('tu_merge' in dieuKhien(dot), false);
     assert.equal(chayCli(kho, ['pha', 'tam-dung', '--boi', 't']).ma, 0);
     assert.equal(chayCli(kho, ['pha', 'dang-chay', '--boi', 't']).ma, 0);
-    assert.equal(dieuKhien(dot).tu_merge, giaTri, 'tu_merge phải sống qua tam-dung → dang-chay không cờ');
+    assert.equal(dieuKhien(dot).auto_merge, giaTri, 'auto_merge phải sống qua tam-dung → dang-chay không cờ');
     assert.equal(tho(w.P1).tu_merge, giaTri);
   });
 }
 
 test('DP7-05 vang', () => {
   const { dot, w } = dungDot();
+  assert.equal('auto_merge' in dieuKhien(dot), false);
   assert.equal('tu_merge' in dieuKhien(dot), false);
   assert.equal(tho(w.P1).tu_merge, null);
 });

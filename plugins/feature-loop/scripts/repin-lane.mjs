@@ -206,8 +206,8 @@ if (fs.existsSync(path.join(agRoot, DS_REL))) {
 let khoaDoSan = false;
 if (ds) { try { khoaDoSan = ds.docKhoaDoSan(root); } catch (e) { die(String((e && e.message) || e)); } }
 else {
-  const v = (configText.match(/^[ \t]+do_san_tren_nen[ \t]*:[ \t]*([^\s#]+)/m) || [])[1];
-  if (v !== undefined && String(v).replace(/^['"]|['"]$/g, '').toLowerCase() !== 'false') engineStop(`config.yaml khai feature_loop.do_san_tren_nen: ${v} nhưng bộ máy (root: ${agRoot}) thiếu ${DS_REL}`);
+  const v = (configText.match(/^[ \t]+(?:red_on_base|do_san_tren_nen)[ \t]*:[ \t]*([^\s#]+)/m) || [])[1];
+  if (v !== undefined && String(v).replace(/^['"]|['"]$/g, '').toLowerCase() !== 'false') engineStop(`config.yaml khai feature_loop.red_on_base (hay tên cũ do_san_tren_nen): ${v} nhưng bộ máy (root: ${agRoot}) thiếu ${DS_REL}`);
 }
 const tranPhut = flags['tran-phut'] !== undefined ? Number(flags['tran-phut']) : khoa.repin_budget_min;
 const hanMs = tranPhut ? tKhoiDong + tranPhut * 60000 : null;

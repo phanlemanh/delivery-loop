@@ -26,7 +26,8 @@ const LIB = path.join(__dirname, '..', 'lib');
 const core = require(path.join(LIB, 'evidence-core.cjs'));
 const ooc = require(path.join(LIB, 'out-of-contract.cjs'));
 
-const KHOA = 'feature_loop.ngoai_n_tu_dinh_tuyen';
+// Tên mới theo sổ khoá (hồ sơ so-khoa-mot-nguon); tên cũ feature_loop.ngoai_n_tu_dinh_tuyen đọc qua resolveConfigKey.
+const KHOA = 'feature_loop.route_out_of_contract';
 const DAU_MAY = 'dinh-tuyen-ngoai-n';
 const TOKEN_MAY = ['known-limits', 'wont-fix'];
 

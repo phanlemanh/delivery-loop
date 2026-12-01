@@ -302,6 +302,49 @@ T3_PATHS=""
 REQ_HUMAN_COMMIT=""
 AGENT_AUTHORS=""
 LEGACY_SIGN_KNOB=0
+# <<<DOC-CAU-HINH-BASH
+# Bộ đọc bash của cấu hình (hồ sơ so-khoa-mot-nguon): văn bản đi qua `so-khoa.cjs --chuan-hoa` — CÙNG một bảng tên cũ với
+# bộ đọc JS (resolveConfigKey). Hôm nay chỉ khoá mới `feature_loop.review_skill` và phép kiểm hai-tên đọc bản chuẩn hoá;
+# các dòng đọc khoá chưa đổi tên giữ nguyên tệp gốc (lưới chỉ được THÊM — DV5). Khoá đổi tên sau này đọc qua $CFG_DOC.
+# Thiếu node hay thiếu so-khoa.cjs cạnh tệp này (bản chép CI đời trước) → $CFG_DOC là tệp gốc, y như trước vòng.
+# Tên cũ và tên mới cùng có mà khác giá trị → mỗi câu một dòng «DO <câu>».
+SO_KHOA_JS="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)/so-khoa.cjs"
+cau_hinh_chuan() { # $1 tệp gốc · $2 tệp ra (văn bản đã chuẩn hoá) · thoát 1 khi không chuẩn hoá được — người gọi đọc tệp gốc
+  if [ -f "$SO_KHOA_JS" ] && command -v node >/dev/null 2>&1; then
+    _chc_do="$(node "$SO_KHOA_JS" --chuan-hoa "$1" 2>&1 >"$2")"; _chc_rc=$?
+    case "$_chc_rc" in
+      0) return 0 ;;
+      3) printf '%s\n' "$_chc_do" | sed 's/^/DO /'; return 0 ;;
+    esac
+  fi
+  return 1
+}
+cfg_gia_tri() { # $1 tệp · $2 khoá cha cột 0 · $3 khoá con trực tiếp → giá trị (bóc chú thích đuôi và nháy), rỗng khi vắng
+  awk -v cha="$2" -v con="$3" '
+    /^[[:space:]]*(#.*)?$/ { next }
+    /^[^ ]/ { trong = ($0 ~ ("^" cha "[[:space:]]*:")); next }
+    trong && $0 ~ ("^  " con "[[:space:]]*:") {
+      sub("^  " con "[[:space:]]*:[[:space:]]*", ""); sub(/[[:space:]]+#.*$/, ""); sub(/[[:space:]]+$/, "")
+      if ($0 ~ /^".*"$/ || $0 ~ /^\x27.*\x27$/) $0 = substr($0, 2, length($0) - 2)
+      print; exit
+    }' "$1"
+}
+# DOC-CAU-HINH-BASH>>>
+REVIEW_SKILL=""
+CFG_DOC="$ACC/config.yaml"
+if [ -f "$ACC/config.yaml" ]; then
+  _cfg_tam="$(mktemp "${TMPDIR:-/tmp}/cfg-chuan.XXXXXX" 2>/dev/null)" || _cfg_tam=""
+  _cfg_do=""
+  if [ -n "$_cfg_tam" ] && _cfg_do="$(cau_hinh_chuan "$ACC/config.yaml" "$_cfg_tam")"; then CFG_DOC="$_cfg_tam"; else [ -n "$_cfg_tam" ] && rm -f "$_cfg_tam"; fi
+  if [ -n "$_cfg_do" ]; then
+    while IFS= read -r _l; do
+      echo "VIOLATION [config]: ${_l#DO } (sổ khoá: tên cũ và tên mới cùng có mà khác giá trị)"
+      violations=$((violations+1))
+    done <<EOF_CFG_DO
+$_cfg_do
+EOF_CFG_DO
+  fi
+fi
 if [ -f "$ACC/config.yaml" ]; then
   cfg_req="$(sed -n 's/^[[:space:]]*required_for:[[:space:]]*//p' "$ACC/config.yaml" | head -1 | sed 's/[[:space:]]*#.*$//')"
   [ -n "$cfg_req" ] && REQUIRED_FOR="$cfg_req"
@@ -378,6 +421,9 @@ if [ -f "$ACC/config.yaml" ]; then
   AGENT_AUTHORS="$(sed -n '/^  agent_authors:/,/^  [a-zA-Z0-9_-]*:/p' "$ACC/config.yaml" \
     | sed -n 's/^[[:space:]]*-[[:space:]]*//p' \
     | sed -e 's/[[:space:]]*#.*$//' -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'\$//" -e 's/[[:space:]]*$//')"
+  # Quy trình soát của kho (hồ sơ so-khoa-mot-nguon, #44) — luật ở vòng hồ sơ dưới.
+  REVIEW_SKILL="$(cfg_gia_tri "$CFG_DOC" feature_loop review_skill)"
+  [ "$CFG_DOC" != "$ACC/config.yaml" ] && rm -f "$CFG_DOC"
 fi
 if [ "$RECHECK_MODE" = "warn" ]; then
   # A disabled backstop must be impossible to miss: in warn mode a report
@@ -1401,6 +1447,21 @@ XLACS
   if [ "$verdict" != "PASS" ]; then
     echo "VIOLATION [$slug]: verdict=$verdict (must be PASS to merge)"
     violations=$((violations+1)); continue
+  fi
+  # ── Quy trình soát của kho không chạy (hồ sơ so-khoa-mot-nguon, AC-8 · #44) ──
+  # Kho khai feature_loop.review_skill mà dòng bang-dieu-kien của lượt chấm cuối không có, hoặc hàng soat-kho của nó khác
+  # `dat` → PASS này chấm thiếu quy trình soát của kho (args soạn tay, tệp args cũ). Kho không khai → luật không chạy.
+  if [ -n "$REVIEW_SKILL" ]; then
+    _sk_tt="$(node -e '
+      const fs=require("fs"); let t=""; try{t=fs.readFileSync(process.argv[1],"utf8")}catch(_){}
+      let cuoi=null; for (const l of t.split("\n")) { try { const o=JSON.parse(l); if (o && o.kind==="bang-dieu-kien") cuoi=o } catch(_){} }
+      if (!cuoi) { process.stdout.write("khong-co-bang"); process.exit(0) }
+      const h=(cuoi.hang||[]).find(x=>x && x.loai==="lan" && x.ma==="soat-kho");
+      process.stdout.write(h ? String(h.trang_thai) : "khong-co-hang")' "$dir/run-log.jsonl" 2>/dev/null)"
+    if [ "$_sk_tt" != "dat" ]; then
+      echo "VIOLATION [$slug]: kho khai quy trình soát mà lượt chấm chạy thiếu nó (feature_loop.review_skill: $REVIEW_SKILL · làn soát kho: ${_sk_tt:-không đọc được}) — sinh lại args bằng s4-args.mjs rồi chấm lại"
+      violations=$((violations+1)); continue
+    fi
   fi
   bypass="$(front_field "$report" bypass_used | tr '[:upper:]' '[:lower:]')"
   ack="$(front_field "$report" bypass_ack)"

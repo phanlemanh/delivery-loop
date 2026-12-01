@@ -77,8 +77,8 @@ function evidenceText(slug, { verdict = 'PASS', bypass = 'false', enf = 'strict'
     + `# Evidence Report: ${slug}\n\n## Evidence\n- eval: E1\n  run_id: ${slug}-E1-001\n  exit_code: 0\n  verifier: verify.sh\n  verified_at: 2026-10-01\n`
     + (uncertain ? JUDG : '') + '\n' + SECTIONS;
 }
-const CONFIG = { vang: 'schema_version: 1\n', false: 'schema_version: 1\nfeature_loop:\n  ngoai_n_tu_dinh_tuyen: false\n',
-  true: 'schema_version: 1\nfeature_loop:\n  ngoai_n_tu_dinh_tuyen: true\n', sai: 'schema_version: 1\nfeature_loop:\n  ngoai_n_tu_dinh_tuyen: yes\n' };
+const CONFIG = { vang: 'schema_version: 1\n', false: 'schema_version: 1\nfeature_loop:\n  route_out_of_contract: false\n',
+  true: 'schema_version: 1\nfeature_loop:\n  route_out_of_contract: true\n', sai: 'schema_version: 1\nfeature_loop:\n  route_out_of_contract: yes\n' };
 const gate2Nguoi = (q, extra = {}) => JSON.stringify({ id: 'd-20261001T000000Z-9', type: 'revisit', stage: 'gate2', at: '2026-10-01T00:00:00Z', decision: q, decided_by: 'fixture', ...extra });
 const gate2May = (n, tieu_de) => JSON.stringify({ id: `d-20261001T000000Z-${n}`, type: 'revisit', stage: 'gate2', at: '2026-10-01T00:00:00Z', decision: `Ngoài-${n}: ${GLOSS['known-limits']}`, why: 'x', cost_if_wrong: 'x', may: 'dinh-tuyen-ngoai-n', tieu_de, dao: 'x' });
 const LEDGER_SAN = [JSON.stringify({ id: 'd-20261001T000000Z-1', type: 'approach', stage: 'S1', at: '2026-10-01T00:00:00Z', decision: 'x', why: 'x', cost_if_wrong: 'x' }),
@@ -157,7 +157,7 @@ if (want('NT1')) {
   ca('NT1', 'khoa-sai', () => {
     const h = hoSo('nt1', { khoa: 'sai' }); const b = bam(h.d); const r = run(SCRIPT, h);
     if (r.status !== 2) return `thoát ${r.status}, mong 2`;
-    if (!r.err.includes('feature_loop.ngoai_n_tu_dinh_tuyen') || !r.err.includes('true | false')) return `stderr không gọi tên khoá + hai giá trị: ${r.err}`;
+    if (!r.err.includes('feature_loop.route_out_of_contract') || !r.err.includes('true | false')) return `stderr không gọi tên khoá + hai giá trị: ${r.err}`;
     if (bam(h.d) !== b) return 'băm năm tệp đổi';
   });
   ca('NT1', 'khoa-true', () => {
@@ -377,7 +377,7 @@ function khoGit(slug, findings) {
   const git = (...a) => execFileSync('git', ['-c', 'user.name=nt', '-c', 'user.email=nt@x', '-C', R, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   mkdirSync(path.join(R, 'src'), { recursive: true }); mkdirSync(path.join(R, '_acceptance'), { recursive: true });
   git('init', '-q');
-  writeFileSync(path.join(R, '_acceptance', 'config.yaml'), 'schema_version: 1\nrisk_tiers:\n  t1_skip_globs:\n    - "docs/**"\n    - "*.md"\nfeature_loop:\n  ngoai_n_tu_dinh_tuyen: true\n');
+  writeFileSync(path.join(R, '_acceptance', 'config.yaml'), 'schema_version: 1\nrisk_tiers:\n  t1_skip_globs:\n    - "docs/**"\n    - "*.md"\nfeature_loop:\n  route_out_of_contract: true\n');
   writeFileSync(path.join(R, 'src', 'app.js'), 'code v1\n'); writeFileSync(path.join(R, 'verify.sh'), '#!/bin/sh\nexit 0\n');
   mkdirSync(path.join(R, 'lib'), { recursive: true }); mkdirSync(path.join(R, 'scripts'), { recursive: true });
   for (const f of ['evidence-core.cjs', 'gap-probe.cjs', 'workspace-record.cjs', 'ac-line.cjs', 'md-section.cjs', 'out-of-contract.cjs'])
@@ -557,8 +557,8 @@ if (want('NT10')) {
   ca('NT10', 'guide', () => soiGuide(g));
   doCa('NT10-do', 'doi-chu', {
     lanh: () => { const e = soiGuide(g); return { ok: e === null, out: e === null ? 'khối GUIDE đủ' : e }; },
-    dot: () => soiGuide(g.split('ngoai_n_tu_dinh_tuyen').join('ngoai_n_tu_dinh_tuyem')) || '',
-    ghim: ['feature_loop.ngoai_n_tu_dinh_tuyen'],
+    dot: () => soiGuide(g.split('route_out_of_contract').join('route_out_of_contrac_')) || '',
+    ghim: ['feature_loop.route_out_of_contract'],
   });
 }
 

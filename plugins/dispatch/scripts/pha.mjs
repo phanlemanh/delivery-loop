@@ -20,11 +20,31 @@ export const CHUYEN = {
 
 const maBanGiao = (ms) => `bg-${new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')}`;
 
+// Quyền tự gộp của đợt: tên khoá `auto_merge` (sổ khoá, hồ sơ so-khoa-mot-nguon); tên cũ `tu_merge` — tệp do bản gói
+// trước ghi — vẫn đọc được, kèm cờ vàng ở `chan-doan`. Dòng sổ `auto_merge` của
+// plugins/acceptance-gate/scripts/so-khoa.cjs mang đúng mảng này (ca SK-10 so-khop giữ hai bên khớp): lõi đợt chép rời
+// vào thư mục đợt lúc `chay` nên không nạp được sổ của gói acceptance-gate.
+export const KHOA_TU_GOP = 'auto_merge';
+export const TEN_CU_TU_GOP = ['tu_merge'];
+
 // Đợt không có tệp (đợt dựng bằng bản cũ trước gói) đọc là đang chạy — đường đọc-cũ, không bắt migrate.
+// Tệp mang cả tên cũ lẫn tên mới mà khác giá trị → ném, gọi tên cả hai (không đoán quyền gộp).
 export function docPha(thuMuc) {
   const dk = docJson(path.join(thuMuc, TEP_DIEU_KHIEN), null);
   if (!dk) return { pha: 'dang-chay', nguon_goi: null, lich_su: [], cu: true };
-  return dk;
+  const ra = { ...dk };
+  const vang = [];
+  for (const cu of TEN_CU_TU_GOP) {
+    if (!(cu in ra)) continue;
+    if (KHOA_TU_GOP in ra && ra[KHOA_TU_GOP] !== ra[cu]) {
+      throw new Error(`pha: ${TEP_DIEU_KHIEN} mang ${KHOA_TU_GOP}: ${JSON.stringify(ra[KHOA_TU_GOP])} ≠ ${cu}: ${JSON.stringify(ra[cu])} — sửa một trong hai`);
+    }
+    if (!(KHOA_TU_GOP in ra)) ra[KHOA_TU_GOP] = ra[cu];
+    delete ra[cu];
+    vang.push(`${cu} là tên cũ của ${KHOA_TU_GOP} trong ${TEP_DIEU_KHIEN} — đọc như ${KHOA_TU_GOP}; lần đổi pha kế ghi tên mới`);
+  }
+  if (vang.length) Object.defineProperty(ra, 'co_vang', { value: vang, enumerable: false });
+  return ra;
 }
 
 export function khoiTaoPha(thuMuc, { pha, nguonGoi = null, boi = 'mo', lyDo = 'mở đợt' }) {
@@ -46,12 +66,12 @@ export function khoiTaoPha(thuMuc, { pha, nguonGoi = null, boi = 'mo', lyDo = 'm
 // rồi sống qua mọi lần đổi pha sau. Vắng trường = null ở bên đọc (`tho`) = không tự merge.
 export function datPha(thuMuc, sang, { boi = 'cli', lyDo = '', nowMs = null, tuMerge } = {}) {
   if (!PHA.includes(sang)) throw new Error(`pha: «${sang}» không phải một pha (${PHA.join(', ')})`);
-  if (tuMerge !== undefined && typeof tuMerge !== 'boolean') throw new Error(`pha: tu_merge phải là true/false, nhận «${tuMerge}»`);
+  if (tuMerge !== undefined && typeof tuMerge !== 'boolean') throw new Error(`pha: ${KHOA_TU_GOP} phải là true/false, nhận «${tuMerge}»`);
   if (tuMerge !== undefined && sang !== 'dang-chay') throw new Error('pha: --tu-merge chỉ đặt khi chuyển sang dang-chay');
   const cu = docPha(thuMuc);
-  const giuMerge = tuMerge !== undefined ? { tu_merge: tuMerge } : typeof cu.tu_merge === 'boolean' ? { tu_merge: cu.tu_merge } : {};
+  const giuMerge = tuMerge !== undefined ? { [KHOA_TU_GOP]: tuMerge } : typeof cu[KHOA_TU_GOP] === 'boolean' ? { [KHOA_TU_GOP]: cu[KHOA_TU_GOP] } : {};
   if (cu.pha === sang) {
-    if (tuMerge !== undefined && cu.tu_merge !== tuMerge && !cu.cu) ghiJsonNguyenTu(path.join(thuMuc, TEP_DIEU_KHIEN), { ...cu, ...giuMerge });
+    if (tuMerge !== undefined && cu[KHOA_TU_GOP] !== tuMerge && !cu.cu) ghiJsonNguyenTu(path.join(thuMuc, TEP_DIEU_KHIEN), { ...cu, ...giuMerge });
     return { doi: false, pha: sang };
   }
   if (!(CHUYEN[cu.pha] ?? []).includes(sang)) throw new Error(`pha: ${cu.pha} → ${sang} không có trong bảng chuyển`);

@@ -87,7 +87,7 @@ const PHIEU = 'apps/web/company-sheet.tsx';
 const HS = '_acceptance/s';
 const hopDong = (st) => `---\nslug: s\nstatus: ${st}\nrisk_tier: T2\n---\n\n# Hợp đồng\n`;
 const baoCao = (chuKy) => `---\nschema_version: 2\nfeature_slug: s\nverdict: PASS\nhuman_signoff:${chuKy ? ` ${chuKy}` : ''}\n---\n\n# Evidence Report: s\n`;
-const cauHinh = (khoa) => `schema_version: 1\nfeature_loop:\n  ship_default: pr\n${khoa === null ? '' : `  gop_theo_loi_ky: ${khoa}\n`}  suite_keys:\n    - executors.test.a\nexecutors:\n  test:\n    a: "true"\n`;
+const cauHinh = (khoa) => `schema_version: 1\nfeature_loop:\n  ship_default: pr\n${khoa === null ? '' : `  merge_on_signoff: ${khoa}\n`}  suite_keys:\n    - executors.test.a\nexecutors:\n  test:\n    a: "true"\n`;
 // Dòng sổ thêm vào CÙNG commit chữ ký, đứng SAU dòng lời gộp — nhát «không phải vật» của bộ nhát tiêm sửa đúng dòng này.
 const DONG_SO_THEM = [];
 
@@ -297,7 +297,7 @@ caKit('GL-6a đủ sáu vế trên đầu nhánh → đúng MỘT lời gọi `g
 
 caKit('GL-6b ma trận sáu vế (vế chữ ký hai hàng: rỗng, giữ chỗ) — bỏ từng vế trên đầu nhánh: 0 lời gọi merge, mã thoát 1, thông điệp gọi tên đúng vế', () => {
   const HANG = [
-    ['khoá kho tắt', { khoa: 'false' }, /^kho chưa bật feature_loop\.gop_theo_loi_ky trên đầu nhánh$/],
+    ['khoá kho tắt', { khoa: 'false' }, /^kho chưa bật feature_loop\.merge_on_signoff trên đầu nhánh$/],
     ['hợp đồng máy đã thông', { trangThai: MAY_THONG }, /^hồ sơ s trên đầu PR ở «machine-cleared» — lời gộp chỉ có ở hồ sơ đã ký$/],
     ['chữ ký rỗng', { chuKy: '' }, /^báo cáo bằng chứng trên đầu PR không có chữ ký người$/],
     ['chữ ký giữ chỗ pending', { chuKy: 'pending' }, /^báo cáo bằng chứng trên đầu PR không có chữ ký người — «pending» là chữ ký giữ chỗ$/],
@@ -332,11 +332,11 @@ caKit('GL-6c sáu cách viết khoá kho: chỉ `true` và `true` kèm chú thí
     const io = ioCua(a.k, sha);
     const kq = gop(a.k, '7', { io, theoLoi: true, slug: 's', xet: true });
     assert.equal(maThoatGop(kq) === 0, bat, `khoá viết «${khoa}»: ${kq.ly_do}`);
-    if (!bat) assert.match(kq.ly_do, /kho chưa bật feature_loop\.gop_theo_loi_ky/, `khoá viết «${khoa}»`);
+    if (!bat) assert.match(kq.ly_do, /kho chưa bật feature_loop\.merge_on_signoff/, `khoá viết «${khoa}»`);
     assert.equal(io.merge().length, 0);
   }
   // Khoá cùng tên lồng dưới một khoá khác của feature_loop không phải khoá kho.
-  ghi(a.k, '_acceptance/config.yaml', 'feature_loop:\n  khac:\n    gop_theo_loi_ky: true\n');
+  ghi(a.k, '_acceptance/config.yaml', 'feature_loop:\n  khac:\n    merge_on_signoff: true\n');
   chot(a.k, 'khoa long sai cho');
   git(a.k, 'push', '-q', 'origin', 'feat');
   const sha = git(a.k, 'rev-parse', 'HEAD');

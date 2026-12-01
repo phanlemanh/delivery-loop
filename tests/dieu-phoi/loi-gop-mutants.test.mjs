@@ -91,7 +91,7 @@ const NHAT = [
   ['thieu-mot-dang — gỡ «gộp khi xanh» khỏi hằng bên đọc', GOP, "'gộp: khi xanh', 'gộp khi xanh'],", "'gộp: khi xanh'],", ['GL-5a', 'GL-5b', 'GL-6d']],
   ['bo-chua-gop-thang — có vế gộp là đủ dù có vế chưa gộp', GOP, "if (!loi.includes('gop') || loi.includes('chua-gop')) return", "if (!loi.includes('gop')) return", ['GL-5a']],
   ['bo-buoc-chu-ky — bỏ phép buộc cùng commit với chữ ký', GOP, 'if (!cDong || cDong !== cKy) return', 'if (false) return', ['GL-6b', 'GL-6e']],
-  ['bo-khoa-kho — bỏ kiểm khoá kho', GOP, "if (!khoaGopTheoLoi(doc('_acceptance/config.yaml'))) return", 'if (false) return', ['GL-6b', 'GL-6c']],
+  ['bo-khoa-kho — bỏ kiểm khoá kho', GOP, "if (!khoaGopTheoLoi(doc('_acceptance/config.yaml'), chuanHoa)) return", 'if (false) return', ['GL-6b', 'GL-6c']],
   ['nhan-may-thong — nhận hồ sơ máy đã thông', GOP, 'if (st !== DA_KY_NGUOI) return', 'if (!DA_THONG.includes(st)) return', ['GL-6b']],
   ['bo-chu-ky — bỏ kiểm chữ ký người', GOP, 'if (!chuKy) return', 'if (false) return', ['GL-6b']],
   ['giu-cho-la-ky — vế chữ ký coi giá trị giữ chỗ là chữ ký', GOP, 'if (!ck.signed) return', 'if (!ck.signed && !ck.placeholder) return', ['GL-6b', 'GL-6k']],

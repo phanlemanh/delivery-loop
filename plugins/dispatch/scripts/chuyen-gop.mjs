@@ -168,7 +168,7 @@ export function chuyen(cwd, danhSach, { xet = false, ngay = false, io = IO_THAT(
   if (!xet) {
     if (!day) throw new Error('chuyen: cwd không thuộc dãy nào của đợt — chạy từ worktree của dãy, hoặc dùng --xet');
     if (chu?.phien !== day) throw new Error(`chuyen: khoá merge không do ${day} giữ (${chu?.phien ?? 'trống'}) — xin lượt merge trước`);
-    if (docPha(thuMuc).tu_merge !== true) throw new Error('chuyen: đợt không cho tự gộp (tu_merge) — bấm gộp là của người; dùng --xet để xem quyết định');
+    if (docPha(thuMuc).auto_merge !== true) throw new Error('chuyen: đợt không cho tự gộp (auto_merge) — bấm gộp là của người; dùng --xet để xem quyết định');
   }
   const kq = chayChuyen({ io, cfg, prs: prs.map(Number), xet, ngay, ...(now ? { now } : {}) });
   const nhaMerge = (kq.da_gop ?? []).length > 0 && chu?.phien === day;

@@ -41,6 +41,7 @@ export const meta = {
 //   contractPath: '<abs>/_acceptance/<slug>/contract.md',  // input của scope-triage (finding trong/ngoài hợp đồng).
 //                                      // Vắng/không đọc được → triageFailed: KHÔNG finding nào được kéo REJECT.
 //   reviewSkillPath: '<abs>/SKILL.md',  // OPTIONAL — skill review invariant riêng của repo; thiếu → review theo conventions (CLAUDE.md)
+//   reviewSkillDeclared: true,           // s4-args ghi khi kho khai feature_loop.review_skill; có cờ mà thiếu đường → BLOCKED
 //   dryRun: false,                     // true → trả fan-out plan, KHÔNG spawn agent
 //
 //   ── Đợt 5 (P1/P2/P3 — carry-forward): TẤT CẢ optional, thiếu → hành vi 1.11 y nguyên ──
@@ -212,6 +213,11 @@ function chotTruongNguoi(report, opts) {
 
 if (!args || !Array.isArray(args.evals) || !Array.isArray(args.suiteCommands)) {
   return blockedEarly('(args)', 'args.evals / args.suiteCommands phai la array — skill feature-loop build args sai')
+}
+// Quy trình soát của kho (hồ sơ so-khoa-mot-nguon, #44): kho khai feature_loop.review_skill thì s4-args ghi cả cờ khai lẫn
+// đường; cờ có mà đường mất (args sửa tay, tệp args cũ) → không chấm, không bao giờ PASS thiếu làn soát kho.
+if (args.reviewSkillDeclared === true && !(typeof args.reviewSkillPath === 'string' && args.reviewSkillPath.trim())) {
+  return blockedEarly('(args)', 'kho khai quy trình soát của kho (feature_loop.review_skill) mà args thiếu reviewSkillPath — sinh lại args bằng s4-args.mjs, không sửa tay')
 }
 
 // Luật chống «hạ tầng mạo danh vật» (TOOL-KILL-RULE): verifier chạy lệnh qua

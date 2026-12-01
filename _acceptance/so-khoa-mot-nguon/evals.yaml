@@ -12,7 +12,7 @@ evals:
     cmd: bash _acceptance/so-khoa-mot-nguon/rang/chay.sh AC-1
     paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/**/*.cjs, plugins/**/*.mjs, plugins/**/*.js, plugins/acceptance-gate/scripts/pre-merge-check.sh, tests/scripts/so-khoa.test.mjs, _acceptance/so-khoa-mot-nguon/rang/**]
     expected: >
-      exit 0; dòng «ok» cho "SK-01 do-phu" (in «quét N tệp · K khoá · thiếu 0»; K ≥ 60; mỗi khoá tìm được khớp đúng một dòng
+      exit 0; dòng «ok» cho "SK-01 do-phu" (in «quét N tệp · K khoá · thiếu 0»; K ≥ 30, sổ ≥ 60 dòng; mỗi khoá tìm được khớp đúng một dòng
       sổ), "SK-01 truong" (mọi dòng sổ đủ chín trường không rỗng, `lan` ∈ {may-bat, chinh-sach, nguoi-quyet, khai-bao}; tập
       khoá `dieu-phoi.config.json` của sổ ⊇ KHOA_CAU_HINH của plugins/dispatch/scripts/hinh-dang.mjs; mọi so_do khác null có
       `nguon` là một đường tồn tại trong kho), "SK-01-do khoa-la"

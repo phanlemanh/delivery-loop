@@ -410,7 +410,7 @@ test('UQ-07 gop', async () => {
 async function maTranThieu(gocGoi) {
   const hang = [
     ['không phải giám sát', {}, {}, { phien: 'local_khac' }, /phiên local_khac không phải giám sát của đợt/],
-    ['tu_merge không true', {}, { tuMerge: false }, {}, /đợt không cho tự gộp \(tu_merge\)/],
+    ['tu_merge không true', {}, { tuMerge: false }, {}, /đợt không cho tự gộp \(auto_merge\)/],
     ['tệp không có merge', { uyQuyen: 'version: 1\ndelegated: [merge-order]\n' }, {}, {}, /bản uỷ quyền không nhận quyền merge —/],
     ['khoá merge bận', {}, { chuKhoa: 'P1' }, {}, /khoá merge đang do P1 giữ/],
     ['xetGop chặn', { trangThai: 'verified' }, {}, {}, /chưa ký, chưa thông/],
@@ -468,7 +468,7 @@ test('UQ-07 nha-khoa', async () => {
 
 test('UQ-07-do bo-tu-merge', async () => {
   assert.deepEqual((await maTranThieu(GOI)).loi, [], 'đối chứng dương');
-  const sao = banSao(['scripts/gop.mjs', 'if (docPha(thuMuc).tu_merge !== true) return chanQuyen(', 'if (false) return chanQuyen(']);
+  const sao = banSao(['scripts/gop.mjs', 'if (docPha(thuMuc).auto_merge !== true) return chanQuyen(', 'if (false) return chanQuyen(']);
   const { loi } = await maTranThieu(sao);
   assert.ok(loi.some((l) => l.startsWith('hàng «tu_merge không true»')), `UQ-07-do: ${loi.join(' | ')}`);
   console.log(`  UQ-07-do: ${loi.find((l) => l.startsWith('hàng «tu_merge'))}`);
