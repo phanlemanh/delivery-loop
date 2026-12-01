@@ -97,3 +97,50 @@ wall: 4865s
 - **claude-sonnet-5-5**: 5 agent · 12 calls · out 17,981 · in 24 · cache_read 289,450 · cache_create 249,444
 - **claude-haiku-5-5**: 21 agent · 65 calls · out 29,495 · in 130 · cache_read 1,686,393 · cache_create 917,324
 
+### S4 round 2 — wf_53fd94c7-590 (27 agent, 59,820 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:conventions | claude-opus-5-5 | 7 | 8,253 | 14 | 327,854 | 110 |
+| review:bugs | claude-opus-5-5 | 8 | 7,071 | 16 | 379,606 | 164 |
+| review:measurement | claude-opus-5-5 | 8 | 5,907 | 16 | 406,465 | 68 |
+| machine:bash tests/scripts/run-tests.sh --manh m | claude-haiku-5-5 | 8 | 5,759 | 16 | 261,409 | 1011 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 5,233 | 4 | 50,621 | 30 |
+| machine:bash tests/scripts/run-tests.sh --manh m | claude-haiku-5-5 | 10 | 4,736 | 20 | 346,275 | 1322 |
+| machine:bash tests/scripts/run-tests.sh --manh m | claude-haiku-5-5 | 12 | 4,646 | 24 | 435,025 | 1392 |
+| machine:bash _acceptance/so-khoa-mot-nguon/rang/ | claude-haiku-5-5 | 4 | 1,675 | 8 | 120,431 | 14 |
+| machine:bash tests/hooks/run-tests.sh | claude-haiku-5-5 | 2 | 1,652 | 4 | 38,162 | 14 |
+| triage | claude-sonnet-5-5 | 2 | 1,516 | 4 | 36,559 | 18 |
+| machine:bash _acceptance/so-khoa-mot-nguon/rang/ | claude-haiku-5-5 | 2 | 1,115 | 4 | 38,187 | 22 |
+| machine:bash _acceptance/so-khoa-mot-nguon/rang/ | claude-haiku-5-5 | 2 | 1,061 | 4 | 38,187 | 20 |
+| machine:bash _acceptance/so-khoa-mot-nguon/rang/ | claude-haiku-5-5 | 2 | 1,027 | 4 | 38,187 | 10 |
+| machine:bash tests/workflows/run-tests.sh | claude-haiku-5-5 | 2 | 1,015 | 4 | 38,162 | 119 |
+| machine:bash _acceptance/so-khoa-mot-nguon/rang/ | claude-haiku-5-5 | 2 | 963 | 4 | 38,187 | 12 |
+| machine:bash _acceptance/so-khoa-mot-nguon/rang/ | claude-haiku-5-5 | 2 | 860 | 4 | 38,187 | 8 |
+| machine:bash _acceptance/so-khoa-mot-nguon/rang/ | claude-haiku-5-5 | 2 | 809 | 4 | 38,187 | 8 |
+| machine:bash _acceptance/so-khoa-mot-nguon/rang/ | claude-haiku-5-5 | 2 | 796 | 4 | 38,187 | 8 |
+| machine:bash tests/scripts/run-tests.sh --manh b | claude-haiku-5-5 | 2 | 785 | 4 | 34,790 | 265 |
+| machine:bash _acceptance/so-khoa-mot-nguon/rang/ | claude-haiku-5-5 | 2 | 751 | 4 | 38,187 | 8 |
+| machine:bash -c 'set -o pipefail; bash tests/plu | claude-haiku-5-5 | 2 | 733 | 4 | 38,218 | 247 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 634 | 4 | 38,188 | 6 |
+| machine:bash _acceptance/so-khoa-mot-nguon/rang/ | claude-haiku-5-5 | 2 | 633 | 4 | 38,187 | 29 |
+| machine:bash -c 'set -o pipefail; bash tests/plu | claude-haiku-5-5 | 2 | 633 | 4 | 38,218 | 127 |
+| machine:bash -c 'set -o pipefail; bash tests/plu | claude-haiku-5-5 | 2 | 601 | 4 | 38,218 | 193 |
+| machine:node plugins/acceptance-gate/scripts/pro | claude-haiku-5-5 | 2 | 525 | 4 | 38,178 | 6 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 431 | 4 | 33,543 | 10 |
+
+
+wall: 4761s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 21,231 | 1,113,925 | 173 | 10:49:58 | 10:52:51 |
+| machine | 21 | 31,409 | 1,808,957 | 4702 | 10:49:58 | 12:08:20 |
+| triage | 1 | 1,516 | 36,559 | 18 | 12:08:20 | 12:08:38 |
+| capture | 1 | 431 | 33,543 | 10 | 12:08:38 | 12:08:48 |
+| synthesize | 1 | 5,233 | 50,621 | 30 | 12:08:48 | 12:09:19 |
+
+- **claude-opus-5-5**: 3 agent · 23 calls · out 21,231 · in 46 · cache_read 1,113,925 · cache_create 199,174
+- **claude-haiku-5-5**: 21 agent · 68 calls · out 31,409 · in 136 · cache_read 1,808,957 · cache_create 916,063
+- **claude-sonnet-5-5**: 3 agent · 6 calls · out 7,180 · in 12 · cache_read 120,723 · cache_create 153,554
+

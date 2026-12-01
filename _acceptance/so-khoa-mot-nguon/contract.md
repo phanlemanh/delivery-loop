@@ -5,7 +5,7 @@ slug: so-khoa-mot-nguon
 owner: phanlemanh@gmail.com
 risk_tier: T3               # vật chạm: plugins/acceptance-gate/lib/evidence-core.cjs · scripts/pre-merge-check.sh (t3_paths) · plugins/feature-loop · plugins/dispatch
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Phan Le Manh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-so-khoa-mot-nguon-design.md
