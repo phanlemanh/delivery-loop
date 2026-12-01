@@ -1706,6 +1706,11 @@ if (DA_KHEP) {
   }
   P.push(`<div class="lab">👉 VIỆC CỦA ANH</div><div class="grp gdo">${ymItems.map(t => `<p class="li">${t}</p>`).join('')}<p class="li">Trả lời mẫu (một dòng, điền vào chỗ trống): «${ymSlots.length ? esc(ymSlots.join('; ')) : '— không có ô nào cần anh điền —'}»</p></div>${oneShotG2 ? `<div class="mach">Dòng lệnh đã điền sẵn khuyến nghị — sửa ô nào anh nghĩ khác: <b>${esc(oneShotG2)}</b></div>` : ''}`);
 }
+// Sổ giới hạn (hồ sơ so-gioi-han-co-nguong): chỉ khi kho khai known_limits.ledger VÀ hồ sơ chưa có chữ ký NGƯỜI (hồ sơ
+// machine-cleared vẫn in — thẻ mốc đi làn V cần thấy lớp vượt ngưỡng). Nạp lười: khoá vắng thì không chạm mô-đun.
+if (/^known_limits:/m.test(read(path.join(root, '_acceptance', 'config.yaml'))) && !/^human_signoff:[ \t]*\S/m.test(report)) {
+  try { const k = require('./so-gioi-han.cjs').khoiThe(path.resolve(root), esc); if (k) P.push(k); } catch (e) { ghiLoi('so-gioi-han', 'khối sổ giới hạn', e); }
+}
 { const kd = khoiKhongDoc(); if (kd) P.push(kd); }
 P.push(DA_KHEP
   ? `<div class="foot"><span class="rev">↻ Hồ sơ đã khép — mở lại bằng một dòng sổ có người và lý do.</span></div></div>`

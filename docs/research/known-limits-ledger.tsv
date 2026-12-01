@@ -1,4 +1,4 @@
-id	slug	sev	class	status	closed_by	dup_of	note
+id	slug	sev	class	status	closed_by	dup_of	note	due	item_key
 card-text-fidelity#1	card-text-fidelity	low	khong-the-do	song			Biến `checked = n_new` được gán rồi bỏ, không assert gì
 card-text-fidelity#2	card-text-fidelity	high	khong-the-do	song			P161 fail-open: gate-card render crashes are counted then discarded — feature's own slug can be dead and the test stays green
 card-text-fidelity#3	card-text-fidelity	medium	khac	song			stripMd leaves literal `

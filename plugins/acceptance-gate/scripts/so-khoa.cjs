@@ -179,6 +179,20 @@ const SO_KHOA = [
     cach_dao: 'xoá dòng khoá', so_do: null, doi_ten_sau: 'product_map.outside_git',
   },
   kb('ban_do.nhanh_ve', 'Nhánh CI ghi bản đồ khi ban_do.ngoai_git bật.', { doi_ten_sau: 'product_map.branch' }),
+  // ── known_limits (hồ sơ so-gioi-han-co-nguong) ──────────────────────────────────────────────────────────────────
+  kb('known_limits.ledger', 'Đường tới sổ giới hạn đã biết (TSV); có thì lượt chấm tự ghi hàng cho mục known-limits và thẻ Cổng Bằng chứng in khối «Sổ giới hạn» — vắng thì không bước nào đọc hay ghi sổ.'),
+  {
+    khoa: 'known_limits.thresholds', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: 'kho khai known_limits.ledger', thuoc: 'không',
+    giai_thich: 'Bảng ngưỡng theo lớp (TSV class·max_song): lớp có số hàng sống vượt ngưỡng được in trên thẻ Cổng Bằng chứng.',
+    loi_ich: 'thấy lớp giới hạn nào đang phình ngay trên thẻ ký', danh_doi: 'ngưỡng chặt quá thì thẻ luôn có dòng kêu',
+    cach_dao: 'sửa số trong bảng hay xoá dòng khoá (thẻ in một dòng «chưa khai ngưỡng»)', so_do: null,
+  },
+  {
+    khoa: 'known_limits.due_days', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: 'kho khai known_limits.ledger', thuoc: 'không',
+    giai_thich: 'Số ngày từ lúc ghi hàng sổ tới hạn; hàng còn sống quá hạn hiện trên thẻ Cổng Bằng chứng kế.',
+    loi_ich: 'giới hạn bị bỏ quên tự nổi lên thẻ', danh_doi: 'ngắn quá thì thẻ đầy hàng quá hạn',
+    cach_dao: 'đổi số hay xoá dòng khoá (hàng mới không có hạn)', so_do: null,
+  },
   // ── dieu-phoi.config.json (thư mục đợt) ─────────────────────────────────────────────────────────────────────
   dp('nhanh_chinh', 'Nhánh chính của kho mà đợt gộp vào.'),
   dp('tick_giay', 'Chu kỳ giây của bộ phát lịch.'),

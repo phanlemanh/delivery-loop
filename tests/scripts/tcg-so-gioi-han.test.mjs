@@ -22,7 +22,9 @@ const p179 = () => {
   const t = readFileSync(path.join(GOC, 'tests', 'plugins', 'run-tests.sh'), 'utf8');
   const m = t.match(/<<'P179PY'\n([\s\S]*?)\nP179PY\n/); assert.ok(m, 'khong rut duoc khoi P179 tu run-tests.sh'); return m[1];
 };
-const chayP179 = root => spawnSync('python3', ['-', root], { input: p179(), encoding: 'utf8' });
+// Từ hồ sơ so-gioi-han-co-nguong P179 gọi bộ kiểm của lõi: đối số 2 là tệp lệnh của cây đang kiểm (gốc tạm không mang gói).
+const LOI = path.join(GOC, 'plugins', 'acceptance-gate', 'scripts', 'so-gioi-han.cjs');
+const chayP179 = root => spawnSync('python3', ['-', root, LOI], { input: p179(), encoding: 'utf8' });
 const dongSo = root => readFileSync(path.join(root, SO), 'utf8').replace(/\n$/, '').split('\n').length - 1;
 const muc = (tieuDe, de = 'known-limits') => `- **${tieuDe}**\n  Người dùng thấy gì: x\n  Căn cứ: y\n  file: \`a.js\`\n  severity: medium\n  Đề xuất: ${de}\n`;
 const hoSo = (root, slug, items) => { mkdirSync(path.join(root, '_acceptance', slug), { recursive: true }); writeFileSync(path.join(root, '_acceptance', slug, 'review-findings.md'), `# Review findings\n\n## Ngoài hợp đồng\n\n${items.join('\n')}`); };
@@ -30,6 +32,8 @@ const hang = (slug, id) => `${slug}#${id}\t${slug}\tlow\tchua-xep\tsong\t\t\ts�
 // Gốc tạm khớp: bản sao review-findings + sổ; bên nào thiếu được bù bằng mục/hàng đếm (hồ sơ `dem-khop`).
 function gocKhop() {
   const r = path.join(TMP, `goc-${++n}`); mkdirSync(path.join(r, 'docs', 'research'), { recursive: true });
+  mkdirSync(path.join(r, '_acceptance'), { recursive: true });
+  writeFileSync(path.join(r, '_acceptance', 'config.yaml'), `schema_version: 1\nknown_limits:\n  ledger: ${SO}\n`);
   copyFileSync(path.join(GOC, SO), path.join(r, SO));
   let k = 0;
   for (const d of readdirSync(path.join(GOC, '_acceptance'))) {
@@ -48,7 +52,7 @@ const sinh = (root, slug) => spawnSync(process.execPath, [TOOL, '--root', root, 
 test('TCG-9-p179 so thieu hang thi P179 do va chi lenh bo sinh', () => {
   const r = gocKhop(); hoSo(r, 'tcg-thu', [muc('một'), muc('hai')]);
   const x = chayP179(r); assert.notEqual(x.status, 0, 'P179 phai do');
-  assert.ok((x.stdout + x.stderr).includes('quan he >= vo'), x.stderr); assert.ok((x.stdout + x.stderr).includes('tools/so-gioi-han.mjs'), x.stderr);
+  assert.ok((x.stdout + x.stderr).includes('quan hệ tổng vỡ'), x.stderr); assert.ok((x.stdout + x.stderr).includes('so-gioi-han.cjs --root . --slug <slug> --write'), x.stderr);
 });
 test('TCG-9-them bo sinh them dung k-h hang, giu hang cu, P179 xanh tren cung goc', () => {
   const r = gocKhop(); hoSo(r, 'tcg-thu', [muc('một'), muc('hai\tcó tab'), muc('ba'), muc('bốn', 'new-contract')]);
@@ -59,7 +63,7 @@ test('TCG-9-them bo sinh them dung k-h hang, giu hang cu, P179 xanh tren cung go
   const sau = readFileSync(path.join(r, SO), 'utf8');
   assert.ok(sau.startsWith(truoc), 'hang cu bi doi'); assert.equal(dongSo(r), h0 + 2);
   const moi = sau.slice(truoc.length).replace(/\n$/, '').split('\n');
-  for (const l of moi) { const c = l.split('\t'); assert.equal(c.length, 8, `hang sai so cot: ${l}`); assert.equal(c[1], 'tcg-thu'); assert.equal(c[4], 'song'); }
+  for (const l of moi) { const c = l.split('\t'); assert.equal(c.length, 10, `hang sai so cot: ${l}`); assert.equal(c[1], 'tcg-thu'); assert.equal(c[4], 'song'); }
   const p = chayP179(r); assert.equal(p.status, 0, p.stdout + p.stderr); assert.match(p.stdout, /P179 DUONG-OK/);
 });
 test('TCG-9-slug khong dem hang cua ho so ten gan', () => {
