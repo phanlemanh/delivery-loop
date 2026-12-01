@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runWorkflow } from '../workflows/harness.mjs';
+import * as FX from './giu-tuoi-fixture.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -312,12 +313,38 @@ function khoThu(cfgText) {
 }
 const chayPM = (pm, d) => spawnSync('bash', [pm, d, '--base', 'main'], { encoding: 'utf8' });
 const loc = (s) => s.split('\n').filter((l) => /^(VIOLATION|NOTE|WARNING|pre-merge-check:)/.test(l)).join('\n');
+// Kho thử có hồ sơ thật (làn ghim lại của cây ghi dòng pin) mà kết luận pre-merge PHỤ THUỘC khoá đổi tên: dòng pin cuối
+// mang nhãn «đỏ sẵn trên nền» cho E1 đỏ, nên luật của evidence-core đọc `feature_loop.red_on_base` — bật thì vế hỏng là
+// «không có dòng nền», tắt/vắng thì «khoá tắt». (Finding t8 của lượt chấm 1: kho không hồ sơ thì phép bằng nhau không đỏ
+// được.) Sửa một trường của dòng pin do làn ghi — cùng cách ô giả của ho-so-da-ky-giu-tuoi.
+test.after(() => FX.donDep());
+function khoDoSan(dongKhoa) {
+  const k = FX.mkKhoGiuTuoi({ hoSo: ['H1'], khoa: true });
+  k.git('checkout', '-q', '-b', 'vong');
+  const p = '_acceptance/H1/run-log.jsonl';
+  const ls = k.doc(p).split('\n').filter(Boolean);
+  const i = ls.map((l) => JSON.parse(l).kind).lastIndexOf('repin');
+  assert.ok(i >= 0, 'làn không ghi dòng pin');
+  const o = JSON.parse(ls[i]); o.evals_exit.E1 = 1; o.do_san = { E1: { run_id: 'nen-x', thong_diep_bam: 'a'.repeat(64) } };
+  ls[i] = JSON.stringify(o);
+  const cfg = k.doc('_acceptance/config.yaml');
+  assert.ok(cfg.includes('  do_san_tren_nen: true\n'), 'fixture đổi khuôn config');
+  k.commit({ [p]: `${ls.join('\n')}\n`, '_acceptance/config.yaml': cfg.replace('  do_san_tren_nen: true\n', dongKhoa) }, 'vong');
+  return k.root;
+}
+const locRun = (s) => loc(s).replace(/"repin-[^"]+"/g, '"<run>"');
+function xetPmThat(pm) {
+  const sai = [];
+  const [cu, moi, vang] = ['  do_san_tren_nen: true\n', '  red_on_base: true\n', ''].map((d) => chayPM(pm, khoDoSan(d)));
+  if (cu.status !== moi.status) sai.push(`pm-that · mã thoát lệch tên cũ ${cu.status} ≠ tên mới ${moi.status}`);
+  if (locRun(cu.stdout) !== locRun(moi.stdout)) sai.push('pm-that · tên cũ cho kết luận khác tên mới');
+  if (locRun(moi.stdout) === locRun(vang.stdout)) sai.push('pm-that · khoá không đổi kết luận — phép so không đỏ được');
+  if (!/nhãn đỏ sẵn trên nền không đạt: khoá feature_loop\.red_on_base tắt/.test(vang.stdout)) sai.push('pm-that · đối chứng vắng khoá không ra «khoá tắt»');
+  return sai;
+}
 test('SK-04 pre-merge-that', () => {
+  assert.deepEqual(xetPmThat(PREMERGE), []);
   const nen = 'schema_version: 1\nenforcement: strict\nrecheck: strict\nfeature_loop:\n  suite_keys:\n    - executors.test.api\n';
-  const cu = chayPM(PREMERGE, khoThu(`${nen}  gop_theo_loi_ky: true\n  ngoai_n_tu_dinh_tuyen: true\n`));
-  const moi = chayPM(PREMERGE, khoThu(`${nen}  merge_on_signoff: true\n  route_out_of_contract: true\n`));
-  assert.equal(cu.status, moi.status, 'mã thoát lệch giữa tên cũ và tên mới');
-  assert.equal(loc(cu.stdout), loc(moi.stdout), 'kết luận lệch giữa tên cũ và tên mới');
   const khac = chayPM(PREMERGE, khoThu(`${nen}  red_on_base: true\n  do_san_tren_nen: false\n`));
   assert.equal(khac.status, 1, 'hai tên khác giá trị phải làm lưới đỏ');
   assert.match(khac.stdout, /VIOLATION \[config\]: feature_loop\.red_on_base: true ≠ feature_loop\.do_san_tren_nen: false/);
@@ -338,6 +365,12 @@ test('SK-04-do bo-chuan-hoa', () => {
   const lech = soBashJs(tiem);
   assert.ok(lech.includes('bash · cũ · feature_loop.merge_on_signoff · rỗng ≠ true'), `mutant phải đỏ, nhận: ${lech.join(' | ')}`);
   console.log(lech.find((x) => x.includes('merge_on_signoff')));
+  // Bản sao pre-merge không có so-khoa.cjs (không chuẩn hoá tên cũ ở cả bash lẫn evidence-core): pre-merge thật trên kho
+  // tên cũ phải cho kết luận khác tên mới — chiều đỏ của «SK-04 pre-merge-that».
+  const ban = banSao(); rmSync(path.join(ban, 'scripts', 'so-khoa.cjs'));
+  const saiPm = xetPmThat(path.join(ban, 'scripts', 'pre-merge-check.sh'));
+  assert.ok(saiPm.includes('pm-that · tên cũ cho kết luận khác tên mới'), `mutant pre-merge phải đỏ, nhận: ${saiPm.join(' | ')}`);
+  console.log('pm-that · tên cũ cho kết luận khác tên mới');
 });
 
 // ── SK-05 ────────────────────────────────────────────────────────────────────────────────────────────────────────
