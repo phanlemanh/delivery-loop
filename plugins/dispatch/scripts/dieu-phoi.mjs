@@ -16,7 +16,7 @@ import { docNhomKeHoach, docTenViec } from './nguon-hang.mjs';
 import { dongHoi, ghiHoi, hoiMo } from './hoi.mjs';
 import { chuKhung } from './khung.mjs';
 import { ghiVai, nhanVaiGiamSat } from './vai.mjs';
-import { ghiDon, ghiNhatKyCli, ghiTraLoi, ghiYeuCau, kiemGiamSat, lenhChoDon, nhaKhoa } from './ghi.mjs';
+import { ghiDon, ghiNhatKyCli, ghiTraLoi, ghiYeuCau, kiemGiamSat, lenhChoDon, nhaKhoa, rutDon } from './ghi.mjs';
 import { tiepTuc } from './tiep-tuc.mjs';
 import { danhThuc } from './danh-thuc.mjs';
 import { ghiLanDoc } from './han-muc.mjs';
@@ -338,7 +338,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
   if (lenh === 'gop') {
     try {
       const choCi = co['cho-ci'] === undefined ? 0 : typeof co['cho-ci'] === 'string' && co['cho-ci'].trim() !== '' ? Number(co['cho-ci']) : Number.NaN;
-      const kq = gop(cwd, doiSo, { slug: typeof co.slug === 'string' ? co.slug : null, xet: co.xet === true, theoLoi: co['theo-loi'] === true, choCi, loi: co.loi === undefined ? null : co.loi, theoQuyen: co['theo-quyen'] === true, phien: typeof co.phien === 'string' ? co.phien : null });
+      const kq = gop(cwd, doiSo, { slug: typeof co.slug === 'string' ? co.slug : null, xet: co.xet === true, theoLoi: co['theo-loi'] === true, choCi, loi: co.loi === undefined ? null : co.loi, theoQuyen: co['theo-quyen'] === true, phien: typeof co.phien === 'string' ? co.phien : null, ngoaiHang: co['ngoai-hang'] === true });
       process.stdout.write(`gop #${doiSo}: ${kq.duong}${kq.da_gop ? ' · đã gộp' : ''}${kq.nha_merge ? ' · đã nhả khoá merge' : ''} — ${kq.ly_do}\n`);
       process.exit(maThoatGop(kq));
     } catch (e) {
@@ -422,7 +422,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
       // Phiên thợ mở từ chip tự ghi danh worktree của nó vào dãy (DP8) — chạy từ worktree của chip, trước S1.
       'ghi-danh': () => {
         const kq = ghiDanhWorktree(cwd, doiSo);
-        return kq.doi ? `ghi-danh: ${kq.day} → ${kq.worktree}${kq.nhac ? `\n${kq.nhac}` : ''}` : `ghi-danh: ${kq.day} đã ghi danh ${kq.worktree}`;
+        const o = kq.o_da_chep?.length ? `\nô Cổng Đáng đã quyết chép vào worktree: ${kq.o_da_chep.join(', ')}` : '';
+        return kq.doi ? `ghi-danh: ${kq.day} → ${kq.worktree}${kq.nhac ? `\n${kq.nhac}` : ''}${o}` : `ghi-danh: ${kq.day} đã ghi danh ${kq.worktree}${o}`;
       },
       // Chỉ đọc; kho không đợt → JSON `khong-dot`, thoát 0 (không qua thuMucHienTai).
       tho: () => JSON.stringify(ngucanhTho(cwd, { slug: typeof co.slug === 'string' ? co.slug : null })),
@@ -433,6 +434,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
       },
       // Dòng đầu vẫn là đường đơn (người gọi cũ đọc nó); dòng hai là lệnh chờ đã giải khoá (#477 lỗi 4).
       xin: () => `${ghiDon(cwd, { loai: doiSo, uocPhut: typeof co['uoc-phut'] === 'string' ? co['uoc-phut'] : null, moMerge: co['mo-merge'] === true, slug: typeof co.slug === 'string' ? co.slug : null })}\nchờ (chạy nền): ${lenhChoDon(cwd, doiSo)}`,
+      rut: () => rutDon(cwd, doiSo),
       nha: () => nhaKhoa(cwd, doiSo, { ma: typeof co.ma === 'string' ? co.ma : null, haTang: typeof co['ha-tang'] === 'string' ? co['ha-tang'] : null }),
       'hieu-chuan': () => {
         const thuMuc = thuMucHienTai(cwd);
@@ -482,7 +484,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
       dong: () => dongDot(cwd) ?? 'đã đóng đợt: bộ phát lịch dừng, hook im',
       xem: () => xem(cwd),
     }[lenh];
-    if (!viec) throw new Error('dùng: dieu-phoi.mjs <mo <tên> [--goi <dir>] [--phien <id>]|pha <trạng thái> [--ly-do <s>] [--tu-merge co|khong]|chan-doan [--json]|hang <day-len|them|nghi|chay-lai|vung> …|the <khoi-tao|dong> [--json]|dem [--json]|ghi-danh <dãy>|chay|dung|dong|xem [--kiem-chuyen [--chi-tiet]]|xem --json [--khung]|xem --khung|hoi --cau <câu|-> [--phien <id>]|hoi-xong <mã> [--phien <id>]|tiep-tuc --phien <id> [--nhe] [--json]|danh-thuc [--json]|ban-giao [--ly-do <s>] [--phien <id>] [--json]|ban-giao-xong [--wip <mô tả>]|han-muc --nguon <mod|get-usage|statusline> --phien <id> --doc "<json>"|xin <loại> [--uoc-phut <n>]|gop <số PR> [--slug <s>] [--xet] [--theo-loi [--cho-ci <phút>] [--loi <gốc acceptance-gate>]] [--theo-quyen --slug <s> --phien <mã giám sát>]|thu-tu-gop <dãy,dãy,…> --phien <mã giám sát>|chuyen <số PR>,<số PR>,… [--xet] [--ngay]|nha <tài nguyên> [--ma <mã thoát>] [--ha-tang <lý do>]|hieu-chuan|yeu-cau <loại> [--chan] [--tep a,b]|tra-loi <id> --ket-qua <kq> [--phien <id>]|nhat-ky <câu> [--phien <id>]|vai --giam-sat <id> [--phien <id>]|tho [--slug <s>] [--json]>');
+    if (!viec) throw new Error('dùng: dieu-phoi.mjs <mo <tên> [--goi <dir>] [--phien <id>]|pha <trạng thái> [--ly-do <s>] [--tu-merge co|khong]|chan-doan [--json]|hang <day-len|them|nghi|chay-lai|vung> …|the <khoi-tao|dong> [--json]|dem [--json]|ghi-danh <dãy>|chay|dung|dong|xem [--kiem-chuyen [--chi-tiet]]|xem --json [--khung]|xem --khung|hoi --cau <câu|-> [--phien <id>]|hoi-xong <mã> [--phien <id>]|tiep-tuc --phien <id> [--nhe] [--json]|danh-thuc [--json]|ban-giao [--ly-do <s>] [--phien <id>] [--json]|ban-giao-xong [--wip <mô tả>]|han-muc --nguon <mod|get-usage|statusline> --phien <id> --doc "<json>"|xin <loại> [--uoc-phut <n>]|rut <loại>|gop <số PR> [--slug <s>] [--xet] [--theo-loi [--cho-ci <phút>] [--loi <gốc acceptance-gate>]] [--theo-quyen --slug <s> --phien <mã giám sát>] [--ngoai-hang --phien <mã giám sát>]|thu-tu-gop <dãy,dãy,…> --phien <mã giám sát>|chuyen <số PR>,<số PR>,… [--xet] [--ngay]|nha <tài nguyên> [--ma <mã thoát>] [--ha-tang <lý do>]|hieu-chuan|yeu-cau <loại> [--chan] [--tep a,b]|tra-loi <id> --ket-qua <kq> [--phien <id>]|nhat-ky <câu> [--phien <id>]|vai --giam-sat <id> [--phien <id>]|tho [--slug <s>] [--json]>');
     process.stdout.write(`${viec()}\n`);
   } catch (e) {
     process.stderr.write(`dieu-phoi: ${e.message}\n`);

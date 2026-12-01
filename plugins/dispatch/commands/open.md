@@ -48,7 +48,10 @@ Các bước, đúng thứ tự:
    `node "$AG/scripts/lo-trinh.mjs" --root . --hang '<tệp>:<mã>' --mo-o --owner "$(git config user.email)"`.
 4. **Chờ người duyệt.** Một câu hỏi đóng kèm một dòng trả lời mẫu, ô chữ quyết để trống. Người gõ
    `build <slug…>` thì ghi `decision: build`, `decided_by` = tên người gõ, `decided_at` vào từng ô, đúng
-   chữ người gõ.
+   chữ người gõ. Ô đã quyết nằm ở checkout chính, chưa commit: lệnh `ghi-danh` của phiên thợ tự chép
+   `_acceptance/<slug>/opportunity.md` mang `stage: decided` + `decision: build` vào worktree của dãy khi worktree
+   chưa có (không đè ô đã có), nên thợ thấy ô ngay ở S0. Các ô vẫn lên nhánh chính bằng một PR riêng của giám sát
+   (commit gộp) — lối gộp: `gop <số PR> --ngoai-hang --phien <mã giám sát>` (mã như bước 2) khi đợt cho tự gộp.
 5. **Chạy.** `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" pha dang-chay --boi <tên người duyệt> --tu-merge <co|khong theo chữ người gõ> --ly-do "<chữ duyệt nguyên văn>"`,
    rồi `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" chay`. Người không nói gì về quyền tự merge thì
    bỏ cờ `--tu-merge`: phiên thợ đọc là không tự merge (bấm merge là của người).

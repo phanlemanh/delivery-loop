@@ -49,7 +49,8 @@ export function ciXanh(rollup) {
   return chua.length ? { xanh: false, ly_do: `check chưa xanh — ${chua.join(', ')}` } : { xanh: true };
 }
 
-export function xetGop({ io, cfg, pr, slug }) {
+// `boHoSo` (lối ngoài hàng, #4-6): bỏ đúng một bước — xét hồ sơ đã ký trên đầu PR; mọi bước khác giữ nguyên.
+export function xetGop({ io, cfg, pr, slug, boHoSo = false }) {
   const git = (args) => io.chay('git', args);
   const v = JSON.parse(io.chay('gh', ['pr', 'view', String(pr), '--json', 'number,state,isDraft,mergeable,headRefOid,headRefName,baseRefName,statusCheckRollup']));
   if (v.state !== 'OPEN') return { duong: 'chan', ly_do: `PR #${pr} không mở (${v.state})` };
@@ -60,12 +61,14 @@ export function xetGop({ io, cfg, pr, slug }) {
   if (!ci.xanh) return { duong: 'cho-ci', sha, ly_do: ci.ly_do };
   git(['fetch', '-q', 'origin', v.baseRefName, v.headRefName]);
   let st = null;
-  try {
-    st = trangThaiHopDong(git(['show', `${sha}:_acceptance/${slug}/contract.md`]));
-  } catch {
-    st = null;
+  if (!boHoSo) {
+    try {
+      st = trangThaiHopDong(git(['show', `${sha}:_acceptance/${slug}/contract.md`]));
+    } catch {
+      st = null;
+    }
   }
-  if (!DA_THONG.includes(st)) return { duong: 'chan', sha, ly_do: `hồ sơ ${slug} trên đầu PR ở «${st ?? 'không có'}» — chưa ký, chưa thông` };
+  if (!boHoSo && !DA_THONG.includes(st)) return { duong: 'chan', sha, ly_do: `hồ sơ ${slug} trên đầu PR ở «${st ?? 'không có'}» — chưa ký, chưa thông` };
   const dinh = git(['rev-parse', `origin/${v.baseRefName}`]).trim();
   const mb = git(['merge-base', sha, dinh]).trim();
   // Cửa proof (hồ sơ chuyen-gop): hồ sơ mang món mặc-ký chỉ tự gộp ở kho đã khai proof check — luật đọc ở nhánh chính.
@@ -363,14 +366,58 @@ function gopTheoQuyen(cwd, pr, { slug, phien, io }) {
   }
 }
 
+// Lối gộp PR ngoài hàng của giám sát (hồ sơ va-dieu-phoi-sau-dot-nen, #4-6): PR việc chung (ô Cổng Đáng lên nhánh
+// chính, hạt giống) không có hồ sơ để xét. Chỉ giám sát của đợt (`--phien` khớp vai); đợt cho tự gộp; giữ khoá `merge`
+// bằng `mkdir` như lối theo quyền; `xetGop` bỏ đúng bước xét hồ sơ — CI xanh trên đầu nhánh và luật nhánh chính giữ nguyên;
+// PR chạm vùng cấm → bấm gộp là của người. Lưới cho phần còn lại là CI của kho (kho kit: `pre-merge-check.sh` trong
+// `gate.yml`). Khoá `ngoai_hang_merge` của `hang-viec.json` không được đọc — giới hạn đã khai. Khoá nhả trong `finally`.
+function gopNgoaiHang(cwd, pr, { phien, io }) {
+  if (!phien) throw new Error('gop: --ngoai-hang đòi --phien <mã giám sát>');
+  const thuMuc = timThuMucDot(cwd);
+  if (!thuMuc) throw new Error('gop: --ngoai-hang chỉ chạy trong một đợt đang chạy');
+  if (laGiamSat(thuMuc, phien) !== true) return chanQuyen(`phiên ${phien} không phải giám sát của đợt`);
+  if (docPha(thuMuc).tu_merge !== true) return chanQuyen('đợt không cho tự gộp (tu_merge) — bấm gộp PR ngoài hàng là của người');
+  const cfg = docCauHinh(thuMuc);
+  const nhanh = cfg.nhanh_chinh ?? 'main';
+  fs.mkdirSync(path.join(thuMuc, 'khoa'), { recursive: true });
+  const dKhoa = path.join(thuMuc, 'khoa', 'merge');
+  const pChu = path.join(dKhoa, 'chu.json');
+  try {
+    fs.mkdirSync(dKhoa);
+  } catch {
+    return chanQuyen(`khoá merge đang do ${docJson(pChu, null)?.phien ?? '(không rõ)'} giữ`);
+  }
+  const nowMs = Date.now();
+  ghiJsonNguyenTu(pChu, { phien, slug: null, loai: 'merge', worktree: fs.realpathSync(cwd), cap_luc: new Date(nowMs).toISOString(), han_thue_den: new Date(nowMs + (cfg.han_thue_phut?.merge ?? 30) * 60_000).toISOString(), ngoai_hang: true });
+  const chuGiu = () => docJson(pChu, null)?.phien === phien;
+  try {
+    let kq = xetGop({ io, cfg, pr, slug: null, boHoSo: true });
+    if (GOP_DUOC.includes(kq.duong)) {
+      const mb = io.chay('git', ['merge-base', kq.sha, `origin/${nhanh}`]).trim();
+      const cham = tepChamVungCam(dong2(io.chay('git', ['diff', '--name-only', '--no-renames', mb, kq.sha])));
+      if (cham.length) kq = { duong: 'chan', sha: kq.sha, ly_do: `PR chạm vùng cấm: ${cham.join(', ')} — bấm gộp là của người` };
+    }
+    const daGop = bamGop(io, pr, kq, false);
+    ghiSuKien(thuMuc, { loai: 'gop', pr: Number(pr), hang: null, phien, duong: kq.duong, sha: kq.sha ?? null, da_gop: daGop, nha_merge: true, ly_do: kq.ly_do, ngoai_hang: true });
+    return { ...kq, da_gop: daGop, nha_merge: true };
+  } finally {
+    if (chuGiu()) fs.rmSync(dKhoa, { recursive: true, force: true });
+  }
+}
+
 // Lệnh `gop <số PR>`: thợ giữ khoá merge, đợt cho tự gộp. `--xet` chỉ in quyết định (giám sát, người) — không gộp,
 // không đòi khoá. Mỗi lần chạy ghi một sự kiện `gop` (lệnh đếm đọc).
 // `theoLoi` (cờ `--theo-loi`): lối ngoài đợt theo lời gộp trong câu ký — không đòi đợt, khoá merge hay `tu_merge`, bắt
 // buộc `slug`, không ghi sự kiện đợt. `choCi` (cờ `--cho-ci <phút>`): lệnh tự chờ CI; `ngu(ms)` thay được trong ca.
 // `loi` (cờ `--loi <gốc acceptance-gate>`): gốc lõi cho vế chữ ký — nạp TRƯỚC mọi lời gọi `gh`, vắng bộ đọc thì chặn ngay.
 // `theoQuyen` (cờ `--theo-quyen`) + `phien` (cờ `--phien`): lối gộp theo quyền của giám sát — xem `gopTheoQuyen` ở trên.
-export function gop(cwd, pr, { slug = null, xet = false, io = IO_THAT(cwd), theoLoi = false, choCi = 0, ngu = nguDongBo, loi = null, theoQuyen = false, phien = null } = {}) {
+// `ngoaiHang` (cờ `--ngoai-hang`) + `phien`: lối gộp PR ngoài hàng của giám sát — xem `gopNgoaiHang` ở trên.
+export function gop(cwd, pr, { slug = null, xet = false, io = IO_THAT(cwd), theoLoi = false, choCi = 0, ngu = nguDongBo, loi = null, theoQuyen = false, phien = null, ngoaiHang = false } = {}) {
   if (!/^\d+$/.test(String(pr ?? ''))) throw new Error('gop: dùng `gop <số PR> [--slug <slug>] [--xet]`');
+  if (ngoaiHang) {
+    if (theoLoi || xet || theoQuyen) throw new Error('gop: --ngoai-hang không đi cùng --theo-loi, --theo-quyen hay --xet');
+    return gopNgoaiHang(cwd, pr, { phien, io });
+  }
   if (theoQuyen) {
     if (theoLoi || xet) throw new Error('gop: --theo-quyen không đi cùng --theo-loi hay --xet');
     return gopTheoQuyen(cwd, pr, { slug, phien, io });

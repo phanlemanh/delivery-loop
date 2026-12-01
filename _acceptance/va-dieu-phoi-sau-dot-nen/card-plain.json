@@ -1,0 +1,31 @@
+{
+  "feature_plain": "Phiên giám sát một đợt Điều phối – Thợ thôi phải lách tay tám lỗi của gói: tin tới đúng người, không báo động oan, ô đã quyết tới tay thợ, có lối gộp việc chung và lối rút đơn.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ chỉ đưa tin gửi giám sát vào đúng phiên giám sát; phiên khác đứng ở gốc kho không nhận và không đánh dấu đã đưa."},
+    {"id": "AC-2", "p": "Sẽ không báo «nhắn dãy giăng lại lệnh chờ» khi lệnh chờ lượt của dãy vẫn đang chạy; lệnh chờ đã chết thì vẫn báo."},
+    {"id": "AC-3", "p": "Sẽ xếp dãy đang dừng ở Cổng Phạm vi hay Cổng Bằng chứng vào «chờ người», không mời mở phiên thứ hai trên cùng hàng."},
+    {"id": "AC-4", "p": "Sẽ từ chối mở đợt có dãy tên G (trùng địa chỉ giám sát của tin), nói rõ lý do; đợt cũ có dãy G vẫn đọc được."},
+    {"id": "AC-5", "p": "Sẽ chép thứ tự phụ thuộc giữa các hàng trên lộ trình vào đợt lúc mở, để hàng sau không được giao trước hàng nó đứng trên."},
+    {"id": "AC-6", "p": "Sẽ đưa ô Cổng Đáng đã quyết làm tới chỗ làm việc của thợ khi thợ ghi danh, không đè ô thợ đã có."},
+    {"id": "AC-7", "p": "Sẽ cho giám sát gộp một PR việc chung không thuộc hàng nào, dưới khoá gộp, chỉ khi CI xanh và PR không chạm vùng cấm."},
+    {"id": "AC-8", "p": "Sẽ cho một dãy rút đơn xin lượt đã xếp mà chưa được cấp, không đụng đơn của dãy khác."},
+    {"id": "AC-9", "p": "Sẽ giữ nguyên hành vi ở kho không chạy đợt (mọi hook im) và ở đợt dựng tay chưa ghi mã giám sát."},
+    {"id": "AC-10", "p": "Sẽ giữ xanh toàn bộ ca đo đã có của gói điều phối, kể cả ca ghim lệnh chờ lượt từng byte."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG sửa các mục còn lại của issue #4 (tệp sinh, chuyển hàng, cảnh báo vùng, hạng máy trên thẻ, đóng yêu cầu chờ người, lỗi kéo mạng, ảnh trang bằng chứng, bộ kiểm mã quét lõi đợt) — issue để mở làm sổ."},
+    {"id": "OOS-2", "p": "KHÔNG sửa bước khởi đầu của vòng tính năng để đọc ô ở gốc kho — nằm ngoài vùng của hàng; lệnh ghi danh chép ô thay."},
+    {"id": "OOS-3", "p": "KHÔNG đổi địa chỉ giám sát của tin sang tên khác G."},
+    {"id": "OOS-4", "p": "KHÔNG đọc hay ghi danh sách «gộp ngoài hàng» trong tệp hàng việc của đợt — giới hạn ghi ở phần Ghi chú."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Không quét không gian tiêu chí: phạm vi là đúng tám lỗi đã chốt và đo lại trên nhánh chính; mỗi lỗi một tiêu chí (AC-1…AC-8), AC-9 giữ đường cũ, AC-10 giữ các hồ sơ đã ký của gói."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Đo tin tới đúng giám sát mới thử một kiểu vai, lại viết tay — đã sửa: thử cả vai trong app và ngoài app, vai do lệnh mở đợt thật ghi."},
+    {"i": 1, "p": "Lựa chọn «suy dãy chờ người từ trạng thái hồ sơ» ghi căn cứ chưa đủ chặt — đã sửa: căn cứ mới là lối dấu cũ chỉ bắt 1/7 lần ở đợt nen; câu báo nhắc kiểm thanh bên vì phiên có thể đã tắt."},
+    {"i": 2, "p": "Lối gộp ngoài hàng không nói vì sao bỏ qua danh sách gộp ngoài hàng và lưới thật là gì — đã sửa: ghi giới hạn kèm ngưỡng mở lại, lời khuyên nêu lưới là CI của kho."},
+    {"i": 3, "p": "Ca đo lệnh chờ có thể chạy cùng một thư mục và ca toàn gói có thể xanh rỗng — đã sửa: chạy lệnh chẩn đoán thật ở gốc kho, ca toàn gói ghim số ca và ca giữ lệnh chờ."},
+    {"i": 4, "p": "Chưa thử khoá gộp có được nhả khi lệnh gộp lỗi — đã sửa: thêm ca gộp lỗi, khoá vẫn nhả."}
+  ]
+}

@@ -203,7 +203,7 @@ export function ghiDanhWorktree(cwd, id, { nowMs = null } = {}) {
     throw new Error('ghi-danh: cwd không nằm trong một worktree git');
   }
   if (w === thuc(gocKhoChinh(cwd))) throw new Error(`ghi-danh: ${w} là gốc kho chính, không phải worktree của phiên thợ — chạy từ worktree của chip`);
-  return voiKhoaHangViec(thuMuc, () => {
+  const kq = voiKhoaHangViec(thuMuc, () => {
     const hv = docHangViec(thuMuc);
     const d = hv.day.find((x) => x.id === id);
     if (!d) throw new Error(`ghi-danh: không có dãy ${id} trong đợt (có: ${hv.day.map((x) => x.id).join(', ')})`);
@@ -231,4 +231,32 @@ export function ghiDanhWorktree(cwd, id, { nowMs = null } = {}) {
     const nhac = conCu ? `nhánh cũ còn checkout ở ${cu} — gỡ worktree cũ (\`git worktree remove ${cu}\`, sau khi chắc không còn thay đổi chưa commit) rồi \`git switch <nhánh>\` ở worktree này` : null;
     return { doi: true, day: id, worktree: w, thay: cu, nhac };
   });
+  const daChep = chepODaQuyet(gocKhoChinh(cwd), w, docHangViec(thuMuc), id);
+  return daChep.length ? { ...kq, o_da_chep: daChep } : kq;
+}
+
+// Ô Cổng Đáng đã quyết tới worktree của dãy (hồ sơ va-dieu-phoi-sau-dot-nen, #4-1): ô mở và quyết lúc mở đợt nằm ở
+// checkout chính, không commit, nên worktree dựng từ nhánh chính không thấy. Chép `_acceptance/<slug>/opportunity.md`
+// của mỗi hàng thuộc dãy khi worktree chưa có và ô ở gốc kho mang `stage: decided` + `decision: build`. Không đè ô đã
+// có; gốc kho trùng worktree → không làm gì. Trả danh sách slug đã chép.
+const O_DA_QUYET = (text) => /^stage:\s*decided\b/m.test(text) && /^decision:\s*build\b/m.test(text);
+export function chepODaQuyet(gocKho, worktree, hangViec, id) {
+  if (thuc(gocKho) === thuc(worktree)) return [];
+  const ra = [];
+  for (const h of (hangViec.hang ?? []).filter((x) => x.day === id && x.slug)) {
+    const nguon = path.join(gocKho, '_acceptance', h.slug, 'opportunity.md');
+    const dich = path.join(worktree, '_acceptance', h.slug, 'opportunity.md');
+    if (fs.existsSync(dich) || !fs.existsSync(nguon)) continue;
+    let text;
+    try {
+      text = fs.readFileSync(nguon, 'utf8');
+    } catch {
+      continue;
+    }
+    if (!O_DA_QUYET(text)) continue;
+    fs.mkdirSync(path.dirname(dich), { recursive: true });
+    fs.writeFileSync(dich, text);
+    ra.push(h.slug);
+  }
+  return ra;
 }

@@ -18,7 +18,7 @@ export async function xuLyDung(dauVao, { nowMs = null } = {}) {
   if (!dauVao?.cwd || (typeof dauVao.agent_id === 'string' && dauVao.agent_id)) return null;
   const now = bayGio(nowMs);
   const { cacMinh, daTat } = await import('./tin-dua.mjs');
-  const { goc, ds } = cacMinh(dauVao.cwd);
+  const { goc, ds } = cacMinh(dauVao.cwd, { phien: dauVao.session_id ?? null });
   if (!goc || ds.length === 0) return null;
   const chan = [];
   for (const ten of ds) {

@@ -59,7 +59,9 @@ export function docHangLoTrinh(gocKho, nguon) {
       const khoa = `${n.tep}\u0000${m}`;
       if (daThay.has(khoa)) continue;
       daThay.add(khoa);
-      ra.push({ ma: m, slug: r.slug || suySlug(r.cau_giao), tep: n.tep, ...vungCua(r) });
+      // `dung_tren` (#4-3): mảng mã hàng đứng trên — chuyển nguyên cho bên ghi `sau` của gói đợt; khác dáng thì bỏ.
+      const dungTren = Array.isArray(r.dung_tren) ? r.dung_tren.filter((x) => typeof x === 'string' && x.trim()) : [];
+      ra.push({ ma: m, slug: r.slug || suySlug(r.cau_giao), tep: n.tep, ...vungCua(r), ...(dungTren.length ? { dung_tren: dungTren } : {}) });
     }
   }
   return { hang: ra, loi: null };

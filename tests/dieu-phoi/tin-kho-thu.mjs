@@ -12,7 +12,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const DAY = path.dirname(fileURLToPath(import.meta.url));
 export const KIT = path.resolve(DAY, '..', '..');
 export const GOI = path.join(KIT, 'plugins/dispatch');
-export const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_') && k !== 'NODE_TEST_CONTEXT' && !k.startsWith('DIEU_PHOI_')));
+// Bỏ cả hai biến mã phiên của app (hồ sơ va-dieu-phoi-sau-dot-nen): lệnh `mo` của kho thử ghi `phien_cli` từ biến ấy, và
+// từ #4-2 hook chỉ coi phiên ở gốc kho là G khi mã phiên khớp `phien_cli` — kho thử phải giống nhau trong phiên app và ở CI.
+export const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_') && k !== 'NODE_TEST_CONTEXT' && !k.startsWith('DIEU_PHOI_') && k !== 'CLAUDE_CODE_SESSION_ID' && k !== 'CLAUDE_CODE_HOST_SESSION_ID'));
 
 const canDon = [];
 export const donDep = () => {

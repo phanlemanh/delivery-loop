@@ -1,6 +1,7 @@
 // Phần tất định của «tiếp tục» (spec workflow §4.2, design DP3 §3): nhận vai giám sát, ghi lúc thức, chạy
 // lại bộ phát lịch nếu đã chết, và kế hoạch từng dãy. Phiên chỉ làm việc của app theo đúng hành động CLI
 // trả — không tự suy. KHÔNG đổi `pha` (chỗ chọn 5: hai trạng thái ★ thuộc DP4).
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { docJson, timThuMucDot } from './dot.mjs';
@@ -10,7 +11,8 @@ import { banGiaoGanNhat, docBanGiaoMo, roiBanGiao } from './ban-giao.mjs';
 import { doiSoatBanGiao, khongBanTruoc } from './doi-soat.mjs';
 import { mucDay } from './muc-day.mjs';
 import { docDau } from './dau.mjs';
-import { hangKeTuTiep } from './lich.mjs';
+import { giaiTaiNguyen, hangKeTuTiep } from './lich.mjs';
+import { trangThaiHopDong } from './phat-lich.mjs';
 import { bayGio, conSong, coThuMucSong, laMaPhien, nhipCuaPhien, nhipMoiNhatCua } from './song.mjs';
 import { loiGiaoViec, suyLoiGiaoDot } from './tin-giao.mjs';
 import { docVai, ghiHookThieu, ghiThucLuc, laGiamSat, nhanVaiGiamSat } from './vai.mjs';
@@ -65,10 +67,40 @@ const laThuMuc = (p) => {
   }
 };
 
+// Lệnh chờ khoá còn sống (hồ sơ va-dieu-phoi-sau-dot-nen, #53): một tiến trình trên máy này có dòng lệnh mang đường
+// `khoa/<tài nguyên>/chu.json` của đợt VÀ bộ lọc `.phien=="<dãy>"` — đúng hai mảnh mà `lenhChoKhoa` (lich.mjs) in. Lệnh
+// chờ không đổi một byte (ca KN-5 ghim nó). Đọc bảng tiến trình MỘT lần mỗi lượt xét; `ps` lỗi → không thấy lệnh nào
+// (hành vi cũ). Lệnh chờ chạy ở máy khác không thấy được — giới hạn đã khai.
+export function docBangTienTrinh() {
+  try {
+    return execFileSync('ps', ['-A', '-ww', '-o', 'args='], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 }).split('\n');
+  } catch {
+    return [];
+  }
+}
+export function lenhChoSong(bang, thuMuc, dayId, loai) {
+  const tn = giaiTaiNguyen(loai);
+  if (!tn) return false;
+  const duong = path.join(thuMuc, 'khoa', tn, 'chu.json');
+  const loc = `.phien==${JSON.stringify(dayId)}`;
+  return bang.some((l) => l.includes(duong) && l.includes(loc));
+}
+
+// Hồ sơ đứng ở cổng người (#4-4): hợp đồng của hàng kế trong worktree ở `draft` (Cổng Phạm vi) hay `verified` (Cổng
+// Bằng chứng). Gate 1.5 và lối ra sau trần lượt không suy được từ trạng thái — giới hạn đã khai.
+export const TRANG_THAI_CHO_NGUOI = ['draft', 'verified'];
+function trangThaiHoSo(worktree, slug) {
+  try {
+    return trangThaiHopDong(fs.readFileSync(path.join(worktree, '_acceptance', slug, 'contract.md'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 // Hành động của MỘT dãy. Thứ tự xét: worktree mất → giữ khoá → chờ người → nhịp sống → không có hàng → đợt chưa
 // có nhịp → chip. Hàng kế đọc bằng `hangKeTuTiep` (lich.mjs): dãy nghỉ, hết hàng hay đang chờ không được mời chip.
 // DP4 (design chỗ chọn 12): `bgGan` = bàn giao gần nhất; nhịp của các phiên đã bàn giao dãy không tính là phiên sống.
-function xetDay(thuMuc, d, { hangViec, coSong, khoaGiu, nowMs, bgGan = null }) {
+function xetDay(thuMuc, d, { hangViec, coSong, khoaGiu, nowMs, bgGan = null, bangTienTrinh = docBangTienTrinh }) {
   const mucBg = bgGan?.day?.find((m) => m.id === d.id) ?? null;
   // Phiên đã bàn giao dãy: phiên báo xong, và phiên chết vì hạn mức (dấu đã lưu hay đang mở). Chỉ bỏ nhịp ghi tới lúc
   // tiếp tục — nhịp ghi sau đó là phiên sống lại thật (review I1).
@@ -80,7 +112,12 @@ function xetDay(thuMuc, d, { hangViec, coSong, khoaGiu, nowMs, bgGan = null }) {
   const nhip = nhipMoiNhatCua(thuMuc, d.worktree, { boQua: phienCu, denLuc: moc });
   const nen = { day: d.id, worktree: d.worktree, song: conSong(nhip, nowMs) ? nhip.phien : null };
   const giuKhoa = khoaGiu.has(d.id);
-  const conCho = coTep(thuMuc, 'xin', `${d.id}-`).length > 0
+  // Đơn có lệnh chờ khoá còn sống không tính là «còn chờ» (#53): dãy đang chờ lượt đúng cách, nhắn giăng lại là báo động oan.
+  const donCho = coTep(thuMuc, 'xin', `${d.id}-`).filter((f) => {
+    const loai = docJson(path.join(thuMuc, 'xin', f), null)?.loai ?? f.slice(d.id.length + 1, -'.json'.length);
+    return !lenhChoSong(bangTienTrinh(), thuMuc, d.id, loai);
+  });
+  const conCho = donCho.length > 0
     || coTep(thuMuc, 'yeu-cau', `${d.id}-`).some((f) => !fs.existsSync(path.join(thuMuc, 'tra-loi', f)));
   // DP8 (design chỗ chọn 2c): worktree không phải thư mục mà dãy mang dấu chưa ghi danh (chỗ giữ của gói) → đi tiếp như
   // dãy không phiên sống; không dấu (đã ghi danh rồi mất, hay đợt mở bằng bản gói cũ) → worktree-mat như cũ.
@@ -91,6 +128,11 @@ function xetDay(thuMuc, d, { hangViec, coSong, khoaGiu, nowMs, bgGan = null }) {
   if (nen.song) return { ...nen, hanh_dong: conCho ? HANH_DONG.nhanGiangLai : HANH_DONG.khong };
   const ke = hangKeTuTiep(docJson(path.join(thuMuc, 'tiep', `${d.id}.json`), null), hangViec, d.id);
   if (!ke.hang) return { ...nen, hanh_dong: HANH_DONG.khongHang, ly_do: ke.ly_do };
+  // Dãy đã ghi danh, không phiên sống, hồ sơ của hàng kế đứng ở cổng người → chờ người, không mời chip thứ hai (#4-4).
+  if (!chuaGhiDanh) {
+    const st = trangThaiHoSo(d.worktree, ke.hang);
+    if (TRANG_THAI_CHO_NGUOI.includes(st)) return { ...nen, hanh_dong: HANH_DONG.choNguoi, ly_do: `hồ sơ ${ke.hang} ở «${st}» — dãy đứng ở cổng chờ người (phiên đã tắt thì kiểm thanh bên trước khi mở chip)` };
+  }
   if (!coSong) return { ...nen, hanh_dong: HANH_DONG.chuaBiet };
   // Lời ghi danh dựng từ MỘT hàm mục dãy (git + thư mục đợt, dùng chung với ban-giao.json), cộng lớp phủ bàn giao.
   const m = mucDay(thuMuc, d, { hangViec, maBanGiao: bgGan?.ma ?? null });
@@ -120,7 +162,9 @@ export function keHoachDay(thuMuc, { nowMs = null } = {}) {
       if (chu?.phien) khoaGiu.add(chu.phien);
     }
   }
-  const nguCanh = { hangViec, coSong: coThuMucSong(thuMuc), khoaGiu, nowMs, bgGan: banGiaoGanNhat(thuMuc) };
+  let bang = null;
+  const bangTienTrinh = () => (bang ??= docBangTienTrinh());
+  const nguCanh = { hangViec, coSong: coThuMucSong(thuMuc), khoaGiu, nowMs, bgGan: banGiaoGanNhat(thuMuc), bangTienTrinh };
   return hangViec.day.map((d) => {
     const ket = xetDay(thuMuc, d, nguCanh);
     return { ...ket, viec: VIEC_HANH_DONG[ket.hanh_dong] };
