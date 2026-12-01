@@ -671,13 +671,18 @@ function xetKho(moiCore) {
   }
   return { dong, sai, doc, tieuThu };
 }
-test('SK-09 kho-tieu-thu', () => {
+// Máy không có kho kit VÀ ≥1 kho tiêu thụ ở thư mục anh em (máy CI): hai ca BỎ QUA với đúng lý do KHONG_DOC — không xanh
+// suông, không đỏ vì hạ tầng. `rang/chay.sh AC-9` đọc lý do ấy và thoát 3; mọi lý do bỏ qua khác vẫn thoát 1.
+const KHONG_DOC = 'không đọc được kho kit và ≥1 kho tiêu thụ ở đây — thoát 3';
+const DOC_DUOC = (() => { const r = xetKho(LANH.core); return r.doc >= 1 && r.tieuThu >= 1; })();
+test('SK-09 kho-tieu-thu', (t) => {
   const r = xetKho(LANH.core);
   for (const l of r.dong) console.log(l);
-  assert.ok(r.doc >= 1 && r.tieuThu >= 1, 'không đọc được kho kit và ≥1 kho tiêu thụ ở đây — thoát 3');
+  if (!DOC_DUOC) { t.skip(KHONG_DOC); return; }
   assert.deepEqual(r.sai, []);
 });
-test('SK-09-do bam-lech', () => {
+test('SK-09-do bam-lech', (t) => {
+  if (!DOC_DUOC) { t.skip(KHONG_DOC); return; }
   assert.deepEqual(xetKho(LANH.core).sai, [], 'đối chứng dương');
   const ban = napBan(banSao({ 'lib/evidence-core.cjs': (s) => s.replace('function resolveConfigList(configText, dottedKey) {\n  const ch = chuanCfg(configText, dottedKey);', "function resolveConfigList(configText, dottedKey) {\n  if (dottedKey === 'feature_loop.suite_keys') return ['tiem'];\n  const ch = chuanCfg(configText, dottedKey);") }));
   const sai = xetKho(ban.core).sai;

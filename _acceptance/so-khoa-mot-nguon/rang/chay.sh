@@ -26,6 +26,10 @@ MAU=$(printf '%s\n' "${CA[@]}" | node -e 'const l=require("fs").readFileSync(0,"
 OUT=$(cd "$ROOT" && node --test --test-reporter=tap --test-name-pattern="$MAU" "$TEP" 2>&1); CODE=$?
 printf '%s\n' "$OUT"
 [ "$CODE" -eq 0 ] || { echo "chay.sh $AC: tệp ca thoát $CODE"; exit 1; }
+# AC-9 trên máy không có kho tiêu thụ: ca bỏ qua với đúng lý do khai trong hợp đồng → thoát 3 (giới hạn, không phải đạt).
+if [ "$AC" = AC-9 ] && printf '%s\n' "$OUT" | grep -qE "^ok [0-9]+ - SK-09 kho-tieu-thu # SKIP không đọc được kho kit và ≥1 kho tiêu thụ ở đây — thoát 3\$"; then
+  echo "chay.sh $AC: không đọc được ở đây — thoát 3"; exit 3
+fi
 for k in fail skipped todo; do
   printf '%s\n' "$OUT" | grep -qx "# $k 0" || { echo "chay.sh $AC: thiếu dòng «# $k 0»"; exit 1; }
 done
