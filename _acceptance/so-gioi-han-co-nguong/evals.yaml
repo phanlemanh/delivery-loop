@@ -1,0 +1,115 @@
+schema_version: 1
+feature_slug: so-gioi-han-co-nguong
+# Ca của hồ sơ này: «SG-0n …» (= AC-n) trong tests/scripts/so-gioi-han.test.mjs. `rang/chay.sh AC-n` chạy đúng các ca của tiêu
+# chí và ĐÒI từng tên ca có dòng «ok <số> - <tên>» khớp nguyên dòng — mẫu lọc không khớp ca nào, ca bị bỏ qua hay đặt todo, hay
+# tệp ca thoát khác 0 đều thoát 1. Mỗi ca «-do» chạy CHÍNH hàm đo trên bản sao bị tiêm, SAU khi bản lành xanh trên cùng
+# fixture, và ghim thông điệp của đúng lỗi được tiêm. Fixture (gốc kho tạm, review-findings, sổ) do code sinh trong lượt;
+# đường dẫn suy từ vị trí tệp ca. Không ca nào cần kho tiêu thụ trên máy.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/so-gioi-han-co-nguong/rang/chay.sh AC-1
+    paths: [plugins/acceptance-gate/scripts/so-gioi-han.cjs, plugins/acceptance-gate/lib/out-of-contract.cjs, tools/so-gioi-han.mjs, tests/scripts/so-gioi-han.test.mjs, _acceptance/so-gioi-han-co-nguong/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SG-01 ghi-theo-ma" (gốc tạm, hồ sơ 3 mục known-limits + 1 mục wont-fix, sổ không hàng nào của
+      nó → --write thêm đúng 3 hàng, tập item_key của 3 hàng BẰNG tập mã mục đọc bằng ooc.parse; chạy lần hai: băm sổ không
+      đổi), "SG-01 chen-dau" (thêm một mục mới lên ĐẦU danh sách rồi --write → hàng mới mang mã của mục chèn đầu, không mã nào
+      có hai hàng), "SG-01-do dem-so-luong" (bản sao tệp lệnh thay hàm khớp-theo-mã bằng đếm-số-lượng → ca chen-dau đỏ nêu
+      «mục thiếu hàng: <tiêu đề mục chèn đầu>», sau khi bản lành xanh trên cùng fixture).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/so-gioi-han-co-nguong/rang/chay.sh AC-2
+    paths: [plugins/feature-loop/skills/feature-loop/SKILL.md, plugins/acceptance-gate/scripts/so-gioi-han.cjs, tests/plugins/run-tests.sh, tests/scripts/so-gioi-han.test.mjs, _acceptance/so-gioi-han-co-nguong/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SG-02 sau-luot-cham" (rút dòng lệnh từ khối marker bước-sau-lượt-chấm của SKILL feature-loop,
+      chạy nó — không qua bộ sinh gọi tay — trên gốc tạm có `known_limits.ledger` và hồ sơ k=2 mục mới → sổ có đủ 2 hàng, rồi
+      chạy khối P179 rút nguyên văn từ tests/plugins/run-tests.sh trên gốc ấy → thoát 0), "SG-02 commit-co-so" (khối danh
+      sách tệp commit gói bằng chứng của SKILL nêu đường sổ khi kho khai khoá), "SG-02 khong-khoa" (gốc tạm không khai khoá →
+      lệnh rút từ SKILL thoát 0, stdout rỗng, cây không đổi byte nào), "SG-02-do bo-buoc" (bản sao SKILL gỡ khối marker →
+      ca đỏ nêu «SKILL không có bước ghi sổ giới hạn sau lượt chấm», sau khi bản lành xanh), "SG-02 con-moi" (gốc tạm git
+      có hồ sơ verified ghim sha S: bước ghi sổ rồi commit → `pr-san-sang.mjs --chi-xet` thoát 0; đối chứng: sửa một tệp vật
+      rồi commit → thoát 2), "SG-02 kho-kit" (config.yaml của cây đang kiểm có ba khoá known_limits.*, due_days = 30, tệp
+      ngưỡng tồn tại; `so-gioi-han.cjs --root <cây> --kiem` thoát 0 và dòng tổng kết có số hồ sơ khác 0).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/so-gioi-han-co-nguong/rang/chay.sh AC-3
+    paths: [tests/plugins/run-tests.sh, plugins/acceptance-gate/scripts/so-gioi-han.cjs, tests/scripts/so-gioi-han.test.mjs, _acceptance/so-gioi-han-co-nguong/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SG-03 p179-xanh" (khối P179 rút từ run-tests.sh chạy trên gốc tạm đủ hàng → thoát 0, in «P179
+      DUONG-OK»), "SG-03-do xoa-hang" (xoá một hàng có mã của hồ sơ X → P179 thoát khác 0 và in đúng «X thiếu hàng sổ cho mục
+      «<tiêu đề gốc>»»), "SG-03-do doi-cu" (hồ sơ Y mọi hàng thiếu mã, xoá một hàng → in «Y thiếu 1 hàng (đếm)»), "SG-03-do
+      bat-bien" (ba bản sao tiêm: status lạ · chet thiếu closed_by · trung dup_of ma → ba thông điệp ghim riêng),
+      "SG-03-do khong-khoa" (bản sao config gỡ known_limits.ledger → P179 thoát khác 0, in «không kiểm được sổ»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/so-gioi-han-co-nguong/rang/chay.sh AC-4
+    paths: [plugins/acceptance-gate/scripts/so-gioi-han.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/so-gioi-han.test.mjs, _acceptance/so-gioi-han-co-nguong/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SG-04 han" (due_days 30, ghi ngày cố định D qua biến ngày của lệnh → cột due = D+30),
+      "SG-04 the-qua-han" (dựng thẻ Cổng Bằng chứng thật bằng gate-card.js trên hồ sơ chưa ký của gốc tạm có một hàng song quá
+      hạn, một chet quá hạn, một trung quá hạn, một song không due → HTML chứa id hàng song quá hạn và ngày hạn, không chứa ba id
+      kia), "SG-04-do bo-loc-trang-thai" (bản sao tệp lệnh bỏ điều kiện status song → ca đỏ nêu «hàng chet hiện là quá hạn»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/so-gioi-han-co-nguong/rang/chay.sh AC-5
+    paths: [plugins/acceptance-gate/scripts/so-gioi-han.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/so-gioi-han.test.mjs, _acceptance/so-gioi-han-co-nguong/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SG-05 nguong" (ma trận viết trước: lớp L ngưỡng 2 với 1/2/3 hàng song × thêm hàng chet → thẻ in
+      «L: 3 / 2» chỉ ở ô 3 song; lớp không dòng ngưỡng với 9 hàng → không in), "SG-05 chua-khai" (kho có ledger mà không khai
+      thresholds → thẻ có dòng «chưa khai ngưỡng», không dòng lớp nào), "SG-05-do lon-hon-bang" (bản sao đổi > thành >= → ô 2
+      song đỏ nêu «lớp ở đúng ngưỡng bị in là vượt»), "SG-05 the-moc" (hồ sơ mốc do code sinh ở hai trạng thái verified và
+      machine-cleared, lớp L 3 song ngưỡng 2 → thẻ có «L: 3 / 2»; đối chứng: cùng hồ sơ có human_signoff → không in).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/so-gioi-han-co-nguong/rang/chay.sh AC-6
+    paths: [plugins/acceptance-gate/scripts/so-gioi-han.cjs, tests/scripts/so-gioi-han.test.mjs, _acceptance/so-gioi-han-co-nguong/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SG-06 quay-lai" (hồ sơ A có hàng mã K; hồ sơ B ghi mục mã K → hàng mới status song; --dem in «K … quay
+      lại 1»; hồ sơ C ghi lại → «quay lại 2»), "SG-06 sau-chet" (hàng của A chet, A ghi lại mã K → hàng song mới, đếm tăng, và
+      hàng ấy vào số song của lớp ở --dem), "SG-06 mang-sang" (A lượt sau có mục «<tiêu đề> (r1)» cùng tệp → không thêm hàng),
+      "SG-06-do khong-dem" (bản sao tính bộ đếm chỉ trong cùng hồ sơ → ca đỏ nêu «giới hạn quay lại không được đếm»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/so-gioi-han-co-nguong/rang/chay.sh AC-7
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, GUIDE.md, plugins/acceptance-gate/scripts/so-gioi-han.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/so-gioi-han.test.mjs, _acceptance/so-gioi-han-co-nguong/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SG-07 so-khoa" (mỗi khoá trong ba khoá có đúng một dòng SO_KHOA, đủ trường; `so-khoa.cjs --kiem`
+      trên gốc kho thoát 0; bảng GUIDE khớp từng byte bản `--bang`), "SG-07-do khoa-thieu" (bản sao sổ khoá gỡ dòng
+      known_limits.due_days → quét độ phủ đỏ nêu «sổ thiếu khoá: known_limits.due_days»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/so-gioi-han-co-nguong/rang/chay.sh AC-8
+    paths: [plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/scripts/so-gioi-han.cjs, plugins/feature-loop/skills/feature-loop/SKILL.md, tests/scripts/so-gioi-han.test.mjs, _acceptance/so-gioi-han-co-nguong/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SG-08 khong-khoa-byte" (gốc tạm không khai known_limits.* nhưng CÓ sổ ở đường mặc định với hàng
+      quá hạn và lớp vượt ngưỡng: HTML thẻ Cổng Bằng chứng dựng bằng bản kit của cây BẰNG từng byte HTML dựng bằng bản sao kit
+      (`git archive HEAD plugins/acceptance-gate`, trọn thư mục) đã xoá hẳn scripts/so-gioi-han.cjs, và không chứa «Sổ giới hạn»; bước rút từ SKILL thoát 0, stdout rỗng, băm cây không đổi), "SG-08 da-ky" (kho có khoá, hồ sơ đã ký có
+      hàng quá hạn → thẻ không có khối «Sổ giới hạn»), "SG-08-do khoi-luon-in" (bản sao gate-card bỏ điều kiện khoá → ca byte
+      đỏ nêu «thẻ đổi ở kho không khai khoá», sau khi bản lành xanh).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/so-gioi-han-co-nguong/rang/chay.sh AC-9
+    paths: [docs/research/known-limits-ledger.tsv, tests/scripts/so-gioi-han.test.mjs, tests/scripts/tcg-so-gioi-han.test.mjs, tests/plugins/run-tests.sh, _acceptance/so-gioi-han-co-nguong/rang/**]
+    expected: >
+      exit 0; dòng «ok» cho "SG-09 hang-cu" (blob sổ ở commit neo b243c9e2 — main ngay trước vòng — so với sổ HEAD: dòng 1 HEAD
+      = dòng 1 neo + «\tdue\titem_key»; n − 1 hàng dữ liệu của neo bằng từng byte n − 1 hàng dữ liệu đầu của HEAD, đúng thứ tự),
+      "SG-09 ben-doc" (tcg-so-gioi-han.test.mjs chạy thoát 0 trên cây này), "SG-09-do sua-hang-cu" (bản sao sổ đổi một ký tự
+      của hàng dữ liệu cũ → ca đỏ nêu «hàng cũ <id> đổi byte»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
