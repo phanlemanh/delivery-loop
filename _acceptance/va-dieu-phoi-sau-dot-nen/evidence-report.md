@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 626da2e2b20a1811e069a6ac5bb3442d544d3309
+verified_commit: 62aae8a41d851be1976319266a6ca9eb9e6717d8
 human_signoff: Phan Le Manh 2026-12-01
 ---
 
@@ -217,3 +217,7 @@ Round 2: REJECT — P179, GT-07 h. Returned to implementation.
 Round 3: BLOCKED — E10 đỏ hai ca đo giờ, mjs:2/3 quá 600 giây.
 Round 4: REJECT — P179. Returned to implementation.
 Round 5: PASS — E1-E9 carry-forward từ round 2, E10 từ round 4, suite xanh trên cây 626da2e2.
+
+### Re-pin lần 1 — 2026-12-01, do hoá cũ do gộp nhánh chính sau chữ ký
+run_id: repin-20261130T232926Z-89303
+sha: 62aae8a41d851be1976319266a6ca9eb9e6717d8 · suites: 11 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
