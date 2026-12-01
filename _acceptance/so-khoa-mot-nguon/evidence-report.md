@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 28148c9fa52754ef3c88780ad5c9c6eb5415c26e
+verified_commit: 859c2be45c310b3d01570803a4a13ac6e11eb403
 human_signoff: Phan Le Manh 2026-12-01
 ---
 
@@ -193,3 +193,7 @@ none — every multi-run eval is uniform (moi eval chay mot lan, deterministic).
 
 Round 1: lan cham dau BLOCKED vi tac tu AC-3 chet, thu lai thi REJECT vi phep do AC-10 va AC-4 chua do dung loi hua; sua thuoc o cac commit dd2ee60c va 28148c9f. Returned to implementation.
 Round 2: moi eval E1-E10 va moi lenh suite deu dat tren commit 28148c9f; verdict PASS.
+
+### Re-pin lần 1 — 2026-12-01, do sửa ca AC-9 cho máy CI không có kho tiêu thụ và vẽ lại bản đồ sau chữ ký
+run_id: repin-20261201T125610Z-38348
+sha: 859c2be45c310b3d01570803a4a13ac6e11eb403 · suites: 11 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
