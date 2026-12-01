@@ -42,7 +42,7 @@ evals:
     expected: >
       exit 0; dòng «ok» cho "SG-03 p179-xanh" (khối P179 rút từ run-tests.sh chạy trên gốc tạm đủ hàng → thoát 0, in «P179
       DUONG-OK»), "SG-03-do xoa-hang" (xoá một hàng có mã của hồ sơ X → P179 thoát khác 0 và in đúng «X thiếu hàng sổ cho mục
-      «<tiêu đề gốc>»»), "SG-03-do doi-cu" (hồ sơ Y mọi hàng thiếu mã, xoá một hàng → in «Y thiếu 1 hàng (đếm)»), "SG-03-do
+      «<tiêu đề gốc>»»), "SG-03-do doi-cu" (hồ sơ thời cũ Y mọi hàng thiếu mã, sổ ở thế khớp đúng số hàng = số mục, xoá một hàng của Y → in «quan hệ tổng vỡ — sổ n hàng < m mục»), "SG-03-do
       bat-bien" (ba bản sao tiêm: status lạ · chet thiếu closed_by · trung dup_of ma → ba thông điệp ghim riêng),
       "SG-03-do khong-khoa" (bản sao config gỡ known_limits.ledger → P179 thoát khác 0, in «không kiểm được sổ»).
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -98,7 +98,7 @@ evals:
     expected: >
       exit 0; dòng «ok» cho "SG-08 khong-khoa-byte" (gốc tạm không khai known_limits.* nhưng CÓ sổ ở đường mặc định với hàng
       quá hạn và lớp vượt ngưỡng: HTML thẻ Cổng Bằng chứng dựng bằng bản kit của cây BẰNG từng byte HTML dựng bằng bản sao kit
-      (`git archive HEAD plugins/acceptance-gate`, trọn thư mục) đã xoá hẳn scripts/so-gioi-han.cjs, và không chứa «Sổ giới hạn»; bước rút từ SKILL thoát 0, stdout rỗng, băm cây không đổi), "SG-08 da-ky" (kho có khoá, hồ sơ đã ký có
+      (chép trọn thư mục plugins/acceptance-gate của cây) đã xoá hẳn scripts/so-gioi-han.cjs, và không chứa «Sổ giới hạn»; bước rút từ SKILL thoát 0, stdout rỗng, băm cây không đổi), "SG-08 da-ky" (kho có khoá, hồ sơ đã ký có
       hàng quá hạn → thẻ không có khối «Sổ giới hạn»), "SG-08-do khoi-luon-in" (bản sao gate-card bỏ điều kiện khoá → ca byte
       đỏ nêu «thẻ đổi ở kho không khai khoá», sau khi bản lành xanh).
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
