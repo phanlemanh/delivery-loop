@@ -285,6 +285,8 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   kit 3.3.0: tám lỗi điều phối và chấm; làn ghim #139 đốt 44,9 phút vì cơ sở dữ liệu của dãy tắt.
 - `docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md` — 30/11 crm-onehub, vòng nâng kit 3.3.0 và số đo 284 lượt
   chấm tháng 11 ở ba kho: 26 % hồ sơ PASS lượt đầu; bộ test của kho chiếm 77 % thời gian S4; bốn hướng nghiệm chưa chọn.
+- `docs/plans/2026-12-01-hat-giong-ba-cho-ho-sau-dp9.md` — 01/12 Cổng Bằng chứng DP9: tám mục «mở hợp đồng mới» gom thành ba
+  lỗi của gói điều phối (gộp ngoài hàng bỏ qua uỷ quyền, ô đã quyết không tới worktree, phiên chết ở cổng không ghi danh lại).
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
