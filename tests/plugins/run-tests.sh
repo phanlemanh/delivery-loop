@@ -7108,6 +7108,19 @@ with tempfile.TemporaryDirectory() as d:
             # The lot dau nhay nguoc (dung hanh vi), nen truy nguon phai so voi
             # ban nguon DA LOT nhay — neu khong, "t1_skip_globs`.**" trong nguon
             # va "t1_skip_globs.**" tren the bi coi la bia ra.
+            # So quyet dinh la JSON — the in chuoi DA giai ma (\\s → \s, \" → "); so voi ban tho thi mot cau trich
+            # mang dau sao va gach cheo nguoc bi coi la bia (ho so so-gioi-han-co-nguong, luot cham 1).
+            dj = sd / "decisions.jsonl"
+            if dj.exists():
+                def chuoi(v):
+                    if isinstance(v, str): yield v
+                    elif isinstance(v, dict):
+                        for x in v.values(): yield from chuoi(x)
+                    elif isinstance(v, list):
+                        for x in v: yield from chuoi(x)
+                for l in dj.read_text(encoding="utf-8").splitlines():
+                    try: src += "\n" + "\n".join(chuoi(json.loads(l)))
+                    except ValueError: pass
             src = src + "\n" + src.replace("`", "")
             for gate in ("1", "2"):
                 out = card(js, slug, gate)

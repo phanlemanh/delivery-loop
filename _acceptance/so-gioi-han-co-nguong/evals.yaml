@@ -16,7 +16,10 @@ evals:
       nó → --write thêm đúng 3 hàng, tập item_key của 3 hàng BẰNG tập mã mục đọc bằng ooc.parse; chạy lần hai: băm sổ không
       đổi), "SG-01 chen-dau" (thêm một mục mới lên ĐẦU danh sách rồi --write → hàng mới mang mã của mục chèn đầu, không mã nào
       có hai hàng), "SG-01-do dem-so-luong" (bản sao tệp lệnh thay hàm khớp-theo-mã bằng đếm-số-lượng → ca chen-dau đỏ nêu
-      «mục thiếu hàng: <tiêu đề mục chèn đầu>», sau khi bản lành xanh trên cùng fixture).
+      «mục thiếu hàng: <tiêu đề mục chèn đầu>», sau khi bản lành xanh trên cùng fixture), "SG-01 trung-ma" (hai mục cùng
+      tiêu đề khác số dòng → 2 hàng, --kiem thoát 0) + "SG-01-do trung-ma" (bản sao gộp mục cùng mã → «hai mục cùng mã được 1
+      hàng»), "SG-01 doi-cu-tuoi" (hồ sơ có 2 hàng không mã, lượt mới chèn mục tươi đầu + hai mục (r1) → đúng một hàng có mã,
+      của mục tươi) + "SG-01-do doi-cu-tuoi" (bản sao bỏ xếp mục tươi → «mục tươi không nhận hàng»).
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -55,7 +58,9 @@ evals:
       exit 0; dòng «ok» cho "SG-04 han" (due_days 30, ghi ngày cố định D qua biến ngày của lệnh → cột due = D+30),
       "SG-04 the-qua-han" (dựng thẻ Cổng Bằng chứng thật bằng gate-card.js trên hồ sơ chưa ký của gốc tạm có một hàng song quá
       hạn, một chet quá hạn, một trung quá hạn, một song không due → HTML chứa id hàng song quá hạn và ngày hạn, không chứa ba id
-      kia), "SG-04-do bo-loc-trang-thai" (bản sao tệp lệnh bỏ điều kiện status song → ca đỏ nêu «hàng chet hiện là quá hạn»).
+      kia), "SG-04-do bo-loc-trang-thai" (bản sao tệp lệnh bỏ điều kiện status song → ca đỏ nêu «hàng chet hiện là quá hạn»),
+      "SG-04 loi-khoi" (sổ khai trỏ một thư mục → thẻ thoát 0 và khối có cờ «Không dựng được khối sổ giới hạn») +
+      "SG-04-do loi-khoi" (bản sao bỏ bắt lỗi trong khối → «thẻ sập khi sổ hỏng»).
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5

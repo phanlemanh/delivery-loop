@@ -1708,8 +1708,9 @@ if (DA_KHEP) {
 }
 // Sổ giới hạn (hồ sơ so-gioi-han-co-nguong): chỉ khi kho khai known_limits.ledger VÀ hồ sơ chưa có chữ ký NGƯỜI (hồ sơ
 // machine-cleared vẫn in — thẻ mốc đi làn V cần thấy lớp vượt ngưỡng). Nạp lười: khoá vắng thì không chạm mô-đun.
-if (/^known_limits:/m.test(read(path.join(root, '_acceptance', 'config.yaml'))) && !/^human_signoff:[ \t]*\S/m.test(report)) {
-  try { const k = require('./so-gioi-han.cjs').khoiThe(path.resolve(root), esc); if (k) P.push(k); } catch (e) { ghiLoi('so-gioi-han', 'khối sổ giới hạn', e); }
+if (/^known_limits:/m.test(read(path.join(root, '_acceptance', 'config.yaml'))) && !evidenceCore.chuKyThat(report).signed) {
+  // Lỗi khi dựng khối thành một cờ có tên NGAY trong khối (khoiThe tự bắt) — không im, không thêm chỗ bắt lỗi ở thẻ.
+  const k = require('./so-gioi-han.cjs').khoiThe(path.resolve(root), esc); if (k) P.push(k);
 }
 { const kd = khoiKhongDoc(); if (kd) P.push(kd); }
 P.push(DA_KHEP

@@ -112,9 +112,42 @@ test('SG-01 chen-dau', () => { assert.equal(kiemChenDau(), ''); });
 test('SG-01-do dem-so-luong', () => {
   assert.equal(kiemChenDau(), '', 'đối chứng dương');
   const g = saoGoi(); const t = path.join(g, 'scripts', 'so-gioi-han.cjs');
-  tiem(t, 'if (!phu.has(m.key) || quayLai) chuaPhu.push(m);', 'chuaPhu.push(m);', 'bỏ khớp theo mã');
+  tiem(t, 'const phu = !quayLai && (con.get(m.key) || 0) > 0;', 'const phu = false;', 'bỏ khớp theo mã');
   tiem(t, 'const khongMa = rowsSlug.filter(r => !r.item_key).length;', 'const khongMa = rowsSlug.length;', 'đếm mọi hàng');
   assert.equal(kiemChenDau(t), 'mục thiếu hàng: Mới chèn đầu');
+});
+
+// Hai mục cùng mã (cùng tiêu đề, khác số dòng) cần hai hàng — bên ghi và bên kiểm đếm như nhau (lượt chấm 1, phát hiện t5).
+function kiemTrungMa(tool) {
+  const kho = mkKho({ hoSo: { a: [muc('Lỗi X', 'a.js:12'), muc('Lỗi X', 'a.js:40')] } });
+  chay(kho, ['--slug', 'a', '--write'], { tool });
+  const n = hangCua(kho, 'a').length;
+  if (n !== 2) return `hai mục cùng mã được ${n} hàng`;
+  const k = chay(kho, ['--kiem'], { tool });
+  if (k.status !== 0) return `bộ kiểm đỏ sau khi bộ ghi báo đủ: ${k.stdout.trim()}`;
+  return '';
+}
+test('SG-01 trung-ma', () => { assert.equal(kiemTrungMa(), ''); });
+test('SG-01-do trung-ma', () => {
+  assert.equal(kiemTrungMa(), '', 'đối chứng dương');
+  const g = saoGoi(); const t = path.join(g, 'scripts', 'so-gioi-han.cjs');
+  tiem(t, '    const quayLai = ghi && m.moi && chetHet.has(m.key);', '    if (chuaPhu.some(x => x.key === m.key)) continue;\n    const quayLai = ghi && m.moi && chetHet.has(m.key);', 'gộp mục cùng mã');
+  assert.equal(kiemTrungMa(t), 'hai mục cùng mã được 1 hàng');
+});
+// Hồ sơ đời cũ (hàng không mã) lần đầu nhận hàng có mã: mục TƯƠI chèn đầu nhận hàng, mục mang sang (r1) đã có hàng cũ phủ.
+function kiemDoiCuTuoi(tool) {
+  const kho = mkKho({ hoSo: { c: [muc('N mới'), muc('A (r1)', 'src/a.ts'), muc('B (r1)', 'src/b.ts')] }, hang: [row('c#1', 'c'), row('c#2', 'c')] });
+  chay(kho, ['--slug', 'c', '--write'], { tool });
+  const keys = hangCua(kho, 'c').map(c => c[9]).filter(Boolean);
+  if (keys.length !== 1 || keys[0] !== 'N mới @ src/a.ts') return `mục tươi không nhận hàng: ${JSON.stringify(keys)}`;
+  return '';
+}
+test('SG-01 doi-cu-tuoi', () => { assert.equal(kiemDoiCuTuoi(), ''); });
+test('SG-01-do doi-cu-tuoi', () => {
+  assert.equal(kiemDoiCuTuoi(), '', 'đối chứng dương');
+  const g = saoGoi(); const t = path.join(g, 'scripts', 'so-gioi-han.cjs');
+  tiem(t, '...chuaPhu.filter(m => !m.moi), ...chuaPhu.filter(m => m.moi)]', '...chuaPhu]', 'bỏ xếp mục tươi');
+  assert.match(kiemDoiCuTuoi(t), /mục tươi không nhận hàng/);
 });
 
 // ══ AC-2 ═════════════════════════════════════════════════════════════════════════════════════════════
@@ -288,6 +321,23 @@ test('SG-04-do bo-loc-trang-thai', () => {
   assert.equal(kiemQuaHan(path.join(g, 'scripts', 'gate-card.js')), 'hàng chet hiện là quá hạn');
 });
 
+// Sổ không đọc được (đường khai là một thư mục) → khối hiện cờ có tên, thẻ không sập, khối không im biến mất.
+function kiemLoiKhoi(gc) {
+  const kho = mkKho({ the: {} });
+  fs.rmSync(path.join(kho, SO)); fs.mkdirSync(path.join(kho, SO));
+  const r = spawnSync(process.execPath, [gc || path.join(AG, 'scripts', 'gate-card.js'), '--root', kho, '--slug', 'demo'], { encoding: 'utf8' });
+  if (r.status !== 0) return `thẻ sập khi sổ hỏng (thoát ${r.status})`;
+  if (!r.stdout.includes('Không dựng được khối sổ giới hạn')) return 'sổ hỏng mà khối không có cờ';
+  return '';
+}
+test('SG-04 loi-khoi', () => { assert.equal(kiemLoiKhoi(), ''); });
+test('SG-04-do loi-khoi', () => {
+  assert.equal(kiemLoiKhoi(), '', 'đối chứng dương');
+  const g = saoGoi();
+  tiem(path.join(g, 'scripts', 'so-gioi-han.cjs'), '  try { d = dem(root, { ngay }); } catch (e) {', '  d = dem(root, { ngay }); if (false) {', 'bỏ bắt lỗi của khối');
+  assert.match(kiemLoiKhoi(path.join(g, 'scripts', 'gate-card.js')), /thẻ sập khi sổ hỏng/);
+});
+
 // ══ AC-5 ═════════════════════════════════════════════════════════════════════════════════════════════
 const NGUONG_L = 'class\tmax_song\nL\t2\n\nhong\tx\n';
 function maTranNguong(gc) {
@@ -316,7 +366,10 @@ test('SG-05 the-moc', () => {
     const html = the(mkKho({ hang, nguong: NGUONG_L, the: { status } }));
     assert.ok(html.includes('L: 3 / 2'), `thẻ mốc ${status} không in lớp vượt`);
   }
-  const daKy = the(mkKho({ hang, nguong: NGUONG_L, the: { status: 'signed-off', signoff: 'Phan Le Manh 2026-12-01' } }));
+  // Dòng chữ ký còn lời chú thích của khuôn báo cáo (chưa ai ký) không phải chữ ký (lượt chấm 1, phát hiện t4).
+  const chuThich = the(mkKho({ hang, nguong: NGUONG_L, the: { signoff: '         # Gate 2 — human writes "<name> <ISO date>" AFTER review' } }));
+  assert.ok(chuThich.includes('L: 3 / 2'), 'dòng chữ ký chỉ có chú thích bị coi là đã ký');
+  const daKy = the(mkKho({ hang, nguong: NGUONG_L, the: { signoff: 'Phan Le Manh 2026-12-01' } }));
   assert.ok(!daKy.includes('Sổ giới hạn'), 'đối chứng: hồ sơ có chữ ký người vẫn in khối');
 });
 test('SG-05-do lon-hon-bang', () => {
@@ -418,7 +471,7 @@ test('SG-08 khong-khoa-byte', () => {
   assert.equal(bamCay(kho), truoc, 'bước ghi ở kho không khai khoá');
 });
 test('SG-08 da-ky', () => {
-  const html = the(mkKho({ hang: HANG_HAN, the: { status: 'signed-off', signoff: 'Phan Le Manh 2026-12-01' } }));
+  const html = the(mkKho({ hang: HANG_HAN, the: { signoff: 'Phan Le Manh 2026-12-01' } }));
   assert.ok(!html.includes('Sổ giới hạn'), 'hồ sơ đã ký có khối sổ giới hạn');
 });
 test('SG-08-do khoi-luon-in', () => {

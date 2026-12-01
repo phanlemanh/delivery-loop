@@ -59,20 +59,22 @@ function mucCua(text) {
 // SỐ LƯỢNG phần còn lại — đúng nghĩa bộ sinh cũ. `ghi: true` (bên ghi): hàng `chet` không phủ một mục TƯƠI (không nhãn lượt)
 // cùng mã — giới hạn đã đóng mà lượt chấm nêu lại là giới hạn quay lại. Bên kiểm: mọi hàng phủ.
 function thieuCua(rowsSlug, muc, { ghi = false } = {}) {
-  const phu = new Set();
-  for (const r of rowsSlug) if (r.item_key) phu.add(r.item_key);
-  const chetHet = new Set([...phu].filter(k => rowsSlug.filter(r => r.item_key === k).every(r => r.status === 'chet')));
+  // Hàng mang mã phủ mục cùng mã THEO SỐ LƯỢNG (hai mục cùng mã cần hai hàng — đúng cách quan hệ tổng của bên kiểm đếm).
+  const con = new Map();
+  for (const r of rowsSlug) if (r.item_key) con.set(r.item_key, (con.get(r.item_key) || 0) + 1);
+  const chetHet = new Set([...con.keys()].filter(k => rowsSlug.filter(r => r.item_key === k).every(r => r.status === 'chet')));
   const chuaPhu = [];
-  const daXet = new Set();
   for (const m of muc.keyed) {
-    if (daXet.has(m.key)) continue; daXet.add(m.key);
     const quayLai = ghi && m.moi && chetHet.has(m.key);
-    if (!phu.has(m.key) || quayLai) chuaPhu.push(m);
+    const phu = !quayLai && (con.get(m.key) || 0) > 0;
+    if (phu) con.set(m.key, con.get(m.key) - 1); else chuaPhu.push(m);
   }
   const khongMa = rowsSlug.filter(r => !r.item_key).length;
   const canDem = chuaPhu.length + muc.demThem - khongMa;
   if (canDem <= 0) return [];
-  const ungVien = [...chuaPhu, ...Array.from({ length: muc.demThem }, () => null)];
+  // Hàng không mã (đời cũ) phủ theo SỐ LƯỢNG: chúng được tính cho mục không đọc được và mục MANG SANG trước; mục TƯƠI
+  // (không nhãn lượt — lượt chấm vừa nêu) nhận hàng mới trước (S4 chèn mục mới lên đầu, crm-onehub#375).
+  const ungVien = [...Array.from({ length: muc.demThem }, () => null), ...chuaPhu.filter(m => !m.moi), ...chuaPhu.filter(m => m.moi)];
   return ungVien.slice(-canDem);
 }
 
@@ -184,7 +186,11 @@ function dem(root, { ngay = ngayHomNay() } = {}) {
 
 // ── Khối thẻ Cổng Bằng chứng ───────────────────────────────────────────────────────────────────────────
 function khoiThe(root, esc, { ngay = ngayHomNay() } = {}) {
-  const d = dem(root, { ngay });
+  // Mọi lỗi khi đọc/đếm sổ thành một cờ có tên trong khối — khối không bao giờ im biến mất vì lỗi (luật xanh-phai-duoc-chung).
+  let d;
+  try { d = dem(root, { ngay }); } catch (e) {
+    return `<div data-khoi="so-gioi-han"><div class="lab">Sổ giới hạn</div><div class="flag fred">Không dựng được khối sổ giới hạn: ${esc(String((e && e.message) || e).split('\n')[0].slice(0, 200))}</div></div>`;
+  }
   if (!d) return '';
   const P = [];
   if (d.loi) P.push(`<div class="flag fwarn">Sổ giới hạn: ${esc(d.loi)}</div>`);

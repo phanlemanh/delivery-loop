@@ -7,10 +7,10 @@ AC="${1:?cách dùng: chay.sh AC-<n>}"
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 TEP="$ROOT/tests/scripts/so-gioi-han.test.mjs"
 case "$AC" in
-  AC-1) CA=("SG-01 ghi-theo-ma" "SG-01 chen-dau" "SG-01-do dem-so-luong") ;;
+  AC-1) CA=("SG-01 ghi-theo-ma" "SG-01 chen-dau" "SG-01-do dem-so-luong" "SG-01 trung-ma" "SG-01-do trung-ma" "SG-01 doi-cu-tuoi" "SG-01-do doi-cu-tuoi") ;;
   AC-2) CA=("SG-02 sau-luot-cham" "SG-02 commit-co-so" "SG-02 khong-khoa" "SG-02-do bo-buoc" "SG-02 con-moi" "SG-02 kho-kit") ;;
   AC-3) CA=("SG-03 p179-xanh" "SG-03-do xoa-hang" "SG-03-do doi-cu" "SG-03-do bat-bien" "SG-03-do khong-khoa") ;;
-  AC-4) CA=("SG-04 han" "SG-04 the-qua-han" "SG-04-do bo-loc-trang-thai") ;;
+  AC-4) CA=("SG-04 han" "SG-04 the-qua-han" "SG-04-do bo-loc-trang-thai" "SG-04 loi-khoi" "SG-04-do loi-khoi") ;;
   AC-5) CA=("SG-05 nguong" "SG-05 chua-khai" "SG-05 the-moc" "SG-05-do lon-hon-bang") ;;
   AC-6) CA=("SG-06 quay-lai" "SG-06 sau-chet" "SG-06 mang-sang" "SG-06-do khong-dem") ;;
   AC-7) CA=("SG-07 so-khoa" "SG-07-do khoa-thieu") ;;
