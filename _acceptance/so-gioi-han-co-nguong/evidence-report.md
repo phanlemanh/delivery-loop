@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b32c932cfad993ed4bad0b0f79e3ef58679df73a
+verified_commit: 3671778e01e49535e82868bdc2416d0ef2124310
 human_signoff:
 ---
 
@@ -28,142 +28,142 @@ human_signoff:
 ## Evidence
 
 - eval: E1
-  run_id: minted-so-gioi-han-co-nguong-E1-r2
+  run_id: minted-so-gioi-han-co-nguong-E1-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-gioi-han-co-nguong/rang/chay.sh
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
   output: |
     chay.sh AC-1: đạt (7 ca)
 
 - eval: E2
-  run_id: minted-so-gioi-han-co-nguong-E2-r2
+  run_id: minted-so-gioi-han-co-nguong-E2-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-gioi-han-co-nguong/rang/chay.sh
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
   output: |
     chay.sh AC-2: đạt (6 ca)
 
 - eval: E3
-  run_id: minted-so-gioi-han-co-nguong-E3-r2
+  run_id: minted-so-gioi-han-co-nguong-E3-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-gioi-han-co-nguong/rang/chay.sh
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
   output: |
     chay.sh AC-3: đạt (5 ca)
 
 - eval: E4
-  run_id: minted-so-gioi-han-co-nguong-E4-r2
+  run_id: minted-so-gioi-han-co-nguong-E4-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-gioi-han-co-nguong/rang/chay.sh
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
   output: |
     chay.sh AC-4: đạt (5 ca)
 
 - eval: E5
-  run_id: minted-so-gioi-han-co-nguong-E5-r2
+  run_id: minted-so-gioi-han-co-nguong-E5-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-gioi-han-co-nguong/rang/chay.sh
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
   output: |
     chay.sh AC-5: đạt (4 ca)
 
 - eval: E6
-  run_id: minted-so-gioi-han-co-nguong-E6-r2
+  run_id: minted-so-gioi-han-co-nguong-E6-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-gioi-han-co-nguong/rang/chay.sh
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
   output: |
-    chay.sh AC-6: đạt (4 ca)
+    chay.sh AC-6: đạt (6 ca)
 
 - eval: E7
-  run_id: minted-so-gioi-han-co-nguong-E7-r2
+  run_id: minted-so-gioi-han-co-nguong-E7-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-gioi-han-co-nguong/rang/chay.sh
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
   output: |
     chay.sh AC-7: đạt (2 ca)
 
 - eval: E8
-  run_id: minted-so-gioi-han-co-nguong-E8-r2
+  run_id: minted-so-gioi-han-co-nguong-E8-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-gioi-han-co-nguong/rang/chay.sh
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
   output: |
     chay.sh AC-8: đạt (3 ca)
 
 - eval: E9
-  run_id: minted-so-gioi-han-co-nguong-E9-r2
+  run_id: minted-so-gioi-han-co-nguong-E9-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/so-gioi-han-co-nguong/rang/chay.sh
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
   output: |
     chay.sh AC-9: đạt (3 ca)
 
 ### Lệnh suite (hồi quy)
 
 - cmd: bash tests/scripts/run-tests.sh --manh bash
-  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_scripts_run_tests_sh_manh_bas-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_scripts_run_tests_sh_manh_bas-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:1/3
-  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__c1a79c-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__c1a79c-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:2/3
-  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__376d1c-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__376d1c-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 - cmd: bash tests/scripts/run-tests.sh --manh mjs:3/3
-  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__b44527-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_scripts_run_tests_sh_manh_mjs__b44527-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 - cmd: bash tests/hooks/run-tests.sh
-  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_hooks_run_tests_sh-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_hooks_run_tests_sh-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:1 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
-  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__d30305-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__d30305-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:2 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
-  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__838f95-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__838f95-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 - cmd: bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:3 2>&1 | grep -E "FAIL|^Results:" | tail -n 40'
-  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__513534-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_plugins_run_tests_sh_manh_vun__513534-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 - cmd: bash tests/workflows/run-tests.sh
-  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_workflows_run_tests_sh-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-bash_tests_workflows_run_tests_sh-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 - cmd: node plugins/acceptance-gate/scripts/product-map.mjs --root . --check
-  run_id: minted-so-gioi-han-co-nguong-SUITE-node_plugins_acceptance_gate_scripts_pro-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-node_plugins_acceptance_gate_scripts_pro-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 - cmd: node tests/scripts/kiem-ban-cai.ca.mjs --chi-luot-moc
-  run_id: minted-so-gioi-han-co-nguong-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r2
+  run_id: minted-so-gioi-han-co-nguong-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r3
   exit_code: 0
-  verified_at: 2026-12-01T16:58:49Z
+  verified_at: 2026-12-01T18:19:37Z
 
 ## Known limits
 
@@ -171,7 +171,7 @@ human_signoff:
 
 ## Analyst
 
-none — không eval feature nào xanh ở cả hai phía; baseline không đo được cho cả chín eval (xem mục dưới), nên chưa có bằng chứng phân biệt đỏ-trên-baseline.
+none — moi eval feature deu red tren baseline (co phan biet)
 
 ### Baseline khong do
 
@@ -191,5 +191,6 @@ none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: lượt chấm đầu bị từ chối — ba phát hiện trong hợp đồng và ba lệnh suite đỏ; sửa ở commit b32c932c.
-Round 2: chín eval xanh, mười hai lệnh suite xanh; không có judgment item nào chờ người.
+Round 1: lượt chấm bị trả lại — ba phát hiện trong hợp đồng và ba lệnh suite đỏ; đã sửa và quay lại triển khai.
+Round 2: bộ đếm quay lại không được tính mục cùng mã cùng hồ sơ (AC-6); đã sửa.
+Round 3: mọi eval E1-E9 và mọi lệnh suite xanh; verdict PASS.

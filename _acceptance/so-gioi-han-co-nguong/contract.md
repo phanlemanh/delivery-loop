@@ -5,7 +5,7 @@ slug: so-gioi-han-co-nguong
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/acceptance-gate/scripts/ (so-gioi-han.cjs mới, gate-card.js, so-khoa.cjs) · plugins/feature-loop/skills/feature-loop/SKILL.md · tools/ · tests/ — không chạm t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Phan Le Manh
 approved_at: 2026-12-01
 design_doc: docs/superpowers/specs/2026-12-01-so-gioi-han-co-nguong-design.md
@@ -111,3 +111,13 @@ Số đời thật (năm vòng/tám ngày vấp P179) đọc lại ở vòng k�
 - Ngoại lệ có tên (LUAT §7 của đợt moc-b-2911): dòng đầu của `docs/research/known-limits-ledger.tsv` — tệp `bao_ve`, chỉ thêm
   dòng — đổi để thêm hai tên cột; mọi hàng dữ liệu giữ từng byte (AC-9). Chủ kho xác nhận ở Cổng Phạm vi.
 - CỘNG (ADR 0018, LUAT §5): ba khoá cấu hình mới + khối thẻ + tệp lệnh mới trong lõi — chủ kho phê ở Cổng Phạm vi.
+- Ngoài-1 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Trong một tình huống hiếm, khi sổ có hai dòng cùng một giới hạn của cùng một hồ sơ và cả hai đã được đóng, thẻ Cổng Bằng chứng có thể ghi «Giới hạn quay lại: 1 mã» dù không có lượt chấm nào nêu lại giới hạn đó. Người đọc thẻ có thể hiểu nhầm là có giới hạn quay lại. — `plugins/acceptance-gate/scripts/so-gioi-han.cjs`
+- Ngoài-2 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Nếu tệp sổ giới hạn hỏng hoặc thiếu ở một kho có khai khoá, thẻ Cổng Bằng chứng có thể sập hẳn thay vì chỉ báo khối sổ lỗi. Kho không dùng sổ không bị ảnh hưởng. — `plugins/acceptance-gate/scripts/gate-card.js`
+- Ngoài-3 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Một ca kiểm thử có thể báo xanh dù thẻ sập vì lý do khác với lý do dự kiến, nên bộ kiểm tra kém nhạy hơn vẻ ngoài. Người dùng cuối không thấy gì khác. — `tests/scripts/so-gioi-han.test.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Một ca kiểm thử không phân biệt được hai kiểu hỏng khác nhau của việc ghi sổ, nên có thể báo đỏ vì lý do sai. Người dùng cuối không thấy ảnh hưởng. — `tests/scripts/so-gioi-han.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Nếu khuôn báo cáo đổi lời chú thích chữ ký, một ca kiểm thử vẫn xanh trên bản chép cũ và có thể không bắt được việc thẻ coi báo cáo chưa ký là đã ký. — `tests/scripts/so-gioi-han.test.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Nếu ai đó gõ tên hồ sơ lạ (có dấu chấm chấm hoặc gạch chéo), lệnh có thể đọc một tệp ngoài thư mục hồ sơ và ghi một hàng rác vào sổ. Chỉ xảy ra khi chủ kho tự gõ sai tên. — `plugins/acceptance-gate/scripts/so-gioi-han.cjs`
+- Ngoài-7 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Kho nào đặt sổ giới hạn ở chỗ không được miễn trừ sẽ thấy bằng chứng vừa chấm bị coi là cũ sau mỗi lượt, phải chấm lại không cần thiết. Kho kit và kho không khai sổ không bị ảnh hưởng. — `plugins/feature-loop/skills/feature-loop/SKILL.md`
+- Ngoài-8 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Cách tính mã mục của sổ được chép ở nhiều chỗ, nếu sau này một chỗ đổi mà chỗ kia không đổi thì sổ có thể lặng lẽ lệch khỏi bộ định tuyến. Hôm nay chưa lệch. — `plugins/acceptance-gate/scripts/so-gioi-han.cjs`
+- Ngoài-9 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Khi kho khai tệp ngưỡng nhưng gõ sai đường hoặc tệp mất, thẻ vẫn báo là chưa khai ngưỡng nên người đọc không biết phải sửa đường dẫn. — `plugins/acceptance-gate/scripts/so-gioi-han.cjs`
+- Ngoài-10 (máy định tuyến 2026-12-01, đề xuất S4 known-limits): Một phép kiểm tự động cho vế mục mang sang lượt sau có thể vẫn xanh dù bộ ghi sổ bị hỏng, nên một lỗi ở đó có thể lọt mà không ai thấy. — `tests/scripts/so-gioi-han.test.mjs`
