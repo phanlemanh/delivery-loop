@@ -54,9 +54,10 @@ const NHAT = [
   ['quet-tra-da-xoa', SCAN, 'ngoaiGit: bd.ngoaiGit, khoaSai', 'ngoaiGit: false, khoaSai', 'TCG-5-bat', 'da-xoa'],
   ['quet-doc-khoa-rieng', SCAN, 'const bd = banDo(cfgRead.t);', "const bd = { ngoaiGit: /ngoai_git: true\\s*$/m.test(cfgRead.t || ''), loi: null };", 'TCG-5-dang', 'start-scan, dang nhay'],
   ['bo-so-goc', 'plugins/feature-loop/scripts/s4-args.mjs', 'if (resolveConfigKey(cfgGoc, khoa) || khacDung(khoa)) continue;', 'if (khacDung(khoa)) continue;', 'TCG-8-2', 'config:executors.script.cu'],
-  ['ghi-de-hang-cu', 'tools/so-gioi-han.mjs', "writeFileSync(soP, (so.endsWith('\\n') ? so : so + '\\n') + moi.join('\\n') + '\\n');", "writeFileSync(soP, so.split('\\n').slice(0, 1).join('\\n') + '\\n' + moi.join('\\n') + '\\n');", 'TCG-9-them', 'hang cu bi doi'],
-  ['them-khi-du', 'tools/so-gioi-han.mjs', 'if (thieu <= 0) return', 'if (thieu < 0) return', 'TCG-9-lai', 'chay lan hai doi byte'],
-  ['dem-nham-slug', 'tools/so-gioi-han.mjs', 'const cua = hangs.filter(c => c[1] === slug);', 'const cua = hangs.filter(c => c[1].startsWith(slug));', 'TCG-9-slug', 'dem nham hang cua ho so ten gan'],
+  // Từ hồ sơ so-gioi-han-co-nguong thân bộ sinh nằm ở lõi; tools/so-gioi-han.mjs chỉ còn móc.
+  ['ghi-de-hang-cu', 'plugins/acceptance-gate/scripts/so-gioi-han.cjs', "fs.writeFileSync(soP, (so.endsWith('\\n') ? so : so + '\\n') + them.join('\\n') + '\\n');", "fs.writeFileSync(soP, so.split('\\n').slice(0, 1).join('\\n') + '\\n' + them.join('\\n') + '\\n');", 'TCG-9-them', 'hang cu bi doi'],
+  ['them-khi-du', 'plugins/acceptance-gate/scripts/so-gioi-han.cjs', 'if (!thieu.length) return', 'if (false) return', 'TCG-9-lai', 'chay lan hai doi byte'],
+  ['dem-nham-slug', 'plugins/acceptance-gate/scripts/so-gioi-han.cjs', 'const cua = rows.filter(r => r.slug === slug);\n  const thieu', 'const cua = rows.filter(r => r.slug.startsWith(slug));\n  const thieu', 'TCG-9-slug', 'dem nham hang cua ho so ten gan'],
   ['moc-moi-tep', 'tools/so-gioi-han.mjs', 'review-findings\\.md$/); if (!m) return;', '[\\w.-]+$/); if (!m) return;', 'TCG-9-moc', 'moc chay cho tep khac'],
   ['day-khi-khong-doi', PM, '=== cay) return { code: 0', '=== cay && false) return { code: 0', 'TCG-11-lai', 'day lai khi view khong doi'],
   ['day-nhanh-mac-dinh', PM, 'if (bd.nhanhVe === macDinh) return { code: 2', 'if (false) return { code: 2', 'TCG-11-khoa', 'đã đẩy hai view lên nhánh main'],

@@ -1373,3 +1373,10 @@ tri_thuc:
 # Gói đợt của gói dieu-phoi (plugins/dispatch/README.md): `{ten}` thay bằng tên đợt khi mở bằng /dispatch:open.
 dieu_phoi:
   goi_dot: docs/plans/dot-{ten}
+
+# Sổ giới hạn đã biết (hồ sơ so-gioi-han-co-nguong, hàng DL5; chủ kho duyệt 01/12: hạn 30 ngày, ngưỡng đóng băng theo số
+# hàng sống lúc gộp). Có khoá thì lượt chấm tự ghi hàng sổ theo mã mục, P179 so theo hồ sơ, thẻ Cổng Bằng chứng in khối sổ.
+known_limits:
+  ledger: docs/research/known-limits-ledger.tsv
+  thresholds: docs/research/known-limits-thresholds.tsv
+  due_days: 30

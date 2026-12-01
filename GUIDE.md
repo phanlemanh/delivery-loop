@@ -2103,6 +2103,9 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `dieu_phoi.lich_su` (config.yaml) | — (đề nghị đổi: `dispatch.history`) | Khai báo của kho | Lịch sử đợt mà lệnh kiểm chuyển đọc. |
 | `ban_do.ngoai_git` (config.yaml) | — (đề nghị đổi: `product_map.outside_git`) | Người quyết | Bản đồ sản phẩm sống ngoài git (nhánh riêng do CI ghi) thay vì commit cùng chữ ký. |
 | `ban_do.nhanh_ve` (config.yaml) | — (đề nghị đổi: `product_map.branch`) | Khai báo của kho | Nhánh CI ghi bản đồ khi ban_do.ngoai_git bật. |
+| `known_limits.ledger` (config.yaml) | — | Khai báo của kho | Đường tới sổ giới hạn đã biết (TSV); có thì lượt chấm tự ghi hàng cho mục known-limits và thẻ Cổng Bằng chứng in khối «Sổ giới hạn» — vắng thì không bước nào đọc hay ghi sổ. |
+| `known_limits.thresholds` (config.yaml) | — | Chính sách rủi ro | Bảng ngưỡng theo lớp (TSV class·max_song): lớp có số hàng sống vượt ngưỡng được in trên thẻ Cổng Bằng chứng. |
+| `known_limits.due_days` (config.yaml) | — | Chính sách rủi ro | Số ngày từ lúc ghi hàng sổ tới hạn; hàng còn sống quá hạn hiện trên thẻ Cổng Bằng chứng kế. |
 | `nhanh_chinh` (dieu-phoi.config.json) | — | Khai báo của kho | Nhánh chính của kho mà đợt gộp vào. |
 | `tick_giay` (dieu-phoi.config.json) | — | Khai báo của kho | Chu kỳ giây của bộ phát lịch. |
 | `han_thue_phut` (dieu-phoi.config.json) | — | Khai báo của kho | Hạn thuê khoá theo loại lượt (s4, ghim-lai, duong-nen, merge). |

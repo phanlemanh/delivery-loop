@@ -1,0 +1,20 @@
+{
+  "feature_plain": "Khi một lượt chấm sinh mục «ghi vào giới hạn đã biết», máy tự thêm hàng sổ cho đúng mục ấy, nên lượt chấm kế và CI sau chữ ký thôi đỏ vì sổ thiếu hàng; sổ có thêm hạn cho từng hàng, ngưỡng cho từng lớp và đếm số lần một giới hạn quay lại — thẻ ký in ra hàng quá hạn và lớp phình.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ thêm đúng một hàng sổ cho mỗi mục giới hạn mới, khớp theo tên mục chứ không theo số lượng — mục chèn lên đầu danh sách vẫn được hàng của chính nó, chạy lại không đổi gì."},
+    {"id": "AC-2", "p": "Sẽ tự ghi hàng sổ ngay sau mỗi lượt chấm, trước khi commit gói bằng chứng, không ai phải chạy tay; bằng chứng vừa chấm vẫn còn mới; kho kit bật sẵn ba khoá."},
+    {"id": "AC-3", "p": "Sẽ làm bộ kiểm sổ (P179) đỏ đúng tên hồ sơ và tên mục khi thiếu hàng; hồ sơ đời cũ giữ phép so tổng như hôm nay; kho không khai sổ thì đỏ, không xanh im."},
+    {"id": "AC-4", "p": "Sẽ ghi hạn cho mỗi hàng mới (ngày ghi + số ngày đã khai) và in hàng còn sống đã quá hạn lên thẻ ký của hồ sơ kế tiếp."},
+    {"id": "AC-5", "p": "Sẽ in lên thẻ ký (kể cả thẻ mốc phát hành) lớp nào có số hàng sống vượt ngưỡng đã khai, dạng «lớp: số / ngưỡng»; chưa khai ngưỡng thì in một dòng vàng."},
+    {"id": "AC-6", "p": "Sẽ đếm số lần một giới hạn quay lại (xuất hiện ở hồ sơ khác, hoặc trở lại sau khi đã đóng); hàng quay lại vẫn là hàng sống nên vẫn vào hạn và ngưỡng."},
+    {"id": "AC-7", "p": "Sẽ ghi ba khoá cấu hình mới vào sổ khoá một nguồn bằng tên tiếng Anh, và bảng khoá trong GUIDE khớp."},
+    {"id": "AC-8", "p": "Sẽ KHÔNG đổi một byte nào của thẻ ở kho không khai sổ giới hạn; hồ sơ đã ký giữ thẻ như cũ."},
+    {"id": "AC-9", "p": "Sẽ giữ nguyên từng byte 1 518 hàng cũ của sổ; chỉ dòng tiêu đề thêm hai tên cột (hạn, mã mục)."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "Không xếp lại lớp cho 571 hàng «khác» hay điền hạn cho hàng cũ — sổ chỉ thêm dòng, xếp lại là việc người."},
+    {"id": "OOS-2", "p": "Không ghi hàng ở bước máy định tuyến hay bước ký — hàng sinh từ đề xuất ở lượt chấm, đúng thứ bộ kiểm sổ đếm."},
+    {"id": "OOS-3", "p": "Không đưa sổ giới hạn vào khuôn khởi tạo của kho tiêu thụ — khoá vắng là mặc định."},
+    {"id": "OOS-4", "p": "Không đổi khuôn tệp phát hiện của lượt chấm hay khuôn mục ngoài hợp đồng."}
+  ]
+}

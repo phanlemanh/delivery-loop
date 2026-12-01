@@ -7108,6 +7108,19 @@ with tempfile.TemporaryDirectory() as d:
             # The lot dau nhay nguoc (dung hanh vi), nen truy nguon phai so voi
             # ban nguon DA LOT nhay — neu khong, "t1_skip_globs`.**" trong nguon
             # va "t1_skip_globs.**" tren the bi coi la bia ra.
+            # So quyet dinh la JSON — the in chuoi DA giai ma (\\s → \s, \" → "); so voi ban tho thi mot cau trich
+            # mang dau sao va gach cheo nguoc bi coi la bia (ho so so-gioi-han-co-nguong, luot cham 1).
+            dj = sd / "decisions.jsonl"
+            if dj.exists():
+                def chuoi(v):
+                    if isinstance(v, str): yield v
+                    elif isinstance(v, dict):
+                        for x in v.values(): yield from chuoi(x)
+                    elif isinstance(v, list):
+                        for x in v: yield from chuoi(x)
+                for l in dj.read_text(encoding="utf-8").splitlines():
+                    try: src += "\n" + "\n".join(chuoi(json.loads(l)))
+                    except ValueError: pass
             src = src + "\n" + src.replace("`", "")
             for gate in ("1", "2"):
                 out = card(js, slug, gate)
@@ -8920,59 +8933,63 @@ print('P177 LOP-BANG-MUTANT-OK (xoa hang / them hang bia / mien tru chet / xoa m
 P177PY
 
 
-run "P179 [MBC] E6 ledger known-limits: dem tu corpus + bat bien hang + quan he >=" \
+run "P179 [MBC] E6 ledger known-limits: so-gioi-han --kiem (theo ma / theo tong) + bat bien hang" \
   python3 - "$ROOT" <<'P179PY'
-import re, sys, pathlib
+# Ho so so-gioi-han-co-nguong: P179 goi MOT bo kiem — plugins/acceptance-gate/scripts/so-gioi-han.cjs --kiem — thay phep
+# dem rieng. Ho so thoi moi (co hang mang item_key) so theo tung ho so va goi ten muc thieu; ho so thoi cu giu quan he
+# tong «so >= corpus»; ba bat bien hang (enum, chet->closed_by, trung->dup_of co that). Doi so 2 (tuy chon) = tep lenh
+# cua cay dang kiem khi goc kiem la goc tam.
+import re, sys, shutil, subprocess, tempfile, pathlib
 root = pathlib.Path(sys.argv[1])
+TOOL = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else root/'plugins/acceptance-gate/scripts/so-gioi-han.cjs'
 LEDGER = root/'docs/research/known-limits-ledger.tsv'
 def count_corpus(acc_dir):
     n = 0
     for f in sorted(acc_dir.glob('*/review-findings.md')):
         n += len(re.findall(r'Đề xuất:\s*known-limits', f.read_text()))
     return n
-def measure(ledger_text, corpus_count):
-    rows = [l.split('\t') for l in ledger_text.strip().split('\n')[1:]]
-    errs = []
-    if len(rows) < corpus_count:
-        errs.append(f'quan he >= vo: ledger {len(rows)} dong < corpus {corpus_count} muc')
-    ids = {r[0] for r in rows}
-    for r in rows:
-        rid, status, closed_by, dup_of = r[0], r[4], r[5], r[6]
-        if status not in ('song', 'chet', 'trung'): errs.append(f'{rid}: status la "{status}" ngoai enum')
-        if status == 'chet' and not closed_by.strip(): errs.append(f'{rid}: chet thieu closed_by')
-        if status == 'trung':
-            if not dup_of.strip(): errs.append(f'{rid}: trung thieu dup_of')
-            elif dup_of not in ids: errs.append(f'{rid}: dup_of tro id ma "{dup_of}"')
-    return errs
+def kiem(r):
+    p = subprocess.run(['node', str(TOOL), '--root', str(r), '--kiem'], capture_output=True, text=True)
+    return p.returncode, p.stdout + p.stderr
 # DOI CHUNG DUONG CHO BO DEM: ho so da biet co muc phai dem > 0
 known = count_corpus(root/'_acceptance')
 one = len(re.findall(r'Đề xuất:\s*known-limits', (root/'_acceptance/stop-patching-law/review-findings.md').read_text()))
 assert one > 0, 'bo dem tra 0 tren ho so DA BIET co muc — bo dem hong, khong phai corpus rong'
 assert known >= one, 'tong corpus be hon mot ho so — bo dem hong'
+rc, out = kiem(root)
+assert rc == 0, 'ban that do oan:\n' + out + ' — chạy: node plugins/acceptance-gate/scripts/so-gioi-han.cjs --root . --slug <slug> --write cho hồ sơ vừa thêm mục (hồ sơ so-gioi-han-co-nguong)'
+m = re.search(r'P179: (\d+) hồ sơ theo mã · (\d+) hồ sơ theo tổng · (\d+) hàng', out)
+assert m and int(m.group(1)) + int(m.group(2)) > 0, 'phep do rong: ' + out
+print('P179 DUONG-OK ' + m.group(0))
 text = LEDGER.read_text()
-errs = measure(text, known)
-assert not errs, 'ban that do oan: ' + '; '.join(errs) + ' — chạy: node tools/so-gioi-han.mjs --slug <slug> --write cho hồ sơ vừa thêm mục (hồ sơ tep-chung-khong-chan-gop)'
-print('P179 DUONG-OK')
 lines = text.strip().split('\n')
-def mut(transform):
-    return measure(transform(text), known)
+# Mutant chay CHINH --kiem tren ban sao goc (config + moi review-findings + so) — doi chung duong tren ban sao truoc.
+tmp = pathlib.Path(tempfile.mkdtemp(prefix='p179-'))
+for f in (root/'_acceptance').glob('*/review-findings.md'):
+    d = tmp/'_acceptance'/f.parent.name; d.mkdir(parents=True, exist_ok=True); shutil.copy(f, d/'review-findings.md')
+shutil.copy(root/'_acceptance/config.yaml', tmp/'_acceptance/config.yaml')
+(tmp/'docs/research').mkdir(parents=True, exist_ok=True)
+def mut(new_text):
+    (tmp/'docs/research/known-limits-ledger.tsv').write_text(new_text)
+    return kiem(tmp)
+rc0, o0 = mut(text)
+assert rc0 == 0, 'doi chung tren ban sao do: ' + o0
+def doi_cot(i, c, v):
+    cols = lines[i].split('\t'); cols[c] = v
+    return '\n'.join(lines[:i] + ['\t'.join(cols)] + lines[i+1:]) + '\n'
 chet_i = next(i for i, l in enumerate(lines) if l.split('\t')[4:5] == ['chet'])
-cols = lines[chet_i].split('\t'); cols[5] = ''
-e1 = measure('\n'.join(lines[:chet_i] + ['\t'.join(cols)] + lines[chet_i+1:]), known)
-assert any('chet thieu closed_by' in x for x in e1), 'mutant xoa closed_by khong do ghim bat bien: ' + repr(e1)
+r1, o1 = mut(doi_cot(chet_i, 5, ''))
+assert r1 != 0 and 'chet thieu closed_by' in o1, 'mutant xoa closed_by khong do ghim bat bien: ' + o1[-300:]
 trung_i = next(i for i, l in enumerate(lines) if l.split('\t')[4:5] == ['trung'])
-cols = lines[trung_i].split('\t'); cols[6] = 'id-ma#999'
-e2 = measure('\n'.join(lines[:trung_i] + ['\t'.join(cols)] + lines[trung_i+1:]), known)
-assert any('id ma' in x for x in e2), 'mutant dup_of id ma khong do: ' + repr(e2)
-cols = lines[1].split('\t'); cols[4] = 'zombie'
-e3 = measure('\n'.join([lines[0], '\t'.join(cols)] + lines[2:]), known)
-assert any('ngoai enum' in x for x in e3), 'mutant status la khong do: ' + repr(e3)
-# Xoa XUONG DUOI so dem (S4-r1: xoa dung 1 dong chi vo khi rows == known chinh
-# xac hom nay — ledger duoc phep la sieu tap that su theo quan he >=, luc do
-# mutant het trip va case do oan voi thong diep sai vat).
-e4 = measure('\n'.join(lines[:known]), known)
-assert any('quan he >=' in x for x in e4), 'mutant xoa xuong duoi so dem khong do quan he >=: ' + repr(e4)
-print('P179 MUTANT-OK (closed_by, dup_of ma, enum, quan he >= deu do ghim ten bat bien)')
+r2, o2 = mut(doi_cot(trung_i, 6, 'id-ma#999'))
+assert r2 != 0 and 'id ma' in o2, 'mutant dup_of id ma khong do: ' + o2[-300:]
+r3, o3 = mut(doi_cot(1, 4, 'zombie'))
+assert r3 != 0 and 'ngoai enum' in o3, 'mutant status la khong do: ' + o3[-300:]
+# Xoa XUONG DUOI so dem — quan he tong cua ho so thoi cu phai vo.
+r4, o4 = mut('\n'.join(lines[:known]) + '\n')
+assert r4 != 0 and 'quan hệ tổng vỡ' in o4, 'mutant xoa xuong duoi so dem khong do quan he tong: ' + o4[-300:]
+shutil.rmtree(tmp, ignore_errors=True)
+print('P179 MUTANT-OK (closed_by, dup_of ma, enum, quan he tong deu do ghim ten bat bien)')
 
 # ── AC-1: bon lop loi moi phai co dong SONG trong so + NEO truy duoc ────────
 # Chan nay khong tu dung: no la ve NGUON de banh coc LOP-BANG (P177) co cai ma
