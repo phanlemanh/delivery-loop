@@ -408,7 +408,15 @@ function kiemKhongKhoa(gc = path.join(AG, 'scripts', 'gate-card.js')) {
   if (a.includes('Sổ giới hạn')) return 'thẻ có khối sổ ở kho không khai khoá';
   return '';
 }
-test('SG-08 khong-khoa-byte', () => { assert.equal(kiemKhongKhoa(), ''); });
+test('SG-08 khong-khoa-byte', () => {
+  assert.equal(kiemKhongKhoa(), '');
+  // Vế «bước sau lượt chấm im» của AC-8: kho không khai khoá mà CÓ sổ ở đường mặc định — bước rút từ SKILL không in, không ghi.
+  const kho = mkKho({ khoa: false, hang: HANG_HAN, hoSo: { b: [muc('Mục một')] } });
+  const truoc = bamCay(kho);
+  const r = chaySkill(kho, 'b');
+  assert.equal(r.status, 0, r.stderr); assert.equal(r.stdout, '', 'bước in chữ ở kho không khai khoá');
+  assert.equal(bamCay(kho), truoc, 'bước ghi ở kho không khai khoá');
+});
 test('SG-08 da-ky', () => {
   const html = the(mkKho({ hang: HANG_HAN, the: { status: 'signed-off', signoff: 'Phan Le Manh 2026-12-01' } }));
   assert.ok(!html.includes('Sổ giới hạn'), 'hồ sơ đã ký có khối sổ giới hạn');
