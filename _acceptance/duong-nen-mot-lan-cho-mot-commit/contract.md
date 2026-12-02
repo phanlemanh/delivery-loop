@@ -5,7 +5,7 @@ slug: duong-nen-mot-lan-cho-mot-commit
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-02-duong-nen-mot-lan-cho-mot-commit-design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-02T13:26:34Z
@@ -110,3 +110,8 @@ Bỏ quét bằng skill `morphological-scan` — dòng sổ `descope` «bỏ cov
   của chính vòng ghi `doc_lai` khác `khong`.
 - Giới hạn đã khai: Gate 1.5 của vòng T3 là bản tóm kế hoạch trong hội thoại, không có thẻ máy dựng — dòng đỏ của nền ở
   đó dựa vào chỉ dẫn của SKILL. Ngưỡng mở lại: ≥1 vòng T3 duyệt kế hoạch khi tệp nền đỏ mà bản tóm không nêu.
+- Ngoài-1 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Trên thẻ ký cuối, khối nền hạ tầng có thể hiện trước phần ý định ban đầu, nên người ký thấy thứ tự khác dự kiến. Thông tin vẫn đủ, chỉ lệch thứ tự đọc. — `plugins/acceptance-gate/scripts/gate-card.js`
+- Ngoài-2 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Thẻ của hồ sơ máy đã tự thông cổng có thể hiện thêm khối nền hạ tầng mà trước đây không có. Người dùng thấy thêm một khối thông tin, không mất dữ liệu. — `plugins/acceptance-gate/scripts/gate-card.js`
+- Ngoài-3 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Nếu tệp kết quả dùng chung bị ghi sai hoặc cố ý chèn nội dung lạ, tệp nền của hồ sơ khác có thể bị hỏng. Điều này chỉ xảy ra khi ai đó ghi tay vào thư mục dùng chung của kho. — `plugins/feature-loop/scripts/duong-nen.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Khi kho gặp lỗi khi kiểm trạng thái, hệ thống có thể coi cây là sạch và dùng lại kết quả test cũ hoặc ghi kết quả từ cây đang sửa dở cho các bản làm việc khác. Ca này hiếm. — `plugins/feature-loop/scripts/duong-nen.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Kiểm tra chân lưới chạy lại chỉ nhìn dòng thông báo, nên có thể không phát hiện nếu bước này bị bỏ qua mà vẫn in thông báo. Người dùng có thể tin sai rằng lưới đã chạy. — `tests/scripts/duong-nen-doc-lai.test.mjs`
