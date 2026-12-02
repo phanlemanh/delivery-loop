@@ -5,7 +5,7 @@ slug: bo-test-im-truoc-ho-so-cua-vong
 owner: phanlemanh@gmail.com
 risk_tier: T2      # chỉ tests/scripts/mirror-sync-grandfather.mjs + tests/scripts/lan-status-not-run.test.mjs + hồ sơ — không chạm lib/**, hooks, lưới trước-gộp, plugins/
 surfaces: [cli]
-status: implemented
+status: machine-cleared
 design_doc: _acceptance/bo-test-im-truoc-ho-so-cua-vong/design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-02T13:26:25Z
@@ -86,3 +86,5 @@ Ba vế của ngưỡng ở ô cơ hội, mỗi vế một thước — số in 
 - Cân trên mọi kho: không tệp `plugins/` nào đổi; kho tiêu thụ nhận engine như cũ từng byte.
 - Lệnh của hồ sơ: `bash _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/chay.sh <ca,…>` — đỏ khi thiếu dòng
   `PASS: [<ca>]` của bất kỳ ca nào.
+- Ngoài-1 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Nếu một hồ sơ có phần đầu viết lệch chuẩn một chút (dòng trống đầu, khoảng trắng thừa, trạng thái bọc nháy), bộ lọc không nhận ra trạng thái và lặng lẽ quét lại báo cáo cũ. Lỗi cũ có thể quay lại mà không báo gì. Hiện chưa hồ sơ thật nào viết như vậy. — `tests/scripts/mirror-sync-grandfather.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-02, đề xuất S4 known-limits): Lời mô tả ở đầu tệp vẫn nói chỉ che hồ sơ có tên, trong khi thực tế còn bỏ qua cả hồ sơ chưa chấm xong theo trạng thái. Người đọc sau có thể hiểu sai phạm vi che và tưởng hồ sơ mới đỏ nào cũng bị bắt. — `tests/scripts/mirror-sync-grandfather.mjs`
