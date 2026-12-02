@@ -12,11 +12,11 @@ Nguồn: `do-dong-1.md` (lệnh `_acceptance/release-3-1-1/do-dong-1.sh <hồ s�
 | `anh-ui-check-tren-the-ky` | 7 g 45 | 0 g 12 | 1 | rỗng |
 | `va-dieu-phoi-sau-dot-nen` | 13 g 55 | 1 g 34 | 1 | rỗng |
 | `so-khoa-mot-nguon` | 7 g 16 | 1 g 56 | 1 | rỗng |
-| `so-gioi-han-co-nguong` | 4 g 32 | 0 g 11 | 0 | rỗng |
+| `so-gioi-han-co-nguong` | 4 g 32 | 0 g 11 | 0 | 11 phút |
 
 Trung vị làm-xong → ký **7 g 30**; ký → gộp **0 g 53**. Ký chưa gộp lúc cắt: **0**.
 
-Bộ đo `do-gop.mjs` của kit (dòng `{"ky_luc":null,…}` trong `do-dong-1.md`) trả rỗng ở cả bốn hồ sơ; sự kiện `hang-gop` của
+Bộ đo `do-gop.mjs` của kit (dòng `{"ky_luc":…}` cuối mỗi bảng của `do-dong-1.md`) trả rỗng ở ba hồ sơ đầu và 11 phút ở `so-gioi-han-co-nguong`; sự kiện `hang-gop` của
 gói điều phối ghi rỗng ở ba hàng (AN1, DP9, V2a) và 11 phút ở DL5 — báo cáo đợt `moc-b-2911`, mục «Số đo cho hồ sơ Mốc B».
 Số đếm tay của báo cáo đợt từ giờ commit: 13′ · 94′ · 117′ · 11′ (trung vị 54′) — lệch `do-dong-1.sh` một phút ở hai
 hàng vì làm tròn. Tổng đợt từ mở tới gộp hàng cuối: 35 giờ 25 phút (báo cáo đợt).
@@ -51,7 +51,7 @@ Sổ chạy có 14 dòng phán quyết; báo cáo đợt đếm 13 lượt (6 PA
 `so-khoa-mot-nguon` là một lượt. Nguyên nhân (đếm tay, báo cáo đợt): 3 BLOCKED đều do hạ tầng (tác tử chấm chết, bộ kiểm quá
 600 giây, ca đo giờ đỏ khi máy tải); 3 trong 4 REJECT có ca P179 (sổ giới hạn thiếu dòng) — báo cáo đợt nêu tên lượt 2
 của `anh-ui-check-tren-the-ky` và lượt 2 của `va-dieu-phoi-sau-dot-nen` (sổ quyết định của hồ sơ sau ghi «Thêm 13 dòng sổ
-giới hạn … để gỡ P179»), lượt thứ ba không gọi tên; chỉ 1 REJECT do mã của hàng
+giới hạn … để gỡ P179»), lượt thứ ba không gọi tên hàng (nên tổng theo hàng ở bảng CHANGELOG cộng ra 5, tổng của báo cáo là 6); chỉ 1 REJECT do mã của hàng
 (`so-gioi-han-co-nguong` lượt 1, ba phát hiện trong hợp đồng). Tức **6/13** lượt mất vì đồ đo.
 
 ## Dòng 4–5 — out-token và phút máy của lượt chấm

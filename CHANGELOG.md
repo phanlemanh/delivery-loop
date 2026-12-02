@@ -91,9 +91,13 @@ hạt giống `docs/plans/2026-11-23-hat-giong-so-gioi-han-sau-luot-cham.md` và
   thụ làm gì khi nhận» của từng mục ở giữa.
 - **Lớp chép CI: chép lại năm tệp** — `lib/do-san-tren-nen.cjs`, `lib/evidence-core.cjs`, `scripts/hop-thu/hinh-dang.mjs`,
   `scripts/pre-merge-check.sh` và tệp MỚI `scripts/so-khoa.cjs` (khối INIT-CI-COPY-LIST nay 40 tệp; 35 tệp còn lại không đổi
-  từ `v3.3.0`). `pre-merge-check.sh` đọc cấu hình qua `so-khoa.cjs` đặt cạnh nó; thiếu tệp ấy thì CI đọc cấu hình y như
-  trước — không vỡ, nhưng không hiểu tên khoá mới (tiêu chí AC-4 của V2a). Kho chép lớp CI mà không chép lại thì CI chạy luật
-  cổng của 3.3.0: không có luật «kho khai quy trình soát mà lượt chấm thiếu nó».
+  từ `v3.3.0`). **Chép đủ cả năm, nhất là `so-khoa.cjs`:** `evidence-core` và lưới trước-gộp đọc tên khoá CŨ qua tệp này.
+  Chép các tệp mới mà thiếu `so-khoa.cjs` thì tên cũ không được đọc — khoá viết tên cũ tính là vắng; riêng
+  `do_san_tren_nen` thì cổng đóng, ghim mang nhãn thành VIOLATION (khối INIT-CI-COPY-LIST của `acceptance-init`). Kho đã
+  dùng tên mới không bị ảnh hưởng — nhưng cả ba kho tiêu thụ trên máy đang viết tên cũ, hai kho (Inventory, crm) bật
+  `do_san_tren_nen` (đo 02/12, `_acceptance/release-3-4-0/so-lieu.md`). Phép so của tiêu chí AC-4 của V2a («thiếu
+  `so-khoa.cjs` thì bash đọc như trước vòng») chỉ đối chứng trên cấu hình KHÔNG mang tên cũ. Kho không chép lại lớp CI thì
+  CI chạy luật cổng của 3.3.0: không có luật «kho khai quy trình soát mà lượt chấm thiếu nó».
 - **Tên khoá tiếng Anh** (tiêu chí AC-2, AC-3 của V2a): ba khoá đổi tên — `feature_loop.ngoai_n_tu_dinh_tuyen` →
   `route_out_of_contract`, `feature_loop.do_san_tren_nen` → `red_on_base`, `feature_loop.gop_theo_loi_ky` →
   `merge_on_signoff`; trong tệp điều khiển đợt `tu_merge` → `auto_merge`. Tên cũ vẫn đọc ra cùng giá trị ở mọi bên đọc, kèm
@@ -166,7 +170,8 @@ judge + ui · tìm-lỗi = review + refute · tổng hợp = triage + capture + 
   `docs/plans/2026-12-01-hat-giong-khe-kit-tu-dot-moc-b-2911.md`.
 - **Gộp bốn vòng:** 1 058 292 out-token S4, vật 39,0 / tìm-lỗi 46,3 / tổng hợp 14,7 %; 994 phút S4 qua 13 lượt có bản ghi.
   Trung vị làm-xong → ký **7 g 30**; ký → gộp **0 g 53**. Gọi người: 7 trong thiết kế cho 4 kết quả đã gộp, 2 ngoài thiết kế.
-  Hạ tầng và đồ đo đốt **6 / 13** lượt (3 BLOCKED hạ tầng, 3 REJECT có P179 — đếm tay). **Ký chưa gộp: 0.** Từ mở đợt tới
+  Hạ tầng và đồ đo đốt **6 / 13** lượt (3 BLOCKED hạ tầng, 3 REJECT có P179 — đếm tay); cột 3 của bảng cộng ra 5 vì báo
+  cáo đợt không gọi tên hàng của lượt P179 thứ ba. **Ký chưa gộp: 0.** Từ mở đợt tới
   gộp hàng cuối: 35 g 25.
 - **Giới hạn của dòng 4–5:** số token và phút là của các lượt chấm S4, đọc từ bản ghi của chính lượt; `usage-report.md` của
   DP9 thiếu lượt 2. Chi phí máy ngoài lượt chấm (thi công, làn ghim lại, chờ CI, gộp) KHÔNG nằm trong bảng — báo cáo đợt đo
