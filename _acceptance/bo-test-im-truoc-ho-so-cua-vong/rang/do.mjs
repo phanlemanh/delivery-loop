@@ -229,7 +229,7 @@ function tiem(tep, neo, thay) {
 }
 const NHAT = {
   a: { tep: VI_TU, neo: '    if (st && TRANG_THAI_BAO_CAO_CU.includes(st)) ra.push({ slug, status: st });\n', thay: '' },
-  b: { tep: L05_TEP, neo: '    if (boQua.has(slug)) continue;\n', thay: '' },
+  b: { tep: L05_TEP, neo: '  const boQua = boQuaBaoCaoCu(path.dirname(accDir));\n  for', thay: '  const boQua = new Set();\n  for' },
   c: { tep: VI_TU, neo: "export const TRANG_THAI_BAO_CAO_CU = ['draft', 'approved', 'implemented'];", thay: "export const TRANG_THAI_BAO_CAO_CU = ['draft', 'approved', 'implemented', 'verified'];" },
   d: { tep: VI_TU, neo: "export const TRANG_THAI_BAO_CAO_CU = ['draft', 'approved', 'implemented'];", thay: "export const TRANG_THAI_BAO_CAO_CU = ['draft', 'implemented'];" },
 };

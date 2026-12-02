@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import { boQuaBaoCaoCu } from './mirror-sync-grandfather.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -664,7 +665,11 @@ function chayLanBan(baseDir, kho, opts) {
 function quetKho(recheckScript, accDir, cwd) {
   const daCham = [];
   const viPham = [];
+  // Báo cáo cũ của hồ sơ chưa chấm xong (draft/approved/implemented) là đầu vào lượt chấm kế sắp ghi đè — bỏ qua,
+  // một dòng gọi tên mỗi hồ sơ (hồ sơ bo-test-im-truoc-ho-so-cua-vong).
+  const boQua = boQuaBaoCaoCu(path.dirname(accDir));
   for (const slug of fs.readdirSync(accDir).sort()) {
+    if (boQua.has(slug)) continue;
     const rp = path.join(accDir, slug, 'evidence-report.md');
     if (!fs.existsSync(rp)) continue;
     daCham.push(slug);
@@ -702,7 +707,9 @@ function khungPhang() {
 // dòng run_id trong section), không phát minh luật đọc thứ hai.
 function timUngVienDeTiem(accDir) {
   const secRe = /^###\s+Re-pin\b[^\n]*\n([\s\S]*?)(?=\n#{1,3}\s|$(?![\s\S]))/gm;
+  const boQua = boQuaBaoCaoCu(path.dirname(accDir));   // quetKho không chấm hồ sơ này — tiêm vào nó không tăng vi phạm
   for (const slug of fs.readdirSync(accDir).sort()) {
+    if (boQua.has(slug)) continue;
     const rp = path.join(accDir, slug, 'evidence-report.md');
     const lp = path.join(accDir, slug, 'run-log.jsonl');
     if (!fs.existsSync(rp) || !fs.existsSync(lp)) continue;
