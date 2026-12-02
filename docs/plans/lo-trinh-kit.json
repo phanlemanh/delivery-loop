@@ -219,9 +219,9 @@
       ]
     },
     {
-      "ten": "Mốc B (số đặt lúc cắt) — gom AN1, V2a, DL5, DP9 của đợt moc-b-2911; kho nhận: Inventory (crm và Quỹ hàng nhận hay chờ, chủ kho quyết ở Cổng Phạm vi của mốc)",
-      "ngay": "2026-12-07",
-      "ly_do": "Chủ kho 29/11 «Đợt tới Mốc B». Ngày là ước của đề xuất 28/11 («Mốc B quanh 07/12»), không phải hứa: nhịp T2 của kho đọc trung vị 0 ngày nên không suy được ngày từ nhịp. V2b không vào mốc này (chưa có neo). Mở khi cả bốn hàng đã gộp, hoặc khi chủ kho bảo cắt sớm với số hàng đã gộp.",
+      "ten": "Mốc B — 3.4.0: gom AN1, V2a, DL5, DP9 của đợt moc-b-2911; kho nhận: Inventory và crm (Quỹ hàng chờ một vòng nâng riêng — chủ kho chọn ở Cổng Phạm vi 02/12)",
+      "ngay": "2026-12-02",
+      "ly_do": "Cắt 02/12 bằng vòng release-3-4-0, sau khi cả bốn hàng đã gộp (đợt moc-b-2911 đóng 01/12). Chủ kho 29/11 «Đợt tới Mốc B». Ngày ước cũ là của đề xuất 28/11 («Mốc B quanh 07/12»), không phải hứa: nhịp T2 của kho đọc trung vị 0 ngày nên không suy được ngày từ nhịp. V2b không vào mốc này (chưa có neo). Mở khi cả bốn hàng đã gộp, hoặc khi chủ kho bảo cắt sớm với số hàng đã gộp.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [
