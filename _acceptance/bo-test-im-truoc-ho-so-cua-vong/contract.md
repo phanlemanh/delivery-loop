@@ -5,8 +5,10 @@ slug: bo-test-im-truoc-ho-so-cua-vong
 owner: phanlemanh@gmail.com
 risk_tier: T2      # chỉ tests/scripts/mirror-sync-grandfather.mjs + tests/scripts/lan-status-not-run.test.mjs + hồ sơ — không chạm lib/**, hooks, lưới trước-gộp, plugins/
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: _acceptance/bo-test-im-truoc-ho-so-cua-vong/design.md
+approved_by: Phan Le Manh
+approved_at: 2026-12-02T13:26:25Z
 ---
 
 # Acceptance Contract: bo-test-im-truoc-ho-so-cua-vong
