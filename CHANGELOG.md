@@ -128,7 +128,18 @@ chỉ nhận `signed-off` nên bỏ sót hồ sơ máy thông.
 (đang ghim `v3.0.0`) chờ một vòng nâng riêng. Mốc chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit
 ở thẻ `v3.4.0`.
 
-**Chiến dịch ghim lại của mốc** (GUIDE §7.1): CHƯA CHẠY.
+**Chiến dịch ghim lại của mốc** (GUIDE §7.1): vòng tự đo lại vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) trên
+mọi hồ sơ đã ký — ở `6e43aa40` còn mới 1 trên 257 —, rồi chạy một làn máy `--tung-ho-so` tại commit đã nâng số `05337905`
+(`repin-20261202T000104Z-61097`, 101,2 phút, 105 lệnh, mười một lệnh suite và 110 eval máy thoát 0, 0 lệnh chập chờn) cho
+mười một hồ sơ, và ghim lại được **cả mười một** (AC-7 của hồ sơ mốc): bốn hồ sơ của cửa sổ (`anh-ui-check-tren-the-ky`,
+`va-dieu-phoi-sau-dot-nen`, `so-khoa-mot-nguon` hoá cũ trong cửa sổ; `so-gioi-han-co-nguong` hoá cũ vì commit nâng số) và
+bảy hồ sơ làn mốc 3.3.0 đã ghim, hoá cũ trong cửa sổ (`dac-ta-ux-doc-so-man`, `doi-ten-ban-uy-quyen`,
+`giam-sat-doc-ban-uy-quyen`, `s4-scope-triage`, `tep-chung-khong-chan-gop`, `va-loi-dot-nen`, `xanh-phai-duoc-chung`). Đo
+lại sau làn: 11 trên 257 hồ sơ đã ký còn mới. **Giới hạn của chiến dịch:** làn chỉ chứng lại eval máy; hai hồ sơ có một eval
+ngoài làn máy mà vật của nó đổi trong cửa sổ (`evals_not_machine_touched`) — `doi-ten-ban-uy-quyen` E8 và
+`giam-sat-doc-ban-uy-quyen` E11 (gói Điều phối đổi ở DP9 và V2a) — nên bằng chứng hội đồng của hai eval ấy là của bản cũ,
+không được chứng lại; dòng pin nói ra điều này, làn không chặn (chủ kho quyết 20/09), lối đúng là một vòng S4 delta cho hai
+hồ sơ ấy — mốc không làm. Hồ sơ không đưa vào làn giữ lý do của mốc 3.3.0 (Notes hợp đồng `release-3-4-0`).
 
 **Năm dòng số của luật (c)**: bốn vòng trong cửa sổ (giờ VN). Định nghĩa giữ như mốc 3.3.0: làm-xong = commit đầu đưa hợp
 đồng sang `implemented` · ký = commit đầu đưa `status:` sang trạng thái đã ký (`signed-off` hay `machine-cleared`) · gộp =

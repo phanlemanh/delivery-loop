@@ -18,7 +18,7 @@ NHOM="$1"; MOC="${2:-c3db0a5c48cdd3f610dc72f0a33269c3d0f66e39}"
 # Bốn hồ sơ được ký trong cửa sổ v3.3.0..HEAD (Context của hợp đồng).
 CUA_SO="anh-ui-check-tren-the-ky so-gioi-han-co-nguong so-khoa-mot-nguon va-dieu-phoi-sau-dot-nen"
 # Hồ sơ mà làn ghim lại của mốc đã ghim (Context của hợp đồng, mục 3). Hồ sơ không ghim lại: Notes của hợp đồng.
-GHIM="${GHIM_LAI:-anh-ui-check-tren-the-ky so-gioi-han-co-nguong so-khoa-mot-nguon va-dieu-phoi-sau-dot-nen}"
+GHIM="${GHIM_LAI:-anh-ui-check-tren-the-ky so-gioi-han-co-nguong so-khoa-mot-nguon va-dieu-phoi-sau-dot-nen dac-ta-ux-doc-so-man doi-ten-ban-uy-quyen giam-sat-doc-ban-uy-quyen s4-scope-triage tep-chung-khong-chan-gop va-loi-dot-nen xanh-phai-duoc-chung}"
 DA_KY='signed-off|machine-cleared|da-cham-boi-thuc-te'
 case "$NHOM" in
   cua-so)
