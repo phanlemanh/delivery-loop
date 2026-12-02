@@ -9,9 +9,12 @@
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { KIT, DUONG_NEN, CONFIG_LANH, dungKho, dungCache, chayNen, tamDir, donDep } from './duong-nen-fixture.mjs';
 
 const GC = path.join(KIT, 'plugins/acceptance-gate/scripts', 'gate-card.js');
+// Trạng thái «đã có chữ ký người» rút từ MỘT nguồn của lib, không gõ tay chuỗi (ca RT13 — tệp ca không phải bộ đọc trạng thái ký).
+const DA_KY = createRequire(import.meta.url)(path.join(KIT, 'plugins/acceptance-gate/lib', 'workspace-record.cjs')).DA_THONG_CONG_2[0];
 const SRC_GC = readFileSync(GC, 'utf8');
 const CHON = process.env.DL_CA || '';
 let passed = 0, failed = 0;
@@ -46,7 +49,7 @@ const hoSo1 = (dir, slug) => {
 };
 // Hồ sơ ở Cổng Bằng chứng: hợp đồng `status`, báo cáo PASS (khuôn như ntr-the-canh-gay.test.mjs).
 const hoSo2 = (dir, slug, status) => {
-  const ky = status === 'signed-off' ? 'Phan Le Manh 2026-12-01' : '';
+  const ky = status === DA_KY ? 'Phan Le Manh 2026-12-01' : '';
   ghi(dir, `_acceptance/${slug}/contract.md`, `---\nschema_version: 1\nfeature: Tinh nang mau\nslug: ${slug}\nrisk_tier: T2\nsurfaces: [cli]\nstatus: ${status}\napproved_by: T\napproved_at: 2026-11-30T00:00:00Z\n---\n\n## Criteria\n\n- AC-1: Given a, When b, Then c.\n`);
   ghi(dir, `_acceptance/${slug}/evals.yaml`, `schema_version: 1\nfeature_slug: ${slug}\nevals:\n  - id: E1\n    criterion: AC-1\n    executor: test\n    cmd: config:executors.test.a\n    expected: x\n`);
   ghi(dir, `_acceptance/${slug}/evidence-report.md`, `---\nschema_version: 2\nfeature_slug: ${slug}\nverdict: PASS\nreason:\nverified_by: fresh-context verification subagent\nenforcement_mode: strict\nbypass_used: false\nverified_commit: ${'a'.repeat(40)}\nhuman_signoff: ${ky}\n---\n\n# Evidence Report: ${slug}\n\n| Eval | Criterion | Executor | Verdict |\n|---|---|---|---|\n| E1 | AC-1 | test | PASS |\n\n## Evidence\n\n- eval: E1\n  run_id: run-e1-1\n  exit_code: 0\n  verifier: config:executors.test.a\n  verified_at: 2026-12-01T10:00:00Z\n\n## Known limits\n\n## Ngoài hợp đồng\n\n## Iterations\n\nRound 1: xanh.\n`);
@@ -229,8 +232,8 @@ await check('AC-8 thẻ Cổng Bằng chứng: nền đỏ hay đang đo hiện 
     if (fm(r.tep, 'nen') !== 'do' || !do_.length) die('fixture do khong sinh dong do');
     hoSo2(kho.dir, 'demo', 'verified');
     kiem('do·verified', the(kho.dir, 'demo'), true, do_);
-    hoSo2(kho.dir, 'demo', 'signed-off');
-    kiem('do·signed-off', the(kho.dir, 'demo'), false);
+    hoSo2(kho.dir, 'demo', DA_KY);
+    kiem('do·da-ky', the(kho.dir, 'demo'), false);
   }
   {
     const kho = dungKho({ giuaA: CHO_MO });
