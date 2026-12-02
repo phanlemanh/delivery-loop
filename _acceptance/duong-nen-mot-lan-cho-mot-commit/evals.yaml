@@ -1,0 +1,108 @@
+schema_version: 1
+feature_slug: duong-nen-mot-lan-cho-mot-commit
+# Ca đo sống ở tests/scripts/duong-nen-doc-lai.test.mjs (tên ca bắt đầu «AC-<n> »). Kho thử do mã sinh trong lượt
+# (dungKho() của tests/scripts/duong-nen-fixture.mjs: git init, nhánh gốc, nhánh vòng); mọi tệp nền ca đọc đều do
+# CHÍNH plugins/feature-loop/scripts/duong-nen.mjs ghi — không tệp nào viết tay theo khuôn bên đọc. Số lệnh bộ test
+# đã chạy đếm bằng tệp dấu NGOÀI cây. Mỗi ca mang đối chứng trên CÙNG kho thử và ghim thông điệp. Chiều đỏ nằm trong
+# lịch sử: commit ca đứng trước commit vật (TDD). rang/chay.sh ghim dòng «PASS: AC-<n> »; không khớp ca nào là ĐỎ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/duong-nen-mot-lan-cho-mot-commit/rang/chay.sh AC-1
+    paths: [plugins/feature-loop/scripts/duong-nen.mjs, plugins/acceptance-gate/skills/acceptance/references/duong-nen-template.md, tests/scripts/duong-nen-doc-lai.test.mjs, tests/scripts/duong-nen-fixture.mjs]
+    expected: >
+      exit 0; «PASS: AC-1 …»: lần nền đầu (hồ sơ a) thêm đúng 4 dòng dấu; lần nền hai (hồ sơ a, cùng commit, cây có tệp
+      thiết kế docs/superpowers/specs/<ngày>-a-design.md và tệp trong _acceptance/a/ chưa commit) thêm 0 dòng, tệp nền
+      ghi `suite: xanh` và `doc_lai: <at lần đầu> · a`, mã 0, stderr có dòng `luoi:`.
+      Chiều đỏ: trên main trước vòng, lần hai thêm 4 dòng dấu — ca nêu «lần nền hai vẫn chạy bộ test».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/duong-nen-mot-lan-cho-mot-commit/rang/chay.sh AC-2
+    paths: [plugins/feature-loop/scripts/duong-nen.mjs, tests/scripts/duong-nen-doc-lai.test.mjs, tests/scripts/duong-nen-fixture.mjs]
+    expected: >
+      exit 0; «PASS: AC-2 …»: worktree thứ hai (git worktree add, cùng commit) chạy nền cho hồ sơ b → 0 dòng dấu mới,
+      `doc_lai` trỏ lần của a. Chiều đỏ: mục ghi trong cây worktree (không phải git common dir) thì ca nêu «worktree
+      hai không thấy mục».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/duong-nen-mot-lan-cho-mot-commit/rang/chay.sh AC-3
+    paths: [plugins/feature-loop/scripts/duong-nen.mjs, tests/scripts/duong-nen-doc-lai.test.mjs, tests/scripts/duong-nen-fixture.mjs]
+    expected: >
+      exit 0; «PASS: AC-3 …»: ma trận sáu hàng viết trước (a khác commit · b1 README.md sửa · b2 config.yaml sửa · c1
+      trường lenh của mục khác · c2 trường node của mục khác · d mục JSON hỏng), mục do lần nền thật ghi rồi mới đổi
+      trường; mỗi hàng 4 dòng dấu mới và `doc_lai: khong`; b1, b2 mục giữ nguyên `at`; c1, c2, d stderr nêu đúng trường
+      hay «hong», mã 0. Ca in «6/6 hàng». Chiều đỏ: bỏ phép so trường lenh thì hàng c1 đọc lại — ca nêu hàng.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/duong-nen-mot-lan-cho-mot-commit/rang/chay.sh AC-4
+    paths: [plugins/feature-loop/scripts/duong-nen.mjs, tests/scripts/duong-nen-doc-lai.test.mjs, tests/scripts/duong-nen-fixture.mjs]
+    expected: >
+      exit 0; «PASS: AC-4 …»: bộ test đỏ (mã 3) và bộ test làm bẩn cây → 0 mục, lần kế chạy lại (4 dòng dấu);
+      `--chay-lai` khi có mục khớp → 4 dòng dấu, `doc_lai: khong`, `at` của mục mới hơn mục cũ.
+      Chiều đỏ: ghi mục cả khi đỏ thì lần kế đọc lại cái đỏ — ca nêu «đọc lại kết quả đỏ».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/duong-nen-mot-lan-cho-mot-commit/rang/chay.sh AC-5
+    paths: [plugins/feature-loop/scripts/duong-nen.mjs, plugins/acceptance-gate/skills/acceptance/references/duong-nen-template.md, tests/scripts/duong-nen-doc-lai.test.mjs, tests/scripts/duong-nen-fixture.mjs]
+    expected: >
+      exit 0; «PASS: AC-5 …»: kho không khai khoá, hai lần nền cùng commit → 8 dòng dấu, không thư mục duong-nen trong
+      git common dir; tệp nền cuối bằng từng byte tệp do bản v3.4.0 (git archive thẻ v3.4.0) ghi trên cùng kho thử,
+      sau khi bỏ dòng `at:`. Chiều đỏ: đọc lại khi khoá vắng — ca nêu «khoá tắt mà đọc lại».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/duong-nen-mot-lan-cho-mot-commit/rang/chay.sh AC-6
+    paths: [plugins/feature-loop/scripts/duong-nen.mjs, plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/skills/acceptance/references/duong-nen-template.md, tests/scripts/duong-nen-doc-lai.test.mjs, tests/scripts/duong-nen-fixture.mjs]
+    expected: >
+      exit 0; «PASS: AC-6 …»: trong lúc bộ test chờ tệp mở khoá, tệp nền có `nen: dang-do` + bốn chân dang-do;
+      thẻ Cổng 1 mã 0, khối «Nền hạ tầng» ghi «đang đo» + at + sha ngắn, không có cờ NEN_VANG_FLAG; sau mở khoá thẻ ghi
+      «Nền: <b>xanh</b>»; cấu hình thiếu suite_keys → mã 2, không tệp nền. Chiều đỏ: trên main trước vòng tệp nền vắng
+      trong lúc chạy — ca nêu «chưa có tệp nền khi nền đang chạy».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/duong-nen-mot-lan-cho-mot-commit/rang/chay.sh AC-7
+    paths: [plugins/acceptance-gate/scripts/gate-card.js, plugins/feature-loop/scripts/duong-nen.mjs, tests/scripts/duong-nen-doc-lai.test.mjs]
+    expected: >
+      exit 0; «PASS: AC-7 …»: thẻ Cổng 1 sau lần nền hai có dòng «bộ kiểm đọc lại từ lần <at lần đầu> (a)»; --extract
+      nen.doc_lai bằng giá trị tệp; sau lần nền đầu (doc_lai: khong) không có dòng ấy; tệp nền do v3.4.0 ghi → thẻ mới
+      mã 0, khối «Nền hạ tầng» bằng từng byte khối của gate-card v3.4.0 (git archive). Chiều đỏ: bỏ dòng trên thẻ — ca
+      nêu thiếu.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/duong-nen-mot-lan-cho-mot-commit/rang/chay.sh AC-8
+    paths: [plugins/acceptance-gate/scripts/gate-card.js, plugins/feature-loop/scripts/duong-nen.mjs, tests/scripts/duong-nen-doc-lai.test.mjs]
+    expected: >
+      exit 0; «PASS: AC-8 …»: ma trận năm hàng viết trước trên hồ sơ Cổng Bằng chứng (đỏ·verified · đang đo·verified ·
+      xanh · vắng · đỏ·signed-off), tệp nền do script ghi: đỏ·verified → khối «Nền hạ tầng» với từng dòng đỏ nguyên văn;
+      đang đo → «đang đo»; ba hàng còn lại → không khối. Ca in «5/5 hàng». Chiều đỏ: trên main trước vòng hàng đỏ không
+      có khối — ca nêu hàng.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: judgment
+    inputs: [plugins/feature-loop/skills/feature-loop/SKILL.md]
+    question: >
+      Đọc bước 0 của mục «S1 — DESIGN» trong SKILL feature-loop. Một phiên chỉ đọc bước ấy có biết đủ năm điều không:
+      (1) thẻ Cổng Phạm vi được trình ngay khi hồ sơ đủ, KHÔNG chờ đường nền xong; (2) tệp nền mang `nen: dang-do` lên
+      thẻ thành «đang đo»; (3) nền xong đỏ sau khi thẻ đã trình thì dòng đỏ lên thẻ Cổng Bằng chứng; (4) kho bật khoá
+      `feature_loop.duong_nen_doc_lai` thì lần nền trên cùng commit gốc đọc lại kết quả bộ test thay vì chạy lại; (5) cờ
+      `--chay-lai` buộc chạy lại. Và, ở bước Gate 1.5 của mục S2: (6) vòng T3 trình kèm dòng đỏ hay «đang đo» của tệp nền.
+      PASS khi đủ sáu điều bằng lời rõ, kèm trích câu cho từng điều; FAIL nêu điều thiếu; UNCERTAIN khi không tìm được
+      bước 0 hay bước Gate 1.5.
+    paths: [plugins/feature-loop/skills/feature-loop/SKILL.md]
+    expected: PASS kèm trích câu cho từng điều; FAIL nêu điều thiếu
+    evidence_required: [judged_by, verdict, rationale]
