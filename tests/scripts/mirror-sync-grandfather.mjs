@@ -64,7 +64,7 @@ const LISTS = [
 // Lượt chấm S4 chỉ chạy khi hợp đồng ở `implemented` và ghi báo cáo mới đè lên báo cáo cũ. Hồ sơ mà hợp đồng còn ở một
 // trong ba trạng thái dưới mang (nếu có) báo cáo của một lượt CŨ — đầu vào mà lượt kế sắp thay. Bài quét kho thật đọc nó
 // thì lượt N đổi kết quả theo lượt N−1 khi vật không đổi (dựng lại 02/12 trên 1b38a2ca: JR11b, L05, HK-AC7 đỏ cùng lẽ).
-// Báo cáo hiện hành đi cùng verified / machine-cleared / signed-off / da-cham-boi-thuc-te → vẫn quét: bộ test trên PR
+// Báo cáo hiện hành đi cùng mọi trạng thái từ lúc lượt chấm PASS trở đi (đã chấm, máy thông, đã ký) → vẫn quét: bộ test trên PR
 // sau lượt PASS là chỗ bắt lỗi của chính hồ sơ TRƯỚC Cổng Bằng chứng. Trạng thái lạ hay hợp đồng vắng → vẫn quét.
 export const TRANG_THAI_BAO_CAO_CU = ['draft', 'approved', 'implemented'];
 

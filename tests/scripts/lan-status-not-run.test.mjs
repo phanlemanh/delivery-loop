@@ -8,7 +8,6 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
-import { boQuaBaoCaoCu } from './mirror-sync-grandfather.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -24,6 +23,12 @@ const BO_CUC = [path.join(HERE, '..', 'bo-cuc.mjs'), ...(process.env.LSNR_ROOT ?
   .find(p => fs.existsSync(p));
 if (!BO_CUC) throw new Error(`lan-status-not-run: không thấy bộ dịch tests/bo-cuc.mjs cạnh ${HERE} hay dưới LSNR_ROOT`);
 const { boPhan, duong, gocGoi, tep } = await import(pathToFileURL(BO_CUC).href);
+// Vị từ «báo cáo cũ của hồ sơ chưa chấm xong» (hồ sơ bo-test-im-truoc-ho-so-cua-vong) nạp theo đường tuyệt đối như bộ
+// dịch: bản sao tệp ca (tiemTepCa) nằm dưới thư mục tạm nên `import './…'` gãy ở đó.
+const VI_TU = [path.join(HERE, 'mirror-sync-grandfather.mjs'), ...(process.env.LSNR_ROOT ? [path.join(process.env.LSNR_ROOT, 'tests', 'scripts', 'mirror-sync-grandfather.mjs')] : [])]
+  .find(p => fs.existsSync(p));
+if (!VI_TU) throw new Error(`lan-status-not-run: không thấy tests/scripts/mirror-sync-grandfather.mjs cạnh ${HERE} hay dưới LSNR_ROOT`);
+const { boQuaBaoCaoCu } = await import(pathToFileURL(VI_TU).href);
 const tai = (goc, rel) => tep(rel, { thuMuc: goc });
 const core = require(tai(ROOT, 'lib/evidence-core.cjs'));
 // Làn thật của bên GHI — cùng ROOT (suy từ vị trí script / LSNR_ROOT) với
