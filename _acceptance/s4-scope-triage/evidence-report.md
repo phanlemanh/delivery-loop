@@ -7,7 +7,7 @@ reason:                 # BLOCKED only
 verified_by: fresh-context verification subagent
 enforcement_mode: strict   # the `enforcement` value from _acceptance/config.yaml (default strict). CI pre-merge BLOCKS off; warn only warns.
 bypass_used: false              # true iff ACCEPTANCE_GATE_BYPASS=1 at verify. CI pre-merge BLOCKS true unless a human records bypass_ack.
-verified_commit: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619
+verified_commit: 053379056444f7cd663f5d845617818ef25076fc
 # bypass_ack:              # OPTIONAL "<name> <ISO date>" — a human consciously releasing a bypassed PASS (audit trail)
 human_signoff: Manh Phan 2026-07-28
 ---
@@ -635,3 +635,7 @@ sha: 831335bb17bdef31d2191e03a6f359a6185e9f27 · suites: 11 lệnh exit 0 · eva
 ### Re-pin lần 45 — 2026-11-29, do chiến dịch ghim lại của mốc 3.3.0 (commit nâng số 3fd825e3)
 run_id: repin-20261129T111123Z-25425
 sha: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619 · suites: 11 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng · ngoài làn máy: E11 (E11 không khai paths)
+
+### Re-pin lần 46 — 2026-12-02, do chiến dịch ghim lại của mốc 3.4.0 (Mốc B) tại commit nâng số
+run_id: repin-20261202T000104Z-61097
+sha: 053379056444f7cd663f5d845617818ef25076fc · suites: 11 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng · ngoài làn máy: E11 (E11 không khai paths)

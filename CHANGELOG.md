@@ -11,6 +11,199 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## 3.4.0 — 02/12/2026
+
+Mốc B: mang tới kho tiêu thụ bốn hàng của đợt Điều phối – Thợ `moc-b-2911` (30/11–01/12), đã gộp vào nhánh chính sau thẻ
+`v3.3.0`. Có **bốn hồ sơ được ký** trong cửa sổ — tập đối chiếu bằng `_acceptance/release-3-4-0/chay.sh cua-so` (AC-3 của
+hồ sơ mốc), lần đầu tính cả hồ sơ máy thông làn V: `anh-ui-check-tren-the-ky` (#69, AN1, máy thông),
+`va-dieu-phoi-sau-dot-nen` (#71, DP9, chủ kho ký), `so-khoa-mot-nguon` (#73, V2a, chủ kho ký) và `so-gioi-han-co-nguong`
+(#75, DL5, máy thông). Mười một PR khác gộp trong cửa sổ không mang hồ sơ được ký mới: #21 (chuyển nhà — tệp
+`migration/`), #61, #64 (chuẩn bị đợt, ô Cổng Đáng), #62, #63, #66, #72, #74 (hạt giống), #67, #68, #70 (lộ trình). Năm gói
+`acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` cùng lên `3.4.0` (`acceptance-gate`, `feature-loop`,
+`dispatch` đổi vật; `roadmap`, `knowledge` chỉ đổi số — AC-5); `diagram-design` giữ `3.0.0` vì thư mục của nó không đổi từ
+thẻ trước (AC-4). Thẻ `v3.4.0` gắn vào commit gộp của PR mốc.
+
+**Vì sao 3.4.0** (minor, chủ kho chọn ở Cổng Phạm vi 02/12): theo nếp «minor cho bề mặt mới», cửa sổ thêm sổ khoá một
+nguồn cùng lệnh kiểm chỉ đọc, tên khoá tiếng Anh có đường đọc-cũ, khoá `review_skill`, ảnh ui-check nhúng trên trang bằng
+chứng và dòng «Khung ảnh ui-check» trên thẻ, sổ giới hạn có hạn và ngưỡng (ba khoá `known_limits.*`, hai cột
+`due`/`item_key`), lệnh `rut` và cờ `gop --ngoai-hang` của gói điều phối. Không gỡ bề mặt nào; không đổi khuôn hồ sơ. Các
+đổi hành vi chạm kho đang dùng mà không qua khoá khai thẳng ở «Kho tiêu thụ làm gì khi nhận» — mỗi câu nói đúng phạm vi
+tiêu chí nó dẫn.
+
+### Ảnh ui-check trên thẻ ký (hồ sơ `anh-ui-check-tren-the-ky`, T2 — AN1)
+
+Gốc: «Hàng AN1 của lộ trình kit, đợt `moc-b-2911`; Cổng Đáng ký build ở thẻ khởi tạo đợt 30/11.» Trang bằng chứng in ảnh
+ui-check bằng đường tương đối nên mất ảnh khi gửi sang máy khác; thẻ Cổng Bằng chứng không nói ảnh nào; khung sắp theo chữ
+(`step10` trước `step2`).
+
+- **Vật:** Người ký Cổng Bằng chứng mở thẻ hay trang bằng chứng của một hồ sơ có ui-check và thấy ngay ảnh từng frame kèm
+  tên tệp, đúng thứ tự bước, kể cả khi trang được gửi sang máy khác
+- **Giới hạn đã khai:** 8 mục máy định tuyến 30/11 (máy thông làn V) — 7 ghi ở Notes hợp đồng, 1 chấp nhận không sửa —
+  đáng nhớ nhất: Ngoài-6 «Nếu một tệp ảnh bỗng không đọc được lúc dựng trang, trang vẫn tạo ra nhưng ảnh đó sẽ vỡ khi gửi
+  sang máy khác mà không có cảnh báo.»
+
+### Vá điều phối sau đợt nen (hồ sơ `va-dieu-phoi-sau-dot-nen`, T2 — DP9)
+
+Gốc: ô `_acceptance/va-dieu-phoi-sau-dot-nen/opportunity.md` (Cổng Đáng `build`, chủ kho 30/11, hàng `DP9`); phạm vi là tám
+mã của `docs/plans/pham-vi-moc-b-2911.md`: `#4-1`, `#4-2`, `#4-3`, `#4-4`, `#4-6`, `#4-16`, `#9`, `#53`.
+
+- **Vật:** Trong một đợt Điều phối – Thợ, tin gửi giám sát chỉ tới phiên giám sát thật; dãy đang chờ khoá hay chờ người ở
+  cổng không bị báo giăng lại hay mời mở chip; lệnh mở đợt đưa ô Cổng Đáng đã quyết tới worktree của dãy, ghi `dung_tren`
+  thành `sau` và từ chối mã dãy `G`; giám sát gộp được PR ngoài hàng, dãy rút được đơn đã xếp
+- **Giới hạn đã khai:** 47 mục chọn ở Cổng Bằng chứng 01/12 — 36 ghi ở Notes hợp đồng, 3 chấp nhận không sửa, 8 mở hợp đồng
+  mới (gom thành hạt giống `docs/plans/2026-12-01-hat-giong-ba-cho-ho-sau-dp9.md`, không tạo ô); cộng ba giới hạn khai từ
+  Cổng Phạm vi — đáng nhớ nhất: «`gop --ngoai-hang` không đọc khoá `ngoai_hang_merge` của `hang-viec.json` … và dựa vào CI
+  của kho làm lưới cho PR chạm đường cần hồ sơ».
+
+### Sổ khoá một nguồn (hồ sơ `so-khoa-mot-nguon`, T3 — V2a)
+
+Gốc: `onehub-inventory/_acceptance/nhap-excel/` — quyết định `d-20261128T050401Z-98` (issue #44) · issue #12 · đề xuất
+`docs/plans/2026-11-28-de-xuat-sau-dl6.md` §3, chủ kho «Phê cả bốn» 28/11 · ô cơ hội `opportunity.md` (hàng V2a, quyết
+build 30/11).
+
+- **Vật:** V2a — sổ khoá một nguồn — mọi khoá cấu hình kit đọc có một dòng trong một sổ (tên tiếng Anh, tên cũ, giải thích
+  tiếng Việt, làn, lợi ích, đánh đổi, cách đảo) và một lệnh chỉ đọc in trạng thái từng khoá của kho; tên cũ đọc được kèm
+  cờ vàng, khoá vắng vẫn là hành vi cũ; kho khai được quy trình soát của mình và lượt chấm thiếu nó không ghi PASS
+- **Giới hạn đã khai:** 23 mục chọn ở Cổng Bằng chứng 01/12 — 13 ghi ở Notes hợp đồng, 2 chấp nhận không sửa, 8 mở hợp đồng
+  mới (hạt giống `docs/plans/2026-12-01-hat-giong-sau-v2a-ngoai-hop-dong.md`, không tạo ô) — đáng nhớ nhất: Ngoài-17 «Đợt mở
+  trước khi nâng gói, nếu chủ kho đổi pha bằng gói mới, sẽ mất quyền tự gộp và mọi lần gộp dở quay về chờ người bấm.»
+  Hạt giống đổi tên các khối ổ cắm còn tiếng Việt: `docs/plans/2026-12-01-hat-giong-doi-ten-khoi-khoa.md`.
+
+### Sổ giới hạn có ngưỡng (hồ sơ `so-gioi-han-co-nguong`, T2 — DL5)
+
+Gốc: `_acceptance/bang-chung-cu-theo-dau-vao/` — quyết định `d-20261127T011057Z-22` (lượt chấm 2 REJECT chỉ vì P179) ·
+hạt giống `docs/plans/2026-11-23-hat-giong-so-gioi-han-sau-luot-cham.md` và
+`docs/plans/2026-11-29-hat-giong-so-gioi-han-so-noi-dung.md` · ô cơ hội `opportunity.md` (hàng DL5, quyết build 30/11).
+
+- **Vật:** DL5 — sổ giới hạn có ngưỡng — lượt chấm tự ghi hàng sổ theo mã mục cho mục known-limits của nó, P179 so theo
+  từng hồ sơ và gọi tên mục thiếu, mỗi hàng mới có hạn, mỗi lớp có ngưỡng, một giới hạn quay lại được đếm, và thẻ Cổng Bằng
+  chứng in hàng quá hạn cùng lớp vượt ngưỡng; hàng cũ của sổ giữ từng byte
+- **Giới hạn đã khai:** 10 mục máy định tuyến 01/12 (máy thông làn V), cả 10 ghi ở Notes hợp đồng — đáng nhớ nhất: Ngoài-7
+  «Kho nào đặt sổ giới hạn ở chỗ không được miễn trừ sẽ thấy bằng chứng vừa chấm bị coi là cũ sau mỗi lượt, phải chấm lại
+  không cần thiết.»
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.4.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ
+  `v3.4.0` rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.4.0 --root <bản clone kit đã git
+  fetch --tags>` — `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. **Nâng khi kho không có đợt Điều phối nào đang chạy** — đợt mở bằng gói
+  cũ mà đổi pha bằng gói mới thì mất quyền tự gộp (Ngoài-17 của V2a). Kho đang ở 3.3.0 trở về trước làm thêm phần «Kho tiêu
+  thụ làm gì khi nhận» của từng mục ở giữa.
+- **Lớp chép CI: chép lại năm tệp** — `lib/do-san-tren-nen.cjs`, `lib/evidence-core.cjs`, `scripts/hop-thu/hinh-dang.mjs`,
+  `scripts/pre-merge-check.sh` và tệp MỚI `scripts/so-khoa.cjs` (khối INIT-CI-COPY-LIST nay 40 tệp; 35 tệp còn lại không đổi
+  từ `v3.3.0`). **Chép đủ cả năm, nhất là `so-khoa.cjs`:** `evidence-core` và lưới trước-gộp đọc tên khoá CŨ qua tệp này.
+  Chép các tệp mới mà thiếu `so-khoa.cjs` thì tên cũ không được đọc — khoá viết tên cũ tính là vắng; riêng
+  `do_san_tren_nen` thì cổng đóng, ghim mang nhãn thành VIOLATION (khối INIT-CI-COPY-LIST của `acceptance-init`). Kho đã
+  dùng tên mới không bị ảnh hưởng — nhưng cả ba kho tiêu thụ trên máy đang viết tên cũ, hai kho (Inventory, crm) bật
+  `do_san_tren_nen` (đo 02/12, `_acceptance/release-3-4-0/so-lieu.md`). Phép so của tiêu chí AC-4 của V2a («thiếu
+  `so-khoa.cjs` thì bash đọc như trước vòng») chỉ đối chứng trên cấu hình KHÔNG mang tên cũ. Kho không chép lại lớp CI thì
+  CI chạy luật cổng của 3.3.0: không có luật «kho khai quy trình soát mà lượt chấm thiếu nó».
+- **Tên khoá tiếng Anh** (tiêu chí AC-2, AC-3 của V2a): ba khoá đổi tên — `feature_loop.ngoai_n_tu_dinh_tuyen` →
+  `route_out_of_contract`, `feature_loop.do_san_tren_nen` → `red_on_base`, `feature_loop.gop_theo_loi_ky` →
+  `merge_on_signoff`; trong tệp điều khiển đợt `tu_merge` → `auto_merge`. Tên cũ vẫn đọc ra cùng giá trị ở mọi bên đọc, kèm
+  một cờ vàng ở lệnh kiểm `node <gốc gói acceptance-gate>/scripts/so-khoa.cjs --kiem --root .` — không phải đổi tên ngay.
+  **Đổi hành vi không qua khoá:** cấu hình viết CẢ tên cũ lẫn tên mới của một khoá mà khác giá trị nay ĐỎ, câu lỗi nêu cả hai
+  tên — trước đây bên đọc lặng lẽ lấy dòng đầu. Đo trên nhánh chính ba kho tiêu thụ 02/12: không kho nào viết hai tên (đỏ 0).
+  Kho MỚI chạy `acceptance-init` được khuôn mở sẵn `route_out_of_contract: true` — hiện trong diff, xoá một dòng là tắt; kho
+  đang dùng không bị ghi gì tự động: `so-khoa.cjs --bat-san --root .` chạy thử in kế hoạch, `--write` thêm đúng các khoá làn «máy bật» đủ điều kiện và không đụng khoá đã có, kể cả `false` (AC-7 của V2a).
+- **Khoá `feature_loop.review_skill`** (tiêu chí AC-8 của V2a): kho khai đường quy trình soát của mình thì lượt chấm thiếu nó
+  ra BLOCKED, không PASS, và lưới trước-gộp ra VIOLATION «kho khai quy trình soát mà lượt chấm chạy thiếu nó» trên hồ sơ PASS
+  thiếu hàng soát; khai mà tệp không có thì `s4-args` thoát 2. Kho không khai: không đổi.
+- **Trang bằng chứng và thẻ của hồ sơ có khung ảnh ui-check** (tiêu chí AC-1…AC-5 của AN1): trang nhúng ảnh vào chính nó
+  (nặng thêm khoảng 4/3 cỡ ảnh — tám ảnh của ca gốc ~490 KB), mọi khung hiện cùng lúc theo số bước (`step2` trước `step10`,
+  thôi trình chiếu), thẻ thêm dòng «Khung ảnh ui-check». Áp cho MỌI hồ sơ có khung khi trang hay thẻ được vẽ lại bằng bản
+  mới — kể cả hồ sơ đã ký (Out of scope của AN1: «chúng đổi khi được vẽ lại bằng bản mới»); phán quyết không đổi. Hồ sơ
+  không có khung ảnh nào: thẻ, `--extract` và trang giữ từng byte (AC-5 của AN1, đo trên bảy dạng hồ sơ không khung).
+- **Gói Điều phối** (DP9): `dieu-phoi.mjs mo` TỪ CHỐI gói đợt có dãy mã `G` (trùng mã giám sát) — đổi mã dãy trước khi mở;
+  đợt đã mở mang dãy `G` vẫn đọc được (AC-4). Tin «→ G» chỉ tới phiên giám sát thật khi đợt chạy trong app; đợt chạy ngoài
+  app vẫn như cũ (giới hạn đã khai). Mở đợt ghi `dung_tren` của lộ trình thành `sau`, và ghi danh dãy chép ô Cổng Đáng đã
+  quyết từ gốc kho tới worktree của dãy. Hai lệnh mới: `rut <loại>` (dãy rút đơn đã xếp) và `gop <số> --ngoai-hang` (giám sát
+  gộp PR ngoài hàng — không đọc khoá `ngoai_hang_merge`, dựa vào CI của kho làm lưới; chủ kho đã chọn «mở hợp đồng mới» cho Ngoài-23:
+  «Lệnh mới bỏ qua phép kiểm quyền mà chủ kho đã viết, và các lần gộp không để lại dấu để người rà lại» — hạt giống của DP9). Kho không dùng gói Điều phối: không đổi.
+- **Sổ giới hạn** (DL5, tiêu chí AC-8): kho không khai `known_limits.*` — mọi kho tiêu thụ hôm nay (0/3) — thì thẻ ra từng
+  byte như cũ và bước sau lượt chấm im. Kho muốn có sổ: khai `known_limits.ledger` là có hàng sổ theo mã mục; hai khoá tuỳ
+  chọn `known_limits.thresholds`, `known_limits.due_days` bật ngưỡng và hạn; đặt sổ trong `risk_tiers.t1_skip_globs` (Ngoài-7).
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.4.0` (KC1).
+Đối chiếu tập hồ sơ của mốc sau bằng `_acceptance/release-3-4-0/chay.sh cua-so <mốc-trước>` — `cua-so.sh` của release-2-39-0
+chỉ nhận `signed-off` nên bỏ sót hồ sơ máy thông.
+
+**Kho nhận** (chủ kho chọn ở Cổng Phạm vi 02/12): `onehub-inventory` và `crm`, cả hai đang ghim `v3.3.0`. `onehub-quy-hang`
+(đang ghim `v3.0.0`) chờ một vòng nâng riêng. Mốc chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit
+ở thẻ `v3.4.0`.
+
+**Chiến dịch ghim lại của mốc** (GUIDE §7.1): vòng tự đo lại vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) trên
+mọi hồ sơ đã ký — ở `6e43aa40` còn mới 1 trên 257 —, rồi chạy một làn máy `--tung-ho-so` tại commit đã nâng số `05337905`
+(`repin-20261202T000104Z-61097`, 101,2 phút, 105 lệnh, mười một lệnh suite và 110 eval máy thoát 0, 0 lệnh chập chờn) cho
+mười một hồ sơ, và ghim lại được **cả mười một** (AC-7 của hồ sơ mốc): bốn hồ sơ của cửa sổ (`anh-ui-check-tren-the-ky`,
+`va-dieu-phoi-sau-dot-nen`, `so-khoa-mot-nguon` hoá cũ trong cửa sổ; `so-gioi-han-co-nguong` hoá cũ vì commit nâng số) và
+bảy hồ sơ làn mốc 3.3.0 đã ghim, hoá cũ trong cửa sổ (`dac-ta-ux-doc-so-man`, `doi-ten-ban-uy-quyen`,
+`giam-sat-doc-ban-uy-quyen`, `s4-scope-triage`, `tep-chung-khong-chan-gop`, `va-loi-dot-nen`, `xanh-phai-duoc-chung`). Đo
+lại sau làn: 11 trên 257 hồ sơ đã ký còn mới. **Giới hạn của chiến dịch:** làn chỉ chứng lại eval máy; hai hồ sơ có một eval
+ngoài làn máy mà vật của nó đổi trong cửa sổ (`evals_not_machine_touched`) — `doi-ten-ban-uy-quyen` E8 và
+`giam-sat-doc-ban-uy-quyen` E11 (gói Điều phối đổi ở DP9 và V2a) — nên bằng chứng hội đồng của hai eval ấy là của bản cũ,
+không được chứng lại; dòng pin nói ra điều này, làn không chặn (chủ kho quyết 20/09), lối đúng là một vòng S4 delta cho hai
+hồ sơ ấy — mốc không làm. Hồ sơ không đưa vào làn giữ lý do của mốc 3.3.0 (Notes hợp đồng `release-3-4-0`).
+
+**Năm dòng số của luật (c)**: bốn vòng trong cửa sổ (giờ VN). Định nghĩa giữ như mốc 3.3.0: làm-xong = commit đầu đưa hợp
+đồng sang `implemented` · ký = commit đầu đưa `status:` sang trạng thái đã ký (`signed-off` hay `machine-cleared`) · gộp =
+commit gộp sớm nhất trên lối cha-đầu của nhánh chính có commit ký là tổ tiên — đo bằng
+`_acceptance/release-3-1-1/do-dong-1.sh` (bảng ở `_acceptance/release-3-4-0/do-dong-1.md`). Nguồn từng ô và cách đếm:
+`_acceptance/release-3-4-0/so-lieu.md`. Dòng 4–5 lấy từ bảng vai trò của `usage-report.md`: vật = baseline + machine +
+judge + ui · tìm-lỗi = review + refute · tổng hợp = triage + capture + synthesize.
+
+| Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người trong / ngoài (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
+|---|---|---|---|---|---|
+| `anh-ui-check-tren-the-ky` (#69, T2) | 7 g 45 · 0 g 12 · 3 (PASS · REJECT · PASS) | 1 / 0 (3): Phạm vi — máy thông, không có Cổng Bằng chứng | 1 (lượt 2, P179 — đếm tay) | 184 313 · 50,7 / 33,5 / 15,7 | 73 · 76 · 69 = 218 |
+| `va-dieu-phoi-sau-dot-nen` (#71, T2) | 13 g 55 · 1 g 34 · 5 (BLOCKED · REJECT · BLOCKED · REJECT · PASS) | 2 / 2 (3): Phạm vi, Bằng chứng — ngoài thiết kế: vượt trần lượt chấm hai lần | 2 BLOCKED hạ tầng + lượt 2 P179 (đếm tay) | 356 808 · 30,0 / 53,6 / 16,4 (thiếu bản ghi lượt 2) | 96 · 66 · 70 · 74 = 306 |
+| `so-khoa-mot-nguon` (#73, T3) | 7 g 16 · 1 g 56 · 2 (lượt 1 BLOCKED rồi thử lại REJECT; lượt 2 PASS) | 3 / 0 (4): Phạm vi, kế hoạch (Gate 1.5), Bằng chứng | 1 BLOCKED hạ tầng | 288 263 · 34,8 / 52,6 / 12,6 | 80 · 81 · 79 = 240 |
+| `so-gioi-han-co-nguong` (#75, T2) | 4 g 32 · 0 g 11 · 3 (REJECT · PASS · PASS) | 1 / 0 (3): Phạm vi — máy thông | 0 (lượt 1 REJECT do mã của hàng) | 228 908 · 49,0 / 37,3 / 13,8 | 73 · 77 · 80 = 230 |
+
+- Lời giao mở vòng và Cổng Đáng ở thẻ khởi tạo đợt không đếm, như các mốc trước. Số gọi người và nguyên nhân lượt đốt là
+  ĐẾM TAY của báo cáo đợt `moc-b-2911` (thư mục đợt không vào git; số chép vào `so-lieu.md`). Cấp đợt thêm 6 lượt ngoài bốn
+  hồ sơ: thẻ khởi tạo 2, thẻ đóng 1, và 3 lượt chủ kho tự vào vì máy không thấy (tin gửi giám sát đi lạc · giảm tải oan 3
+  giờ 38 phút · giao lại vai điều phối).
+- **Ký → gộp:** bộ đo `do-gop.mjs` của kit và sự kiện `hang-gop` của gói điều phối trả RỖNG ở ba hàng (AN1, DP9, V2a — cả
+  làn máy thông lẫn làn người ký); số ở bảng là của `do-dong-1.sh`, khớp số đếm tay của báo cáo đợt (13′ · 94′ · 117′ · 11′)
+  trong một phút. Hai lần ký → gộp dài đều do sửa sau chữ ký rồi ghim lại (DP9: gộp nhánh chính + ghim lại; V2a: CI đỏ ở
+  commit chữ ký → sửa → ghim lại 80′ → thêm một vòng CI). Hạt giống:
+  `docs/plans/2026-12-01-hat-giong-khe-kit-tu-dot-moc-b-2911.md`.
+- **Gộp bốn vòng:** 1 058 292 out-token S4, vật 39,0 / tìm-lỗi 46,3 / tổng hợp 14,7 %; 994 phút S4 qua 13 lượt có bản ghi.
+  Trung vị làm-xong → ký **7 g 30**; ký → gộp **0 g 53**. Gọi người: 7 trong thiết kế cho 4 kết quả đã gộp, 2 ngoài thiết kế.
+  Hạ tầng và đồ đo đốt **6 / 13** lượt (3 BLOCKED hạ tầng, 3 REJECT có P179 — đếm tay); cột 3 của bảng cộng ra 5 vì báo
+  cáo đợt không gọi tên hàng của lượt P179 thứ ba. **Ký chưa gộp: 0.** Từ mở đợt tới
+  gộp hàng cuối: 35 g 25.
+- **Giới hạn của dòng 4–5:** số token và phút là của các lượt chấm S4, đọc từ bản ghi của chính lượt; `usage-report.md` của
+  DP9 thiếu lượt 2. Chi phí máy ngoài lượt chấm (thi công, làn ghim lại, chờ CI, gộp) KHÔNG nằm trong bảng — báo cáo đợt đo
+  tay: làn ghim lại 72–83 phút, bộ kiểm toàn kho ở thi công ~90 phút, CI trên PR 12–45 phút, CI nhánh chính 50–90 phút. Hạn
+  mức tuần của tài khoản 74 % → 84 % qua đợt, có một lần đặt lại giữa đợt nên không trừ thẳng được.
+
+**Khoá đã phát hành: k/N kho bật** (N = 3 kho tiêu thụ trên máy, nhánh chính 02/12; tên cũ tính là bật; bảng đủ ở
+`so-lieu.md`): `route_out_of_contract` 3/3 · `red_on_base` 2/3 · `merge_on_signoff` 1/3 · `review_skill` 0/3 ·
+`known_limits.ledger`/`.thresholds`/`.due_days` 0/3. Khoá 0 kho bật sau hai mốc thì hỏi lại người hưởng (đề xuất 28/11 §3).
+
+**Đọc số:**
+- **Đồ đo đốt gần nửa số lượt chấm (6/13)**, nửa trong đó là P179 — đúng lớp DL5 vừa chữa; lợi của DL5 chỉ tới vòng chạy
+  trên bản đã cài `v3.4.0`.
+- **Ký → gộp dài ở hai vòng người ký** do sửa sau chữ ký; vòng DL5 nhận lời giao kèm bẫy đã đo thì 11 phút.
+- **DP9 vượt trần lượt chấm hai lần** — 5 lượt, 2 BLOCKED hạ tầng.
+
+**Điều kiện tin cậy:**
+- **(i)** Đường phán quyết ĐỔI thành phần: `git diff --stat v3.3.0 HEAD -- plugins/feature-loop/workflows/
+  plugins/feature-loop/agents/` không rỗng (`acceptance-verify.js` +9/−2 của V2a: hàng soát-kho và BLOCKED khi kho khai
+  quy trình soát mà args thiếu). Đổi KÈM răng cả hai chiều: tiêu chí AC-8 của `so-khoa-mot-nguon` — bản sao hàm phán quyết
+  bỏ vế này thì ca ĐỎ «review_skill khai mà thiếu reviewSkillPath vẫn PASS»; args không khai → verdict như trước vòng
+  (chiều im). Điều kiện giữ.
+- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được.
+
+**Dự báo năm dòng cho thay đổi của mốc này** (dự báo của mốc, bốn hồ sơ có `du-bao.json` riêng): dòng 1 ↓ ký → gộp ở kho
+bật sổ giới hạn (P179 không còn đỏ ở commit chữ ký) · dòng 2 = trong thiết kế, ↓ ngoài thiết kế ở đợt Điều phối (tin đi lạc,
+báo giăng lại oan) · dòng 3 ↓ ở kho kit (P179 tự ghi hàng) · dòng 4 ↑ nhẹ ở kho khai `review_skill` (thêm bước soát) ·
+dòng 5 =.
+
+**Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`, đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
+--root .` (02/12). N = 1 từ mốc 2.36.0 và không tăng ở cửa sổ này — dòng vô hiệu, cấm đọc thành «0 sự cố».
+
 ## 3.3.0 — 29/11/2026
 
 Mốc gom (chủ kho 29/11: «Mở mốc»): mang tới kho tiêu thụ mọi thứ đã gộp vào nhánh chính sau thẻ `v3.2.0`, để

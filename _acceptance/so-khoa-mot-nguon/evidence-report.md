@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 859c2be45c310b3d01570803a4a13ac6e11eb403
+verified_commit: 053379056444f7cd663f5d845617818ef25076fc
 human_signoff: Phan Le Manh 2026-12-01
 ---
 
@@ -197,3 +197,7 @@ Round 2: moi eval E1-E10 va moi lenh suite deu dat tren commit 28148c9f; verdict
 ### Re-pin lần 1 — 2026-12-01, do sửa ca AC-9 cho máy CI không có kho tiêu thụ và vẽ lại bản đồ sau chữ ký
 run_id: repin-20261201T125610Z-38348
 sha: 859c2be45c310b3d01570803a4a13ac6e11eb403 · suites: 11 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-02, do chiến dịch ghim lại của mốc 3.4.0 (Mốc B) tại commit nâng số
+run_id: repin-20261202T000104Z-61097
+sha: 053379056444f7cd663f5d845617818ef25076fc · suites: 11 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng

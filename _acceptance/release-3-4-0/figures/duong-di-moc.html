@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đường đi của Mốc B (3.4.0)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-rule:    rgba(45,49,66,0.12);
+      --color-accent:  #eb6c36;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Lora', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+    .frame { max-width: 1224px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+    .sub { color: var(--color-muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 900px; display: block; }
+    .colophon {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--color-muted);
+      border-top: 1px solid var(--color-rule);
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sơ đồ luồng · release-3-4-0 · Cổng Phạm vi</p>
+    <h1>Đường đi của Mốc B (3.4.0) — từ Cổng Phạm vi tới bản phát hành</h1>
+    <p class="sub">Chín bước nối tiếp, ba nhánh rẽ. Lối máy khuyên ở Hỏi-3 là không chờ — đi thẳng nút 2.</p>
+
+    <svg viewBox="0 0 1224 1100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- Mũi tên -->
+<line x1="628" y1="112" x2="628" y2="160" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="628" y1="248" x2="628" y2="272" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="628" y1="360" x2="628" y2="384" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="628" y1="456" x2="628" y2="480" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="628" y1="552" x2="628" y2="576" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="628" y1="648" x2="628" y2="672" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="628" y1="744" x2="628" y2="768" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="628" y1="840" x2="628" y2="864" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="808" y1="76" x2="928" y2="76" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M1048,128 V188 Q1048,196 1040,196 H808" fill="none"  stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M808,292 H1040 Q1048,292 1048,300 V328" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M808,432 H1040 Q1048,432 1048,424 V392" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="928" y1="340" x2="808" y2="340" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<path d="M928,380 H876 Q868,380 868,388 Q868,396 860,396 H808" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<path d="M436,204 H416 Q408,204 408,212 V708 Q408,716 416,716 H436" fill="none" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<line x1="404" y1="456" x2="320" y2="456" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="208" y1="400" x2="208" y2="344" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="208" y1="512" x2="208" y2="592" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M360,628 H368 Q376,628 376,620 V480 Q376,472 384,472 H404" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<!-- Nhãn -->
+<rect x="632" y="124" width="168" height="16" rx="2" fill="#f5f5f5"/><text x="636" y="136" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" font-weight="500"  letter-spacing="0.06em">KHÔNG CHỜ · MÁY KHUYÊN</text>
+<rect x="832" y="54" width="72" height="16" rx="2" fill="#f5f5f5"/><text x="868" y="66" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0.06em">HỎI-3 · CHỜ</text>
+<rect x="876" y="170" width="96" height="16" rx="2" fill="#f5f5f5"/><text x="924" y="182" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">VÒNG ẤY ĐÃ GỘP</text>
+<rect x="916" y="270" width="24" height="16" rx="2" fill="#f5f5f5"/><text x="928" y="282" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0.12em">ĐỎ</text>
+<rect x="916" y="410" width="24" height="16" rx="2" fill="#f5f5f5"/><text x="928" y="422" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0.12em">ĐỎ</text>
+<rect x="216" y="356" width="176" height="32" rx="2" fill="#f5f5f5"/><text x="222" y="369" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">PR ĐỔI plugins/</text><text x="222" y="382" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">GỘP GIỮA VÒNG</text>
+<rect x="216" y="540" width="104" height="16" rx="2" fill="#f5f5f5"/><text x="222" y="552" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">PR CHỈ TÀI LIỆU</text>
+<text x="396" y="196" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" font-weight="500" text-anchor="end" letter-spacing="0.14em">GIỮA VÒNG · NÚT 2 TỚI NÚT 7</text>
+<!-- Nút -->
+<rect x="448" y="40" width="360" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="448" y="40" width="360" height="72" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+<text x="468" y="72" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" font-weight="600">1</text>
+<text x="488" y="72" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">Cổng Phạm vi</text>
+<rect x="676" y="60" width="112" height="16" rx="2" fill="none" stroke="rgba(235,108,54,0.55)" stroke-width="0.8"/><text x="732" y="72" fill="#ba4513" font-size="9" font-family="'Geist Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">LƯỢT GỌI NGƯỜI 1</text>
+<text x="488" y="92" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Chủ kho trả lời Hỏi-1 … Hỏi-4</text>
+<rect x="448" y="160" width="360" height="88" rx="6" fill="#f5f5f5"/>
+<rect x="448" y="160" width="360" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="468" y="192" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" font-weight="600">2</text>
+<text x="488" y="192" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">Nâng số + CHANGELOG + lộ trình</text>
+<text x="488" y="212" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Năm gói lên 3.4.0 · lớp chép CI năm tệp</text>
+<text x="488" y="226" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Mục 3.4.0: kho tiêu thụ làm gì khi nhận</text>
+<text x="488" y="240" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Mục Mốc B mang số và ngày thật</text>
+<rect x="448" y="272" width="360" height="88" rx="6" fill="#f5f5f5"/>
+<rect x="448" y="272" width="360" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<line x1="456" y1="272" x2="456" y2="360" stroke="#2d3142" stroke-width="1"/>
+<line x1="800" y1="272" x2="800" y2="360" stroke="#2d3142" stroke-width="1"/>
+<text x="468" y="304" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" font-weight="600">3</text>
+<text x="488" y="304" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">Làn ghim lại</text>
+<rect x="676" y="292" width="96" height="16" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/><text x="724" y="304" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">LƯỢT ĐO DÀI 1</text>
+<text x="488" y="324" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Một làn máy · mười một hồ sơ, mỗi hồ sơ tự quyết · AC-7</text>
+<text x="488" y="338" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Cờ <tspan font-family="'Geist Mono', monospace">--tung-ho-so</tspan>: hồ sơ đỏ không chặn hồ sơ xanh</text>
+<text x="488" y="352" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Hồ sơ đỏ rời AC-7, vào Notes</text>
+<rect x="448" y="384" width="360" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="448" y="384" width="360" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<line x1="456" y1="384" x2="456" y2="456" stroke="#2d3142" stroke-width="1"/>
+<line x1="800" y1="384" x2="800" y2="456" stroke="#2d3142" stroke-width="1"/>
+<text x="468" y="416" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" font-weight="600">4</text>
+<text x="488" y="416" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">Lượt chấm</text>
+<rect x="676" y="404" width="96" height="16" rx="2" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/><text x="724" y="416" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">LƯỢT ĐO DÀI 2</text>
+<text x="488" y="436" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Mười bảy eval máy + hội đồng đọc CHANGELOG</text>
+<text x="488" y="450" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">AC-1…AC-9</text>
+<rect x="448" y="480" width="360" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="448" y="480" width="360" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="468" y="512" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" font-weight="600">5</text>
+<text x="488" y="512" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">PR mốc, CI xanh, bản đồ vẽ lại</text>
+<text x="488" y="532" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Nhánh đã gộp nhánh chính mới nhất</text>
+<rect x="448" y="576" width="360" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="448" y="576" width="360" height="72" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+<text x="468" y="608" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" font-weight="600">6</text>
+<text x="488" y="608" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">Cổng Bằng chứng</text>
+<rect x="676" y="596" width="112" height="16" rx="2" fill="none" stroke="rgba(235,108,54,0.55)" stroke-width="0.8"/><text x="732" y="608" fill="#ba4513" font-size="9" font-family="'Geist Mono', monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">LƯỢT GỌI NGƯỜI 2</text>
+<text x="488" y="628" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Chủ kho ký và cho gộp — một câu</text>
+<rect x="448" y="672" width="360" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="448" y="672" width="360" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="468" y="704" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" font-weight="600">7</text>
+<text x="488" y="704" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">PR mốc gộp</text>
+<text x="488" y="724" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Commit gộp, khi CI của PR xanh</text>
+<rect x="448" y="768" width="360" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="448" y="768" width="360" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="468" y="800" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" font-weight="600">8</text>
+<text x="488" y="800" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">CI trên commit gộp</text>
+<text x="488" y="820" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Job <tspan font-family="'Geist Mono', monospace">tests</tspan> chạy lại trọn bộ kiểm</text>
+<rect x="448" y="864" width="360" height="88" rx="6" fill="#f5f5f5"/>
+<rect x="448" y="864" width="360" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="468" y="896" fill="#4f5d75" font-size="11" font-family="'Geist Mono', monospace" font-weight="600">9</text>
+<text x="488" y="896" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">Đẩy thẻ <tspan font-family="'Geist Mono', monospace">v3.4.0</tspan></text>
+<text x="488" y="916" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">→ <tspan font-family="'Geist Mono', monospace">kiem-ban-cai --ref v3.4.0</tspan></text>
+<text x="488" y="930" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">→ bản phát hành GitHub (chỉ khi Hỏi-4 = có)</text>
+<rect x="928" y="40" width="240" height="88" rx="6" fill="#f5f5f5"/>
+<rect x="928" y="40" width="240" height="88" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="948" y="64" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">Chờ PR của vòng ấy gộp</text>
+<text x="948" y="80" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">the-cong-pham-vi-noi-that-thu-tu</text>
+<text x="948" y="98" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Nhiều giờ</text>
+<text x="948" y="112" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Rồi mới vào nút 2 · thêm một hồ sơ</text>
+<rect x="928" y="328" width="240" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="928" y="328" width="240" height="64" rx="6" fill="rgba(45,49,66,0.02)" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="948" y="354" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600">Sửa rồi chạy lại</text>
+<text x="948" y="374" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Về chính nút ấy (nút 3 hoặc nút 4)</text>
+<polygon points="208,400 320,456 208,512 96,456" fill="#f5f5f5"/>
+<polygon points="208,400 320,456 208,512 96,456" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="208" y="452" fill="#2d3142" font-size="11" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">Nhánh chính tiến</text>
+<text x="208" y="468" fill="#2d3142" font-size="11" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">giữa vòng — bởi PR nào?</text>
+<rect x="56" y="264" width="304" height="80" rx="6" fill="#f5f5f5"/>
+<rect x="56" y="264" width="304" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+<text x="208" y="292" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">Lối B của 3.1.1</text>
+<text x="208" y="310" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">Thẻ gắn vào commit cuối nhánh mốc</text>
+<text x="208" y="324" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">trước khi gộp nhánh chính vào</text>
+<rect x="56" y="592" width="304" height="72" rx="6" fill="#f5f5f5"/>
+<rect x="56" y="592" width="304" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="208" y="624" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif" font-weight="600" text-anchor="middle">Gộp nhánh chính vào nhánh</text>
+<text x="208" y="642" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">Đi tiếp · không ghim lại</text>
+<circle cx="408" cy="456" r="4" fill="#2d3142"/>
+<circle cx="408" cy="472" r="4" fill="#2d3142"/>
+<text x="56" y="996" fill="#2d3142" font-size="11" font-family="'Geist', sans-serif">Hai lượt gọi người trong thiết kế (trần T2 là 3). Thẻ chỉ đẩy sau khi job <tspan font-family="'Geist Mono', monospace">tests</tspan> trên commit gộp xanh — việc khó đảo, theo chữ của Hỏi-4.</text>
+<text x="56" y="1014" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">AC-7 ở nút 3 · AC-1…AC-9 ở nút 4 · AC-9: kiểm bản cài trên HEAD ở nút 4, kiểm theo thẻ ở nút 9.</text>
+<!-- ===== Chú giải ===== -->
+      <line x1="56" y1="1032" x2="1168" y2="1032" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="56" y="1052" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.14em">CHÚ GIẢI · HÌNH NÓI LOẠI</text>
+      <rect x="56" y="1068" width="24" height="12" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="88" y="1078" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Lượt gọi người</text>
+      <rect x="192" y="1068" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <line x1="196" y1="1068" x2="196" y2="1080" stroke="#2d3142" stroke-width="1"/>
+      <line x1="212" y1="1068" x2="212" y2="1080" stroke="#2d3142" stroke-width="1"/>
+      <text x="224" y="1078" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Lượt đo dài</text>
+      <rect x="312" y="1068" width="24" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="344" y="1078" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Bước máy</text>
+      <polygon points="420,1074 432,1068 444,1074 432,1080" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="452" y="1078" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Chỗ rẽ</text>
+      <rect x="512" y="1068" width="24" height="12" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="544" y="1078" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Lối rẽ khỏi đường chính</text>
+      <rect x="672" y="1068" width="24" height="12" rx="2" fill="rgba(45,49,66,0.02)" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="704" y="1078" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Sửa rồi chạy lại</text>
+      <line x1="800" y1="1074" x2="828" y2="1074" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+      <text x="836" y="1078" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Quay lại đường chính</text>
+      <path d="M980,1066 H976 Q972,1066 972,1070 V1078 Q972,1082 976,1082 H980" fill="none" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+      <circle cx="972" cy="1074" r="3" fill="#2d3142"/>
+      <text x="988" y="1078" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Đoạn giữa vòng</text>
+    </svg>
+
+    <p class="colophon">Nguồn chữ: _acceptance/release-3-4-0/figures/index.md (đề bài hình «duong-di-moc»)</p>
+  </div>
+</body>
+</html>

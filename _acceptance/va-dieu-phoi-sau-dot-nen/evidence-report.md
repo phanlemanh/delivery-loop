@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 62aae8a41d851be1976319266a6ca9eb9e6717d8
+verified_commit: 053379056444f7cd663f5d845617818ef25076fc
 human_signoff: Phan Le Manh 2026-12-01
 ---
 
@@ -221,3 +221,7 @@ Round 5: PASS — E1-E9 carry-forward từ round 2, E10 từ round 4, suite xanh
 ### Re-pin lần 1 — 2026-12-01, do hoá cũ do gộp nhánh chính sau chữ ký
 run_id: repin-20261130T232926Z-89303
 sha: 62aae8a41d851be1976319266a6ca9eb9e6717d8 · suites: 11 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-02, do chiến dịch ghim lại của mốc 3.4.0 (Mốc B) tại commit nâng số
+run_id: repin-20261202T000104Z-61097
+sha: 053379056444f7cd663f5d845617818ef25076fc · suites: 11 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
