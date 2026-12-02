@@ -76,7 +76,7 @@ Ba vế của ngưỡng ở ô cơ hội, mỗi vế một thước — số in 
 
 ## Out of scope
 
-- Kho kit khai `suite_paths` hẹp theo từng khoá và bật `suites_after_evals`: hạt giống, cần đo đường đọc tệp và thời gian nhánh eval.
+- Kho kit khai `suite_paths` hẹp theo từng khoá và bật `suites_after_evals`: hạt giống `docs/plans/2026-12-03-hat-giong-kho-kit-khai-paths-tung-khoa-bo-test.md`, cần đo đường đọc tệp và thời gian nhánh eval.
 - Làn ghim lại (`repin-lane.mjs`) mang sang khoá bộ test: làn có luật riêng (`model_carry_cmd`), không đổi ở vòng này.
 - Đường nền (`duong-nen.mjs`, NV2) và lưới trước-gộp (`pre-merge-check.sh`, `recheck-evidence.cjs`) đọc dòng `suite-bo-qua`
   hay `carry_inputs_hash`: dòng mới là trường lạ với bộ đọc cũ, bộ đọc bỏ qua.
