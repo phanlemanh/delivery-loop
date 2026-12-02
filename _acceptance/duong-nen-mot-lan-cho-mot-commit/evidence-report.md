@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 58a64b9f0fadf7138b7787f04821f60fb94ab35b
+verified_commit: 798cce3decdb589da5598116b6fca57ba9a337ee
 human_signoff:
 ---
 
@@ -196,3 +196,7 @@ none — mọi eval nhiều lần chạy đều đồng nhất
 ## Iterations
 
 Round 1: E1–E9 đều đạt, không eval nào hỏng. Chuyển sang Cổng Bằng chứng.
+
+### Re-pin lần 1 — 2026-12-02, do gộp origin/main d2c4bacb (PR #80) — hai tệp test của hồ sơ khác vào cây
+run_id: repin-20261202T170930Z-80356
+sha: 798cce3decdb589da5598116b6fca57ba9a337ee · suites: 11 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · ngoài làn máy: E9 · AC không có chốt máy: AC-9
