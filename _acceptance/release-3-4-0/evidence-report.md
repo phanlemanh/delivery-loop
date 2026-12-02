@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: release-3-4-0
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 7838141b50c530fc257d377a02fefd750ccea4bb
-human_signoff:
+human_signoff: Phan Le Manh 2026-12-02
 ---
 
 # Evidence Report: release-3-4-0
@@ -208,7 +208,7 @@ Vòng 1. Mọi eval máy đều xanh; còn một mục judgment (E8) hội đồ
     - Hoặc một ca đo chạy pre-merge-check.sh của cây ở HEAD trên kho thử dùng tên cũ, bản chép CI thiếu so-khoa.cjs, in kết luận giống bản có tệp. Lấy từ tests/scripts/so-khoa.test.mjs hoặc `_acceptance/so-khoa-mot-nguon/rang/chay.sh AC-4`. Nếu ca xanh thì câu «như trước» được chứng, và dòng 177 của acceptance-init.md phải sửa cho khớp.
     - Bảng năm dòng số, cột 3: cộng theo hàng ra 1+3+1+0 = 5 trong khi dòng «Hạ tầng và đồ đo đốt 6 / 13» ghi 6. Cần ghi rõ lượt thứ sáu (lượt bị bác có P179 mà báo cáo đợt không gọi tên) là chưa gán hàng, hoặc gán nó vào một hàng. Lấy tại so-lieu.md mục «Dòng 3» và CHANGELOG.md bảng năm dòng.
     - Dòng 19 của so-lieu.md ghi `do-gop.mjs` rỗng ở cả bốn hồ sơ, nhưng do-dong-1.md hàng so-gioi-han-co-nguong cho `ky_den_gop_phut: 11`. CHANGELOG (ba hàng rỗng) đúng, còn nguồn so-lieu.md tự mâu thuẫn. Sửa cột `do-gop.mjs` hàng DL5 trong so-lieu.md.
-  human_override:  # chi nguoi ghi
+  human_override: Phan Le Manh 2026-12-02 — Đạt
 
 ## Known limits
 

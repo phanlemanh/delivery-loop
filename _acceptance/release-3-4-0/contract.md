@@ -5,7 +5,7 @@ slug: release-3-4-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: 5 tệp khai + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Phan Le Manh
 approved_at: 2026-12-02
 ---
@@ -144,3 +144,5 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
   và sau vòng trên cấu hình bốn kho (kit · Inventory · Quỹ hàng · crm) — cùng giá trị ở mọi khoá, cờ vàng bằng số tên cũ
   từng kho viết. `anh-ui-check-tren-the-ky` AC-5: mọi fixture không khung ra từng byte như cũ; Out of scope của nó nói thẻ
   và trang của hồ sơ đã ký «đổi khi được vẽ lại bằng bản mới» — mục mới phải nói đúng điều ấy (bài học hạt giống 30/11).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-02:
+  - Ngoài-1: Thẻ Cổng Phạm vi đã duyệt của mốc này hiện tiêu chí AC-8 (ghi chú phát hành) bằng chữ thô của hợp đồng thay vì câu thường — khó đọc hơn, không mất nội dung.
