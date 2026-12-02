@@ -1,0 +1,37 @@
+{
+  "feature_plain": "Dãy thứ hai trên cùng commit gốc không phải chạy lại cả bộ kiểm hàng chục phút ở bước nền (khi kho tự bật), và thẻ duyệt phạm vi được trình ngay trong lúc nền còn đo.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ dùng lại kết quả bộ kiểm đã xanh khi cùng một vòng chạy nền lần hai trên cùng commit, kể cả khi vòng đã viết dở bản thiết kế — không lệnh kiểm nào chạy lại, tệp nền ghi rõ đọc lại từ lần nào."},
+    {"id": "AC-2", "p": "Sẽ dùng lại kết quả ấy cho dãy chạy ở một bản làm việc khác của cùng kho, trên cùng commit."},
+    {"id": "AC-3", "p": "Sẽ chạy lại bộ kiểm khi commit khác, khi mã hay cấu hình đang sửa dở, khi danh sách lệnh kiểm hay phiên bản Node khác, hoặc khi bản lưu hỏng."},
+    {"id": "AC-5", "p": "Sẽ giữ nguyên hành vi cũ cho mọi kho không bật: vẫn chạy bộ kiểm mỗi lần, không lưu gì, tệp nền chỉ thêm một dòng «không đọc lại»."},
+    {"id": "AC-6", "p": "Sẽ ghi tệp nền ngay khi nền bắt đầu, nên thẻ duyệt phạm vi trình được lúc nền còn chạy và ghi «đang đo»."},
+    {"id": "AC-7", "p": "Sẽ ghi trên thẻ duyệt phạm vi một dòng cho biết bộ kiểm được đọc lại từ lần nào; hồ sơ cũ vẫn hiện y như trước."},
+    {"id": "AC-8", "p": "Sẽ đưa dòng đỏ (hay «đang đo») của nền lên thẻ ký bằng chứng của hồ sơ chưa ký; hồ sơ đã ký giữ nguyên thẻ."},
+    {"id": "AC-9", "p": "Sẽ dặn phiên làm việc: trình thẻ phạm vi ngay không chờ nền, nền đỏ muộn thì nêu ở cổng kế, và cách buộc chạy lại."}
+  ],
+  "wont_do": [
+    {"id": "AC-4", "p": "Sẽ KHÔNG lưu kết quả đỏ hay lần kiểm làm bẩn cây, để lần chạy lại sau khi máy tự gỡ lỗi luôn đo thật; người muốn đo lại thì có cờ buộc chạy lại."},
+    {"id": "OOS-1", "p": "Hàng chờ lượt nền giữa các dãy giữ nguyên: dãy thứ hai vẫn chờ lần nền đang chạy xong rồi đọc lại trong vài giây."},
+    {"id": "OOS-2", "p": "Lúc dãy còn chờ tới lượt chạy nền, thẻ vẫn ghi «chưa có số liệu nền» như hôm nay."},
+    {"id": "OOS-3", "p": "Ba phép đo rẻ còn lại (công cụ trên máy, lưới như CI, bản chép bộ máy) vẫn chạy mỗi lần."},
+    {"id": "OOS-4", "p": "Kết quả lưu không có hạn dùng (anh quyết ở Hỏi-3)."},
+    {"id": "OOS-5", "p": "Không dọn kết quả lưu cũ."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Kho bật và kho không bật đều có ca riêng (AC-1…AC-4, AC-5)."},
+    {"i": 1, "p": "Trạng thái bản làm việc lúc nền bắt đầu: sạch, chỉ có tệp của chính vòng, mã sửa dở, cấu hình sửa dở — mỗi loại một ca."},
+    {"i": 2, "p": "Mọi lý do để không dùng lại kết quả lưu (khác commit, khác lệnh kiểm, khác Node, bản lưu hỏng, người buộc chạy lại) đều có ca."},
+    {"i": 3, "p": "Chỉ kết quả xanh trên cây sạch mới được lưu — ca đỏ và ca bộ kiểm làm bẩn cây chứng điều ấy."},
+    {"i": 4, "p": "Cùng bản làm việc và bản làm việc khác của cùng kho đều có ca."},
+    {"i": 5, "p": "Hai thẻ (duyệt phạm vi, ký bằng chứng) được soi với mọi trạng thái tệp nền, kể cả tệp đời bản 3.4.0 và hồ sơ đã ký."},
+    {"i": 6, "p": "Lời dặn cho phiên làm việc ở bước nền và ở bước duyệt kế hoạch của hàng rủi ro cao (AC-9)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Nặng: luật «cây sạch» cũ chặn đúng ca gốc vì bản thiết kế nằm ngoài thư mục hồ sơ — đã sửa: tệp của chính vòng không làm cây bẩn, cấu hình sửa dở vẫn làm."},
+    {"i": 1, "p": "Nặng: chuyện có hạn dùng hay không là khẩu vị rủi ro, sổ lại ghi máy tự quyết — đã sửa: thành câu Hỏi-3 cho anh, Node vào bản lưu, giới hạn khai kèm ngưỡng."},
+    {"i": 2, "p": "Phép đo «lệnh kiểm đổi» trước dựng tay, không đo được thật — đã sửa: bản lưu mang danh sách lệnh và Node, ca đổi đúng một trường của bản lưu thật."},
+    {"i": 3, "p": "Hàng rủi ro cao có bước duyệt kế hoạch xen giữa, ở đó nền đỏ không lên thẻ — đã thêm lời dặn và khai giới hạn kèm ngưỡng."},
+    {"i": 4, "p": "Thiếu ca cho tệp nền đời cũ và cho hồ sơ đã ký — đã thêm: tệp cũ hiện y như bản cũ, hồ sơ đã ký không đổi thẻ."}
+  ]
+}

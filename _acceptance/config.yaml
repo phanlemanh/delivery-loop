@@ -1317,6 +1317,9 @@ signoff:
   # require_human_commit ĐÃ GỠ 16/08 (ADR 0012): chữ ký là quyết định người
   # phát ngôn, máy ghi hộ và commit một lượt; trách nhiệm đọc ở forge.
 feature_loop:
+  # Hồ sơ duong-nen-mot-lan-cho-mot-commit (NV2): đường nền đọc lại kết quả bộ test xanh của cùng commit gốc thay vì
+  # chạy lại (yêu cầu cham-tep D2-1 của đợt moc-c-0212). Kho kit không có thư mục phụ thuộc bị git bỏ qua theo worktree.
+  duong_nen_doc_lai: true
   suite_keys:
     # Chạy mỗi vòng verify. Ba suite + cổng chống trôi từ vựng.
     # Khoá `mirror_sync` đã CHẾT cùng mirror (hồ sơ luu-kho, Cổng 1 duyệt

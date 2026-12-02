@@ -2079,6 +2079,7 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `feature_loop.repin_cost_cmd` (config.yaml) | — | Khai báo của kho | Lệnh in một số tăng theo chi phí; dòng tổng kết của làn ghi phần chênh. |
 | `feature_loop.repin_ci_blank_env` (config.yaml) | — | Khai báo của kho | Biến môi trường đặt RỖNG cho suite (như CI); eval giữ đủ biến. |
 | `feature_loop.red_on_base` (config.yaml) | `feature_loop.do_san_tren_nen` | Chính sách rủi ro | Nhận nhãn «đỏ sẵn trên nền»: dòng ghim lại mang do_san chỉ được nhận khi cùng chỗ đỏ đã ghi trên nhánh chính. |
+| `feature_loop.duong_nen_doc_lai` (config.yaml) | — (đề nghị đổi: `feature_loop.baseline_reuse`) | Chính sách rủi ro | Đường nền đọc lại kết quả bộ test XANH đã có cho đúng commit gốc (mọi worktree của bản clone) thay vì chạy lại; vắng = chạy mỗi lần. |
 | `feature_loop.route_out_of_contract` (config.yaml) | `feature_loop.ngoai_n_tu_dinh_tuyen` | Máy bật sẵn | Máy tự ghi định tuyến cho mục ngoài hợp đồng mà chính máy đề xuất ghi-giới-hạn hay chấp-nhận (hồ sơ T2 · PASS · 0 UNCERTAIN). |
 | `feature_loop.merge_on_signoff` (config.yaml) | `feature_loop.gop_theo_loi_ky` | Người quyết | Lời gộp trong câu ký: thẻ Cổng Bằng chứng in ô «gộp: khi CI xanh»; câu ký mang lời gộp thì máy gộp khi CI xanh. |
 | `tro_ly_quyet_dinh.mac_ky` (config.yaml) | — (đề nghị đổi: `decision_assistant.default_sign`) | Người quyết | Mặc-ký có phủ quyết: câu chỉ-người đảo được, có tiền lệ thì máy đi theo khuyến nghị, người phủ quyết trước khi gộp. |

@@ -124,6 +124,12 @@ const SO_KHOA = [
     khuon: '#   red_on_base: true        # chính sách: nhận nhãn «đỏ sẵn trên nền» khi nhánh chính đã ghi cùng chỗ đỏ',
   },
   {
+    khoa: 'feature_loop.duong_nen_doc_lai', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
+    giai_thich: 'Đường nền đọc lại kết quả bộ test XANH đã có cho đúng commit gốc (mọi worktree của bản clone) thay vì chạy lại; vắng = chạy mỗi lần.',
+    loi_ich: 'vòng hay dãy thứ hai trên cùng commit không chạy lại bộ test của nền', danh_doi: 'kho có thư mục phụ thuộc bị git bỏ qua theo worktree có thể đọc nhầm kết quả xanh của worktree khác',
+    cach_dao: 'xoá dòng khoá; nghi một lần đọc lại thì chạy đường nền kèm --chay-lai', so_do: null, doi_ten_sau: 'feature_loop.baseline_reuse',
+  },
+  {
     khoa: 'feature_loop.route_out_of_contract', tep: 'config.yaml', ten_cu: ['feature_loop.ngoai_n_tu_dinh_tuyen'], lan: 'may-bat',
     dieu_kien: 'luôn', thuoc: 'lượt gọi người/vòng',
     giai_thich: 'Máy tự ghi định tuyến cho mục ngoài hợp đồng mà chính máy đề xuất ghi-giới-hạn hay chấp-nhận (hồ sơ T2 · PASS · 0 UNCERTAIN).',
