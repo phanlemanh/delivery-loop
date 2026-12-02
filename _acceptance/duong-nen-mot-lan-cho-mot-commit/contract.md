@@ -5,7 +5,7 @@ slug: duong-nen-mot-lan-cho-mot-commit
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-02-duong-nen-mot-lan-cho-mot-commit-design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-02T13:26:34Z

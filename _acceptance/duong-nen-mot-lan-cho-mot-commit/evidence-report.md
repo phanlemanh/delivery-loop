@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 798cce3decdb589da5598116b6fca57ba9a337ee
-human_signoff:
+human_signoff: Phan Le Manh 2026-12-03
 ---
 
 # Evidence Report: duong-nen-mot-lan-cho-mot-commit
