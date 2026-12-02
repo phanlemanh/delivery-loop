@@ -1,0 +1,80 @@
+{
+ "dot": "moc-c-0212",
+ "muc_tieu": "Lượt chấm không chạy lại điều đã biết: bộ test im trước hồ sơ của chính vòng, khoá bộ test được mang sang khi lần sửa không chạm tệp nó khai, đường nền đo một lần cho một commit — TC9 và TC7 gộp vào main rồi cắt Mốc C, NV2 vào mốc nếu đã gộp lúc cắt",
+ "day": [
+  {
+   "id": "D1",
+   "worktree": "/CHUA-CO-WORKTREE/D1",
+   "link": ""
+  },
+  {
+   "id": "D2",
+   "worktree": "/CHUA-CO-WORKTREE/D2",
+   "link": ""
+  }
+ ],
+ "hang": [
+  {
+   "ma": "TC9",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "bo-test-im-truoc-ho-so-cua-vong",
+   "day": "D1",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "tests/scripts/core-untouched.test.mjs",
+    "tests/scripts/mirror-sync-grandfather.mjs",
+    "tests/scripts/lan-status-not-run.test.mjs",
+    "tests/scripts/hskt.test.mjs",
+    "tests/scripts/run-tests.sh",
+    "tests/plugins/run-tests.sh",
+    "_acceptance/bo-test-im-truoc-ho-so-cua-vong/**"
+   ],
+   "moc": "2026-12-11"
+  },
+  {
+   "ma": "TC7",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "luot-cham-khong-chay-lai-dieu-da-biet",
+   "day": "D1",
+   "uu_tien": 1,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/feature-loop/scripts/s4-args.mjs",
+    "plugins/feature-loop/scripts/carry-plan.mjs",
+    "plugins/feature-loop/workflows/acceptance-verify.js",
+    "plugins/feature-loop/skills/feature-loop/SKILL.md",
+    "plugins/acceptance-gate/scripts/so-khoa.cjs",
+    "GUIDE.md",
+    "tests/workflows/**",
+    "tests/scripts/s4-args-*",
+    "_acceptance/luot-cham-khong-chay-lai-dieu-da-biet/**"
+   ],
+   "moc": "2026-12-11",
+   "sau": [
+    "TC9"
+   ]
+  },
+  {
+   "ma": "NV2",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "duong-nen-mot-lan-cho-mot-commit",
+   "day": "D2",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/feature-loop/scripts/duong-nen.mjs",
+    "plugins/feature-loop/skills/feature-loop/SKILL.md",
+    "plugins/acceptance-gate/scripts/gate-card.js",
+    "plugins/acceptance-gate/skills/acceptance/references/duong-nen-template.md",
+    "plugins/acceptance-gate/commands/acceptance-card.md",
+    "plugins/dispatch/scripts/**",
+    "tests/dieu-phoi/**",
+    "tests/scripts/duong-nen*",
+    "tests/scripts/gate-card-duong-nen.test.mjs",
+    "_acceptance/duong-nen-mot-lan-cho-mot-commit/**"
+   ],
+   "moc": "2026-12-11"
+  }
+ ]
+}
