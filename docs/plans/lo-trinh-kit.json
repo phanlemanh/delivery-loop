@@ -1511,6 +1511,12 @@
       "ghi_chu": "Chủ kho 30/11 ở phiên giữ đợt: «Đưa vào kế hoạch để thực hiện cho kit». Số đo, cách đo và giới hạn: docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md (hướng ②). Ước tính, chưa chạy thử: bớt khoảng 30 % thời gian S4 (khoảng 40 trên 135 giờ một tháng ở ba kho; ba nguồn trùng nhau một phần). Đường verdict không đổi thành phần — lượt PASS vẫn phải có bộ test xanh trên đúng cây ấy. Kho kit phải khai cả _acceptance/ trong `paths` của bộ test vì bộ test của nó đọc hồ sơ. Không gồm: khoá cấp máy cho lượt chấm ngoài đợt (vùng gói Điều phối). Mở sau khi đợt moc-b-2911 đóng; mốc và ngày đặt lúc chủ kho mở vòng — theo luật chiều rộng (b), một vòng sửa kit giữa hai mốc một kho nhận. Vùng mã dự kiến: plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/**. Mỗi phép kiểm mới có một ca làm nó đỏ. Bổ sung 30/11 từ ca dãy D1 (docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, mục 9): mang sang theo TỪNG khoá của `feature_loop.suite_keys`, không theo cả bộ — lượt 2 của AN1 sửa 9 dòng trong một tệp test mà chạy lại đủ 11 lệnh, hơn 60 phút. Đứng trên TC9: ở kho kit, bộ test còn đổi kết quả theo hồ sơ của chính vòng thì không khoá nào mang sang được. Thứ tự chủ kho đặt 01/12 ở phiên giữ đợt («Đưa thứ tự này vào lộ trình», rồi chọn «TC7 trước, DL3 sau»): sau TC9, vào Mốc C. Lượt chấm và bộ sinh tham số của một vòng ở kho kit chạy từ bản đã cài theo tag (WORKFLOWS_DIR của gói đã cài), không từ cây đang sửa — vòng TC7 vì thế vẫn chạy trọn bộ test ở mọi lượt, và đó là đối chứng cho việc mang sang không che ca đỏ. Lợi của TC7 chỉ tới vòng khác sau khi Mốc C cắt và được cài lại ở máy làm kit; TC8 và TC10 mở sau bước ấy. Câu «một vòng sửa kit giữa hai mốc» ở trên đọc theo tiền lệ 28/11: ba vòng TC9, TC7, NV2 giữa Mốc B và Mốc C cần ngoại lệ luật (b), lời xác nhận gõ ở Cổng Phạm vi của từng vòng.",
       "dung_tren": [
         "TC9"
+      ],
+      "dot": "moc-c-0212",
+      "phu": [
+        "H2a",
+        "H2b",
+        "H2c"
       ]
     },
     {
@@ -1543,6 +1549,10 @@
       "ghi_chu": "Chủ kho 30/11 ở phiên giữ đợt, sau bản đánh giá dãy D1: «Đưa vào». Số đo: docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, mục 9 (B3). Việc đầu của vòng: dựng lại ba ca đỏ của lượt 2 để biết ca nào thật sự đỏ vì hồ sơ của vòng — hai trong ba còn là suy đoán; nếu không ca nào dựng lại được thì hàng về chờ điều kiện. Đứng trước TC7. Vùng mã dự kiến: tests/plugins/**, tests/scripts/**, _acceptance/config.yaml (khoá bộ test), plugins/feature-loop/scripts/s4-args.mjs nếu cần truyền slug đang chấm. Thứ tự chủ kho đặt 01/12 ở phiên giữ đợt («Đưa thứ tự này vào lộ trình», rồi chọn «TC7 trước, DL3 sau»): hàng đầu tiên sau Mốc B, vào Mốc C, đi trước TC7. Đứng trên DL5 vì cùng bài kiểm P179 và cùng tests/plugins/run-tests.sh; phạm vi của TC9 đọc lại sau khi DL5 gộp, vì chưa ai đối chiếu DL5 gỡ P179 tới đâu. Bản sửa nằm ở bộ test của cây đang sửa, mà lượt chấm chạy bộ test của chính cây ấy, nên nó có hiệu lực ngay trong lượt chấm của vòng TC9 và cho mọi vòng sau khi gộp — không chờ cắt mốc.",
       "dung_tren": [
         "DL5"
+      ],
+      "dot": "moc-c-0212",
+      "phu": [
+        "B3"
       ]
     },
     {
@@ -1575,6 +1585,11 @@
       "ghi_chu": "Chủ kho 30/11 ở phiên giữ đợt, sau bản đánh giá dãy D1: «Đưa vào». Số đo: docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, mục 9 (B4). Hướng xa hơn, chưa chọn: đọc kết quả CI của nhánh chính trên đúng commit thay cho chạy nền tại máy — cùng commit cb0306df nền tại máy đỏ ba khoá mà CI xanh, nguyên nhân chưa tìm. Vùng mã dự kiến: plugins/feature-loop/scripts/duong-nen.mjs, plugins/acceptance-gate/scripts/gate-card.js (khối «Nền hạ tầng»), plugins/dispatch/scripts/** (khoá duong-nen). Thứ tự chủ kho đặt 01/12 ở phiên giữ đợt («Đưa thứ tự này vào lộ trình», rồi chọn «TC7 trước, DL3 sau»): mở sau Mốc B, chạy song song với TC9 ở dãy thứ hai (vùng mã dự kiến không chồng nhau; chưa kiểm với ba tệp điều phối trong ranh giới V2a). Đứng trên DP9 vì cùng plugins/dispatch/scripts/**. Vào Mốc C nếu đã gộp lúc cắt; mốc không chờ NV2. Đường nền của vòng NV2 chạy từ bản đã cài theo tag nên vòng này vẫn chạy nền trọn bộ; lợi tới vòng khác sau khi Mốc C được cài ở máy làm kit.",
       "dung_tren": [
         "DP9"
+      ],
+      "dot": "moc-c-0212",
+      "phu": [
+        "B4a",
+        "B4b"
       ]
     }
   ],
