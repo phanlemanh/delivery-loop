@@ -26,7 +26,7 @@
 // mới», nay với CẢ HAI danh sách RỖNG — corpus phải sạch tuyệt đối; nợ mới
 // muốn tồn tại phải đặt tên ở đây, hai chiều, không nới reader.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 // 21 hồ sơ đã ký, đo tại chỗ 2026-08-13 — KHÔNG chép tay từ log. 08/09/2026:
@@ -60,10 +60,55 @@ const LISTS = [
   { names: SUITE_ONLY_LANE_DEBT, needle: SUITE_ONLY_NEEDLE, label: 'suite-only lane' },
 ];
 
-// Chạy recheck trên MỌI report thật, trả {slug, err} cho từng hồ sơ đỏ.
+// ── Báo cáo cũ của hồ sơ chưa chấm xong (hồ sơ bo-test-im-truoc-ho-so-cua-vong, hàng TC9) ─────────────────────────
+// Lượt chấm S4 chỉ chạy khi hợp đồng ở `implemented` và ghi báo cáo mới đè lên báo cáo cũ. Hồ sơ mà hợp đồng còn ở một
+// trong ba trạng thái dưới mang (nếu có) báo cáo của một lượt CŨ — đầu vào mà lượt kế sắp thay. Bài quét kho thật đọc nó
+// thì lượt N đổi kết quả theo lượt N−1 khi vật không đổi (dựng lại 02/12 trên 1b38a2ca: JR11b, L05, HK-AC7 đỏ cùng lẽ).
+// Báo cáo hiện hành đi cùng mọi trạng thái từ lúc lượt chấm PASS trở đi (đã chấm, máy thông, đã ký) → vẫn quét: bộ test trên PR
+// sau lượt PASS là chỗ bắt lỗi của chính hồ sơ TRƯỚC Cổng Bằng chứng. Trạng thái lạ hay hợp đồng vắng → vẫn quét.
+export const TRANG_THAI_BAO_CAO_CU = ['draft', 'approved', 'implemented'];
+
+const trangThaiHopDong = (txt) => {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(txt);
+  if (!m) return null;
+  const s = /^status:[ \t]*([^\s#]+)/m.exec(m[1]);
+  return s ? s[1].trim().toLowerCase() : null;
+};
+
+// [{ slug, status }] — hồ sơ có evidence-report.md mà hợp đồng ở TRANG_THAI_BAO_CAO_CU, sắp theo tên.
+export function baoCaoCuCuaVong(root) {
+  const acc = path.join(root, '_acceptance');
+  let ds = [];
+  try { ds = readdirSync(acc, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort(); } catch { return []; }
+  const ra = [];
+  for (const slug of ds) {
+    if (!existsSync(path.join(acc, slug, 'evidence-report.md'))) continue;
+    let c; try { c = readFileSync(path.join(acc, slug, 'contract.md'), 'utf8'); } catch { continue; }
+    const st = trangThaiHopDong(c);
+    if (st && TRANG_THAI_BAO_CAO_CU.includes(st)) ra.push({ slug, status: st });
+  }
+  return ra;
+}
+
+const _daIn = new Set();
+// Mỗi hồ sơ bị bỏ in ĐÚNG một dòng mỗi tiến trình — bộ lọc hỏng không được trông y hệt một lượt sạch.
+export function boQuaBaoCaoCu(root) {
+  const ds = baoCaoCuCuaVong(root);
+  for (const { slug, status } of ds) {
+    if (_daIn.has(slug)) continue;
+    _daIn.add(slug);
+    console.log(`  bỏ qua báo cáo cũ của hồ sơ chưa chấm xong: ${slug} (${status})`);
+  }
+  return new Set(ds.map(d => d.slug));
+}
+
+// Chạy recheck trên MỌI report thật — trừ báo cáo cũ của hồ sơ chưa chấm xong (boQuaBaoCaoCu) — trả {slug, err} cho
+// từng hồ sơ đỏ.
 export function recheckCorpus(root) {
   const acc = path.join(root, '_acceptance');
+  const boQua = boQuaBaoCaoCu(root);
   const reports = readdirSync(acc)
+    .filter(s => !boQua.has(s))
     .map(s => path.join(acc, s, 'evidence-report.md'))
     .filter(existsSync);
   const bad = [];

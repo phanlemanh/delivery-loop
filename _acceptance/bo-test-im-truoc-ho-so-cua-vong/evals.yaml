@@ -1,0 +1,81 @@
+schema_version: 1
+feature_slug: bo-test-im-truoc-ho-so-cua-vong
+# Ca đo sống ở rang/do.mjs (BT1 = AC-1, BT2 = AC-2, BT3 = AC-3, BT4 = AC-4, BT5 = AC-5, BT6 = AC-6, BT7 = AC-7). Lệnh riêng
+# của hồ sơ (LENH-HO-SO — không thêm khoá vào _acceptance/config.yaml): rang/chay.sh <ca,…> chạy đúng các ca ấy và đỏ khi
+# thiếu dòng «PASS: [<ca>]» của từng ca. Bản sao cây = git worktree tạm ở HEAD, do mã dựng trong lượt và gỡ khi xong;
+# hồ sơ neo đưa về lượt 1 bằng `git checkout d160afb5 -- _acceptance/anh-ui-check-tren-the-ky` trong bản sao. Kho mẫu của
+# BT4 do mã sinh trong thư mục tạm. Đường dẫn suy từ vị trí tệp ca. «Commit gốc của vòng» = merge-base với nhánh chính.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/chay.sh BT1,BT2,BT3
+    paths: [tests/scripts/mirror-sync-grandfather.mjs, tests/scripts/lan-status-not-run.test.mjs, tests/scripts/core-untouched.test.mjs, tests/scripts/premerge-repin.test.mjs, tests/scripts/hskt.test.mjs, _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [BT1]" và dòng "BT1 neo=implemented · JR11b PASS · DV4a PASS · L05 PASS · HK-AC7 PASS ·
+      bo-qua doi-chung+neo 3/3 · doi-chung PASS 4/4". «bo-qua doi-chung+neo 3/3» = với mỗi tệp JR11b, DV4a, L05, tập hồ sơ
+      có dòng «bỏ qua báo cáo cũ của hồ sơ chưa chấm xong: <slug> (<trạng thái>)» BẰNG baoCaoCuCuaVong(bản sao chưa đưa
+      về) cộng anh-ui-check-tren-the-ky, mỗi hồ sơ đúng một dòng (so tập theo slug, không đếm tuyệt đối — từ lượt 2 tập đối
+      chứng chứa chính hồ sơ này). Đối chứng chạy cùng bốn ca trên bản sao chưa đưa hồ sơ neo về, cùng lượt, tập bỏ qua
+      của nó BẰNG baoCaoCuCuaVong của chính nó. Chiều đỏ: AC-6 nhát (a), (b); AC-7.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/chay.sh BT1,BT2,BT3
+    paths: [tests/scripts/mirror-sync-grandfather.mjs, tests/scripts/lan-status-not-run.test.mjs, tests/scripts/core-untouched.test.mjs, tests/scripts/premerge-repin.test.mjs, _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [BT2]" và dòng "BT2 neo=verified · JR11b FAIL ten-neo · DV4a FAIL ten-neo · L05 FAIL ten-neo
+      · neo=machine-cleared · JR11b FAIL ten-neo · L05 FAIL ten-neo · bo-qua-neo 0"; «ten-neo» = khối FAIL của ca trong đầu
+      ra con nêu anh-ui-check-tren-the-ky; «bo-qua-neo 0» = không dòng bỏ qua nào nêu hồ sơ neo. Chiều đỏ: AC-6 nhát (c).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/chay.sh BT1,BT2,BT3
+    paths: [tests/scripts/mirror-sync-grandfather.mjs, tests/scripts/lan-status-not-run.test.mjs, tests/scripts/core-untouched.test.mjs, _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [BT3]" và dòng "BT3 tiem=<slug> truoc-tiem xanh · doi 1 · JR11b FAIL ten-dung · L05 FAIL
+      ten-dung · neo-khong-nhac" với <slug> là hồ sơ máy chọn (khác anh-ui-check-tren-the-ky, ngoài danh sách grandfather,
+      recheck-evidence xanh trước tiêm); «doi 1» = tệp báo cáo đổi đúng một lần; «ten-dung» = khối FAIL nêu <slug>;
+      «neo-khong-nhac» = không khối FAIL nào nêu anh-ui-check-tren-the-ky. Chiều đỏ: gỡ bước tiêm thì ca in «BT3 JR11b
+      PASS khi phải đỏ».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/chay.sh BT4
+    paths: [tests/scripts/mirror-sync-grandfather.mjs, _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [BT4]" và dòng "BT4 ma-tran 10 · bo-qua approved,draft,implemented · trang-thai khop 3/3";
+      tập so bằng deepEqual trên mảng đã sắp, trạng thái mỗi mục so với hợp đồng do mã sinh. Chiều đỏ: AC-6 nhát (d).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/chay.sh BT5
+    paths: ["**"]
+    expected: >
+      exit 0; stdout có "PASS: [BT5]" và dòng "BT5 tep-doi <n> · ngoai-vung 0"; <n> ≥ 3 (hai tệp test + hồ sơ). Tệp ngoài
+      danh sách cho phép thì ca in «BT5 ngoai-vung <k>: <tệp>» và đỏ — ca tự tiêm một tệp ngoài vùng vào danh sách giả
+      để kiểm chiều đỏ ngay trong lượt («BT5 doi-chung do 1»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/chay.sh BT6
+    paths: [tests/scripts/mirror-sync-grandfather.mjs, tests/scripts/lan-status-not-run.test.mjs, _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [BT6]" và dòng "BT6 nguyen-ven xanh · (a) do «BT1 JR11b FAIL» · (b) do «BT1 L05 FAIL» · (c)
+      do «BT2 JR11b PASS khi phải đỏ» · (d) do «BT4 tập bỏ qua lệch»"; mỗi nhát tiêm vào bản sao tệp test, bước tiêm đếm
+      đúng một chỗ thay (không khớp → ca đỏ «neo đột biến khớp <k> lần»).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/chay.sh BT7
+    paths: [_acceptance/bo-test-im-truoc-ho-so-cua-vong/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [BT7]" và dòng "BT7 1b38a2ca JR11b FAIL ten-neo · L05 FAIL ten-neo · HK-AC7 FAIL ten-neo ·
+      38cd5ec8 JR11b PASS · L05 PASS"; tệp test là tệp của chính mỗi commit (worktree tạm), không phải tệp của cây.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
