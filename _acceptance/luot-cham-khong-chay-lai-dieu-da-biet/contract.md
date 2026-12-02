@@ -28,15 +28,15 @@ nhãn `machine:X`. «Lượt 1» chạy ở commit X với mọi lệnh mã 0 tr
 
 ## Criteria
 
-- AC-1: Given kho mẫu khai `suite_paths` `"executors.test.a src/a/**"` và `"executors.test.b src/b/**"`, lượt 1 đã chạy, lần sửa chỉ đổi `docs/ghi.md`, When chạy lượt 2 với `--carry-anchor X`, Then args có `carriedSuites` đúng hai mục, không có lời gọi chạy `bo-a` hay `bo-b`, run-log lượt 2 có hai dòng `SUITE-…` mang đúng `run_id` lượt 1 và `carried_from_round: 1`, bảng điều kiện có hai hàng `lenh` trạng thái `mang-sang` vòng 1, và báo cáo gửi tác tử tổng hợp nêu cả hai lệnh kèm «lượt 1».
+- AC-1: Given kho mẫu khai `suite_paths` `"executors.test.a src/a/**"` và `"executors.test.b src/b/**"`, lượt 1 đã chạy, lần sửa chỉ đổi `docs/ghi.md`, When chạy lượt 2 với `--carry-anchor X`, Then args có `carriedSuites` đúng hai mục, không có lời gọi chạy `bo-a` hay `bo-b`, run-log lượt 2 có hai dòng `SUITE-…` mang đúng `run_id` lượt 1 và `carried_from_round: 1`, bảng điều kiện có hai hàng `lenh` trạng thái `mang-sang` vòng 1, và dữ liệu mang sang gửi tác tử tổng hợp ghép mỗi lệnh với lượt 1; và khi chạy tiếp lượt 3 (`--carry-anchor` = commit lượt 2, lần sửa chỉ đổi `docs/ghi2.md`) thì hai dòng `SUITE-…` lượt 3 vẫn mang `run_id` lượt 1 và `carried_from_round: 1`, không cặp lệnh–lượt nào trỏ lượt 2.
 - AC-2: Given kho mẫu của AC-1, lần sửa đổi `src/a/x.js`, When chạy lượt 2 với `--carry-anchor X`, Then có đúng một lời gọi chạy `bo-a` và dòng `SUITE-…` của nó mang `run_id` mới không có `carried_from_round`, còn `bo-b` mang sang như AC-1; `s4-args` in dòng `executors.test.a không mang sang — lần sửa chạm src/a/x.js`.
-- AC-3: Given kho mẫu của AC-1 và mười ca dựng từ nó — (a) khoá `b` không có dòng `suite_paths`; (b) `SUITE-…` của `bo-b` lượt 1 mã 1; (c) lượt 1 `bo-b` `cannot_run`; (d) lệnh của khoá `b` đổi thành `bo-b2`; (e) lần sửa đổi `_acceptance/config.yaml`; (f) cây còn tệp chưa commit `src/c.js`; (g) lượt 2 chạy `--no-carry`; (h) dòng lượt 1 mang hai sha khác nhau; (i) cả hai khoá khai `**` và lần sửa đổi `_acceptance/demo/evals.yaml`; (j) cả hai khoá khai `**` và lần sửa chỉ đổi `_acceptance/demo/run-log.jsonl` cùng `_acceptance/demo/evidence-report.md` — When chạy lượt 2, Then ở chín ca (a)–(i) có lời gọi chạy `bo-b` và khoá `b` không nằm trong `carriedSuites`, ở ca (j) cả hai khoá mang sang (đối chứng dương) — và ở (b)–(i) `s4-args` in một dòng lý do nêu khoá `b`, ở (a) không dòng nào nêu khoá `b`.
+- AC-3: Given kho mẫu của AC-1 và mười ca dựng từ nó — (a) khoá `b` không có dòng `suite_paths`; (b) `SUITE-…` của `bo-b` lượt 1 mã 1; (c) lượt 1 `bo-b` `cannot_run`; (d) lệnh của khoá `b` đổi thành `bo-b2`; (e) lần sửa đổi `_acceptance/config.yaml`; (f) cây còn tệp chưa commit `src/c.js`; (g) lượt 2 chạy `--no-carry`; (h) dòng lượt 1 mang hai sha khác nhau; (i) cả hai khoá khai `**` và lần sửa đổi `_acceptance/demo/evals.yaml`; (j) cả hai khoá khai `**` và lần sửa chỉ đổi `_acceptance/demo/run-log.jsonl` cùng `_acceptance/demo/evidence-report.md`; (k) cả hai khoá khai `**` và `_acceptance/demo/evals.yaml` sửa mà chưa commit — When chạy lượt 2, Then ở mười ca (a)–(i), (k) có lời gọi chạy `bo-b` và khoá `b` không nằm trong `carriedSuites`, ở ca (j) cả hai khoá mang sang (đối chứng dương) — và ở (b)–(i), (k) `s4-args` in một dòng lý do nêu khoá `b`, ở (a) không dòng nào nêu khoá `b`.
 - AC-4: Given kho mẫu khai `suites_after_evals: true` và hai eval máy E1 (lệnh `do-1`), E2 (lệnh `do-2`), tác tử giả trả `do-2` mã 1, When chạy lượt 1, Then verdict REJECT, không có lời gọi chạy `bo-a` hay `bo-b`, run-log có đúng một dòng `kind: suite-bo-qua` với `evals_do: ["E2"]` và `lenh` gồm `bo-a`, `bo-b`, và bảng điều kiện có hai hàng `lenh` trạng thái `khong-chay` lý do nêu «E2».
 - AC-5: Given kho mẫu của AC-4, When chạy lượt 1 với (a) mọi eval mã 0, (b) `do-2` `cannot_run`, (c) khoá `suites_after_evals` vắng và `do-2` mã 1, Then ở (a) mọi lời gọi chạy `bo-a`, `bo-b` BẮT ĐẦU sau khi mọi lời gọi chạy `do-1`, `do-2` KẾT THÚC (so thứ tự sự kiện, không so đồng hồ) và verdict PASS; ở (b) `bo-a`, `bo-b` có chạy và verdict BLOCKED; ở (c) `bo-a`, `bo-b` có chạy và ít nhất một lời gọi chạy bộ test bắt đầu trước khi `do-2` kết thúc (hành vi cũ).
-- AC-6: Given kho mẫu, eval E3 (lệnh `do-3`) khai `carry_inputs: [rang/dau-vao.txt, "git:<sha commit đầu kho mẫu>"]` và `paths: ["**"]`, lượt 1 chạy E3 mã 0, When chạy lượt 2 (lần sửa đổi `src/a/x.js`), lượt 3 (lần sửa đổi `src/b/y.js`) và năm biến thể của lượt 2 — (a) đổi một byte `rang/dau-vao.txt`; (b) đổi ref thành `git:HEAD`; (c) đổi chữ tiêu chí AC của E3 trong hợp đồng; (d) lượt 1 E3 mã 1; (e) `--no-carry` — Then lượt 2 và lượt 3 không có lời gọi chạy `do-3` và dòng E3 của cả hai mang `run_id` lượt 1 cùng `carried_from_round: 1`; mỗi biến thể (a)–(e) có đúng một lời gọi chạy `do-3`; dòng E3 nơi nó chạy thật mang `carry_inputs_hash` 64 ký tự hex.
+- AC-6: Given kho mẫu, eval E3 (lệnh `do-3`) khai `carry_inputs: [rang/dau-vao.txt, "git:<sha commit đầu kho mẫu>"]` và `paths: ["**"]`, lượt 1 chạy E3 mã 0, When chạy lượt 2 (lần sửa đổi `src/a/x.js`), lượt 3 (lần sửa đổi `src/b/y.js`) và tám biến thể của lượt 2 — (a) đổi một byte `rang/dau-vao.txt`; (b) đổi ref thành `git:HEAD`; (c) đổi chữ tiêu chí AC của E3 trong hợp đồng; (d) lượt 1 E3 mã 1; (e) `--no-carry`; (f) E3 khai `git:nhanh-do` từ lượt 1, `evals.yaml` giữ nguyên, nhánh `nhanh-do` tiến một commit; (g) E3 khai `git:khong-co` từ lượt 1 (ref không giải được); (h) dòng lượt 1 của E3 có `ts` sớm hơn lượt 2 tám ngày — Then lượt 2 và lượt 3 không có lời gọi chạy `do-3` và dòng E3 của cả hai mang `run_id` lượt 1 cùng `carried_from_round: 1`; mỗi biến thể (a)–(h) có đúng một lời gọi chạy `do-3`, và (g) có một dòng lý do nêu `khong-co`; dòng E3 nơi nó chạy thật mang `carry_inputs_hash` 64 ký tự hex.
 - AC-7: Given kho mẫu không khai `suite_paths`, `suites_after_evals` hay `carry_inputs`, When sinh args lượt 1 và lượt 2 (`--carry-anchor`) bằng `s4-args.mjs` của cây đang chấm và bằng `s4-args.mjs` của commit gốc vòng (dựng bằng `git archive` trọn `plugins/`), rồi chạy mỗi bộ args qua workflow của cây và workflow của commit gốc với cùng tác tử giả, Then hai tệp args giống nhau từng byte sau khi thay đường gốc của mỗi bản dựng bằng cùng một nhãn và bỏ hai trường mang giờ chạy `invokedAt` và `cayChup`, và hai lượt cho cùng dãy nhãn lời gọi tác tử, cùng các dòng run-log và cùng verdict — so cả ca mọi lệnh xanh và ca một lệnh eval đỏ.
-- AC-8: Given bản sao của các tệp vật, When chạy phép đo của AC-1 đến AC-6 trên bản chưa tiêm rồi trên năm bản tiêm — (a) carry-plan bỏ phép so `paths` của khoá → «LC2 bo-a mang sang khi lần sửa chạm paths»; (b) workflow vẫn chạy lệnh khoá đã mang sang → «LC1 bo-a chạy khi đã mang sang»; (c) workflow mở chuỗi bộ test cùng lúc nhánh eval khi khoá bật → «LC4 bộ test chạy khi eval đỏ»; (d) băm đầu vào bỏ nội dung tệp → «LC6 do-3 mang sang khi đầu vào đổi»; (e) lần sửa trừ cả thư mục hồ sơ thay vì hai tệp → «LC3 khoá b mang sang khi hồ sơ đổi» — Then bản chưa tiêm xanh và mỗi bản tiêm đỏ với đúng thông điệp ghim; mỗi kim tiêm khớp đúng một lần trong nguồn trước khi tin màu đỏ.
-- AC-9: Given `_acceptance/config.yaml`, `plugins/acceptance-gate/scripts/so-khoa.cjs` và `GUIDE.md` ở commit đang chấm, When đọc, Then mỗi khoá trong `feature_loop.suite_keys` của kho kit có ít nhất một dòng `suite_paths` mà glob của nó khớp `_acceptance/x/run-log.jsonl`; `suites_after_evals` vắng trong cấu hình kho kit; `SO_KHOA` có đúng một dòng cho `feature_loop.suite_paths` và một dòng cho `feature_loop.suites_after_evals`; và bảng sổ khoá trong `GUIDE.md` bằng từng byte đầu ra `so-khoa.cjs --bang`.
+- AC-8: Given bản sao của các tệp vật, When chạy phép đo của AC-1 đến AC-6 trên bản chưa tiêm rồi trên bảy bản tiêm — (a) carry-plan bỏ phép so `paths` của khoá → «LC2 bo-a mang sang khi lần sửa chạm paths»; (b) workflow vẫn chạy lệnh khoá đã mang sang → «LC1 bo-a chạy khi đã mang sang»; (c) workflow mở chuỗi bộ test cùng lúc nhánh eval khi khoá bật → «LC4 bộ test chạy khi eval đỏ»; (d) băm đầu vào bỏ nội dung tệp → «LC6 do-3 mang sang khi đầu vào đổi»; (e) lần sửa trừ cả thư mục hồ sơ thay vì hai tệp → «LC3 khoá b mang sang khi hồ sơ đổi»; (f) bỏ phép kiểm cây sạch → «LC3 khoá b mang sang khi cây bẩn»; (g) băm đầu vào bỏ danh sách ref đã giải → «LC6 do-3 mang sang khi ref đổi» — Then bản chưa tiêm xanh và mỗi bản tiêm đỏ với đúng thông điệp ghim; mỗi kim tiêm khớp đúng một lần trong nguồn trước khi tin màu đỏ.
+- AC-9: Given `_acceptance/config.yaml`, `plugins/acceptance-gate/scripts/so-khoa.cjs` và `GUIDE.md` ở commit đang chấm, When đọc, Then mỗi khoá trong `feature_loop.suite_keys` của kho kit có ít nhất một dòng `suite_paths` mà glob của nó khớp `_acceptance/x/run-log.jsonl`; `SO_KHOA` có đúng một dòng cho `feature_loop.suite_paths` và một dòng cho `feature_loop.suites_after_evals`; và bảng sổ khoá trong `GUIDE.md` bằng từng byte đầu ra `so-khoa.cjs --bang`.
 - AC-10: Given diff từ commit gốc vòng tới commit đang chấm, When liệt tệp đổi, Then mọi tệp thuộc danh sách vùng của hàng (`carry-plan.mjs`, `s4-args.mjs`, `acceptance-verify.js`, SKILL `feature-loop`, `so-khoa.cjs`, `GUIDE.md`, `tests/workflows/**`, `tests/scripts/s4-args-*`, `_acceptance/luot-cham-khong-chay-lai-dieu-da-biet/**`) hoặc là `_acceptance/config.yaml` chỉ THÊM dòng (0 dòng xoá), `PRODUCT-MAP.md`, `LO-TRINH.html`.
 
 ## Coverage
@@ -44,7 +44,7 @@ nhãn `machine:X`. «Lượt 1» chạy ở commit X với mọi lệnh mã 0 tr
 Không gian dựng tay từ ba vế của ngưỡng ở ô cơ hội và sáu điều kiện mang sang của thiết kế (dòng descope «bỏ coverage-scan» ở sổ).
 
 - Trục A — nhánh: H2a khoá bộ test · H2b thứ tự eval→bộ test · H2c băm đầu vào [thước CE: ba mã H2 của bản phạm vi mốc] → AC-1..AC-6
-- Trục B — lối của mỗi nhánh: mang sang/bỏ qua · đối chứng chạy · điều kiện chặn [thước CE: điều kiện 1–6 ở thiết kế H2a; ba trạng thái eval đỏ/xanh/không chạy được; năm đầu vào của băm] → AC-2, AC-3, AC-5, AC-6
+- Trục B — lối của mỗi nhánh: mang sang/bỏ qua · đối chứng chạy · điều kiện chặn · chuỗi ba lượt [thước CE: điều kiện 1–6 ở thiết kế H2a; ba trạng thái eval đỏ/xanh/không chạy được; các đầu vào của băm — tệp · ref đã giải · chữ tiêu chí · định nghĩa eval · hạn] → AC-1, AC-2, AC-3, AC-5, AC-6
 - Trục C — kho không khai gì [thước CE: luật đợt mục 8, luật cân trên mọi kho] → AC-7
 - Trục D — chiều đỏ của phép đo mới [thước CE: luật khai sinh phép đo] → AC-8
 - Trục E — khai báo của chính kho kit và tài liệu [thước CE: luật đợt mục 5, 8; sổ khoá một nguồn] → AC-9; phạm vi tệp → AC-10
@@ -56,7 +56,7 @@ Không gian dựng tay từ ba vế của ngưỡng ở ô cơ hội và sáu đ
 | 3 lượt trước xanh, cùng lệnh, cùng sha | AC-3 (b), (c), (d), (h) |
 | 4 lần sửa không chạm glob (trừ hai tệp làn ghi) | AC-1, AC-2, AC-3 (i), (j) |
 | 5 cấu hình không đổi | AC-3 (e) |
-| 6 cây sạch | AC-3 (f) |
+| 6 cây sạch (trừ hai tệp làn ghi) | AC-3 (f), (k) |
 
 - Later: kho kit khai `suite_paths` hẹp theo từng khoá (cần đo đường đọc tệp của từng khoá — hạt giống). Never: mang sang bộ test khi không có `--carry-anchor`.
 
@@ -66,11 +66,11 @@ Ba vế của ngưỡng ở ô cơ hội, mỗi vế một thước — số in 
 
 - «lần sửa chỉ chạm tệp ngoài `paths` của cả hai → lượt kế mang kết quả cả hai sang, báo cáo ghi rõ mang từ lượt nào; chạm
   một tệp trong `paths` của khoá thứ nhất → khoá ấy chạy lại, khoá thứ hai vẫn mang sang» — dòng `LC1 mang 2/2 · goi 0 · tu
-  luot 1` và `LC2 bo-a chay 1 · bo-b mang · ly-do 1` · AC-1, AC-2
+  luot 1 · … · luot3 tu 1 2/2` và `LC2 bo-a chay 1 · bo-b mang · ly-do 1` · AC-1, AC-2
 - «một lệnh eval đỏ → verdict REJECT và không tác tử nào chạy bộ test; mọi lệnh eval xanh → bộ test chạy» — dòng `LC4
   REJECT · goi-bo-test 0 · bo-qua 1` và `LC5 xanh: sau-eval 2/2 · PASS` · AC-4, AC-5
 - «phép đo khai sha đầu vào không đổi → mang sang, đổi một sha → chạy lại» — dòng `LC6 luot2 mang · luot3 mang tu 1 · bien
-  the chay 5/5` · AC-6
+  the chay 8/8 · …` · AC-6
 - «args của bản trước (không khai gì) → lượt chạy đúng như bản trước» — dòng `LC7 args bang · nhan bang · runlog bang ·
   verdict bang (xanh, do)` · AC-7
 
@@ -86,10 +86,13 @@ Ba vế của ngưỡng ở ô cơ hội, mỗi vế một thước — số in 
 
 - Lượt chấm của chính vòng này chạy `s4-args`, `carry-plan` và workflow từ bản đã cài 3.4.0 (luật đợt mục 11) — vòng không
   hưởng thay đổi của chính nó.
-- Giới hạn khai: kho khai `suite_paths` hay `carry_inputs` thiếu một tệp mà bộ test hay phép đo thật sự đọc thì lượt mang
-  sang màu xanh cũ trên cây mới. Máy không kiểm được đường đọc tệp. Lưới: CI chạy trọn bộ test trên PR trước Cổng Bằng chứng
-  (luật đợt mục 25) — không lưới nào cho `carry_inputs`. Ngưỡng mở lại: ≥1 lượt PASS có khoá hay eval mang sang mà CI trên
-  cùng commit đỏ đúng khoá ấy — đếm bằng `node _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/dem.mjs`.
+- Giới hạn khai: kho khai `suite_paths` thiếu một tệp mà bộ test thật sự đọc thì lượt mang sang màu xanh cũ trên cây mới.
+  Máy không kiểm được đường đọc tệp. Lưới: CI chạy trọn bộ test trên PR trước Cổng Bằng chứng (luật đợt mục 25). Ngưỡng mở
+  lại: ≥1 lượt PASS có khoá mang sang mà CI trên cùng commit đỏ đúng khoá ấy.
+- Giới hạn khai: kho khai `carry_inputs` thiếu một tệp, hay phép đo phụ thuộc thứ ngoài tệp và ngoài phiên bản Node, thì eval
+  mang xanh cũ sang. CI không chạy eval của hồ sơ nên không là lưới; lưới là làn ghim lại, nơi eval máy luôn chạy thật.
+  Ngưỡng mở lại: ≥1 eval từng mang sang theo `carry_inputs` mà lượt ghim lại sau đó trên cùng hồ sơ đỏ đúng eval ấy.
+- Hai ngưỡng trên đếm bằng `node _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/dem.mjs`.
 - Giới hạn khai: `suites_after_evals` làm lượt xanh dài thêm thời gian nhánh eval; kho kit chưa đo thời gian ấy nên chưa bật.
 - Cân trên mọi kho: kho không khai gì giống bản trước từng byte (AC-7). Kho nhận mốc tự chọn khai.
 - Lệnh của hồ sơ: `bash _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/chay.sh <ca,…>` — đỏ khi thiếu dòng

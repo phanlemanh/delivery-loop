@@ -41,8 +41,12 @@ khoá `[\w-]+` — tên khoá bộ test có dấu chấm nên không làm khoá 
    `TEP_LAN_GHI` của `scripts/lib/dung-lai-model.mjs`, nhập chứ không chép. Delta này KHÔNG qua bộ lọc `laNgoaiVat` của
    eval: bộ test của kho kit đọc hồ sơ thật, nên mọi tệp hồ sơ khác vẫn tính.
 5. `_acceptance/config.yaml` không nằm trong lần sửa — tệp cấu hình đổi thì không khoá nào được mang sang.
-6. Cây không có thay đổi chưa commit ngoài `_acceptance/<slug>/` (`git status --porcelain`, gồm tệp chưa theo dõi) — diff
-   giữa hai commit không thấy chúng.
+6. Cây không có thay đổi chưa commit nào ngoài đúng hai tệp lượt chấm tự ghi ở điều kiện 4 (`git status --porcelain`, gồm
+   tệp chưa theo dõi) — diff giữa hai commit không thấy chúng, và bộ test của kho kit đọc cả tệp hồ sơ chưa commit.
+
+Nguồn của khoá mang sang là dòng `SUITE-…` của lượt trước. Dòng ấy tự nó là dòng mang sang (`carried_from_round: N`) thì
+lượt này chép tiếp `run_id` gốc và `fromRound` = N — báo cáo luôn trỏ lượt nơi bộ test THẬT SỰ chạy, không trỏ lượt
+chỉ mang sang. Chuỗi BLOCKED → REJECT → PASS của neo crm vì thế mang được qua ba lượt.
 
 Khoá không đủ điều kiện chạy như cũ, và `s4-args` in một dòng `<khoá> không mang sang — <lý do>` cho khoá CÓ khai `paths`
 (khoá không khai im lặng, như bản trước).
@@ -68,8 +72,8 @@ nào chạy; lượt ghi một dòng `{"kind":"suite-bo-qua","ly_do":"eval-do","
 chạy (lượt BLOCKED như cũ). Nhóm chạy-riêng (`model_evals`) giữ chỗ cũ: sau cả hai nhánh.
 
 Giá: lượt mà mọi eval xanh dài thêm thời gian của nhánh eval (hai nhánh không còn chồng nhau). Vì thế là khoá bật theo kho,
-không đổi mặc định (luật cân trên mọi kho 26/09). Kho kit KHÔNG bật ở vòng này: eval của kit là lệnh test nhanh, bộ test
-chiếm phần lớn lượt; bật hay không là quyết định của từng kho khi nhận mốc.
+không đổi mặc định (luật cân trên mọi kho 26/09). Kho kit không bật ở vòng này: chưa ai đo thời gian nhánh eval của kit, nên bật bây giờ là đổi thời lượng lượt chấm
+không có số trước/sau để so (hạt giống mở khi có số). Một dòng cấu hình, đảo rẻ.
 
 ### H2c — eval khai đầu vào thì mang sang theo băm đầu vào
 
@@ -78,18 +82,23 @@ Trường mới trên eval máy (`test`/`script`) trong `evals.yaml`: `carry_inp
 phép đo đọc (giải thành sha lúc sinh args; ref không giải được → không mang sang, lý do có tên). Phép đo đọc một cây cố
 định khai `git:<sha>`; phép đo đọc nhánh di động khai `git:<nhánh>` — nhánh đi thì băm đổi.
 
-Băm = sha256 của: chuỗi lệnh đã giải · khối định nghĩa eval trong `evals.yaml` (`khoiEval`, sẵn có) · chữ tiêu chí trong hợp
+Băm = sha256 của: phiên bản Node · chuỗi lệnh đã giải · khối định nghĩa eval trong `evals.yaml` (`khoiEval`, sẵn có) · chữ tiêu chí trong hợp
 đồng (`chuTieuChi`, sẵn có) · danh sách `<tệp>\t<blob>` đã sắp · danh sách `git:<ref>\t<sha>`. Workflow ghi băm vào dòng
 run-log của eval (`carry_inputs_hash`); khoá vắng thì không có trường.
 
 Nguồn mang sang = dòng mới nhất của CHÍNH hồ sơ nơi eval thật sự chạy (không mang `carried_from_round`), cùng băm, mã đúng
-mong đợi, không `cannot_run`, `run_id` đúng hình dạng, lượt nhỏ hơn lượt này. Không cần lượt liền trước xanh và không cần
+mong đợi, không `cannot_run`, `run_id` đúng hình dạng, lượt nhỏ hơn lượt này, `ts` không quá 7 ngày trước lượt này. Không cần lượt liền trước xanh và không cần
 anchor — nhưng `--no-carry` (cố ý chạy lại trọn) tắt cả nhánh này. Eval khai `carry_inputs` thì mang sang theo băm, không
 theo `paths` (`paths` vẫn phục vụ việc khác của nó). Luật cặp nguyên tử `(cross-layer)` của carry-plan áp trên hợp của cả hai
 nhánh mang sang.
 
-Khác `model_carry_cmd` (làn ghim lại, eval model): không có lớp dấu vân tay môi trường và không hạn 7 ngày — phép đo khai
-`carry_inputs` tự nhận đầu vào của nó là ĐÓNG. Khai thiếu một tệp phép đo đọc là kho tự dối; giới hạn khai ở hợp đồng.
+**Khẩu vị rủi ro — câu hỏi cho chủ kho (Hỏi-2 ở thẻ).** `carry_inputs` mang xanh cũ sang dựa trên lời kho tự khai đầu vào là
+ĐÓNG; thứ ngoài tệp (phiên bản Node, công cụ, bản kit đã cài mà phép đo gọi) không nằm trong băm. Máy khuyên đi cùng nếp
+`model_carry_cmd` của làn ghim lại: thêm phiên bản Node (`process.version`) vào băm và hạn 7 ngày tính từ lượt nguồn —
+phép đo dài chạy lại tối đa một lần mỗi tuần, đổi Node thì chạy lại. Lối khác sống: không hạn, không lớp môi trường —
+tiết kiệm thêm ở hồ sơ kéo dài quá một tuần, giá là đổi công cụ giữa các lượt không ai thấy. Thiết kế viết theo lối máy
+khuyên; chủ kho chọn lối kia thì bỏ hai lớp ấy, không đổi gì khác. Khai thiếu một tệp phép đo đọc vẫn là kho tự dối;
+giới hạn khai ở hợp đồng.
 
 ## Lối đã loại
 

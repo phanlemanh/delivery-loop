@@ -12,11 +12,13 @@ evals:
     cmd: bash _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/chay.sh LC1,LC2,LC3
     paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-chay-lai.test.mjs, tests/workflows/harness.mjs, _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/**]
     expected: >
-      exit 0; stdout có "PASS: [LC1]" và dòng "LC1 mang 2/2 · goi 0 · tu luot 1 · bang 2 mang-sang · bao-cao 2/2"; «mang 2/2» =
+      exit 0; stdout có "PASS: [LC1]" và dòng "LC1 mang 2/2 · goi 0 · tu luot 1 · bang 2 mang-sang · bao-cao 2/2 · luot3 tu 1 2/2"; «mang 2/2» =
       carriedSuites của args có đúng khoá a và b; «goi 0» = không lời gọi tác tử nhãn machine:bo-a hay machine:bo-b; «tu luot 1»
       = hai dòng SUITE- của run-log lượt 2 mang run_id bằng run_id lượt 1 (so chuỗi) và carried_from_round 1; «bang» = hàng
-      lenh của dòng bang-dieu-kien trạng thái mang-sang vòng 1; «bao-cao» = prompt synthesize:report nêu bo-a và bo-b cạnh
-      «lượt 1». Chiều đỏ: AC-8 nhát (b).
+      lenh của dòng bang-dieu-kien trạng thái mang-sang vòng 1; «bao-cao» = mảng mang sang trong prompt synthesize:report
+      (đọc thành JSON, so cặp lệnh–lượt, không so chuỗi có mặt) ghép bo-a và bo-b với lượt 1; «luot3 tu 1 2/2» = lượt 3 chạy
+      trên commit sau lượt 2, hai dòng SUITE- mang run_id lượt 1 và carried_from_round 1, không cặp nào trỏ lượt 2. Chiều
+      đỏ: AC-8 nhát (b).
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -34,10 +36,10 @@ evals:
     cmd: bash _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/chay.sh LC1,LC2,LC3
     paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-chay-lai.test.mjs, _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/**]
     expected: >
-      exit 0; stdout có "PASS: [LC3]" và dòng "LC3 ma-tran 10 · chay-lai 9/9 · doi-chung mang 2/2 · ly-do 8/8 · khong-khai im";
-      ma trận viết trước là mảng mười ca (a)–(j) trong tệp ca, số assert bằng số phần tử; mỗi ca (a)–(i) đòi lời gọi
-      machine:bo-b và khoá b vắng khỏi carriedSuites; ca (j) đòi cả hai khoá mang sang; (b)–(i) đòi một dòng stderr nêu
-      «executors.test.b không mang sang —»; (a) đòi không dòng nào nêu executors.test.b. Chiều đỏ: AC-8 nhát (e).
+      exit 0; stdout có "PASS: [LC3]" và dòng "LC3 ma-tran 11 · chay-lai 10/10 · doi-chung mang 2/2 · ly-do 9/9 · khong-khai im";
+      ma trận viết trước là mảng mười một ca (a)–(k) trong tệp ca, số assert bằng số phần tử; mỗi ca (a)–(i), (k) đòi lời
+      gọi machine:bo-b và khoá b vắng khỏi carriedSuites; ca (j) đòi cả hai khoá mang sang; (b)–(i), (k) đòi một dòng stderr
+      nêu «executors.test.b không mang sang —»; (a) đòi không dòng nào nêu executors.test.b. Chiều đỏ: AC-8 nhát (e), (f).
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -65,9 +67,10 @@ evals:
     cmd: bash _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/chay.sh LC6
     paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-chay-lai.test.mjs, _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/**]
     expected: >
-      exit 0; stdout có "PASS: [LC6]" và dòng "LC6 luot2 mang · luot3 mang tu 1 · bien the chay 5/5 · bam 64hex"; «mang» =
-      không lời gọi machine:do-3 và dòng E3 mang run_id lượt 1 cùng carried_from_round 1; năm biến thể viết trước thành mảng,
-      mỗi biến thể đòi đúng một lời gọi machine:do-3. Chiều đỏ: AC-8 nhát (d).
+      exit 0; stdout có "PASS: [LC6]" và dòng "LC6 luot2 mang · luot3 mang tu 1 · bien the chay 8/8 · ly-do khong-co · bam 64hex";
+      «mang» = không lời gọi machine:do-3 và dòng E3 mang run_id lượt 1 cùng carried_from_round 1; tám biến thể viết trước
+      thành mảng, mỗi biến thể đòi đúng một lời gọi machine:do-3; biến thể (f) giữ nguyên chữ evals.yaml nên chỉ phần ref đã
+      giải làm băm đổi. Chiều đỏ: AC-8 nhát (d), (g).
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -86,8 +89,8 @@ evals:
     cmd: bash _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/chay.sh LC8
     paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-chay-lai.test.mjs, _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/**]
     expected: >
-      exit 0; stdout có "PASS: [LC8]" và dòng "LC8 nguyen-ven xanh · kim 5/5 mot-lan · (a) do · (b) do · (c) do · (d) do · (e)
-      do"; mỗi «do» = ca tương ứng đỏ với ĐÚNG thông điệp ghim ở AC-8; bản tiêm của script dựng trên bản sao thư mục tạm của
+      exit 0; stdout có "PASS: [LC8]" và dòng "LC8 nguyen-ven xanh · kim 7/7 mot-lan · (a) do · (b) do · (c) do · (d) do · (e)
+      do · (f) do · (g) do"; mỗi «do» = ca tương ứng đỏ với ĐÚNG thông điệp ghim ở AC-8; bản tiêm của script dựng trên bản sao thư mục tạm của
       plugins/feature-loop/scripts (trọn thư mục), bản tiêm workflow qua srcOverride của harness.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
@@ -96,8 +99,7 @@ evals:
     cmd: bash _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/chay.sh LC9
     paths: [_acceptance/config.yaml, plugins/acceptance-gate/scripts/so-khoa.cjs, GUIDE.md, _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/**]
     expected: >
-      exit 0; stdout có "PASS: [LC9]" và dòng "LC9 khoa 11/11 phu _acceptance · suites_after_evals vang · so-khoa 2 dong · bang
-      GUIDE khop"; danh sách khoá rút bằng resolveConfigList của cây, khớp glob bằng globToRe của carry-plan.mjs (một bộ khớp
+      exit 0; stdout có "PASS: [LC9]" và dòng "LC9 khoa 11/11 phu _acceptance · so-khoa 2 dong · bang GUIDE khop"; danh sách khoá rút bằng resolveConfigList của cây, khớp glob bằng globToRe của carry-plan.mjs (một bộ khớp
       với bên đọc thật). Chiều đỏ: ca chạy lại phép khớp trên bản cấu hình bỏ dòng của một khoá → «LC9 doi-chung thieu 1».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
