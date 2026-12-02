@@ -8,7 +8,13 @@
 // quyết ở Cổng Phạm vi chứ không bị tính cho vật ở S4 (hồ sơ thuoc-co-cua AC-6, AC-7).
 //
 //   node duong-nen.mjs --root <repo> --slug <slug> [--base <ref>]
-//        [--ag-root <dir>] [--cache-root <dir>]
+//        [--ag-root <dir>] [--cache-root <dir>] [--chay-lai]
+//
+// Tệp «đang đo» và đọc lại theo commit (hồ sơ duong-nen-mot-lan-cho-mot-commit): tệp nền được ghi ngay khi
+// bắt đầu với `nen: dang-do`, để thẻ Cổng Phạm vi không phải chờ nền. Kho khai
+// `feature_loop.duong_nen_doc_lai: true` thì chân suite dùng lại kết quả XANH đã có cho đúng commit gốc
+// (`<git common dir>/duong-nen/<sha>.json`, mọi worktree của bản clone cùng thấy); `--chay-lai` buộc chạy.
+// Luật đọc/ghi nằm ở khuôn (`duong-nen-template.md`, mục «Đọc lại kết quả bộ test theo commit»).
 //
 // Mã thoát: 0 nền xanh · 1 nền đỏ (VẪN ghi tệp) · 2 không chạy được (không phải
 // kho git, thiếu config, thiếu feature_loop.suite_keys, thiếu khuôn) — KHÔNG ghi tệp.
@@ -34,6 +40,7 @@ import { tepCuaVong, viPhamCuaVong } from './lib/tep-cua-vong.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const KNOWN = new Set(['root', 'slug', 'base', 'ag-root', 'cache-root']);
+const CO_TRAN = new Set(['chay-lai']); // cờ không mang giá trị
 const die = (msg) => { console.error(`duong-nen: ${msg}`); process.exit(2); };
 const log = (msg) => { console.error(msg); };
 
@@ -45,12 +52,13 @@ const flags = {};
     const tok = argv[i];
     if (!tok.startsWith('--')) die(`tham số lạ (không phải cờ): ${tok}`);
     const name = tok.slice(2);
+    if (CO_TRAN.has(name)) { flags[name] = true; continue; }
     if (!KNOWN.has(name)) die(`cờ không nhận diện được: ${tok}`);
     if (argv[i + 1] === undefined || argv[i + 1].startsWith('--')) die(`cờ ${tok} thiếu giá trị`);
     flags[name] = argv[i + 1]; i += 1;
   }
 }
-if (!flags.root || !flags.slug) die('usage: duong-nen.mjs --root <repo> --slug <slug> [--base <ref>] [--ag-root <dir>] [--cache-root <dir>]');
+if (!flags.root || !flags.slug) die('usage: duong-nen.mjs --root <repo> --slug <slug> [--base <ref>] [--ag-root <dir>] [--cache-root <dir>] [--chay-lai]');
 if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(flags.slug)) die(`slug không hợp lệ: ${flags.slug}`);
 
 const root = (() => { try { return fs.realpathSync(flags.root); } catch { return die(`--root không tồn tại: ${flags.root}`); } })();
@@ -127,6 +135,16 @@ for (const ma of ['suite-tep-cua-vong', 'luoi-cua-vong']) {
   if (!DONG_VANG.has(ma)) die(`khuôn dòng vàng thiếu mã «${ma}» trong ${TEMPLATE_REL}`);
 }
 const dongVang = (ma, vals = {}) => DONG_VANG.get(ma).replace(/\{(\w+)\}/g, (_, t) => (t in vals ? String(vals[t]) : `{${t}}`));
+// Khoá đọc lại (kho tự bật — khoá vắng là hành vi cũ từng byte). Khuôn dòng `doc_lai` chỉ cần khi kho bật.
+const docLaiBat = resolveConfigKey(configText, 'feature_loop.duong_nen_doc_lai') === 'true';
+const DOC_LAI = new Map();
+if (docLaiBat) {
+  const khuonDocLai = khoiMarker(templateText, 'DUONG-NEN-DOC-LAI');
+  if (!khuonDocLai) die(`kho bật feature_loop.duong_nen_doc_lai mà khuôn ${TEMPLATE_REL} thiếu marker DUONG-NEN-DOC-LAI — cập nhật plugin acceptance-gate`);
+  for (const l of khuonDocLai) { const m = l.match(/^- ([a-z-]+): `(.*)`$/); if (m) DOC_LAI.set(m[1], m[2]); }
+  for (const ma of ['co', 'khong']) if (!DOC_LAI.has(ma)) die(`khuôn dòng đọc lại thiếu mã «${ma}» trong ${TEMPLATE_REL}`);
+}
+const dongDocLai = goc => (goc ? DOC_LAI.get('co').replace('{at}', goc.at).replace('{slug}', goc.slug) : DOC_LAI.get('khong'));
 
 let initText;
 try { initText = fs.readFileSync(path.join(agRoot, INIT_REL), 'utf8'); } catch { die(`thiếu ${INIT_REL} ở ${agRoot}`); }
@@ -271,6 +289,40 @@ const bashNguoiGoi = (lenh, thamSo, o) =>
   spawnSync('bash', ['-c', lenh, ...thamSo], { cwd: root, env: process.env, ...o });
 // BASH-NGUOI-GOI>>>
 
+// <<<GHI-TEP-NEN
+// Một bên viết cho cả tệp «đang đo» lúc bắt đầu lẫn tệp cuối. Bullet giữ chỗ điền theo MỤC chứa nó: «Dòng đỏ»
+// nhận DO, «Dòng vàng» nhận VANG. `docLai` (chỉ khi kho bật khoá đọc lại) vào ngay trước dấu đóng frontmatter.
+function ghiTepNen(vals, DO, VANG, docLai) {
+  const out = [];
+  const THEO_MUC = { 'Dòng đỏ': DO, 'Dòng vàng': VANG };
+  let mucHienTai = null;
+  let soVach = 0;
+  for (const l of khuonTep) {
+    const fmM = l.match(/^(\w+): \{[^}]*\}$/);
+    const hd = l.match(/^##\s+(.+?)\s*$/);
+    if (hd) mucHienTai = hd[1];
+    if (l === '---') { soVach += 1; if (soVach === 2 && docLai) out.push(docLai); }
+    if (fmM) {
+      if (!(fmM[1] in vals)) die(`khuôn có khoá lạ «${fmM[1]}» trong ${TEMPLATE_REL}`);
+      out.push(`${fmM[1]}: ${vals[fmM[1]]}`);
+    } else if (/^- \{.*\}$/.test(l)) {
+      const ds = THEO_MUC[mucHienTai];
+      if (!ds) die(`khuôn ${TEMPLATE_REL} có bullet giữ chỗ ngoài mục «Dòng đỏ»/«Dòng vàng» (mục: ${mucHienTai || 'không có'})`);
+      for (const d of (ds.length ? ds : ['không có'])) out.push(`- ${d}`);
+    } else out.push(l);
+  }
+  const dich = path.join(root, '_acceptance', flags.slug, 'duong-nen.md');
+  fs.mkdirSync(path.dirname(dich), { recursive: true });
+  fs.writeFileSync(dich, out.join('\n').replace(/\n*$/, '\n'));
+}
+// GHI-TEP-NEN>>>
+// Tệp «đang đo»: mọi điều kiện mã 2 đã kiểm ở trên, nên từ đây tệp nền luôn có — thẻ không phải chờ nền.
+{
+  const D = 'dang-do';
+  ghiTepNen({ slug: flags.slug, at: new Date().toISOString(), sha, nen: D, cong_cu: D, suite: D, luoi: D, engine: D }, [], [],
+    docLaiBat ? dongDocLai(null) : null);
+}
+
 const chan = { cong_cu: 'xanh', suite: 'xanh', luoi: 'xanh', engine: 'xanh' };
 const DO = [];
 const VANG = [];
@@ -299,6 +351,25 @@ const VANG = [];
 }
 
 // ── chân suite ────────────────────────────────────────────────────────────────
+// <<<DOC-LAI-MUC
+// Mục đọc lại của commit: `<git common dir>/duong-nen/<sha>.json`. Dùng được chỉ khi `lenh` và `node` của mục
+// bằng lần này; mục hỏng hay khác → null kèm MỘT dòng stderr nêu lý do (chạy lại, không đỏ).
+let lenhSuite = [];
+let docLaiGoc = null;
+let ghiMuc = false;
+const commonDir = (() => { const c = gitTry('rev-parse', '--git-common-dir'); return c ? path.resolve(root, c) : null; })();
+const tepMuc = commonDir ? path.join(commonDir, 'duong-nen', `${sha}.json`) : null;
+function docMuc() {
+  if (!tepMuc || !fs.existsSync(tepMuc)) return null;
+  const bo = lyDo => { log(`doc-lai: khong dung muc ${tepMuc} — ${lyDo}`); return null; };
+  let j;
+  try { j = JSON.parse(fs.readFileSync(tepMuc, 'utf8')); } catch (e) { return bo(`hong (${String(e.message || e).split('\n')[0]})`); }
+  if (!j || j.sha !== sha || typeof j.at !== 'string' || typeof j.slug !== 'string' || !Array.isArray(j.lenh) || typeof j.node !== 'string') return bo('hong (thieu truong)');
+  if (JSON.stringify(j.lenh) !== JSON.stringify(lenhSuite)) return bo('lenh khac');
+  if (j.node !== process.version) return bo('node khac');
+  return { at: j.at, slug: j.slug };
+}
+// DOC-LAI-MUC>>>
 // Mỗi lệnh suite một tiến trình con, LẦN LƯỢT: suite này thoát xong suite kế mới
 // bắt đầu. Đầu ra của suite đổ sang stderr của script (stdout giữ cho tóm tắt).
 // <<<SUITE-TUAN-TU
@@ -331,12 +402,22 @@ async function chaySuite(root, lenh) {
     if (!cmd) { chan.suite = 'do'; DO.push(dongDo('suite-khong-lenh', { khoa })); continue; }
     lenh.push({ khoa, cmd });
   }
-  log(`suite: chay ${lenh.length} lenh tuan tu`);
-  for (const { khoa, ma } of await chaySuite(root, lenh)) {
-    if (ma !== 0) { chan.suite = 'do'; DO.push(dongDo('suite-do-san', { khoa, ma })); }
+  lenhSuite = lenh.map(({ khoa, cmd }) => [khoa, cmd]);
+  const coOHead = d => gitTry('cat-file', '-e', `HEAD:${d}`) !== null;
+  // Cây «bằng commit»: mọi dòng trạng thái lúc bắt đầu là tệp của chính vòng, trừ cấu hình (nó đổi bộ test).
+  const duongCuaDong = dong => dong.slice(3).split(' -> ');
+  const cayBangCommit = [...truoc].every(d => duongCuaDong(d).every(t => t !== '_acceptance/config.yaml' && tepCuaVong(t, flags.slug, coOHead)));
+  const dungMuc = docLaiBat && cayBangCommit && chan.suite === 'xanh';
+  if (docLaiBat && !cayBangCommit) log('doc-lai: cay khac commit (tep ngoai vong) — chay bo test, khong ghi muc');
+  if (dungMuc && !flags['chay-lai']) docLaiGoc = docMuc();
+  if (docLaiGoc) log(`doc-lai: bo test doc lai tu lan ${docLaiGoc.at} (${docLaiGoc.slug}) — khong chay lenh nao`);
+  else {
+    log(`suite: chay ${lenh.length} lenh tuan tu`);
+    for (const { khoa, ma } of await chaySuite(root, lenh)) {
+      if (ma !== 0) { chan.suite = 'do'; DO.push(dongDo('suite-do-san', { khoa, ma })); }
+    }
   }
   // Tệp CHÍNH vòng viết trong lúc nền chạy (S1#0 soạn song song) → mục vàng, không lật chân suite.
-  const coOHead = d => gitTry('cat-file', '-e', `HEAD:${d}`) !== null;
   for (const dong of trangThai()) {
     if (truoc.has(dong)) continue;
     let tep = dong.slice(3);
@@ -345,6 +426,7 @@ async function chaySuite(root, lenh) {
     chan.suite = 'do';
     DO.push(dongDo('suite-cay-ban', { tep }));
   }
+  ghiMuc = dungMuc && !docLaiGoc && chan.suite === 'xanh';
 }
 
 // ── chân luoi ─────────────────────────────────────────────────────────────────
@@ -420,27 +502,18 @@ async function chaySuite(root, lenh) {
 }
 
 // ── ghi tệp theo khuôn ────────────────────────────────────────────────────────
+const luc = new Date().toISOString();
 const nen = Object.values(chan).includes('do') ? 'do' : 'xanh';
-const vals = { slug: flags.slug, at: new Date().toISOString(), sha, nen, ...chan };
-const out = [];
-// Bullet giữ chỗ điền theo MỤC chứa nó: «Dòng đỏ» nhận DO, «Dòng vàng» nhận VANG.
-const THEO_MUC = { 'Dòng đỏ': DO, 'Dòng vàng': VANG };
-let mucHienTai = null;
-for (const l of khuonTep) {
-  const fmM = l.match(/^(\w+): \{[^}]*\}$/);
-  const hd = l.match(/^##\s+(.+?)\s*$/);
-  if (hd) mucHienTai = hd[1];
-  if (fmM) {
-    if (!(fmM[1] in vals)) die(`khuôn có khoá lạ «${fmM[1]}» trong ${TEMPLATE_REL}`);
-    out.push(`${fmM[1]}: ${vals[fmM[1]]}`);
-  } else if (/^- \{.*\}$/.test(l)) {
-    const ds = THEO_MUC[mucHienTai];
-    if (!ds) die(`khuôn ${TEMPLATE_REL} có bullet giữ chỗ ngoài mục «Dòng đỏ»/«Dòng vàng» (mục: ${mucHienTai || 'không có'})`);
-    for (const d of (ds.length ? ds : ['không có'])) out.push(`- ${d}`);
-  } else out.push(l);
+ghiTepNen({ slug: flags.slug, at: luc, sha, nen, ...chan }, DO, VANG, docLaiBat ? dongDocLai(docLaiGoc) : null);
+if (ghiMuc) {
+  try {
+    fs.mkdirSync(path.dirname(tepMuc), { recursive: true });
+    const tam = `${tepMuc}.${process.pid}.tmp`;
+    fs.writeFileSync(tam, `${JSON.stringify({ sha, lenh: lenhSuite, node: process.version, slug: flags.slug, at: luc })}\n`);
+    fs.renameSync(tam, tepMuc);
+    log(`doc-lai: da ghi muc ${tepMuc}`);
+  } catch (e) { log(`doc-lai: khong ghi duoc muc ${tepMuc} — ${String(e.message || e).split('\n')[0]}`); }
 }
 const dich = path.join(root, '_acceptance', flags.slug, 'duong-nen.md');
-fs.mkdirSync(path.dirname(dich), { recursive: true });
-fs.writeFileSync(dich, out.join('\n').replace(/\n*$/, '\n'));
 console.log(`duong-nen: nen ${nen} · cong_cu ${chan.cong_cu} · suite ${chan.suite} · luoi ${chan.luoi} · engine ${chan.engine} → ${path.relative(root, dich)}`);
 process.exit(nen === 'do' ? 1 : 0);

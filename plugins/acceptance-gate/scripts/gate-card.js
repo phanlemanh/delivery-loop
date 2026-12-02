@@ -961,7 +961,7 @@ if (gate === '1') {
   else P.push(`<div class="grp gnot">${decSort(decsChung).map(e => `<p class="li">${e.type === 'descope' ? '<b>KHÔNG làm:</b> ' : ''}${decBaVe(e)}</p>`).join('')}</div>`);
   if (ledger.broken) P.push(`<div class="flag fwarn">⚠ ${ledger.broken} dòng ledger hỏng, đã bỏ qua.</div>`);
   if (covLines.length) P.push(`<div class="lab">Độ phủ AC (bằng chứng "đủ")</div><div class="grp gnot">${covLines.map((t, i) => `<p class="li">${esc(pIdx(pl.coverage_plain, i) || stripMd(t))}</p>`).join('')}</div>`);
-  if (nen.present) P.push(`<div class="lab">Nền hạ tầng (máy kiểm trước khi vòng viết gì)</div><div class="grp gnot"><p class="li">Nền: <b>${esc(nen.nen || '?')}</b> · công cụ ${esc(nen.cong_cu || '?')} · bộ kiểm ${esc(nen.suite || '?')} · lưới như CI ${esc(nen.luoi || '?')} · bộ máy ${esc(nen.engine || '?')}</p>${nen.do.map(l => `<p class="li">${esc(l)}</p>`).join('')}${nen.vang.length ? `<p class="li"><b>${esc(NEN_VANG_LAB)} (${nen.vang.length})</b></p>${nen.vang.map(l => `<p class="li">${esc(l)}</p>`).join('')}` : ''}</div>`);
+  if (nen.present) P.push(khoiNenHtml(nen));
   if (sanTk) P.push(`<div class="lab">Sàn thiết kế (thông tin, không cần trả lời)</div><div class="grp gnot">${sanTk.dong.map(t => `<p class="li">${esc(t)}</p>`).join('')}</div>`);
   if (khuonG1) P.push(`<div class="lab">Khuôn (thông tin, không cần trả lời)</div><div class="grp gnot">${[...khuonG1.co.map(t => `<p class="li">⚠ ${esc(t)}</p>`), ...khuonG1.dong.map(t => `<p class="li">${esc(t)}</p>`)].join('')}</div>`);
   if (soManG1) P.push(`<div class="lab">Bảng trạng thái ↔ sổ màn (thông tin, không cần trả lời)</div><div class="grp gnot">${soManG1.dong.map(t => `<p class="li">${esc(t)}</p>`).join('')}</div>`);
@@ -1066,6 +1066,18 @@ function docSanTk(t) {
   } catch (e) { ghiLoi('san-thiet-ke', 'khối sàn thiết kế', e); return null; }
 }
 
+// Khối «Nền hạ tầng» — MỘT bên dựng cho Cổng 1 và Cổng 2 (hồ sơ duong-nen-mot-lan-cho-mot-commit). Tệp đời trước
+// (không `dang-do`, không `doc_lai`) ra đúng từng byte khối cũ. `dang-do`: tệp do đường nền ghi lúc bắt đầu — thẻ
+// không chờ nền. `doc_lai` khác `khong`: chân bộ kiểm đọc lại kết quả của commit từ lần khác.
+// Cổng 2 gọi với `coVang: false`: dòng vàng (tệp của chính vòng) không lên thẻ Cổng 2 (hồ sơ nen-khong-tinh-tep-cua-vong, GN-TV3).
+function khoiNenHtml(nen, coVang = true) {
+  const dau = nen.nen === 'dang-do'
+    ? `<p class="li">Nền: <b>đang đo</b> — bắt đầu ${esc(nen.at || '?')} trên commit ${esc(String(nen.sha || '?').slice(0, 7))}; thẻ không chờ nền, dòng đỏ (nếu có) lên thẻ Cổng Bằng chứng</p>`
+    : `<p class="li">Nền: <b>${esc(nen.nen || '?')}</b> · công cụ ${esc(nen.cong_cu || '?')} · bộ kiểm ${esc(nen.suite || '?')} · lưới như CI ${esc(nen.luoi || '?')} · bộ máy ${esc(nen.engine || '?')}</p>`;
+  const dl = nen.doc_lai && nen.doc_lai !== 'khong' ? (m => (m ? `<p class="li">${esc(`bộ kiểm đọc lại từ lần ${m[1]} (${m[2]})`)} — không chạy lại trên commit này</p>` : ''))(String(nen.doc_lai).match(/^(.+?) · (.+)$/)) : '';
+  return `<div class="lab">Nền hạ tầng (máy kiểm trước khi vòng viết gì)</div><div class="grp gnot">${dau}${dl}${nen.do.map(l => `<p class="li">${esc(l)}</p>`).join('')}${coVang && nen.vang.length ? `<p class="li"><b>${esc(NEN_VANG_LAB)} (${nen.vang.length})</b></p>${nen.vang.map(l => `<p class="li">${esc(l)}</p>`).join('')}` : ''}</div>`;
+}
+
 // Bộ đọc `duong-nen.md` — MỘT hàm cho Cổng 1 (khối «Nền hạ tầng») và Cổng 2 (câu «đỏ từ
 // trước vòng» trên khối chỗ mù, nhan-trang-thai-va-reality AC-5). Tách ra từ thân Cổng 1
 // nguyên văn; hai cổng đọc hai cách là đúng lớp hai-bộ-đọc-một-tệp.
@@ -1077,7 +1089,8 @@ function docNen(nenT) {
   // «Dòng vàng» (2.31) cắt cùng cách; tệp đời trước không có mục → rỗng (đường đọc-cũ).
   const dongs = nenT.split('\n');
   const muc = re => { const i = dongs.findIndex(l => re.test(l)); if (i < 0) return []; const sau = dongs.slice(i + 1); const j = sau.findIndex(l => /^#{1,6}\s/.test(l)); return bullets(j < 0 ? sau : sau.slice(0, j)).filter(l => l.trim() && l.trim() !== 'không có'); };
-  return { present: true, nen: clean(f.nen), cong_cu: clean(f.cong_cu), suite: clean(f.suite), luoi: clean(f.luoi), engine: clean(f.engine), do: muc(/^##\s+Dòng đỏ\s*$/), vang: muc(/^##\s+Dòng vàng\s*$/) };
+  // `at`, `sha`, `doc_lai` (2026-12, hồ sơ duong-nen-mot-lan-cho-mot-commit) chỉ thêm khoá; tệp đời trước thiếu `doc_lai` → null.
+  return { present: true, nen: clean(f.nen), cong_cu: clean(f.cong_cu), suite: clean(f.suite), luoi: clean(f.luoi), engine: clean(f.engine), at: clean(f.at) || null, sha: clean(f.sha) || null, doc_lai: clean(f.doc_lai) || null, do: muc(/^##\s+Dòng đỏ\s*$/), vang: muc(/^##\s+Dòng vàng\s*$/) };
 }
 
 // ================= GATE 2 =================
@@ -1112,7 +1125,11 @@ const approvable = cg.trangThai !== 'lech' && cg.trangThai !== 'cay-doi' && (ver
 const critText = {}; for (const ac of parseACBlock(contract)) { if (!critText[ac.id]) critText[ac.id] = ac.gwt; }
 const cgEvalMeta = (() => { try { return Object.fromEntries(evalYamlLib.parseEvals(read(path.join(dir, 'evals.yaml')), ['criterion', 'cmd']).map(e => [e.id, { ac: clean(e.criterion), cmd: clean(e.cmd) }])); } catch (e) { ghiLoi('eval-meta', 'tiêu chí của từng eval trên khối chỗ mù', e); return {}; } })();
 // Dời logic cờ nền đỏ của Cổng 1 sang Cổng 2 (AC-5): cùng tệp đường nền, cùng bộ đọc dòng đỏ.
-const cgNenDo = docNen(read(path.join(dir, 'duong-nen.md'))).do || [];
+const nenG2 = docNen(read(path.join(dir, 'duong-nen.md')));
+const cgNenDo = nenG2.do || [];
+// Nền đỏ hay vẫn đang đo lên thẻ Cổng Bằng chứng của hồ sơ CHƯA có chữ ký người (hồ sơ duong-nen-mot-lan-cho-mot-commit
+// AC-8): thẻ Cổng Phạm vi có thể đã trình khi nền còn chạy. Hồ sơ đã ký giữ thẻ như lúc ký.
+const NEN_G2 = nenG2.present && (nenG2.nen === 'do' || nenG2.nen === 'dang-do') && /^(verified|machine-cleared)$/i.test(clean(cfm.status) || '');
 const cgDoTruoc = m => { const k = (cgEvalMeta[m.evalId] || {}).cmd; const key = k && k.startsWith('config:') ? k.slice(7) : ''; return cgNenDo.some(l => (key && l.includes(key)) || (m.cmd && l.includes(m.cmd)) || (String(m.evalId).startsWith('SUITE-') && /^nen suite:/.test(l))); };
 const cgAC = m => (cgEvalMeta[m.evalId] || {}).ac || '—';
 // ── LOI-RA-TRAN-LUOT (hồ sơ loi-moi-tran-luot-loi-song-co-gia) ──────────────────────────────
@@ -1483,6 +1500,7 @@ if (scanBroken) P.push(`<div class="flag fred">⚠ Bộ quét gọi hồ sơ nà
 if (MAY_THONG && !scanBroken && scanState != null) P.push(`<div class="flag finfo">máy đã thông — hồ sơ này qua Cổng Bằng chứng bằng sáu điều kiện xanh-sạch, KHÔNG có chữ ký người; cửa veto ${(clean(cfm.veto_state) || '').toLowerCase() === 'mo' ? 'đang mở' : 'không mở'}.</div>`);
 if (MAY_DI_TIEP) P.push(`<div class="flag finfo">Hồ sơ này máy đã đi tiếp — ${esc(chuMDT().viecKe)}. Thẻ không có nút ký cho trạng thái này.</div>`);
 // Khối ý định (AC-12): nguyên văn Cổng Đáng, trước mọi thứ khác người đọc để quyết.
+if (NEN_G2) P.push(khoiNenHtml(nenG2, false));
 if (yDinh) P.push(`<div class="lab">Ý định (nguyên văn Cổng Đáng)</div><div class="grp gnot">${yDinh.feature ? `<p class="li"><b>${esc(stripMd(yDinh.feature))}</b></p>` : ''}${yDinh.dong.map(l => `<p class="li">${esc(stripMd(l))}</p>`).join('')}${yDinh.cat ? '<p class="li">… xem opportunity.md</p>' : ''}</div>`);
 if (doiChung) P.push(`<div class="flag fwarn">⚠ ${esc(CO_DOI_CHUNG)}${doiChung.so_lenh ? ` (${doiChung.so_lenh} lệnh máy)` : ''} — ${doiChung.chua_chay ? 'lệnh đối chứng chưa chạy dòng nào' : 'làn đối chứng không chạy trọn'}: ${esc(doiChung.ly_do)}. Các eval máy xanh ở lượt này chưa từng được thấy đỏ trên code cũ — chưa biết eval nào thật sự phân biệt được tính năng. Lượt chấm lại sẽ đo lại.</div>`);
 // Chỗ mù (AC-5, AC-7): lượt chấm kẹt CHỈ vì bàn đo / hệ thống chết đã thử lại. Verdict và
