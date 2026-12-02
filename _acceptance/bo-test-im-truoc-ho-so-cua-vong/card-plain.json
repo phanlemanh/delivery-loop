@@ -1,0 +1,33 @@
+{
+  "feature_plain": "Lượt chấm của mọi vòng sửa kit thôi đổi kết quả chỉ vì báo cáo của lượt trước nằm trong cây: bài kiểm hồ sơ thật bỏ qua báo cáo cũ của hồ sơ đang chấm, rồi quét lại nó ngay khi hồ sơ mang báo cáo hiện hành.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ cho bốn bài kiểm hồ sơ thật (JR11b, DV4a, L05, HK-AC7) xanh như cũ khi hồ sơ neo mang lại đúng báo cáo lượt 1 đã làm lượt 2 đỏ, và in một dòng gọi tên mỗi hồ sơ bị bỏ qua."},
+    {"id": "AC-2", "p": "Sẽ vẫn bắt lỗi của chính hồ sơ ấy ngay khi nó đã qua lượt chấm (verified, machine-cleared): ba bài kiểm đỏ và gọi đúng tên nó — chỗ bắt trước chữ ký."},
+    {"id": "AC-3", "p": "Sẽ vẫn đỏ và gọi đúng tên khi một hồ sơ đã ký KHÁC hỏng, trong lúc hồ sơ đang chấm được bỏ qua — bộ lọc không che rộng."},
+    {"id": "AC-4", "p": "Sẽ chỉ bỏ qua hồ sơ ở ba trạng thái chưa chấm xong (draft, approved, implemented); trạng thái lạ hay thiếu hợp đồng vẫn được quét."},
+    {"id": "AC-5", "p": "Sẽ chỉ chạm hai tệp test và hồ sơ này (cộng hai tệp bản đồ máy vẽ) — không tệp nào của gói kit, CI hay cấu hình chung."},
+    {"id": "AC-6", "p": "Sẽ chứng mọi phép đo mới có chiều đỏ: bốn cách phá bộ lọc, mỗi cách làm đúng một phép đo đỏ với thông điệp ghim."},
+    {"id": "AC-7", "p": "Sẽ giữ chiều đỏ của ca gốc trong lịch sử: ở commit lượt 2 của hồ sơ neo ba bài kiểm đỏ, ở commit lượt 1 chúng xanh."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "KHÔNG sửa lưới trước-gộp để kiểm lại bằng chứng của hồ sơ chưa ký — đã gửi thành việc phụ."},
+    {"id": "OOS-2", "p": "KHÔNG truyền tên hồ sơ đang chấm từ bước chấm — đó là vùng của hàng TC7 và không có hiệu lực trong đợt này."},
+    {"id": "OOS-3", "p": "KHÔNG đụng các bài kiểm kho thật không đọc báo cáo lượt chấm ghi (đọc tệp tiêu chí, hay so hai bản mã trên cùng dữ liệu)."},
+    {"id": "OOS-4", "p": "KHÔNG đổi bài kiểm bản đồ sản phẩm — bản đồ đổi theo hồ sơ là đúng, vẽ lại trước Cổng Bằng chứng."},
+    {"id": "OOS-5", "p": "KHÔNG sửa tệp của DV4a — nó dùng chung bộ quét nên tự nhận bộ lọc."}
+  ],
+  "coverage_plain": [
+    {"i": 0, "p": "Mọi trạng thái hồ sơ có thể có lúc bộ test chạy — chưa báo cáo, báo cáo cũ, báo cáo hiện hành, trạng thái lạ, thiếu hợp đồng — đều có tiêu chí (AC-1 im, AC-2 đỏ, AC-4 ma trận)."},
+    {"i": 1, "p": "Cả hai phía hỏng đều đo: hồ sơ đang chấm (AC-1, AC-2) và một hồ sơ đã ký khác (AC-3 đối chứng)."},
+    {"i": 2, "p": "Cả bốn bài kiểm đọc báo cáo thật đã dựng lại đều chạy trong phép đo (AC-1 đến AC-3)."},
+    {"i": 3, "p": "Chiều đỏ của phép đo mới (AC-6), của ca gốc (AC-7) và phạm vi tệp (AC-5) có tiêu chí riêng."},
+    {"i": 4, "p": "Để sau: lưới trước-gộp kiểm hồ sơ chưa ký. Không bao giờ: khoá bộ test chỉ chạy trước khi gộp."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Phép đo đối chứng từng ghim «không bỏ qua hồ sơ nào» — sẽ tự đỏ ở lượt 2 vì chính hồ sơ này mang báo cáo lượt 1. Đã sửa: so với tập bỏ qua của đối chứng, mỗi hồ sơ một dòng."},
+    {"i": 1, "p": "Việc bỏ quét độ phủ bằng công cụ từng ghi là máy quyết theo mục tiêu, trong khi căn cứ không quyết được. Đã chuyển thành câu hỏi cho anh (Hỏi-2) và thêm trạng thái machine-cleared vào AC-2."},
+    {"i": 2, "p": "Việc chọn đường bắt lỗi trước chữ ký từng ghi là chỉ một lối, trong khi lối khoá trước-gộp vẫn sống nếu anh phê. Đã chuyển thành câu hỏi (Hỏi-3) và khai giới hạn đường có điều kiện."},
+    {"i": 3, "p": "Ngưỡng nói «mọi khoá của bộ test», hợp đồng chỉ đo bốn bài kiểm. Đưa anh quyết ở Hỏi-2 — đo trọn bộ tốn khoảng 3 giờ máy mỗi lượt."},
+    {"i": 4, "p": "Cách chọn hồ sơ để tiêm lỗi ở AC-3 có thể chọn trúng hồ sơ được miễn hay vốn đã đỏ. Đã sửa: loại hai loại ấy, kiểm xanh trước tiêm, đếm chỗ tiêm."}
+  ]
+}

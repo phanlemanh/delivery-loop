@@ -23,6 +23,12 @@ const BO_CUC = [path.join(HERE, '..', 'bo-cuc.mjs'), ...(process.env.LSNR_ROOT ?
   .find(p => fs.existsSync(p));
 if (!BO_CUC) throw new Error(`lan-status-not-run: không thấy bộ dịch tests/bo-cuc.mjs cạnh ${HERE} hay dưới LSNR_ROOT`);
 const { boPhan, duong, gocGoi, tep } = await import(pathToFileURL(BO_CUC).href);
+// Vị từ «báo cáo cũ của hồ sơ chưa chấm xong» (hồ sơ bo-test-im-truoc-ho-so-cua-vong) nạp theo đường tuyệt đối như bộ
+// dịch: bản sao tệp ca (tiemTepCa) nằm dưới thư mục tạm nên `import './…'` gãy ở đó.
+const VI_TU = [path.join(HERE, 'mirror-sync-grandfather.mjs'), ...(process.env.LSNR_ROOT ? [path.join(process.env.LSNR_ROOT, 'tests', 'scripts', 'mirror-sync-grandfather.mjs')] : [])]
+  .find(p => fs.existsSync(p));
+if (!VI_TU) throw new Error(`lan-status-not-run: không thấy tests/scripts/mirror-sync-grandfather.mjs cạnh ${HERE} hay dưới LSNR_ROOT`);
+const { boQuaBaoCaoCu } = await import(pathToFileURL(VI_TU).href);
 const tai = (goc, rel) => tep(rel, { thuMuc: goc });
 const core = require(tai(ROOT, 'lib/evidence-core.cjs'));
 // Làn thật của bên GHI — cùng ROOT (suy từ vị trí script / LSNR_ROOT) với
@@ -664,7 +670,11 @@ function chayLanBan(baseDir, kho, opts) {
 function quetKho(recheckScript, accDir, cwd) {
   const daCham = [];
   const viPham = [];
+  // Báo cáo cũ của hồ sơ chưa chấm xong (draft/approved/implemented) là đầu vào lượt chấm kế sắp ghi đè — bỏ qua,
+  // một dòng gọi tên mỗi hồ sơ (hồ sơ bo-test-im-truoc-ho-so-cua-vong).
+  const boQua = boQuaBaoCaoCu(path.dirname(accDir));
   for (const slug of fs.readdirSync(accDir).sort()) {
+    if (boQua.has(slug)) continue;
     const rp = path.join(accDir, slug, 'evidence-report.md');
     if (!fs.existsSync(rp)) continue;
     daCham.push(slug);
@@ -702,7 +712,9 @@ function khungPhang() {
 // dòng run_id trong section), không phát minh luật đọc thứ hai.
 function timUngVienDeTiem(accDir) {
   const secRe = /^###\s+Re-pin\b[^\n]*\n([\s\S]*?)(?=\n#{1,3}\s|$(?![\s\S]))/gm;
+  const boQua = boQuaBaoCaoCu(path.dirname(accDir));   // quetKho không chấm hồ sơ này — tiêm vào nó không tăng vi phạm
   for (const slug of fs.readdirSync(accDir).sort()) {
+    if (boQua.has(slug)) continue;
     const rp = path.join(accDir, slug, 'evidence-report.md');
     const lp = path.join(accDir, slug, 'run-log.jsonl');
     if (!fs.existsSync(rp) || !fs.existsSync(lp)) continue;
