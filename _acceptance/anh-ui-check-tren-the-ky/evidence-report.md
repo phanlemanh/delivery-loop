@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: fbd9738419c50b3541c775e2cf8573d7775060a4
+verified_commit: 053379056444f7cd663f5d845617818ef25076fc
 human_signoff:
 ---
 
@@ -185,3 +185,7 @@ none — every multi-run eval is uniform
 Round 1: E1-E8 passed, one in-contract finding on AC-6 (LNT7 tap data-tep) — returned to implementation.
 Round 2: E8 rejected — evidence frames showed only 6/8 of E10 frames; E8 steps rewritten to capture all eight frames; some suite shards red — returned to implementation.
 Round 3: E8 re-run on the rewritten steps, all four frames opened and described; all suite commands green; E1-E7 carried forward from round 2 (delta does not touch their paths). Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-02, do chiến dịch ghim lại của mốc 3.4.0 (Mốc B) tại commit nâng số
+run_id: repin-20261202T000104Z-61097
+sha: 053379056444f7cd663f5d845617818ef25076fc · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 · AC không có chốt máy: AC-8

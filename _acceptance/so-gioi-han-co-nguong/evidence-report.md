@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 3671778e01e49535e82868bdc2416d0ef2124310
+verified_commit: 053379056444f7cd663f5d845617818ef25076fc
 human_signoff:
 ---
 
@@ -194,3 +194,7 @@ none — every multi-run eval is uniform
 Round 1: lượt chấm bị trả lại — ba phát hiện trong hợp đồng và ba lệnh suite đỏ; đã sửa và quay lại triển khai.
 Round 2: bộ đếm quay lại không được tính mục cùng mã cùng hồ sơ (AC-6); đã sửa.
 Round 3: mọi eval E1-E9 và mọi lệnh suite xanh; verdict PASS.
+
+### Re-pin lần 1 — 2026-12-02, do chiến dịch ghim lại của mốc 3.4.0 (Mốc B) tại commit nâng số
+run_id: repin-20261202T000104Z-61097
+sha: 053379056444f7cd663f5d845617818ef25076fc · suites: 11 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng

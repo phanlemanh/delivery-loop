@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619
+verified_commit: 053379056444f7cd663f5d845617818ef25076fc
 human_signoff: Phan Le Manh 2026-11-29
 ---
 
@@ -219,3 +219,7 @@ Round 3: 11 eval mang sang tu round 2 (delta khong cham paths cua eval); 11 lenh
 ### Re-pin lần 1 — 2026-11-29, do chiến dịch ghim lại của mốc 3.3.0 (commit nâng số 3fd825e3)
 run_id: repin-20261129T111123Z-25425
 sha: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619 · suites: 11 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-02, do chiến dịch ghim lại của mốc 3.4.0 (Mốc B) tại commit nâng số
+run_id: repin-20261202T000104Z-61097
+sha: 053379056444f7cd663f5d845617818ef25076fc · suites: 11 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
