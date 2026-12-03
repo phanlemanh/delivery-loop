@@ -10,6 +10,7 @@
 // LC1–LC3: nhánh H2a — khoá bộ test mang sang theo `feature_loop.suite_paths` của chính nó.
 // LC4–LC5: nhánh H2b — `feature_loop.suites_after_evals: true`: lệnh eval đỏ thì bộ test không chạy. Thứ tự đo bằng
 // mảng sự kiện start/end của tác tử giả (mẫu suite-tuan-tu.test.mjs), không bằng đồng hồ.
+// LC6: nhánh H2c — eval khai `carry_inputs` mang sang theo băm đầu vào, không theo `paths`.
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, appendFileSync } from 'node:fs';
@@ -78,6 +79,8 @@ function dungKho(opt = {}) {
   writeFileSync(path.join(d, 'src', 'b', 'y.js'), 'b\n');
   writeFileSync(path.join(d, 'docs', 'ghi.md'), 'ghi\n');
   git(d, 'add', '-A'); git(d, 'commit', '-qm', 'goc');
+  // Móc sau commit đầu: ca cần sha của chính commit ấy (vd evals.yaml khai `git:<sha goc>`) viết tệp ở đây.
+  if (opt.sauGoc) opt.sauGoc(d, git(d, 'rev-parse', 'HEAD'));
   // Nhánh của vòng: mốc so `main` khác HEAD như đời thật.
   git(d, 'checkout', '-qb', 'vong');
   writeFileSync(path.join(d, 'src', 'a', 'x.js'), 'a\nvat\n');
@@ -380,6 +383,99 @@ if (chon('LC5')) {
     t.ok(cChay && chong >= 1, 'LC5 (c) khoá vắng mà bộ test không chồng lên nhánh eval (phép so thứ tự không phân biệt được)', JSON.stringify(lc.suKien));
     tom = `LC5 xanh: sau-eval ${sauEval}/2 · ${la.result.verdict} · cannot-run: bo-test ${bChay ? 'chay' : 'khong'} · ${lb.result.verdict} · tat: chong ${chong >= 1 ? '1+' : '0'}`;
   } catch (e) { t.ok(false, `LC5 lỗi hạ tầng ca: ${String(e.message || e).split('\n')[0]}`); }
+  t.xong(tom);
+}
+
+// ── LC6 — AC-6: eval E3 khai carry_inputs [rang/dau-vao.txt, git:<sha goc>] và paths ["**"] → lượt 2, 3 mang sang theo
+// băm (paths luôn chạm nên mang sang theo paths là không thể); tám biến thể viết trước, mỗi biến thể đúng một lời gọi do-3 ──
+const evalsE3 = refs => [
+  'schema_version: 1', 'feature_slug: demo', 'evals:',
+  '  - id: E1', '    criterion: AC-1', '    executor: script', '    cmd: config:executors.script.e1', '    expected: ok',
+  '  - id: E3', '    criterion: AC-3', '    executor: script', '    cmd: config:executors.script.e3', '    expected: ok',
+  '    paths: ["**"]', `    carry_inputs: [rang/dau-vao.txt, "${refs}"]`, '',
+].join('\n');
+// Kho của LC6: evals.yaml ghi SAU commit đầu để khai được sha của chính commit ấy (hoặc ref khác do biến thể chọn).
+const khoLC6 = (ref = goc => `git:${goc}`, them = () => {}) => dungKho({
+  khai: [], tep: { 'rang/dau-vao.txt': 'dau vao co dinh\n' },
+  sauGoc: (d, goc) => { them(d, goc); writeFileSync(path.join(d, '_acceptance', 'demo', 'evals.yaml'), evalsE3(ref(goc))); },
+});
+const dongEval = (l, id) => l.dong.filter(o => o.evalId === id && !o.kind);
+const BIEN_THE_LC6 = [
+  { ca: 'a', mo: 'đổi một byte rang/dau-vao.txt', thongDiep: 'LC6 do-3 mang sang khi đầu vào đổi',
+    sua: d => sua(d, 'rang/dau-vao.txt', 'dau vao co dinH\n') },
+  { ca: 'b', mo: 'đổi ref thành git:HEAD',
+    sua: d => sua(d, '_acceptance/demo/evals.yaml', evalsE3('git:HEAD')) },
+  { ca: 'c', mo: 'đổi chữ tiêu chí AC-3 trong hợp đồng',
+    sua: d => sua(d, '_acceptance/demo/contract.md', CONTRACT.replace('Given đầu vào cố định', 'Given đầu vào cố định đã đổi')) },
+  { ca: 'd', mo: 'lượt 1 E3 mã 1', ketQua1: { 'do-3': DO } },
+  { ca: 'e', mo: 'lượt 2 chạy --no-carry', co2: ['--no-carry'] },
+  { ca: 'f', mo: 'E3 khai git:nhanh-do, evals.yaml giữ nguyên, nhánh tiến một commit', thongDiep: 'LC6 do-3 mang sang khi ref đổi',
+    ref: () => 'git:nhanh-do', them: d => git(d, 'branch', 'nhanh-do'),
+    sua: d => {
+      const c = git(d, 'commit-tree', git(d, 'rev-parse', 'nhanh-do^{tree}'), '-p', 'nhanh-do', '-m', 'tien');
+      git(d, 'update-ref', 'refs/heads/nhanh-do', c);
+    } },
+  { ca: 'g', mo: 'E3 khai git:khong-co (ref không giải được)', ref: () => 'git:khong-co' },
+  { ca: 'h', mo: 'dòng lượt 1 của E3 có ts sớm hơn lượt 2 tám ngày',
+    sua: d => {
+      const p = path.join(d, '_acceptance', 'demo', 'run-log.jsonl');
+      const ds = readFileSync(p, 'utf8').split('\n').filter(Boolean).map(x => JSON.parse(x));
+      const cu = new Date(Date.now() - 8 * 86400000).toISOString().slice(0, 19) + 'Z';
+      writeFileSync(p, ds.map(o => JSON.stringify(o.evalId === 'E3' && !o.kind ? { ...o, ts: cu } : o)).join('\n') + '\n');
+      git(d, 'add', '-A'); git(d, 'commit', '-qm', 'luot 1 cu tam ngay');
+    } },
+];
+
+if (chon('LC6')) {
+  const t = boCa('LC6');
+  let tom = 'LC6 (không chạy được)';
+  let mang2 = false, mang3 = false, nBienThe = 0, lyDoKhongCo = false, hex = false;
+  try {
+    const d = khoLC6();
+    const l1 = await chayLuot(d, { round: 1 });
+    if (l1.loi) throw new Error(`lượt 1: ${l1.loi}`);
+    const e3a = (l1.args.evals || []).find(e => e.id === 'E3') || {};
+    // Đối chứng dương: lượt 1 thật sự chạy do-3, và args mang băm của E3 (không mang cho E1 — không khai).
+    t.ok(goiLenh(l1, 'do-3') === 1, 'LC6 doi-chung: lượt 1 không gọi do-3', JSON.stringify(l1.calls));
+    t.ok(!('carryInputsHash' in ((l1.args.evals || []).find(e => e.id === 'E1') || {})), 'LC6 E1 không khai carry_inputs mà args mang carryInputsHash');
+    const d1 = dongEval(l1, 'E3');
+    hex = d1.length === 1 && /^[0-9a-f]{64}$/.test(String(d1[0].carry_inputs_hash || '')) && d1[0].carry_inputs_hash === e3a.carryInputsHash;
+    t.ok(hex, 'LC6 dòng E3 lượt 1 không mang carry_inputs_hash 64 hex bằng băm của args', JSON.stringify({ dong: d1, args: e3a.carryInputsHash }));
+    t.ok(!dongEval(l1, 'E1').some(o => 'carry_inputs_hash' in o), 'LC6 dòng E1 mang carry_inputs_hash dù không khai');
+    const rid1 = (d1[0] || {}).run_id;
+    sua(d, 'src/a/x.js', 'a\nvat\nsua\n');
+    const l2 = await chayLuot(d, { round: 2, co: ['--carry-anchor', l1.sha] });
+    if (l2.loi) throw new Error(`lượt 2: ${l2.loi}`);
+    const d2 = dongEval(l2, 'E3');
+    mang2 = goiLenh(l2, 'do-3') === 0 && d2.length === 1 && d2[0].run_id === rid1 && d2[0].carried_from_round === 1;
+    t.ok(mang2, 'LC6 lượt 2 không mang E3 sang theo băm', JSON.stringify({ goi: goiLenh(l2, 'do-3'), dong: d2, err: String(l2.stderr).split('\n').filter(x => /E3/.test(x)) }));
+    sua(d, 'src/b/y.js', 'b\nsua\n');
+    const l3 = await chayLuot(d, { round: 3, co: ['--carry-anchor', l2.sha] });
+    if (l3.loi) throw new Error(`lượt 3: ${l3.loi}`);
+    const d3 = dongEval(l3, 'E3');
+    mang3 = goiLenh(l3, 'do-3') === 0 && d3.length === 1 && d3[0].run_id === rid1 && d3[0].carried_from_round === 1;
+    t.ok(mang3, 'LC6 lượt 3 không mang E3 từ lượt 1', JSON.stringify({ goi: goiLenh(l3, 'do-3'), dong: d3 }));
+  } catch (e) { t.ok(false, `LC6 lỗi hạ tầng ca: ${String(e.message || e).split('\n')[0]}`); }
+  for (const b of BIEN_THE_LC6) {
+    try {
+      const d = khoLC6(b.ref, b.them);
+      const l1 = await chayLuot(d, { round: 1, ketQua: b.ketQua1 || {} });
+      if (l1.loi) throw new Error(`lượt 1: ${l1.loi}`);
+      sua(d, 'src/a/x.js', 'a\nvat\nsua\n');
+      if (b.sua) b.sua(d);
+      const l2 = await chayLuot(d, { round: 2, co: b.co2 || ['--carry-anchor', l1.sha] });
+      if (l2.loi) throw new Error(`lượt 2: ${l2.loi}`);
+      const n = goiLenh(l2, 'do-3');
+      const dat = goiLenh(l1, 'do-3') === 1 && n === 1;
+      if (dat) nBienThe += 1;
+      if (b.ca === 'g') {
+        lyDoKhongCo = String(l2.stderr).split('\n').some(x => x.startsWith('s4-args: E3 không mang sang — ') && x.includes('khong-co'));
+        t.ok(lyDoKhongCo, 'LC6 (g) stderr không có dòng lý do nêu khong-co', JSON.stringify(String(l2.stderr).split('\n').filter(x => /không mang sang/.test(x))));
+      }
+      t.ok(dat, b.thongDiep && n === 0 ? b.thongDiep : `LC6 (${b.ca}) ${b.mo}: sai`, `lượt 1 goi=${goiLenh(l1, 'do-3')} lượt 2 goi=${n}`);
+    } catch (e) { t.ok(false, `LC6 (${b.ca}) lỗi hạ tầng ca: ${String(e.message || e).split('\n')[0]}`); }
+  }
+  tom = `LC6 luot2 ${mang2 ? 'mang' : 'chay'} · luot3 ${mang3 ? 'mang tu 1' : 'chay'} · bien the chay ${nBienThe}/${BIEN_THE_LC6.length} · ly-do ${lyDoKhongCo ? 'khong-co' : 'vang'} · bam ${hex ? '64hex' : 'sai'}`;
   t.xong(tom);
 }
 
