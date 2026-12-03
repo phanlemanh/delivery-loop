@@ -89,7 +89,10 @@ const VUNG = [
   // Chủ kho thêm vào AC-10 (83b5ee4c): ca XC-05 `ma-tran` của giám sát đã duyệt chạm đỏ vì hai nhánh `them(` mới của
   // bảng điều kiện (H2a mang-sang, H2b khong-chay) — tệp chỉ được THÊM ô ma trận.
   'tests/scripts/xanh-phai-duoc-chung.test.mjs',
-  'PRODUCT-MAP.md',                                                // máy sinh
+  // Chủ kho thêm vào AC-10 (d-20261203T070951Z-32): bước sổ giới hạn sau S4 ghi hàng của hồ sơ vào sổ chung — P179
+  // đỏ khi thiếu hàng; tệp chỉ được THÊM hàng mang tên hồ sơ này.
+  'docs/research/known-limits-ledger.tsv',
+  'PRODUCT-MAP.md',                                               // máy sinh
   'LO-TRINH.html',                                                 // máy sinh
 ];
 const CAU_HINH = '_acceptance/config.yaml';   // trong vùng khi CHỈ THÊM dòng (0 dòng xoá)
