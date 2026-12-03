@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: bb894245a1a72725689f08c82de1cf3f2c091ea9
-human_signoff:
+human_signoff: Phan Le Manh 2026-12-03
 ---
 
 # Evidence Report: luot-cham-khong-chay-lai-dieu-da-biet
