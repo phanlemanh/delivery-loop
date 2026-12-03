@@ -5,7 +5,7 @@ slug: luot-cham-khong-chay-lai-dieu-da-biet
 owner: phanlemanh@gmail.com
 risk_tier: T2      # carry-plan.mjs + s4-args.mjs + acceptance-verify.js + so-khoa.cjs + tài liệu + test — không chạm lib/**, hooks/**, pre-merge-check.sh, recheck-evidence.cjs
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-03
@@ -97,3 +97,9 @@ Ba vế của ngưỡng ở ô cơ hội, mỗi vế một thước — số in 
 - Cân trên mọi kho: kho không khai gì giống bản trước từng byte (AC-7). Kho nhận mốc tự chọn khai.
 - Lệnh của hồ sơ: `bash _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/rang/chay.sh <ca,…>` — đỏ khi thiếu dòng
   `PASS: [<ca>]` của bất kỳ ca nào.
+- Ngoài-2 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Nếu kho khai danh sách đầu vào sai dạng, lượt chấm lặng lẽ chạy lại mọi phép đo như cũ mà không báo là lời khai đã bị bỏ qua. Người dùng chỉ thấy chấm chậm hơn mong đợi, không biết vì sao. — `plugins/feature-loop/scripts/s4-args.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Nếu kho gõ sai đường dẫn đầu vào của một phép đo, kết quả xanh cũ có thể được mang sang tới 7 ngày dù tệp thật đã đổi. Người dùng có thể tin một kết quả xanh đã lỗi thời. — `plugins/feature-loop/scripts/s4-args.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Bảng khoá trong tài liệu nói khoá này không có đánh đổi, trong khi thực tế khai thiếu tệp thì xanh cũ bị mang sang. Người đọc tài liệu có thể bật nó mà không biết rủi ro. — `plugins/acceptance-gate/scripts/so-khoa.cjs`
+- Ngoài-5 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Khi một tệp được chuyển ra khỏi vùng của bộ test, lượt chấm có thể mang kết quả xanh cũ sang dù chạy lại sẽ đỏ. Người dùng có thể thấy xanh sai trong ca hiếm này. — `plugins/feature-loop/scripts/s4-args.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Một phép đo từng chập chờn có thể được mang sang như đã ổn định, nên lượt sau báo đạt thay vì chờ người xem xét. Người ký mất tín hiệu cảnh báo về phép đo không đáng tin. — `plugins/feature-loop/scripts/carry-plan.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Hai ca thử có thể vẫn xanh dù điều kiện riêng của chúng bị hỏng, vì có điều kiện khác cùng chặn. Người dùng không thấy ngay, nhưng phép thử kém nhạy hơn vẻ ngoài. — `tests/workflows/luot-cham-khong-chay-lai.test.mjs`
