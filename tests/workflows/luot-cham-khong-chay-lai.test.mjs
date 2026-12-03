@@ -8,6 +8,8 @@
 // rồi commit — đúng hai tệp lượt chấm tự ghi. Mọi đường dẫn suy từ vị trí tệp này.
 //
 // LC1–LC3: nhánh H2a — khoá bộ test mang sang theo `feature_loop.suite_paths` của chính nó.
+// LC4–LC5: nhánh H2b — `feature_loop.suites_after_evals: true`: lệnh eval đỏ thì bộ test không chạy. Thứ tự đo bằng
+// mảng sự kiện start/end của tác tử giả (mẫu suite-tuan-tu.test.mjs), không bằng đồng hồ.
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, appendFileSync } from 'node:fs';
@@ -39,6 +41,8 @@ function cauHinh({ khai = KHAI_HEP, lenhB = 'bo-b', them = '' } = {}) {
     `    b: "${lenhB}"`,
     '  script:',
     '    e1: "do-1"',
+    '    e2: "do-2"',
+    '    e3: "do-3"',
     'feature_loop:',
     '  suite_keys:',
     '    - executors.test.a',
@@ -56,7 +60,8 @@ const EVALS = [
 ].join('\n');
 const CONTRACT = [
   '---', 'schema_version: 1', 'slug: demo', 'risk_tier: T2', 'status: implemented', '---', '',
-  '# Acceptance Contract: demo', '', '## Criteria', '', '- AC-1: Given kho mẫu, When chạy, Then xanh.', '',
+  '# Acceptance Contract: demo', '', '## Criteria', '', '- AC-1: Given kho mẫu, When chạy, Then xanh.',
+  '- AC-2: Given kho mẫu, When chạy lệnh thứ hai, Then xanh.', '- AC-3: Given đầu vào cố định, When đo, Then xanh.', '',
 ].join('\n');
 
 function dungKho(opt = {}) {
@@ -66,8 +71,9 @@ function dungKho(opt = {}) {
   execFileSync('git', ['init', '-q', '-b', 'main', d]);
   git(d, 'config', 'user.email', 't@t.t'); git(d, 'config', 'user.name', 'T');
   writeFileSync(path.join(d, '_acceptance', 'config.yaml'), cauHinh(opt));
-  writeFileSync(path.join(d, '_acceptance', 'demo', 'evals.yaml'), EVALS);
+  writeFileSync(path.join(d, '_acceptance', 'demo', 'evals.yaml'), opt.evals || EVALS);
   writeFileSync(path.join(d, '_acceptance', 'demo', 'contract.md'), CONTRACT);
+  for (const [rel, nd] of Object.entries(opt.tep || {})) { mkdirSync(path.dirname(path.join(d, rel)), { recursive: true }); writeFileSync(path.join(d, rel), nd); }
   writeFileSync(path.join(d, 'src', 'a', 'x.js'), 'a\n');
   writeFileSync(path.join(d, 'src', 'b', 'y.js'), 'b\n');
   writeFileSync(path.join(d, 'docs', 'ghi.md'), 'ghi\n');
@@ -85,12 +91,16 @@ const sua = (d, rel, noiDung, commit = true) => {
 };
 
 // ── tác tử giả ──────────────────────────────────────────────────────────────
-// ketQua: map lệnh → kết quả máy; vắng → xanh.
-const traLoi = (ketQua, args) => (call) => {
+// ketQua: map lệnh → kết quả máy; vắng → xanh. suKien (tuỳ chọn): mảng nhận cờ thứ tự {cmd, ev: start|end} — có
+// mảng thì lời gọi máy trả sau một nhịp setTimeout, để hai khoảng [start,end] chồng hay không là quan hệ thứ tự.
+const traLoi = (ketQua, args, suKien) => (call) => {
   const l = call.label;
   if (l.startsWith('machine:')) {
     const cmd = l.slice('machine:'.length).replace(/#\d+$/, '');
-    return ketQua[cmd] || { exitCode: 0, outputTail: 'xanh\n__EXIT=0', runId: '', cannotRun: false };
+    const kq = ketQua[cmd] || { exitCode: 0, outputTail: 'xanh\n__EXIT=0', runId: '', cannotRun: false };
+    if (!suKien) return kq;
+    suKien.push({ cmd, ev: 'start' });
+    return new Promise(r => setTimeout(() => { suKien.push({ cmd, ev: 'end' }); r(kq); }, 30));
   }
   if (l.startsWith('judge:')) return { verdict: 'PASS', rationale: 'khop y dinh' };
   if (l.startsWith('review:')) return { findings: [] };
@@ -105,21 +115,21 @@ const DO = { exitCode: 1, outputTail: 'do\n__EXIT=1', runId: '', cannotRun: fals
 const KHONG_CHAY = { exitCode: 1, outputTail: '', runId: '', cannotRun: true, reason: 'thieu moi truong' };
 
 // Một lượt chấm: sinh args → chạy workflow → nối run-log + ghi báo cáo → commit hai tệp lượt tự ghi.
-async function chayLuot(d, { round, co = [], ketQua = {} }) {
+async function chayLuot(d, { round, co = [], ketQua = {}, suKien }) {
   const out = path.join(TMP, `args-${path.basename(d)}-r${round}.json`);
   const r = spawnSync(process.execPath, [S4ARGS, '--slug', 'demo', '--root', d, '--ag-root', AG, '--diff-base', 'main',
     '--round', String(round), '--out', out, ...co], { encoding: 'utf8' });
   if (r.status !== 0) return { loi: `s4-args thoát ${r.status}: ${String(r.stderr).trim().split('\n').slice(-2).join(' | ')}`, stderr: r.stderr };
   const args = JSON.parse(readFileSync(out, 'utf8'));
   const sha = git(d, 'rev-parse', 'HEAD');
-  const { result, calls } = await runWorkflow(WF, args, traLoi(ketQua, args));
+  const { result, calls } = await runWorkflow(WF, args, traLoi(ketQua, args, suKien));
   const dong = (result.runLog || []).map(s => JSON.parse(s));
   appendFileSync(path.join(d, '_acceptance', 'demo', 'run-log.jsonl'), (result.runLog || []).map(s => s + '\n').join(''));
   writeFileSync(path.join(d, '_acceptance', 'demo', 'evidence-report.md'), result.report || '# Evidence demo\n');
   git(d, 'add', '_acceptance/demo'); git(d, 'commit', '-qm', `luot ${round}`);
   const goi = calls.map(c => c.label);
   const baoCao = (calls.find(c => c.label === 'synthesize:report') || {}).prompt || '';
-  return { args, stderr: r.stderr, calls: goi, baoCao, dong, sha, result };
+  return { args, stderr: r.stderr, calls: goi, baoCao, dong, sha, result, suKien };
 }
 
 const goiLenh = (l, cmd) => l.calls.filter(x => x === `machine:${cmd}`).length;
@@ -294,6 +304,83 @@ if (chon('LC3')) {
     } catch (e) { t.ok(false, `LC3 (${c.ca}) lỗi hạ tầng ca: ${String(e.message || e).split('\n')[0]}`); }
   }
   t.xong(`LC3 ma-tran ${MA_TRAN.length} · chay-lai ${nChay}/${nChayCan} · doi-chung mang ${nMang}/2 · ly-do ${nLyDo}/${nLyDoCan} · khong-khai ${imA ? 'im' : 'noi'}`);
+}
+
+// ── LC4 — AC-4: khoá suites_after_evals bật, lệnh eval do-2 đỏ → REJECT, không lời gọi bộ test nào ──
+const EVALS_HAI = [
+  'schema_version: 1', 'feature_slug: demo', 'evals:',
+  '  - id: E1', '    criterion: AC-1', '    executor: script', '    cmd: config:executors.script.e1', '    expected: ok',
+  '  - id: E2', '    criterion: AC-2', '    executor: script', '    cmd: config:executors.script.e2', '    expected: ok', '',
+].join('\n');
+const KHO_SAU_EVAL = { khai: [], evals: EVALS_HAI, them: '  suites_after_evals: true' };
+const BO_TEST = ['bo-a', 'bo-b'];
+const DO_EVAL = ['do-1', 'do-2'];
+
+if (chon('LC4')) {
+  const t = boCa('LC4');
+  let tom = 'LC4 (không chạy được)';
+  try {
+    const d = dungKho(KHO_SAU_EVAL);
+    const l1 = await chayLuot(d, { round: 1, ketQua: { 'do-2': DO } });
+    if (l1.loi) throw new Error(`lượt 1: ${l1.loi}`);
+    // Đối chứng dương: hai lệnh eval thật sự chạy (đỏ đến từ một lời gọi có thật), và args mang khoá.
+    t.ok(goiLenh(l1, 'do-1') === 1 && goiLenh(l1, 'do-2') === 1, 'LC4 doi-chung: lượt không gọi đủ do-1, do-2', JSON.stringify(l1.calls));
+    t.ok(l1.args.suitesAfterEvals === true, 'LC4 args không mang suitesAfterEvals: true', JSON.stringify(Object.keys(l1.args)));
+    const verdict = l1.result.verdict;
+    t.ok(verdict === 'REJECT', 'LC4 verdict không phải REJECT', verdict);
+    const goi = BO_TEST.reduce((n, c) => n + goiLenh(l1, c), 0);
+    t.ok(goi === 0, 'LC4 bộ test chạy khi eval đỏ', JSON.stringify(l1.calls.filter(x => x.startsWith('machine:'))));
+    const boQua = l1.dong.filter(o => o.kind === 'suite-bo-qua');
+    const bq = boQua[0] || {};
+    const lenhBq = Array.isArray(bq.lenh) ? [...bq.lenh].sort() : [];
+    t.ok(boQua.length === 1 && bq.ly_do === 'eval-do' && lenhBq.join(',') === BO_TEST.join(',') && bq.round === 1 && typeof bq.ts === 'string',
+      'LC4 run-log không có đúng một dòng suite-bo-qua (ly_do eval-do, lenh = bo-a, bo-b)', JSON.stringify(boQua));
+    const evalsDo = Array.isArray(bq.evals_do) ? bq.evals_do : [];
+    t.ok(evalsDo.join(',') === 'E2', 'LC4 evals_do không đúng [E2]', JSON.stringify(bq.evals_do));
+    const hang = dongBang(l1).hang.filter(h => h.loai === 'lenh' && h.trang_thai === 'khong-chay' && String(h.ly_do || '').includes('E2'));
+    t.ok(hang.length === 2 && BO_TEST.every(c => hang.some(h => h.ma === `lenh:${c}`)), 'LC4 bảng điều kiện thiếu hai hàng lenh khong-chay nêu E2', JSON.stringify(dongBang(l1).hang.filter(h => h.loai === 'lenh')));
+    t.ok(!(l1.result.blocked || []).length, 'LC4 lệnh bộ test bỏ qua bị đếm là BLOCKED thiếu kết quả', JSON.stringify(l1.result.blocked));
+    tom = `LC4 ${verdict} · goi-bo-test ${goi} · bo-qua ${boQua.length} · evals_do ${evalsDo.join(',') || '-'} · bang khong-chay ${hang.length}`;
+  } catch (e) { t.ok(false, `LC4 lỗi hạ tầng ca: ${String(e.message || e).split('\n')[0]}`); }
+  t.xong(tom);
+}
+
+// ── LC5 — AC-5: (a) mọi eval xanh → bộ test bắt đầu sau khi mọi lệnh eval kết thúc · (b) do-2 cannot_run → bộ test
+// vẫn chạy, BLOCKED · (c) khoá vắng, do-2 đỏ → bộ test chồng lên nhánh eval (hành vi cũ — đối chứng của phép so thứ tự) ──
+const viTri = (ev, cmd, loai) => ev.findIndex(e => e.cmd === cmd && e.ev === loai);
+if (chon('LC5')) {
+  const t = boCa('LC5');
+  let tom = 'LC5 (không chạy được)';
+  try {
+    // (a)
+    const da = dungKho(KHO_SAU_EVAL);
+    const la = await chayLuot(da, { round: 1, suKien: [] });
+    if (la.loi) throw new Error(`(a): ${la.loi}`);
+    const ketThucEval = Math.max(...DO_EVAL.map(c => viTri(la.suKien, c, 'end')));
+    const evalDuHai = DO_EVAL.every(c => viTri(la.suKien, c, 'start') !== -1 && viTri(la.suKien, c, 'end') !== -1);
+    const sauEval = BO_TEST.filter(c => { const s = viTri(la.suKien, c, 'start'); return evalDuHai && s !== -1 && s > ketThucEval; }).length;
+    t.ok(sauEval === 2, 'LC5 (a) bộ test bắt đầu trước khi nhánh eval xong', JSON.stringify(la.suKien));
+    t.ok(la.result.verdict === 'PASS', 'LC5 (a) verdict không phải PASS', la.result.verdict);
+    // (b)
+    const db = dungKho(KHO_SAU_EVAL);
+    const lb = await chayLuot(db, { round: 1, ketQua: { 'do-2': KHONG_CHAY } });
+    if (lb.loi) throw new Error(`(b): ${lb.loi}`);
+    const bChay = BO_TEST.every(c => goiLenh(lb, c) === 1);
+    t.ok(bChay, 'LC5 (b) bộ test không chạy khi eval chỉ cannot_run', JSON.stringify(lb.calls.filter(x => x.startsWith('machine:'))));
+    t.ok(lb.result.verdict === 'BLOCKED', 'LC5 (b) verdict không phải BLOCKED', lb.result.verdict);
+    t.ok(!lb.dong.some(o => o.kind === 'suite-bo-qua'), 'LC5 (b) có dòng suite-bo-qua khi không eval nào đỏ', JSON.stringify(lb.dong.filter(o => o.kind === 'suite-bo-qua')));
+    // (c) khoá vắng — hành vi cũ: chuỗi bộ test mở cùng lúc nhánh eval.
+    const dc = dungKho({ ...KHO_SAU_EVAL, them: '' });
+    const lc = await chayLuot(dc, { round: 1, ketQua: { 'do-2': DO }, suKien: [] });
+    if (lc.loi) throw new Error(`(c): ${lc.loi}`);
+    t.ok(!('suitesAfterEvals' in lc.args), 'LC5 (c) args mang suitesAfterEvals khi khoá vắng', JSON.stringify(lc.args.suitesAfterEvals));
+    const cChay = BO_TEST.every(c => goiLenh(lc, c) === 1);
+    const ketThucDo2 = viTri(lc.suKien, 'do-2', 'end');
+    const chong = BO_TEST.filter(c => { const s = viTri(lc.suKien, c, 'start'); return s !== -1 && ketThucDo2 !== -1 && s < ketThucDo2; }).length;
+    t.ok(cChay && chong >= 1, 'LC5 (c) khoá vắng mà bộ test không chồng lên nhánh eval (phép so thứ tự không phân biệt được)', JSON.stringify(lc.suKien));
+    tom = `LC5 xanh: sau-eval ${sauEval}/2 · ${la.result.verdict} · cannot-run: bo-test ${bChay ? 'chay' : 'khong'} · ${lb.result.verdict} · tat: chong ${chong >= 1 ? '1+' : '0'}`;
+  } catch (e) { t.ok(false, `LC5 lỗi hạ tầng ca: ${String(e.message || e).split('\n')[0]}`); }
+  t.xong(tom);
 }
 
 rmSync(TMP, { recursive: true, force: true });
