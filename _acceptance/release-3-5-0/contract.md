@@ -5,7 +5,7 @@ slug: release-3-5-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: 5 tệp khai + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Phan Le Manh
 approved_at: 2026-12-03
 ---
@@ -180,3 +180,6 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
   28/11). Vế «mốc chỉ cắt khi có kho chờ nhận» chưa có răng — câu trả lời Hỏi-2 ghi vào mục CHANGELOG và lộ trình.
 - **Bẫy đã đo ở đợt:** sau MỖI lượt chấm chạy khối `SO-GIOI-HAN-SAU-S4` nếu sổ giới hạn thiếu dòng, đưa sổ vào CÙNG commit
   bằng chứng (P179). Trước khi trình Cổng Bằng chứng: CI trên PR xanh, bản đồ đã vẽ lại, nhánh đã gộp `origin/main` mới nhất.
+- Ngoài-2 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Khi một phép kiểm có giới hạn đã khai được mang kết quả cũ sang lượt chấm mới, báo cáo hiện như xanh thường và dòng giới hạn biến mất. Người đọc có thể tưởng giới hạn đã hết. — `plugins/feature-loop/scripts/carry-plan.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Nếu phép đo nền bị ngắt giữa chừng, thẻ cổng vẫn báo đang đo mãi, trông như nền còn chạy và lỗi nền bị che đi. Người dùng phải chạy lại phép đo nền bằng tay. — `plugins/feature-loop/scripts/duong-nen.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-03, đề xuất S4 known-limits): Nếu khai sai đường dẫn đầu vào cho phép kiểm dài, hệ thống vẫn dùng lại kết quả xanh cũ tới 7 ngày dù dữ liệu thật đã đổi. Người dùng có thể tin nhầm một kết quả đã lỗi thời. — `plugins/feature-loop/scripts/s4-args.mjs`
