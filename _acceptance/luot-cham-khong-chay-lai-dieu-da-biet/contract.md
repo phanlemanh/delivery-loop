@@ -5,10 +5,10 @@ slug: luot-cham-khong-chay-lai-dieu-da-biet
 owner: phanlemanh@gmail.com
 risk_tier: T2      # carry-plan.mjs + s4-args.mjs + acceptance-verify.js + so-khoa.cjs + tài liệu + test — không chạm lib/**, hooks/**, pre-merge-check.sh, recheck-evidence.cjs
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: _acceptance/luot-cham-khong-chay-lai-dieu-da-biet/design.md
-approved_by:
-approved_at:
+approved_by: Phan Le Manh
+approved_at: 2026-12-03
 ---
 
 # Acceptance Contract: luot-cham-khong-chay-lai-dieu-da-biet
