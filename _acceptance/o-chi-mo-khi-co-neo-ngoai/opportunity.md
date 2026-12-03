@@ -290,6 +290,12 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-01-hat-giong-khe-kit-tu-dot-moc-b-2911.md` — 01/12 đợt `moc-b-2911` trên gói 3.3.0: mười lăm khe của kit
   đo ở sổ lách tay của giám sát (giảm tải theo một cờ hệ điều hành làm đợt đứng 3 giờ 38 phút, báo động oan của chẩn đoán,
   thước ký→gộp ghi rỗng, bộ kiểm toàn kho chạy hai lần ở bước thi công).
+- `docs/plans/2026-12-03-hat-giong-duong-nen-chet-van-bao-dang-do.md` — 02/12 Cổng Bằng chứng NV2: hai mục «mở hợp đồng
+  mới» cùng gốc (đường nền chết giữa chừng để lại tệp nền «đang đo» vĩnh viễn, thẻ hai cổng không phân biệt được với nền
+  đang chạy); gặp lại ngoài đời cùng đêm khi app khởi động lại làm chết nền của TC7.
+- `docs/plans/2026-12-03-hat-giong-khe-kit-tu-dot-moc-c-0212.md` — 02–03/12 đợt `moc-c-0212` trên gói 3.4.0: chín khe của
+  kit đo ở sổ lách tay của giám sát (tiêu chí phạm-vi-tệp dạng danh sách đóng đẻ 3 trong 5 lượt gọi chủ kho của TC7, thợ
+  giăng lệnh chờ sau khi xin chữ ký, `gop` từ chối hồ sơ máy đã thông và PR nháp, không có lệnh chuyển dãy sang worktree mới).
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
