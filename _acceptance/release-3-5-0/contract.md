@@ -187,3 +187,6 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
   - Ngoài-2: Eval khai cả mã thoát mong đợi khác 0 lẫn đầu vào mang sang thì khi được mang sang hiện như xanh thường và mất dòng giới hạn; tránh bằng `--no-carry` hoặc không khai `carry_inputs` cho eval ấy.
   - Ngoài-3: Đường nền bị ngắt giữa chừng để thẻ báo «đang đo» mãi; gỡ bằng `duong-nen.mjs --chay-lai`.
   - Ngoài-4: Glob đầu vào mang sang gõ sai hay khớp tệp bị bỏ qua thì kết quả xanh cũ được dùng lại tới 7 ngày dù đầu vào thật đã đổi.
+
+Hai mục chủ kho chọn «mở hợp đồng mới» (Ngoài-5, Ngoài-6) ghi ở hạt giống
+`docs/plans/2026-12-04-hat-giong-hai-phep-thu-xanh-rong-moc-c.md`, không tạo ô.
