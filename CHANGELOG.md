@@ -111,16 +111,24 @@ bộ test chạy trọn ở lượt đã chắc REJECT, phép đo cây cố đ�
 **Kho nhận** (chủ kho chọn ở Cổng Phạm vi 03/12): `onehub-inventory` (đang ghim `v3.4.0` — đã nhận Mốc B) và `crm` (đang
 ghim `v3.3.0` — nhảy thẳng lên `v3.5.0`, vì TC7 sinh ra từ ba lượt chấm của crm). `onehub-quy-hang` (đang ghim `v3.0.0`)
 chờ một vòng nâng riêng. Mốc chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.5.0`.
-Hạt giống: #82 gộp trước mốc; #83 (hai hạt giống của đợt) chưa gộp lúc cắt.
+Hạt giống: #82 gộp trước mốc; #83 (hai hạt giống của đợt) chưa gộp lúc cắt — vào sau mốc.
 
 **Chiến dịch ghim lại của mốc** (GUIDE §7.1): vòng tự đo lại vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) trên
-mọi hồ sơ đã ký — ở `dc775d65` còn mới 1 trên 262 —, rồi chạy một làn máy `--tung-ho-so` tại commit đã nâng số cho mười
-bốn hồ sơ (AC-7 của hồ sơ mốc): ba hồ sơ của cửa sổ (`bo-test-im-truoc-ho-so-cua-vong`, `duong-nen-mot-lan-cho-mot-commit`
-hoá cũ trong cửa sổ; `luot-cham-khong-chay-lai-dieu-da-biet` vào làn vì commit nâng số) và mười một hồ sơ làn mốc 3.4.0 đã
-ghim, hoá cũ trong cửa sổ vì vật của NV2 và TC7 (`anh-ui-check-tren-the-ky`, `so-gioi-han-co-nguong`, `so-khoa-mot-nguon`,
-`va-dieu-phoi-sau-dot-nen`, `dac-ta-ux-doc-so-man`, `doi-ten-ban-uy-quyen`, `giam-sat-doc-ban-uy-quyen`, `s4-scope-triage`,
-`tep-chung-khong-chan-gop`, `va-loi-dot-nen`, `xanh-phai-duoc-chung`). Hồ sơ không đưa vào làn giữ lý do của mốc 3.4.0
-(Notes hợp đồng `release-3-5-0`).
+mọi hồ sơ đã ký — ở `dc775d65` còn mới 1 trên 262 —, rồi chạy **một làn máy `--tung-ho-so`** tại commit `5ddc9528` (sau
+commit nâng số) cho **mười hai hồ sơ** (AC-7 của hồ sơ mốc): `duong-nen-mot-lan-cho-mot-commit` của cửa sổ và mười một hồ sơ
+làn mốc 3.4.0 đã ghim, hoá cũ trong cửa sổ vì vật của NV2 và TC7 (`anh-ui-check-tren-the-ky`, `so-gioi-han-co-nguong`,
+`so-khoa-mot-nguon`, `va-dieu-phoi-sau-dot-nen`, `dac-ta-ux-doc-so-man`, `doi-ten-ban-uy-quyen`, `giam-sat-doc-ban-uy-quyen`,
+`s4-scope-triage`, `tep-chung-khong-chan-gop`, `va-loi-dot-nen`, `xanh-phai-duoc-chung`). Làn `repin-20261203T182606Z-53939`
+**xanh**: 11 lệnh bộ test và 118 eval máy đều đạt, 108,5 phút, 0 lệnh chập chờn; cả mười hai còn mới ở HEAD
+(`chay.sh ghim-lai`). Năm eval ngoài làn máy (ui-check, judgment) không được chứng lại; một trong số đó có vật đo bị diff chạm
+— `duong-nen-mot-lan-cho-mot-commit` E9 (AC-9, «AC không có chốt máy»), chứng của nó vẫn là lượt chấm S4 của vòng NV2.
+**Hai hồ sơ của cửa sổ ra khỏi làn** — `bo-test-im-truoc-ho-so-cua-vong` (TC9) và `luot-cham-khong-chay-lai-dieu-da-biet`
+(TC7): mỗi hồ sơ có một eval đo diff của chính nhánh đang đứng so với nhánh chính (BT5, LC10), đỏ trên nhánh mốc (18 và 17
+tệp ngoài vùng) và đỏ trên nhánh chính vì diff rỗng — cùng lớp hạt giống
+`docs/plans/2026-11-28-hat-giong-eval-vung-vat-chan-ghim-lai.md`. Hệ quả: **hai trong ba hồ sơ mốc mang tới đi ra với bằng
+chứng ở commit đã chấm trên nhánh vòng của chính chúng (`3aad8431`, `bb894245`), không phải ở commit mốc** (sổ `d-20261203T114612Z-17`). Hồ sơ không đưa vào làn giữ lý do
+của mốc 3.4.0 (Notes hợp đồng `release-3-5-0`). Lượt đầu của làn dừng giữa chừng vì đĩa máy đầy, không ghi gì; lượt này chạy
+lại sau khi đĩa trống.
 
 **Năm dòng số của luật (c)**: ba vòng trong cửa sổ (giờ VN). Định nghĩa giữ như mốc 3.4.0: làm-xong = commit đầu đưa hợp
 đồng sang `implemented` · ký = commit đầu đưa `status:` sang trạng thái đã ký (`signed-off` hay `machine-cleared`) · gộp =
