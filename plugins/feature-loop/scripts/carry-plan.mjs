@@ -21,6 +21,7 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { gocLoiTuHost } from './goc-loi-tu-host.mjs';
 
 // MỘT bộ đọc dùng chung với `s4-args.mjs` cho CÙNG trường `paths:` của CÙNG
@@ -129,6 +130,11 @@ export function globToRe(g) {
 // executor/cmd) — cùng hình dạng subset mà eval-coverage-lint hiểu. `paths` đi qua
 // MỘT bộ đọc ở lib (evalListsOf, hồ sơ evals-sat-le-doc-du): bản trước chỉ nhận
 // `[...]` một dòng nên mọi `paths` dạng khối thành «thiếu paths — luôn chạy lại».
+// H2c (luot-cham-khong-chay-lai-dieu-da-biet): eval máy khai `carry_inputs` mang sang theo BĂM đầu vào (planInputs,
+// dưới), không theo `paths` — nên nó rời khỏi kế hoạch P1 ở đây (không mang, không chạy-lại-vì-paths). Một luật một chỗ:
+// s4-args gọi đúng hàm này để biết eval nào đi nhánh băm.
+export const khaiDauVao = e => Boolean(e && (e.executor === 'test' || e.executor === 'script')
+  && Array.isArray(e.carryInputs) && e.carryInputs.length);
 function parseEvals(text, R) {
   const evals = []; let cur = null;
   for (const raw of text.split('\n')) {
@@ -142,6 +148,9 @@ function parseEvals(text, R) {
   }
   const { byId } = R.evalListsOf(text, ['paths']);
   for (const e of evals) { const f = byId.get(e.id); if (f && Array.isArray(f.paths) && f.paths.length) e.paths = f.paths; }
+  // H2c: `carry_inputs` đọc bằng CÙNG bộ đọc danh sách, một lời gọi riêng (lời gọi `paths` ở trên giữ nguyên chữ).
+  const { byId: dauVao } = R.evalListsOf(text, ['carry_inputs']);
+  for (const e of evals) { const f = dauVao.get(e.id); if (f && Array.isArray(f.carry_inputs) && f.carry_inputs.length) e.carryInputs = f.carry_inputs; }
   return evals;
 }
 
@@ -150,7 +159,7 @@ function parseEvals(text, R) {
 // thụt lề, `:` hoặc `.`, tag không phân biệt hoa thường và có thể nằm ở dòng
 // NỐI của bullet (finding S4-r1: parser thứ hai lệch chuẩn → atomic-pair tắt
 // im lặng — false-green).
-function crossLayerACs(contract) {
+export function crossLayerACs(contract) {
   const out = new Set();
   let cur = null, buf = '';
   const flush = () => { if (cur && /\(cross-layer\)/i.test(buf)) out.add(cur); };
@@ -225,7 +234,7 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   // ghim lại (lib/evidence-core.cjs), không chép luật. null = eval-yaml.cjs vắng → dừng có tên.
   const khongChay = R.machineEvalIdsSkipped(evalsText);
   if (khongChay === null) die3('không đọc được lời khai not-run: lib/eval-yaml.cjs vắng cạnh evidence-core.cjs — KHÔNG đoán');
-  const evals = parseEvals(evalsText, R).filter(e => e.executor !== 'judgment' && !khongChay.includes(e.id));
+  const evals = parseEvals(evalsText, R).filter(e => e.executor !== 'judgment' && !khongChay.includes(e.id) && !khaiDauVao(e));
   const xACs = crossLayerACs(contractText);
   const prevRound = round - 1;
   const lines = runLogText.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
@@ -365,6 +374,44 @@ export function planSuites({ runLogText = '', suites = [], suitePaths = {}, roun
     bo(c, true, `lệnh chung với khoá ${khac.key} — khoá ấy chạy lại`);
   }
   return { carriedSuites: giu, khongMang };
+}
+
+// ── H2c (luot-cham-khong-chay-lai-dieu-da-biet): eval khai `carry_inputs` mang sang theo băm đầu vào ─────────────
+// Băm = sha256 của: phiên bản Node · chuỗi lệnh đã giải · khối định nghĩa eval (khoiEval) · chữ tiêu chí (chuTieuChi) ·
+// danh sách `<tệp>\t<blob>` đã sắp · danh sách `git:<ref>\t<sha>` đã sắp. Một mảng JSON, không nối chuỗi: ranh giới
+// giữa hai phần không thể trượt. Hàm thuần — s4-args giải tệp/ref bằng git rồi đưa vào.
+export function bamDauVao({ nodeVersion, cmd, khoi, chuTC, tep = [], refs = [] }) {
+  const ds = [String(nodeVersion), String(cmd), String(khoi == null ? '' : khoi), String(chuTC == null ? '' : chuTC), [...tep].sort(), [...refs].sort()];
+  return createHash('sha256').update(JSON.stringify(ds)).digest('hex');
+}
+// Hạn của nguồn mang sang (chủ kho nhận ở Cổng Phạm vi, khuyến nghị Hỏi-2): phép đo dài chạy lại tối đa một lần mỗi tuần.
+const HAN_DAU_VAO_MS = 7 * 86400000;
+// Nguồn mang sang = dòng MỚI NHẤT của chính hồ sơ nơi eval THẬT SỰ chạy (không `carried_from_round`) với cùng băm, ở lượt
+// nhỏ hơn lượt này; dòng ấy phải: mã đúng mong đợi, không `cannot_run`, `run_id` đúng hình dạng, `ts` không quá 7 ngày
+// trước `invokedAt`. Lấy dòng mới nhất CÙNG BĂM rồi mới xét — một lần chạy đỏ gần hơn không bị một lần xanh cũ hơn che.
+// Không cần anchor, không cần lượt liền trước xanh; `noCarry` tắt cả nhánh. Eval có `refLoi` (ref không giải được)
+// không bao giờ mang sang.
+// evals: [{ id, cmd, expectedExit, hash, refLoi }] → { carried: [{ id, runId, fromRound, verifiedAt, cmd }], khongMang: [{ id, lyDo }] }
+export function planInputs({ runLogText = '', evals = [], round, invokedAt, noCarry = false }) {
+  const dong = String(runLogText).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
+  const bayGio = Date.parse(invokedAt);
+  const carried = []; const khongMang = [];
+  for (const e of evals) {
+    const bo = lyDo => khongMang.push({ id: e.id, lyDo });
+    if (noCarry) { bo('lượt chạy --no-carry'); continue; }
+    if (e.refLoi) { bo(e.refLoi); continue; }
+    const src = dong.filter(l => l.evalId === e.id && !l.kind && typeof l.carried_from_round !== 'number'
+      && l.carry_inputs_hash === e.hash && typeof l.round === 'number' && l.round < round).pop();
+    if (!src) { bo('không lượt nào trước đã chạy thật với cùng băm đầu vào'); continue; }
+    const exp = Number.isInteger(e.expectedExit) ? e.expectedExit : 0;
+    if (src.cannot_run) { bo(`lượt ${src.round} không chạy được lệnh (cannot_run)`); continue; }
+    if (src.exit_code !== exp) { bo(`lượt ${src.round} mã ${src.exit_code}, mong ${exp}`); continue; }
+    if (!hinhRunId().test(typeof src.run_id === 'string' ? src.run_id : '')) { bo(`run_id lượt ${src.round} sai hình dạng (${JSON.stringify(src.run_id ?? null)})`); continue; }
+    const tsNguon = Date.parse(src.ts);
+    if (!Number.isFinite(tsNguon) || !Number.isFinite(bayGio) || bayGio - tsNguon > HAN_DAU_VAO_MS) { bo(`dòng lượt ${src.round} quá hạn 7 ngày (ts ${src.ts ?? 'vắng'})`); continue; }
+    carried.push({ id: e.id, runId: src.run_id, fromRound: src.round, verifiedAt: src.ts, cmd: src.cmd || e.cmd || '' });
+  }
+  return { carried, khongMang };
 }
 
 const isMain = (() => {

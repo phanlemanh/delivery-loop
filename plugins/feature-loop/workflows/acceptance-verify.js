@@ -54,6 +54,8 @@ export const meta = {
 //                                      // feature_loop.suite_paths — lệnh của nó KHÔNG chạy (trừ khi một eval chưa mang
 //                                      // sang dùng đúng lệnh ấy), dòng SUITE- ghi run_id GỐC + carried_from_round.
 //                                      // Vắng → mọi lệnh bộ test chạy như trước.
+//   evals[].carryInputsHash: '<64 hex>'  // H2c: chỉ có trên eval khai carry_inputs — ghi lên dòng run-log của eval
+//                                      // (carry_inputs_hash), s4-args đọc lại để chọn nguồn mang sang. Vắng → không trường.
 //   carriedPanels: [{ evalId, proposal, votes: [{lens, verdict}], fromRound, inputsHash }],
 //                                      // P3: panel giữ nguyên từ round trước (inputs_hash khớp) — KHÔNG spawn judge.
 //   runBaseline: true,                 // P2: false → không spawn baseline agent (evals.yaml không đổi từ lần baseline cuối)
@@ -1654,6 +1656,8 @@ const tenDuyNhat = (cmd) => {
  *  không cứu được. Đếm TRƯỚC rồi mới gắn hậu tố cho MỌI thành viên của nhóm
  *  trùng (không phải "ai tới sau thì gắn"): mã khi đó không phụ thuộc thứ tự
  *  khai `suiteCommands`, đúng bất biến AC-2. */
+// H2c: băm đầu vào của eval (s4-args tính) — chỉ nhận đúng 64 hex; vắng/sai hình → dòng không có trường.
+const bamDauVaoCua = id => { const h = (evalById.get(id) || {}).carryInputsHash; return typeof h === 'string' && /^[0-9a-f]{64}$/.test(h) ? h : '' }
 const ridTho = (m) => docRid(m.runId) || `minted-${args.slug}-SUITE-${tenDuyNhat(m.cmd)}-r${args.round}`
 const demRidSuite = Object.create(null)
 for (const m of machine) {
@@ -1683,6 +1687,7 @@ for (const m of machine) {
     runLogLines.push(JSON.stringify({
       ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, evalId, run_id: rid,
       exit_code: m.cannotRun ? null : m.exitCode, cmd: m.cmd,
+      ...(bamDauVaoCua(evalId) ? { carry_inputs_hash: bamDauVaoCua(evalId) } : {}),
       ...(m.runs > 1 ? { runs: m.runs, passes: m.passes } : {}),
       ...(m.cannotRun ? { cannot_run: true, reason: m.reason || '' } : {}),   // lý do: thẻ + lưới phân nhãn cạnh gãy (lib/nhan-canh-gay.cjs)
       ...(m.cannotRun && m.killedByTool ? { killed_by_tool: true } : {}),   // cờ máy-đọc: nhãn «không đọc được ở đây» (tool-kill-rule.md)
@@ -1706,6 +1711,7 @@ for (const c of carriedEvals) {
   runLogLines.push(JSON.stringify({
     ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, evalId: c.id, run_id: c.runId,
     exit_code: 0, cmd: evalById.get(c.id).cmd || c.cmd || '',
+    ...(bamDauVaoCua(c.id) ? { carry_inputs_hash: bamDauVaoCua(c.id) } : {}),
     carried_from_round: typeof c.fromRound === 'number' ? c.fromRound : null,
   }))
 }
