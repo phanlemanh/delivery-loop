@@ -86,8 +86,8 @@ const VUNG = [
   'tests/scripts/s4-args-*',
   '_acceptance/luot-cham-khong-chay-lai-dieu-da-biet/**',
   'docs/plans/2026-12-03-hat-giong-kho-kit-khai-paths-tung-khoa-bo-test.md',   // tệp hạt giống mà OOS-1 trỏ
-  // ĐANG CHỜ chủ kho thêm vào AC-10: ca XC-05 `ma-tran` của giám sát đã duyệt chạm đỏ vì hai nhánh `them(` mới của
-  // bảng điều kiện (H2a mang-sang, H2b khong-chay) — tệp chỉ được THÊM hai ô. Chủ kho từ chối thì gỡ dòng này.
+  // Chủ kho thêm vào AC-10 (83b5ee4c): ca XC-05 `ma-tran` của giám sát đã duyệt chạm đỏ vì hai nhánh `them(` mới của
+  // bảng điều kiện (H2a mang-sang, H2b khong-chay) — tệp chỉ được THÊM ô ma trận.
   'tests/scripts/xanh-phai-duoc-chung.test.mjs',
   'PRODUCT-MAP.md',                                                // máy sinh
   'LO-TRINH.html',                                                 // máy sinh
