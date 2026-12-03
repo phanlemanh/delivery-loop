@@ -456,7 +456,7 @@ mọi carry-forward ghi rõ nguồn round trong report + run-log; hook/CI giữ 
 
 | Cơ chế | Khi nào | Làm gì |
 |---|---|---|
-| **P1 — delta staleness** | Round staleness (report trước PASS-family + có `verified_commit`) | Eval máy/ui khai `paths: [glob]` trong evals.yaml mà delta không chạm + round trước xanh → **không chạy lại**; block report ghi `carried_from_round: <N>` + run_id gốc. Suite LUÔN chạy lại. Thiếu `paths` → eval luôn chạy (an toàn). Round fix sau REJECT → full re-run. |
+| **P1 — delta staleness** | Round staleness (report trước PASS-family + có `verified_commit`) | Eval máy/ui khai `paths: [glob]` trong evals.yaml mà delta không chạm + round trước xanh → **không chạy lại**; block report ghi `carried_from_round: <N>` + run_id gốc. Bộ test chạy lại, trừ khoá khai `suite_paths` (mục dưới). Thiếu `paths` → eval luôn chạy (an toàn). Round fix sau REJECT → full re-run. |
 | **P2 — baseline một lần** | Mọi round | `sha256(evals.yaml)` trùng dòng `kind:"baseline"` cuối trong run-log → **không đo lại A/B baseline** (tín hiệu "eval có phân biệt" là thuộc tính của eval+code, không đổi theo re-pin); Analyst carry từ round gốc. |
 | **P3 — memo judge panel** | Mọi round ≥2 | `sha256(question + inputs)` trùng dòng `kind:"panel"` cuối → **không chấm lại 3 judge**; panel giữ nguyên đề xuất + ghi "carried từ round N". Item UNCERTAIN chờ chữ ký người cũng carried — câu trả lời ở Gate 2, không ở máy. |
 
@@ -464,6 +464,32 @@ Sổ memo duy nhất là `run-log.jsonl` (dòng `kind:"panel"` / `kind:"baseline
 `run_id` nên hook/recheck bỏ qua an toàn; dòng eval carried mang run_id GỐC đã có trong log
 → đối chiếu pass tự nhiên). **Lưới chống rỗng:** round mà mọi thứ đều carried + suite rỗng →
 BLOCKED, không bao giờ PASS chay. Card Gate 2 phải trình rõ round này carry gì.
+
+### Ba khai báo để lượt chấm không chạy lại điều đã biết (hồ sơ luot-cham-khong-chay-lai-dieu-da-biet)
+
+Cả ba đều tuỳ chọn. Kho không khai gì thì args và lượt chấm giống bản trước từng byte (ca LC7).
+
+- **`feature_loop.suite_paths`** — danh sách dòng `"<khoá bộ test> <glob>"`, một glob mỗi dòng, khoá phải có trong
+  `suite_keys`. Khoá có khai được **mang sang** (lệnh không chạy, dòng `SUITE-…` ghi `run_id` gốc + `carried_from_round`,
+  bảng điều kiện ghi hàng `lenh` `mang-sang`) khi đủ sáu điều kiện: (1) khoá có ít nhất một glob; (2) lượt chạy với
+  `--carry-anchor` (`--no-carry` tắt); (3) lượt trước có dòng `SUITE-…` của đúng lệnh ấy, mã 0, không `cannot_run`,
+  `run_id` đúng hình, mọi dòng lượt trước cùng một sha; (4) không tệp nào của `git diff <anchor>..HEAD` khớp glob của khoá
+  — trừ ĐÚNG hai tệp lượt chấm tự ghi (`run-log.jsonl`, `evidence-report.md` của hồ sơ đang chấm), tệp hồ sơ khác vẫn tính;
+  (5) `_acceptance/config.yaml` không đổi; (6) cây không có thay đổi chưa commit (trừ hai tệp ấy). Thiếu điều kiện nào thì
+  khoá chạy lại và `s4-args` in `<khoá> không mang sang — <lý do>`. Chuỗi nhiều lượt luôn trỏ lượt nơi bộ test thật sự chạy.
+  Giới hạn: glob thiếu một tệp mà bộ test thật sự đọc thì lượt mang xanh cũ sang — lưới là CI chạy trọn bộ test trên PR.
+  Kho kit khai `**` cho mọi khoá (chỉ lượt mà lần sửa duy nhất là hai tệp lượt chấm tự ghi mới mang sang).
+- **`feature_loop.suites_after_evals: true`** — chuỗi lệnh bộ test chỉ mở sau khi nhánh lệnh eval xong; một lệnh eval đỏ
+  (không tính `cannot_run`) thì không lệnh bộ test nào chạy: lượt REJECT, run-log có một dòng `kind: suite-bo-qua`
+  (`evals_do`, `lenh`), bảng điều kiện ghi hàng `lenh` `khong-chay`. Giá: lượt xanh dài thêm đúng thời gian nhánh eval.
+  Vắng hay `false` → hai nhánh chạy đồng thời như cũ; giá trị khác → `s4-args` dừng có tên.
+- **`carry_inputs: [<glob> | git:<ref>]`** trên một eval `test`/`script` trong `evals.yaml` — eval mang sang theo **băm
+  đầu vào**, không theo `paths`: sha256 của phiên bản Node · lệnh đã giải · khối định nghĩa eval · chữ tiêu chí · mỗi tệp
+  khớp glob kèm blob nội dung trên đĩa · mỗi `git:<ref>` kèm sha đã giải. Nguồn = dòng mới nhất của chính hồ sơ nơi eval
+  chạy thật với cùng băm, mã đúng mong đợi, không `cannot_run`, **không quá 7 ngày** — phép đo dài chạy lại ít nhất mỗi
+  tuần. Không cần `--carry-anchor`; `--no-carry` tắt; ref không giải được → chạy lại, lý do có tên. Dòng eval chạy thật
+  ghi `carry_inputs_hash`. Giới hạn: phép đo phụ thuộc thứ ngoài tệp đã khai và ngoài phiên bản Node thì mang xanh cũ sang
+  — lưới là làn ghim lại, nơi eval máy luôn chạy thật.
 
 ## Skill ux-ui-craft — design engineer trong kit (1.12.0 → 1.17.0)
 
@@ -2067,6 +2093,8 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `design_pass.host_embed.route` (config.yaml) | — | Khai báo của kho | Đường nhúng bản mẫu trong bản chạy. |
 | `design_pass.host_embed.dev_flag` (config.yaml) | — | Khai báo của kho | Cờ bật chế độ nhúng bản mẫu. |
 | `feature_loop.suite_keys` (config.yaml) | — | Khai báo của kho | Danh sách khoá executors chạy ở mỗi lượt chấm và mỗi lượt ghim lại. |
+| `feature_loop.suite_paths` (config.yaml) | — | Khai báo của kho | Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có --carry-anchor mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại. |
+| `feature_loop.suites_after_evals` (config.yaml) | — | Chính sách rủi ro | Chuỗi lệnh bộ test chỉ mở sau nhánh eval, và không mở khi một lệnh eval đỏ (lượt REJECT, dòng suite-bo-qua); vắng = hai nhánh chạy đồng thời. |
 | `feature_loop.models` (config.yaml) | — | Khai báo của kho | Model theo vai của tác tử chấm (judge, finder…); session = kế thừa model phiên. |
 | `feature_loop.ship_default` (config.yaml) | — | Khai báo của kho | Cách S5 giao vật: pr (vắng = pr), merge, branch hay ask. |
 | `feature_loop.ui_standards_skill` (config.yaml) | — | Khai báo của kho | Skill chuẩn giao diện của kho mà S1 nạp làm đối trọng chuẩn nội. |

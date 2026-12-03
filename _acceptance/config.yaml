@@ -1348,6 +1348,24 @@ feature_loop:
     # số trong plugins/acceptance-gate/.claude-plugin/plugin.json ở HEAD khác gốc vòng; vòng thường in một dòng «BỎ QUA», < 1 s.
     # Bản cài của cây sẽ gắn tag hỏng → lượt chấm mốc đỏ → không cắt số.
     - executors.test.kiem_ban_cai_moc
+  # Hồ sơ luot-cham-khong-chay-lai-dieu-da-biet (H2a): khoá bộ test mang kết quả lượt trước sang khi lần sửa không chạm
+  # glob của chính nó (cùng năm điều kiện kia — GUIDE §7.1). Kho kit khai `**` cho mọi khoá: chưa đo đường đọc tệp của
+  # từng khoá, nên MỌI lần sửa đều chạm và bộ test chạy lại như trước; chỉ lượt mà lần sửa duy nhất là hai tệp lượt chấm
+  # tự ghi (run-log.jsonl, evidence-report.md) mới mang sang. Khai hẹp theo từng khoá: hạt giống
+  # docs/plans/2026-12-03-hat-giong-kho-kit-khai-paths-tung-khoa-bo-test.md. `suites_after_evals` chưa bật (chưa đo
+  # thời gian nhánh eval).
+  suite_paths:
+    - "executors.test.scripts_bash **"
+    - "executors.test.scripts_mjs_1 **"
+    - "executors.test.scripts_mjs_2 **"
+    - "executors.test.scripts_mjs_3 **"
+    - "executors.test.hooks **"
+    - "executors.test.plugins_vung_1 **"
+    - "executors.test.plugins_vung_2 **"
+    - "executors.test.plugins_vung_3 **"
+    - "executors.test.workflows **"
+    - "executors.script.product_map **"
+    - "executors.test.kiem_ban_cai_moc **"
   # Lời gộp trong câu ký (hồ sơ loi-gop-trong-cau-ky, ADR 0029): chủ kho bật cho CHÍNH kho kit ở Cổng Phạm vi 21/11
   # (Hỏi-2). Thẻ Cổng Bằng chứng của hồ sơ chờ chữ ký người in sẵn «gộp: khi CI xanh»; câu ký mang lời gộp thì máy gộp
   # bằng `node plugins/dispatch/scripts/dieu-phoi.mjs gop <số PR> --theo-loi --slug <slug> --cho-ci 30`. Gỡ dòng dưới
