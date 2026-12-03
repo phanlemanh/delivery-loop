@@ -1,0 +1,37 @@
+{
+  "feature_plain": "Lượt chấm không chạy lại việc đã biết kết quả: phần bộ test mà lần sửa không chạm được dùng lại kết quả lượt trước, một lệnh eval đã đỏ thì bộ test không chạy nữa, và phép đo khai rõ đầu vào chỉ chạy lại khi đầu vào đổi. Kho không khai gì chạy y như hôm nay.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ dùng lại kết quả của cả hai phần bộ test khi lần sửa không chạm tệp nào chúng khai, và báo rõ kết quả lấy từ lượt nào — kể cả qua ba lượt liền."},
+    {"id": "AC-2", "p": "Sẽ chạy lại đúng phần bộ test có tệp bị sửa, phần kia vẫn dùng lại, và nói một dòng vì sao phần ấy chạy lại."},
+    {"id": "AC-3", "p": "Sẽ chạy lại bộ test trong mười ca không an toàn (chưa khai tệp, lượt trước đỏ, lệnh đổi, cấu hình đổi, cây còn thay đổi chưa lưu, hồ sơ đổi…) và chỉ dùng lại khi lần sửa chỉ là sổ và báo cáo do lượt chấm tự ghi."},
+    {"id": "AC-5", "p": "Sẽ cho bộ test chạy sau khi mọi lệnh eval xanh; eval không chạy được thì bộ test vẫn chạy; kho không bật thì giữ nếp chạy song song như cũ."},
+    {"id": "AC-7", "p": "Sẽ cho kho không khai gì nhận đúng tệp chuẩn bị và đúng lượt chấm như bản trước, so từng byte với bản dựng từ gốc vòng."},
+    {"id": "AC-8", "p": "Sẽ chứng mỗi phép đo mới bắt được lỗi: bảy bản cố tình làm hỏng đều phải đỏ với đúng lời báo, bản nguyên vẹn phải xanh."},
+    {"id": "AC-9", "p": "Sẽ khai cho kho kit mọi phần bộ test kèm cả thư mục hồ sơ, ghi hai khoá mới vào sổ khoá và bảng trong hướng dẫn khớp sổ."},
+    {"id": "AC-10", "p": "Sẽ chỉ sửa các tệp trong vùng của hàng; tệp cấu hình chung chỉ thêm dòng, không xoá."}
+  ],
+  "wont_do": [
+    {"id": "AC-4", "p": "Chặn bộ test chạy khi một lệnh eval đã đỏ (kho bật): lượt trả REJECT ngay, ghi rõ eval nào đỏ và phần bộ test nào bỏ qua."},
+    {"id": "AC-6", "p": "Sẽ KHÔNG chạy lại phép đo khai đầu vào khi đầu vào không đổi; đổi một byte tệp, đổi commit tham chiếu, đổi chữ tiêu chí, quá hạn hay lượt gốc đỏ thì chạy lại."},
+    {"id": "OOS-1", "p": "KHÔNG khai hẹp từng phần bộ test của kho kit và KHÔNG bật thứ tự eval-trước cho kit ở vòng này — để hạt giống, cần số đo trước."},
+    {"id": "OOS-2", "p": "KHÔNG đổi làn ghim lại — làn ấy có luật dùng lại riêng."},
+    {"id": "OOS-3", "p": "KHÔNG dạy đường nền và lưới trước-gộp đọc hai dòng sổ mới — bộ đọc cũ bỏ qua dòng lạ."},
+    {"id": "OOS-4", "p": "KHÔNG dừng giữa chừng một bộ test đang chạy khi eval đỏ."}
+  ],
+  "scope_plain": "Ngoại lệ luật chiều rộng (b): TC7 là một trong ba vòng sửa kit có tên giữa Mốc B và Mốc C (luật đợt mục 6) — câu duyệt của anh xác nhận ngoại lệ cho đúng vòng này. Phần cắt hay hoãn:",
+  "coverage_plain": [
+    {"i": 0, "p": "Ba nhánh — dùng lại bộ test, eval đỏ thì dừng, phép đo theo đầu vào — mỗi nhánh có tiêu chí riêng (AC-1 đến AC-6)."},
+    {"i": 1, "p": "Mỗi nhánh có ca dùng lại, ca đối chứng phải chạy, ca bị chặn, và chuỗi ba lượt (AC-1, AC-2, AC-3, AC-5, AC-6); đủ khi mỗi điều kiện dùng lại có đúng một ca làm nó hỏng."},
+    {"i": 2, "p": "Kho không khai gì: đủ khi tệp chuẩn bị và lượt chấm trùng từng byte với bản trước (AC-7)."},
+    {"i": 3, "p": "Chiều đỏ của phép đo mới: đủ khi mỗi chỗ hỏng cố tình làm một ca đỏ đúng lời (AC-8)."},
+    {"i": 4, "p": "Khai báo của chính kho kit, sổ khoá và phạm vi tệp (AC-9, AC-10)."},
+    {"i": 5, "p": "Để sau: kho kit khai hẹp từng phần bộ test. Không bao giờ: dùng lại bộ test khi lượt không khai mốc so."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Phép đo khai đầu vào được dùng lại mãi mãi, kể cả khi máy đổi phiên bản công cụ — đây là khẩu vị rủi ro, chỉ anh quyết: thành Hỏi-2, máy khuyên tính cả phiên bản Node và hạn 7 ngày."},
+    {"i": 1, "p": "Hai lựa chọn của máy ghi «theo mục tiêu» mà câu trích không quyết chúng — đã ghi lại thành «chỉ một lối» kèm lối chết, và bỏ ràng buộc cứng «kit không bật thứ tự eval-trước» khỏi tiêu chí."},
+    {"i": 2, "p": "Tệp hồ sơ sửa mà chưa lưu có thể lọt qua phép kiểm cây sạch — đã siết: chỉ miễn đúng sổ và báo cáo do lượt chấm ghi, thêm ca và bản làm hỏng tương ứng."},
+    {"i": 3, "p": "Dùng lại qua ba lượt chưa được định nghĩa — đã chốt: luôn trỏ lượt bộ test thật sự chạy, thêm ca lượt 3, so từng cặp lệnh với lượt."},
+    {"i": 4, "p": "Đổi commit tham chiếu chưa được đo riêng — đã thêm ca nhánh tiến một commit, ca tham chiếu không có, ca quá hạn, và một bản làm hỏng phần tham chiếu trong băm."}
+  ]
+}

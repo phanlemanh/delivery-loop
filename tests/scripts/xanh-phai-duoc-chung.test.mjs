@@ -471,6 +471,10 @@ const MA_TRAN = [
   { ten: 'nen-thieu-lenh', a: a => ({ ...a, runBaseline: true }), o: { baseline: { results: [{ cmd: 'bash scripts/a.sh', baselineExit: 1 }] } }, mong: { 'duong-nen': 'khong-doc' } },
   { ten: 'eval-het-gioi-han', a: a => ({ ...a, evals: a.evals.map(e => (e.id === 'E2' ? { ...e, expected_exit: 2 } : e)) }), mong: { E2: 'dat' } },
   { ten: 'muc-trong-nang', o: { findings: [FD('lỗi n', 'high')], triage: [TR(FD('lỗi n', 'high'), true)] }, mong: { 'phan-loai': 'dat', 'phan-bac': 'dat', 'muc:trong:high': 'do' }, verdict: 'REJECT' },
+  // Hồ sơ luot-cham-khong-chay-lai-dieu-da-biet: khoá bộ test mang sang theo suite_paths (H2a) và chuỗi bộ test không mở
+  // khi một lệnh eval đỏ dưới suites_after_evals (H2b) — hai nhánh `them(` mới của hàng `lenh`.
+  { ten: 'lenh-chung-mang-sang', a: a => ({ ...a, carriedSuites: [{ key: 'executors.test.x', cmd: 'true', runId: 'run-goc-true-0001', fromRound: 1, verifiedAt: '2026-11-01T00:00:00Z' }] }), mong: { 'lenh:true': 'mang-sang' } },
+  { ten: 'lenh-chung-khong-chay', a: a => ({ ...a, suitesAfterEvals: true }), o: { may: { 'scripts/b.sh': { exitCode: 1 } } }, mong: { E2: 'do', 'lenh:true': 'khong-chay' }, verdict: 'REJECT' },
 ];
 const argsO = (o) => { const a0 = JSON.parse(JSON.stringify(argsGoc())); const a1 = { ...a0, ...KHONG_NEN }; return o.a ? o.a(a1) : a1; };
 

@@ -49,6 +49,13 @@ export const meta = {
 //                                      // P1: eval máy/ui KHÔNG chạy lại (delta staleness không chạm paths của eval).
 //                                      // id PHẢI có trong evals (định nghĩa 1 nguồn); runId = run_id GỐC đã nằm trong
 //                                      // run-log từ round fromRound → hook L2/recheck đối chiếu pass tự nhiên.
+//   carriedSuites: [{ key, cmd, runId, fromRound, verifiedAt }],
+//                                      // H2a (luot-cham-khong-chay-lai-dieu-da-biet): khoá bộ test mang sang theo
+//                                      // feature_loop.suite_paths — lệnh của nó KHÔNG chạy (trừ khi một eval chưa mang
+//                                      // sang dùng đúng lệnh ấy), dòng SUITE- ghi run_id GỐC + carried_from_round.
+//                                      // Vắng → mọi lệnh bộ test chạy như trước.
+//   evals[].carryInputsHash: '<64 hex>'  // H2c: chỉ có trên eval khai carry_inputs — ghi lên dòng run-log của eval
+//                                      // (carry_inputs_hash), s4-args đọc lại để chọn nguồn mang sang. Vắng → không trường.
 //   carriedPanels: [{ evalId, proposal, votes: [{lens, verdict}], fromRound, inputsHash }],
 //                                      // P3: panel giữ nguyên từ round trước (inputs_hash khớp) — KHÔNG spawn judge.
 //   runBaseline: true,                 // P2: false → không spawn baseline agent (evals.yaml không đổi từ lần baseline cuối)
@@ -786,6 +793,14 @@ const evalsNotRun = (Array.isArray(args.evalsNotRun) ? args.evalsNotRun : []).fi
 
 // ---- phân loại + dedupe (thuần JS, deterministic) ----
 const machineEvals = args.evals.filter(e => (e.executor === 'test' || e.executor === 'script') && !carriedEvalIds.has(e.id))
+// H2a: khoá bộ test mang sang (s4-args tính bằng planSuites). Chỉ nhận lệnh có trong danh sách bộ test và run_id đúng
+// hình dạng; lệnh mà một eval CHƯA mang sang cũng dùng thì vẫn chạy — khoá ấy không tính là mang sang.
+const suiteMangSang = (Array.isArray(args.carriedSuites) ? args.carriedSuites : []).filter(c =>
+  c && typeof c.cmd === 'string' && c.cmd && (args.suiteCommands || []).includes(c.cmd)
+  && typeof c.runId === 'string' && RUN_ID_HINH.test(c.runId)
+  && !machineEvals.some(e => e.cmd === c.cmd))
+  .filter((c, i, ds) => ds.findIndex(x => x.cmd === c.cmd) === i)
+const SUITE_MANG = new Set(suiteMangSang.map(c => c.cmd))
 const judgmentEvals = args.evals.filter(e => e.executor === 'judgment')
 const uiEvals = args.evals.filter(e => e.executor === 'ui-check' && !carriedEvalIds.has(e.id))
 // Thiếu CĂN CỨ ≠ hỏng KHUÔN: câu hỏi hỏi được, chỉ là chưa ai khai vật để đọc.
@@ -811,6 +826,7 @@ for (const e of machineEvals) {
   byCmd.get(e.cmd).push(e.id)
 }
 for (const cmd of args.suiteCommands) {
+  if (SUITE_MANG.has(cmd)) continue // H2a: khoá mang sang — lệnh không chạy lượt này
   if (!byCmd.has(cmd)) byCmd.set(cmd, []) // suite command không gắn eval vẫn phải pass
 }
 const distinctCmds = [...byCmd.keys()]
@@ -855,6 +871,10 @@ const cmdRuns = new Map(distinctCmds.map(cmd => {
 // «lệnh không có eval đi kèm»: lệnh suite trùng lệnh của một eval bị gộp ở byCmd nên
 // mảng eval của nó không rỗng (thuoc-co-cua, phản biện F1).
 const SUITE_SET = new Set(args.suiteCommands || []);
+// H2b (luot-cham-khong-chay-lai-dieu-da-biet): `args.suitesAfterEvals` (s4-args đặt từ feature_loop.suites_after_evals,
+// vắng khi khoá vắng). suiteBoQua = { evalsDo, lenh } khi chuỗi bộ test bị bỏ vì nhánh eval đỏ — null ở mọi lượt khác.
+const SUITE_SAU_EVAL = args.suitesAfterEvals === true
+let suiteBoQua = null
 // lenh-dai-chay-rieng AC-6: eval «nặng» (id trong `args.evalsChayRieng`, bên viết rút từ
 // `feature_loop.model_evals` qua bộ đọc hẹp docModelEvals) dựng tài nguyên chung — crm 07/10: eval model dựng `eve dev`
 // ở `apps/agent` trong lúc một ca suite canh đúng tiến trình đó, hai lượt REJECT. Lệnh của chúng chạy
@@ -880,6 +900,7 @@ const LENSES = ['domain-correctness', 'operational-feasibility', 'spec-alignment
 
 log(`Round ${args.round}: ${distinctCmds.length} lenh may (dedupe tu ${machineEvals.length} eval + ${args.suiteCommands.length} suite), ${uiEvals.length} ui-check, ${freshJudgmentEvals.length} judgment x ${LENSES.length} judges`
   + (carriedEvals.length ? ` — carried ${carriedEvals.length} eval (P1)` : '')
+  + (suiteMangSang.length ? ` — carried ${suiteMangSang.length} suite (H2a)` : '')
   + (carriedPanels.length ? ` — carried ${carriedPanels.length} panel (P3)` : '')
   + (runBaseline ? '' : ' — baseline carried (P2)'))
 if (cmdChayRieng.length) log(`Chay rieng (feature_loop.model_evals): ${cmdChayRieng.length} lenh, tuan tu SAU moi lenh may khac`)
@@ -1282,6 +1303,7 @@ if (args.dryRun) {
     ungroundedJudgments: [...ungroundedIds],
     runsPerCommand: Object.fromEntries([...cmdRuns.entries()]),
     carriedEvals: carriedEvals.map(c => c.id),
+    ...(suiteMangSang.length ? { carriedSuites: suiteMangSang.map(c => c.cmd) } : {}),
     carriedPanels: carriedPanels.map(p => p.evalId),
     runBaseline,
     ...(evalsNotRun.length ? { evalsNotRun } : {}),
@@ -1291,7 +1313,7 @@ if (args.dryRun) {
 // khong co gi de verify → khong duoc PASS rong. Carried KHÔNG tính là fresh: round toàn
 // carry-forward mà suite rỗng = không có gì xác nhận CÂY CODE MỚI → BLOCKED, không PASS chay.
 if (!distinctCmds.length && !freshJudgmentEvals.length && !uiEvals.length) {
-  const reason = (carriedEvals.length || carriedPanels.length)
+  const reason = (carriedEvals.length || carriedPanels.length || suiteMangSang.length)
     ? 'toan bo eval/panel deu carry-forward va suite rong — khong co gi FRESH verify cay code moi cua round nay; them feature_loop.suite_keys hoac thu hep paths cua eval'
     : ungroundedIds.size
       // Nói ĐÚNG sự thật: judgment CÓ tồn tại, chỉ là không khai inputs nên máy
@@ -1368,73 +1390,39 @@ const tuanTu = async (thunks) => {
   return ra
 }
 
-const [machineRaw, uiRaw, judgeRaw, reviewRaw] = await parallel([
-  // AC-9: nhánh song song (lệnh eval) và nhánh tuần tự (lệnh suite) chạy ĐỒNG THỜI với nhau;
-  // trong nhánh tuần tự mỗi lệnh (và mỗi lần lặp) chờ lệnh trước xong. Một agent ném lỗi ở
-  // nhánh tuần tự → null như parallel làm — không giết các lệnh suite còn lại.
-  () => Promise.all([
-    parallel(cmdSongSong.flatMap(cmd => Array.from({ length: cmdRuns.get(cmd) || 1 }, (_, __i) => () => agentCuaLenh(cmd, __i)))),
-    (async () => {
-      const out = []
-      for (const cmd of cmdTuanTu) for (let n = 0; n < (cmdRuns.get(cmd) || 1); n++) out.push(await Promise.resolve().then(() => agentCuaLenh(cmd, n)).catch(() => null))
-      return out
-    })(),
-  ]).then(async ([ss, tt]) => {
-    // lenh-dai-chay-rieng AC-6: nhóm chạy-riêng chỉ bắt đầu khi CẢ HAI nhánh trên đã xong, và tuần tự
-    // với nhau — không chồng suite, không chồng eval khác. Cùng agentCuaLenh nên lệnh vừa chạy-riêng
-    // vừa dài (ca crm E6/E7) vẫn nhận khung nền.
-    const rr = []
-    for (const cmd of cmdChayRieng) for (let n = 0; n < (cmdRuns.get(cmd) || 1); n++) rr.push(await Promise.resolve().then(() => agentCuaLenh(cmd, n)).catch(() => null))
-    return [...ss, ...tt, ...rr]
-  }),
+// Gộp các lần chạy của MỘT lệnh thành một mục máy (variance-N). Hàm — không phải thân vòng — vì hai bên đọc cùng
+// luật: phán quyết bên dưới và cửa chặn bộ test của H2b (luot-cham-khong-chay-lai-dieu-da-biet); hai bản gộp là hai
+// khuôn sẽ trôi. rs = kết quả ĐÃ chuẩn hoá (normDau → normKill → normInfra); rỗng → null (vắng mặt bắt ở dưới).
+const gopMotLenh = (cmd, rs) => {
+  const N = cmdRuns.get(cmd) || 1
+  if (!rs.length) return null // không kết quả nào (mọi agent chết) → blocked-detection bên dưới bắt (cmd vắng trong ran set)
+  const ran = rs.filter(r => !r.cannotRun)
+  const cannotRunCount = rs.length - ran.length
+  const missing = Math.max(0, N - rs.length) // agent chết/null (bị filter(Boolean) loại trước khi gộp)
+  // Mẫu KHÔNG đủ N lần chạy sạch (có cannotRun hoặc agent chết) → không đủ căn cứ → BLOCKED.
+  // KHÔNG được tính pass-rate/variance trên mẫu thiếu: 1/5 lần chạy được mà PASS = giả mạo (đúng triết lý kit: verify được hay BLOCKED, không fake).
+  if (cannotRunCount > 0 || missing > 0) {
+    const firstCannot = rs.find(r => r.cannotRun)
+    return { cmd, evals: byCmd.get(cmd), runs: N, passes: ran.filter(r => r.exitCode === expCmd(cmd)).length, variance: false, cannotRun: true, killedByTool: !!(firstCannot && firstCannot.killedByTool === true), reason: (firstCannot && firstCannot.reason) || `chi ${ran.length}/${N} lan chay duoc (${cannotRunCount} cannotRun, ${missing} agent chet) — khong du can cu de PASS`, exitCode: 1, runId: (ran[0] || rs[0]).runId || '', outputTail: (rs[0] || {}).outputTail || '' }
+  }
+  // đủ N lần chạy sạch → tính pass-rate / variance
+  const passes = ran.filter(r => r.exitCode === expCmd(cmd)).length
+  const variance = ran.length > 1 && passes > 0 && passes < ran.length
+  const rep = ran.find(r => r.exitCode !== expCmd(cmd)) || ran[0] // ưu tiên lần fail làm đại diện chẩn đoán
+  // Mã thoát là SỐ — 0 là mã hợp lệ (verifier trả 0 khi eval khai exit khác 0
+  // vẫn phải giữ nguyên 0 để "gioi han da khai khong con" bắt được). Phép
+  // hoặc-mặc-định (`rep.exitCode || 1`) biến 0 thành 1 vì 0 là falsy trong JS —
+  // đúng lớp lỗi lib/evidence-core.cjs đã tự vá ở nơi khác. Kiểm số nguyên rồi
+  // mới dùng, đừng suy diễn qua truthy/falsy.
+  const exitCode = (passes === ran.length || variance) ? expCmd(cmd) : (Number.isInteger(rep.exitCode) ? rep.exitCode : 1)
+  return { cmd, evals: byCmd.get(cmd), runs: ran.length, passes, variance, cannotRun: false, reason: rep.reason, exitCode, runId: rep.runId, outputTail: rep.outputTail }
+}
+// Lệnh ĐỎ = chạy được, mã khác mong đợi, không phải giới hạn đã khai hết hạn — cùng một vị từ cho «failed» của
+// phán quyết và cho cửa chặn bộ test (H2b).
+const laLenhDo = m => !m.cannotRun && m.exitCode !== expCmd(m.cmd) && !isHetHan(m.exitCode, m.cmd)
 
-  // ui-check (v1.1): 1 agent/eval — chạy steps trên dev server, assertion máy-kiểm + evidence file. Lần lượt, không
-  // song song (chung trình duyệt); cả khối vẫn song song với lệnh máy, hội đồng, review.
-  () => tuanTu(uiEvals.map(e => () => // <<<UI-TUAN-TU-KIM>>>
-    agentT(
-      `Ban la verifier UI doc lap, KHONG phai nguoi viet code nay (doer ≠ grader). Repo: ${args.repoRoot} — MOI lenh shell ban chay trong steps phai o dang \`${CD_GUARD(`"${args.repoRoot}"`)} && <lenh>\`: cho dung dat trong CHINH lenh (giu nguyen ve || exit 97), khong tin cwd hien tai (thu muc trung ten o noi khac la moi nhu).\n` +
-      `${DEV_SERVER_DONG}` +
-      `Eval ${e.id} (criterion ${e.criterion}) — lam DUNG cac steps sau, theo thu tu:\n` +
-      `${(e.steps || []).map((s, i) => `${i + 1}. ${s}`).join('\n')}\n` +
-      `Expected: ${e.expected}\n\n` +
-      `Quy tac:\n` +
-      `- Tu quan dev server: start NEN (background) neu steps yeu cau, doi ready (poll HTTP toi 90s); TAT server truoc khi tra ket qua (chi tat server minh start — port dang co server san thi dung chung va KHONG tat).\n` +
-      `- Assertion phai MAY-KIEM-DUOC: HTTP status + marker trong HTML/DOM (trang SSR thi curl + grep du). Ghi tung assertion + ket qua vao outputTail.\n` +
-      `- Evidence file: mkdir -p thu muc truoc. LUU FRAME RA FILE: neu config.yaml co "capture.ui" (lenh <cmd> <url> <out.png>, vd npm run ui:capture) thi DUNG no de luu moi frame — preview_screenshot tra anh INLINE, khong luu file duoc. NHIEU FRAME: luu 1 anh o MOI buoc co screenshot trong steps → ${EVD}/${e.id}-step1.png, ${EVD}/${e.id}-step2.png... (de trang bang chung phat slideshow nhu flow). Tra frame DAU vao screenshotPath — Khai screenshotPath bang duong TUYET DOI da luu; liet ke moi frame da luu vao outputTail. KHONG co capture.ui/tool chup → luu HTML da assert (duoi .html) vao screenshotPath va GHI RO fallback trong outputTail.\n` +
-      `- observed (BAT BUOC khi co frame): MO TUNG file frame vua luu bang Read (anh doc truc tiep; .html doc noi dung file) roi VIET field observed = thay gi CU THE trong tung frame, doi chieu Expected. KHONG viet observed tu tri nho lenh/steps — phai doc file that. Neu noi dung frame MAU THUAN Expected → assertion do FAIL: exitCode phai khac 0 du lenh exit 0.\n` +
-      `- NETWORK TRUTH (mo rong rail observed tu pixels sang wire): NEU driver la browser tool co duong doc network (read_network_requests / read_console_messages hoac tuong duong) — SAU khi chay xong steps: doc failed requests + console errors, dump tho vao ${EVD}/${e.id}-network.txt (mkdir -p truoc). Luat scoping: FAIL-eligible = fetch/XHR toi origin cua config dev_server.url HOAC prefix trong dev_server.api_base (co the la LIST); third-party (analytics/CDN/tracker) KHONG BAO GIO fail; static asset (.map/favicon/anh/font) ke ca app-origin → chi note. Trong tap FAIL-eligible: connection-error/timeout/status tu 500 tro len → eval FAIL: exitCode phai khac 0 KE CA khi frame dep; loi 4xx → FAIL TRU KHI expected cua eval khai dung status do. Dien field networkObserved bang VOCAB CHU (cam so status/exit): "clean" = CO thay traffic app-scope va tat ca OK — khong thay request app nao thi PHAI ghi "no-app-traffic" (cam ghi clean khi khong co traffic); "third-party-only" = chi third-party fail; "app-fail" = co request FAIL-eligible fail; "unscoped" = config chua khai dev_server.url/api_base; "unscoped-partial" = thay XHR toi origin la ngoai scope da khai (note-only); driver khong doc duoc network (curl+grep, capture-only) → "n-a (driver)"; tool doc network tu loi → "n-a (tool-error: <ly do ngan>)" kem chi tiet trong outputTail. Cac gia tri n-a/unscoped/no-app-traffic KHONG lam eval fail.\n` +
-      `- exitCode=0 CHI khi MOI assertion pass. KHONG sua code. Khong the chay (port ban khong xu ly duoc, thieu env...) → cannotRun=true + reason cu the.\n` +
-      `- ${TOOL_KILL_RULE}`,
-      { label: `ui:${e.id}`, phase: 'Machine', schema: UI_SCHEMA, ...vaiOpt('ui') }
-    ).then(r => r && { ...r, cmd: `ui-check:${e.id}`, evals: [e.id] })
-  )),
-
-  () => parallel(freshJudgmentEvals.flatMap(e =>
-    LENSES.map(lens => () =>
-      agentT(
-        `Ban la judge DOC LAP, context sach, lens duy nhat: ${lens}. BLIND: KHONG doc diff, KHONG doc reasoning cua nguoi code.\nDoc persona tai ${args.personasPath}, ap persona hop lens.\nCHI duoc doc dung cac file liet ke o dong "Input:" duoi day, cong file persona o tren. Danh sach do la DAY DU: file nao KHONG co ten trong do deu ngoai pham vi, ke ca khi no co ve lien quan hay co ten nghe quan trong. Luat nay theo QUAN HE (co-trong-danh-sach hay khong), KHONG theo loai file — cung mot ten file co the la input hop le cua eval nay va ngoai pham vi cua eval khac.\nInput: ${(e.inputs || []).join(' , ')}\n\nThay danh sach tren KHONG du can cu de phan → do la ly do tra UNCERTAIN, TUYET DOI KHONG phai ly do di tim file khac de tu cuu. Tu chon them mot artifact roi phan tu no la pha hong tinh doc lap cua hoi dong: ban se dang cham bang mot tieu chi khong ai duyet.\n\nCau hoi phan xet (${e.id} / ${e.criterion}): ${e.question}\n\nTra verdict PASS | FAIL | UNCERTAIN + rationale 1-3 cau. UNCERTAIN khi khong du can cu — dung doan.\nVerdict khac PASS thi BAT BUOC dien required_evidence: >=1 muc, MOI muc la MOT bang chung cu the + CHO LAY no (file/lenh/anh nao), du de "neu co muc nay thi verdict doi" — khong loi khuyen chung chung, khong doi bang chung vo han de ne phan. PASS thi bo qua field nay.`,
-        { label: `judge:${e.id}:${lens}`, phase: 'Judge', schema: VERDICT_SCHEMA, ...vaiOpt('judge') }
-      ).then(v => v && { evalId: e.id, lens, ...v })
-    )
-  )),
-
-  // T1 (khoi-tim-loi-tra-phi-theo-vat): lane review nay CHI TIM. Bước bác bỏ đã dời
-  // xuống SAU phase Triage — xem khối `phase('Refute')`. Vì sao: đo 20 lượt chấm
-  // 10–14/09, refute ăn 44 % token S4 (0,89 M/tác tử × ~13 tác tử) trong khi bước
-  // triage phân loại cùng danh sách hết 0,19 M cho MỘT tác tử; 3/4 sản phẩm của
-  // refute bị chính triage xếp ra ngoài hợp đồng. Trạm lọc phạm vi đứng SAU trạm
-  // đắt nhất là gốc của rò — luật ở tầng phán quyết vẫn đúng, thứ tự thi hành sai.
-  // Barrier ở đây chỉ chờ BA finder (không chờ machine/ui/judge/baseline): cần cả ba
-  // để dedupe liên-lane TRƯỚC bước đắt — hai lane cùng báo một lỗi là chuyện thường.
-  () => parallel(REVIEWERS_ACTIVE.map(d => () =>
-    agentT(d.prompt, { label: `review:${d.key}`, phase: 'Review', schema: FINDINGS_SCHEMA, ...vaiOpt('finder') })
-      .then(res => res
-        ? { key: d.key, dead: false, findings: (Array.isArray(res.findings) ? res.findings : []).map(f => ({ ...f, source: d.key })) }
-        : { key: d.key, dead: true, findings: [] }) // finder chet → KHONG phai "0 findings"
-  )),
-
-])
-
+// Bộ chuẩn hoá kết quả lệnh máy đứng TRƯỚC lượt chạy (luot-cham-khong-chay-lai-dieu-da-biet H2b): cửa chặn bộ test
+// đọc kết quả nhánh eval NGAY TRONG lượt chạy, bằng đúng bộ chuẩn hoá và phép gộp của phán quyết bên dưới.
 // Đọc dấu (cham-khong-tu-dot-luot AC-2, design §2 bảng tám hàng). Chỉ lane machine.
 // Dấu có mặt = lệnh ĐÃ chạy xong → mã dấu thắng lời khai, TRỪ ca tác tử khai hạ tầng khác
 // (thiếu env…) mà dấu ≠ 0: giữ hạ tầng — «thiếu env thoát 1» không được thành REJECT đốt round.
@@ -1491,38 +1479,109 @@ const normInfra = r => {
   return why ? { ...r, cannotRun: true, reason: `exit ${r.exitCode} — ${why}` } : r
 }
 
+// Hai nhánh lệnh máy (AC-9 thuoc-co-cua): lệnh eval song song, lệnh suite tuần tự.
+const nhanhSongSong = () => cmdSongSong.flatMap(cmd => Array.from({ length: cmdRuns.get(cmd) || 1 }, (_, __i) => () => agentCuaLenh(cmd, __i)))
+// H2b: `ss` = kết quả nhánh song song đã xong (khoá bật) hoặc null (khoá vắng — chuỗi mở ngay, không chờ). Nhánh ấy có
+// lệnh ĐỎ (cùng bộ chuẩn hoá, cùng phép gộp, cùng vị từ với phán quyết; cannot_run không phải đỏ) → không lệnh bộ test
+// nào chạy: lượt đã chắc REJECT. Lệnh bộ test trùng lệnh của một eval vẫn chạy — nó là phép đo của eval ấy, bỏ nó là
+// eval vắng kết quả và lượt thành BLOCKED thay vì REJECT.
+const chuoiTuanTu = async (ss) => {
+  if (ss) {
+    const theoLenh = new Map()
+    for (const r of ss.filter(Boolean).map(r => normInfra(normKill(normDau(r))))) {
+      if (!theoLenh.has(r.cmd)) theoLenh.set(r.cmd, [])
+      theoLenh.get(r.cmd).push(r)
+    }
+    const lenhDo = cmdSongSong.map(c => gopMotLenh(c, theoLenh.get(c) || [])).filter(m => m && laLenhDo(m))
+    const boQua = cmdTuanTu.filter(c => !(byCmd.get(c) || []).length)
+    if (lenhDo.length && boQua.length) suiteBoQua = { evalsDo: [...new Set(lenhDo.flatMap(m => m.evals || []))], lenh: boQua }
+  }
+  const out = []
+  for (const cmd of cmdTuanTu) {
+    if (suiteBoQua && suiteBoQua.lenh.includes(cmd)) continue
+    for (let n = 0; n < (cmdRuns.get(cmd) || 1); n++) out.push(await Promise.resolve().then(() => agentCuaLenh(cmd, n)).catch(() => null))
+  }
+  return out
+}
+
+const [machineRaw, uiRaw, judgeRaw, reviewRaw] = await parallel([
+  // AC-9: nhánh song song (lệnh eval) và nhánh tuần tự (lệnh suite) chạy ĐỒNG THỜI với nhau;
+  // trong nhánh tuần tự mỗi lệnh (và mỗi lần lặp) chờ lệnh trước xong. Một agent ném lỗi ở
+  // nhánh tuần tự → null như parallel làm — không giết các lệnh suite còn lại.
+  // H2b (luot-cham-khong-chay-lai-dieu-da-biet): khoá `feature_loop.suites_after_evals` bật → chuỗi tuần tự chỉ mở SAU
+  // khi nhánh song song xong, và không mở khi nhánh ấy có lệnh đỏ (xem chuoiTuanTu). Khoá vắng → hai nhánh đồng thời.
+  () => (SUITE_SAU_EVAL
+    ? parallel(nhanhSongSong()).then(async ss => [ss, await chuoiTuanTu(ss)])
+    : Promise.all([parallel(nhanhSongSong()), chuoiTuanTu(null)])
+  ).then(async ([ss, tt]) => {
+    // lenh-dai-chay-rieng AC-6: nhóm chạy-riêng chỉ bắt đầu khi CẢ HAI nhánh trên đã xong, và tuần tự
+    // với nhau — không chồng suite, không chồng eval khác. Cùng agentCuaLenh nên lệnh vừa chạy-riêng
+    // vừa dài (ca crm E6/E7) vẫn nhận khung nền.
+    const rr = []
+    for (const cmd of cmdChayRieng) for (let n = 0; n < (cmdRuns.get(cmd) || 1); n++) rr.push(await Promise.resolve().then(() => agentCuaLenh(cmd, n)).catch(() => null))
+    return [...ss, ...tt, ...rr]
+  }),
+
+  // ui-check (v1.1): 1 agent/eval — chạy steps trên dev server, assertion máy-kiểm + evidence file. Lần lượt, không
+  // song song (chung trình duyệt); cả khối vẫn song song với lệnh máy, hội đồng, review.
+  () => tuanTu(uiEvals.map(e => () => // <<<UI-TUAN-TU-KIM>>>
+    agentT(
+      `Ban la verifier UI doc lap, KHONG phai nguoi viet code nay (doer ≠ grader). Repo: ${args.repoRoot} — MOI lenh shell ban chay trong steps phai o dang \`${CD_GUARD(`"${args.repoRoot}"`)} && <lenh>\`: cho dung dat trong CHINH lenh (giu nguyen ve || exit 97), khong tin cwd hien tai (thu muc trung ten o noi khac la moi nhu).\n` +
+      `${DEV_SERVER_DONG}` +
+      `Eval ${e.id} (criterion ${e.criterion}) — lam DUNG cac steps sau, theo thu tu:\n` +
+      `${(e.steps || []).map((s, i) => `${i + 1}. ${s}`).join('\n')}\n` +
+      `Expected: ${e.expected}\n\n` +
+      `Quy tac:\n` +
+      `- Tu quan dev server: start NEN (background) neu steps yeu cau, doi ready (poll HTTP toi 90s); TAT server truoc khi tra ket qua (chi tat server minh start — port dang co server san thi dung chung va KHONG tat).\n` +
+      `- Assertion phai MAY-KIEM-DUOC: HTTP status + marker trong HTML/DOM (trang SSR thi curl + grep du). Ghi tung assertion + ket qua vao outputTail.\n` +
+      `- Evidence file: mkdir -p thu muc truoc. LUU FRAME RA FILE: neu config.yaml co "capture.ui" (lenh <cmd> <url> <out.png>, vd npm run ui:capture) thi DUNG no de luu moi frame — preview_screenshot tra anh INLINE, khong luu file duoc. NHIEU FRAME: luu 1 anh o MOI buoc co screenshot trong steps → ${EVD}/${e.id}-step1.png, ${EVD}/${e.id}-step2.png... (de trang bang chung phat slideshow nhu flow). Tra frame DAU vao screenshotPath — Khai screenshotPath bang duong TUYET DOI da luu; liet ke moi frame da luu vao outputTail. KHONG co capture.ui/tool chup → luu HTML da assert (duoi .html) vao screenshotPath va GHI RO fallback trong outputTail.\n` +
+      `- observed (BAT BUOC khi co frame): MO TUNG file frame vua luu bang Read (anh doc truc tiep; .html doc noi dung file) roi VIET field observed = thay gi CU THE trong tung frame, doi chieu Expected. KHONG viet observed tu tri nho lenh/steps — phai doc file that. Neu noi dung frame MAU THUAN Expected → assertion do FAIL: exitCode phai khac 0 du lenh exit 0.\n` +
+      `- NETWORK TRUTH (mo rong rail observed tu pixels sang wire): NEU driver la browser tool co duong doc network (read_network_requests / read_console_messages hoac tuong duong) — SAU khi chay xong steps: doc failed requests + console errors, dump tho vao ${EVD}/${e.id}-network.txt (mkdir -p truoc). Luat scoping: FAIL-eligible = fetch/XHR toi origin cua config dev_server.url HOAC prefix trong dev_server.api_base (co the la LIST); third-party (analytics/CDN/tracker) KHONG BAO GIO fail; static asset (.map/favicon/anh/font) ke ca app-origin → chi note. Trong tap FAIL-eligible: connection-error/timeout/status tu 500 tro len → eval FAIL: exitCode phai khac 0 KE CA khi frame dep; loi 4xx → FAIL TRU KHI expected cua eval khai dung status do. Dien field networkObserved bang VOCAB CHU (cam so status/exit): "clean" = CO thay traffic app-scope va tat ca OK — khong thay request app nao thi PHAI ghi "no-app-traffic" (cam ghi clean khi khong co traffic); "third-party-only" = chi third-party fail; "app-fail" = co request FAIL-eligible fail; "unscoped" = config chua khai dev_server.url/api_base; "unscoped-partial" = thay XHR toi origin la ngoai scope da khai (note-only); driver khong doc duoc network (curl+grep, capture-only) → "n-a (driver)"; tool doc network tu loi → "n-a (tool-error: <ly do ngan>)" kem chi tiet trong outputTail. Cac gia tri n-a/unscoped/no-app-traffic KHONG lam eval fail.\n` +
+      `- exitCode=0 CHI khi MOI assertion pass. KHONG sua code. Khong the chay (port ban khong xu ly duoc, thieu env...) → cannotRun=true + reason cu the.\n` +
+      `- ${TOOL_KILL_RULE}`,
+      { label: `ui:${e.id}`, phase: 'Machine', schema: UI_SCHEMA, ...vaiOpt('ui') }
+    ).then(r => r && { ...r, cmd: `ui-check:${e.id}`, evals: [e.id] })
+  )),
+
+  () => parallel(freshJudgmentEvals.flatMap(e =>
+    LENSES.map(lens => () =>
+      agentT(
+        `Ban la judge DOC LAP, context sach, lens duy nhat: ${lens}. BLIND: KHONG doc diff, KHONG doc reasoning cua nguoi code.\nDoc persona tai ${args.personasPath}, ap persona hop lens.\nCHI duoc doc dung cac file liet ke o dong "Input:" duoi day, cong file persona o tren. Danh sach do la DAY DU: file nao KHONG co ten trong do deu ngoai pham vi, ke ca khi no co ve lien quan hay co ten nghe quan trong. Luat nay theo QUAN HE (co-trong-danh-sach hay khong), KHONG theo loai file — cung mot ten file co the la input hop le cua eval nay va ngoai pham vi cua eval khac.\nInput: ${(e.inputs || []).join(' , ')}\n\nThay danh sach tren KHONG du can cu de phan → do la ly do tra UNCERTAIN, TUYET DOI KHONG phai ly do di tim file khac de tu cuu. Tu chon them mot artifact roi phan tu no la pha hong tinh doc lap cua hoi dong: ban se dang cham bang mot tieu chi khong ai duyet.\n\nCau hoi phan xet (${e.id} / ${e.criterion}): ${e.question}\n\nTra verdict PASS | FAIL | UNCERTAIN + rationale 1-3 cau. UNCERTAIN khi khong du can cu — dung doan.\nVerdict khac PASS thi BAT BUOC dien required_evidence: >=1 muc, MOI muc la MOT bang chung cu the + CHO LAY no (file/lenh/anh nao), du de "neu co muc nay thi verdict doi" — khong loi khuyen chung chung, khong doi bang chung vo han de ne phan. PASS thi bo qua field nay.`,
+        { label: `judge:${e.id}:${lens}`, phase: 'Judge', schema: VERDICT_SCHEMA, ...vaiOpt('judge') }
+      ).then(v => v && { evalId: e.id, lens, ...v })
+    )
+  )),
+
+  // T1 (khoi-tim-loi-tra-phi-theo-vat): lane review nay CHI TIM. Bước bác bỏ đã dời
+  // xuống SAU phase Triage — xem khối `phase('Refute')`. Vì sao: đo 20 lượt chấm
+  // 10–14/09, refute ăn 44 % token S4 (0,89 M/tác tử × ~13 tác tử) trong khi bước
+  // triage phân loại cùng danh sách hết 0,19 M cho MỘT tác tử; 3/4 sản phẩm của
+  // refute bị chính triage xếp ra ngoài hợp đồng. Trạm lọc phạm vi đứng SAU trạm
+  // đắt nhất là gốc của rò — luật ở tầng phán quyết vẫn đúng, thứ tự thi hành sai.
+  // Barrier ở đây chỉ chờ BA finder (không chờ machine/ui/judge/baseline): cần cả ba
+  // để dedupe liên-lane TRƯỚC bước đắt — hai lane cùng báo một lỗi là chuyện thường.
+  () => parallel(REVIEWERS_ACTIVE.map(d => () =>
+    agentT(d.prompt, { label: `review:${d.key}`, phase: 'Review', schema: FINDINGS_SCHEMA, ...vaiOpt('finder') })
+      .then(res => res
+        ? { key: d.key, dead: false, findings: (Array.isArray(res.findings) ? res.findings : []).map(f => ({ ...f, source: d.key })) }
+        : { key: d.key, dead: true, findings: [] }) // finder chet → KHONG phai "0 findings"
+  )),
+
+])
+
 // ---- variance-N: gộp các lần chạy của 1 lệnh → 1 entry/lệnh với pass-rate ----
 const runsByCmd = new Map()
 for (const r of (machineRaw || []).filter(Boolean).map(normDau).map(normKill).map(normInfra)) {
   if (!runsByCmd.has(r.cmd)) runsByCmd.set(r.cmd, [])
   runsByCmd.get(r.cmd).push(r)
 }
+// H2b: lệnh bộ test KHÔNG chạy vì nhánh eval đỏ — không phải «vắng kết quả»: không vào vắng-mặt, không vào số kỳ vọng
+// của dòng tổng kết, bảng điều kiện ghi `khong-chay`. Rỗng ở mọi lượt khoá vắng.
+const LENH_BO_QUA = new Set(suiteBoQua ? suiteBoQua.lenh : [])
 const machine = []
 for (const cmd of distinctCmds) {
-  const N = cmdRuns.get(cmd) || 1
-  const rs = runsByCmd.get(cmd) || []
-  if (!rs.length) continue // không kết quả nào (mọi agent chết) → blocked-detection bên dưới bắt (cmd vắng trong ran set)
-  const ran = rs.filter(r => !r.cannotRun)
-  const cannotRunCount = rs.length - ran.length
-  const missing = Math.max(0, N - rs.length) // agent chết/null (bị filter(Boolean) loại trước khi gộp)
-  // Mẫu KHÔNG đủ N lần chạy sạch (có cannotRun hoặc agent chết) → không đủ căn cứ → BLOCKED.
-  // KHÔNG được tính pass-rate/variance trên mẫu thiếu: 1/5 lần chạy được mà PASS = giả mạo (đúng triết lý kit: verify được hay BLOCKED, không fake).
-  if (cannotRunCount > 0 || missing > 0) {
-    const firstCannot = rs.find(r => r.cannotRun)
-    machine.push({ cmd, evals: byCmd.get(cmd), runs: N, passes: ran.filter(r => r.exitCode === expCmd(cmd)).length, variance: false, cannotRun: true, killedByTool: !!(firstCannot && firstCannot.killedByTool === true), reason: (firstCannot && firstCannot.reason) || `chi ${ran.length}/${N} lan chay duoc (${cannotRunCount} cannotRun, ${missing} agent chet) — khong du can cu de PASS`, exitCode: 1, runId: (ran[0] || rs[0]).runId || '', outputTail: (rs[0] || {}).outputTail || '' })
-    continue
-  }
-  // đủ N lần chạy sạch → tính pass-rate / variance
-  const passes = ran.filter(r => r.exitCode === expCmd(cmd)).length
-  const variance = ran.length > 1 && passes > 0 && passes < ran.length
-  const rep = ran.find(r => r.exitCode !== expCmd(cmd)) || ran[0] // ưu tiên lần fail làm đại diện chẩn đoán
-  // Mã thoát là SỐ — 0 là mã hợp lệ (verifier trả 0 khi eval khai exit khác 0
-  // vẫn phải giữ nguyên 0 để "gioi han da khai khong con" bắt được). Phép
-  // hoặc-mặc-định (`rep.exitCode || 1`) biến 0 thành 1 vì 0 là falsy trong JS —
-  // đúng lớp lỗi lib/evidence-core.cjs đã tự vá ở nơi khác. Kiểm số nguyên rồi
-  // mới dùng, đừng suy diễn qua truthy/falsy.
-  const exitCode = (passes === ran.length || variance) ? expCmd(cmd) : (Number.isInteger(rep.exitCode) ? rep.exitCode : 1)
-  machine.push({ cmd, evals: byCmd.get(cmd), runs: ran.length, passes, variance, cannotRun: false, reason: rep.reason, exitCode, runId: rep.runId, outputTail: rep.outputTail })
+  const m = gopMotLenh(cmd, runsByCmd.get(cmd) || [])
+  if (m) machine.push(m)
 }
 // ui-check hợp nhất vào machine-style (luôn 1 lần): cmd ui-check:<evalId> — routing blocked/failed dùng chung
 // AC-9: ảnh nằm dưới hồ sơ → báo cáo mang đường TƯƠNG ĐỐI hồ sơ (`evidence/…`); ngoài hồ sơ giữ nguyên.
@@ -1582,6 +1641,11 @@ for (const m of machine) {
   const t = tenSuite(m.cmd)
   demTenSuite[t] = (demTenSuite[t] || 0) + 1
 }
+// H2a: lệnh mang sang đếm chung — tên dòng SUITE- của một lệnh không đổi giữa lượt chạy thật và lượt mang sang.
+for (const c of suiteMangSang) {
+  const t = tenSuite(c.cmd)
+  demTenSuite[t] = (demTenSuite[t] || 0) + 1
+}
 const tenDuyNhat = (cmd) => {
   const t = tenSuite(cmd)
   return demTenSuite[t] > 1 ? `${t}__${bamSuite(cmd)}` : t
@@ -1592,6 +1656,8 @@ const tenDuyNhat = (cmd) => {
  *  không cứu được. Đếm TRƯỚC rồi mới gắn hậu tố cho MỌI thành viên của nhóm
  *  trùng (không phải "ai tới sau thì gắn"): mã khi đó không phụ thuộc thứ tự
  *  khai `suiteCommands`, đúng bất biến AC-2. */
+// H2c: băm đầu vào của eval (s4-args tính) — chỉ nhận đúng 64 hex; vắng/sai hình → dòng không có trường.
+const bamDauVaoCua = id => { const h = (evalById.get(id) || {}).carryInputsHash; return typeof h === 'string' && /^[0-9a-f]{64}$/.test(h) ? h : '' }
 const ridTho = (m) => docRid(m.runId) || `minted-${args.slug}-SUITE-${tenDuyNhat(m.cmd)}-r${args.round}`
 const demRidSuite = Object.create(null)
 for (const m of machine) {
@@ -1621,11 +1687,22 @@ for (const m of machine) {
     runLogLines.push(JSON.stringify({
       ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, evalId, run_id: rid,
       exit_code: m.cannotRun ? null : m.exitCode, cmd: m.cmd,
+      ...(bamDauVaoCua(evalId) ? { carry_inputs_hash: bamDauVaoCua(evalId) } : {}),
       ...(m.runs > 1 ? { runs: m.runs, passes: m.passes } : {}),
       ...(m.cannotRun ? { cannot_run: true, reason: m.reason || '' } : {}),   // lý do: thẻ + lưới phân nhãn cạnh gãy (lib/nhan-canh-gay.cjs)
       ...(m.cannotRun && m.killedByTool ? { killed_by_tool: true } : {}),   // cờ máy-đọc: nhãn «không đọc được ở đây» (tool-kill-rule.md)
     }))
   }
+}
+// H2a: khoá bộ test mang sang — dòng SUITE- cho ROUND NÀY với run_id GỐC (đã nằm trong sổ ở lượt chạy thật) và
+// carried_from_round trỏ lượt ấy; cùng cách đặt tên với dòng SUITE- thường.
+for (const c of suiteMangSang) {
+  suiteRunIds[c.cmd] = c.runId
+  runLogLines.push(JSON.stringify({
+    ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round,
+    evalId: `SUITE-${tenDuyNhat(c.cmd)}`, run_id: c.runId, exit_code: 0, cmd: c.cmd,
+    carried_from_round: typeof c.fromRound === 'number' ? c.fromRound : null,
+  }))
 }
 // P1: eval carried — ghi dòng cho ROUND NÀY với run_id GỐC (id đã nằm trong log từ round gốc →
 // hook/recheck đối chiếu pass tự nhiên); carried_from_round là dấu vết kiểm toán, consumer cũ bỏ qua field lạ.
@@ -1634,9 +1711,15 @@ for (const c of carriedEvals) {
   runLogLines.push(JSON.stringify({
     ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, evalId: c.id, run_id: c.runId,
     exit_code: 0, cmd: evalById.get(c.id).cmd || c.cmd || '',
+    ...(bamDauVaoCua(c.id) ? { carry_inputs_hash: bamDauVaoCua(c.id) } : {}),
     carried_from_round: typeof c.fromRound === 'number' ? c.fromRound : null,
   }))
 }
+// H2b: chuỗi bộ test bỏ vì nhánh eval đỏ — MỘT dòng máy-đọc nói ra lệnh nào không chạy và eval đỏ nào chặn nó.
+if (suiteBoQua) runLogLines.push(JSON.stringify({
+  ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round,
+  kind: 'suite-bo-qua', ly_do: 'eval-do', evals_do: suiteBoQua.evalsDo, lenh: suiteBoQua.lenh,
+}))
 
 const judges = (judgeRaw || []).filter(Boolean).map(normalizeVote)
 const reviewResults = (reviewRaw || []).filter(Boolean)
@@ -2076,7 +2159,7 @@ const blocked = machine.filter(m => m.cannotRun)
     ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, evalId, kind: 'vang-mat', reason,
   }))
   const ran = new Set(machine.map(m => m.cmd))
-  for (const cmd of distinctCmds.filter(c => !ran.has(c))) {
+  for (const cmd of distinctCmds.filter(c => !ran.has(c) && !LENH_BO_QUA.has(c))) {
     blocked.push({ cmd, reason: 'agent bi skip/chet — khong co ket qua, khong duoc tinh la pass' })
     for (const evalId of (byCmd.get(cmd) || [])) vangMat(evalId, 'agent bi skip/chet — khong co ket qua nao tra ve cho lenh: ' + cmd)
   }
@@ -2085,7 +2168,7 @@ const blocked = machine.filter(m => m.cannotRun)
     vangMat(e.id, 'ui-check agent bi skip/chet — khong co ket qua')
   }
 }
-const failed = machine.filter(m => !m.cannotRun && m.exitCode !== expCmd(m.cmd) && !isHetHan(m.exitCode, m.cmd))
+const failed = machine.filter(laLenhDo)
 const failedEvalIds = [...new Set(failed.flatMap(m => m.evals))]
 
 const failedCommands = failed.map(m => ({ cmd: m.cmd, evals: m.evals, exitCode: m.exitCode }))
@@ -2117,7 +2200,7 @@ else verdict = 'PASS'
 {
   // CÙNG một bên viết với đường hỏng-sớm (tallyLine) — hai bản dựng dòng là hai
   // khuôn sẽ trôi khỏi nhau; đây là chỗ lớp đó từng nổ.
-  const expected = distinctCmds.reduce((n, c) => n + (cmdRuns.get(c) || 1), 0) + uiEvals.length
+  const expected = distinctCmds.filter(c => !LENH_BO_QUA.has(c)).reduce((n, c) => n + (cmdRuns.get(c) || 1), 0) + uiEvals.length
   const returned = (machineRaw || []).filter(Boolean).length + (uiRaw || []).filter(Boolean).length
   runLogLines.push(tallyLine(verdict, blocked.length, expected, returned))
 }
@@ -2172,12 +2255,14 @@ else verdict = 'PASS'
   for (const cmd of distinctCmds.filter(c => !(byCmd.get(c) || []).length)) {
     const m = machine.find(x => x.cmd === cmd)
     const nhan = `Lệnh chung: ${cmd}`
-    if (!m) them('lenh', `lenh:${cmd}`, nhan, 'khong-doc', { ly_do: 'tác tử chạy lệnh không trả kết quả' })
+    if (LENH_BO_QUA.has(cmd)) them('lenh', `lenh:${cmd}`, nhan, 'khong-chay', { ly_do: `eval đỏ: ${suiteBoQua.evalsDo.join(', ')}` })
+    else if (!m) them('lenh', `lenh:${cmd}`, nhan, 'khong-doc', { ly_do: 'tác tử chạy lệnh không trả kết quả' })
     else if (m.cannotRun) them('lenh', `lenh:${cmd}`, nhan, 'khong-doc', { ly_do: String(m.reason || 'không chạy được') })
     else if (m.exitCode === expCmd(cmd) || isHetHan(m.exitCode, cmd)) them('lenh', `lenh:${cmd}`, nhan, 'dat')
     else them('lenh', `lenh:${cmd}`, nhan, 'do', { ly_do: `mã thoát ${m.exitCode}` })
   }
-  const cmdMay = distinctCmds
+  for (const c of suiteMangSang) them('lenh', `lenh:${c.cmd}`, `Lệnh chung: ${c.cmd}`, 'mang-sang', { vong: typeof c.fromRound === 'number' ? c.fromRound : null })
+  const cmdMay = distinctCmds.filter(c => !LENH_BO_QUA.has(c))
   if (cmdMay.length) {
     const chet = cmdMay.filter(c => !ranCmd.has(c) || (machine.find(x => x.cmd === c) || {}).cannotRun)
     them('lan', 'may', BANG_NHAN_LAN.may, chet.length ? 'khong-doc' : 'dat', chet.length ? { ly_do: `${chet.length}/${cmdMay.length} lệnh không có kết quả dùng được` } : {})
@@ -2340,9 +2425,17 @@ const carriedForReport = carriedEvals.map(c => {
       : {}),
   }
 })
+// H2a: cặp lệnh–lượt của khoá bộ test mang sang — một dòng JSON, bên tổng hợp chép vào báo cáo.
+const suiteMangChoBaoCao = suiteMangSang.map(c => ({
+  key: typeof c.key === 'string' ? c.key : '', cmd: c.cmd, run_id: c.runId,
+  verified_at: typeof c.verifiedAt === 'string' && c.verifiedAt ? c.verifiedAt : invokedAt,
+  carried_from_round: typeof c.fromRound === 'number' ? c.fromRound : null,
+}))
 const report = await agentT(
-  `Soan NOI DUNG evidence report cho feature "${args.slug}" round ${args.round} — TRA VE trong field "report", KHONG ghi file nao ca (main loop se append run-log roi MOI ghi evidence-report.md — hook doi chieu run_id trong report voi log nen thu tu do la bat buoc). Noi dung thay tron round cu; lich su round nam trong section Iterations.\nDoc template tai ${args.templatePath} va tuan thu TUYET DOI shape — hook acceptance-evidence-gate.js se chan neu sai (L1 SHAPE: PASS can run_id ≥4 ky tu + exit_code 0 + verifier + verified_at ISO8601; L1 CONSISTENCY: report PASS chi duoc chua token exit khac 0 BEN TRONG khoi cua eval DA KHAI dung ma do (gioi han da khai) — moi cho khac van cam; chuoi "verdict: FAIL" van bi cam o moi cho; L2: verifier la config: ref hoac script path; L3: moi UNCERTAIN can human_override).\n\nVerdict DA TINH SAN (khong tu thay doi): ${verdict}\nPROVENANCE — ghi NGUYEN VAN cac dong frontmatter nay (DA do bang buoc capture, TUYET DOI KHONG tu doi/suy dien/bo): "enforcement_mode: ${prov.enforcement_mode}" va "bypass_used: ${prov.bypass_used}"${verifiedCommit ? ` va "verified_commit: ${verifiedCommit}"` : ''}. CI pre-merge dung cac field nay de chan gate yeu va phat hien code doi SAU verify (stale evidence).${verifiedCommit ? ' Hook L1 chan verified_commit khong phai hex SHA — chep dung nguyen van, khong rut gon.' : ' Repo khong phai git: BO HAN field verified_commit (khong bia, khong ghi rong).'}\n${triageFailed ? `TRIAGE HONG — buoc phan loai pham vi KHONG chay duoc round nay, nen may KHONG biet finding nao trong hop dong va KHONG tu sua gi. Ghi CA HAI dau vet sau, khong duoc bo mot cai nao:\n(1) frontmatter THEM DUNG dong "triage_failed: true" (dat ngay duoi dong verdict);\n(2) than bai, NGAY DUOI dong tieu de "# Evidence Report: ...", mot dong canh bao BAT DAU bang "⚠ phân loại phạm vi KHÔNG chạy được" roi noi ro: khong loi nao duoc may tu sua, danh sach day du nam trong review-findings.md, nguoi xem lai toan bo truoc khi ky.\nTUYET DOI KHONG them section "##" moi cho viec nay va KHONG viet lai verdict.\n` : ''}failed_evals: ${JSON.stringify(failedEvalIds)}\nblocked (neu BLOCKED, ghi reason vao frontmatter): ${JSON.stringify(blocked)}\nLenh fail khong gan eval (ghi ro trong report neu co): ${JSON.stringify(failedCommands)}\nReview incomplete (finder chet — ghi canh bao trong review-findings.md): ${JSON.stringify(reviewIncomplete)}\n${evalsNotRun.length ? `O KHAI KHONG-CHAY (evals.yaml tu khai status: not-run — may KHONG chay, khong co ket qua nao): chep NGUYEN VAN dong sau vao report, ngay duoi bang ket qua:\nkhông chạy theo hồ sơ: ${evalsNotRun.join(', ')}\nKHÔNG viết hàng bảng và KHÔNG viết khối \`- eval:\` nào cho các id này — báo cáo chỉ nói ra chúng bằng dòng ấy.\n` : ''}\nKet qua may (moi block cmd cover cac eval cua no; block cua eval ui-check ghi them field "screenshot:" = screenshotPath tu ket qua VA field "observed:" = observed tu ket qua (template schema v2 — hook CHAN report PASS co screenshot: ma thieu observed: thuc chat >=20 ky tu; neu ket qua ui THIEU observed → TU MO tung frame evidence da luu bang Read va viet observed truoc khi ghi report, KHONG bia)): ${JSON.stringify(machineForReportB)}\n${knownLimitLines.length ? `\nKNOWN LIMITS — chep NGUYEN VAN ${knownLimitLines.length} dong sau vao muc "## Known limits", moi dong mot bullet, KHONG dien dat lai, KHONG gop dong:\n${knownLimitLines.join('\n')}\nVoi cac eval nay: khoi eval PHAI ghi "exit_code: <ma that>" DUNG TEN TRUONG do — TUYET DOI khong bo truong va khong dat ten truong khac.\n` : ''}${gioiHanHet.length ? `\nGIOI HAN DA KHAI KHONG CON — chep NGUYEN VAN vao muc "## Known limits":\n${gioiHanHet.join('\n')}\n` : ''}NETWORK TRUTH (advisory — schema v2 GIU NGUYEN, hook KHONG kiem field nay): moi block eval ui-check ghi them field "network_observed:" = chep NGUYEN VAN field networkObserved tu ket qua ui o tren; ket qua ui KHONG co field nay → ghi "n-a (driver)". TUYET DOI KHONG tu suy ra "clean". Vocab chu duy nhat: clean | no-app-traffic | third-party-only | app-fail | n-a (driver) | n-a (tool-error) | unscoped | unscoped-partial — CAM ghi so status/exit tho hay chu 'verdict: FAIL' vao report (bay L1 CONSISTENCY; so tho nam trong evidence/E{id}-network.txt).
-run_id cua TUNG eval: chep NGUYEN VAN tu map nay — JS da tinh san va DA GHI vao ${args.repoRoot}/_acceptance/${args.slug}/run-log.jsonl truoc khi ban viet report; hook + CI recheck doi chieu TUNG run_id trong report voi log do (id la/khong khop = BLOCK). TUYET DOI KHONG tu mint/doi/rut gon run_id: ${JSON.stringify(evalRunIds)}\nrun_id cua TUNG LENH SUITE — cung luat, key la cmd. MOI lenh mot khoi theo DUNG khuon SUITE-BLOCK-TEMPLATE trong ban mau o tren — ban mau noi ro ca hinh dang lan cho dat, dung tu che khuon khac. Khoi do BAT BUOC co dong run_id: bo doi chieu quet MOI dong run_id trong bao cao va doi tung ma co mat trong run-log, nen khoi vang run_id la lenh suite khong co dau vet, con ma tu dat la cong do L2 PROVENANCE ngay sau chu ky: ${JSON.stringify(suiteRunIds)}${carriedForReport.length ? `
+  `Soan NOI DUNG evidence report cho feature "${args.slug}" round ${args.round} — TRA VE trong field "report", KHONG ghi file nao ca (main loop se append run-log roi MOI ghi evidence-report.md — hook doi chieu run_id trong report voi log nen thu tu do la bat buoc). Noi dung thay tron round cu; lich su round nam trong section Iterations.\nDoc template tai ${args.templatePath} va tuan thu TUYET DOI shape — hook acceptance-evidence-gate.js se chan neu sai (L1 SHAPE: PASS can run_id ≥4 ky tu + exit_code 0 + verifier + verified_at ISO8601; L1 CONSISTENCY: report PASS chi duoc chua token exit khac 0 BEN TRONG khoi cua eval DA KHAI dung ma do (gioi han da khai) — moi cho khac van cam; chuoi "verdict: FAIL" van bi cam o moi cho; L2: verifier la config: ref hoac script path; L3: moi UNCERTAIN can human_override).\n\nVerdict DA TINH SAN (khong tu thay doi): ${verdict}\nPROVENANCE — ghi NGUYEN VAN cac dong frontmatter nay (DA do bang buoc capture, TUYET DOI KHONG tu doi/suy dien/bo): "enforcement_mode: ${prov.enforcement_mode}" va "bypass_used: ${prov.bypass_used}"${verifiedCommit ? ` va "verified_commit: ${verifiedCommit}"` : ''}. CI pre-merge dung cac field nay de chan gate yeu va phat hien code doi SAU verify (stale evidence).${verifiedCommit ? ' Hook L1 chan verified_commit khong phai hex SHA — chep dung nguyen van, khong rut gon.' : ' Repo khong phai git: BO HAN field verified_commit (khong bia, khong ghi rong).'}\n${triageFailed ? `TRIAGE HONG — buoc phan loai pham vi KHONG chay duoc round nay, nen may KHONG biet finding nao trong hop dong va KHONG tu sua gi. Ghi CA HAI dau vet sau, khong duoc bo mot cai nao:\n(1) frontmatter THEM DUNG dong "triage_failed: true" (dat ngay duoi dong verdict);\n(2) than bai, NGAY DUOI dong tieu de "# Evidence Report: ...", mot dong canh bao BAT DAU bang "⚠ phân loại phạm vi KHÔNG chạy được" roi noi ro: khong loi nao duoc may tu sua, danh sach day du nam trong review-findings.md, nguoi xem lai toan bo truoc khi ky.\nTUYET DOI KHONG them section "##" moi cho viec nay va KHONG viet lai verdict.\n` : ''}failed_evals: ${JSON.stringify(failedEvalIds)}\nblocked (neu BLOCKED, ghi reason vao frontmatter): ${JSON.stringify(blocked)}\nLenh fail khong gan eval (ghi ro trong report neu co): ${JSON.stringify(failedCommands)}\n${suiteBoQua ? `LENH SUITE KHONG CHAY round nay (feature_loop.suites_after_evals — eval do: ${suiteBoQua.evalsDo.join(', ')}): ${JSON.stringify(suiteBoQua.lenh)} — ghi ro trong report mot dong "bo test khong chay: eval do ${suiteBoQua.evalsDo.join(', ')}"; KHONG viet khoi SUITE va KHONG dat run_id cho cac lenh nay.\n` : ''}Review incomplete (finder chet — ghi canh bao trong review-findings.md): ${JSON.stringify(reviewIncomplete)}\n${evalsNotRun.length ? `O KHAI KHONG-CHAY (evals.yaml tu khai status: not-run — may KHONG chay, khong co ket qua nao): chep NGUYEN VAN dong sau vao report, ngay duoi bang ket qua:\nkhông chạy theo hồ sơ: ${evalsNotRun.join(', ')}\nKHÔNG viết hàng bảng và KHÔNG viết khối \`- eval:\` nào cho các id này — báo cáo chỉ nói ra chúng bằng dòng ấy.\n` : ''}\nKet qua may (moi block cmd cover cac eval cua no; block cua eval ui-check ghi them field "screenshot:" = screenshotPath tu ket qua VA field "observed:" = observed tu ket qua (template schema v2 — hook CHAN report PASS co screenshot: ma thieu observed: thuc chat >=20 ky tu; neu ket qua ui THIEU observed → TU MO tung frame evidence da luu bang Read va viet observed truoc khi ghi report, KHONG bia)): ${JSON.stringify(machineForReportB)}\n${knownLimitLines.length ? `\nKNOWN LIMITS — chep NGUYEN VAN ${knownLimitLines.length} dong sau vao muc "## Known limits", moi dong mot bullet, KHONG dien dat lai, KHONG gop dong:\n${knownLimitLines.join('\n')}\nVoi cac eval nay: khoi eval PHAI ghi "exit_code: <ma that>" DUNG TEN TRUONG do — TUYET DOI khong bo truong va khong dat ten truong khac.\n` : ''}${gioiHanHet.length ? `\nGIOI HAN DA KHAI KHONG CON — chep NGUYEN VAN vao muc "## Known limits":\n${gioiHanHet.join('\n')}\n` : ''}NETWORK TRUTH (advisory — schema v2 GIU NGUYEN, hook KHONG kiem field nay): moi block eval ui-check ghi them field "network_observed:" = chep NGUYEN VAN field networkObserved tu ket qua ui o tren; ket qua ui KHONG co field nay → ghi "n-a (driver)". TUYET DOI KHONG tu suy ra "clean". Vocab chu duy nhat: clean | no-app-traffic | third-party-only | app-fail | n-a (driver) | n-a (tool-error) | unscoped | unscoped-partial — CAM ghi so status/exit tho hay chu 'verdict: FAIL' vao report (bay L1 CONSISTENCY; so tho nam trong evidence/E{id}-network.txt).
+run_id cua TUNG eval: chep NGUYEN VAN tu map nay — JS da tinh san va DA GHI vao ${args.repoRoot}/_acceptance/${args.slug}/run-log.jsonl truoc khi ban viet report; hook + CI recheck doi chieu TUNG run_id trong report voi log do (id la/khong khop = BLOCK). TUYET DOI KHONG tu mint/doi/rut gon run_id: ${JSON.stringify(evalRunIds)}\nrun_id cua TUNG LENH SUITE — cung luat, key la cmd. MOI lenh mot khoi theo DUNG khuon SUITE-BLOCK-TEMPLATE trong ban mau o tren — ban mau noi ro ca hinh dang lan cho dat, dung tu che khuon khac. Khoi do BAT BUOC co dong run_id: bo doi chieu quet MOI dong run_id trong bao cao va doi tung ma co mat trong run-log, nen khoi vang run_id la lenh suite khong co dau vet, con ma tu dat la cong do L2 PROVENANCE ngay sau chu ky: ${JSON.stringify(suiteRunIds)}${suiteMangChoBaoCao.length ? `
+Lenh suite trong danh sach duoi day KHONG chay lai round nay (H2a — lan sua khong cham paths cua khoa, feature_loop.suite_paths): khoi cua no van theo khuon SUITE-BLOCK-TEMPLATE voi run_id va verified_at NGUYEN VAN tu payload, THEM dong "carried_from_round: <N>" va ghi chu 1 dong "mang sang tu round <N> — lan sua khong cham paths cua khoa <key>"; trong bao cao noi ro khoa nao mang tu round nao.
+LENH SUITE MANG SANG (cap lenh–luot): ${JSON.stringify(suiteMangChoBaoCao)}` : ''}${carriedForReport.length ? `
 EVAL CARRY-FORWARD (P1 — delta staleness khong cham paths cua cac eval nay, round nay KHONG chay lai): moi item van la MOT block eval PASS trong bang + Evidence, ghi run_id va verified_at NGUYEN VAN tu payload (id da nam trong run-log tu round goc), exit_code: 0, verifier = field ref, THEM dong "carried_from_round: <N>" va ghi chu 1 dong "carry-forward tu round <N> — delta khong cham paths cua eval". Item ui-check co field screenshot/observed/network_observed trong payload = KHUNG CUA LUOT GOC (cung run_id, anh con tren dia): ghi NGUYEN VAN ba field do vao block carried ("observed: |" roi tung dong noi dung thut le) — may se chen neu ban bo sot; item KHONG co cac field do thi KHONG ghi screenshot:/observed: (may khong bia khung): ${JSON.stringify(carriedForReport)}` : ''}
 A/B BASELINE: moi block eval may ghi them field "baseline: <green|red|n-a>" lay tu field "baseline" trong ket qua may o tren (green=pass tren code cu diffBase, red=fail tren code cu nghia la eval CO phan biet, n-a=khong chay duoc tren baseline). Field baseline DUNG TU green/red/n-a, TUYET DOI KHONG ghi exit-code so o day hay trong section Analyst — hook L1 CONSISTENCY se chan oan report PASS neu thay token exit khac 0.${baselineHaTang ? `\nBASELINE BLOCKED HA TANG: ${baselineHaTang}. Mo dau section Analyst bang dong "baseline: BLOCKED ha tang — ${baselineHaTang}"; moi field baseline ghi n-a; danh sach eval khong-phan-biet ben duoi KHONG do duoc o round nay.` : ''}${baselineKhongDo.length ? `\nBASELINE KHONG DO (lenh baseline khong chay hoac khong ra ket qua — field baseline cua chung la n-a): trong section Analyst them muc "Baseline khong do", MOI lenh mot dong "- <cmd>: <ly_do>" chep NGUYEN VAN: ${JSON.stringify(baselineKhongDo)}` : ''}
 Them section "## Analyst" ngay sau bang ket qua: liet ke eval KHONG-PHAN-BIET (pass tren CA HEAD lan baseline, chung minh harness chu khong phai feature; nen viet lai de assert hanh vi moi hoac xac nhan la regression-guard co chu y): ${JSON.stringify(nonDiscriminating)}. ${runBaseline ? 'Rong thi ghi "none — moi eval feature deu red tren baseline (co phan biet)".' : `BASELINE ROUND NAY KHONG DO LAI (P2 — evals.yaml khong doi tu lan baseline cuoi${carriedAnalyst && typeof carriedAnalyst.fromRound === 'number' ? `, round ${carriedAnalyst.fromRound}` : ''}): mo dau section Analyst bang dong "carried tu round ${carriedAnalyst && typeof carriedAnalyst.fromRound === 'number' ? carriedAnalyst.fromRound : 'truoc'} — baseline khong do lai round nay"; field "baseline:" cua tung block eval ghi "n-a" (round nay khong do).`} Lenh suite xanh-ca-hai-phia la regression-guard binh thuong, KHONG liet ke.
@@ -2356,6 +2449,7 @@ VARIANCE-N: eval co field "runs" > 1 = eval NGAU NHIEN (da chay nhieu lan, gop l
 // BLOCKED có tên (không để lại giờ tác tử đặt). Chốt đổi dòng nào thì NÓI RA: một dòng run-log.
 const gioTheoRunId = {}
 for (const c of carriedEvals) gioTheoRunId[c.runId] = c.verifiedAt || invokedAt
+for (const c of suiteMangChoBaoCao) gioTheoRunId[c.run_id] = c.verified_at   // H2a: khối lệnh bộ test mang sang giữ giờ lượt gốc
 const chot = chotTruongNguoi(chenKhungCarry(String((report && report.report) || ''), carriedForReport), { invokedAt, gioTheoRunId })
 if (chot.loi) {
   blocked.push({ cmd: 'chot-truong-nguoi', reason: chot.loi })
@@ -2380,7 +2474,7 @@ return {
   blocked,
   panels: panels.map(p => ({ evalId: p.evalId, proposal: p.proposal, ...(p.carried ? { carried: true, fromRound: p.fromRound } : {}), ...(p.ungrounded ? { ungrounded: true, note: p.note } : {}) })),
   // Đợt 5: main loop in cho user round này carry gì (minh bạch ở Gate 2)
-  carried: { evals: carriedEvals.map(c => c.id), panels: carriedPanels.map(p => p.evalId), baseline: !runBaseline, findings: [...carriedKeys] },
+  carried: { evals: carriedEvals.map(c => c.id), panels: carriedPanels.map(p => p.evalId), baseline: !runBaseline, findings: [...carriedKeys], ...(suiteMangSang.length ? { suites: suiteMangChoBaoCao.map(c => ({ key: c.key, cmd: c.cmd, fromRound: c.carried_from_round })) } : {}) },
   confirmedFindings,
   triaged,
   triageFailed,

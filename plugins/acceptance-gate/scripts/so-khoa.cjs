@@ -91,6 +91,13 @@ const SO_KHOA = [
   kb('design_pass.host_embed.dev_flag', 'Cờ bật chế độ nhúng bản mẫu.'),
   // ── feature_loop ─────────────────────────────────────────────────────────────────────────────────────────────
   kb('feature_loop.suite_keys', 'Danh sách khoá executors chạy ở mỗi lượt chấm và mỗi lượt ghim lại.', { khuon: '#   suite_keys: [<khoá executors>]   # S4 thêm bằng scripts/config-patch.mjs' }),
+  kb('feature_loop.suite_paths', 'Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có --carry-anchor mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại.'),
+  {
+    khoa: 'feature_loop.suites_after_evals', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'phút máy/lượt chấm',
+    giai_thich: 'Chuỗi lệnh bộ test chỉ mở sau nhánh eval, và không mở khi một lệnh eval đỏ (lượt REJECT, dòng suite-bo-qua); vắng = hai nhánh chạy đồng thời.',
+    loi_ich: 'lượt đã chắc REJECT không tốn giờ máy chạy bộ test', danh_doi: 'lượt xanh dài thêm đúng thời gian nhánh eval',
+    cach_dao: 'xoá dòng khoá hay đổi thành false', so_do: null,
+  },
   kb('feature_loop.models', 'Model theo vai của tác tử chấm (judge, finder…); session = kế thừa model phiên.', { khuon: '#   models: { judge: opus, finder: session }   # tuỳ chọn: model theo vai của tác tử chấm' }),
   kb('feature_loop.ship_default', 'Cách S5 giao vật: pr (vắng = pr), merge, branch hay ask.', { khuon: '#   ship_default: pr         # pr (vắng = pr) | merge | branch | ask' }),
   kb('feature_loop.ui_standards_skill', 'Skill chuẩn giao diện của kho mà S1 nạp làm đối trọng chuẩn nội.', { khuon: '#   ui_standards_skill: <skill chuẩn giao diện của kho>' }),

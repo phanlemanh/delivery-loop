@@ -19,7 +19,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { globToRe } from './carry-plan.mjs';
+import { globToRe, planSuites, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
+import { TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
 import { DO_GLOBS, HO_SO_VAN_BAN_GLOBS } from './lib/phan-loai.mjs';
 import { demThuocVat } from './thuoc-vat.mjs';
 import { chupThuoc } from './chup-ho-so-da-thong.mjs';
@@ -255,6 +256,15 @@ for (const e of evals) {
 const suiteKeys = resolveConfigList(configText, 'feature_loop.suite_keys');
 if (!suiteKeys.length) die('config.yaml thiếu feature_loop.suite_keys (hoặc rỗng) — khai danh sách suite chạy mỗi lượt rồi chạy lại');
 const suiteCommands = suiteKeys.map(k => resolveConfigKey(configText, k) || die(`suite_keys trỏ key không giải được: ${k}`));
+// ── H2b (luot-cham-khong-chay-lai-dieu-da-biet): `feature_loop.suites_after_evals: true` — chuỗi lệnh bộ test chỉ mở
+// sau nhánh eval, và không mở khi một lệnh eval đỏ. Khoá vắng (hay `false`) → args không có trường, lượt như bản trước.
+// Giá trị khác true/false → dừng có tên: đoán một nghĩa là đổi thời lượng hay độ phủ lượt chấm mà không ai khai.
+const suitesAfterEvals = (() => {
+  const v = resolveConfigKey(configText, 'feature_loop.suites_after_evals');
+  if (v == null || v === 'false') return false;
+  if (v === 'true') return true;
+  return die(`feature_loop.suites_after_evals khai «${v}» — chỉ nhận true hoặc false`);
+})();
 
 // ── models (optional block feature_loop.models) ────────────────────────────
 const models = (() => {
@@ -608,6 +618,8 @@ if (flags['carry-anchor']) {
   deltaForArgs = deltaFiles;
   const cpArgs = ['--run-log', runLogPath, '--evals', path.join(ws, 'evals.yaml'), '--contract', contractPath, '--round', String(round), '--ag-root', agRoot];
   cpArgs.push(...(deltaFiles.length ? ['--delta-files', deltaFiles.join(',')] : ['--no-delta']));
+  // H2c: eval test/script khai `carry_inputs` đi nhánh băm, không vào kế hoạch P1 — s4-args đọc trường (carry-plan không đọc).
+  { const { byId } = evalListsOf(evalsText, ['carry_inputs']); const ids = evals.filter(e => { const f = byId.get(e.id); return khaiDauVao({ ...e, carryInputs: f && f.carry_inputs }); }).map(e => e.id); if (ids.length) cpArgs.push('--theo-bam', ids.join(',')); }
   try {
     const out = execFileSync(process.execPath, [path.join(HERE, 'carry-plan.mjs'), ...cpArgs], { encoding: 'utf8' });
     const plan = JSON.parse(out);
@@ -633,6 +645,106 @@ if (flags['carry-anchor']) {
     }
     else die(`carry-plan.mjs lỗi (exit ${code}): ${String(e.stderr || e.message || '').split('\n')[0]}`);
   }
+}
+// ── H2a (luot-cham-khong-chay-lai-dieu-da-biet): khoá bộ test mang sang theo `paths` của chính nó ──────────────
+// `feature_loop.suite_paths` = danh sách chuỗi "<khoá bộ test> <glob>" (bộ đọc cấu hình chỉ nhận khoá [\w-]+, tên khoá bộ
+// test có dấu chấm nên không làm khoá con được). Kho không khai → không làm gì: args và stderr y như bản trước.
+// Sáu điều kiện sống ở planSuites (carry-plan.mjs); ở đây chỉ tính hai sự thật về cây mà hàm thuần không tự đọc:
+//   · lần sửa = `git diff --name-only <anchor>..HEAD` trừ ĐÚNG hai tệp lượt chấm tự ghi của hồ sơ đang chấm
+//     (TEP_LAN_GHI) — KHÔNG qua laNgoaiVat: bộ test của kho đọc cả hồ sơ thật, nên tệp hồ sơ khác vẫn tính;
+//   · tệp chưa commit = `git status --porcelain` (gồm tệp chưa theo dõi) trừ đúng hai tệp ấy.
+let carriedSuites;
+{
+  const dongKhai = resolveConfigList(configText, 'feature_loop.suite_paths');
+  if (dongKhai.length) {
+    const suitePaths = {};
+    for (const raw of dongKhai) {
+      const m = String(raw).trim().match(/^(\S+)\s+(\S+)$/);
+      if (!m) die(`feature_loop.suite_paths có dòng sai khuôn «${raw}» — khuôn đúng là "<khoá bộ test> <glob>", một glob mỗi dòng`);
+      if (!suiteKeys.includes(m[1])) { console.error(`s4-args: cảnh báo: feature_loop.suite_paths khai ${m[1]} — khoá không có trong feature_loop.suite_keys, bỏ qua`); continue; }
+      (suitePaths[m[1]] = suitePaths[m[1]] || []).push(m[2]);
+    }
+    const laTepLanGhi = f => TEP_LAN_GHI.some(t => f === `_acceptance/${flags.slug}/${t}`);
+    let lanSua = [];
+    let tepBan = [];
+    if (flags['carry-anchor']) {
+      const anchor = git('rev-parse', flags['carry-anchor']);
+      lanSua = git('diff', '--name-only', `${anchor}..HEAD`).split('\n').filter(f => f && !laTepLanGhi(f));
+      let st = '';
+      try { st = execFileSync('git', ['-C', root, 'status', '--porcelain', '-z', '--untracked-files=all'], { encoding: 'utf8' }); }
+      catch (e) { die(`lệnh git thất bại: git status --porcelain — ${String((e && e.stderr) || (e && e.message) || '').split('\n')[0].trim() || 'không rõ nguyên nhân'}`); }
+      const muc = st.split('\0');
+      for (let i = 0; i < muc.length; i += 1) {
+        if (!muc[i]) continue;
+        const tt = muc[i].slice(0, 2);
+        tepBan.push(muc[i].slice(3));
+        if (/[RC]/.test(tt[0])) { i += 1; if (muc[i]) tepBan.push(muc[i]); }   // đổi tên/chép: mục kế là đường gốc
+      }
+      tepBan = [...new Set(tepBan)].filter(f => !laTepLanGhi(f));
+    }
+    const ke = planSuites({
+      runLogText: fs.existsSync(runLogPath) ? fs.readFileSync(runLogPath, 'utf8') : '',
+      suites: suiteKeys.map((key, i) => ({ key, cmd: suiteCommands[i] })),
+      suitePaths, round, coAnchor: Boolean(flags['carry-anchor']), noCarry: Boolean(flags['no-carry']), lanSua, tepBan,
+    });
+    if (ke.carriedSuites.length) carriedSuites = ke.carriedSuites;
+    if (round >= 2) for (const k of ke.khongMang) if (k.khai) console.error(`s4-args: ${k.key} không mang sang — ${k.lyDo}`);
+  }
+}
+// ── H2c (luot-cham-khong-chay-lai-dieu-da-biet): eval máy khai `carry_inputs: [<glob> | git:<ref>]` ─────────────────
+// Mỗi eval test/script khai trường mang `carryInputsHash` trên phần tử evals[] của args (bamDauVao, carry-plan.mjs); workflow
+// ghi băm lên dòng run-log của eval. Glob khớp trên `git ls-files -co --exclude-standard` bằng globToRe, blob = `git
+// hash-object` NỘI DUNG trên đĩa; `git:<ref>` giải bằng `git rev-parse --verify <ref>^{commit}` — không giải được thì eval
+// không mang sang, lý do có tên. Từ lượt 2 (trừ --no-carry) planInputs chọn nguồn; hợp với carriedEvals của P1, rồi luật
+// cặp (cross-layer) áp trên HỢP hai nhánh. Không eval nào khai → không làm gì: args và stderr y như bản trước.
+{
+  const { byId: dsDauVao } = evalListsOf(evalsText, ['carry_inputs']);
+  for (const e of evals) { const f = dsDauVao.get(e.id); if (f && Array.isArray(f.carry_inputs) && f.carry_inputs.length) e.carryInputs = f.carry_inputs.slice(); }
+  for (const e of evals) if (e.carryInputs && !khaiDauVao(e)) console.error(`s4-args: cảnh báo: eval ${e.id} (${e.executor}) khai carry_inputs — chỉ eval test/script mang sang theo băm, bỏ qua`);
+  const khai = evals.filter(khaiDauVao);
+  if (khai.length) {
+    let parseACBlock;
+    try { ({ parseACBlock } = require_(path.join(agRoot, 'lib', 'ac-line.cjs'))); } catch (e) { die(`không nạp được lib/ac-line.cjs của acceptance-gate (cần cho carry_inputs): ${String((e && e.message) || e).split('\n')[0]}`); }
+    if (typeof parseACBlock !== 'function') die('acceptance-gate quá cũ: lib/ac-line.cjs không có parseACBlock (cần cho carry_inputs)');
+    const R = { parseFlowValue, parseACBlock };
+    const tepKho = git('ls-files', '-z', '-co', '--exclude-standard').split('\0').filter(Boolean);
+    const vao = [];
+    for (const e of khai) {
+      const globs = e.carryInputs.filter(x => !x.startsWith('git:'));
+      const res = globs.map(globToRe);
+      const tep = [...new Set(tepKho.filter(f => res.some(r => r.test(f))))].sort()
+        .filter(f => { const st = fs.statSync(path.join(root, f), { throwIfNoEntry: false }); return st && st.isFile(); });
+      const blob = tep.length ? git('hash-object', '--', ...tep).split('\n') : [];
+      if (blob.length !== tep.length) die(`git hash-object trả ${blob.length} dòng cho ${tep.length} tệp (eval ${e.id})`);
+      let refLoi = '';
+      const refs = e.carryInputs.filter(x => x.startsWith('git:')).map(x => {
+        const ten = x.slice('git:'.length);
+        const sha = ten && !ten.startsWith('-') ? gitTry('rev-parse', '--verify', '--quiet', `${ten}^{commit}`) : null;
+        if (!sha && !refLoi) refLoi = `${x} không giải được thành commit (không có ref ấy)`;
+        return `${x}\t${sha || '?'}`;
+      });
+      e.carryInputsHash = bamDauVao({
+        nodeVersion: process.version, cmd: e.cmd, khoi: khoiEval(evalsText, e.id, R), chuTC: chuTieuChi(contractText, e.criterion, R),
+        tep: tep.map((f, i) => `${f}\t${blob[i]}`), refs,
+      });
+      vao.push({ id: e.id, cmd: e.cmd, expectedExit: e.expectedExit, hash: e.carryInputsHash, refLoi });
+    }
+    for (const e of evals) delete e.carryInputs;
+    if (round >= 2) {
+      const ke = planInputs({ runLogText: fs.existsSync(runLogPath) ? fs.readFileSync(runLogPath, 'utf8') : '', evals: vao, round, invokedAt, noCarry: Boolean(flags['no-carry']) });
+      for (const k of ke.khongMang) console.error(`s4-args: ${k.id} không mang sang — ${k.lyDo}`);
+      const coBam = new Set(vao.map(v => v.id));
+      let hop = [...(carriedEvals || []).filter(c => !coBam.has(c.id)), ...ke.carried];
+      // Luật cặp nguyên tử (cross-layer) trên HỢP hai nhánh: một thành viên chạy lại → cả cặp chạy lại.
+      for (const ac of crossLayerACs(contractText)) {
+        const tv = evals.filter(e => e.executor !== 'judgment' && e.criterion === ac).map(e => e.id);
+        if (!tv.some(id => !hop.some(c => c.id === id))) continue;
+        for (const id of tv) if (hop.some(c => c.id === id)) console.error(`s4-args: ${id} không mang sang — atomic-pair: criterion ${ac} (cross-layer) có thành viên phải chạy lại`);
+        hop = hop.filter(c => !tv.includes(c.id));
+      }
+      carriedEvals = hop.length ? hop : undefined;
+    }
+  } else for (const e of evals) delete e.carryInputs;
 }
 // ── Khung của eval ui-check CARRY (luot-sua-giu-du-dem-dung AC-4) ─────────
 // Khối carry trong báo cáo lượt mới phải giữ ảnh + mô tả của lượt gốc; thiếu chúng thì thẻ
@@ -758,6 +870,7 @@ const args = {
   ...(evalsChayRieng.length ? { evalsChayRieng } : {}),
   ...(typeof devServerUrl === 'string' && devServerUrl.trim() ? { devServerUrl: devServerUrl.trim() } : {}),
   suiteCommands,
+  ...(suitesAfterEvals ? { suitesAfterEvals: true } : {}),
   diffBase,
   repoRoot: root,
   personasPath: path.join(agRoot, 'skills/acceptance/references/judge-personas.md'),
@@ -777,6 +890,7 @@ const args = {
   runBaseline,
   ...(carriedAnalyst ? { carriedAnalyst } : {}),
   ...(carriedEvals ? { carriedEvals } : {}),
+  ...(carriedSuites ? { carriedSuites } : {}),
   ...(carriedFindings ? { carriedFindings } : {}),
   ...(deltaForArgs && deltaForArgs.length ? { deltaFiles: deltaForArgs } : {}),
   ...(carriedPanels ? { carriedPanels } : {}),
