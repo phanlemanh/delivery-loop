@@ -1,0 +1,300 @@
+// luot-cham-khong-chay-lai.test.mjs — ca đo của hồ sơ luot-cham-khong-chay-lai-dieu-da-biet (tên ca = tên AC).
+// Chọn ca bằng biến LC_CA=LC1,LC2 — vắng thì chạy mọi ca có trong tệp. Mỗi ca in đúng dòng tóm tắt mà evals.yaml của
+// hồ sơ ghim, rồi «PASS: [LCn]» chỉ khi MỌI khẳng định của ca đạt (rang/chay.sh đỏ khi thiếu dòng ấy).
+//
+// «Chạy lượt» như vòng thật: kho mẫu là kho git do mã sinh trong thư mục tạm; args sinh bằng s4-args.mjs CỦA CÂY NÀY
+// (`--ag-root` = plugins/acceptance-gate của cây này), workflow acceptance-verify.js của cây này chạy qua harness với tác
+// tử giả trả kết quả định sẵn theo nhãn `machine:<lệnh>`; dòng run-log của lượt được nối vào hồ sơ, báo cáo được ghi,
+// rồi commit — đúng hai tệp lượt chấm tự ghi. Mọi đường dẫn suy từ vị trí tệp này.
+//
+// LC1–LC3: nhánh H2a — khoá bộ test mang sang theo `feature_loop.suite_paths` của chính nó.
+import { fileURLToPath } from 'node:url';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, appendFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { runWorkflow } from './harness.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const KIT = path.resolve(HERE, '..', '..');
+const S4ARGS = path.join(KIT, 'plugins', 'feature-loop', 'scripts', 's4-args.mjs');
+const AG = path.join(KIT, 'plugins', 'acceptance-gate');
+const WF = path.join(KIT, 'plugins', 'feature-loop', 'workflows', 'acceptance-verify.js');
+
+const CHON = process.env.LC_CA ? new Set(process.env.LC_CA.split(',').map(s => s.trim()).filter(Boolean)) : null;
+const chon = ma => !CHON || CHON.has(ma);
+let CA_DO = 0;
+
+const TMP = mkdtempSync(path.join(tmpdir(), 'luot-cham-lc-'));
+const git = (cwd, ...a) => execFileSync('git', ['-C', cwd, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+
+// ── kho mẫu ─────────────────────────────────────────────────────────────────
+const KHAI_HEP = ['executors.test.a src/a/**', 'executors.test.b src/b/**'];
+function cauHinh({ khai = KHAI_HEP, lenhB = 'bo-b', them = '' } = {}) {
+  return [
+    'schema_version: 1',
+    'executors:',
+    '  test:',
+    '    a: "bo-a"',
+    `    b: "${lenhB}"`,
+    '  script:',
+    '    e1: "do-1"',
+    'feature_loop:',
+    '  suite_keys:',
+    '    - executors.test.a',
+    '    - executors.test.b',
+    ...(khai && khai.length ? ['  suite_paths:', ...khai.map(k => `    - "${k}"`)] : []),
+    them,
+    '',
+  ].join('\n');
+}
+// Một eval máy không khai `paths` → luôn chạy lại (carry-plan): lượt nào cũng có lệnh chạy mới, nên chặn «không có gì
+// FRESH» không che kết quả của khoá bộ test.
+const EVALS = [
+  'schema_version: 1', 'feature_slug: demo', 'evals:',
+  '  - id: E1', '    criterion: AC-1', '    executor: script', '    cmd: config:executors.script.e1', '    expected: ok', '',
+].join('\n');
+const CONTRACT = [
+  '---', 'schema_version: 1', 'slug: demo', 'risk_tier: T2', 'status: implemented', '---', '',
+  '# Acceptance Contract: demo', '', '## Criteria', '', '- AC-1: Given kho mẫu, When chạy, Then xanh.', '',
+].join('\n');
+
+function dungKho(opt = {}) {
+  const d = path.join(TMP, 'k-' + Math.random().toString(36).slice(2));
+  mkdirSync(path.join(d, '_acceptance', 'demo'), { recursive: true });
+  for (const t of ['src/a', 'src/b', 'docs']) mkdirSync(path.join(d, t), { recursive: true });
+  execFileSync('git', ['init', '-q', '-b', 'main', d]);
+  git(d, 'config', 'user.email', 't@t.t'); git(d, 'config', 'user.name', 'T');
+  writeFileSync(path.join(d, '_acceptance', 'config.yaml'), cauHinh(opt));
+  writeFileSync(path.join(d, '_acceptance', 'demo', 'evals.yaml'), EVALS);
+  writeFileSync(path.join(d, '_acceptance', 'demo', 'contract.md'), CONTRACT);
+  writeFileSync(path.join(d, 'src', 'a', 'x.js'), 'a\n');
+  writeFileSync(path.join(d, 'src', 'b', 'y.js'), 'b\n');
+  writeFileSync(path.join(d, 'docs', 'ghi.md'), 'ghi\n');
+  git(d, 'add', '-A'); git(d, 'commit', '-qm', 'goc');
+  // Nhánh của vòng: mốc so `main` khác HEAD như đời thật.
+  git(d, 'checkout', '-qb', 'vong');
+  writeFileSync(path.join(d, 'src', 'a', 'x.js'), 'a\nvat\n');
+  git(d, 'add', '-A'); git(d, 'commit', '-qm', 'vat');
+  return d;
+}
+const sua = (d, rel, noiDung, commit = true) => {
+  mkdirSync(path.dirname(path.join(d, rel)), { recursive: true });
+  writeFileSync(path.join(d, rel), noiDung);
+  if (commit) { git(d, 'add', '-A'); git(d, 'commit', '-qm', `sua ${rel}`); }
+};
+
+// ── tác tử giả ──────────────────────────────────────────────────────────────
+// ketQua: map lệnh → kết quả máy; vắng → xanh.
+const traLoi = (ketQua, args) => (call) => {
+  const l = call.label;
+  if (l.startsWith('machine:')) {
+    const cmd = l.slice('machine:'.length).replace(/#\d+$/, '');
+    return ketQua[cmd] || { exitCode: 0, outputTail: 'xanh\n__EXIT=0', runId: '', cannotRun: false };
+  }
+  if (l.startsWith('judge:')) return { verdict: 'PASS', rationale: 'khop y dinh' };
+  if (l.startsWith('review:')) return { findings: [] };
+  if (l.startsWith('refute:')) return { refuted: true, reason: 'khong that' };
+  if (l.startsWith('triage')) return { items: [] };
+  if (l.startsWith('baseline:')) return { results: [] };
+  if (l === 'capture:provenance') return { bypass_used: false, enforcement_mode: 'strict', verified_commit: args.invokedSha };
+  if (l === 'synthesize:report') return { report: `# Evidence demo\n\n## Iterations\n\n- Round ${args.round}\n`, findings: '# Findings demo\n' };
+  return null;
+};
+const DO = { exitCode: 1, outputTail: 'do\n__EXIT=1', runId: '', cannotRun: false };
+const KHONG_CHAY = { exitCode: 1, outputTail: '', runId: '', cannotRun: true, reason: 'thieu moi truong' };
+
+// Một lượt chấm: sinh args → chạy workflow → nối run-log + ghi báo cáo → commit hai tệp lượt tự ghi.
+async function chayLuot(d, { round, co = [], ketQua = {} }) {
+  const out = path.join(TMP, `args-${path.basename(d)}-r${round}.json`);
+  const r = spawnSync(process.execPath, [S4ARGS, '--slug', 'demo', '--root', d, '--ag-root', AG, '--diff-base', 'main',
+    '--round', String(round), '--out', out, ...co], { encoding: 'utf8' });
+  if (r.status !== 0) return { loi: `s4-args thoát ${r.status}: ${String(r.stderr).trim().split('\n').slice(-2).join(' | ')}`, stderr: r.stderr };
+  const args = JSON.parse(readFileSync(out, 'utf8'));
+  const sha = git(d, 'rev-parse', 'HEAD');
+  const { result, calls } = await runWorkflow(WF, args, traLoi(ketQua, args));
+  const dong = (result.runLog || []).map(s => JSON.parse(s));
+  appendFileSync(path.join(d, '_acceptance', 'demo', 'run-log.jsonl'), (result.runLog || []).map(s => s + '\n').join(''));
+  writeFileSync(path.join(d, '_acceptance', 'demo', 'evidence-report.md'), result.report || '# Evidence demo\n');
+  git(d, 'add', '_acceptance/demo'); git(d, 'commit', '-qm', `luot ${round}`);
+  const goi = calls.map(c => c.label);
+  const baoCao = (calls.find(c => c.label === 'synthesize:report') || {}).prompt || '';
+  return { args, stderr: r.stderr, calls: goi, baoCao, dong, sha, result };
+}
+
+const goiLenh = (l, cmd) => l.calls.filter(x => x === `machine:${cmd}`).length;
+const mang = l => (Array.isArray(l.args.carriedSuites) ? l.args.carriedSuites : []);
+const khoaMang = l => mang(l).map(c => c.key).sort();
+const dongSuite = (l, cmd) => l.dong.filter(o => typeof o.evalId === 'string' && o.evalId.startsWith('SUITE-') && o.cmd === cmd);
+const dongBang = l => l.dong.find(o => o.kind === 'bang-dieu-kien') || { hang: [] };
+// Mảng mang sang trong lời gọi tổng hợp — đọc thành JSON, so cặp lệnh–lượt (không so chuỗi có mặt).
+function mangTrongBaoCao(prompt) {
+  const m = String(prompt).match(/^LENH SUITE MANG SANG[^\n]*?: (\[.*\])$/m);
+  if (!m) return null;
+  try { return JSON.parse(m[1]); } catch { return null; }
+}
+
+// Bộ ghi khẳng định của MỘT ca: dòng thất bại in ra kèm chi tiết; «PASS: [ma]» chỉ khi mọi khẳng định đạt.
+function boCa(ma) {
+  const hong = [];
+  return {
+    ok(dieu, thongDiep, chiTiet = '') { if (!dieu) hong.push(chiTiet ? `${thongDiep} (${chiTiet})` : thongDiep); return !!dieu; },
+    xong(tomTat) {
+      console.log(tomTat);
+      for (const h of hong) console.log(`  ${h}`);
+      if (hong.length) { CA_DO += 1; console.log(`  FAIL: [${ma}]`); } else console.log(`  PASS: [${ma}]`);
+    },
+  };
+}
+
+// ── LC1 — AC-1: lần sửa ngoài paths của cả hai khoá → cả hai mang sang; chuỗi ba lượt trỏ lượt chạy thật ──
+if (chon('LC1')) {
+  const t = boCa('LC1');
+  let tom = 'LC1 (không chạy được)';
+  try {
+    const d = dungKho();
+    const l1 = await chayLuot(d, { round: 1 });
+    if (l1.loi) throw new Error(`lượt 1: ${l1.loi}`);
+    // Đối chứng dương: lượt 1 thật sự gọi cả hai lệnh — «goi 0» ở lượt 2 mới có nghĩa.
+    t.ok(goiLenh(l1, 'bo-a') === 1 && goiLenh(l1, 'bo-b') === 1, 'LC1 doi-chung: lượt 1 không gọi đủ bo-a, bo-b', JSON.stringify(l1.calls));
+    const rid1 = { 'bo-a': (dongSuite(l1, 'bo-a')[0] || {}).run_id, 'bo-b': (dongSuite(l1, 'bo-b')[0] || {}).run_id };
+    t.ok(rid1['bo-a'] && rid1['bo-b'] && rid1['bo-a'] !== rid1['bo-b'], 'LC1 doi-chung: lượt 1 thiếu dòng SUITE- của bo-a/bo-b', JSON.stringify(rid1));
+    sua(d, 'docs/ghi.md', 'ghi\nsua\n');
+    const l2 = await chayLuot(d, { round: 2, co: ['--carry-anchor', l1.sha] });
+    if (l2.loi) throw new Error(`lượt 2: ${l2.loi}`);
+    const nMang = ['executors.test.a', 'executors.test.b'].filter(k => khoaMang(l2).includes(k)).length;
+    t.ok(nMang === 2 && mang(l2).length === 2, 'LC1 carriedSuites không đúng hai khoá a, b', JSON.stringify(l2.args.carriedSuites));
+    const goi = goiLenh(l2, 'bo-a') + goiLenh(l2, 'bo-b');
+    if (goiLenh(l2, 'bo-a')) t.ok(false, 'LC1 bo-a chạy khi đã mang sang');
+    if (goiLenh(l2, 'bo-b')) t.ok(false, 'LC1 bo-b chạy khi đã mang sang');
+    const tu = ['bo-a', 'bo-b'].map(c => dongSuite(l2, c)).map((ds, i) => ds.length === 1 && ds[0].run_id === rid1[['bo-a', 'bo-b'][i]] && ds[0].carried_from_round === 1);
+    const nTu = tu.filter(Boolean).length;
+    t.ok(nTu === 2, 'LC1 dòng SUITE- lượt 2 không mang run_id lượt 1 + carried_from_round 1', JSON.stringify(l2.dong.filter(o => String(o.evalId || '').startsWith('SUITE-'))));
+    const bang = dongBang(l2).hang.filter(h => h.loai === 'lenh' && h.trang_thai === 'mang-sang' && h.vong === 1);
+    t.ok(bang.length === 2 && ['bo-a', 'bo-b'].every(c => bang.some(h => h.ma === `lenh:${c}`)), 'LC1 bảng điều kiện thiếu hàng lenh mang-sang vòng 1', JSON.stringify(dongBang(l2).hang.filter(h => h.loai === 'lenh')));
+    const bc = mangTrongBaoCao(l2.baoCao);
+    const nBc = bc ? ['bo-a', 'bo-b'].filter(c => bc.some(x => x.cmd === c && x.carried_from_round === 1)).length : 0;
+    t.ok(nBc === 2, 'LC1 prompt tổng hợp không ghép bo-a, bo-b với lượt 1', bc ? JSON.stringify(bc) : 'không thấy mảng LENH SUITE MANG SANG');
+    // Lượt 3: anchor = commit lượt 2 chạy trên; lần sửa chỉ đổi docs/ghi2.md.
+    sua(d, 'docs/ghi2.md', 'ghi2\n');
+    const l3 = await chayLuot(d, { round: 3, co: ['--carry-anchor', l2.sha] });
+    if (l3.loi) throw new Error(`lượt 3: ${l3.loi}`);
+    const tu3 = ['bo-a', 'bo-b'].map(c => dongSuite(l3, c)).map((ds, i) => ds.length === 1 && ds[0].run_id === rid1[['bo-a', 'bo-b'][i]] && ds[0].carried_from_round === 1);
+    const n3 = tu3.filter(Boolean).length;
+    const tro2 = l3.dong.some(o => String(o.evalId || '').startsWith('SUITE-') && o.carried_from_round === 2)
+      || (mangTrongBaoCao(l3.baoCao) || []).some(x => x.carried_from_round === 2) || mang(l3).some(c => c.fromRound === 2);
+    t.ok(n3 === 2 && !tro2, 'LC1 lượt 3 không trỏ về lượt 1 (hoặc có cặp trỏ lượt 2)', JSON.stringify(l3.dong.filter(o => String(o.evalId || '').startsWith('SUITE-'))));
+    t.ok(goiLenh(l3, 'bo-a') + goiLenh(l3, 'bo-b') === 0, 'LC1 lượt 3 vẫn gọi bộ test đã mang sang', JSON.stringify(l3.calls));
+    const vong = [...new Set(dongSuite(l2, 'bo-a').concat(dongSuite(l2, 'bo-b')).map(o => o.carried_from_round))];
+    const vong3 = [...new Set(dongSuite(l3, 'bo-a').concat(dongSuite(l3, 'bo-b')).map(o => o.carried_from_round))];
+    tom = `LC1 mang ${nMang}/2 · goi ${goi} · tu luot ${vong.join(',') || '-'} · bang ${bang.length} mang-sang · bao-cao ${nBc}/2 · luot3 tu ${vong3.join(',') || '-'} ${n3}/2`;
+  } catch (e) { t.ok(false, `LC1 lỗi hạ tầng ca: ${String(e.message || e).split('\n')[0]}`); }
+  t.xong(tom);
+}
+
+// ── LC2 — AC-2: lần sửa chạm paths của khoá a → a chạy lại, b vẫn mang sang, s4-args nói vì sao ──
+if (chon('LC2')) {
+  const t = boCa('LC2');
+  let tom = 'LC2 (không chạy được)';
+  try {
+    const d = dungKho();
+    const l1 = await chayLuot(d, { round: 1 });
+    if (l1.loi) throw new Error(`lượt 1: ${l1.loi}`);
+    const rid1a = (dongSuite(l1, 'bo-a')[0] || {}).run_id;
+    sua(d, 'src/a/x.js', 'a\nvat\nsua\n');
+    const l2 = await chayLuot(d, { round: 2, co: ['--carry-anchor', l1.sha] });
+    if (l2.loi) throw new Error(`lượt 2: ${l2.loi}`);
+    const nA = goiLenh(l2, 'bo-a');
+    const dA = dongSuite(l2, 'bo-a');
+    const aChay = nA === 1 && dA.length === 1 && dA[0].run_id !== rid1a && !('carried_from_round' in dA[0]) && !khoaMang(l2).includes('executors.test.a');
+    t.ok(aChay, 'LC2 bo-a mang sang khi lần sửa chạm paths', `goi=${nA} dong=${JSON.stringify(dA)} mang=${JSON.stringify(khoaMang(l2))}`);
+    // Đối chứng dương trong cùng lượt: khoá b (paths không chạm) vẫn mang sang.
+    const bMang = goiLenh(l2, 'bo-b') === 0 && khoaMang(l2).includes('executors.test.b') && dongSuite(l2, 'bo-b').some(o => o.carried_from_round === 1);
+    t.ok(bMang, 'LC2 bo-b không mang sang dù lần sửa không chạm paths của nó', JSON.stringify(mang(l2)));
+    const lyDo = String(l2.stderr).split('\n').filter(x => x.includes('executors.test.a không mang sang — lần sửa chạm src/a/x.js'));
+    t.ok(lyDo.length === 1, 'LC2 stderr không có đúng một dòng «executors.test.a không mang sang — lần sửa chạm src/a/x.js»', JSON.stringify(String(l2.stderr).split('\n').filter(x => /không mang sang/.test(x))));
+    const lyDoB = String(l2.stderr).split('\n').filter(x => x.includes('executors.test.b không mang sang'));
+    t.ok(lyDoB.length === 0, 'LC2 stderr có dòng lý do cho khoá b đã mang sang', JSON.stringify(lyDoB));
+    tom = `LC2 bo-a chay ${nA} · bo-b ${bMang ? 'mang' : 'chay'} · ly-do ${lyDo.length}`;
+  } catch (e) { t.ok(false, `LC2 lỗi hạ tầng ca: ${String(e.message || e).split('\n')[0]}`); }
+  t.xong(tom);
+}
+
+// ── LC3 — AC-3: ma trận mười một ca viết trước, số khẳng định = số phần tử ──
+// Mỗi phần tử: cách dựng kho, kết quả lượt 1, lần sửa, cờ lượt 2, và điều đòi: khoá b chạy lại (b nằm ngoài
+// carriedSuites + có lời gọi lệnh của b) hay mang sang cả hai (đối chứng dương), và dòng lý do nêu khoá b có/không.
+const KHAI_RONG = ['executors.test.a **', 'executors.test.b **'];
+const MA_TRAN = [
+  { ca: 'a', mo: 'khoá b không có dòng suite_paths', kho: { khai: ['executors.test.a src/a/**'] },
+    sua: d => sua(d, 'docs/ghi.md', 'ghi\nsua\n'), doi: 'chay', lyDo: false },
+  { ca: 'b', mo: 'SUITE- của bo-b lượt 1 mã 1', ketQua1: { 'bo-b': DO },
+    sua: d => sua(d, 'docs/ghi.md', 'ghi\nsua\n'), doi: 'chay', lyDo: true },
+  { ca: 'c', mo: 'lượt 1 bo-b cannot_run', ketQua1: { 'bo-b': KHONG_CHAY },
+    sua: d => sua(d, 'docs/ghi.md', 'ghi\nsua\n'), doi: 'chay', lyDo: true },
+  { ca: 'd', mo: 'lệnh của khoá b đổi thành bo-b2', lenhB2: 'bo-b2',
+    sua: d => sua(d, '_acceptance/config.yaml', cauHinh({ lenhB: 'bo-b2' })), doi: 'chay', lyDo: true },
+  { ca: 'e', mo: 'lần sửa đổi _acceptance/config.yaml',
+    sua: d => sua(d, '_acceptance/config.yaml', cauHinh({ them: '# them mot dong' })), doi: 'chay', lyDo: true },
+  { ca: 'f', mo: 'cây còn tệp chưa commit src/c.js',
+    sua: d => { sua(d, 'docs/ghi.md', 'ghi\nsua\n'); sua(d, 'src/c.js', 'c\n', false); }, doi: 'chay', lyDo: true, thongDiep: 'LC3 khoá b mang sang khi cây bẩn' },
+  { ca: 'g', mo: 'lượt 2 chạy --no-carry', co2: ['--no-carry'],
+    sua: d => sua(d, 'docs/ghi.md', 'ghi\nsua\n'), doi: 'chay', lyDo: true },
+  { ca: 'h', mo: 'dòng lượt 1 mang hai sha khác nhau',
+    sua: d => {
+      const p = path.join(d, '_acceptance', 'demo', 'run-log.jsonl');
+      const ds = readFileSync(p, 'utf8').split('\n').filter(Boolean).map(s => JSON.parse(s));
+      const i = ds.findIndex(o => o.evalId === 'E1');
+      ds[i] = { ...ds[i], sha: '0'.repeat(40) };
+      writeFileSync(p, ds.map(o => JSON.stringify(o)).join('\n') + '\n');
+      sua(d, 'docs/ghi.md', 'ghi\nsua\n');
+    }, doi: 'chay', lyDo: true },
+  { ca: 'i', mo: 'cả hai khoá khai ** và lần sửa đổi _acceptance/demo/evals.yaml', kho: { khai: KHAI_RONG },
+    sua: d => sua(d, '_acceptance/demo/evals.yaml', EVALS + '# sua evals\n'), doi: 'chay', lyDo: true, thongDiep: 'LC3 khoá b mang sang khi hồ sơ đổi' },
+  { ca: 'j', mo: 'cả hai khoá khai ** và lần sửa chỉ là run-log.jsonl + evidence-report.md', kho: { khai: KHAI_RONG },
+    sua: () => {}, doi: 'mang', lyDo: false },
+  { ca: 'k', mo: 'cả hai khoá khai ** và evals.yaml sửa mà chưa commit', kho: { khai: KHAI_RONG },
+    sua: d => sua(d, '_acceptance/demo/evals.yaml', EVALS + '# sua evals chua commit\n', false), doi: 'chay', lyDo: true, thongDiep: 'LC3 khoá b mang sang khi cây bẩn' },
+];
+
+if (chon('LC3')) {
+  const t = boCa('LC3');
+  let nChay = 0, nMang = 0, nLyDo = 0, imA = false;
+  const nChayCan = MA_TRAN.filter(c => c.doi === 'chay').length;
+  const nLyDoCan = MA_TRAN.filter(c => c.lyDo).length;
+  for (const c of MA_TRAN) {
+    try {
+      const d = dungKho(c.kho || {});
+      const l1 = await chayLuot(d, { round: 1, ketQua: c.ketQua1 || {} });
+      if (l1.loi) throw new Error(`lượt 1: ${l1.loi}`);
+      c.sua(d);
+      const l2 = await chayLuot(d, { round: 2, co: c.co2 || ['--carry-anchor', l1.sha] });
+      if (l2.loi) throw new Error(`lượt 2: ${l2.loi}`);
+      const lenhB = c.lenhB2 || 'bo-b';
+      const dongErr = String(l2.stderr).split('\n');
+      // Đối chứng dương của mọi ca: lượt 1 thật sự gọi bo-b, và stderr của lượt 2 được đọc (dòng vùng vật luôn có).
+      const doiChung = goiLenh(l1, 'bo-b') === 1 && dongErr.some(x => x.startsWith('s4-args: vùng vật'));
+      const coLyDoB = dongErr.filter(x => x.startsWith('s4-args: executors.test.b không mang sang — ')).length === 1;
+      const neuB = dongErr.some(x => x.includes('executors.test.b'));
+      let dat;
+      let chiTiet = `goi ${lenhB}=${goiLenh(l2, lenhB)} mang=${JSON.stringify(khoaMang(l2))} ly-do=${JSON.stringify(dongErr.filter(x => /không mang sang/.test(x)))}`;
+      if (c.doi === 'chay') {
+        const chay = goiLenh(l2, lenhB) === 1 && !khoaMang(l2).includes('executors.test.b');
+        if (chay) nChay += 1;
+        const lyDoDung = c.lyDo ? coLyDoB : !neuB;
+        if (c.lyDo && coLyDoB) nLyDo += 1;
+        if (c.ca === 'a') imA = !neuB;
+        dat = doiChung && chay && lyDoDung;
+        if (!chay && c.thongDiep) chiTiet = `${c.thongDiep} — ${chiTiet}`;
+      } else {
+        const ca2 = goiLenh(l2, 'bo-a') + goiLenh(l2, 'bo-b') === 0 && khoaMang(l2).join(',') === 'executors.test.a,executors.test.b';
+        if (ca2) nMang += 2;
+        dat = doiChung && ca2 && !neuB;
+      }
+      t.ok(dat, `LC3 (${c.ca}) ${c.mo}: sai`, chiTiet);
+    } catch (e) { t.ok(false, `LC3 (${c.ca}) lỗi hạ tầng ca: ${String(e.message || e).split('\n')[0]}`); }
+  }
+  t.xong(`LC3 ma-tran ${MA_TRAN.length} · chay-lai ${nChay}/${nChayCan} · doi-chung mang ${nMang}/2 · ly-do ${nLyDo}/${nLyDoCan} · khong-khai ${imA ? 'im' : 'noi'}`);
+}
+
+rmSync(TMP, { recursive: true, force: true });
+process.exit(CA_DO ? 1 : 0);
