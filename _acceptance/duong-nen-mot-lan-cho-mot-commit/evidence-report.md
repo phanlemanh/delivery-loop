@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 798cce3decdb589da5598116b6fca57ba9a337ee
+verified_commit: 5ddc95282470dc07485cff55e5bfd343bb44d4fe
 human_signoff: Phan Le Manh 2026-12-03
 ---
 
@@ -200,3 +200,7 @@ Round 1: E1–E9 đều đạt, không eval nào hỏng. Chuyển sang Cổng B�
 ### Re-pin lần 1 — 2026-12-02, do gộp origin/main d2c4bacb (PR #80) — hai tệp test của hồ sơ khác vào cây
 run_id: repin-20261202T170930Z-80356
 sha: 798cce3decdb589da5598116b6fca57ba9a337ee · suites: 11 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · ngoài làn máy: E9 · AC không có chốt máy: AC-9
+
+### Re-pin lần 2 — 2026-12-03, do chiến dịch ghim lại của Mốc C (3.5.0) — một làn cho mười hai hồ sơ tại commit nâng số
+run_id: repin-20261203T182606Z-53939
+sha: 5ddc95282470dc07485cff55e5bfd343bb44d4fe · suites: 11 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · ngoài làn máy: E9 · diff chạm vật đo ngoài làn máy: E9 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-9
