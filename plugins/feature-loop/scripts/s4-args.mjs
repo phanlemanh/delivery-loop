@@ -618,6 +618,8 @@ if (flags['carry-anchor']) {
   deltaForArgs = deltaFiles;
   const cpArgs = ['--run-log', runLogPath, '--evals', path.join(ws, 'evals.yaml'), '--contract', contractPath, '--round', String(round), '--ag-root', agRoot];
   cpArgs.push(...(deltaFiles.length ? ['--delta-files', deltaFiles.join(',')] : ['--no-delta']));
+  // H2c: eval test/script khai `carry_inputs` đi nhánh băm, không vào kế hoạch P1 — s4-args đọc trường (carry-plan không đọc).
+  { const { byId } = evalListsOf(evalsText, ['carry_inputs']); const ids = evals.filter(e => { const f = byId.get(e.id); return khaiDauVao({ ...e, carryInputs: f && f.carry_inputs }); }).map(e => e.id); if (ids.length) cpArgs.push('--theo-bam', ids.join(',')); }
   try {
     const out = execFileSync(process.execPath, [path.join(HERE, 'carry-plan.mjs'), ...cpArgs], { encoding: 'utf8' });
     const plan = JSON.parse(out);

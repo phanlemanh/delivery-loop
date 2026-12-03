@@ -82,7 +82,7 @@ export function hinhRunId() {
 // Cờ được nhận DIỆN — một chỗ duy nhất. Cờ lạ (kể cả gõ lệch dấu gạch, vd
 // `--delta_files`) PHẢI nổ: bản trước im lặng nhận mọi tên, nên một lần gõ sai
 // biến thành "không có delta" = mang sang TOÀN BỘ với mã thoát 0 (S4-r3).
-const KNOWN_FLAGS = new Set(['run-log', 'evals', 'contract', 'delta-files', 'round', 'no-delta', 'ag-root']);
+const KNOWN_FLAGS = new Set(['run-log', 'evals', 'contract', 'delta-files', 'round', 'no-delta', 'ag-root', 'theo-bam']);
 function parseArgs(argv) {
   const a = {}; const unknown = [];
   for (let i = 0; i < argv.length; i += 1) {
@@ -131,8 +131,10 @@ export function globToRe(g) {
 // MỘT bộ đọc ở lib (evalListsOf, hồ sơ evals-sat-le-doc-du): bản trước chỉ nhận
 // `[...]` một dòng nên mọi `paths` dạng khối thành «thiếu paths — luôn chạy lại».
 // H2c (luot-cham-khong-chay-lai-dieu-da-biet): eval máy khai `carry_inputs` mang sang theo BĂM đầu vào (planInputs,
-// dưới), không theo `paths` — nên nó rời khỏi kế hoạch P1 ở đây (không mang, không chạy-lại-vì-paths). Một luật một chỗ:
-// s4-args gọi đúng hàm này để biết eval nào đi nhánh băm.
+// dưới), không theo `paths` — nên nó rời khỏi kế hoạch P1 (không mang, không chạy-lại-vì-paths). Một luật một chỗ:
+// s4-args gọi đúng hàm này để biết eval nào đi nhánh băm, rồi truyền danh sách id qua cờ `--theo-bam`. Tệp này KHÔNG tự
+// đọc `carry_inputs`: nó chỉ có MỘT lời gọi bộ đọc danh sách (`paths`) để lưới bên-đọc (evals-sat-le LB2) còn bắt được
+// khi lời gọi ấy bị gỡ.
 export const khaiDauVao = e => Boolean(e && (e.executor === 'test' || e.executor === 'script')
   && Array.isArray(e.carryInputs) && e.carryInputs.length);
 function parseEvals(text, R) {
@@ -148,9 +150,6 @@ function parseEvals(text, R) {
   }
   const { byId } = R.evalListsOf(text, ['paths']);
   for (const e of evals) { const f = byId.get(e.id); if (f && Array.isArray(f.paths) && f.paths.length) e.paths = f.paths; }
-  // H2c: `carry_inputs` đọc bằng CÙNG bộ đọc danh sách, một lời gọi riêng (lời gọi `paths` ở trên giữ nguyên chữ).
-  const { byId: dauVao } = R.evalListsOf(text, ['carry_inputs']);
-  for (const e of evals) { const f = dauVao.get(e.id); if (f && Array.isArray(f.carry_inputs) && f.carry_inputs.length) e.carryInputs = f.carry_inputs; }
   return evals;
 }
 
@@ -228,13 +227,13 @@ export function boDocDinhNghiaGit(evalsPath, contractPath) {
   };
 }
 
-export function plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot, dinhNghiaTai }) {
+export function plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot, dinhNghiaTai, theoBam = [] }) {
   const R = readers(agRoot);
   // Ô tự khai `status: not-run` không vào kế hoạch carry: CÙNG hàm với s4-args và làn
   // ghim lại (lib/evidence-core.cjs), không chép luật. null = eval-yaml.cjs vắng → dừng có tên.
   const khongChay = R.machineEvalIdsSkipped(evalsText);
   if (khongChay === null) die3('không đọc được lời khai not-run: lib/eval-yaml.cjs vắng cạnh evidence-core.cjs — KHÔNG đoán');
-  const evals = parseEvals(evalsText, R).filter(e => e.executor !== 'judgment' && !khongChay.includes(e.id) && !khaiDauVao(e));
+  const evals = parseEvals(evalsText, R).filter(e => e.executor !== 'judgment' && !khongChay.includes(e.id) && !theoBam.includes(e.id));
   const xACs = crossLayerACs(contractText);
   const prevRound = round - 1;
   const lines = runLogText.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
@@ -453,7 +452,7 @@ if (isMain) {
   const deltaFiles = (a['delta-files'] || '').split(',').map(s => s.trim()).filter(Boolean);
   const dinhNghiaTai = boDocDinhNghiaGit(a.evals, a.contract);
   if (!dinhNghiaTai) process.stderr.write('carry-plan: evals.yaml không nằm trong kho git — không so được định nghĩa eval với lượt gốc (chỉ paths quyết mang sang)\n');
-  const r = plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot: a['ag-root'], dinhNghiaTai });
+  const r = plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot: a['ag-root'], dinhNghiaTai, theoBam: String(a['theo-bam'] || '').split(',').map(s => s.trim()).filter(Boolean) });
   if (r.noCarry) {
     // Thông điệp phải nói ĐÚNG phạm vi: chỉ EVAL mất carry. Bản trước nói trống
     // «full re-run», đọc như thể mọi đường carry đều tắt.
