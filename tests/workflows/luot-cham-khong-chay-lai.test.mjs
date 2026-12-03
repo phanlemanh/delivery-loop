@@ -444,7 +444,7 @@ const BIEN_THE_LC6 = [
     sua: d => {
       const p = path.join(d, '_acceptance', 'demo', 'run-log.jsonl');
       const ds = readFileSync(p, 'utf8').split('\n').filter(Boolean).map(x => JSON.parse(x));
-      const cu = new Date(Date.now() - 8 * 86400000).toISOString().slice(0, 19) + 'Z';
+      const cu = new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString().slice(0, 19) + 'Z';
       writeFileSync(p, ds.map(o => JSON.stringify(o.evalId === 'E3' && !o.kind ? { ...o, ts: cu } : o)).join('\n') + '\n');
       git(d, 'add', '-A'); git(d, 'commit', '-qm', 'luot 1 cu tam ngay');
     } },
