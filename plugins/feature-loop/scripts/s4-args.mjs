@@ -256,6 +256,15 @@ for (const e of evals) {
 const suiteKeys = resolveConfigList(configText, 'feature_loop.suite_keys');
 if (!suiteKeys.length) die('config.yaml thiếu feature_loop.suite_keys (hoặc rỗng) — khai danh sách suite chạy mỗi lượt rồi chạy lại');
 const suiteCommands = suiteKeys.map(k => resolveConfigKey(configText, k) || die(`suite_keys trỏ key không giải được: ${k}`));
+// ── H2b (luot-cham-khong-chay-lai-dieu-da-biet): `feature_loop.suites_after_evals: true` — chuỗi lệnh bộ test chỉ mở
+// sau nhánh eval, và không mở khi một lệnh eval đỏ. Khoá vắng (hay `false`) → args không có trường, lượt như bản trước.
+// Giá trị khác true/false → dừng có tên: đoán một nghĩa là đổi thời lượng hay độ phủ lượt chấm mà không ai khai.
+const suitesAfterEvals = (() => {
+  const v = resolveConfigKey(configText, 'feature_loop.suites_after_evals');
+  if (v == null || v === 'false') return false;
+  if (v === 'true') return true;
+  return die(`feature_loop.suites_after_evals khai «${v}» — chỉ nhận true hoặc false`);
+})();
 
 // ── models (optional block feature_loop.models) ────────────────────────────
 const models = (() => {
@@ -804,6 +813,7 @@ const args = {
   ...(evalsChayRieng.length ? { evalsChayRieng } : {}),
   ...(typeof devServerUrl === 'string' && devServerUrl.trim() ? { devServerUrl: devServerUrl.trim() } : {}),
   suiteCommands,
+  ...(suitesAfterEvals ? { suitesAfterEvals: true } : {}),
   diffBase,
   repoRoot: root,
   personasPath: path.join(agRoot, 'skills/acceptance/references/judge-personas.md'),
