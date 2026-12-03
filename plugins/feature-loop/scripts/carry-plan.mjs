@@ -12,8 +12,9 @@
 // tiêu chí) ở lượt gốc BẰNG hôm nay — đọc lại bằng `git show <sha lượt gốc>` (cham-lai-khong-tu-doi).
 // exit 0 = có kế hoạch carry; exit 3 = KHÔNG carry (dòng round trước thiếu
 // field sha, hoặc sha không thuần nhất — lịch sử cũ, full re-run là mặc định
-// an toàn); exit 2 = usage/file lỗi. Suite commands KHÔNG thuộc phạm vi file
-// này — SKILL luôn bắt chạy lại suite. Judgment đi đường P3, không ở đây.
+// an toàn); exit 2 = usage/file lỗi. Lệnh bộ test KHÔNG đi qua CLI này: kho khai
+// `feature_loop.suite_paths` thì s4-args gọi hàm xuất `planSuites` (dưới) — kho không
+// khai thì bộ test luôn chạy lại như trước. Judgment đi đường P3, không ở đây.
 import fs from 'node:fs';
 import path from 'node:path';
 import { realpathSync } from 'node:fs';
@@ -307,6 +308,63 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
     }
   }
   return { anchorSha, carriedEvals: carried, rerun, reason, carriedFindings };
+}
+
+// ── H2a (luot-cham-khong-chay-lai-dieu-da-biet): khoá bộ test mang sang theo `paths` của CHÍNH nó ──────────────
+// Hàm thuần — mọi sự thật về cây (lần sửa, tệp chưa commit) do s4-args tính rồi đưa vào; ở đây chỉ áp sáu điều kiện
+// của thiết kế, theo thứ tự, và nói lý do cho từng khoá không mang:
+//   1. khoá có ít nhất một glob trong `suitePaths`;
+//   2. lượt có `--carry-anchor` (`coAnchor`); `noCarry` chỉ đổi chữ của lý do;
+//   3. lượt trước có dòng `SUITE-…` của đúng lệnh ấy (so chuỗi lệnh đã giải), mã 0, không `cannot_run`, `run_id` đúng
+//      hình dạng — và mọi dòng eval/SUITE của lượt trước cùng một sha (luật sẵn có của `plan`);
+//   4. không tệp nào của lần sửa (`lanSua`, đã trừ hai tệp lượt chấm tự ghi) khớp một glob của khoá;
+//   5. `_acceptance/config.yaml` không nằm trong lần sửa;
+//   6. cây không có thay đổi chưa commit (`tepBan`, đã trừ hai tệp lượt chấm tự ghi).
+// Nguồn chuỗi: dòng `SUITE-…` lượt trước tự là dòng mang sang (`carried_from_round: N`) → chép `run_id` gốc và
+// `fromRound` = N, giờ = giờ của dòng lượt gốc — báo cáo luôn trỏ lượt nơi bộ test THẬT SỰ chạy.
+// Hai khoá cùng một lệnh: lệnh chỉ được bỏ khi MỌI khoá của nó đủ điều kiện, không thì nó vẫn phải chạy.
+// Đầu ra: { carriedSuites: [{ key, cmd, runId, fromRound, verifiedAt }], khongMang: [{ key, cmd, khai, lyDo }] } —
+// `khai` = khoá có dòng `suite_paths` (bên gọi chỉ nói ra lý do của khoá có khai).
+const CAU_HINH = '_acceptance/config.yaml';
+export function planSuites({ runLogText = '', suites = [], suitePaths = {}, round, coAnchor = false, noCarry = false, lanSua = [], tepBan = [] }) {
+  const dong = String(runLogText).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
+  const prevRound = round - 1;
+  const cuaLuotTruoc = dong.filter(l => l.evalId && !l.kind && l.round === prevRound);
+  const shas = new Set(cuaLuotTruoc.map(l => l.sha));
+  const shaThuanNhat = cuaLuotTruoc.length > 0 && !shas.has(undefined) && shas.size === 1;
+  const laSuite = l => typeof l.evalId === 'string' && l.evalId.startsWith('SUITE-');
+  const carriedSuites = []; const khongMang = [];
+  const bo = (s, khai, lyDo) => khongMang.push({ key: s.key, cmd: s.cmd, khai, lyDo });
+  for (const s of suites) {
+    const globs = Array.isArray(suitePaths[s.key]) ? suitePaths[s.key] : [];
+    if (!globs.length) { bo(s, false, 'khoá không khai feature_loop.suite_paths'); continue; }
+    if (!coAnchor) { bo(s, true, noCarry ? 'lượt chạy --no-carry' : 'lượt không có --carry-anchor'); continue; }
+    if (!shaThuanNhat) { bo(s, true, `dòng lượt ${prevRound} thiếu sha hoặc sha không thuần nhất`); continue; }
+    const prev = cuaLuotTruoc.filter(l => laSuite(l) && l.cmd === s.cmd).pop();
+    if (!prev) { bo(s, true, `lượt ${prevRound} không có dòng SUITE- của lệnh «${s.cmd}»`); continue; }
+    if (prev.cannot_run) { bo(s, true, `lượt ${prevRound} không chạy được lệnh (cannot_run)`); continue; }
+    if (prev.exit_code !== 0) { bo(s, true, `lượt ${prevRound} lệnh đỏ (mã ${prev.exit_code})`); continue; }
+    if (!hinhRunId().test(typeof prev.run_id === 'string' ? prev.run_id : '')) { bo(s, true, `run_id lượt ${prevRound} sai hình dạng (${JSON.stringify(prev.run_id ?? null)})`); continue; }
+    const res = globs.map(globToRe);
+    const cham = lanSua.find(f => res.some(r => r.test(f)));
+    if (cham) { bo(s, true, `lần sửa chạm ${cham}`); continue; }
+    if (lanSua.includes(CAU_HINH)) { bo(s, true, `lần sửa đổi ${CAU_HINH}`); continue; }
+    if (tepBan.length) { bo(s, true, `cây có thay đổi chưa commit: ${tepBan.join(', ')}`); continue; }
+    const fromRound = typeof prev.carried_from_round === 'number' ? prev.carried_from_round : prev.round;
+    let verifiedAt = prev.ts;
+    if (typeof prev.carried_from_round === 'number') {
+      const goc = dong.find(l => laSuite(l) && !l.kind && l.round === prev.carried_from_round && l.run_id === prev.run_id && l.cmd === s.cmd);
+      if (goc && goc.ts) verifiedAt = goc.ts;
+    }
+    carriedSuites.push({ key: s.key, cmd: s.cmd, runId: prev.run_id, fromRound, verifiedAt });
+  }
+  const conChay = new Set(khongMang.map(k => k.cmd));
+  const giu = carriedSuites.filter(c => !conChay.has(c.cmd));
+  for (const c of carriedSuites) if (conChay.has(c.cmd)) {
+    const khac = khongMang.find(k => k.cmd === c.cmd);
+    bo(c, true, `lệnh chung với khoá ${khac.key} — khoá ấy chạy lại`);
+  }
+  return { carriedSuites: giu, khongMang };
 }
 
 const isMain = (() => {

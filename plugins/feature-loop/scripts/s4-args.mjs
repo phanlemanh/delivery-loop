@@ -19,7 +19,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { globToRe } from './carry-plan.mjs';
+import { globToRe, planSuites } from './carry-plan.mjs';
+import { TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
 import { DO_GLOBS, HO_SO_VAN_BAN_GLOBS } from './lib/phan-loai.mjs';
 import { demThuocVat } from './thuoc-vat.mjs';
 import { chupThuoc } from './chup-ho-so-da-thong.mjs';
@@ -634,6 +635,51 @@ if (flags['carry-anchor']) {
     else die(`carry-plan.mjs lỗi (exit ${code}): ${String(e.stderr || e.message || '').split('\n')[0]}`);
   }
 }
+// ── H2a (luot-cham-khong-chay-lai-dieu-da-biet): khoá bộ test mang sang theo `paths` của chính nó ──────────────
+// `feature_loop.suite_paths` = danh sách chuỗi "<khoá bộ test> <glob>" (bộ đọc cấu hình chỉ nhận khoá [\w-]+, tên khoá bộ
+// test có dấu chấm nên không làm khoá con được). Kho không khai → không làm gì: args và stderr y như bản trước.
+// Sáu điều kiện sống ở planSuites (carry-plan.mjs); ở đây chỉ tính hai sự thật về cây mà hàm thuần không tự đọc:
+//   · lần sửa = `git diff --name-only <anchor>..HEAD` trừ ĐÚNG hai tệp lượt chấm tự ghi của hồ sơ đang chấm
+//     (TEP_LAN_GHI) — KHÔNG qua laNgoaiVat: bộ test của kho đọc cả hồ sơ thật, nên tệp hồ sơ khác vẫn tính;
+//   · tệp chưa commit = `git status --porcelain` (gồm tệp chưa theo dõi) trừ đúng hai tệp ấy.
+let carriedSuites;
+{
+  const dongKhai = resolveConfigList(configText, 'feature_loop.suite_paths');
+  if (dongKhai.length) {
+    const suitePaths = {};
+    for (const raw of dongKhai) {
+      const m = String(raw).trim().match(/^(\S+)\s+(\S+)$/);
+      if (!m) die(`feature_loop.suite_paths có dòng sai khuôn «${raw}» — khuôn đúng là "<khoá bộ test> <glob>", một glob mỗi dòng`);
+      if (!suiteKeys.includes(m[1])) { console.error(`s4-args: cảnh báo: feature_loop.suite_paths khai ${m[1]} — khoá không có trong feature_loop.suite_keys, bỏ qua`); continue; }
+      (suitePaths[m[1]] = suitePaths[m[1]] || []).push(m[2]);
+    }
+    const laTepLanGhi = f => TEP_LAN_GHI.some(t => f === `_acceptance/${flags.slug}/${t}`);
+    let lanSua = [];
+    let tepBan = [];
+    if (flags['carry-anchor']) {
+      const anchor = git('rev-parse', flags['carry-anchor']);
+      lanSua = git('diff', '--name-only', `${anchor}..HEAD`).split('\n').filter(f => f && !laTepLanGhi(f));
+      let st = '';
+      try { st = execFileSync('git', ['-C', root, 'status', '--porcelain', '-z', '--untracked-files=all'], { encoding: 'utf8' }); }
+      catch (e) { die(`lệnh git thất bại: git status --porcelain — ${String((e && e.stderr) || (e && e.message) || '').split('\n')[0].trim() || 'không rõ nguyên nhân'}`); }
+      const muc = st.split('\0');
+      for (let i = 0; i < muc.length; i += 1) {
+        if (!muc[i]) continue;
+        const tt = muc[i].slice(0, 2);
+        tepBan.push(muc[i].slice(3));
+        if (/[RC]/.test(tt[0])) { i += 1; if (muc[i]) tepBan.push(muc[i]); }   // đổi tên/chép: mục kế là đường gốc
+      }
+      tepBan = [...new Set(tepBan)].filter(f => !laTepLanGhi(f));
+    }
+    const ke = planSuites({
+      runLogText: fs.existsSync(runLogPath) ? fs.readFileSync(runLogPath, 'utf8') : '',
+      suites: suiteKeys.map((key, i) => ({ key, cmd: suiteCommands[i] })),
+      suitePaths, round, coAnchor: Boolean(flags['carry-anchor']), noCarry: Boolean(flags['no-carry']), lanSua, tepBan,
+    });
+    if (ke.carriedSuites.length) carriedSuites = ke.carriedSuites;
+    if (round >= 2) for (const k of ke.khongMang) if (k.khai) console.error(`s4-args: ${k.key} không mang sang — ${k.lyDo}`);
+  }
+}
 // ── Khung của eval ui-check CARRY (luot-sua-giu-du-dem-dung AC-4) ─────────
 // Khối carry trong báo cáo lượt mới phải giữ ảnh + mô tả của lượt gốc; thiếu chúng thì thẻ
 // Cổng 2 đếm «bằng chứng nhìn-thấy: KHÔNG có» dù khung còn nguyên (crm don-okr-nhap-sai
@@ -777,6 +823,7 @@ const args = {
   runBaseline,
   ...(carriedAnalyst ? { carriedAnalyst } : {}),
   ...(carriedEvals ? { carriedEvals } : {}),
+  ...(carriedSuites ? { carriedSuites } : {}),
   ...(carriedFindings ? { carriedFindings } : {}),
   ...(deltaForArgs && deltaForArgs.length ? { deltaFiles: deltaForArgs } : {}),
   ...(carriedPanels ? { carriedPanels } : {}),
