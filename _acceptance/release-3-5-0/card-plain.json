@@ -18,7 +18,7 @@
     { "id": "OOS-4", "p": "KHÔNG sửa ghi chú của các bản cũ." },
     { "id": "OOS-5", "p": "KHÔNG sửa công cụ so gói của mốc 3.1.0 — mốc này so ba gói ngay trong hồ sơ của mình." },
     { "id": "OOS-6", "p": "KHÔNG sửa chữ hợp đồng của việc đường nền (tên tệp kết quả đọc lại tả lệch mã) hay bất kỳ hồ sơ đã ký nào." },
-    { "id": "OOS-7", "p": "KHÔNG gộp hay sửa hai PR hạt giống còn mở — chúng vào trước hay sau mốc tuỳ lúc gộp." },
+    { "id": "OOS-7", "p": "KHÔNG gộp hay sửa hai PR hạt giống — #82 đã gộp giữa vòng nên vào trước mốc; #83 còn mở, vào trước hay sau mốc tuỳ lúc gộp." },
     { "id": "OOS-8", "p": "KHÔNG ghim lại hồ sơ đã cũ từ trước bản 3.4.0 mà mốc trước đã để lại." },
     { "id": "OOS-9", "p": "KHÔNG mở hai việc kế (TC8, TC10) — chúng mở sau khi mốc cắt." }
   ],

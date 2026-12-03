@@ -40,9 +40,12 @@ sơ. So thẻ `v3.4.0` với đỉnh `dc775d65`: `acceptance-gate` đổi 4 tệ
 `knowledge`, `diagram-design` không đổi.
 
 **Hai PR hạt giống còn mở lúc mở vòng** (đo 03/12 08:42Z): #82 (hạt giống cho Ngoài-1 của TC7) và #83 (hai hạt giống của
-đợt). Cả hai chỉ thêm tệp `docs/plans/`. Vòng KHÔNG chạm hai nhánh ấy. Gộp trước khi PR mốc gộp → hạt giống vào trước mốc:
-nhánh mốc gộp nhánh chính vào, không ghim lại (tệp `docs/**` thuộc `t1_skip_globs`), thẻ vẫn gắn commit gộp PR mốc. Gộp
-sau → vào sau mốc. Bản ghi cuối nằm ở dòng «Kho nhận» của mục CHANGELOG.
+đợt). Cả hai chỉ thêm tài liệu hay chữ hồ sơ, không chạm `plugins/`. Vòng KHÔNG chạm hai nhánh ấy. Gộp trước khi PR mốc gộp
+→ hạt giống vào trước mốc: nhánh mốc gộp nhánh chính vào, không ghim lại (`docs/**` thuộc `t1_skip_globs`, tệp hồ sơ là vật
+hồ sơ), thẻ vẫn gắn commit gộp PR mốc. Gộp sau → vào sau mốc. Bản ghi cuối nằm ở dòng «Kho nhận» của mục CHANGELOG.
+- **#82 đã gộp giữa vòng** (`28e63d6c`, 03/12, trước Cổng Phạm vi): thêm `docs/plans/2026-12-03-hat-giong-mang-sang-giu-ma-mong-doi.md`
+  và một dòng Notes trỏ hạt giống ấy trong hợp đồng TC7 — **vào TRƯỚC mốc**. Nhánh mốc đã gộp nhánh chính vào, không ghim lại.
+- **#83 còn mở** lúc trình Cổng Phạm vi: hai hạt giống `docs/plans/` và một dòng trong `_acceptance/o-chi-mo-khi-co-neo-ngoai/opportunity.md`.
 
 **Vật của mốc** (trên nền `dc775d65`):
 
