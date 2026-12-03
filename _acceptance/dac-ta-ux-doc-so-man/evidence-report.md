@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 053379056444f7cd663f5d845617818ef25076fc
+verified_commit: 5ddc95282470dc07485cff55e5bfd343bb44d4fe
 human_signoff: Phan Le Manh 2026-11-23
 ---
 
@@ -230,3 +230,7 @@ sha: 3fd825e34efe2fcabdb9b9a207a4d7f10c754619 · suites: 11 lệnh exit 0 · eva
 ### Re-pin lần 4 — 2026-12-02, do chiến dịch ghim lại của mốc 3.4.0 (Mốc B) tại commit nâng số
 run_id: repin-20261202T000104Z-61097
 sha: 053379056444f7cd663f5d845617818ef25076fc · suites: 11 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
+
+### Re-pin lần 5 — 2026-12-03, do chiến dịch ghim lại của Mốc C (3.5.0) — một làn cho mười hai hồ sơ tại commit nâng số
+run_id: repin-20261203T182606Z-53939
+sha: 5ddc95282470dc07485cff55e5bfd343bb44d4fe · suites: 11 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng

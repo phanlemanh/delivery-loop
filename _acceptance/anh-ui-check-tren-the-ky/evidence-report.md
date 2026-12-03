@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 053379056444f7cd663f5d845617818ef25076fc
+verified_commit: 5ddc95282470dc07485cff55e5bfd343bb44d4fe
 human_signoff:
 ---
 
@@ -189,3 +189,7 @@ Round 3: E8 re-run on the rewritten steps, all four frames opened and described;
 ### Re-pin lần 1 — 2026-12-02, do chiến dịch ghim lại của mốc 3.4.0 (Mốc B) tại commit nâng số
 run_id: repin-20261202T000104Z-61097
 sha: 053379056444f7cd663f5d845617818ef25076fc · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 · AC không có chốt máy: AC-8
+
+### Re-pin lần 2 — 2026-12-03, do chiến dịch ghim lại của Mốc C (3.5.0) — một làn cho mười hai hồ sơ tại commit nâng số
+run_id: repin-20261203T182606Z-53939
+sha: 5ddc95282470dc07485cff55e5bfd343bb44d4fe · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 · AC không có chốt máy: AC-8

@@ -11,6 +11,184 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## 3.5.0 — 03/12/2026
+
+Mốc C: mang tới kho tiêu thụ ba hàng của đợt Điều phối – Thợ `moc-c-0212` (02/12–03/12), đã gộp vào nhánh chính sau thẻ
+`v3.4.0`. Có **ba hồ sơ được ký** trong cửa sổ — tập đối chiếu bằng `_acceptance/release-3-5-0/chay.sh cua-so` (AC-3 của
+hồ sơ mốc): `bo-test-im-truoc-ho-so-cua-vong` (#80, TC9, máy thông), `duong-nen-mot-lan-cho-mot-commit` (#79, NV2, chủ kho
+ký) và `luot-cham-khong-chay-lai-dieu-da-biet` (#81, TC7, chủ kho ký). Ba PR khác gộp trong cửa sổ không mang hồ sơ được ký
+mới: #77 (chuẩn bị đợt — tài liệu), #78 (ô Cổng Đáng của ba hàng), #82 (hạt giống cho Ngoài-1 của TC7 — gộp giữa vòng mốc,
+trước Cổng Phạm vi). Năm gói `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` cùng lên `3.5.0`
+(`acceptance-gate`, `feature-loop` đổi vật; `dispatch`, `roadmap`, `knowledge` chỉ đổi số — AC-5); `diagram-design` giữ
+`3.0.0` vì thư mục của nó không đổi từ thẻ trước (AC-4). Thẻ `v3.5.0` gắn vào commit gộp của PR mốc.
+
+**Vì sao 3.5.0** (minor, chủ kho chọn ở Cổng Phạm vi 03/12): theo nếp «minor cho bề mặt mới», cửa sổ thêm bốn bề mặt bật
+theo lựa chọn — khoá `feature_loop.duong_nen_doc_lai` (NV2), khoá `feature_loop.suite_paths` và
+`feature_loop.suites_after_evals` (TC7), trường eval `carry_inputs` (TC7). Kho không khai chúng thì lượt chấm chạy như bản
+trước. Không gỡ bề mặt nào; không đổi khuôn hồ sơ. NV2 có đổi hành vi chạm mọi kho mà không qua khoá — khai thẳng ở «Kho
+tiêu thụ làm gì khi nhận», mỗi câu nói đúng phạm vi tiêu chí nó dẫn. Mốc mang theo **một lỗ đã biết mức nặng** của chính
+TC7 (Ngoài-1) — xem cùng chỗ.
+
+### Bộ test im trước hồ sơ của vòng (hồ sơ `bo-test-im-truoc-ho-so-cua-vong`, T2 — TC9)
+
+Gốc: «Hàng TC9 của lộ trình kit, đợt `moc-c-0212`; Cổng Đáng ký build ở thẻ khởi tạo 02/12.» Bộ test của kho kit đổi kết
+quả khi chỉ hồ sơ của vòng đang chấm đổi, nên lượt chấm đỏ vì chính báo cáo cũ của vòng.
+
+- **Vật:** Bộ test mà lượt chấm S4 chạy không đổi kết quả khi chỉ hồ sơ của vòng đang chấm đổi — bài quét hồ sơ thật bỏ qua
+  báo cáo cũ của hồ sơ chưa chấm xong, và vẫn quét hồ sơ ấy ngay khi nó mang báo cáo hiện hành
+- **Giới hạn đã khai:** 2 mục máy định tuyến 02/12 (máy thông làn V), cả 2 ghi ở Notes hợp đồng; cộng ba giới hạn khai sẵn
+  trong Notes — đáng nhớ nhất: «hồ sơ đỗ ở `implemented` trên nhánh chính với báo cáo cũ thoát bài quét.» Vòng không đổi
+  tệp nào dưới `plugins/` — đổi ở bộ test của kho kit.
+
+### Đường nền một lần cho một commit (hồ sơ `duong-nen-mot-lan-cho-mot-commit`, T2 — NV2)
+
+Gốc: ô `_acceptance/duong-nen-mot-lan-cho-mot-commit/opportunity.md` (Cổng Đáng `build`, chủ kho 02/12, hàng `NV2`, mã
+`B4a` và `B4b` của `docs/plans/pham-vi-moc-c-0212.md`).
+
+- **Vật:** Kết quả đường nền gắn với commit gốc và được dùng chung — vòng hay dãy thứ hai trên cùng commit đọc lại kết quả
+  bộ test thay vì chạy lại (kho tự bật); tệp nền có từ lúc bắt đầu với trạng thái «đang đo», thẻ Cổng Phạm vi không chờ
+  nền, và dòng đỏ của nền xong muộn lên thẻ Cổng Bằng chứng
+- **Giới hạn đã khai:** 8 mục chọn ở Cổng Bằng chứng 03/12 — 5 ghi ở Notes hợp đồng, 1 chấp nhận không sửa, 2 mở hợp đồng
+  mới (Ngoài-4, Ngoài-6 — tệp nền «đang đo» không có đường phát hiện nền đã chết; hạt giống ở PR #83); cộng hai giới hạn khai
+  sẵn trong Notes — đáng nhớ nhất: «mục đọc lại không mang phiên bản công cụ ngoài Node mà bộ test gọi; công cụ nâng bản
+  giữa hai dãy trên cùng commit thì dãy hai đọc lại kết quả xanh cũ.»
+
+### Lượt chấm không chạy lại điều đã biết (hồ sơ `luot-cham-khong-chay-lai-dieu-da-biet`, T2 — TC7)
+
+Gốc: «Hàng TC7 của lộ trình kit, đợt `moc-c-0212`; Cổng Đáng ký build 02/12. Neo: crm `nang-kit-3-3-0` (ba lượt chấm 30/11,
+bộ test chạy trọn ở lượt đã chắc REJECT, phép đo cây cố định chạy ở cả ba lượt) và hồ sơ kit `anh-ui-check-tren-the-ky`
+(lượt 2 sửa chín dòng một tệp test mà chạy lại đủ 11 lệnh).»
+
+- **Vật:** Lượt chấm S4 không chạy lại điều đã biết — khoá bộ test mang sang theo paths của nó, eval đỏ thì bộ test không
+  chạy, eval khai đầu vào mang sang theo băm; kho không khai gì chạy như bản trước từng byte
+- **Giới hạn đã khai:** 9 mục chọn ở Cổng Bằng chứng 03/12 — 6 ghi ở Notes hợp đồng, 2 chấp nhận không sửa, 1 mở hợp đồng
+  mới (Ngoài-1, mức nặng — hạt giống `docs/plans/2026-12-03-hat-giong-mang-sang-giu-ma-mong-doi.md`); cộng ba giới hạn khai
+  sẵn trong Notes — đáng nhớ nhất: «kho khai `suite_paths` thiếu một tệp mà bộ test thật sự đọc thì lượt mang sang màu
+  xanh cũ trên cây mới.»
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.5.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ
+  `v3.5.0` rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.5.0 --root <bản clone kit đã git
+  fetch --tags>` — `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Kho đang ở 3.3.0 trở về trước làm thêm phần «Kho tiêu thụ làm gì khi
+  nhận» của từng mục ở giữa — với 3.4.0 là nâng khi kho không có đợt Điều phối nào đang chạy, và chép năm tệp lớp CI của nó.
+- **Lớp chép CI: chép lại một tệp** — `scripts/so-khoa.cjs` (khối INIT-CI-COPY-LIST vẫn 40 tệp; 39 tệp còn lại không đổi từ
+  `v3.4.0`). Tệp chỉ thêm ba dòng sổ khoá (`feature_loop.suite_paths`, `feature_loop.suites_after_evals`,
+  `feature_loop.duong_nen_doc_lai`), không đổi dòng logic nào: chép thì lệnh kiểm khoá liệt thêm ba khoá, trạng thái «vắng
+  — hành vi cũ»; không chép thì CI vẫn chạy như 3.4.0.
+- **Ba khai báo mang sang của TC7 bật theo lựa chọn** (tiêu chí AC-7 của TC7): khoá `feature_loop.suite_paths` (mỗi dòng
+  «<khoá bộ test> <glob>» — lượt có `--carry-anchor` mang kết quả bộ test sang khi lần sửa không chạm glob của nó), khoá
+  `feature_loop.suites_after_evals` (bộ test chạy sau nhánh eval và không chạy khi eval đỏ) và trường eval `carry_inputs`
+  trong `evals.yaml` (eval mang kết quả sang theo băm đầu vào, hạn 7 ngày). Kho không khai cả ba thì args của lượt chấm,
+  các lời gọi tác tử, dòng sổ chạy và phán quyết giống bản trước từng byte — AC-7 đo đúng đường lượt chấm ấy, ở ca mọi lệnh
+  xanh và ca một eval đỏ. Ngoài đường đó: lệnh kiểm khoá liệt thêm hai khoá «vắng».
+- **LỖ ĐÃ BIẾT của `carry_inputs` — mốc cắt với lỗ này, chủ kho chọn không giữ mốc (Cổng Phạm vi 03/12):** eval khai CẢ
+  `expected_exit` khác 0 LẪN `carry_inputs`, khi được mang sang, bị ghi vào sổ chạy `exit_code: 0` và mất dòng Known limits
+  — phép đo vốn khai là có giới hạn trông như đạt bình thường, người ký không còn thấy lời khai giới hạn (Ngoài-1 của TC7,
+  mức nặng; chủ kho chọn «mở hợp đồng mới», sổ `d-20261203T072043Z-33`; hạt giống
+  `docs/plans/2026-12-03-hat-giong-mang-sang-giu-ma-mong-doi.md`). **Đường lui:** không khai `carry_inputs` cho eval có
+  `expected_exit` khác 0; hoặc chạy lượt chấm với `--no-carry` (cờ của `s4-args.mjs`, tắt cả nhánh mang sang theo băm). Cùng
+  loại, nhẹ hơn: glob `carry_inputs` gõ sai không bị bắt — kết quả xanh cũ có thể được mang sang tới 7 ngày dù tệp thật đã
+  đổi (Ngoài-3 của TC7, ghi Known limits). Đo 03/12: 0 trong 3 kho tiêu thụ khai `carry_inputs` (`so-lieu.md`) — lỗ chỉ chạm
+  kho tự khai.
+- **Khoá `feature_loop.duong_nen_doc_lai` của NV2 bật theo lựa chọn** (tiêu chí AC-5, AC-7 của NV2): bật thì vòng hay dãy thứ
+  hai trên cùng commit đọc lại kết quả bộ test của đường nền thay vì chạy lại; vắng thì bộ test chạy cả hai lần, tệp nền
+  cuối giống tệp của bản 3.4.0 sau khi bỏ dòng `at:`, và khối «Nền hạ tầng» của tệp nền đời 3.4.0 giống khối của bản ấy
+  từng byte. **Đổi hành vi KHÔNG qua khoá, chạm mọi kho:** (1) tệp nền được
+  ghi ngay lúc đường nền bắt đầu với `nen: dang-do`, và trong lúc nền chạy thẻ Cổng Phạm vi hiện «Nền: đang đo» thay cho cờ
+  «Chưa có số liệu nền hạ tầng» (AC-6 của NV2; AC-5 chỉ bảo đảm tệp CUỐI bằng bản cũ); (2) phiên trình thẻ Cổng Phạm vi ngay
+  khi hồ sơ đủ, không chờ nền (AC-9 của NV2); (3) nền chết giữa chừng để tệp «đang đo» mãi và thẻ bảo không có gì phải làm —
+  Ngoài-4, Ngoài-6 của NV2, chủ kho chọn «mở hợp đồng mới», chưa sửa trong mốc này; gỡ tay bằng `duong-nen.mjs --chay-lai`;
+  (4) thẻ Cổng Bằng chứng của hồ sơ `verified` hay `machine-cleared` in khối «Nền hạ tầng» khi tệp nền đỏ hay đang đo —
+  AC-8 của NV2 chỉ đo `verified`.
+- **TC9 không đổi gói nào** (tiêu chí AC-5 của TC9: không tệp nào dưới `plugins/`, `.github/` hay `_acceptance/config.yaml`):
+  kho tiêu thụ nhận engine như cũ ở phần này.
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.5.0` (KC1).
+Đối chiếu tập hồ sơ của mốc sau bằng `_acceptance/release-3-5-0/chay.sh cua-so <mốc-trước>`; ba gói chỉ đổi số so bằng
+`_acceptance/release-3-5-0/chay.sh goi-doi`.
+
+**Kho nhận** (chủ kho chọn ở Cổng Phạm vi 03/12): `onehub-inventory` (đang ghim `v3.4.0` — đã nhận Mốc B) và `crm` (đang
+ghim `v3.3.0` — nhảy thẳng lên `v3.5.0`, vì TC7 sinh ra từ ba lượt chấm của crm). `onehub-quy-hang` (đang ghim `v3.0.0`)
+chờ một vòng nâng riêng. Mốc chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.5.0`.
+Hạt giống: #82 gộp trước mốc; #83 (hai hạt giống của đợt) chưa gộp lúc cắt — vào sau mốc.
+
+**Chiến dịch ghim lại của mốc** (GUIDE §7.1): vòng tự đo lại vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) trên
+mọi hồ sơ đã ký — ở `dc775d65` còn mới 1 trên 262 —, rồi chạy **một làn máy `--tung-ho-so`** tại commit `5ddc9528` (sau
+commit nâng số) cho **mười hai hồ sơ** (AC-7 của hồ sơ mốc): `duong-nen-mot-lan-cho-mot-commit` của cửa sổ và mười một hồ sơ
+làn mốc 3.4.0 đã ghim, hoá cũ trong cửa sổ vì vật của NV2 và TC7 (`anh-ui-check-tren-the-ky`, `so-gioi-han-co-nguong`,
+`so-khoa-mot-nguon`, `va-dieu-phoi-sau-dot-nen`, `dac-ta-ux-doc-so-man`, `doi-ten-ban-uy-quyen`, `giam-sat-doc-ban-uy-quyen`,
+`s4-scope-triage`, `tep-chung-khong-chan-gop`, `va-loi-dot-nen`, `xanh-phai-duoc-chung`). Làn `repin-20261203T182606Z-53939`
+**xanh**: 11 lệnh bộ test và 118 eval máy đều đạt, 108,5 phút, 0 lệnh chập chờn; cả mười hai còn mới ở HEAD
+(`chay.sh ghim-lai`). Năm eval ngoài làn máy (ui-check, judgment) không được chứng lại; một trong số đó có vật đo bị diff chạm
+— `duong-nen-mot-lan-cho-mot-commit` E9 (AC-9, «AC không có chốt máy»), chứng của nó vẫn là lượt chấm S4 của vòng NV2.
+**Hai hồ sơ của cửa sổ ra khỏi làn** — `bo-test-im-truoc-ho-so-cua-vong` (TC9) và `luot-cham-khong-chay-lai-dieu-da-biet`
+(TC7): mỗi hồ sơ có một eval đo diff của chính nhánh đang đứng so với nhánh chính (BT5, LC10), đỏ trên nhánh mốc (18 và 17
+tệp ngoài vùng) và đỏ trên nhánh chính vì diff rỗng — cùng lớp hạt giống
+`docs/plans/2026-11-28-hat-giong-eval-vung-vat-chan-ghim-lai.md`. Hệ quả: **hai trong ba hồ sơ mốc mang tới đi ra với bằng
+chứng ở commit đã chấm trên nhánh vòng của chính chúng (`3aad8431`, `bb894245`), không phải ở commit mốc** (sổ `d-20261203T114612Z-17`). Hồ sơ không đưa vào làn giữ lý do
+của mốc 3.4.0 (Notes hợp đồng `release-3-5-0`). Lượt đầu của làn dừng giữa chừng vì đĩa máy đầy, không ghi gì; lượt này chạy
+lại sau khi đĩa trống.
+
+**Năm dòng số của luật (c)**: ba vòng trong cửa sổ (giờ VN). Định nghĩa giữ như mốc 3.4.0: làm-xong = commit đầu đưa hợp
+đồng sang `implemented` · ký = commit đầu đưa `status:` sang trạng thái đã ký (`signed-off` hay `machine-cleared`) · gộp =
+commit gộp sớm nhất trên lối cha-đầu của nhánh chính có commit ký là tổ tiên — đo bằng
+`_acceptance/release-3-1-1/do-dong-1.sh` (bảng ở `_acceptance/release-3-5-0/do-dong-1.md`). Nguồn từng ô và cách đếm:
+`_acceptance/release-3-5-0/so-lieu.md`. Dòng 4–5 lấy từ bảng vai trò của `usage-report.md`: vật = baseline + machine +
+judge + ui · tìm-lỗi = review + refute · tổng hợp = triage + capture + synthesize.
+
+| Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người trong / ngoài (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
+|---|---|---|---|---|---|
+| `bo-test-im-truoc-ho-so-cua-vong` (#80, T2) | 2 g 10 · 0 g 11 · 1 (PASS) | 1 / 0 (3): Phạm vi — máy thông, không có Cổng Bằng chứng | 0 (đếm tay) | 69 467 · 37,4 / 50,8 / 11,8 | 72 |
+| `duong-nen-mot-lan-cho-mot-commit` (#79, T2) | 9 g 10 · 0 g 11 · 1 (PASS) | 2 / 0 (3): Phạm vi, Bằng chứng | 0 (đếm tay) | 95 865 · 39,8 / 44,8 / 15,4 | 74 |
+| `luot-cham-khong-chay-lai-dieu-da-biet` (#81, T2) | 3 g 00 · 0 g 11 · 1 (PASS) | 2 / 3 (3): Phạm vi, Bằng chứng — ngoài thiết kế: ba lần sửa danh sách tệp của AC-10 | 0 (đếm tay) | 92 684 · 38,1 / 47,6 / 14,4 | 85 |
+
+- Lời giao mở vòng và Cổng Đáng ở thẻ khởi tạo đợt không đếm, như các mốc trước. Số gọi người là ĐẾM TAY của báo cáo đợt
+  `moc-c-0212`, khớp lệnh `dieu-phoi.mjs dem` (8: TC9 1 · NV2 2 · TC7 5); thư mục đợt không vào git, số chép vào
+  `so-lieu.md`. Báo cáo đợt không tách số lượt cấp đợt (thẻ khởi tạo, thẻ đóng).
+- **Ba lượt ngoài thiết kế của TC7 cùng một lớp:** tiêu chí phạm-vi-tệp viết thành danh sách đóng, nên mỗi tệp phát sinh
+  thành một lượt gọi chủ kho sửa tiêu chí đã duyệt (tệp hạt giống, tệp ma trận, tệp sổ giới hạn do bước sau lượt chấm
+  sinh). TC7 vượt trần 2 lượt.
+- **Ký → gộp:** `do-dong-1.sh` và bộ đo `do-gop.mjs` của kit cùng ra số ở cả ba hồ sơ (mốc 3.4.0: `do-gop.mjs` rỗng ba trên
+  bốn), lệch một phút ở hai hàng vì làm tròn; báo cáo đợt 12′ · 12′ · 11′. Không hồ sơ nào phải ghim lại sau chữ ký; một lần
+  gộp nhánh chính vào nhánh làm việc (NV2).
+- **Gộp ba vòng:** 258 016 out-token S4, vật 38,5 / tìm-lỗi 47,4 / tổng hợp 14,1 %; 231 phút S4 qua 3 lượt có bản ghi.
+  Trung vị làm-xong → ký **3 g 00**; ký → gộp **0 g 11**. Gọi người: 5 trong thiết kế cho 3 kết quả đã gộp, 3 ngoài thiết
+  kế. Hạ tầng đốt **0 / 3** lượt (đếm tay). **Ký chưa gộp: 0.** Đợt mở 02/12 05:35Z, đóng 03/12 08:07Z; đợt đứng 7 giờ 20
+  phút đầu vì hạn mức tuần chạm 92 %, và PR #79 không có lượt CI từ 16:26Z tới 20:51Z 02/12 vì sự cố GitHub Actions — hai
+  việc này dời lịch và CI, không chạm lượt chấm nào.
+- **Giới hạn của dòng 4–5:** số token và phút là của các lượt chấm S4, đọc từ bản ghi của chính lượt. Chi phí máy ngoài lượt
+  chấm (thi công, làn ghim lại, chờ CI, gộp) KHÔNG nằm trong bảng: dòng `gio-may` của sổ chạy ba hồ sơ không cộng được vì cả
+  ba cửa sổ cùng bắt đầu 02/12 05:37:52Z và gom phiên của worktree dãy khác. TC7 thêm cơ chế mang sang nhưng lượt chấm của
+  chính nó chạy trên bản đã cài 3.4.0 — chưa đo được lợi của nó.
+
+**Khoá đã phát hành: k/N kho bật** (N = 3 kho tiêu thụ trên máy, nhánh chính 03/12; tên cũ tính là bật; bảng đủ ở
+`so-lieu.md`): `route_out_of_contract` 3/3 · `red_on_base` 2/3 · `merge_on_signoff` 1/3 · `review_skill` 0/3 ·
+`known_limits.ledger`/`.thresholds`/`.due_days` 0/3 · ba khoá mới của cửa sổ `duong_nen_doc_lai`, `suite_paths`,
+`suites_after_evals` 0/3 · trường eval `carry_inputs` 0/3. Khoá 0 kho bật sau hai mốc thì hỏi lại người hưởng (đề xuất
+28/11 §3).
+
+**Đọc số:**
+- **Không lượt chấm nào bị hạ tầng hay đồ đo đốt (0/3)**, sau 6/13 ở Mốc B; cả ba vòng PASS ngay lượt 1.
+- **Ký → gộp 11 phút ở cả ba vòng**, kể cả hai vòng người ký: không sửa sau chữ ký, không ghim lại.
+- **Lượt gọi người ngoài thiết kế dồn ở một lớp** — tiêu chí danh sách tệp đóng của TC7 (3 lượt).
+
+**Điều kiện tin cậy:**
+- **(i)** Đường phán quyết ĐỔI thành phần ở làn máy: `git diff --stat v3.4.0 HEAD -- plugins/feature-loop/workflows/
+  plugins/feature-loop/agents/` không rỗng (`acceptance-verify.js` +191/−97 của TC7: không gọi tác tử cho lệnh đã mang sang,
+  bỏ bộ test khi eval đỏ, hàng bảng điều kiện `mang-sang`/`khong-chay`); phần tìm-lỗi (soát → phản bác → REJECT) không đổi.
+  Đổi KÈM răng cả hai chiều: chiều im — AC-7 của TC7 (kho không khai gì: args, lời gọi, sổ chạy, phán quyết bằng bản trước
+  từng byte); chiều đỏ — AC-8 của TC7 (bảy bản tiêm, có hai bản tiêm thẳng vào workflow, mỗi bản đỏ với thông điệp ghim).
+  Điều kiện giữ — trừ lỗ Ngoài-1 ở trên, nằm ngoài cả hai răng.
+- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được.
+
+**Dự báo năm dòng cho thay đổi của mốc này:** dòng 1 = · dòng 2 = · dòng 3 = · dòng 4 ↓ ở kho khai `suite_paths` hay
+`carry_inputs` (lệnh đã mang sang không gọi tác tử) · dòng 5 ↓ ở kho bật `suites_after_evals` (bộ test không chạy khi eval
+đỏ) và `duong_nen_doc_lai` (dãy thứ hai đọc lại đường nền); kho không khai gì: cả năm dòng =.
+
+**Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`, đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
+--root .` (03/12). N = 1 từ mốc 2.36.0 và không tăng ở cửa sổ này — dòng vô hiệu, cấm đọc thành «0 sự cố».
+
 ## 3.4.0 — 02/12/2026
 
 Mốc B: mang tới kho tiêu thụ bốn hàng của đợt Điều phối – Thợ `moc-b-2911` (30/11–01/12), đã gộp vào nhánh chính sau thẻ

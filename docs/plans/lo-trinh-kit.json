@@ -232,9 +232,9 @@
       ]
     },
     {
-      "ten": "Mốc C (số đặt lúc cắt) — lượt chấm không chạy lại điều đã biết: gom TC9, TC7, và NV2 nếu đã gộp lúc cắt; kho nhận chủ kho quyết ở Cổng Phạm vi của mốc",
-      "ngay": "2026-12-11",
-      "ly_do": "Chủ kho 01/12 ở phiên giữ đợt: «Đưa thứ tự này vào lộ trình», rồi chọn «TC7 trước, DL3 sau». Mốc C của quyết định ba mốc 28/11 (trước là DL3 một mình) đổi nội dung; DL3 nhập vào hàng TC10 và vẫn đi mốc riêng ngay sau mốc này. Vì sao cắt ở đây: lượt chấm, bộ sinh tham số và đường nền của một vòng ở kho kit chạy từ bản đã cài theo tag, không từ cây đang sửa, nên lợi của TC7 và NV2 chỉ tới vòng khác sau khi mốc được cắt và cài lại ở máy làm kit; TC8 và TC10 mở sau bước ấy. Cắt khi TC9 và TC7 đã gộp; NV2 vào nếu đã gộp lúc ấy, mốc không chờ NV2. Ngày là ước của đề xuất 28/11 cho Mốc C («quanh 11/12»), không phải hứa. Giữa Mốc B và mốc này có ba vòng sửa kit: cần ngoại lệ luật chiều rộng (b) cho đúng ba vòng có tên, lời xác nhận gõ ở Cổng Phạm vi của từng vòng theo tiền lệ 28/11.",
+      "ten": "Mốc C — 3.5.0: lượt chấm không chạy lại điều đã biết — gom TC9, TC7, NV2 của đợt moc-c-0212; kho nhận: Inventory và crm (Quỹ hàng chờ một vòng nâng riêng — chủ kho chọn ở Cổng Phạm vi 03/12)",
+      "ngay": "2026-12-03",
+      "ly_do": "Cắt 03/12 bằng vòng release-3-5-0, sau khi cả ba hàng đã gộp (đợt moc-c-0212 đóng 03/12). Mốc cắt với lỗ đã biết Ngoài-1 của TC7 (eval khai cả mã mong đợi khác 0 lẫn carry_inputs mất giới hạn khi được mang sang) — chủ kho chọn không giữ mốc, ghi chú phát hành nói lỗ và đường lui. Ngày ước cũ là của đề xuất 28/11 («quanh 11/12»), không phải hứa. Chủ kho 01/12 ở phiên giữ đợt: «Đưa thứ tự này vào lộ trình», rồi chọn «TC7 trước, DL3 sau». Mốc C của quyết định ba mốc 28/11 (trước là DL3 một mình) đổi nội dung; DL3 nhập vào hàng TC10 và vẫn đi mốc riêng ngay sau mốc này. Vì sao cắt ở đây: lượt chấm, bộ sinh tham số và đường nền của một vòng ở kho kit chạy từ bản đã cài theo tag, không từ cây đang sửa, nên lợi của TC7 và NV2 chỉ tới vòng khác sau khi mốc được cắt và cài lại ở máy làm kit; TC8 và TC10 mở sau bước ấy. Cắt khi TC9 và TC7 đã gộp; NV2 vào nếu đã gộp lúc ấy, mốc không chờ NV2. Ngày là ước của đề xuất 28/11 cho Mốc C («quanh 11/12»), không phải hứa. Giữa Mốc B và mốc này có ba vòng sửa kit: cần ngoại lệ luật chiều rộng (b) cho đúng ba vòng có tên, lời xác nhận gõ ở Cổng Phạm vi của từng vòng theo tiền lệ 28/11.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [

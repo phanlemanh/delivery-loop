@@ -1,0 +1,30 @@
+{
+  "feature_plain": "Kho tiêu thụ nhận bản kit Mốc C: ba việc của đợt moc-c-0212 (bộ test của kit không đổi kết quả vì hồ sơ đang chấm, đường nền đo một lần cho một commit, lượt chấm không chạy lại điều đã biết) tới tay họ trong một lần nâng — kèm ghi chú nói thẳng lỗ đã biết của tính năng mang sang kết quả eval và cách tránh.",
+  "will_do": [
+    { "id": "AC-1", "p": "Sẽ đưa năm gói lõi lên cùng một số mới, giữ gói vẽ hình ở 3.0.0, và câu khớp phiên bản trong hướng dẫn đổi theo." },
+    { "id": "AC-2", "p": "Sẽ chạy trọn bộ kiểm của kho, bản đồ sản phẩm và phép kiểm bản cài trên cây đã nâng số — mọi lệnh phải xanh." },
+    { "id": "AC-3", "p": "Sẽ rút danh sách việc được ký trong cửa sổ thẳng từ kho và đòi nó khớp đúng ba việc đã kể." },
+    { "id": "AC-5", "p": "Sẽ chứng ba gói điều phối, lộ trình và tri thức chỉ đổi đúng dòng số phiên bản." },
+    { "id": "AC-6", "p": "Sẽ chứng ghi chú «lớp chép CI» kể đúng một tệp kho nhận phải chép lại." },
+    { "id": "AC-7", "p": "Sẽ ghim lại bằng chứng của mười bốn việc đã ký một lần cho cả mốc, rồi chứng từng việc còn mới." },
+    { "id": "AC-8", "p": "Sẽ cho một hội đồng đọc ghi chú phát hành cạnh đúng nguồn nó chép: mỗi việc nói đúng chữ hồ sơ của nó, năm dòng số khớp nguồn đếm, và phần «kho làm gì khi nhận» nói thẳng lỗ của tính năng mang sang kết quả (một phép đo khai có giới hạn bị ghi thành đạt bình thường) kèm cách tránh, cùng các đổi hành vi không qua khoá của đường nền." },
+    { "id": "AC-9", "p": "Sẽ cài thử bản mới cách ly từ đúng cây sẽ gắn thẻ và đòi nó đạt — đỏ thì không cắt mốc." }
+  ],
+  "wont_do": [
+    { "id": "AC-4", "p": "Sẽ KHÔNG đổi gói vẽ hình — chứng thư mục và số của nó y như ở bản 3.4.0." },
+    { "id": "OOS-1", "p": "KHÔNG sửa mã cổng hay mã gói — kể cả lỗ của tính năng mang sang kết quả và tệp nền «đang đo» treo mãi: hai việc ấy là hợp đồng mới chủ kho đã chọn." },
+    { "id": "OOS-2", "p": "KHÔNG cài bản mới lên kho tiêu thụ nào — việc nâng kit ở từng kho là vòng khác, sau khi có thẻ." },
+    { "id": "OOS-3", "p": "KHÔNG đổi thẻ kit đang ghim trên máy làm kit — việc sau mốc." },
+    { "id": "OOS-4", "p": "KHÔNG sửa ghi chú của các bản cũ." },
+    { "id": "OOS-5", "p": "KHÔNG sửa công cụ so gói của mốc 3.1.0 — mốc này so ba gói ngay trong hồ sơ của mình." },
+    { "id": "OOS-6", "p": "KHÔNG sửa chữ hợp đồng của việc đường nền (tên tệp kết quả đọc lại tả lệch mã) hay bất kỳ hồ sơ đã ký nào." },
+    { "id": "OOS-7", "p": "KHÔNG gộp hay sửa hai PR hạt giống — #82 đã gộp giữa vòng nên vào trước mốc; #83 còn mở, vào trước hay sau mốc tuỳ lúc gộp." },
+    { "id": "OOS-8", "p": "KHÔNG ghim lại hồ sơ đã cũ từ trước bản 3.4.0 mà mốc trước đã để lại." },
+    { "id": "OOS-9", "p": "KHÔNG mở hai việc kế (TC8, TC10) — chúng mở sau khi mốc cắt." }
+  ],
+  "coverage_plain": [
+    { "i": 0, "p": "Phủ theo hai trục quen của bốn mươi hai mốc trước: vật của một lần cắt số (số, câu khớp, gói đổi hay không, lớp chép CI, bản cài khớp thẻ — AC-1…AC-6, AC-9) và hành trình hồ sơ (chiến dịch ghim lại — AC-7); ô mới của mốc này là ghi chú phải nói thẳng một lỗ đã biết của chính việc trong mốc, kèm cách tránh (AC-8)." }
+  ],
+  "scope_plain": "Mốc chỉ đổi số, ghi chú phát hành, lộ trình và ghim lại bằng chứng — mọi thứ dưới đây cố ý để ngoài:",
+  "analyst_plain": "Không phép kiểm nào đo được trên bản cũ (lệnh riêng của mốc chưa có ở bản cũ) — chiều đỏ của từng lệnh ghi ở Notes hợp đồng và trong chính các ca."
+}
