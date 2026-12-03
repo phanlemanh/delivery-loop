@@ -16,7 +16,7 @@ NHOM="$1"; MOC="${2:-a31a44a73bf2add1f880300d23cf5e99d6d4d93f}"
 # Ba hồ sơ được ký trong cửa sổ v3.4.0..HEAD (Context của hợp đồng).
 CUA_SO="bo-test-im-truoc-ho-so-cua-vong duong-nen-mot-lan-cho-mot-commit luot-cham-khong-chay-lai-dieu-da-biet"
 # Hồ sơ mà làn ghim lại của mốc đã ghim (Context của hợp đồng, mục 3). Hồ sơ không ghim lại: Notes của hợp đồng.
-GHIM="${GHIM_LAI:-bo-test-im-truoc-ho-so-cua-vong duong-nen-mot-lan-cho-mot-commit luot-cham-khong-chay-lai-dieu-da-biet anh-ui-check-tren-the-ky so-gioi-han-co-nguong so-khoa-mot-nguon va-dieu-phoi-sau-dot-nen dac-ta-ux-doc-so-man doi-ten-ban-uy-quyen giam-sat-doc-ban-uy-quyen s4-scope-triage tep-chung-khong-chan-gop va-loi-dot-nen xanh-phai-duoc-chung}"
+GHIM="${GHIM_LAI:-duong-nen-mot-lan-cho-mot-commit anh-ui-check-tren-the-ky so-gioi-han-co-nguong so-khoa-mot-nguon va-dieu-phoi-sau-dot-nen dac-ta-ux-doc-so-man doi-ten-ban-uy-quyen giam-sat-doc-ban-uy-quyen s4-scope-triage tep-chung-khong-chan-gop va-loi-dot-nen xanh-phai-duoc-chung}"
 # Gói chỉ đổi số ở cửa sổ này (AC-5).
 CHI_SO="plugins/dispatch plugins/knowledge plugins/roadmap"
 DA_KY='signed-off|machine-cleared|da-cham-boi-thuc-te'

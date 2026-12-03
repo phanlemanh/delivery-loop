@@ -142,6 +142,16 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
   còn mới thì nó vẫn vào làn, làn ghim một hồ sơ còn mới không hại). Làn máy chạy MỘT lần với cờ `--tung-ho-so` tại commit
   nâng số cho mười bốn hồ sơ ấy (trừ hồ sơ mốc `release-3-4-0`). Hồ sơ làn không ghim được thì AC-7 thu lại và Notes nêu lý
   do.
+- **Hai hồ sơ ra khỏi làn — AC-7 thu về mười hai** (đo 03/12 trên `c50025c8`, lượt làn đầu tại commit nâng số):
+  `bo-test-im-truoc-ho-so-cua-vong` (E5, ca `BT5`) và `luot-cham-khong-chay-lai-dieu-da-biet` (E10, ca `LC10`) mang một
+  tiêu chí đo «diff từ gốc chung với nhánh chính tới HEAD chỉ chạm vùng của hàng». Trên nhánh mốc ca đọc diff của chính vòng
+  mốc nên đỏ («BT5 tep-doi 20 · ngoai-vung 18», «LC10 tep-doi 20 · ngoai-vung 17»); trên nhánh chính diff rỗng nên cũng đỏ
+  (`BT5` đòi ít nhất 3 tệp, `LC10` đòi diff khác rỗng). Hai hồ sơ ấy không ghim lại được ở đâu — cùng lớp với
+  `nang-repo-setup-0-10-4`, hạt giống `docs/plans/2026-11-28-hat-giong-eval-vung-vat-chan-ghim-lai.md`. Chúng ra khỏi làn
+  TRƯỚC khi làn ghi gì: làn `--tung-ho-so --write` sẽ ghi dòng `repin-do` vào sổ chạy của hồ sơ đỏ, kéo hồ sơ vào diff
+  của PR mốc và thành VIOLATION «evidence is stale» (điều 2 của hạt giống ấy). Hệ quả khai thẳng: hai trong ba hồ sơ mà mốc
+  này mang tới kho tiêu thụ đi ra với bằng chứng cũ so với HEAD của mốc — vật của chúng đã gộp và đã ký; chỉ bằng chứng là
+  chưa được chứng lại ở commit nâng số.
 - **Hồ sơ không đưa vào làn** (giữ lý do của mốc 3.4.0, không đo lại): `release-3-4-0` (hồ sơ mốc, đo một thời điểm) · 247
   hồ sơ cũ từ trước cửa sổ — `bang-chung-cu-theo-dau-vao`, `doi-soat-ban-giao` (hạt giống
   `docs/plans/2026-11-28-hat-giong-eval-vung-vat-chan-ghim-lai.md`) · `nang-repo-setup-0-10-4` (gốc ghi cứng) · hồ sơ mốc
