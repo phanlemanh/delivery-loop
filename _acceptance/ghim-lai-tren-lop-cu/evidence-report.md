@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ccabea22159944a10d5f768d5b67bd2b5d095d7c
+verified_commit: 27637a65c9e29679579d5bd249103e2b91c2795a
 human_signoff:
 ---
 
@@ -194,3 +194,7 @@ sha: 41b949dec2245c147ff1460ba6e70e41e5fbb6df · suites: 5 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-09-22, do chiến dịch ghim lại theo mốc 2.18.1 (GUIDE §7.1)
 run_id: repin-20260922T110053Z-46306
 sha: ccabea22159944a10d5f768d5b67bd2b5d095d7c · suites: 5 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-12-04, do đổi trạng thái sang machine-cleared kéo hồ sơ vào diff; paths dời sang plugins/ sau đợt dời gói 17/11
+run_id: repin-20261204T022838Z-35920
+sha: 27637a65c9e29679579d5bd249103e2b91c2795a · suites: 11 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng
