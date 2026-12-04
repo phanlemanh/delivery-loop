@@ -39,8 +39,8 @@ CI đỏ giảm, và không được thêm lượt gọi người nào.
 
 | # | Giả định | Nếu sai thì | Phép thử rẻ nhất | Trạng thái |
 |---|---|---|---|---|
-| 1 | Dựng cây gộp nhánh chính tại máy (worktree tạm hoặc `git merge-tree`) rồi chạy `PRE_MERGE_BASE=<base>` cho kết quả trùng CI | Lưới máy xanh mà CI vẫn đỏ — thêm một bước vô ích | Chạy lại đúng ba push đỏ của PR #168 qua bước mới, so với log CI đã lưu | Chưa thử |
-| 2 | Chi phí bước mới (lưới ~vài giây; suite trên cây gộp ~10 phút) nhỏ hơn một vòng CI đỏ | Người/agent bỏ qua bước vì chậm | Đo thời gian thật trên kit và một repo tiêu thụ | Chưa thử |
+| 1 | Dựng cây gộp nhánh chính tại máy (worktree tạm hoặc `git merge-tree`) rồi chạy `PRE_MERGE_BASE=<base>` cho kết quả trùng CI | Lưới máy xanh mà CI vẫn đỏ — thêm một bước vô ích | Chạy lại đúng ba push đỏ của PR #168 qua bước mới, so với log CI đã lưu | **SỐNG (đo 04/12/2026)** — thay ba push của #168 bằng mẫu rộng hơn: mọi lượt `gate` sự kiện PR 18/11→04/12 (58 PR, 138 lượt). Dựng đúng cây gộp CI đã checkout (cặp sha trong dòng «Merge <head> into <base>» của log), chạy hai bước như `gate.yml`. Đỏ: 52/52 máy cũng đỏ, tập dòng VIOLATION **trùng hệt** CI · xanh: 86/86 máy cũng xanh · 0 lỗi hạ tầng, 0 xung đột gộp. Đối chứng của bộ so: ghép lệch cặp (lượt i với phát lại của lượt i+1) chỉ khớp 7/52 — đều là hai lượt liền nhau cùng nhánh, cùng lỗi |
+| 2 | Chi phí bước mới (lưới ~vài giây; suite trên cây gộp ~10 phút) nhỏ hơn một vòng CI đỏ | Người/agent bỏ qua bước vì chậm | Đo thời gian thật trên kit và một repo tiêu thụ | **Đo một phần (04/12)** — lưới riêng (chưa có suite) trên kit: ~80 giây một lượt khi máy rảnh; trung vị 341 giây khi chạy sáu lượt song song. Ước «vài giây» ở cột 2 là sai. Chưa đo suite, chưa đo repo tiêu thụ |
 | 3 | Chỗ gắn bước là S5 SHIP của feature-loop (và lối tắt tạo PR của máy) là đủ phủ | PR mở bằng đường khác vẫn lọt | Kê mọi đường tạo PR trong SKILL/commands | Chưa thử |
 
 ## Ngưỡng chết / ngưỡng UAT
@@ -48,6 +48,7 @@ CI đỏ giảm, và không được thêm lượt gọi người nào.
 - Câu hỏi phép đo trả lời: [đề xuất] trong cửa sổ phát hành kế, bao nhiêu PR của kit có lượt push đỏ ở `gate` mà lỗi đo được bằng lưới tại máy trên cây gộp?
 - Kết quả nào là SỐNG: [đề xuất] 0 lượt đỏ loại đó trên mọi PR mở sau bản phát hành chứa bước mới; bước chạy mã thoát thật của script (không qua pipe); 0 lượt gọi người thêm
 - Kết quả nào là CHẾT: [đề xuất] ≥1 lượt đỏ loại đó mà bước mới đã chạy xanh (bước không trùng CI); hoặc bước làm tăng lượt gọi người
+- [đề xuất sau đo 04/12] **Thu hẹp «loại đó»:** cả 52 lượt đỏ đều đo được tại máy, nhưng chỉ **12 lượt / 7 PR** là bất ngờ tránh được (8 bằng chứng cũ · 1 cũ kèm chờ ký · 2 `approved_by` trống làn V · 1 PR thiếu hồ sơ). 40 lượt còn lại là trạng thái dở THEO THIẾT KẾ — PR mở khi vòng chưa chấm xong (24) hoặc đang chờ chữ ký Cổng Bằng chứng (16) — đỏ là đúng, bước mới không được tính chúng. Cả 12 lượt tránh được đều sinh từ commit vừa đẩy, **không lượt nào** do nhánh chính đổi dưới chân (cùng head, base đổi: 0) — nên chạy một lần trước mỗi push là phủ đủ. Mỗi lượt tốn 0,2–2,7 giờ tới lượt xanh kế.
 - Timebox: …
 
 ## Kết quả prototype
