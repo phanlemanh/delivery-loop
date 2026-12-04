@@ -3,14 +3,19 @@ schema_version: 1
 slug: lop-vendored-tu-xung
 feature: Lớp vendored tự xưng — tệp khai phiên bản kit kèm băm từng tệp, danh sách chép rút từ một nguồn và gồm bộ đọc bản đồ, một lệnh kiểm chạy trong CI kho, một trang nghi thức nhận bản mới
 owner: phanlemanh@gmail.com
-stage: decided              # discovery | decided | archived
-decision: build   # build | iterate | park | kill — người ký Cổng 0 điền
+stage: decided
+decision: park
 decided_by: Mạnh
-decided_at: 2026-09-19T09:29:17Z   # owner gật một chạm trong phiên 19/09 («duyệt mục tiêu 2.17.0 và gọi tên hai ô CỘNG»), máy ghi hộ
+decided_at: 2026-12-04T02:08:57Z   # chủ kho chọn «Áp ba nhóm đầu» trong phiên giám sát 04/12, máy ghi hộ
 prototype:
   base_commit:
   disposition: archive
 ---
+
+> **Xếp lại (park) 04/12 — đồng bộ với lộ trình.** Lộ trình đã đưa ô này vào mục đã bác S1 ngày 14/10
+> (`docs/plans/lo-trinh-kit.json`): «đã phủ phần lớn bởi KC1» — kiểm bản cài `kiem-ban-cai`. Còn thiếu so với ô: tệp khai
+> phiên bản kèm băm ở kho tiêu thụ, lệnh kiểm chạy trong CI kho, trang nghi thức nhận bản mới. **Ngưỡng mở lại** (chép từ
+> lộ trình): một kho tiêu thụ chạy sai bản kit mà `kiem-ban-cai` không bắt. Chữ dưới giữ nguyên.
 
 ## Vấn đề & ai gặp
 

@@ -3,11 +3,17 @@ schema_version: 1
 slug: cong-chan-theo-ho-so-khong-theo-diff
 feature: Chốt chặn trước-merge chấm MỌI hồ sơ đã arm cổng, kể cả hồ sơ PR không chạm — một vòng dở làm kẹt mọi PR khác của kho
 owner: phanlemanh@gmail.com
-stage: discovery
-decision:
-decided_by:
-decided_at:
+stage: decided
+decision: park
+decided_by: Mạnh
+decided_at: 2026-12-04T02:08:57Z   # chủ kho chọn «Áp ba nhóm đầu» trong phiên giám sát 04/12, máy ghi hộ
 ---
+
+> **Xếp lại (park) 04/12 — mặt 2 đã giải, đau của mặt 1 không còn sống.** Mặt 2 (lệch-cây theo vùng hồ sơ phủ) giải
+> bằng khoá `risk_tiers.stale_scope: paths` (2.21.0, sửa ở 2.24.0; crm đã bật). Mặt 1 còn: luật «verdict phải PASS» của
+> `pre-merge-check.sh` chưa gắn với diff, và hợp đồng chưa ký chưa có trạng thái xếp lại (hồ sơ `ho-so-nghi` để ngoài
+> phạm vi). Đo 04/12: crm không còn hồ sơ đã arm nào mang verdict khác PASS — ba hồ sơ của ca gốc đã thoát. **Ngưỡng mở
+> lại:** ≥1 PR ở một kho tiêu thụ bị chặn bởi hồ sơ dở nằm ngoài diff của nó. Chữ dưới giữ nguyên.
 
 ## Vấn đề & ai gặp
 

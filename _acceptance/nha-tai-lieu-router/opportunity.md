@@ -3,14 +3,20 @@ schema_version: 1
 slug: nha-tai-lieu-router
 feature: Nhà tài liệu khai một chỗ — repo khai «lớp vật × vòng đời → một nhà» trong khối máy đọc của docs/MAP.md, máy kiểm không hai nhà / không nhà lạ; repo mới được acceptance-init dựng bản mặc định cũng qua router; feature-loop đọc nhà thay vì đường cứng
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by:
-decided_at:     # ISO UTC
+stage: decided
+decision: park
+decided_by: Mạnh
+decided_at: 2026-12-04T02:08:57Z   # chủ kho chọn «Áp ba nhóm đầu» trong phiên giám sát 04/12, máy ghi hộ
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
 ---
+
+> **Xếp lại (park) 04/12 — vòng meta, chưa kho nào chờ.** Khối `DOC-HOMES` trong `docs/MAP.md` có (viết tay 13/09)
+> nhưng không mã nào đọc nó; phần máy (K1/K2, feature-loop đọc nhà, khuôn cho kho mới) chưa dựng, và vòng này chịu luật
+> chiều rộng (b). Hàng `luật-máy` của khối lệch sau đợt dời gói 17/11 — sửa cùng PR xếp ô này. **Ngưỡng mở lại:** chủ
+> kho gọi tên ở một mốc kho nhận, hoặc sổ lách tay của một đợt ghi ≥1 lần phiên mò tài liệu vì một vật có hai nhà. Chữ
+> dưới giữ nguyên.
 
 > Sử liệu: xếp lại 18/09 vì thiếu neo; mở lại 19/09 — neo là hồ sơ mốc 2.16.0 gọi tên ở Notes §5
 > mục 1 (owner chốt Q3 17/09). Là vòng META (không có kho chờ), nên theo luật (b) chỉ chạy ở

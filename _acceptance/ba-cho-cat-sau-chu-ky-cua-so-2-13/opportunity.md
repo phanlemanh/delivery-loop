@@ -3,14 +3,20 @@ schema_version: 1
 slug: ba-cho-cat-sau-chu-ky-cua-so-2-13
 feature: Bốn mục cho cửa sổ 2.13 — re-pin theo diff · routing-baseline không đỏ vì hồ sơ mới · dòng 1 đo tới lên-main + ship chạy nền · chiến dịch ghim lại 41 hồ sơ stale
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided
+decision: park
+decided_by: Mạnh
+decided_at: 2026-12-04T02:08:57Z   # chủ kho chọn «Áp ba nhóm đầu» trong phiên giám sát 04/12, máy ghi hộ
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
 ---
+
+> **Xếp lại (park) 04/12 — phần chính đã giải.** Fixture routing-baseline vào hạng T1 và làn ghim lại có bỏ-qua-khi-không-đổi
+> (hồ sơ `chu-ky-khong-tu-lam-hoa-cu`); ký→gộp đo được bằng `do-gop.mjs`, ba vòng của đợt `moc-c-0212` mất 11–12 phút
+> (`_acceptance/release-3-5-0/so-lieu.md`). Còn lại: nợ hồ sơ có ghim cũ tăng 41 → 231, nhưng từ mốc 3.5.0 chiến dịch ghim
+> theo cửa sổ mốc và nợ cũ khai là không chặn (`_acceptance/release-3-5-0/contract.md`). **Ngưỡng mở lại:** ≥1 PR thật bị
+> chặn bởi bằng chứng cũ của một hồ sơ ngoài cửa sổ mốc. Chữ dưới giữ nguyên.
 
 ## Vấn đề & ai gặp
 
