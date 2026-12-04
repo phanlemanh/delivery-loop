@@ -10,7 +10,7 @@ evals:
     criterion: AC-1
     executor: script
     cmd: config:executors.script.cqt_rt13
-    paths: ["scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs"]
+    paths: ["plugins/acceptance-gate/scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs"]
     expected: >-
       exit 0; stdout có `PASS: [RT13]` và câu tóm tắt chứa `park quá hạn ✓ · park chưa hạn ✗ · kill quá hạn ✓`
       — fixture park Timebox 2026-01-01 nằm ở ô done/xep-lai và mang cờ; fixture park Timebox hôm-nay+2 cùng ô,
@@ -21,7 +21,7 @@ evals:
     criterion: AC-2
     executor: script
     cmd: config:executors.script.cqt_rt13
-    paths: ["scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs"]
+    paths: ["plugins/acceptance-gate/scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs"]
     expected: >-
       exit 0; câu tóm tắt PASS của RT13 chứa `archived quá hạn ✓ · archived chưa hạn ✗` — hai fixture stage
       archived ở ô done/da-dong-ho-so, Timebox 2026-01-01 mang cờ, Timebox hôm-nay+2 không.
@@ -31,7 +31,7 @@ evals:
     criterion: AC-3
     executor: script
     cmd: config:executors.script.cqt_rt13
-    paths: ["scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs"]
+    paths: ["plugins/acceptance-gate/scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs"]
     expected: >-
       exit 0; câu tóm tắt PASS của RT13 chứa `release quá hạn ✓ · release chưa hạn ✗` — hai fixture hợp đồng
       signed-off (khuôn writer) + bằng chứng có chữ ký + uat-session verdict release + cơ hội chốt ngưỡng, ở ô
@@ -42,7 +42,7 @@ evals:
     criterion: AC-4
     executor: test
     cmd: config:executors.test.plugins
-    paths: ["scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs", "_acceptance/baseline-127-tin-hieu-phan-biet/opportunity.md"]
+    paths: ["plugins/acceptance-gate/scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs", "_acceptance/baseline-127-tin-hieu-phan-biet/opportunity.md"]
     expected: >-
       exit 0; stdout có `PASS: [RT13]` với `iii: n hồ sơ quá hạn trên cây thật` trong đó n ≥ 1 và danh sách
       tên chứa `baseline-127-tin-hieu-phan-biet` (tiền đề của ca đỏ 06/09 còn đứng); KHÔNG có dòng
@@ -53,7 +53,7 @@ evals:
     criterion: AC-5
     executor: script
     cmd: config:executors.script.cqt_rt13
-    paths: ["scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs"]
+    paths: ["plugins/acceptance-gate/scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs"]
     expected: >-
       exit 0; câu tóm tắt PASS của RT13 chứa `mutant ×3 bắt: pk-qua · ar-qua · rl-qua` — ba bản sao của bộ
       quét (chép nguyên cây scripts/ + lib/ + khuôn), mỗi bản gỡ `flags` khỏi một lối, chạy trên CÙNG fixture;
@@ -65,7 +65,7 @@ evals:
     criterion: AC-6
     executor: script
     cmd: config:executors.script.cqt_o_khong_doi
-    paths: ["scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs", "_acceptance/ra-co-ten-lam-va-trao/contract.md", "PRODUCT-MAP.md"]
+    paths: ["plugins/acceptance-gate/scripts/start-scan.mjs", "tests/plugins/ra-co-ten.test.mjs", "_acceptance/ra-co-ten-lam-va-trao/contract.md", "PRODUCT-MAP.md"]
     expected: >-
       exit 0; RT13 (ii) không in dòng `lệch` nào (stateKey từng slug bản cũ cb38ea01 = bản mới ngoài khối
       KHAC-BIET-DOC-CU); `product-map.mjs --check` in `PRODUCT-MAP.md khớp hồ sơ xưởng.`; và
