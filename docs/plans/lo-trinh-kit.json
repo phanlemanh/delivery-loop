@@ -244,9 +244,9 @@
       ]
     },
     {
-      "ten": "Mốc D — bộ test đọc từ CI (TC10): mốc riêng ngay sau Mốc C; số đặt lúc cắt",
-      "ngay": "2026-12-08",
-      "ly_do": "Hàng TC10 (DL3 nhập vào) đi mốc riêng ngay sau Mốc C — đúng câu đã ghi ở lý do của Mốc C và câu giao của vòng bo-test-doc-tu-ci. Mục thêm ở S3 của vòng ấy vì ca MC-11 đòi mọi hàng đang mở vòng thuộc một mốc. Ngày là ước, không phải hứa; số phiên bản đặt lúc cắt.",
+      "ten": "Mốc D — 3.6.0: bộ test đọc từ CI (TC10); kho nhận: Inventory (crm và Quỹ hàng chờ vòng nâng riêng — chủ kho chọn ở Cổng Phạm vi 05/12)",
+      "ngay": "2026-12-05",
+      "ly_do": "Cắt 05/12 bằng vòng release-3-6-0, sau khi TC10 gộp (PR #86, #87). Lộ trình không ghi kho nhận cho mốc này; chủ kho chọn Inventory — kho duy nhất đã nhận Mốc C. Ngày ước cũ 08/12 không phải hứa. Hàng TC10 (DL3 nhập vào) đi mốc riêng ngay sau Mốc C — đúng câu đã ghi ở lý do của Mốc C và câu giao của vòng bo-test-doc-tu-ci. Mục thêm ở S3 của vòng ấy vì ca MC-11 đòi mọi hàng đang mở vòng thuộc một mốc. Ngày là ước, không phải hứa; số phiên bản đặt lúc cắt.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [
@@ -256,7 +256,7 @@
     {
       "ten": "Mốc E — lưới chạy trước mỗi lần đẩy (C2): sau khi Mốc D đã vào một kho tiêu thụ; số đặt lúc cắt",
       "ngay": "2026-12-15",
-      "ly_do": "Mục thêm 05/12 cùng hàng C2 vì ca MC-11 đòi mọi hàng có hồ sơ đang mở thuộc một mốc — ô premerge-nhu-ci-truoc-khi-mo-pr đang ở giai đoạn cân nhắc. Chủ kho 05/12 ở phiên giám sát: «Thêm hàng», xếp sau Mốc D. Vòng C2 chỉ mở sau khi Mốc D đã cắt và một kho tiêu thụ đã cài (lý do ở ghi chú của hàng C2), và sau khi ô qua Cổng Đáng. Mốc này KHÔNG đặt thứ tự giữa C2 và TC8: TC8 chưa gắn mốc, chủ kho chưa xếp hai hàng với nhau. Ngày là ước — Mốc D ước 08/12, cộng một lần cài ở kho và một vòng T2 — không phải hứa; số phiên bản đặt lúc cắt.",
+      "ly_do": "Mục thêm 05/12 cùng hàng C2 vì ca MC-11 đòi mọi hàng có hồ sơ đang mở thuộc một mốc — ô premerge-nhu-ci-truoc-khi-mo-pr đang ở giai đoạn cân nhắc. Chủ kho 05/12 ở phiên giám sát: «Thêm hàng», xếp sau Mốc D. Vòng C2 chỉ mở sau khi Mốc D đã cắt và một kho tiêu thụ đã cài (lý do ở ghi chú của hàng C2), và sau khi ô qua Cổng Đáng. Mốc này KHÔNG đặt thứ tự giữa C2 và TC8: TC8 chưa gắn mốc, chủ kho chưa xếp hai hàng với nhau. Ngày là ước — Mốc D cắt 05/12, cộng một lần cài ở kho và một vòng T2 — không phải hứa; số phiên bản đặt lúc cắt.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [

@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 7015b67ece36e0cc8a1ce1fade53d56d36fc6fdf
+verified_commit: ca4e353cb2d6bd4d2d711ecc1621301a57d48253
 human_signoff:
 ---
 
@@ -202,3 +202,7 @@ sha: 27637a65c9e29679579d5bd249103e2b91c2795a · suites: 11 lệnh exit 0 · eva
 ### Re-pin lần 4 — 2026-12-05, do gộp nhánh chính 577a0e4f (TC10) vào nhánh PR #85 — mã TC10 chạm paths của hồ sơ
 run_id: repin-20261205T080107Z-99541
 sha: 7015b67ece36e0cc8a1ce1fade53d56d36fc6fdf · suites: 11 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng
+
+### Re-pin lần 5 — 2026-12-05, do chiến dịch ghim lại Mốc D (3.6.0) tại commit nâng số
+run_id: repin-20261205T125926Z-28592
+sha: ca4e353cb2d6bd4d2d711ecc1621301a57d48253 · suites: 11 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng
