@@ -11,7 +11,7 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>177 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>82 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
@@ -28,6 +28,10 @@ flowchart TD
 - Phép kiểm xanh-sạch đo theo vùng có cấu trúc, không quét trọn file (`phep-kiem-sach-do-theo-vung`)
 - Chạy lưới trước-merge đúng như CI — trên cây đã gộp nhánh chính, có base — TRƯỚC khi mở PR, để CI không là nơi đầu tiên phát hiện (`premerge-nhu-ci-truoc-khi-mo-pr`)
 - Răng của hồ sơ mốc phát hành neo theo lúc hồ sơ ra đời, không theo số phiên bản ở cây — để hồ sơ mốc đã ký không đỏ giả ở mốc kế (`rang-moc-neo-theo-ho-so`)
+
+## Đang làm
+
+- Phát hành kit — Mốc D, mang hồ sơ được ký sau thẻ v3.5.0 (TC10 bộ test đọc từ CI, cùng hai hồ sơ ô chờ đổi trạng thái qua PR (`release-3-6-0`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
