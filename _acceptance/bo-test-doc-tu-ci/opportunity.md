@@ -3,10 +3,10 @@ schema_version: 1
 slug: bo-test-doc-tu-ci
 feature: "Kho bật một khoá thì lượt chấm S4 không chạy bộ test tại máy: nhánh được đẩy cuối S3, CI chạy bộ test song song với lượt chấm, và thẻ Cổng Bằng chứng chỉ dựng khi lượt CI trên đúng commit đã xong, đọc kết quả ấy; kho không bật thì lượt chấm chạy như bản trước"
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-05T04:22:06Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -64,3 +64,10 @@ Vì sao: Gốc: kit/_acceptance/anh-ui-check-tren-the-ky/ — hàng AN1, dãy D1
 
 - **(a) Đánh đổi:** tốn phút CI và phụ thuộc GitHub, đổi lấy khoá s4 chỉ giữ chặng nhanh. Số của kho kit: CI trên PR đã chạy ở mỗi lần đẩy (đã tốn ~72 phút máy GitHub mỗi lượt); phần TĂNG là mỗi lượt chấm lại sau REJECT đẩy thêm một lần (+~72 phút máy GitHub, +0 phút người). Phụ thuộc GitHub: GitHub hỏng thì thẻ không dựng — đường đảo là tắt khoá (lượt chấm về như cũ). Lợi: khoá s4 giữ phần eval + hội đồng (~12–24′, ước từ lượt 72–85′ trừ ~61′ bộ test — chưa đo riêng) thay vì ~73′ mỗi lượt; trong đợt nhiều dãy, chờ khoá giảm tương ứng (dãy D1: 190′ chờ khoá). Khuyến nghị: **làm**.
 - **(b) Phần hai của DL3** — ô bằng chứng đổi tên khỏi `gate`, kéo theo luật bảo vệ nhánh từng kho (bước của chủ kho ở GitHub, khó đảo giữa chừng vì PR đang mở đổi tên ô bắt buộc). Bộ đọc của vòng này đọc TỪNG JOB bộ test nên không cần đổi tên ô để đúng. Khuyến nghị: **tách ra** — ghi hạt giống, không vào vòng này.
+
+## Quyết ở Cổng Đáng (05/12)
+
+Chủ kho gõ trong phiên của vòng: «Cổng Đáng TC10: build · (a) làm · (b) tách ra thành hạt giống · hạng T2».
+- (a) làm — nhận tốn phút CI và phụ thuộc GitHub, đổi lấy khoá s4 chỉ giữ chặng nhanh.
+- (b) phần hai của DL3 (ô bằng chứng đổi tên khỏi `gate` + luật bảo vệ nhánh từng kho) tách khỏi vòng: hạt giống `docs/plans/2026-12-05-hat-giong-o-bang-chung-doi-ten-khoi-gate.md`.
+- Hạng T2 (trần 3 lượt gọi người).
