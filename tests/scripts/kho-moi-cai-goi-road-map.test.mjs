@@ -505,7 +505,9 @@ if (want('KM-8')) {
       // tin-hieu.mjs nạp) là dòng thêm.
       ['ho-goi.cjs', /\n[^\n]*\$\{CLAUDE_PLUGIN_ROOT\}\/lib\/ho-goi\.cjs` [^\n]*/g], ['tim-skill.cjs', /\n[^\n]*\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/tim-skill\.cjs` [^\n]*/g],
       // so-khoa-mot-nguon: sổ khoá `scripts/so-khoa.cjs` mà evidence-core nạp lười để đọc tên khoá cũ.
-      ['so-khoa.cjs', /\n[^\n]*\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/so-khoa\.cjs` [^\n]*/g]];
+      ['so-khoa.cjs', /\n[^\n]*\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/so-khoa\.cjs` [^\n]*/g],
+      // bo-test-doc-tu-ci: bộ đọc khoá `scripts/doc-ci-trang-thai.cjs` mà gate-card.js và khong-can-nguoi.mjs nạp.
+      ['doc-ci-trang-thai.cjs', /\n[^\n]*\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/doc-ci-trang-thai\.cjs` [^\n]*/g]];
     // goi-cheo-loi-dieu-phoi (đường C): ba dòng hộp thư THAY ba dòng điều phối — gỡ dòng mới ở bản đang kiểm, dòng cũ ở bản gốc,
     // mỗi dòng đúng một lần.
     const DONG_THAY = ['hinh-dang.mjs', 'cau-hinh.mjs', 'dot.mjs'].map(f => [f, new RegExp(String.raw`\n[^\n]*\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/hop-thu\/${f.replace(/\./g, '\\.')}\` [^\n]*`, 'g'),
