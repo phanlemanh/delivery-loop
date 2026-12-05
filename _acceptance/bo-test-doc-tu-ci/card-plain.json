@@ -1,0 +1,39 @@
+{
+  "feature_plain": "Kho bật một khoá thì lượt chấm không còn chạy bộ test tại máy: CI của PR chạy bộ test song song, và thẻ ký chỉ dựng khi đã đọc kết quả CI trên đúng commit lượt chấm; kho không bật thì mọi thứ như cũ.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ giữ nguyên từng byte cho kho không bật khoá (hay khai danh sách rỗng): tệp chuẩn bị lượt chấm, danh sách lệnh, thẻ ký và bước máy tự thông đều giống bản trước."},
+    {"id": "AC-2", "p": "Sẽ rút các bộ test đã khai khỏi lượt chấm, nên không tác tử nào chạy chúng tại máy; khai sai khuôn thì dừng ngay và gọi tên dòng sai."},
+    {"id": "AC-3", "p": "Sẽ đẩy nhánh và mở PR nháp ngay cuối bước code (nếu chưa có PR), để CI bắt đầu chạy song song với lượt chấm; bước chuyển PR sẵn sàng ở cổng ký giữ như cũ."},
+    {"id": "AC-4", "p": "Sẽ ghi bộ test xanh kèm mã lượt CI khi mọi ô bộ test đã khai xanh, kể cả khi ô chờ ký của CI đang đỏ; chữ «xanh» trên thẻ đọc từ kết quả từng bộ test, không từ việc đã có mã lượt."},
+    {"id": "AC-5", "p": "Sẽ đổi kết quả lượt chấm thành TRẢ LẠI khi một ô bộ test của CI đỏ, gọi tên ô và bộ test đỏ ở cả dòng in, báo cáo lẫn thẻ."},
+    {"id": "AC-6", "p": "Sẽ không dựng thẻ ký và không cho máy tự thông khi lượt CI trên đúng commit chưa xong, dù có lượt xanh trên commit khác; in một dòng đang chờ commit nào."},
+    {"id": "AC-7", "p": "Sẽ đọc lượt CI đã xong mới nhất khi cùng commit có hai lượt."},
+    {"id": "AC-8", "p": "Sẽ chặn (không tính xanh) khi ô bộ test bị bỏ qua, bị huỷ hoặc không tìm thấy; thẻ ghi «chưa đọc được» kèm tên bộ test, và bước đọc CI không bao giờ nâng kết quả lên."},
+    {"id": "AC-9", "p": "Sẽ chứng phép đo biết đỏ: phá bảy chỗ của vật trong bản sao, mỗi lần ca tương ứng phải đỏ đúng thông điệp, bản nguyên vẹn xanh trước."},
+    {"id": "AC-10", "p": "Sẽ bật khoá cho chính kho kit: mười bộ test khớp ô CI thật của một lượt PR xanh, bộ kiểm bản cài mốc ở lại máy, và hướng dẫn vòng lặp có đủ lệnh đẩy, lệnh đọc CI cùng trần chờ."},
+    {"id": "AC-12", "p": "Sẽ chờ CI ngoài khoá lượt chấm: trong đợt nhiều dãy, bước đọc CI tự từ chối khi dãy mình còn giữ khoá, để các dãy khác không phải xếp hàng chờ."}
+  ],
+  "wont_do": [
+    {"id": "AC-11", "p": "Sẽ KHÔNG chờ mãi khi commit lượt chấm chưa lên PR: báo ngay một dòng «chưa lên PR» thay vì chờ một lượt CI không bao giờ tới."},
+    {"id": "OOS-1", "p": "Không đổi tên ô chờ ký của CI và luật bảo vệ nhánh — đã tách ra hạt giống ở Cổng Đáng."},
+    {"id": "OOS-2", "p": "Không bật khoá ở crm, Quỹ hàng, Inventory — để vòng nâng kit của từng kho."},
+    {"id": "OOS-3", "p": "Không tự quay về chạy bộ test tại máy khi GitHub hỏng — đường lui là tắt khoá một dòng."},
+    {"id": "OOS-4", "p": "Không đổi làn ghim lại và đường nền hạ tầng — chúng vẫn chạy bộ test tại máy."}
+  ],
+  "scope_plain": "Bốn việc để ngoài vòng này, mỗi việc có chỗ của nó:",
+  "coverage_plain": [
+    {"i": 0, "p": "Khoá vắng, rỗng, khai đúng, khai sai, khai một phần — mỗi trạng thái có tiêu chí (AC-1 giữ nguyên, AC-2 rút lệnh, AC-10 kho kit)."},
+    {"i": 1, "p": "Mọi trạng thái của lượt CI trên commit: chưa có (chưa lên PR hay đã lên), đang chạy, xanh, đỏ, chỉ ô chờ ký đỏ, hai lượt, lượt của commit khác (AC-4 tới AC-7, AC-11)."},
+    {"i": 2, "p": "Mọi kết cục của một ô: xanh, đỏ, bỏ qua, huỷ, không khớp (AC-4, AC-5, AC-8)."},
+    {"i": 3, "p": "Mọi điểm của vòng mà việc này chạm: cuối bước code, chuẩn bị lượt chấm, lượt chấm, sau lượt chấm khi còn giữ hay đã nhả khoá, thẻ ký, bước máy tự thông (AC-1 tới AC-4, AC-6, AC-12)."},
+    {"i": 4, "p": "Phép đo biết đỏ — AC-9 phá bảy chỗ."},
+    {"i": 5, "p": "Để sau: làn ghim lại đọc CI và bật khoá ở ba kho kia. Không bao giờ: tự quay về chạy tại máy khi GitHub hỏng."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Lựa chọn «mở PR sẵn sàng ngay» ghi là máy quyết, nhưng ở kho kit PR nháp vẫn có CI — đây là đánh đổi lộ PR sớm cho người duyệt và bot, chỉ anh quyết. Đã chuyển thành câu Hỏi-3; máy khuyên nháp, thiết kế và tiêu chí viết theo lối nháp."},
+    {"i": 1, "p": "Thẻ có thể in «xanh» khi CI đỏ, vì nó chỉ nhìn việc đã có mã lượt. Đã sửa: thẻ đọc màu từ kết quả từng bộ test; ba tiêu chí và hai phép đo thêm vế thẻ; thêm một nhát phá cho đúng lỗi này."},
+    {"i": 2, "p": "Lời hứa «chờ CI ngoài khoá lượt chấm» không có tiêu chí, chỉ có chữ hướng dẫn. Đã thêm AC-12: bước đọc CI tự từ chối khi dãy còn giữ khoá, có đối chứng."},
+    {"i": 3, "p": "Commit lượt chấm chưa lên PR thì máy chờ mãi không gọi người. Đã thêm AC-11 (báo «chưa lên PR») và trần chờ: hai lần chờ hết hạn liền thì dừng gọi người."},
+    {"i": 4, "p": "Kho không bật khoá chưa được chứng là bước máy tự thông vẫn như cũ, và khai danh sách rỗng chưa được thử. Đã thêm hai vế vào AC-1 và một nhát phá cho chốt của bước máy tự thông."}
+  ]
+}

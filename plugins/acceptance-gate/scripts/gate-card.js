@@ -488,6 +488,19 @@ if (!gate) {
   else gate = report.trim() ? '2' : '1';
 }
 
+// <<<CHOT-DOC-CI — hồ sơ bo-test-doc-tu-ci. Kho khai `feature_loop.suites_from_ci` thì thẻ Cổng Bằng chứng của hồ sơ
+// đang trình ký chỉ dựng khi `doc-ci.mjs` đã đọc lượt CI trên ĐÚNG commit lượt chấm; màu dòng bộ test suy từ run-log.
+// Một bộ đọc với bước máy đã thông (`doc-ci-trang-thai.cjs`). Kho không khai → `{ bat: false }`, thẻ không đổi một byte.
+// Không bắt lỗi: tệp vắng (bản cài đời trước) → không có khoá để đọc; tệp có mà nạp hỏng → thẻ dừng ồn, không im lặng
+// bỏ chốt «chờ lượt CI» (mục Ngoài-5 lượt 1).
+const DOC_CI = fs.existsSync(path.join(__dirname, 'doc-ci-trang-thai.cjs')) ? require('./doc-ci-trang-thai.cjs') : null;
+const ttCi = DOC_CI && gate === '2' && /^(implemented|verified)$/i.test(status)
+  ? DOC_CI.trangThaiCi({ configText: read(path.join(root, '_acceptance', 'config.yaml')), reportText: report, runLogText: read(path.join(dir, 'run-log.jsonl')), core: evidenceCore })
+  : { bat: false };
+const khoiDocCi = () => `<div data-khoi="doc-ci"><div class="lab">Bộ test chạy trên CI</div><div class="grp gnot"><p class="li">${esc(DOC_CI.dongThe(ttCi))}</p></div></div><!--/doc-ci-->`;
+if (ttCi.bat && ttCi.cho) { process.stderr.write(`gate-card: chờ lượt CI — ${ttCi.cho}\n`); process.exit(2); }
+// CHOT-DOC-CI>>>
+
 // <<<QUET-HO-SO — MỘT lượt gọi bộ quét cho cả hai nhánh cổng, nhớ kết quả (ha-tang-khong-dot-luot
 // AC-7). Trước vòng, chỉ nhánh Cổng 2 hỏi bộ quét, nên hồ sơ đã khép mà không có evidence-report.md
 // rơi vào Cổng 1 và vẫn bị hỏi «duyệt hay sửa» (crm 2/7 thẻ hồ sơ khép, 22/09).
@@ -1438,7 +1451,7 @@ const yDinh = (() => {
   const dong = section(t, 'Vấn đề & ai gặp').filter(l => l.trim());
   return { feature: unquote(frontmatter(t).feature || ''), dong: dong.slice(0, Y_DINH_MAX), cat: dong.length > Y_DINH_MAX };
 })();
-if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 2, ...khongDocJson(), ...(capBiThay.length ? { bi_thay: capBiThay } : {}), ...(coKhoiBang ? { bang_dieu_kien: { chua_dat: nhomBang.chuaDat, da_khai: nhomBang.daKhai } } : {}), feature, tier, verdict, approvable, one_shot: oneShotG2, routing: { hoi: routingHoi, bao: routingBao }, decisions: decisions.map(d => ({ id: d.id, gwt: d.q, rationale: d.why })), scope: oos, analyst: '', out_of_contract: { present: ooc.present, findings: ooc.findings, unclassified: ooc.unclassified, cluster: ooc.cluster, suspect_empty: ooc.suspect_empty, dinh_tuyen_may: dinhTuyenMay }, decisions_approved: decsApproved.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, decision: e.decision, impact: e.impact })), decisions_provisional: decsProvisional.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, ui_observed: uiObserved2, chot_may: { ac_khong: cm.ac_khong, ac_khong_mo: cm.ac_khong_mo, touched: cm.touched, ...(cm.do_san ? { do_san: cm.do_san } : {}) }, thuoc_vat: thuocVat, ...(doiChung ? { doi_chung: doiChung } : {}), canh_gay: { trangThai: cg.trangThai, round: cg.round, muc: cg.muc, lech: cg.lech, daThuLai: cg.daThuLai, ...(cg.cay ? { cay: cg.cay } : {}) }, y_dinh: yDinh, luat: luatG2 ? luatG2.khoa : { co_tep: false }, ...(LR ? { loi_ra: LR } : {}), ...(mangSangIds.length ? { mang_sang: { n: mangSangIds.length, ids: mangSangIds } } : {}), ...(trongHopDongVua.length ? { trong_hop_dong_vua: trongHopDongVua } : {}), ...(coVang.pathsVang.length ? { paths_vang: coVang.pathsVang } : {}), ...(coVang.mergeBase.length ? { merge_base_tu_tinh: coVang.mergeBase } : {}) }, null, 2), 0); }
+if (EXTRACT) { return ghiRoiThoat(JSON.stringify({ gate: 2, ...khongDocJson(), ...(capBiThay.length ? { bi_thay: capBiThay } : {}), ...(coKhoiBang ? { bang_dieu_kien: { chua_dat: nhomBang.chuaDat, da_khai: nhomBang.daKhai } } : {}), feature, tier, verdict, approvable, one_shot: oneShotG2, routing: { hoi: routingHoi, bao: routingBao }, decisions: decisions.map(d => ({ id: d.id, gwt: d.q, rationale: d.why })), scope: oos, analyst: '', out_of_contract: { present: ooc.present, findings: ooc.findings, unclassified: ooc.unclassified, cluster: ooc.cluster, suspect_empty: ooc.suspect_empty, dinh_tuyen_may: dinhTuyenMay }, decisions_approved: decsApproved.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, decision: e.decision, impact: e.impact })), decisions_provisional: decsProvisional.filter(e => !coBaVe(e)).map(e => ({ id: e.id, key: decKey(e), type: e.type, stage: e.stage, decision: e.decision, impact: e.impact })), decisions_broken: ledger.broken, ui_observed: uiObserved2, chot_may: { ac_khong: cm.ac_khong, ac_khong_mo: cm.ac_khong_mo, touched: cm.touched, ...(cm.do_san ? { do_san: cm.do_san } : {}) }, thuoc_vat: thuocVat, ...(doiChung ? { doi_chung: doiChung } : {}), canh_gay: { trangThai: cg.trangThai, round: cg.round, muc: cg.muc, lech: cg.lech, daThuLai: cg.daThuLai, ...(cg.cay ? { cay: cg.cay } : {}) }, y_dinh: yDinh, luat: luatG2 ? luatG2.khoa : { co_tep: false }, ...(LR ? { loi_ra: LR } : {}), ...(mangSangIds.length ? { mang_sang: { n: mangSangIds.length, ids: mangSangIds } } : {}), ...(trongHopDongVua.length ? { trong_hop_dong_vua: trongHopDongVua } : {}), ...(coVang.pathsVang.length ? { paths_vang: coVang.pathsVang } : {}), ...(coVang.mergeBase.length ? { merge_base_tu_tinh: coVang.mergeBase } : {}), ...(ttCi.bat ? { doc_ci: { mau: ttCi.mau, id: ttCi.id, sha: ttCi.sha, khoa_do: ttCi.khoaDo, khoa_chua: ttCi.khoaChua, dong: DOC_CI.dongThe(ttCi) } } : {}) }, null, 2), 0); }
 
 const featurePlain = pl.feature_plain || feature;
 const plainDec = id => ((pl.decisions && pl.decisions.find(x => x.id === id)) || {}).q;
@@ -1473,7 +1486,7 @@ if (!approvable) {
   else notes.push(['fred', 'Verdict "' + esc(verdict || '—') + '" không phải PASS/PENDING-JUDGMENT — không ký ở thẻ này.']);
   P.push(`<div class="gc"><div class="card">
 <div class="h"><div><div class="ft">${esc(featurePlain)}</div><div class="sub">Cổng 2 · ${tier === 'T3' ? 'tier T3 · ' : ''}CHƯA ký được</div></div><span class="chip ${ch.c}">${esc(ch.t)}</span></div>
-<div class="lab">Vì sao chưa ký được</div>${notes.map(([c, t]) => `<div class="flag ${c}">${t}</div>`).join('')}
+<div class="lab">Vì sao chưa ký được</div>${notes.map(([c, t]) => `<div class="flag ${c}">${t}</div>`).join('')}${ttCi.bat ? khoiDocCi() : ''}
 ${LR ? LRM.khoiHtml(LR, esc) : `<div class="lab">👉 VIỆC CỦA ANH</div><div class="grp gnot"><p class="li">không cần làm gì — ${cg.trangThai === 'lech' ? 'máy chấm lại lượt mới; thước đổi giữa lượt nên lượt này không dùng được' : cg.trangThai === 'cay-doi' ? 'máy hoàn lại thay đổi lạ rồi chấm lại cùng vòng — không đếm vào trần' : cg.trangThai === 'chet-lan-dau' ? 'máy thử lại lượt chấm một lần' : verdict === 'REJECT' ? 'máy đang quay lại sửa code rồi tự chấm vòng mới' : verdict === 'BLOCKED' ? 'máy đang khắc phục nguyên nhân kẹt rồi chạy lại vòng chấm' : 'máy phải chạy lại vòng chấm để có kết luận đọc được'}; thẻ này chỉ báo trạng thái. Khi máy cần bạn quyết, nó hỏi bằng tin nhắn riêng.</p></div>`}
 ${khoiKhongDoc()}<div class="foot"><span class="rev">↻ Trả lại → quay về code; trạng thái này không có nút ký.</span><div class="btns"><button class="b no">Quay về code</button></div></div>
 </div></div>`);
@@ -1536,6 +1549,7 @@ if (ooc.unclassified) {
     + (thuocVat && !thuocVat.hong ? `<p class="li">Vật +${thuocVat.vat[0]}/−${thuocVat.vat[1]} · thước +${thuocVat.thuoc[0]}/−${thuocVat.thuoc[1]} · nhát sửa thước ${thuocVat.nhat} (lẫn ${thuocVat.lan})</p>` : '')
     + `</div>`);
 }
+if (ttCi.bat) P.push(khoiDocCi());
 if (coKhoiBang) P.push(khoiBangDK());
 if (trongHopDongVua.length) P.push(`<div data-khoi="trong-hop-dong"><div class="lab">Trong hợp đồng — còn ${trongHopDongVua.length} lỗi máy không tự trả lại (chỉ lỗi mức nặng mới kéo phán quyết về trả lại)</div><div class="grp gnot">${trongHopDongVua.map(m => `<p class="li">${esc(m.title)}${m.file ? ` · <code>${esc(m.file)}</code>` : ''}${m.ac ? ` · ${esc(m.ac)}` : ''}</p>`).join('')}</div></div><!--/trong-hop-dong-->`);
 if (mangSangIds.length && !coBang) P.push(`<div class="flag fwarn">${mangSangIds.length} eval mang kết quả từ lượt trước — lượt này không chạy lại: ${esc(mangSangIds.join(', '))}</div>`);

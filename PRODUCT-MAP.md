@@ -13,7 +13,7 @@ flowchart TD
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>2 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>175 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>81 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>82 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
 
@@ -53,6 +53,7 @@ flowchart TD
 - Chủ kho khai chính sách một lần khi mở chiến dịch; máy tự dời hàng khớp chính sách — báo trước một nhịp, ghi sổ — và chủ kho trả lại hay ghim một hàng bằng một lệnh, còn tệp lộ trình giữ nguyên định dạng, thứ tự và mọi khoá lạ (`ap-chinh-sach-lo-trinh`)
 - Bước chấm khuôn hiểu mục ngoai_le không có khoi là tệp rời nhóm — tệp ấy không thuộc nhóm, nên không bị chấm lệch hay nợ cũ theo nhóm ấy (`ban-do-khuon-roi-nhom`)
 - Mỗi kho khai các luật sản phẩm của mình trong một tệp; luật được nạp lúc viết đặc tả, và vòng nào phạm luật thì thẻ cổng nêu tên luật đó (`bat-bien-san-pham`)
+- Bộ test đọc từ CI — kho khai khoá thì lượt chấm S4 không chạy các khoá bộ test đã khai tại máy, một bước sau lượt chấm đọc kết quả từng job CI trên đúng commit; thẻ Cổng Bằng chứng chỉ dựng khi đã đọc; kho không khai chạy như bản trước từng byte (`bo-test-doc-tu-ci`)
 - Bộ test mà lượt chấm S4 chạy không đổi kết quả khi chỉ hồ sơ của vòng đang chấm đổi — bài quét hồ sơ thật bỏ qua báo cáo cũ của hồ sơ chưa chấm xong, và vẫn quét hồ sơ ấy ngay khi nó mang báo cáo hiện hành (`bo-test-im-truoc-ho-so-cua-vong`)
 - Bước lên thiết kế không dừng hỏi người — lựa chọn có căn cứ máy tự quyết và ghi sổ kèm căn cứ, câu chỉ người biết hoặc khó-đảo lên thẻ Cổng Phạm vi thành câu hỏi, và máy tự quyết một câu chỉ-người-biết thì đỏ (`buoc-len-thiet-ke-khong-hoi`)
 - Bộ xếp căn cứ của bước thiết kế chạy được ở mọi kho tiêu thụ, lỗi không chạy được không bị đọc thành sổ đỏ, và thẻ Cổng Phạm vi in đủ quyết gì — vì sao — sai thì tốn gì cho mọi lựa chọn bước thiết kế (`can-cu-s1-chay-moi-kho`)

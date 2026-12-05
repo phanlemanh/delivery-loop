@@ -218,7 +218,11 @@ function so(khong, co, ten, dauSong) {
   // 21 từ 18/10 (cùng hồ sơ, sau lượt chấm 1): thêm plugins/feature-loop/scripts/giu-tuoi.mjs — chỉ lấy dòng `kind: repin-do` có
   // `lan_id` đúng lượt ghim của nó (dòng hỏng bỏ) và NỐI một dòng `kind: nen-do`. Dòng `kind: finding` không vào nhánh nào;
   // chiều im đo ở GT3 (sổ chạy của kho thử có sẵn dòng kind khác, lệnh chỉ thêm đúng một dòng nen-do).
-  const BO_DOC_KHAI = 21;
+  // 22 từ 05/12 (hồ sơ bo-test-doc-tu-ci): thêm plugins/feature-loop/scripts/doc-ci.mjs — đọc run_id của dòng `SUITE-` để không
+  // ghi trùng (dòng hỏng bỏ) và NỐI một dòng `SUITE-<khoá>` mỗi khoá đọc từ CI. Dòng `kind: finding` không có `run_id` mang
+  // tiền tố `ci-` nên không vào tập chống trùng; chiều im đo ở DC4 (sổ chạy của kho mẫu có sẵn dòng của lượt chấm, lệnh chỉ
+  // thêm đúng một dòng mỗi khoá) của tests/workflows/doc-ci.test.mjs.
+  const BO_DOC_KHAI = 22;
   const goc = path.join(ROOT);
   const quet = (d) => execFileSync('bash', ['-c',
     `grep -rl "run-log.jsonl" "${d}/plugins/acceptance-gate/scripts" "${d}/plugins/acceptance-gate/lib" "${d}/plugins/acceptance-gate/hooks" "${d}/plugins/feature-loop/scripts" 2>/dev/null | wc -l`],

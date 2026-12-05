@@ -1,0 +1,150 @@
+schema_version: 1
+feature_slug: bo-test-doc-tu-ci
+# Ca đo DC1–DC9 sống ở tests/workflows/doc-ci.test.mjs (tên ca = tên AC; tệp chạy trong khoá bộ test `workflows`, nên thước
+# ở cùng nhà với vật). DC10 đọc kho kit thật và lượt CI thật nên sống ở rang/kho-kit.mjs. Lệnh riêng của hồ sơ (LENH-HO-SO):
+# rang/chay.sh <ca,…> chạy đúng các ca ấy và đỏ khi thiếu dòng «PASS: [<ca>]» của từng ca. Kho mẫu do mã sinh trong thư mục
+# tạm; `gh` giả là một tệp node do ca sinh, đặt đầu PATH, đọc kịch bản từ biến DOC_CI_GH_KICH_BAN và ghi mỗi lời gọi vào
+# DOC_CI_GH_NHAT_KY; tác tử giả qua tests/workflows/harness.mjs; đường dẫn suy từ vị trí tệp ca. «Gốc vòng» = merge-base với
+# nhánh chính, mã ở gốc vòng lấy bằng `git archive <gốc> plugins` vào thư mục tạm (trọn thư mục, không danh sách tay).
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC1
+    paths: [plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/scripts/khong-can-nguoi.mjs, tests/workflows/doc-ci.test.mjs, tests/workflows/harness.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC1]" và dòng "DC1 args giong · dryRun giong · the giong · may-thong giong · rong 4/4 giong";
+      mỗi vế so BYTE bản do mã ở gốc vòng sinh với bản do mã của cây sinh trên CÙNG kho mẫu không khai khoá (tệp args bỏ đúng
+      hai trường generated_at, invokedAt trước khi so; danh sách lệnh dryRun so sau JSON.stringify; HTML thẻ so nguyên văn;
+      làn V so mã thoát + stdout + stderr của khong-can-nguoi.mjs không --write); «rong 4/4» = kho mẫu khai
+      `suites_from_ci: []` cho bốn vế cùng giống gốc vòng. Đối chứng dương trong ca: kho mẫu khai khoá thì vế args KHÁC (ca in
+      "args khac khi khai"). Chiều đỏ: AC-9.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC2
+    paths: [plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/doc-ci.test.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC2]" và dòng "DC2 suite c · tu-ci a,b · goi 0 · sai-khuon 2/2"; «suite c» = suiteCommands của
+      args đúng một phần tử là lệnh của khoá c; «tu-ci a,b» = suitesFromCi mang khoá a, b theo thứ tự khai, mỗi phần tử có cmd
+      và mẫu job đúng như cấu hình; «goi 0» = lượt chấm giả (harness) không có lời gọi tác tử nào nhãn chứa lệnh của a hay b,
+      trong khi có đúng một lời gọi cho lệnh c (đối chứng dương); «sai-khuon 2/2» = hai cấu hình sai (dòng chỉ có khoá; khoá
+      không nằm trong suite_keys) mỗi cái làm s4-args thoát 2, stderr gọi nguyên văn dòng sai, tệp --out không tồn tại.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC3
+    paths: [plugins/feature-loop/scripts/pr-san-sang.mjs, tests/workflows/doc-ci.test.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC3]" và dòng "DC3 chua-co-pr day+create-draft · ready 0 · da-co-pr day · create 0 · ready 0 ·
+      cong2 giong-goc"; đếm từ nhật ký gh giả và nhật ký git push của remote trần trong thư mục tạm: không PR → đúng một lần đẩy
+      tới remote và một `gh pr create` mang `--draft`, không `gh pr ready`; đã có PR nháp → đúng một lần đẩy, không create,
+      không ready; «cong2 giong-goc» = bước Cổng 2 (`prSanSang` không chiXet, hồ sơ verified) cho nhật ký gh giống byte bản ở
+      gốc vòng trên cùng kịch bản.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC4
+    paths: [plugins/feature-loop/scripts/doc-ci.mjs, plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/scripts/doc-ci-trang-thai.cjs, tests/workflows/doc-ci.test.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC4]" và dòng "DC4 thoat 0 · suite 2/2 ma 0 · ci_run khop · recheck xanh · the in luot · chi-gate-do xanh";
+      «suite 2/2 ma 0» = run-log có đúng một dòng SUITE-a và một SUITE-b, exit_code 0, ci_run_id bằng id lượt giả, ci_sha bằng sha
+      lượt chấm; «ci_run khop» = frontmatter báo cáo `ci_run: <id> <sha>` và mọi run_id của khối bộ test có trong run-log;
+      «recheck xanh» = recheck-evidence.cjs của cây thoát 0 trên hồ sơ mẫu sau khi ghi; «the in luot» = HTML thẻ Cổng Bằng chứng
+      chứa "Bộ test đọc từ CI: xanh · lượt <id>"; «chi-gate-do xanh» = kịch bản thứ hai: kết luận cả lượt `failure`, ô `gate`
+      (không khai) đỏ, ô đã khai xanh → vẫn thoát 0.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC5
+    paths: [plugins/feature-loop/scripts/doc-ci.mjs, tests/workflows/doc-ci.test.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0 (mã 1 là của doc-ci bên trong ca); stdout có "PASS: [DC5]" và dòng "DC5 thoat 1 ·
+      goi-ten «tests · b» b · SUITE-b ma 1 · verdict PASS→REJECT · the do b · the khong-xanh"; dòng doc-ci in và khối báo cáo
+      đều chứa tên ô đỏ và khoá b (so cả hai, không chỉ một); báo cáo mẫu trước khi chạy mang verdict PASS; HTML thẻ có dòng
+      «Bộ test đọc từ CI: đỏ» chứa «b» và KHÔNG chứa «Bộ test đọc từ CI: xanh» (đối chứng dương: E4 cùng bộ dựng thẻ in xanh).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC6
+    paths: [plugins/feature-loop/scripts/doc-ci.mjs, plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/scripts/khong-can-nguoi.mjs, plugins/acceptance-gate/scripts/doc-ci-trang-thai.cjs, tests/workflows/doc-ci.test.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC6]" và dòng "DC6 cho 3 · khong-ghi · the 2 · may-thong 2 · doi-chung 0/0/0"; «cho 3» = doc-ci
+      thoát 3 với `--cho 0`, stdout một dòng chứa «đang chờ lượt CI trên <sha7>»; «khong-ghi» = băm run-log và báo cáo trước/sau
+      bằng nhau; «the 2» = gate-card thoát 2, stderr chứa «gate-card: chờ lượt CI» và sha7; «may-thong 2» = khong-can-nguoi.mjs
+      thoát 2; lượt xanh trên sha KHÁC có trong kịch bản suốt ca; «doi-chung 0/0/0» = thêm lượt xong xanh trên đúng sha thì
+      doc-ci thoát 0, rồi thẻ thoát 0, làn V thoát 0.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC7
+    paths: [plugins/feature-loop/scripts/doc-ci.mjs, tests/workflows/doc-ci.test.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC7]" và dòng "DC7 do-roi-xanh 0 moi · xanh-roi-do 1 moi · dang-chay-moi 0 cu"; ma trận ba kịch
+      bản viết trước trong tệp ca, số assert = 3; mỗi kịch bản so mã thoát VÀ ci_run_id của dòng SUITE- với id lượt mong đợi.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC8
+    paths: [plugins/feature-loop/scripts/doc-ci.mjs, tests/workflows/doc-ci.test.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC8]" và dòng "DC8 skipped 4 · cancelled 4 · khong-khop 4 · ma0 0 · BLOCKED 3/3 · the chua-doc 3/3 ·
+      khong-nang 1"; ba kịch bản viết trước; mỗi cái doc-ci thoát 4, stdout gọi tên khoá và mẫu, không dòng SUITE- mã 0 cho khoá
+      ấy, verdict BLOCKED, HTML thẻ có «Bộ test đọc từ CI: chưa đọc được» chứa tên khoá và KHÔNG chứa «Bộ test đọc từ CI: xanh»;
+      «khong-nang» = báo cáo mẫu đã REJECT, ô xanh hết → verdict vẫn REJECT.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC9
+    paths: [plugins/feature-loop/scripts/doc-ci.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/acceptance-gate/scripts/gate-card.js, plugins/acceptance-gate/scripts/khong-can-nguoi.mjs, plugins/acceptance-gate/scripts/doc-ci-trang-thai.cjs, tests/workflows/doc-ci.test.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC9]" và dòng "DC9 nhat 7/7 do · doi-chung 7/7 xanh"; ma trận bảy nhát viết trước (bỏ lọc sha ·
+      chọn lượt đầu · đọc kết luận cả lượt · gỡ chốt thẻ · gỡ chốt làn V · thẻ suy xanh từ ci_run · gỡ bước rút lệnh),
+      mỗi nhát sửa một bản sao `git archive HEAD plugins`
+      bằng thay chuỗi có ghim (thay thất bại → ca đỏ «tiêm không trúng»), chạy đúng ca đích trên bản sao và đòi ca ĐỎ với thông
+      điệp ghim của ca đích; bản sao chưa tiêm chạy cùng ca phải XANH trước mỗi nhát.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: node _acceptance/bo-test-doc-tu-ci/rang/kho-kit.mjs
+    paths: [_acceptance/config.yaml, .github/workflows/gate.yml, plugins/feature-loop/skills/feature-loop/SKILL.md, plugins/feature-loop/scripts/doc-ci.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC10]" và dòng "DC10 khoa 10/10 khop · thieu 0 · ngoai kiem_ban_cai_moc · skill DOC-CI truoc verified · tran 2";
+      đọc cấu hình bằng bộ đọc của doc-ci (`--kiem-khop <id>`), id = lượt `gate` sự kiện pull_request kết luận success mới nhất
+      (gh thật); mỗi khoá khai khớp ≥ 1 ô; thiếu = khoá suite_keys chưa khai ngoài kiem_ban_cai_moc; khối DOC-CI của SKILL chứa
+      `doc-ci.mjs --write` và `--cuoi-s3`, và vị trí khối đứng trước dòng «set contract `status: verified`» của mục S4; «tran 2»
+      = khối chứa câu trần chờ (hai lần thoát 3 liền → BLOCKED). Vế skill đo chữ hướng dẫn — có chủ đích: bất biến «ngoài khoá»
+      do vật giữ ở E12, ở đây chỉ đo chỗ đặt lệnh. Không đọc được gh → thoát 2 «không đọc được ở đây» (không phải xanh).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-11
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC11
+    paths: [plugins/feature-loop/scripts/doc-ci.mjs, tests/workflows/doc-ci.test.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC11]" và dòng "DC11 khong-pr 4 · pr-dau-khac 4 · khong-ghi 2/2 · doi-chung pr-dau-dung 3";
+      ma trận ba kịch bản viết trước (gh giả: không lượt nào trên sha; `gh pr view` lỗi không có PR / trả headRefOid khác sha /
+      trả headRefOid bằng sha); hai ca đầu doc-ci thoát 4, stdout chứa «sha <sha7> chưa lên PR», băm run-log và báo cáo
+      trước/sau bằng nhau; ca đối chứng thoát 3 với «đang chờ lượt CI trên <sha7>».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-12
+    executor: test
+    cmd: bash _acceptance/bo-test-doc-tu-ci/rang/chay.sh DC12
+    paths: [plugins/feature-loop/scripts/doc-ci.mjs, plugins/feature-loop/scripts/trong-dot.mjs, tests/workflows/doc-ci.test.mjs, _acceptance/bo-test-doc-tu-ci/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [DC12]" và dòng "DC12 giu-khoa 2 · gh 0 · khong-ghi · doi-chung trong 0/khac 0/ngoai-dot 0";
+      kho mẫu dựng một đợt giả do mã sinh (symlink `.acceptance-runs/dieu-phoi-hien-tai` tới thư mục đợt tạm có
+      `loi/dieu-phoi.mjs` in JSON `tho` mang `thu_muc`, `day`) và `khoa/s4/chu.json` ghi `phien` = dãy của phiên → doc-ci thoát 2,
+      stderr chứa «đang giữ khoá s4», nhật ký gh giả rỗng, băm run-log và báo cáo không đổi; đối chứng: tệp khoá trống, ghi dãy
+      khác, và kho không có đợt → mỗi ca doc-ci gọi gh (nhật ký ≥ 1 dòng) và thoát 0 trên kịch bản xanh.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

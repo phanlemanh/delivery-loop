@@ -491,6 +491,43 @@ Cả ba đều tuỳ chọn. Kho không khai gì thì args và lượt chấm gi
   ghi `carry_inputs_hash`. Giới hạn: phép đo phụ thuộc thứ ngoài tệp đã khai và ngoài phiên bản Node thì mang xanh cũ sang
   — lưới là làn ghim lại, nơi eval máy luôn chạy thật.
 
+### Bộ test đọc từ CI (khoá `feature_loop.suites_from_ci`, hồ sơ bo-test-doc-tu-ci)
+
+Kho khai khoá thì lượt chấm S4 **không chạy** các khoá bộ test đã khai tại máy: `s4-args.mjs` rút chúng khỏi
+`suiteCommands` và ghi chúng vào `suitesFromCi` của args. CI của PR chạy chúng song song với lượt chấm. Khối `DOC-CI` của
+skill feature-loop đặt hai lệnh:
+
+- **cuối S3** — `pr-san-sang.mjs --cuoi-s3`: đẩy nhánh; nhánh chưa có PR thì mở PR **nháp** (chủ kho chọn nháp ở Cổng
+  Phạm vi); đã có PR thì chỉ đẩy, không đổi trạng thái nháp. Bước PR sẵn sàng ở Cổng Bằng chứng giữ như cũ.
+- **sau lượt chấm**, ngoài khoá `s4` của đợt — `doc-ci.mjs --write --cho 30`: tìm lượt CI **đã xong mới nhất** trên đúng
+  sha `verified_commit` của báo cáo (lọc sha ở phía doc-ci, không tin bộ lọc của gh; khai `suites_from_ci_workflow` thì chỉ
+  đọc workflow ấy), đọc kết luận **từng ô** khớp mẫu của từng khoá — không đọc kết luận cả lượt, vì ô `gate` đỏ chờ ký không
+  phải bộ test đỏ. Ghi một dòng `SUITE-<khoá>` mỗi khoá vào run-log (`run_id: ci-<id lượt>-<khoá>`, `ci_run_id`), khối «Bộ
+  test đọc từ CI» và `ci_run: <id> <sha>` vào báo cáo. Chạy lại không nhân đôi. Bước này **chỉ hạ** phán quyết: ô đỏ →
+  REJECT; ô bị bỏ qua, huỷ hay mẫu không khớp ô nào → BLOCKED.
+
+Mã thoát của `doc-ci.mjs`: 0 xanh · 1 đỏ · 2 dùng sai, khoá vắng, hay phiên còn giữ khoá `s4` của đợt · 3 lượt CI trên
+đúng commit chưa xong (không ghi byte nào) · 4 ô không đọc được (có ghi), hoặc sha lượt chấm chưa lên PR — không có lượt
+nào và sha không phải đầu nhánh của PR (không ghi). Hai lần thoát 3 liền → BLOCKED hạ tầng, gọi người.
+
+Dòng khai: `"<khoá đầy đủ> <mẫu tên job>"`, tách ở khoảng trắng đầu; `*` là đại diện duy nhất, mọi ký tự khác so nguyên
+văn. Một khoá khai nhiều mẫu thì mọi mẫu phải khớp ≥ 1 ô và mọi ô khớp phải xanh. Khoá phải có trong `suite_keys`; khai sai
+khuôn → `s4-args` dừng có tên trước khi ghi tệp.
+
+Thẻ Cổng Bằng chứng và bước máy đã thông (`khong-can-nguoi.mjs`) dùng chung một bộ đọc (`doc-ci-trang-thai.cjs`): hồ sơ
+đang trình ký chưa có `ci_run` trên đúng `verified_commit` thì thẻ thoát 2 `gate-card: chờ lượt CI — …` và máy không
+thông. Màu dòng bộ test trên thẻ suy từ mã thoát các dòng `SUITE-` mang mã lượt ấy trong run-log, không từ sự có mặt của
+`ci_run`. Kho không khai khoá (hay khai danh sách rỗng): args, lượt chấm, thẻ và bước máy đã thông như bản trước từng byte.
+
+Chốt chỉ áp cho lượt chấm đã thật sự rút bộ test: lượt chấm khi khoá bật ghi một dòng `kind: suites-from-ci` (các khoá đã
+rút) vào run-log. Hồ sơ chấm trước khi kho bật khoá — bộ test đã chạy tại máy, run-log không có dòng ấy trên
+`verified_commit`, chưa có `ci_run` — đi đường đọc cũ: thẻ dựng như thường kèm dòng «Bộ test đọc từ CI: không áp · lượt
+chấm trên <sha7> chạy bộ test tại máy», máy thông như trước; không phải chấm lại khi nâng kit.
+
+Kho kit bật khoá cho chính nó: mười khoá đọc từ CI, `kiem_ban_cai_moc` ở lại máy (CI không có ô tương ứng); ba mảnh
+`scripts_mjs` tại máy ứng với bảy ô `tests · scripts mjs */7` — mỗi khoá đòi cả bảy ô xanh. Giới hạn: GitHub hỏng thì vòng
+BLOCKED, không tự rơi về chạy tại máy — đường lui là gỡ khối khoá. Làn ghim lại và đường nền vẫn chạy bộ test tại máy.
+
 ## Skill ux-ui-craft — design engineer trong kit (1.12.0 → 1.17.0)
 
 Từ 1.12.0, plugin acceptance-gate ship kèm skill `ux-ui-craft` (`skills/ux-ui-craft/`):
@@ -1151,7 +1188,7 @@ thể ghim `KIT_SHA` bằng sha hoặc lấy kit bằng tag — `git fetch --dep
 sửa riêng của cổng: đo trước bằng cách chạy hai gate cạnh nhau trên vài merge
 gần nhất (`--base <cha thứ nhất>`), như đã làm cho oneflow.
 
-**Đường cũ — còn chạy, không còn khuyến nghị, sẽ xoá ở mốc kế:** Copy **đủ 40 file**
+**Đường cũ — còn chạy, không còn khuyến nghị, sẽ xoá ở mốc kế:** Copy **đủ 41 file**
 từ plugin vào repo, giữ đúng layout (re-check `require ../lib`; đuôi `.cjs` là cố
 ý — repo khai `"type": "module"` sẽ đọc file `.js` chép sang thành ESM và
 `require()` bên trong nổ ReferenceError, lớp cưỡng chế chết câm). Danh sách này
@@ -1176,6 +1213,7 @@ DANH SÁCH, không theo con số «thêm N tệp» của CHANGELOG. Thiếu mộ
 - `scripts/product-map.mjs` — bước CI `product_map:` của khuôn config chạy THẲNG tệp này; thiếu → bước đó không chạy được
 - `scripts/trang-thai-ho-so.cjs` — bảng nhãn trạng thái MỘT nguồn mà `product-map.mjs` `require`; chép bản đồ mà thiếu nó là `MODULE_NOT_FOUND` ngay lượt CI đầu của kho tiêu thụ (crm, 22/09/2026)
 - `scripts/khong-can-nguoi.mjs` — vị từ làn V «không cần người» mà `product-map.mjs` nạp để từ chối hồ sơ tự khai máy-thông không có vật
+- `scripts/doc-ci-trang-thai.cjs` — bộ đọc khoá `feature_loop.suites_from_ci` mà `khong-can-nguoi.mjs` nạp để chặn máy-thông khi chưa đọc lượt CI trên commit lượt chấm; thiếu → lệnh máy-thông lỗi nạp ở kho bật khoá
 - `lib/nguong-o-co-hoi.cjs` — bộ đọc ngưỡng ô cơ hội mà `product-map.mjs` `require` cho ô Cổng Giá trị
 - `lib/out-of-contract.cjs` — bộ đọc DUY NHẤT của `review-findings.md`; luật làn V ở lưới trước-merge và `khong-can-nguoi.mjs` cùng hỏi nó mục ngoài hợp đồng nào chưa được người định tuyến. **Đổi tên từ `.js` ở 2.18.1** — kho tiêu thụ chép lại thì XOÁ tệp đuôi cũ
 - `scripts/lo-trinh-khoa.cjs` — bộ đọc DUY NHẤT của khoá ổ cắm lộ trình `lo_trinh.tep` mà `product-map.mjs` `require` ở MỌI lượt; thiếu → bước bản đồ `MODULE_NOT_FOUND` kể cả ở kho không khai lộ trình
@@ -2095,6 +2133,8 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `feature_loop.suite_keys` (config.yaml) | — | Khai báo của kho | Danh sách khoá executors chạy ở mỗi lượt chấm và mỗi lượt ghim lại. |
 | `feature_loop.suite_paths` (config.yaml) | — | Khai báo của kho | Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có --carry-anchor mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại. |
 | `feature_loop.suites_after_evals` (config.yaml) | — | Chính sách rủi ro | Chuỗi lệnh bộ test chỉ mở sau nhánh eval, và không mở khi một lệnh eval đỏ (lượt REJECT, dòng suite-bo-qua); vắng = hai nhánh chạy đồng thời. |
+| `feature_loop.suites_from_ci` (config.yaml) | — | Chính sách rủi ro | Khoá bộ test đọc từ CI, mỗi dòng là tên khoá, một dấu cách, một mẫu tên job (* là đại diện): lượt chấm không chạy các khoá này tại máy, doc-ci.mjs đọc kết luận từng job khớp mẫu trên đúng commit lượt chấm; thẻ Cổng Bằng chứng và bước máy đã thông chờ tới khi đã đọc; vắng hay rỗng = như trước từng byte. |
+| `feature_loop.suites_from_ci_workflow` (config.yaml) | — | Khai báo của kho | Tên workflow CI mà doc-ci.mjs đọc lượt của nó; vắng = mọi workflow chạy trên commit. |
 | `feature_loop.models` (config.yaml) | — | Khai báo của kho | Model theo vai của tác tử chấm (judge, finder…); session = kế thừa model phiên. |
 | `feature_loop.ship_default` (config.yaml) | — | Khai báo của kho | Cách S5 giao vật: pr (vắng = pr), merge, branch hay ask. |
 | `feature_loop.ui_standards_skill` (config.yaml) | — | Khai báo của kho | Skill chuẩn giao diện của kho mà S1 nạp làm đối trọng chuẩn nội. |
