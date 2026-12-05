@@ -5,10 +5,10 @@ slug: bo-test-doc-tu-ci
 owner: phanlemanh@gmail.com
 risk_tier: T2      # s4-args.mjs + pr-san-sang.mjs + doc-ci.mjs (mới) + acceptance-verify.js + gate-card.js + khong-can-nguoi.mjs + skill + tài liệu + test — không chạm lib/**, hooks/**, pre-merge-check.sh, recheck-evidence.cjs
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: _acceptance/bo-test-doc-tu-ci/design.md
-approved_by:
-approved_at:
+approved_by: Phan Le Manh
+approved_at: 2026-12-05
 ---
 
 # Acceptance Contract: bo-test-doc-tu-ci
