@@ -452,6 +452,16 @@ AG=$(node "$WORKFLOWS_DIR/../scripts/resolve-plugin.mjs" --plugin acceptance-gat
 <!-- DESIGN-FLOOR-S3>>> -->
 3. Kết thúc S3 (mọi task xong + verify per-task pass): set contract `status: implemented`, rồi **dispatch Workflow S4 NGAY trong cùng lượt**. KHÔNG tự chạy evals trong main loop — nhưng cũng KHÔNG dừng chờ người ở ranh giới này: doer ≠ grader được thoả bởi agent TƯƠI của Workflow S4, không phải bởi một lượt hỏi người.
 
+<!-- <<<DOC-CI -->
+**Bộ test đọc từ CI (khoá `feature_loop.suites_from_ci`, hồ sơ bo-test-doc-tu-ci).** Kho không khai khoá → bỏ qua trọn khối, vòng như trước. Kho khai thì lượt chấm S4 KHÔNG chạy các khoá bộ test đã khai tại máy (`s4-args.mjs` rút chúng khỏi `suiteCommands`); CI của PR chạy chúng song song:
+- **Cuối S3**, ngay sau khi đặt `status: implemented` và TRƯỚC khi sinh args S4 — đẩy nhánh, nhánh chưa có PR thì mở PR NHÁP (chủ kho chọn nháp; bước PR sẵn sàng ở Cổng 2 giữ như cũ). Lượt sửa sau REJECT cũng đẩy lại bằng đúng lệnh này trước khi chấm: commit lượt chấm phải là đầu nhánh của PR, không thì CI không bao giờ chạy trên nó.
+  `node "$WORKFLOWS_DIR/../scripts/pr-san-sang.mjs" --root . --slug <slug> --base <nhánh chính> --cuoi-s3`
+- **Sau lượt chấm** — run-log và báo cáo đã ghi, TRƯỚC khi đặt `status: verified` (trong đợt: nhả khoá `s4` NGAY khi Workflow ghi verdict, rồi mới chạy — chờ CI trong khoá bắt mọi dãy khác xếp hàng; kit tự host thêm `--ag-root plugins/acceptance-gate`):
+  `node "$WORKFLOWS_DIR/../scripts/doc-ci.mjs" --root . --slug <slug> --write --cho 30`
+  Thoát 0 → đi tiếp theo verdict của báo cáo. 1 → bộ test trên CI đỏ, báo cáo đã thành REJECT: vào nhánh REJECT. 4 → BLOCKED (ô bị bỏ qua, huỷ hay không khớp mẫu — hoặc sha lượt chấm chưa lên PR: đẩy nhánh rồi chấm lại). 2 «đang giữ khoá s4» → nhả khoá rồi chạy lại. 3 (hết `--cho` mà lượt CI trên đúng commit chưa xong) → chạy lại một lần; **hai lần thoát 3 liền → BLOCKED hạ tầng, gọi người** (trần chờ 60 phút).
+  Thẻ Cổng Bằng chứng và bước máy đã thông (`khong-can-nguoi.mjs`) tự từ chối «chờ lượt CI» khi bước này chưa đọc lượt trên đúng commit; màu dòng bộ test trên thẻ đọc từ run-log.
+<!-- DOC-CI>>> -->
+
 ## S4 — VERIFY (một Workflow run)
 
 1. Chuẩn bị args — **MỘT lệnh, máy sinh trọn tệp** (script chạy NGOÀI workflow vì workflow không có filesystem; bản soạn-tay-theo-văn-xuôi là lớp lỗi có đo — hồ sơ cham-dung-cay-dung-cho-dung, điều tra 29/08):

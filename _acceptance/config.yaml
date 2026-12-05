@@ -1366,6 +1366,23 @@ feature_loop:
     - "executors.test.workflows **"
     - "executors.script.product_map **"
     - "executors.test.kiem_ban_cai_moc **"
+  # Bộ test đọc từ CI (hồ sơ bo-test-doc-tu-ci, TC10): chủ kho bật cho CHÍNH kho kit ở Cổng Phạm vi 05/12 (Hỏi-1, Hỏi-2).
+  # Khoá khai ở đây KHÔNG chạy trong lượt chấm S4; `doc-ci.mjs` đọc kết luận từng job CI khớp mẫu trên đúng commit lượt
+  # chấm. Dòng = "<khoá> <mẫu tên job>", `*` là đại diện. Ba mảnh scripts_mjs tại máy ứng với bảy mảnh `scripts mjs */7`
+  # trên CI — mỗi khoá đòi cả bảy ô xanh. `kiem_ban_cai_moc` ở lại máy: CI không có ô tương ứng. Gỡ khối dưới là tắt:
+  # lượt chấm, thẻ và bước máy đã thông về như trước từng byte.
+  suites_from_ci:
+    - "executors.test.scripts_bash tests · scripts bash"
+    - "executors.test.scripts_mjs_1 tests · scripts mjs *"
+    - "executors.test.scripts_mjs_2 tests · scripts mjs *"
+    - "executors.test.scripts_mjs_3 tests · scripts mjs *"
+    - "executors.test.hooks tests · hooks + workflows + ban do"
+    - "executors.test.plugins_vung_1 tests · plugins vung 1"
+    - "executors.test.plugins_vung_2 tests · plugins vung 2"
+    - "executors.test.plugins_vung_3 tests · plugins vung 3"
+    - "executors.test.workflows tests · hooks + workflows + ban do"
+    - "executors.script.product_map tests · hooks + workflows + ban do"
+  suites_from_ci_workflow: gate
   # Lời gộp trong câu ký (hồ sơ loi-gop-trong-cau-ky, ADR 0029): chủ kho bật cho CHÍNH kho kit ở Cổng Phạm vi 21/11
   # (Hỏi-2). Thẻ Cổng Bằng chứng của hồ sơ chờ chữ ký người in sẵn «gộp: khi CI xanh»; câu ký mang lời gộp thì máy gộp
   # bằng `node plugins/dispatch/scripts/dieu-phoi.mjs gop <số PR> --theo-loi --slug <slug> --cho-ci 30`. Gỡ dòng dưới

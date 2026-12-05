@@ -253,9 +253,22 @@ for (const e of evals) {
 
 // ── suiteCommands từ feature_loop.suite_keys — reader dùng chung với làn re-pin
 // (resolveConfigList trong evidence-core): hai làn không được đọc suite_keys khác nhau.
-const suiteKeys = resolveConfigList(configText, 'feature_loop.suite_keys');
-if (!suiteKeys.length) die('config.yaml thiếu feature_loop.suite_keys (hoặc rỗng) — khai danh sách suite chạy mỗi lượt rồi chạy lại');
+const suiteKeysKhai = resolveConfigList(configText, 'feature_loop.suite_keys');
+if (!suiteKeysKhai.length) die('config.yaml thiếu feature_loop.suite_keys (hoặc rỗng) — khai danh sách suite chạy mỗi lượt rồi chạy lại');
+// ── Bộ test đọc từ CI (bo-test-doc-tu-ci): khoá khai trong `feature_loop.suites_from_ci` KHÔNG chạy trong lượt chấm —
+// CI của PR chạy chúng, `doc-ci.mjs` đọc kết quả sau lượt. Một bộ đọc với doc-ci, thẻ và bước máy đã thông. Khoá vắng
+// hay rỗng → `bat: false`: args như bản trước từng byte. Khai sai khuôn → dừng có tên trước khi ghi tệp.
+const khaiCi = (() => {
+  const p = path.join(agRoot, 'scripts', 'doc-ci-trang-thai.cjs');
+  return fs.existsSync(p) ? require_(p).docKhaiCi(configText, { resolveConfigKey, resolveConfigList }) : { bat: false };
+})();
+if (khaiCi.bat && khaiCi.loi) die(`feature_loop.suites_from_ci khai sai khuôn — ${khaiCi.loi}`);
+const tuCi = new Set(khaiCi.bat ? khaiCi.dong.map(d => d.key) : []);
+const suiteKeys = suiteKeysKhai.filter(k => !tuCi.has(k));
 const suiteCommands = suiteKeys.map(k => resolveConfigKey(configText, k) || die(`suite_keys trỏ key không giải được: ${k}`));
+const suitesFromCi = khaiCi.bat
+  ? [...tuCi].map(key => ({ key, cmd: resolveConfigKey(configText, key) || die(`suites_from_ci trỏ key không giải được: ${key}`), jobs: khaiCi.dong.filter(d => d.key === key).map(d => d.mau) }))
+  : null;
 // ── H2b (luot-cham-khong-chay-lai-dieu-da-biet): `feature_loop.suites_after_evals: true` — chuỗi lệnh bộ test chỉ mở
 // sau nhánh eval, và không mở khi một lệnh eval đỏ. Khoá vắng (hay `false`) → args không có trường, lượt như bản trước.
 // Giá trị khác true/false → dừng có tên: đoán một nghĩa là đổi thời lượng hay độ phủ lượt chấm mà không ai khai.
@@ -661,6 +674,7 @@ let carriedSuites;
     for (const raw of dongKhai) {
       const m = String(raw).trim().match(/^(\S+)\s+(\S+)$/);
       if (!m) die(`feature_loop.suite_paths có dòng sai khuôn «${raw}» — khuôn đúng là "<khoá bộ test> <glob>", một glob mỗi dòng`);
+      if (tuCi.has(m[1])) continue; // khoá đọc từ CI không chạy trong lượt — không có gì để mang sang
       if (!suiteKeys.includes(m[1])) { console.error(`s4-args: cảnh báo: feature_loop.suite_paths khai ${m[1]} — khoá không có trong feature_loop.suite_keys, bỏ qua`); continue; }
       (suitePaths[m[1]] = suitePaths[m[1]] || []).push(m[2]);
     }
@@ -871,6 +885,8 @@ const args = {
   ...(typeof devServerUrl === 'string' && devServerUrl.trim() ? { devServerUrl: devServerUrl.trim() } : {}),
   suiteCommands,
   ...(suitesAfterEvals ? { suitesAfterEvals: true } : {}),
+  ...(suitesFromCi ? { suitesFromCi } : {}),
+  ...(suitesFromCi && khaiCi.workflow ? { suitesFromCiWorkflow: khaiCi.workflow } : {}),
   diffBase,
   repoRoot: root,
   personasPath: path.join(agRoot, 'skills/acceptance/references/judge-personas.md'),

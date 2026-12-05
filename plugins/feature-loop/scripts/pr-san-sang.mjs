@@ -114,7 +114,7 @@ export class Loi extends Error {
   }
 }
 
-export function prSanSang({ root, slug, base = null, chay, core = undefined, agRoot = null, chiXet = false, bao = (d) => process.stderr.write(`${d}\n`) }) {
+export function prSanSang({ root, slug, base = null, chay, core = undefined, agRoot = null, chiXet = false, cuoiS3 = false, bao = (d) => process.stderr.write(`${d}\n`) }) {
   const ws = path.join(root, '_acceptance', slug);
   const doc = (f) => {
     try {
@@ -125,6 +125,7 @@ export function prSanSang({ root, slug, base = null, chay, core = undefined, agR
   };
   const hd = doc('contract.md');
   const st = frontmatter(hd, 'status');
+  if (cuoiS3) return dayCuoiS3({ root, slug, base, chay, hd });
   if (!chiXet) {
     if (st !== 'verified') throw new Loi(2, `pr-san-sang: hợp đồng ở «${st || '?'}», cần verified — bước này chạy lúc trình thẻ Cổng Bằng chứng`);
   }
@@ -186,6 +187,40 @@ export function prSanSang({ root, slug, base = null, chay, core = undefined, agR
   return { nhanh, sha, pr: pr.number, dong: `pr-san-sang: PR #${pr.number} sẵn sàng${moi ? ' (mới mở)' : ''} @${sha.slice(0, 7)} — CI chạy trong lúc người đọc thẻ; chữ ký sau đó chỉ đổi tệp hồ sơ` };
 }
 
+// ── --cuoi-s3 (bo-test-doc-tu-ci): kho đọc bộ test từ CI cần CI chạy SONG SONG với lượt chấm, nên nhánh được đẩy ngay
+// cuối S3 và — nhánh chưa có PR — một PR NHÁP được mở (chủ kho chọn nháp ở Cổng Phạm vi: không lộ PR sẵn sàng cho người
+// duyệt và bot qua các lượt REJECT). Không đòi verified, không đổi trạng thái nháp: bước PR sẵn sàng ở Cổng 2 giữ như cũ.
+function dayCuoiS3({ root, slug, base, chay, hd }) {
+  const git = (...a) => chay('git', a).trim();
+  const nhanh = git('rev-parse', '--abbrev-ref', 'HEAD');
+  const sha = git('rev-parse', 'HEAD');
+  if (nhanh === 'HEAD') throw new Loi(2, 'pr-san-sang: HEAD tách rời — không có nhánh để đẩy');
+  if (base && nhanh === base) throw new Loi(2, `pr-san-sang: đang đứng trên nhánh chính ${base}`);
+  try {
+    git('push', '-q', '-u', 'origin', 'HEAD');
+  } catch (e) {
+    throw new Loi(3, `pr-san-sang: không đẩy được ${nhanh} (${String(e.stderr ?? e.message).split('\n')[0]}) — CI sẽ không chạy trên commit này; sửa rồi chạy lại trước lượt chấm`);
+  }
+  if (shipDefault(root) !== 'pr') return { nhanh, sha, pr: null, dong: `pr-san-sang: đã đẩy ${nhanh} @${sha.slice(0, 7)} cuối S3 — ship_default không phải pr, không mở PR` };
+  let pr = null;
+  try {
+    pr = JSON.parse(chay('gh', ['pr', 'view', nhanh, '--json', 'number,isDraft,state,url']));
+  } catch {
+    pr = null;
+  }
+  if (pr && pr.state !== 'OPEN') pr = null;
+  if (pr) return { nhanh, sha, pr: pr.number, dong: `pr-san-sang: đã đẩy ${nhanh} @${sha.slice(0, 7)} lên PR #${pr.number}${pr.isDraft ? ' (nháp)' : ''} — CI chạy song song với lượt chấm` };
+  const tieuDe = `${slug}: ${feature(hd)}`.slice(0, 120);
+  const than = `Hồ sơ \`_acceptance/${slug}/\` vừa xong bước code. PR nháp mở cuối S3 để CI chạy bộ test song song với lượt chấm (kho khai \`feature_loop.suites_from_ci\`); thẻ Cổng Bằng chứng chuyển PR sang sẵn sàng.`;
+  try {
+    chay('gh', ['pr', 'create', '--draft', '--head', nhanh, ...(base ? ['--base', base] : []), '--title', tieuDe, '--body', than]);
+    pr = JSON.parse(chay('gh', ['pr', 'view', nhanh, '--json', 'number,isDraft,state,url']));
+  } catch (e) {
+    throw new Loi(3, `pr-san-sang: gh pr create lỗi (${String(e.stderr ?? e.message).split('\n')[0]}) — nhánh đã đẩy; mở PR nháp rồi chấm`);
+  }
+  return { nhanh, sha, pr: pr.number, dong: `pr-san-sang: đã đẩy ${nhanh} @${sha.slice(0, 7)} và mở PR nháp #${pr.number} — CI chạy song song với lượt chấm` };
+}
+
 function doiSo(argv) {
   const co = {};
   for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) co[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
@@ -195,14 +230,14 @@ function doiSo(argv) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
   const co = doiSo(process.argv.slice(2));
   if (typeof co.slug !== 'string') {
-    process.stderr.write('dùng: pr-san-sang.mjs --root <kho> --slug <slug> [--base <nhánh>] [--ag-root <acceptance-gate>] [--chi-xet]\n');
+    process.stderr.write('dùng: pr-san-sang.mjs --root <kho> --slug <slug> [--base <nhánh>] [--ag-root <acceptance-gate>] [--chi-xet | --cuoi-s3]\n');
     process.exit(64);
   }
   const root = path.resolve(typeof co.root === 'string' ? co.root : '.');
   const chay = (cmd, args) => execFileSync(cmd, args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 });
   try {
     const agRoot = typeof co['ag-root'] === 'string' ? path.resolve(co['ag-root']) : null;
-    process.stdout.write(`${prSanSang({ root, slug: co.slug, base: typeof co.base === 'string' ? co.base : null, chay, agRoot, chiXet: co['chi-xet'] === true }).dong}\n`);
+    process.stdout.write(`${prSanSang({ root, slug: co.slug, base: typeof co.base === 'string' ? co.base : null, chay, agRoot, chiXet: co['chi-xet'] === true, cuoiS3: co['cuoi-s3'] === true }).dong}\n`);
   } catch (e) {
     process.stderr.write(`${e.message}\n`);
     process.exit(e instanceof Loi ? e.ma : 3);
