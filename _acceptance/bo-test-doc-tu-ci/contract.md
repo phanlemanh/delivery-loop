@@ -5,7 +5,7 @@ slug: bo-test-doc-tu-ci
 owner: phanlemanh@gmail.com
 risk_tier: T2      # s4-args.mjs + pr-san-sang.mjs + doc-ci.mjs (mới) + acceptance-verify.js + gate-card.js + khong-can-nguoi.mjs + skill + tài liệu + test — không chạm lib/**, hooks/**, pre-merge-check.sh, recheck-evidence.cjs
 surfaces: [cli]
-status: approved
+status: verified
 design_doc: _acceptance/bo-test-doc-tu-ci/design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-05
@@ -65,3 +65,10 @@ Quét dựng tại chỗ từ ba vế của ngưỡng ở ô cơ hội và các 
 
 - Thêm khoá cấu hình `feature_loop.suites_from_ci` (và `suites_from_ci_workflow`) là CỘNG — chủ kho phê đích danh ở Cổng Phạm vi (ADR 0018).
 - Bật khoá cho chính kho kit cũng là CỘNG; bật thì lượt chấm của chính vòng này chạy theo cách mới.
+- Ngoài-2 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Khi CI chờ quá lâu hai lần liền, người được gọi nhưng không có thẻ để đọc và ký, nên phải tự xem tình hình CI. — `plugins/acceptance-gate/scripts/gate-card.js`
+- Ngoài-3 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Khi một ô CI bị bỏ qua, thẻ khuyên chạy lại vòng chấm dù chạy lại trên cùng bản mã không giúp được, và người không có ô ký đúng chỗ. — `plugins/feature-loop/scripts/doc-ci.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Phép kiểm kho không khai khoá chạy như bản cũ có thể vẫn xanh trong một số lỗi hiếm, nên bảo đảm này yếu hơn vẻ ngoài. — `tests/workflows/doc-ci.test.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Phép kiểm hồ sơ chấm từ trước có thể xanh dù bước máy đã thông bị hỏng, nên lỗi ở đường này có thể lọt. — `tests/workflows/doc-ci.test.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Phép kiểm xác nhận hệ thống không nâng phán quyết có thể xanh dù bước đọc CI chưa chạy tới nơi. — `tests/workflows/doc-ci.test.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Hướng dẫn trong quy trình vẫn nhắc đọc kết quả CI trước khi đánh dấu đã kiểm. Chỉ có phép kiểm thứ tự của bộ test hơi lỏng: nếu sau này ai dời khối hướng dẫn sang chỗ quá sớm trong quy trình, bộ test vẫn báo qua và có thể không ai phát hiện. — `_acceptance/bo-test-doc-tu-ci/rang/kho-kit.mjs`
+- Ngoài-9 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Khi khai sai khuôn, phép kiểm chỉ chắc chắn thông báo nhắc tên khoá chứ chưa chắc nêu đúng dòng sai. — `tests/workflows/doc-ci.test.mjs`
