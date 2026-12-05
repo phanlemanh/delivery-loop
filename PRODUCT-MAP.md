@@ -11,8 +11,8 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>177 việc"]
+  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
+  GB --> DG["Đã giao<br/>178 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>82 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
@@ -28,10 +28,6 @@ flowchart TD
 - Phép kiểm xanh-sạch đo theo vùng có cấu trúc, không quét trọn file (`phep-kiem-sach-do-theo-vung`)
 - Chạy lưới trước-merge đúng như CI — trên cây đã gộp nhánh chính, có base — TRƯỚC khi mở PR, để CI không là nơi đầu tiên phát hiện (`premerge-nhu-ci-truoc-khi-mo-pr`)
 - Răng của hồ sơ mốc phát hành neo theo lúc hồ sơ ra đời, không theo số phiên bản ở cây — để hồ sơ mốc đã ký không đỏ giả ở mốc kế (`rang-moc-neo-theo-ho-so`)
-
-## Đang làm
-
-- Phát hành kit — Mốc D, mang hồ sơ được ký sau thẻ v3.5.0 (TC10 bộ test đọc từ CI, cùng hai hồ sơ ô chờ đổi trạng thái qua PR (`release-3-6-0`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -269,6 +265,7 @@ flowchart TD
 - Phát hành kit 3.3.0 — mốc gom, mang hai hồ sơ được ký sau thẻ v3.2.0 (vòng vá va-loi-dot-nen và vòng gốc xanh-phai-duoc-chung) tới kho tiêu thụ; chiến dịch ghim lại của mốc; kho chờ nhận onehub-inventory (`release-3-3-0`)
 - Phát hành kit 3.4.0 — Mốc B, mang bốn hồ sơ được ký sau thẻ v3.3.0 của đợt moc-b-2911 (AN1 ảnh ui-check trên thẻ ký, DP9 vá điều phối sau đợt nen, V2a sổ khoá một nguồn, DL5 sổ giới hạn có ngưỡng) tới kho tiêu thụ; chiến dịch ghim lại của mốc; kho chờ nhận onehub-inventory (`release-3-4-0`)
 - Phát hành kit 3.5.0 — Mốc C, mang ba hồ sơ được ký sau thẻ v3.4.0 của đợt moc-c-0212 (TC9 bộ test im trước hồ sơ của vòng, NV2 đường nền một lần cho một commit, TC7 lượt chấm không chạy lại điều đã biết) tới kho tiêu thụ; chiến dịch ghim lại của mốc; ghi chú phát hành nói thẳng lỗ đã biết của carry_inputs (`release-3-5-0`)
+- Phát hành kit — Mốc D, mang hồ sơ được ký sau thẻ v3.5.0 (TC10 bộ test đọc từ CI, cùng hai hồ sơ ô chờ đổi trạng thái qua PR (`release-3-6-0`)
 - Repo khai plugin — acceptance-init ghi .claude/settings.json (marketplace + 4 plugin) bằng script hợp nhất JSON, tên plugin lấy từ marketplace.json ship cùng plugin; GUIDE §5.1 từ 5 lệnh còn 1 cho máy sau; diagram-design bắt buộc (`repo-khai-plugin`)
 - Road-map dễ dùng — cắt lượt theo luật 17/10 (không mốc ngoài; việc vận hành ra khỏi kho, không vào bản phạm vi), khối Mốc của trang đọc bằng tên tiếng sản phẩm kèm trạng thái, luật «chỉ việc phát triển» kiểm trên mọi lần đọc tệp, ngày dự kiến nối tiếp theo làn (`road-map-de-dung`)
 - Mã lượt chạy chỉ được ghi khi đúng hình dạng mã — mã rác của tác tử (dấu huyền, chữ không có số, chuỗi có khoảng trắng) thành mã máy đúc, và lượt sau không mang sang eval có mã rác trong sổ cũ (`run-id-danh-sach-cho-phep`) — đã giao — không đo, khai ở Cổng Đáng

@@ -5,7 +5,7 @@ slug: release-3-6-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai sáu gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Phan Le Manh
 approved_at: 2026-12-05
 ---
@@ -127,3 +127,8 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
 - Ngoài-2 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Bản ghi dùng để kiểm ghi chú phát hành là chữ đã lưu sẵn, không nói rõ tệp nào mới và tệp nào chỉ sửa. Người kiểm phải tự suy ra, nên có thể bỏ sót nếu có thay đổi về sau. — `_acceptance/release-3-6-0/evals.yaml`
 - Ngoài-3 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Trên thẻ duyệt, tiêu chí về ghi chú phát hành hiện bằng câu hợp đồng dài, khó đọc hơn các tiêu chí khác. Người duyệt vẫn đọc được, chỉ mất thêm chút công. — `_acceptance/release-3-6-0/card-plain.json`
 - Ngoài-5 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Chiến dịch làm mới bằng chứng chỉ kiểm đúng 15 hồ sơ đã chốt tay. Nếu sót một hồ sơ đã ký cũng bị số mới làm cũ, kho nhận bản này vẫn có thể gặp cổng đỏ vì bằng chứng lỗi thời mà phép kiểm không báo. — `_acceptance/release-3-6-0/chay.sh`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-1: E8 chấm ghi chú phát hành trên bản chụp lớp chép lưu sẵn từ `f3d8f3d5`, nên lớp chép đổi về sau mà bản chụp không đổi thì E8 không báo; E6 vẫn chạy lệnh ấy trên bản thật.
+  - Ngoài-2: Bản chụp ấy không tách tệp mới với tệp chỉ sửa, người kiểm phải tự suy.
+  - Ngoài-3: Thẻ duyệt in tiêu chí AC-8 bằng câu hợp đồng dài vì thiếu câu dịch.
+  - Ngoài-5: Chiến dịch ghim lại chạy đúng 15 hồ sơ chốt tay, không có phép so tập; hồ sơ đã ký nào sót mà bị số mới làm cũ thì kho nhận gặp cổng đỏ, gỡ bằng ghim lại riêng hồ sơ ấy.
