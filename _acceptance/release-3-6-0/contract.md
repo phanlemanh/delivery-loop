@@ -120,3 +120,6 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
   thông). Tệp mới của lớp chép CI chỉ được phần dòng lệnh của `khong-can-nguoi.mjs` nạp; `product-map.mjs` nạp tệp ấy như
   mô-đun, không chạy phần dòng lệnh — dòng ghi chú `acceptance-init.md` nói ca thiếu tệp. Vẫn phải chép để lớp CI khớp bản
   (S3 kiểm lại câu này trên mã trước khi viết vào CHANGELOG).
+- **Lượt chấm 1 REJECT vì chính hồ sơ này** (sổ `d-20261205T163127Z-15`): ca P161 đếm thẻ «chờ lượt CI» của hồ sơ đang ở
+  `implemented` là thẻ hỏng, nên vùng 2 bộ test plugins đỏ ở lượt đầu của mọi vòng kit bật `suites_from_ci`. Không sửa
+  engine trong vòng mốc (OOS-1); hạt giống: `docs/plans/2026-12-05-hat-giong-p161-do-the-cho-luot-ci.md`.

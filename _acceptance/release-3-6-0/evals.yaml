@@ -126,7 +126,7 @@ evals:
   - id: E8
     criterion: AC-8
     executor: judgment
-    inputs: [CHANGELOG.md, _acceptance/release-3-6-0/contract.md, _acceptance/release-3-6-0/decisions.jsonl, _acceptance/release-3-6-0/do-dong-1.md, _acceptance/release-3-6-0/so-lieu.md, _acceptance/bo-test-doc-tu-ci/contract.md, _acceptance/bo-test-doc-tu-ci/decisions.jsonl, _acceptance/bo-test-doc-tu-ci/review-findings.md, plugins/acceptance-gate/commands/acceptance-init.md]
+    inputs: [CHANGELOG.md, _acceptance/release-3-6-0/contract.md, _acceptance/release-3-6-0/decisions.jsonl, _acceptance/release-3-6-0/do-dong-1.md, _acceptance/release-3-6-0/so-lieu.md, _acceptance/bo-test-doc-tu-ci/contract.md, _acceptance/bo-test-doc-tu-ci/decisions.jsonl, _acceptance/bo-test-doc-tu-ci/review-findings.md, plugins/acceptance-gate/commands/acceptance-init.md, _acceptance/bo-test-doc-tu-ci/opportunity.md, _acceptance/release-3-6-0/lop-chep-diff.md]
     question: >
       Đọc AC-8 của contract release-3-6-0 và mục «## 3.6.0» của CHANGELOG.md (chỉ mục đó), cạnh đúng nguồn nó chép. (0) Mục
       con của bo-test-doc-tu-ci: câu gốc (Context hợp đồng ấy), gạch «Vật:» (dòng feature), giới hạn trích trong «» — có phải
