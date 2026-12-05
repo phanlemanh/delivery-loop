@@ -244,9 +244,9 @@
       ]
     },
     {
-      "ten": "Mốc D — bộ test đọc từ CI (TC10): mốc riêng ngay sau Mốc C; số đặt lúc cắt",
-      "ngay": "2026-12-08",
-      "ly_do": "Hàng TC10 (DL3 nhập vào) đi mốc riêng ngay sau Mốc C — đúng câu đã ghi ở lý do của Mốc C và câu giao của vòng bo-test-doc-tu-ci. Mục thêm ở S3 của vòng ấy vì ca MC-11 đòi mọi hàng đang mở vòng thuộc một mốc. Ngày là ước, không phải hứa; số phiên bản đặt lúc cắt.",
+      "ten": "Mốc D — 3.6.0: bộ test đọc từ CI (TC10); kho nhận: Inventory (crm và Quỹ hàng chờ vòng nâng riêng — chủ kho chọn ở Cổng Phạm vi 05/12)",
+      "ngay": "2026-12-05",
+      "ly_do": "Cắt 05/12 bằng vòng release-3-6-0, sau khi TC10 gộp (PR #86, #87). Lộ trình không ghi kho nhận cho mốc này; chủ kho chọn Inventory — kho duy nhất đã nhận Mốc C. Ngày ước cũ 08/12 không phải hứa. Hàng TC10 (DL3 nhập vào) đi mốc riêng ngay sau Mốc C — đúng câu đã ghi ở lý do của Mốc C và câu giao của vòng bo-test-doc-tu-ci. Mục thêm ở S3 của vòng ấy vì ca MC-11 đòi mọi hàng đang mở vòng thuộc một mốc. Ngày là ước, không phải hứa; số phiên bản đặt lúc cắt.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [

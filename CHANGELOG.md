@@ -11,14 +11,125 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
-## Chưa phát hành
+## 3.6.0 — 05/12/2026
 
-- **Bộ test đọc từ CI** (hồ sơ `bo-test-doc-tu-ci`, TC10). Khoá mới `feature_loop.suites_from_ci` (và
-  `feature_loop.suites_from_ci_workflow`): khoá bộ test khai ở đây không chạy trong lượt chấm S4; `doc-ci.mjs` đọc kết luận
-  từng ô CI trên đúng commit lượt chấm, thẻ Cổng Bằng chứng và bước máy đã thông chờ tới khi đã đọc. Cờ mới
-  `pr-san-sang.mjs --cuoi-s3` đẩy nhánh và mở PR nháp cuối S3. Kho tiêu thụ không khai khoá: không đổi gì. Kho kit bật cho
-  chính nó. Hồ sơ chấm trước khi kho bật khoá đi đường đọc cũ (thẻ in «không áp», không phải chấm lại). Kho chép tay
-  bộ cổng CI: thêm `scripts/doc-ci-trang-thai.cjs` (danh sách chép nay 41 tệp). Chi tiết: GUIDE «Bộ test đọc từ CI».
+Mốc D: mang tới kho tiêu thụ hàng TC10 — lượt chấm đọc bộ test từ CI thay vì chạy lại ở máy —, đã gộp vào nhánh chính sau
+thẻ `v3.5.0`. Có **ba hồ sơ được ký** trong cửa sổ — tập đối chiếu bằng `_acceptance/release-3-6-0/chay.sh cua-so` (AC-3
+của hồ sơ mốc): `bo-test-doc-tu-ci` (#86, TC10, chủ kho ký), cùng `co-qua-timebox-nhom-da-xong` và `ghim-lai-tren-lop-cu`
+(#85, hai ô chờ từ tháng 9 mà vật đã giao qua đường khác — PR rà 16 ô chờ ghim lại chúng rồi đổi `verified` →
+`machine-cleared`; không mang vật mới, không vào năm dòng số). PR khác gộp trong cửa sổ: #87 (hạt giống — tài liệu). Năm
+gói `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` cùng lên `3.6.0` (`acceptance-gate`,
+`feature-loop` đổi vật; `dispatch`, `roadmap`, `knowledge` chỉ đổi số — AC-5); `diagram-design` giữ `3.0.0` vì thư mục của
+nó không đổi từ thẻ trước (AC-4). Thẻ `v3.6.0` gắn vào commit gộp của PR mốc.
+
+**Vì sao 3.6.0** (minor, chủ kho chọn ở Cổng Phạm vi 05/12): theo nếp «minor cho bề mặt mới», cửa sổ thêm một bề mặt bật
+theo lựa chọn — khoá `feature_loop.suites_from_ci` cùng `feature_loop.suites_from_ci_workflow` (TC10) — và cờ mới
+`pr-san-sang.mjs --cuoi-s3`. Kho không khai khoá thì lượt chấm chạy như bản trước. Lớp chép CI có một tệp MỚI, không chỉ
+tệp đổi byte. Không gỡ bề mặt nào; không đổi khuôn hồ sơ.
+
+### Bộ test đọc từ CI (hồ sơ `bo-test-doc-tu-ci`, T2 — TC10)
+
+Gốc: ô `_acceptance/bo-test-doc-tu-ci/opportunity.md` (Cổng Đáng `build`, chủ kho 05/12, hàng TC10) — neo «hàng AN1, dãy
+D1 của đợt moc-b-2911 ngày 30/11: dãy mở 7 giờ 37 phút mà tự làm việc khoảng 37 phút; chờ khoá 190 phút (duong-nen 35, s4
+87 và 68) vì mỗi lượt chấm giữ khoá 73 phút, trong đó 61 phút là bốn mảnh bộ test chạy nối tiếp.»
+
+- **Vật:** Kho khai khoá thì lượt chấm S4 không chạy các khoá bộ test đã khai tại máy, một bước sau lượt chấm đọc kết quả
+  từng job CI trên đúng commit; thẻ Cổng Bằng chứng chỉ dựng khi đã đọc; kho không khai chạy như bản trước từng byte
+- **Giới hạn đã khai:** 9 mục chọn ở Cổng Bằng chứng 05/12 — 8 ghi Known limits, 1 mở hợp đồng mới (Ngoài-4 — CI chạy lại
+  cùng lượt thì thẻ có thể nói ngược báo cáo; hạt giống `docs/plans/2026-12-05-hat-giong-doc-ci-chay-lai-cung-luot.md`);
+  sau chữ ký thêm một hạt giống (lệnh gộp đọc CI của đầu nhánh cũ ngay sau khi đẩy —
+  `docs/plans/2026-12-05-hat-giong-gop-doc-ci-cu-ngay-sau-day.md`, PR #87). Đáng nhớ nhất: «Kho có nhiều quy trình CI mà
+  chưa khai quy trình nào chạy bộ test có thể bị hạ nhầm thành bị chặn và mất một lượt chấm; khai
+  `suites_from_ci_workflow` để tránh.» (Ngoài-1)
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.6.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ
+  `v3.6.0` rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.6.0 --root <bản clone kit đã git
+  fetch --tags>` — `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Kho đang ở 3.4.0 trở về trước làm thêm phần «Kho tiêu thụ làm gì khi
+  nhận» của từng mục ở giữa.
+- **Lớp chép CI: chép lại ba tệp** — `scripts/doc-ci-trang-thai.cjs` (MỚI — khối INIT-CI-COPY-LIST nay 41 tệp),
+  `scripts/khong-can-nguoi.mjs` và `scripts/so-khoa.cjs`; 38 tệp còn lại không đổi từ `v3.5.0`. **Chép cả ba cùng lượt:**
+  `khong-can-nguoi.mjs` mới nạp `doc-ci-trang-thai.cjs` ở bước máy đã thông KHÔNG điều kiện, nên chép nó mà thiếu tệp mới thì
+  bước ấy hỏng ở MỌI kho, kể cả kho không bật khoá (dòng ghi chú của tệp mới trong `acceptance-init.md` nói «hỏng ở kho bật
+  khoá» — hẹp hơn mã; kiểm lại 05/12 ở S3 của mốc). `gate-card.js` nạp tệp ấy có kiểm tồn tại trước. `so-khoa.cjs` chỉ thêm
+  hai dòng sổ khoá: chép thì lệnh kiểm khoá liệt thêm `suites_from_ci` và `suites_from_ci_workflow`, trạng thái «vắng — hành
+  vi cũ».
+- **Khoá `feature_loop.suites_from_ci` bật theo lựa chọn** (mỗi dòng «<khoá bộ test> <mẫu tên job>»; khoá kèm
+  `feature_loop.suites_from_ci_workflow` chọn workflow CI để đọc). Kho không khai: tệp args S4, lượt chấm giả, thẻ Cổng Bằng
+  chứng và bước máy đã thông giống bản trước từng byte (AC-1 của TC10). Hồ sơ chấm trước khi kho bật khoá đi đường đọc cũ —
+  thẻ in «không áp», không phải chấm lại.
+- **Cái giá khi bật:** vòng chờ lượt CI trên đúng commit lượt chấm sau lượt chấm (`doc-ci.mjs --write --cho <phút>`); GitHub
+  hỏng thì vòng BLOCKED, KHÔNG tự chạy bộ test tại máy; cuối S3 phải đẩy nhánh và mở PR nháp (`pr-san-sang.mjs --cuoi-s3`)
+  để CI có lượt mà đọc. Sau mỗi lần đẩy, chờ lượt CI mới của đúng đầu nhánh trước khi đọc — hai hạt giống ở trên là bẫy
+  đã biết của bước này.
+- **Known limits đáng nhớ của TC10:** kho có nhiều workflow CI mà chưa khai `suites_from_ci_workflow` có thể bị hạ nhầm
+  thành BLOCKED và mất một lượt chấm (Ngoài-1); CI chờ quá lâu hai lần liền thì người được gọi mà không có thẻ để đọc và ký
+  (Ngoài-2); dòng bộ test đọc từ CI không lên ô cạnh gãy của thẻ khi lượt bị hạ thành BLOCKED (Ngoài-3). Năm mục còn lại là
+  độ chặt của phép kiểm trong bộ test của kit (Ngoài-5 … Ngoài-9), không đổi hành vi ở kho.
+- **Hai hồ sơ của PR #85 không đổi gói nào:** kho tiêu thụ nhận engine như cũ ở phần này.
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.6.0` (KC1).
+Đối chiếu tập hồ sơ của mốc sau bằng `_acceptance/release-3-6-0/chay.sh cua-so <mốc-trước>`; ba gói chỉ đổi số so bằng
+`_acceptance/release-3-6-0/chay.sh goi-doi`.
+
+**Kho nhận** (chủ kho chọn ở Cổng Phạm vi 05/12; lộ trình không ghi kho nhận cho mốc này): `onehub-inventory` (đang ghim
+`v3.5.0` — kho duy nhất đã nhận Mốc C). `crm` (đang ghim `v3.3.0`) và `onehub-quy-hang` (đang ghim `v3.0.0`) chờ vòng nâng
+riêng. Mốc chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.6.0`.
+
+**Chiến dịch ghim lại của mốc** (GUIDE §7.1): ĐANG CHẠY — câu này thay bằng kết quả làn trước khi hợp đồng sang `implemented`.
+
+**Năm dòng số của luật (c)**: MỘT vòng trong mẫu số — `bo-test-doc-tu-ci` (giờ VN). Định nghĩa giữ như mốc 3.5.0, đo bằng
+`_acceptance/release-3-1-1/do-dong-1.sh` (bảng ở `_acceptance/release-3-6-0/do-dong-1.md`); nguồn từng ô và cách đếm:
+`_acceptance/release-3-6-0/so-lieu.md`. Dòng 4–5 lấy từ bảng vai trò của `usage-report.md`: vật = baseline + machine +
+judge + ui · tìm-lỗi = review + refute · tổng hợp = triage + capture + synthesize.
+
+| Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người trong / ngoài (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
+|---|---|---|---|---|---|
+| `bo-test-doc-tu-ci` (#86, T2) | máy không đo được (đếm tay 1 g 37) · 0 g 23 · 3 (REJECT, REJECT, PASS) | 3 / chưa xác nhận (3): Đáng, Phạm vi, Bằng chứng | 0 (đếm tay) | 219 987 · 15,7 / 66,1 / 18,1 | 4,9 · 5,3 · 5,3 |
+
+- **Nửa làm-xong → ký RỖNG ở bộ đo:** `do-dong-1.sh` lấy làm-xong là commit đầu đưa hợp đồng sang `implemented`; khối
+  `DOC-CI` của TC10 để `implemented` ở cây và commit cùng gói bằng chứng, nên hợp đồng đi `approved` → `verified` không có
+  commit `implemented`. 1 g 37 là ĐẾM TAY từ commit lượt chấm 1 (`48b77400`, 12:53) tới ký (`c020ddee`, 14:30). Hệ quả: kho bật
+  `suites_from_ci` có nửa này rỗng ở bộ đo hiện tại.
+- **Ký → gộp 0 g 23** có một commit sau chữ ký (`01ef02f6` — hợp đồng trích tên hạt giống cho ca VC8, đỏ SAU chữ ký lần thứ
+  hai liền sau `release-3-5-0`); `do-gop.mjs` của kit trả rỗng vì commit gộp không mang đúng commit chữ ký ở đầu nhánh.
+  **Ký chưa gộp: 0.**
+- **Gọi người ngoài thiết kế: chưa xác nhận** — lượt sửa VC8 sau chữ ký không có dòng sổ người, báo cáo phiên TC10 không đọc
+  được từ hồ sơ; ô để trống chờ chủ kho, không ghi 0.
+- **Lượt chấm:** cả ba đọc bộ test từ CI — ba lượt đầu ở kho kit. Hai lượt REJECT đều vì vật (lượt 1: tệp chép CI mới chưa
+  khai, lượt CI `47487391311` đỏ năm khoá; lượt 2: ca KM-8), không vì hạ tầng — **0 / 3** đốt.
+- **Giới hạn của dòng 4–5:** phút `wall` của lượt chấm KHÔNG gồm bộ test (mười khoá đọc từ CI; chỉ `kiem_ban_cai_moc` và 12
+  lệnh răng của hồ sơ chạy trong lượt), và thời gian chờ CI nằm NGOÀI lượt chấm — dòng `gio-may` cuối của vòng: 2 giờ máy,
+  0,89 giờ chờ, 2,65 % hạn mức tuần.
+
+**Khoá đã phát hành: k/N kho bật** (N = 3 kho tiêu thụ trên máy, nhánh chính 05/12; bảng đủ ở `so-lieu.md`): khoá mới của
+cửa sổ `suites_from_ci` (+ `suites_from_ci_workflow`) 0/3 — kho kit bật cho chính nó · ba khoá của 3.5.0
+`duong_nen_doc_lai`, `suite_paths`, `suites_after_evals` 0/3. Khoá 0 kho bật sau hai mốc thì hỏi lại người hưởng (đề xuất
+28/11 §3).
+
+**Đọc số:**
+- **Phút máy của lượt chấm: 15,5 phút qua 3 lượt** ở kho kit, cạnh 231 phút qua 3 lượt của Mốc C — phần lớn khác biệt là bộ
+  test không còn chạy trong lượt. Một vòng là mẫu nhỏ, chưa phải số đo trước–sau.
+- **Tỉ lệ tìm-lỗi 66 %** (Mốc C: 47 %) vì phần vật nhỏ đi, không vì tìm-lỗi to ra.
+- **Ca VC8 đỏ SAU chữ ký hai vòng liền** (`release-3-5-0`, `bo-test-doc-tu-ci`) — mốc này chạy nó ở máy trước khi mời ký
+  (AC-10 của hồ sơ mốc).
+
+**Điều kiện tin cậy:**
+- **(i)** Đường phán quyết ĐỔI thành phần ở làn máy: `git diff --stat v3.5.0 HEAD -- plugins/feature-loop/workflows/
+  plugins/feature-loop/agents/` không rỗng (`acceptance-verify.js` +8: một dòng sổ `suites-from-ci` nói khoá nào không chạy
+  tại máy); phán quyết cuối thêm một bước sau lượt chấm (`doc-ci.mjs` hạ PASS thành REJECT hay BLOCKED); phần tìm-lỗi (soát →
+  phản bác → REJECT) không đổi. Đổi KÈM răng cả hai chiều: chiều im — AC-1 của TC10 (kho không khai: args, lượt chấm giả,
+  thẻ, bước máy đã thông bằng bản trước từng byte); chiều đỏ — AC-9 của TC10 (bản tiêm lần lượt bỏ lọc sha, chọn lượt đầu,
+  đọc kết luận cả lượt, gỡ chốt của thẻ…, mỗi bản đỏ). Điều kiện giữ, trừ các giới hạn đã khai ở trên.
+- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được.
+
+**Dự báo năm dòng cho thay đổi của mốc này:** dòng 1 — nửa làm-xong → ký RỖNG ở bộ đo cho kho bật khoá (khuyết của bộ đo,
+không phải số) · nửa ký → gộp = · dòng 2 = · dòng 3 ↑ ở kho bật khoá khi GitHub hỏng (vòng BLOCKED thay vì chạy tại máy) ·
+dòng 4 = · dòng 5 ↓ ở kho bật khoá (lượt chấm không chạy bộ test đã khai). Kho không khai gì: cả năm dòng =.
+
+**Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`, đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
+--root .` (05/12). N không tăng so mốc 3.5.0 — dòng vô hiệu cho cửa sổ này, cấm đọc thành «0 sự cố».
 
 ## 3.5.0 — 03/12/2026
 
