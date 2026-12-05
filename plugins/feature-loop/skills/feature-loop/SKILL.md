@@ -454,7 +454,7 @@ AG=$(node "$WORKFLOWS_DIR/../scripts/resolve-plugin.mjs" --plugin acceptance-gat
 
 <!-- <<<DOC-CI -->
 **Bộ test đọc từ CI (khoá `feature_loop.suites_from_ci`, hồ sơ bo-test-doc-tu-ci).** Kho không khai khoá → bỏ qua trọn khối, vòng như trước. Kho khai thì lượt chấm S4 KHÔNG chạy các khoá bộ test đã khai tại máy (`s4-args.mjs` rút chúng khỏi `suiteCommands`); CI của PR chạy chúng song song:
-- **Cuối S3**, ngay sau khi đặt `status: implemented` và TRƯỚC khi sinh args S4 — đẩy nhánh, nhánh chưa có PR thì mở PR NHÁP (chủ kho chọn nháp; bước PR sẵn sàng ở Cổng 2 giữ như cũ). Lượt sửa sau REJECT cũng đẩy lại bằng đúng lệnh này trước khi chấm: commit lượt chấm phải là đầu nhánh của PR, không thì CI không bao giờ chạy trên nó.
+- **Cuối S3**, mọi task đã commit, TRƯỚC khi đặt `status: implemented` và sinh args S4 — đẩy nhánh, nhánh chưa có PR thì mở PR NHÁP (chủ kho chọn nháp; bước PR sẵn sàng ở Cổng 2 giữ như cũ). Trạng thái `implemented` để ở cây, commit cùng gói bằng chứng của lượt: hợp đồng `implemented` chưa có báo cáo mà lên nhánh thì lưới trước-gộp chặn, và commit thêm sau lần đẩy làm sha lượt chấm không còn là đầu PR. Lượt sửa sau REJECT cũng đẩy lại bằng đúng lệnh này trước khi chấm: commit lượt chấm phải là đầu nhánh của PR, không thì CI không bao giờ chạy trên nó.
   `node "$WORKFLOWS_DIR/../scripts/pr-san-sang.mjs" --root . --slug <slug> --base <nhánh chính> --cuoi-s3`
 - **Sau lượt chấm** — run-log và báo cáo đã ghi, TRƯỚC khi đặt `status: verified` (trong đợt: nhả khoá `s4` NGAY khi Workflow ghi verdict, rồi mới chạy — chờ CI trong khoá bắt mọi dãy khác xếp hàng; kit tự host thêm `--ag-root plugins/acceptance-gate`):
   `node "$WORKFLOWS_DIR/../scripts/doc-ci.mjs" --root . --slug <slug> --write --cho 30`

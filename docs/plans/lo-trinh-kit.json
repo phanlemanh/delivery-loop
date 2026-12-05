@@ -242,6 +242,16 @@
         "TC7",
         "NV2"
       ]
+    },
+    {
+      "ten": "Mốc D — bộ test đọc từ CI (TC10): mốc riêng ngay sau Mốc C; số đặt lúc cắt",
+      "ngay": "2026-12-08",
+      "ly_do": "Hàng TC10 (DL3 nhập vào) đi mốc riêng ngay sau Mốc C — đúng câu đã ghi ở lý do của Mốc C và câu giao của vòng bo-test-doc-tu-ci. Mục thêm ở S3 của vòng ấy vì ca MC-11 đòi mọi hàng đang mở vòng thuộc một mốc. Ngày là ước, không phải hứa; số phiên bản đặt lúc cắt.",
+      "loai": "phat-hanh",
+      "ai": "Owner",
+      "hang": [
+        "TC10"
+      ]
     }
   ],
   "hang": [
