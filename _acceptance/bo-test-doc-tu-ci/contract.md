@@ -5,7 +5,7 @@ slug: bo-test-doc-tu-ci
 owner: phanlemanh@gmail.com
 risk_tier: T2      # s4-args.mjs + pr-san-sang.mjs + doc-ci.mjs (mới) + acceptance-verify.js + gate-card.js + khong-can-nguoi.mjs + skill + tài liệu + test — không chạm lib/**, hooks/**, pre-merge-check.sh, recheck-evidence.cjs
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: _acceptance/bo-test-doc-tu-ci/design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-05
@@ -72,3 +72,12 @@ Quét dựng tại chỗ từ ba vế của ngưỡng ở ô cơ hội và các 
 - Ngoài-7 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Phép kiểm xác nhận hệ thống không nâng phán quyết có thể xanh dù bước đọc CI chưa chạy tới nơi. — `tests/workflows/doc-ci.test.mjs`
 - Ngoài-8 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Hướng dẫn trong quy trình vẫn nhắc đọc kết quả CI trước khi đánh dấu đã kiểm. Chỉ có phép kiểm thứ tự của bộ test hơi lỏng: nếu sau này ai dời khối hướng dẫn sang chỗ quá sớm trong quy trình, bộ test vẫn báo qua và có thể không ai phát hiện. — `_acceptance/bo-test-doc-tu-ci/rang/kho-kit.mjs`
 - Ngoài-9 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Khi khai sai khuôn, phép kiểm chỉ chắc chắn thông báo nhắc tên khoá chứ chưa chắc nêu đúng dòng sai. — `tests/workflows/doc-ci.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-05:
+  - Ngoài-1: Kho có nhiều quy trình CI mà chưa khai quy trình nào chạy bộ test có thể bị hạ nhầm thành bị chặn và mất một lượt chấm; khai `suites_from_ci_workflow` để tránh.
+  - Ngoài-2: Khi CI chờ quá lâu hai lần liền, người được gọi mà không có thẻ để đọc và ký, nên phải tự xem tình hình CI.
+  - Ngoài-3: Khi lượt chấm bị hạ thành bị chặn, dòng bộ test đọc từ CI không lên ô cạnh gãy của thẻ.
+  - Ngoài-5: Phép kiểm kho không khai khoá chạy như bản cũ thiếu đối chứng dương, nên có thể xanh trong vài lỗi hiếm.
+  - Ngoài-6: Phép kiểm làn máy-đã-thông chấp nhận quá rộng mã thoát, nên lỗi ở đường này có thể lọt.
+  - Ngoài-7: Phép kiểm «không nâng phán quyết» không ghim mã thoát của bước đọc CI.
+  - Ngoài-8: Phép kiểm thứ tự khối hướng dẫn đọc CI trong quy trình còn lỏng, dời khối sang chỗ quá sớm vẫn qua.
+  - Ngoài-9: Khi khai sai khuôn, phép kiểm chỉ chắc thông báo nhắc tên khoá, chưa chắc nêu đúng dòng sai.

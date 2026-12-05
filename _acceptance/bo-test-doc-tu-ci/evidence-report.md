@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 88b579f72badab05974998590305de5eee23904a
-human_signoff:
+human_signoff: Phan Le Manh 2026-12-05 — Ngoài-1,2,3,5–9 ghi Known limits; Ngoài-4 mở hợp đồng mới (hạt giống); cắt/hoãn đồng ý cắt; Treo phê hết; gộp khi CI xanh
 ci_run: 47492461369 88b579f72badab05974998590305de5eee23904a
 ---
 
