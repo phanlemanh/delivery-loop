@@ -11,6 +11,15 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## Chưa phát hành
+
+- **Bộ test đọc từ CI** (hồ sơ `bo-test-doc-tu-ci`, TC10). Khoá mới `feature_loop.suites_from_ci` (và
+  `feature_loop.suites_from_ci_workflow`): khoá bộ test khai ở đây không chạy trong lượt chấm S4; `doc-ci.mjs` đọc kết luận
+  từng ô CI trên đúng commit lượt chấm, thẻ Cổng Bằng chứng và bước máy đã thông chờ tới khi đã đọc. Cờ mới
+  `pr-san-sang.mjs --cuoi-s3` đẩy nhánh và mở PR nháp cuối S3. Kho tiêu thụ không khai khoá: không đổi gì. Kho kit bật cho
+  chính nó. Hồ sơ chấm trước khi kho bật khoá đi đường đọc cũ (thẻ in «không áp», không phải chấm lại). Kho chép tay
+  bộ cổng CI: thêm `scripts/doc-ci-trang-thai.cjs` (danh sách chép nay 41 tệp). Chi tiết: GUIDE «Bộ test đọc từ CI».
+
 ## 3.5.0 — 03/12/2026
 
 Mốc C: mang tới kho tiêu thụ ba hàng của đợt Điều phối – Thợ `moc-c-0212` (02/12–03/12), đã gộp vào nhánh chính sau thẻ

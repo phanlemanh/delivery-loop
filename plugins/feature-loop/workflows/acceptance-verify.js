@@ -1720,6 +1720,14 @@ if (suiteBoQua) runLogLines.push(JSON.stringify({
   ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round,
   kind: 'suite-bo-qua', ly_do: 'eval-do', evals_do: suiteBoQua.evalsDo, lenh: suiteBoQua.lenh,
 }))
+// bo-test-doc-tu-ci: lượt này KHÔNG chạy các khoá bộ test đã khai đọc từ CI — MỘT dòng máy-đọc nói ra khoá nào.
+// Thẻ Cổng Bằng chứng và bước máy đã thông chỉ chốt «chờ lượt CI» cho lượt mang dòng này trên đúng sha; hồ sơ chấm
+// trước khi kho bật khoá (bộ test đã chạy tại máy) không có dòng → đường đọc cũ. args vắng khoá → không byte nào (AC-1).
+const SUITES_TU_CI = (Array.isArray(args.suitesFromCi) ? args.suitesFromCi : []).map(s => s && s.key).filter(k => typeof k === 'string' && k)
+if (SUITES_TU_CI.length) runLogLines.push(JSON.stringify({
+  ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round,
+  kind: 'suites-from-ci', keys: SUITES_TU_CI,
+}))
 
 const judges = (judgeRaw || []).filter(Boolean).map(normalizeVote)
 const reviewResults = (reviewRaw || []).filter(Boolean)

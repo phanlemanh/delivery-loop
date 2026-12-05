@@ -155,6 +155,16 @@ if (_isMain) {
     : tier !== 'T2' ? `hạng ${tier || '(rỗng)'} (chỉ T2)`
     : (khongCanNguoi(contract, evidence, ctx) == null ? ((ctx.luat && ctx.luat.khong_nap && LY_DO_LUAT_KHONG_NAP) || xanhSach(contract, evidence, ctx).why || (luatSP && luatSP.chanLuat(ctx.luat)) || 'còn cần người') : '');
   if (why) { console.error(`chưa đủ: ${why}`); process.exit(2); }
+  // <<<CHOT-DOC-CI-MAY-THONG — hồ sơ bo-test-doc-tu-ci. Kho khai `feature_loop.suites_from_ci` thì máy chỉ thông khi
+  // `doc-ci.mjs` đã đọc lượt CI trên đúng commit lượt chấm. Chốt ở CLI, không trong hàm thuần `khongCanNguoi` — hàm ấy
+  // dùng chung với lưới trước-gộp (đẳng thức LV5). Một bộ đọc với thẻ (`doc-ci-trang-thai.cjs`).
+  {
+    let cfgCi = '';
+    try { cfgCi = fs.readFileSync(path.join(root, '_acceptance', 'config.yaml'), 'utf8'); } catch { cfgCi = ''; }
+    const ttCi = require(path.join(__dirname, 'doc-ci-trang-thai.cjs')).trangThaiCi({ configText: cfgCi, reportText: evidence || '', runLogText: ctx.runLog || '', core: require(path.join(__dirname, '..', 'lib', 'evidence-core.cjs')) });
+    if (ttCi.bat && ttCi.cho) { console.error(`chưa đủ: còn cần đọc CI — ${ttCi.cho}`); process.exit(2); }
+  }
+  // CHOT-DOC-CI-MAY-THONG>>>
   // Dòng status của khuôn hợp đồng mang comment đuôi (`status: verified   # draft | approved | …`) —
   // giữ nguyên phần comment, chỉ thay giá trị (S4-r2 finding: regex đòi hết dòng làm cửa ghi
   // duy nhất thất bại với lý do sai trên mọi hợp đồng sinh từ khuôn).
