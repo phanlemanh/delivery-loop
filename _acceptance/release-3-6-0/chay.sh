@@ -16,7 +16,7 @@ NHOM="$1"; MOC="${2:-1d35cf2b0d55a280e3dd0d30f6decc4107bcd0e6}"
 # Ba hồ sơ được ký trong cửa sổ v3.5.0..HEAD (Context của hợp đồng).
 CUA_SO="bo-test-doc-tu-ci co-qua-timebox-nhom-da-xong ghim-lai-tren-lop-cu"
 # Hồ sơ mà làn ghim lại của mốc đã ghim (Context của hợp đồng, mục 3). Hồ sơ không ghim lại: Notes của hợp đồng.
-GHIM="${GHIM_LAI:-}"   # điền ở S3 từ phép đo «bằng chứng còn mới» tại commit nâng số (Notes hợp đồng)
+GHIM="${GHIM_LAI:-bo-test-doc-tu-ci co-qua-timebox-nhom-da-xong ghim-lai-tren-lop-cu anh-ui-check-tren-the-ky dac-ta-ux-doc-so-man doi-ten-ban-uy-quyen duong-nen-mot-lan-cho-mot-commit giam-sat-doc-ban-uy-quyen s4-scope-triage so-gioi-han-co-nguong so-khoa-mot-nguon tep-chung-khong-chan-gop va-dieu-phoi-sau-dot-nen va-loi-dot-nen xanh-phai-duoc-chung}"   # chốt ở S3 tại commit nâng số 392ebf08: ba hồ sơ cửa sổ + mười hai hồ sơ làn mốc 3.5.0 (còn mới ở thẻ v3.5.0, cũ ở HEAD)
 # Gói chỉ đổi số ở cửa sổ này (AC-5).
 CHI_SO="plugins/dispatch plugins/knowledge plugins/roadmap"
 DA_KY='signed-off|machine-cleared|da-cham-boi-thuc-te'
