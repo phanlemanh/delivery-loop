@@ -14,6 +14,7 @@
 const KHOA = 'feature_loop.suites_from_ci';
 const KHOA_WF = 'feature_loop.suites_from_ci_workflow';
 const SUITE_KEYS = 'feature_loop.suite_keys';
+const KIND_RUT = 'suites-from-ci';
 
 function docKhaiCi(configText, core) {
   const raw = (core.resolveConfigList(String(configText || ''), KHOA) || []).map(s => String(s).trim()).filter(Boolean);
@@ -58,11 +59,15 @@ function trangThaiCi({ configText, reportText, runLogText, core }) {
   if (khai.loi) return { ...base, cho: `khai ${KHOA} sai khuôn — ${khai.loi}` };
   const vc = String(core.frontmatterField(String(reportText || ''), 'verified_commit') || '').trim();
   if (!vc) return { ...base, cho: 'báo cáo lượt chấm chưa ghim verified_commit' };
+  const dong = docRunLog(runLogText);
   const ci = String(core.frontmatterField(String(reportText || ''), 'ci_run') || '').trim();
+  // Đường đọc cũ: chưa có `ci_run` và lượt chấm trên verified_commit không mang dòng `kind: suites-from-ci` (bên viết:
+  // acceptance-verify.js) = lượt chạy bộ test tại máy, chấm trước khi kho bật khoá → không chốt, thẻ in một dòng nói thế.
+  // Đã có `ci_run` thì luôn đọc màu từ run-log, dù lượt có dấu hay không.
+  if (!ci && !dong.some(o => o && o.kind === KIND_RUT && o.sha === vc)) return { ...base, cu: true, sha: vc, mau: 'khong-ap' };
   if (!ci) return { ...base, cho: `chưa đọc lượt CI trên ${vc.slice(0, 7)}` };
   const [id, sha = ''] = ci.split(/\s+/);
   if (sha !== vc) return { ...base, cho: `lượt CI ${id} trên ${sha.slice(0, 7) || '?'} không phải commit lượt chấm ${vc.slice(0, 7)}` };
-  const dong = docRunLog(runLogText);
   const khoaDo = [];
   const khoaChua = [];
   for (const k of keys) {
@@ -76,9 +81,10 @@ function trangThaiCi({ configText, reportText, runLogText, core }) {
 
 function dongThe(tt) {
   if (!tt || !tt.bat || tt.cho) return null;
+  if (tt.cu) return `Bộ test đọc từ CI: không áp · lượt chấm trên ${String(tt.sha).slice(0, 7)} chạy bộ test tại máy (chấm trước khi kho bật khoá)`;
   if (tt.mau === 'xanh') return `Bộ test đọc từ CI: xanh · lượt ${tt.id} trên ${String(tt.sha).slice(0, 7)} · ${tt.k} khoá`;
   if (tt.mau === 'do') return `Bộ test đọc từ CI: đỏ · khoá ${tt.khoaDo.join(', ')}`;
   return `Bộ test đọc từ CI: chưa đọc được · khoá ${tt.khoaChua.join(', ')}`;
 }
 
-module.exports = { KHOA, KHOA_WF, docKhaiCi, khopMau, khoaKhai, docRunLog, trangThaiCi, dongThe };
+module.exports = { KHOA, KHOA_WF, KIND_RUT, docKhaiCi, khopMau, khoaKhai, docRunLog, trangThaiCi, dongThe };

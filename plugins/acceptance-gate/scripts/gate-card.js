@@ -491,7 +491,9 @@ if (!gate) {
 // <<<CHOT-DOC-CI — hồ sơ bo-test-doc-tu-ci. Kho khai `feature_loop.suites_from_ci` thì thẻ Cổng Bằng chứng của hồ sơ
 // đang trình ký chỉ dựng khi `doc-ci.mjs` đã đọc lượt CI trên ĐÚNG commit lượt chấm; màu dòng bộ test suy từ run-log.
 // Một bộ đọc với bước máy đã thông (`doc-ci-trang-thai.cjs`). Kho không khai → `{ bat: false }`, thẻ không đổi một byte.
-const DOC_CI = (() => { try { return require('./doc-ci-trang-thai.cjs'); } catch { return null; } })();
+// Không bắt lỗi: tệp vắng (bản cài đời trước) → không có khoá để đọc; tệp có mà nạp hỏng → thẻ dừng ồn, không im lặng
+// bỏ chốt «chờ lượt CI» (mục Ngoài-5 lượt 1).
+const DOC_CI = fs.existsSync(path.join(__dirname, 'doc-ci-trang-thai.cjs')) ? require('./doc-ci-trang-thai.cjs') : null;
 const ttCi = DOC_CI && gate === '2' && /^(implemented|verified)$/i.test(status)
   ? DOC_CI.trangThaiCi({ configText: read(path.join(root, '_acceptance', 'config.yaml')), reportText: report, runLogText: read(path.join(dir, 'run-log.jsonl')), core: evidenceCore })
   : { bat: false };

@@ -101,7 +101,9 @@ const baoCao = (sha, verdict = 'PASS') => ['---', 'schema_version: 1', 'slug: de
   '- eval: E1', '  verifier: config:executors.script.e1', '  run_id: r-e1-0001', '  exit_code: 0', '', '## Known limits', '', '## Ngoài hợp đồng', ''].join('\n');
 
 // Kho có nhánh `vong` (một commit vật) và — `hoSo` — hồ sơ đã có lượt chấm ghim đúng HEAD lúc dựng.
-function dungKho({ ci = null, status = 'verified', verdict = 'PASS', hoSo = true } = {}) {
+// `dau` = lượt chấm mang dòng `kind: suites-from-ci` (bên viết là acceptance-verify.js — khứ hồi đo ở DC13); kho khai khoá
+// mặc định có dấu, `dau: false` là hồ sơ chấm trước khi kho bật khoá (đường đọc cũ).
+function dungKho({ ci = null, status = 'verified', verdict = 'PASS', hoSo = true, dau = !!(ci && ci.length) } = {}) {
   const d = path.join(TMP, `k-${ngauNhien()}`);
   mkdirSync(path.join(d, '_acceptance', 'demo'), { recursive: true });
   mkdirSync(path.join(d, 'src'), { recursive: true });
@@ -120,7 +122,8 @@ function dungKho({ ci = null, status = 'verified', verdict = 'PASS', hoSo = true
   if (hoSo) {
     writeFileSync(path.join(d, '_acceptance', 'demo', 'evidence-report.md'), baoCao(sha, verdict));
     writeFileSync(path.join(d, '_acceptance', 'demo', 'run-log.jsonl'),
-      `${JSON.stringify({ ts: '2026-12-05T00:00:00Z', sha, round: 1, evalId: 'E1', run_id: 'r-e1-0001', exit_code: 0, cmd: 'do-1' })}\n`);
+      `${JSON.stringify({ ts: '2026-12-05T00:00:00Z', sha, round: 1, evalId: 'E1', run_id: 'r-e1-0001', exit_code: 0, cmd: 'do-1' })}\n`
+      + (dau ? `${JSON.stringify({ ts: '2026-12-05T00:00:00Z', sha, round: 1, kind: 'suites-from-ci', keys: [...new Set(ci.map(k => k.split(' ')[0]))] })}\n` : ''));
     git(d, 'add', '-A'); git(d, 'commit', '-qm', 'luot 1');
   }
   return { d, sha };
@@ -238,7 +241,7 @@ function caDC0(ban = BAN_CAY) {
   const log = (k, ma, id = '9') => JSON.stringify({ evalId: `SUITE-${k}`, run_id: `ci-${id}-${k}`, exit_code: ma, ci_run_id: id });
   const fm = extra => `---\nverdict: PASS\nverified_commit: ${sha}\n${extra}---\n`;
   const ca = {
-    vangCi: tt.trangThaiCi({ configText: cfg, reportText: fm(''), runLogText: '', core }),
+    vangCi: tt.trangThaiCi({ configText: cfg, reportText: fm(''), runLogText: JSON.stringify({ sha, kind: tt.KIND_RUT, keys: ['executors.test.a', 'executors.test.b'] }), core }),
     lechSha: tt.trangThaiCi({ configText: cfg, reportText: fm(`ci_run: 9 ${'b'.repeat(40)}\n`), runLogText: '', core }),
     xanh: tt.trangThaiCi({ configText: cfg, reportText: fm(`ci_run: 9 ${sha}\n`), runLogText: [log('executors.test.a', 0), log('executors.test.b', 0)].join('\n'), core }),
     do: tt.trangThaiCi({ configText: cfg, reportText: fm(`ci_run: 9 ${sha}\n`), runLogText: [log('executors.test.a', 0), log('executors.test.b', 1)].join('\n'), core }),
@@ -547,9 +550,45 @@ async function caDC9() {
   return { tom: `DC9 nhat ${doDung}/${NHAT.length} do · doi-chung ${doiChung}/${NHAT.length} xanh`, hong: t.hong };
 }
 
+// ── DC13 — đường đọc cũ: hồ sơ chấm trước khi kho bật khoá không bị chốt; dấu khứ hồi từ bên viết ──
+async function caDC13(ban = BAN_CAY) {
+  const t = boCa();
+  const tt = require_(tepCua(ban).tt);
+  const core = require_(path.join(tepCua(ban).ag, 'lib', 'evidence-core.cjs'));
+  // Khứ hồi: dòng dấu do CHÍNH Workflow sinh (lượt chấm giả, khoá bật / tắt), bộ đọc của thẻ rút nó ra.
+  const sinhLog = async ci => {
+    const { d, sha } = dungKho({ ci, hoSo: false });
+    const a = sinhArgs(ban, d);
+    if (!a.text) return { sha, log: null, err: a.err };
+    const args = JSON.parse(a.text);
+    const { result } = await runWorkflow(tepCua(ban).wf, args, traLoi(args));
+    return { sha: args.invokedSha, log: ((result && result.runLog) || []).join('\n') };
+  };
+  const cfg = cauHinh({ ci: KHAI_AB });
+  const fm = sha => `---\nverdict: PASS\nverified_commit: ${sha}\n---\n`;
+  const bat = await sinhLog(KHAI_AB);
+  const tat = await sinhLog(null);
+  const ttBat = bat.log === null ? null : tt.trangThaiCi({ configText: cfg, reportText: fm(bat.sha), runLogText: bat.log, core });
+  const ttTat = tat.log === null ? null : tt.trangThaiCi({ configText: cfg, reportText: fm(tat.sha), runLogText: tat.log, core });
+  t.ok(ttBat && ttBat.cho && !ttBat.cu, 'DC13 lượt chấm khoá bật mà bộ đọc không chốt «chờ lượt CI»', JSON.stringify(ttBat) || bat.err);
+  t.ok(ttTat && ttTat.cu && !ttTat.cho, 'DC13 lượt chấm khoá tắt mà bộ đọc không đi đường đọc cũ', JSON.stringify(ttTat) || tat.err);
+  // Hồ sơ thật kiểu cũ: kho đã bật khoá, lượt chấm không dấu, chưa ci_run → thẻ và làn V đi tiếp, thẻ in «không áp».
+  const { d, sha } = dungKho({ ci: KHAI_AB, dau: false });
+  const c = theCard(ban, d, null);
+  const m = mayThong(ban, d);
+  const dong = khoiCi(c.out);
+  t.ok(c.ma === 0 && dong.includes(`Bộ test đọc từ CI: không áp · lượt chấm trên ${sha.slice(0, 7)}`) && !dong.includes('Bộ test đọc từ CI: xanh'), 'DC13 thẻ hồ sơ cũ phải dựng được và in «không áp»', `${c.ma} ${c.err.slice(0, 200)} ${dong}`);
+  t.ok(m.ma !== 2 || !m.err.includes('còn cần đọc CI'), 'DC13 bước máy đã thông chốt oan hồ sơ cũ', `${m.ma} ${m.err}`);
+  // Đối chứng: cùng kho, lượt CÓ dấu → thẻ thoát 2 chờ lượt CI.
+  const k2 = dungKho({ ci: KHAI_AB });
+  const c2 = theCard(ban, k2.d, null);
+  t.ok(c2.ma === 2 && c2.err.includes('gate-card: chờ lượt CI'), 'DC13 doi-chung: lượt có dấu mà thẻ không chốt', `${c2.ma} ${c2.err.slice(0, 200)}`);
+  return { tom: `DC13 khu-hoi bat ${ttBat && ttBat.cho ? 'cho' : 'khong'} · tat ${ttTat && ttTat.cu ? 'cu' : 'khong'} · the-cu ${c.ma} khong-ap · may-thong-cu ${m.ma} · doi-chung ${c2.ma}`, hong: t.hong };
+}
+
 // ── chạy ────────────────────────────────────────────────────────────────────
 const CA = [['DC0', caDC0], ['DC1', caDC1], ['DC2', caDC2], ['DC3', caDC3], ['DC4', caDC4], ['DC5', caDC5], ['DC6', caDC6],
-  ['DC7', caDC7], ['DC8', caDC8], ['DC11', caDC11], ['DC12', caDC12], ['DC9', caDC9]];
+  ['DC7', caDC7], ['DC8', caDC8], ['DC11', caDC11], ['DC12', caDC12], ['DC13', caDC13], ['DC9', caDC9]];
 try {
   for (const [ma, fn] of CA) if (chon(ma)) inCa(ma, await boc(ma, () => fn()));
 } finally {

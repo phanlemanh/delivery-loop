@@ -519,6 +519,11 @@ Thẻ Cổng Bằng chứng và bước máy đã thông (`khong-can-nguoi.mjs`)
 thông. Màu dòng bộ test trên thẻ suy từ mã thoát các dòng `SUITE-` mang mã lượt ấy trong run-log, không từ sự có mặt của
 `ci_run`. Kho không khai khoá (hay khai danh sách rỗng): args, lượt chấm, thẻ và bước máy đã thông như bản trước từng byte.
 
+Chốt chỉ áp cho lượt chấm đã thật sự rút bộ test: lượt chấm khi khoá bật ghi một dòng `kind: suites-from-ci` (các khoá đã
+rút) vào run-log. Hồ sơ chấm trước khi kho bật khoá — bộ test đã chạy tại máy, run-log không có dòng ấy trên
+`verified_commit`, chưa có `ci_run` — đi đường đọc cũ: thẻ dựng như thường kèm dòng «Bộ test đọc từ CI: không áp · lượt
+chấm trên <sha7> chạy bộ test tại máy», máy thông như trước; không phải chấm lại khi nâng kit.
+
 Kho kit bật khoá cho chính nó: mười khoá đọc từ CI, `kiem_ban_cai_moc` ở lại máy (CI không có ô tương ứng); ba mảnh
 `scripts_mjs` tại máy ứng với bảy ô `tests · scripts mjs */7` — mỗi khoá đòi cả bảy ô xanh. Giới hạn: GitHub hỏng thì vòng
 BLOCKED, không tự rơi về chạy tại máy — đường lui là gỡ khối khoá. Làn ghim lại và đường nền vẫn chạy bộ test tại máy.
@@ -1183,7 +1188,7 @@ thể ghim `KIT_SHA` bằng sha hoặc lấy kit bằng tag — `git fetch --dep
 sửa riêng của cổng: đo trước bằng cách chạy hai gate cạnh nhau trên vài merge
 gần nhất (`--base <cha thứ nhất>`), như đã làm cho oneflow.
 
-**Đường cũ — còn chạy, không còn khuyến nghị, sẽ xoá ở mốc kế:** Copy **đủ 40 file**
+**Đường cũ — còn chạy, không còn khuyến nghị, sẽ xoá ở mốc kế:** Copy **đủ 41 file**
 từ plugin vào repo, giữ đúng layout (re-check `require ../lib`; đuôi `.cjs` là cố
 ý — repo khai `"type": "module"` sẽ đọc file `.js` chép sang thành ESM và
 `require()` bên trong nổ ReferenceError, lớp cưỡng chế chết câm). Danh sách này
@@ -1208,6 +1213,7 @@ DANH SÁCH, không theo con số «thêm N tệp» của CHANGELOG. Thiếu mộ
 - `scripts/product-map.mjs` — bước CI `product_map:` của khuôn config chạy THẲNG tệp này; thiếu → bước đó không chạy được
 - `scripts/trang-thai-ho-so.cjs` — bảng nhãn trạng thái MỘT nguồn mà `product-map.mjs` `require`; chép bản đồ mà thiếu nó là `MODULE_NOT_FOUND` ngay lượt CI đầu của kho tiêu thụ (crm, 22/09/2026)
 - `scripts/khong-can-nguoi.mjs` — vị từ làn V «không cần người» mà `product-map.mjs` nạp để từ chối hồ sơ tự khai máy-thông không có vật
+- `scripts/doc-ci-trang-thai.cjs` — bộ đọc khoá `feature_loop.suites_from_ci` mà `khong-can-nguoi.mjs` nạp để chặn máy-thông khi chưa đọc lượt CI trên commit lượt chấm; thiếu → lệnh máy-thông lỗi nạp ở kho bật khoá
 - `lib/nguong-o-co-hoi.cjs` — bộ đọc ngưỡng ô cơ hội mà `product-map.mjs` `require` cho ô Cổng Giá trị
 - `lib/out-of-contract.cjs` — bộ đọc DUY NHẤT của `review-findings.md`; luật làn V ở lưới trước-merge và `khong-can-nguoi.mjs` cùng hỏi nó mục ngoài hợp đồng nào chưa được người định tuyến. **Đổi tên từ `.js` ở 2.18.1** — kho tiêu thụ chép lại thì XOÁ tệp đuôi cũ
 - `scripts/lo-trinh-khoa.cjs` — bộ đọc DUY NHẤT của khoá ổ cắm lộ trình `lo_trinh.tep` mà `product-map.mjs` `require` ở MỌI lượt; thiếu → bước bản đồ `MODULE_NOT_FOUND` kể cả ở kho không khai lộ trình

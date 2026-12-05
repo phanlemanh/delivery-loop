@@ -458,7 +458,7 @@ AG=$(node "$WORKFLOWS_DIR/../scripts/resolve-plugin.mjs" --plugin acceptance-gat
   `node "$WORKFLOWS_DIR/../scripts/pr-san-sang.mjs" --root . --slug <slug> --base <nhánh chính> --cuoi-s3`
 - **Sau lượt chấm** — run-log và báo cáo đã ghi, TRƯỚC khi đặt `status: verified` (trong đợt: nhả khoá `s4` NGAY khi Workflow ghi verdict, rồi mới chạy — chờ CI trong khoá bắt mọi dãy khác xếp hàng; kit tự host thêm `--ag-root plugins/acceptance-gate`):
   `node "$WORKFLOWS_DIR/../scripts/doc-ci.mjs" --root . --slug <slug> --write --cho 30`
-  Thoát 0 → đi tiếp theo verdict của báo cáo. 1 → bộ test trên CI đỏ, báo cáo đã thành REJECT: vào nhánh REJECT. 4 → BLOCKED (ô bị bỏ qua, huỷ hay không khớp mẫu — hoặc sha lượt chấm chưa lên PR: đẩy nhánh rồi chấm lại). 2 «đang giữ khoá s4» → nhả khoá rồi chạy lại. 3 (hết `--cho` mà lượt CI trên đúng commit chưa xong) → chạy lại một lần; **hai lần thoát 3 liền → BLOCKED hạ tầng, gọi người** (trần chờ 60 phút).
+  Thoát 0 → đi tiếp theo verdict của báo cáo. 1 → bộ test trên CI đỏ, báo cáo đã thành REJECT: vào nhánh REJECT. 4 → BLOCKED (ô bị bỏ qua, huỷ hay không khớp mẫu — hoặc sha lượt chấm chưa lên PR: đẩy nhánh rồi chấm lại). 2 «đang giữ khoá s4» → nhả khoá rồi chạy lại. 3 (hết `--cho` mà lượt CI trên đúng commit chưa xong) → chạy lại một lần; **hai lần thoát 3 liền → BLOCKED hạ tầng, gọi người** (trần chờ là hai lần `--cho`).
   Thẻ Cổng Bằng chứng và bước máy đã thông (`khong-can-nguoi.mjs`) tự từ chối «chờ lượt CI» khi bước này chưa đọc lượt trên đúng commit; màu dòng bộ test trên thẻ đọc từ run-log.
 <!-- DOC-CI>>> -->
 
