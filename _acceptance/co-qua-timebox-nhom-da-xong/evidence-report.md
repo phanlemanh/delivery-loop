@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ccabea22159944a10d5f768d5b67bd2b5d095d7c
+verified_commit: 7015b67ece36e0cc8a1ce1fade53d56d36fc6fdf
 human_signoff:
 ---
 
@@ -164,3 +164,11 @@ sha: 288090243c5d2e3b14efafbe848e1aee418b66dd · suites: 5 lệnh exit 0 · eval
 ### Re-pin lần 4 — 2026-09-22, do chiến dịch ghim lại theo mốc 2.18.1 (GUIDE §7.1)
 run_id: repin-20260922T110053Z-46306
 sha: ccabea22159944a10d5f768d5b67bd2b5d095d7c · suites: 5 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
+
+### Re-pin lần 5 — 2026-12-04, do đổi trạng thái sang machine-cleared kéo hồ sơ vào diff; paths dời sang plugins/ sau đợt dời gói 17/11
+run_id: repin-20261204T022838Z-35920
+sha: 27637a65c9e29679579d5bd249103e2b91c2795a · suites: 11 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
+
+### Re-pin lần 6 — 2026-12-05, do gộp nhánh chính 577a0e4f (TC10) vào nhánh PR #85 — mã TC10 chạm paths của hồ sơ
+run_id: repin-20261205T080107Z-99541
+sha: 7015b67ece36e0cc8a1ce1fade53d56d36fc6fdf · suites: 11 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng

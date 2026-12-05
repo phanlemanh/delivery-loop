@@ -3,11 +3,16 @@ schema_version: 1
 slug: thuoc-khong-lat-verdict
 feature: Phát hiện rà soát KHÔNG lật verdict — verdict chỉ đỏ khi phép đo hoặc lệnh suite đỏ; phát hiện lên thẻ kèm bán kính, người quyết
 owner: phanlemanh@gmail.com
-stage: discovery
-decision:
-decided_by:
-decided_at:
+stage: decided
+decision: park
+decided_by: Mạnh
+decided_at: 2026-12-04T02:08:57Z   # chủ kho chọn «Áp ba nhóm đầu» trong phiên giám sát 04/12, máy ghi hộ
 ---
+
+> **Xếp lại (park) 04/12 — phần còn lại là thước của chính kit.** Một trong bảy ngả đã giải hết (P93 quét theo danh sách
+> tệp git, `70733e26`); ba ngả giải một phần (khối «Lối ra» của hồ sơ `loi-moi-tran-luot-loi-song-co-gia`, nhãn cạnh gãy
+> `nhan-canh-gay.cjs`, làn đo-thước chỉ chạy khi diff chạm tệp đo). Phát hiện nặng trong hợp đồng vẫn kéo verdict về
+> REJECT. Vòng meta, chịu luật chiều rộng (b). **Ngưỡng mở lại:** chủ kho gọi tên ở một mốc kho nhận. Chữ dưới giữ nguyên.
 
 ## Vấn đề & ai gặp
 

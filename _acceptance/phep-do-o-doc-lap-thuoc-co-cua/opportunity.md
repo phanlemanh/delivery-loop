@@ -3,14 +3,18 @@ schema_version: 1
 slug: phep-do-o-doc-lap-thuoc-co-cua
 feature: Ba phép đo của vòng thuoc-co-cua tuyên đo từng ô mà ô không độc lập hoặc giá trị mẫu trùng — làm lại để chiều đỏ của từng ô là của chính ô ấy
 owner: phanlemanh@gmail.com
-stage: decided                # discovery | decided | archived
-decision: build   # build | iterate | park | kill — người ký Cổng 0 điền
+stage: decided
+decision: park
 decided_by: Mạnh
-decided_at: 2026-09-17T17:33:29Z   # ISO UTC — owner chọn «build, 2.16→2.17» một chạm, máy ghi hộ
+decided_at: 2026-12-04T02:08:57Z   # chủ kho chọn «Áp ba nhóm đầu» trong phiên giám sát 04/12, máy ghi hộ
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
 ---
+
+> **Xếp lại (park) 04/12 — đồng bộ với lộ trình.** Lộ trình đã đưa ô này vào mục đã bác S2 ngày 14/10
+> (`docs/plans/lo-trinh-kit.json`): vòng meta (thước của thước), luật chiều rộng (b). Ba ca kiểm không đổi logic từ 17/09.
+> **Ngưỡng mở lại** (chép từ lộ trình): một lượt chấm sai do ô đo của thước-có-cửa đỏ nhầm ô. Chữ dưới giữ nguyên.
 
 # Cơ hội: phép đo của thuoc-co-cua phải phân biệt được từng ô
 

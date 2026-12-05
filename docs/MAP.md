@@ -53,7 +53,7 @@ phát-hiện      | thường-trú | docs/findings/ · docs/research/
 bàn-giao       | thường-trú | docs/handoff/
 hình           | thường-trú | docs/diagrams/ · docs/plans/assets/
 công-cụ        | thường-trú | docs/tools/
-luật-máy       | thường-trú | CLAUDE.md · CONTEXT.md · skills/ · commands/
+luật-máy       | thường-trú | CLAUDE.md · CONTEXT.md · plugins/<gói>/skills/ · plugins/<gói>/commands/
 tài-liệu-người | thường-trú | README.md · docs/README.vi.md · GUIDE.md · QUICKSTART.md · docs/reference/
 <!-- DOC-HOMES>>> -->
 
@@ -66,3 +66,5 @@ Ghi chú lời khai (13/09/2026, sau dọn nhà):
 - Kỳ vọng khi P1/P2 hạ cánh: K1 = 0 hai-nhà · K2 = 0 file lạc trên kho này.
   Chiều đỏ của phép kiểm chạy trên bản chép cây **trước** dọn
   (`git archive 8a703c36 docs`), không chạy trên cây thật.
+- 04/12/2026: hàng `luật-máy` trỏ `plugins/<gói>/skills/` và `plugins/<gói>/commands/` — đợt dời gói 17/11 bỏ
+  `skills/`, `commands/` ở gốc kho. Ô `nha-tai-lieu-router` xếp lại cùng ngày; chưa mã nào đọc khối này.

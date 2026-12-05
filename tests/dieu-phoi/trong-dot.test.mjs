@@ -399,7 +399,14 @@ async function kiemTapKit(daThong) {
     if (!o) {
       const dir = path.join(tam('dp7-hs-'), 'x');
       ghiT(path.join(dir, 'contract.md'), `---\nslug: x\nfeature: x\nrisk_tier: T2\nstatus: ${st}\n---\n`);
-      o = { nguon: 'tối thiểu', key: classify(dir, 'x').key };
+      let k = classify(dir, 'x');
+      // Trạng thái mà luật đọc hồ sơ đòi báo cáo bằng chứng (lib missingArtifact): hồ sơ tối thiểu phải có nó,
+      // không thì ca đo «thiếu tệp» thay vì đo tập đã thông. Hỏi đúng lời đáp của luật, không chép danh sách trạng thái.
+      if (k.key === 'hong' && k.file === 'evidence-report.md') {
+        ghiT(path.join(dir, 'evidence-report.md'), '---\nslug: x\nverdict: PASS\n---\n');
+        k = classify(dir, 'x');
+      }
+      o = { nguon: 'tối thiểu', key: k.key };
     }
     nguon.push(`${st}←${o.nguon}:${o.key}`);
     if (o.key === 'hong') loi.push(`${st}: hồ sơ hỏng, không so được`);

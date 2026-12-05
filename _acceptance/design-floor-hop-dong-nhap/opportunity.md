@@ -3,14 +3,20 @@ schema_version: 1
 slug: design-floor-hop-dong-nhap
 feature: design-floor bước 1 — hợp đồng nhập cho mã Design OS (ease-design) mà kit sẽ vendor, bộ đo do kit giữ (giới hạn đã khai là xfail chặt) và rào đóng kín module có tệp khoá băm từng tệp; chưa vendor, chưa móc vào vòng
 owner: phanlemanh@gmail.com
-stage: decided              # discovery | decided | archived
-decision: build   # build | iterate | park | kill — người ký Cổng 0 điền
+stage: archived
+decision: build
 decided_by: Mạnh
-decided_at: 2026-10-26T11:20:00Z   # owner chốt tên, từ vựng, phạm vi v1 và cách vendor trong phiên design-floor 26/10; máy ghi hộ
+decided_at: 2026-12-04T02:08:57Z   # chủ kho chọn «Áp ba nhóm đầu» trong phiên giám sát 04/12, máy ghi hộ
 prototype:
   base_commit:
   disposition: archive
 ---
+
+> **Đóng (archived) 04/12 — việc của ô đã giao, qua chính các vòng nó sinh ra.** Bước 1 (hợp đồng nhập, tệp khoá, bộ đo,
+> job CI) gộp ngay trong PR #421. Bốn vòng FL2–FL5 (`design-floor-vendor-va-ban-va-a`, `design-floor-ban-va-b-c-d`,
+> `design-floor-moc-s0-s1`, `design-floor-moc-s3-s4`) trỏ `Gốc:` về ô này và đều đã ký. Khối giới hạn của
+> `plugins/acceptance-gate/design-floor/HOP-DONG-NHAP.md` trống. Vế SỐNG «PR upstream gộp làm XPASS→ĐỎ» đã bị thay bằng
+> quyết định 26/10 không gửi upstream, mọi sửa là bản vá cục bộ. Đóng theo lựa chọn của chủ kho 04/12; chữ dưới giữ nguyên.
 
 ## Vấn đề & ai gặp
 

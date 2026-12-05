@@ -3,14 +3,22 @@ schema_version: 1
 slug: dieu-phoi-tho-trong-kit
 feature: «Một kho bất kỳ bật được mô hình Điều phối – Thợ của kit; mở đợt bằng một lệnh, nối lại bằng một lệnh sau khi phiên khởi động lại, và sang tài khoản khác khi hết hạn mức mà không mất việc»
 owner: phanlemanh@gmail.com
-stage: decided                # discovery | decided | archived
-decision: build               # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: Manh Phan
-decided_at: 2026-10-09T14:30:35Z   # chủ kho gõ «build» một chạm trong phiên 09/10, máy ghi hộ
+stage: archived
+decision: build
+decided_by: Mạnh
+decided_at: 2026-12-04T02:08:57Z   # chủ kho chọn «Áp ba nhóm đầu» trong phiên giám sát 04/12, máy ghi hộ
 prototype:
   base_commit:                # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:                # keep | archive
 ---
+
+> **Đóng (archived) 04/12 — mục tiêu phía kit đã đạt.** Chín hồ sơ `dieu-phoi-*` đã ký (hàng DP1–DP4, DP6–DP8 và hai hồ
+> sơ sửa). crm gỡ bản tự viết (`063891179`, 12/10) và chạy đợt trên gói của kit; ngoài crm, đợt đã chạy ở Inventory
+> (đợt «nen», issue #4) và ở chính kho kit (đợt `moc-b-2911`, `moc-c-0212`). Trục đổi tài khoản giao ở hai hồ sơ đã ký
+> `dieu-phoi-doi-tai-khoan` và `doi-soat-ban-giao`; lần đổi thật 14/10 ở crm không mất việc. Phần còn hở đã có sổ riêng:
+> `docs/plans/2026-10-11-hat-giong-ban-giao-tai-khoan-sau-dp4.md` (bốn lỗ của bàn giao) và
+> `docs/plans/2026-10-14-hat-giong-hien-trang-sau-doi-tai-khoan.md` (người hỏi lại hiện trạng sau khi đổi). Đóng theo lựa
+> chọn của chủ kho 04/12; chữ dưới giữ nguyên.
 
 > Mở 09/10 theo lời chủ kho, nguyên văn: «Kit Điều Phối – Thợ chạy trên Acceptance Gate Kit đã thử trên
 > CRM và các quy trình khởi động, resume, đổi tài khoản liên tục…». Phạm vi có bốn trục: đóng gói ·

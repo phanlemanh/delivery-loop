@@ -3,14 +3,19 @@ schema_version: 1
 slug: y-dinh-co-nha-rieng
 feature: Ý định có nhà riêng — cửa vào và cửa ra không cần người ngồi phiên; tách viết ý định khỏi ký; Cổng Đáng có lệnh ký; ngưỡng UAT thành băng sau phát hành; ba số cho nguyên tố 1
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided
+decision: park
+decided_by: Mạnh
+decided_at: 2026-12-04T02:08:57Z   # chủ kho chọn «Áp ba nhóm đầu» trong phiên giám sát 04/12, máy ghi hộ
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
 ---
+
+> **Xếp lại (park) 04/12 — hai lát đã có theo đường khác.** Cửa vào không cần người ngồi phiên nay là cửa tín hiệu (hồ
+> sơ `cua-tin-hieu-gom-nhom`, `cua-tin-hieu-giua-chien-dich`); phiên nghiệm thu đã có 11 tệp `uat-session.md`, tiền đề
+> «0/78» không còn đúng. Còn: lệnh ký Cổng Đáng — một CỘNG, cần chủ kho phê; 55/153 ô vẫn ghi «máy ghi hộ» — và băng UAT
+> tự mở ô. **Ngưỡng mở lại:** chủ kho gọi tên. Chữ dưới giữ nguyên.
 
 ## Vấn đề & ai gặp
 
