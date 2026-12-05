@@ -252,6 +252,16 @@
       "hang": [
         "TC10"
       ]
+    },
+    {
+      "ten": "Mốc E — lưới chạy trước mỗi lần đẩy (C2): sau khi Mốc D đã vào một kho tiêu thụ; số đặt lúc cắt",
+      "ngay": "2026-12-15",
+      "ly_do": "Mục thêm 05/12 cùng hàng C2 vì ca MC-11 đòi mọi hàng có hồ sơ đang mở thuộc một mốc — ô premerge-nhu-ci-truoc-khi-mo-pr đang ở giai đoạn cân nhắc. Chủ kho 05/12 ở phiên giám sát: «Thêm hàng», xếp sau Mốc D. Vòng C2 chỉ mở sau khi Mốc D đã cắt và một kho tiêu thụ đã cài (lý do ở ghi chú của hàng C2), và sau khi ô qua Cổng Đáng. Mốc này KHÔNG đặt thứ tự giữa C2 và TC8: TC8 chưa gắn mốc, chủ kho chưa xếp hai hàng với nhau. Ngày là ước — Mốc D ước 08/12, cộng một lần cài ở kho và một vòng T2 — không phải hứa; số phiên bản đặt lúc cắt.",
+      "loai": "phat-hanh",
+      "ai": "Owner",
+      "hang": [
+        "C2"
+      ]
     }
   ],
   "hang": [
@@ -1601,6 +1611,21 @@
         "B4a",
         "B4b"
       ]
+    },
+    {
+      "ma": "C2",
+      "nhom": "gia-ci",
+      "hang": "T2",
+      "slug": "premerge-nhu-ci-truoc-khi-mo-pr",
+      "ten_ngan": "Lưới chạy trước mỗi lần đẩy",
+      "cau_giao": "Kho bật một khoá thì mỗi lần đẩy nhánh, ở mọi phiên, lưới trước-merge chạy tại máy trên cây đã gộp nhánh chính: lớp đỏ tránh được thì chặn lần đẩy và gọi tên hồ sơ, lớp dở theo thiết kế (vòng chưa chấm, chờ ký Cổng Bằng chứng) thì in ra mà để lần đẩy đi; kho không bật thì lần đẩy như bản trước",
+      "vai": "nen",
+      "dung_tren": [
+        "TC10"
+      ],
+      "vi_sao": "Gốc: acceptance-gate-kit/_acceptance/ma-so-quyet-dinh-duy-nhat/ — PR #168 (gộp 11/09), ba lượt đẩy đỏ ở ô `gate` mà cả ba đo được tại máy trước khi đẩy. Đo 18/11→04/12 ở kho kit, ghi trong ô premerge-nhu-ci-truoc-khi-mo-pr: 58 PR, 138 lượt `gate`; cả 52 lượt đỏ máy dựng lại được trên cây gộp, tập dòng vi phạm trùng CI; 12 lượt ở 7 PR là bất ngờ tránh được, tổng 16,2 giờ từ đỏ tới lượt xanh kế; 40 lượt còn lại là trạng thái dở theo thiết kế. Ở kho tiêu thụ: Inventory PR #185 (05/12, kit 3.5.0, hồ sơ trong-chan-khung-chu-trinh-duyet) có 8 lượt đỏ ở `gate` — 7 theo thiết kế, 1 tránh được (lượt 47495009089, báo cáo PASS không qua thanh bằng chứng); crm từ 01/11 có 30 trên 51 lượt PR đỏ ở ô lưới, chưa tách lớp. Người chịu: chủ kho chờ thêm một vòng CI, và phiên bị đánh thức sau mỗi lượt đỏ.",
+      "bat_khi": "Kho mẫu do mã sinh, khoá bật: hồ sơ có bằng chứng cũ → lần đẩy bị chặn, dòng báo gọi tên hồ sơ; cùng kho đã hết lỗi ấy → lần đẩy đi (đối chứng); hồ sơ của vòng chưa chấm hoặc đang chờ ký Cổng Bằng chứng → in ra mà lần đẩy vẫn đi; trên cùng một cây gộp, tập dòng vi phạm tại máy trùng tập của ô `gate` trên CI; mã thoát là của chính script lưới, không qua ống lệnh; khoá tắt → lần đẩy như bản trước",
+      "ghi_chu": "Chủ kho 05/12 ở phiên giám sát: «Thêm hàng», xếp sau Mốc D. CỘNG một móc trước-khi-đẩy — chủ kho phê ở Cổng Đáng của hàng; ô còn ở giai đoạn cân nhắc, chưa có chữ quyết. «Cần xong trước» của lộ trình chỉ trỏ việc nên điều kiện mở vòng ghi ở đây: Mốc D đã cắt và một kho tiêu thụ đã cài. Ba lý do: luật chiều rộng (b) — TC10 đã dùng suất của cửa sổ sau Mốc C; số 12 trên 52 đo trước TC10, cần số của kho đang chạy TC10 làm nền trước–sau; TC10 đẩy nhánh cuối S3 khi vòng chưa chấm, nên móc phải để lớp ấy đi. Việc của Cổng Phạm vi: kho tự bật hay đổi mặc định (luật «cân trên mọi kho» 26/09; giá đo được khoảng 2 phút mỗi lần đẩy ở kit, 2,5 phút ở crm); móc của git hay móc công cụ của phiên; danh sách lớp bị chặn — ba lớp của ô (bằng chứng cũ, approved_by trống làn V, PR thiếu hồ sơ) chưa đóng, ca Inventory là lớp thứ tư. Không chạy bộ test (giả định 2 của ô). Không đổi gate.yml hay luật của pre-merge-check.sh. Ở Inventory PR #185, hai lượt đỏ ở tầng kiểm nhanh và hai lượt đỏ ở bài trình duyệt có đăng nhập nằm NGOÀI hàng này — lưới không thấy chúng. Chưa gắn mốc. Vùng mã dự kiến: một script mới trong plugins/acceptance-gate/scripts/, plugins/acceptance-gate/hooks/, tests/**."
     }
   ],
   "chan_troi": [
