@@ -77,7 +77,19 @@ D1 của đợt moc-b-2911 ngày 30/11: dãy mở 7 giờ 37 phút mà tự làm
 `v3.5.0` — kho duy nhất đã nhận Mốc C). `crm` (đang ghim `v3.3.0`) và `onehub-quy-hang` (đang ghim `v3.0.0`) chờ vòng nâng
 riêng. Mốc chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.6.0`.
 
-**Chiến dịch ghim lại của mốc** (GUIDE §7.1): ĐANG CHẠY — câu này thay bằng kết quả làn trước khi hợp đồng sang `implemented`.
+**Chiến dịch ghim lại của mốc** (GUIDE §7.1): danh sách rút bằng quan hệ, không chọn tay — vòng đo vị từ «bằng chứng còn
+mới» (`pr-san-sang.mjs --chi-xet`) trên mọi hồ sơ đã ký ở hai điểm, thẻ `v3.5.0` và commit nâng số: **mười ba hồ sơ còn mới
+lúc cắt Mốc C đều hoá cũ trong cửa sổ** (mười hai hồ sơ làn mốc 3.5.0 đã ghim, và `release-3-5-0` — hồ sơ này không vào làn
+vì eval của nó so với thẻ của chính nó); hồ sơ đã cũ từ trước thẻ giữ lý do của các mốc trước. Danh sách gồm **mười lăm hồ sơ** (AC-7 của hồ sơ mốc): ba hồ sơ của cửa sổ — `bo-test-doc-tu-ci`,
+`co-qua-timebox-nhom-da-xong`, `ghim-lai-tren-lop-cu` — và mười hai hồ sơ làn mốc 3.5.0 (`anh-ui-check-tren-the-ky`,
+`dac-ta-ux-doc-so-man`, `doi-ten-ban-uy-quyen`, `duong-nen-mot-lan-cho-mot-commit`, `giam-sat-doc-ban-uy-quyen`,
+`s4-scope-triage`, `so-gioi-han-co-nguong`, `so-khoa-mot-nguon`, `tep-chung-khong-chan-gop`, `va-dieu-phoi-sau-dot-nen`,
+`va-loi-dot-nen`, `xanh-phai-duoc-chung`). **Một làn máy `--tung-ho-so`** tại commit `ca4e353c` (sau commit nâng số), làn
+`repin-20261205T125926Z-28592` **xanh**: 11 lệnh bộ test và 149 eval máy đều đạt, 136 lệnh khác nhau, 178,1 phút, 0 lệnh
+chập chờn, 0 eval gọi model; cả mười lăm còn mới ở HEAD (`chay.sh ghim-lai`). Không hồ sơ nào ra khỏi làn. Năm eval ngoài làn
+máy (ui-check, judgment) không được chứng lại; một trong số đó có vật đo bị diff chạm — vẫn là
+`duong-nen-mot-lan-cho-mot-commit` E9 (AC-9, «AC không có chốt máy»), như ở mốc 3.5.0; chứng của nó vẫn là lượt chấm S4 của
+vòng NV2. Làn chạy bộ test ở máy, không đọc từ CI: khoá `suites_from_ci` của TC10 chỉ đổi lượt chấm, không đổi làn ghim lại.
 
 **Năm dòng số của luật (c)**: MỘT vòng trong mẫu số — `bo-test-doc-tu-ci` (giờ VN). Định nghĩa giữ như mốc 3.5.0, đo bằng
 `_acceptance/release-3-1-1/do-dong-1.sh` (bảng ở `_acceptance/release-3-6-0/do-dong-1.md`); nguồn từng ô và cách đếm:
