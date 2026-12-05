@@ -5,7 +5,7 @@ slug: release-3-6-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai sáu gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Phan Le Manh
 approved_at: 2026-12-05
 ---
@@ -123,3 +123,7 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
 - **Lượt chấm 1 REJECT vì chính hồ sơ này** (sổ `d-20261205T163127Z-15`): ca P161 đếm thẻ «chờ lượt CI» của hồ sơ đang ở
   `implemented` là thẻ hỏng, nên vùng 2 bộ test plugins đỏ ở lượt đầu của mọi vòng kit bật `suites_from_ci`. Không sửa
   engine trong vòng mốc (OOS-1); hạt giống: `docs/plans/2026-12-05-hat-giong-p161-do-the-cho-luot-ci.md`.
+- Ngoài-1 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Ghi chú phát hành đang được kiểm đối chiếu với một bản chụp đã lưu sẵn. Hiện bản chụp vẫn đúng, nhưng nếu sau này có thay đổi thì bước kiểm này có thể không báo lỗi. — `_acceptance/release-3-6-0/evals.yaml`
+- Ngoài-2 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Bản ghi dùng để kiểm ghi chú phát hành là chữ đã lưu sẵn, không nói rõ tệp nào mới và tệp nào chỉ sửa. Người kiểm phải tự suy ra, nên có thể bỏ sót nếu có thay đổi về sau. — `_acceptance/release-3-6-0/evals.yaml`
+- Ngoài-3 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Trên thẻ duyệt, tiêu chí về ghi chú phát hành hiện bằng câu hợp đồng dài, khó đọc hơn các tiêu chí khác. Người duyệt vẫn đọc được, chỉ mất thêm chút công. — `_acceptance/release-3-6-0/card-plain.json`
+- Ngoài-5 (máy định tuyến 2026-12-05, đề xuất S4 known-limits): Chiến dịch làm mới bằng chứng chỉ kiểm đúng 15 hồ sơ đã chốt tay. Nếu sót một hồ sơ đã ký cũng bị số mới làm cũ, kho nhận bản này vẫn có thể gặp cổng đỏ vì bằng chứng lỗi thời mà phép kiểm không báo. — `_acceptance/release-3-6-0/chay.sh`
