@@ -81,3 +81,4 @@ Quét dựng tại chỗ từ ba vế của ngưỡng ở ô cơ hội và các 
   - Ngoài-7: Phép kiểm «không nâng phán quyết» không ghim mã thoát của bước đọc CI.
   - Ngoài-8: Phép kiểm thứ tự khối hướng dẫn đọc CI trong quy trình còn lỏng, dời khối sang chỗ quá sớm vẫn qua.
   - Ngoài-9: Khi khai sai khuôn, phép kiểm chỉ chắc thông báo nhắc tên khoá, chưa chắc nêu đúng dòng sai.
+- Ngoài-4 (chọn ở Cổng Bằng chứng 2026-12-05: mở hợp đồng mới) — ghi hạt giống `docs/plans/2026-12-05-hat-giong-doc-ci-chay-lai-cung-luot.md`, không tạo ô.
