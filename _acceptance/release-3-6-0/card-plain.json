@@ -1,0 +1,26 @@
+{
+  "feature_plain": "Kho tiêu thụ nhận được một bản kit mới mang tính năng «lượt chấm đọc bộ test từ CI thay vì chạy lại ở máy» (TC10), có số mới, ghi chú nâng cấp và một thẻ để cài.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ đặt cùng một số mới cho năm gói lõi của kit, và mô tả của gói nói rõ người cài nhận được gì ở số ấy (AC-1 — số khớp nhau)."},
+    {"id": "AC-2", "p": "Sẽ chỉ cắt mốc khi toàn bộ bộ test của kit xanh trên đúng commit được chấm — lần đầu một mốc đọc bộ test từ CI thay vì chạy lại ở máy (AC-2 — bộ test xanh)."},
+    {"id": "AC-3", "p": "Sẽ kể đúng ba hồ sơ đã ký kể từ bản 3.5.0 — không sót, không thừa — trong ghi chú phát hành (AC-3 — cửa sổ hồ sơ)."},
+    {"id": "AC-5", "p": "Sẽ để ba gói phụ (điều phối, lộ trình, tri thức) chỉ đổi đúng con số phiên bản, không đổi gì khác (AC-5 — gói chỉ đổi số)."},
+    {"id": "AC-6", "p": "Sẽ báo cho kho tiêu thụ chính xác những tệp nào phải chép lại vào CI của kho — lần này có một tệp mới, không chỉ tệp đổi nội dung (AC-6 — lớp chép CI)."},
+    {"id": "AC-7", "p": "Sẽ làm mới bằng chứng của mọi hồ sơ đã ký bị số mới làm cũ, để kho không gặp cổng đỏ vì bằng chứng lỗi thời (AC-7 — chiến dịch ghim lại)."},
+    {"id": "AC-9", "p": "Sẽ thử cài đúng bản mới từ kho và chỉ cắt mốc khi bản cài khớp số đã đặt (AC-9 — bản cài khớp thẻ)."},
+    {"id": "AC-10", "p": "Sẽ chạy phép kiểm «mọi hạt giống ý tưởng đều có hồ sơ trỏ tới» ở máy trước khi mời ký — phép kiểm này đã đỏ sau chữ ký ở hai vòng liền trước (AC-10 — hạt giống có chủ)."}
+  ],
+  "wont_do": [
+    {"id": "AC-4", "p": "Sẽ KHÔNG đụng gói vẽ sơ đồ: không một dòng đổi, giữ nguyên số (AC-4 — gói giữ số)."},
+    {"id": "OOS-1", "p": "KHÔNG sửa cách kit chạy cổng hay đóng gói — thấy lỗi thì dừng và báo; các việc TC10 để lại thuộc vòng khác."},
+    {"id": "OOS-2", "p": "KHÔNG cài bản mới lên kho tiêu thụ nào trong vòng này — việc nâng từng kho là vòng riêng sau khi có thẻ."},
+    {"id": "OOS-3", "p": "KHÔNG đổi thẻ kit đang ghim trên máy làm kit — chỉ làm khi chủ kho nói."},
+    {"id": "OOS-4", "p": "KHÔNG sửa ghi chú phát hành của các bản 3.5.0 trở về trước."},
+    {"id": "OOS-5", "p": "KHÔNG sửa hồ sơ đã ký nào, ngoài phần sổ chạy và báo cáo mà bước làm mới bằng chứng tự ghi."},
+    {"id": "OOS-6", "p": "KHÔNG mở TC8 — nó chờ mốc này tới tay một kho trước (giới hạn một vòng làm-kit giữa hai mốc được kho nhận)."}
+  ],
+  "scope_plain": "Mốc phát hành chỉ đóng gói và đưa đi thứ đã ký; mọi thay đổi hành vi, mọi lần nâng kho tiêu thụ đều nằm ngoài vòng này:",
+  "coverage_plain": [
+    {"i": 0, "p": "Phủ theo hai trục đã dùng ở mọi mốc trước: vật của một lần cắt số (số, mô tả, gói đổi/giữ, tệp chép CI, bản cài khớp thẻ — AC-1, AC-3 … AC-6, AC-9) và hành trình hồ sơ (bộ test xanh, làm mới bằng chứng, ghi chú nhận — AC-2, AC-7, AC-8). Ba ô mới của mốc này: bộ test đọc từ CI (AC-2), tệp chép CI mới (AC-6), hạt giống có chủ (AC-10)."}
+  ]
+}
