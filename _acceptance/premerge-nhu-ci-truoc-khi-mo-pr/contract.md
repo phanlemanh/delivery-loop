@@ -5,7 +5,9 @@ slug: premerge-nhu-ci-truoc-khi-mo-pr
 owner: phanlemanh@gmail.com
 risk_tier: T2      # truoc-khi-day.mjs (mới) + hooks/hooks.json mới của feature-loop + pr-san-sang.mjs + so-khoa.cjs + GUIDE + config kit + test — không chạm acceptance-gate/hooks/**, lib/**, pre-merge-check.sh, recheck-evidence.cjs
 surfaces: [cli]
-status: draft
+status: approved
+approved_by: Phan Le Manh
+approved_at: 2026-12-06
 design_doc: _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/design.md
 ---
 

@@ -10,8 +10,8 @@ flowchart TD
   GD --> B["Sắp mở vòng<br/>chưa có"]
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
-  B --> CD["Chờ duyệt phạm vi<br/>1 việc"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
+  B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
+  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>178 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>82 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
@@ -28,7 +28,7 @@ flowchart TD
 - Phép kiểm xanh-sạch đo theo vùng có cấu trúc, không quét trọn file (`phep-kiem-sach-do-theo-vung`)
 - Răng của hồ sơ mốc phát hành neo theo lúc hồ sơ ra đời, không theo số phiên bản ở cây — để hồ sơ mốc đã ký không đỏ giả ở mốc kế (`rang-moc-neo-theo-ho-so`)
 
-## Chờ duyệt phạm vi
+## Đang làm
 
 - Lưới chạy trước mỗi lần đẩy — kho bật khoá feature_loop.pre_push_premerge thì mỗi lần đẩy nhánh ở phiên (và lệnh đẩy của máy) chạy lưới trước-gộp tại máy trên cây đã gộp nhánh chính; lớp tránh được thì chặn và gọi tên hồ sơ, lớp dở theo thiết kế thì in ra mà để đi; kho không bật thì như bản trước (`premerge-nhu-ci-truoc-khi-mo-pr`)
 
