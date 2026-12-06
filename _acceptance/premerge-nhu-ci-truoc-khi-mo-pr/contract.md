@@ -5,7 +5,7 @@ slug: premerge-nhu-ci-truoc-khi-mo-pr
 owner: phanlemanh@gmail.com
 risk_tier: T2      # truoc-khi-day.mjs (mới) + hooks/hooks.json mới của feature-loop + pr-san-sang.mjs + so-khoa.cjs + GUIDE + config kit + test — không chạm acceptance-gate/hooks/**, lib/**, pre-merge-check.sh, recheck-evidence.cjs
 surfaces: [cli]
-status: approved
+status: verified
 approved_by: Phan Le Manh
 approved_at: 2026-12-06
 design_doc: _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/design.md
@@ -69,3 +69,10 @@ Quét dựng tại chỗ từ sáu vế `bat_khi` của hàng C2 và bảng lớ
 
 - Thêm khoá `feature_loop.pre_push_premerge` và một móc phiên mới là CỘNG — chủ kho đã phê ở Cổng Đáng (ADR 0018); Cổng Phạm vi xác nhận hình dạng (Hỏi-1) và việc bật cho chính kho kit (Hỏi-2).
 - Lượt chấm của chính vòng này chạy bằng bản kit đã cài theo thẻ, nên móc chưa chạy ở kho kit cho tới khi mốc chứa nó được cài lại.
+- Ngoài-1 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Lưới chạy trước khi đẩy vẫn được gọi đúng cách như hứa. Chỉ có bài kiểm tra canh chừng điều đó chưa bắt được một kiểu sửa sai hiếm, nên nếu sau này ai đó đổi cách gọi lưới thì bài kiểm tra có thể không báo đỏ. — `tests/workflows/truoc-khi-day.test.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Khi lưới chặn lần đẩy, phiên làm việc có thể chỉ báo lại dòng đầu và làm rơi tên hồ sơ bị chặn. Người dùng thấy bị chặn mà không biết hồ sơ nào cần xử lý. — `plugins/feature-loop/skills/feature-loop/SKILL.md`
+- Ngoài-3 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Nếu đẩy một nhánh khác với nhánh đang đứng, lưới có thể kiểm nhầm nhánh: chặn oan một lần đẩy hợp lệ hoặc cho qua nhánh sẽ đỏ trên CI. — `plugins/feature-loop/scripts/truoc-khi-day.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Với PR nhắm vào nhánh không phải nhánh chính, lưới kiểm trên nền khác với CI, nên có thể chặn oan hoặc bỏ sót lỗi. — `plugins/feature-loop/scripts/pr-san-sang.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Khi bước kiểm bằng chứng cũ của hồ sơ chờ ký gặp lỗi lạ, lần đẩy vẫn đi qua mà không báo gì, nên người dùng tưởng bằng chứng còn mới. — `plugins/feature-loop/scripts/truoc-khi-day.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Nếu cấu hình ghi giá trị kiểm lại theo dạng có ngoặc kép hoặc thụt lề, lần đẩy có thể bị chặn dù CI sẽ không làm đỏ. — `plugins/feature-loop/scripts/truoc-khi-day.mjs`
+- Ngoài-9 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Dòng cảnh báo bằng chứng cũ cho hồ sơ chờ ký có thể khác chữ với dòng CI sẽ in sau khi ký, nên người dùng có thể thấy hai thông báo không khớp nhau. — `tests/workflows/truoc-khi-day.test.mjs`
