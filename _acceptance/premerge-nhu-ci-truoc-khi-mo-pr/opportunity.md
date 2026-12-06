@@ -3,13 +3,15 @@ schema_version: 1
 slug: premerge-nhu-ci-truoc-khi-mo-pr
 feature: Chạy lưới trước-merge đúng như CI — trên cây đã gộp nhánh chính, có base — TRƯỚC khi mở PR, để CI không là nơi đầu tiên phát hiện
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-06T05:21:25Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
+lo_trinh_ma: C2
+lo_trinh_tep: docs/plans/lo-trinh-kit.json
 ---
 
 ## Vấn đề & ai gặp
@@ -90,9 +92,10 @@ Giới hạn của ca: một PR, một ngày, một kho; chưa đo cây gộp t�
 
 ## Cổng 0
 
-- **decision = …** Căn cứ: …
-- **disposition = …** Căn cứ: …
-- **Ngưỡng UAT chốt cùng lúc ký:** …
+- **decision = build** (hạng T2, kho tự bật bằng khoá) — chủ kho gõ ở phiên của vòng 06/12, nguyên văn: «Cổng Đáng premerge-nhu-ci-truoc-khi-mo-pr: decision=build · hạng T2, kho tự bật bằng khoá · ngưỡng: sống = 0 lượt đỏ tránh được ở gate trên PR kit sau mốc chứa móc; chết = ≥1 lượt như vậy mà móc đã chạy xanh, hoặc thêm lượt gọi người · C2 dùng suất vòng của cửa sổ sau Mốc D, TC8 chờ mốc sau». Đây là chữ ký đích danh của luật CỘNG cho một móc trước-khi-đẩy. Căn cứ: giả định 1 sống (đo 04/12), giá ở giả định 2 (đo 05/12), ca Inventory PR #185.
+- **Thứ tự với TC8 (chủ kho quyết cùng chữ ký):** C2 dùng suất vòng của cửa sổ sau Mốc D theo luật chiều rộng (b); TC8 chờ mốc sau.
+- **disposition = —** Không có bản mẫu.
+- **Ngưỡng UAT chốt cùng lúc ký:** SỐNG = 0 lượt đỏ tránh được ở `gate` trên PR của kho kit mở sau mốc phát hành chứa móc. CHẾT = ≥1 lượt đỏ tránh được mà móc đã chạy xanh trên cùng lần đẩy, hoặc móc làm tăng lượt gọi người.
 
 ## Thước đo thành công → ứng viên criterion
 
