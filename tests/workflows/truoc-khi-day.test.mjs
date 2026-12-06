@@ -7,6 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -19,6 +20,8 @@ const HOOKS = path.join(CAY, 'plugins', 'feature-loop', 'hooks', 'hooks.json');
 const CHON = process.env.TK_CA ? new Set(process.env.TK_CA.split(',').map((s) => s.trim()).filter(Boolean)) : null;
 const NGAY = { GIT_AUTHOR_DATE: '2026-12-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-12-01T00:00:00Z' };
 const KY = 'Manh Phan 2026-12-06';
+// Tên trạng thái đã ký lấy từ một nguồn (lib), không viết chữ trong tệp ca — tiền lệ d-20261202T135119Z-20, luật RT13.
+const DA_KY = createRequire(import.meta.url)(path.join(AG, 'lib', 'workspace-record.cjs')).DA_THONG_CONG_2[0];
 
 const tam = (p = 'tkd-') => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p)));
 const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=/dev/null', ...a], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...NGAY } }).trim();
@@ -198,7 +201,7 @@ ca('TK1', (ok) => {
 ca('TK2', (ok) => {
   const { k } = khoMoi();
   vat(k);
-  hoSo(k, 'ho-so-cu', { status: 'signed-off', verdict: 'PASS', ky: KY });
+  hoSo(k, 'ho-so-cu', { status: DA_KY, verdict: 'PASS', ky: KY });
   vat(k, 'src/a.ts', 'doi sau ky\n');
   const m = moc(k);
   ok(m.ma === 2, `vế đỏ phải thoát 2, nhận ${m.ma}: ${m.chu}`);
@@ -323,7 +326,7 @@ async function tk4(ok) {
   // Trộn: B đã ký mà vật đổi sau chữ ký (tránh được) + A chờ ký, bằng chứng mới (dở theo thiết kế).
   const { k } = khoMoi();
   vat(k, 'src/b.ts');
-  hoSo(k, 'b', { status: 'signed-off', verdict: 'PASS', ky: KY });
+  hoSo(k, 'b', { status: DA_KY, verdict: 'PASS', ky: KY });
   vat(k, 'src/b.ts', 'doi sau ky\n');
   vat(k, 'src/a.ts');
   hoSo(k, 's', { status: 'verified', verdict: 'PASS' });
@@ -361,7 +364,7 @@ async function tk4(ok) {
 ca('TK5', (ok) => {
   const { k } = khoMoi();
   vat(k);
-  hoSo(k, 's', { status: 'signed-off', verdict: 'PASS', ky: KY });
+  hoSo(k, 's', { status: DA_KY, verdict: 'PASS', ky: KY });
   // Nhánh chính tiến một commit vật → bằng chứng của s cũ CHỈ trên cây gộp.
   git(k, 'checkout', '-q', 'main');
   vat(k, 'src/b.ts', 'nhanh chinh tien\n');
@@ -391,7 +394,7 @@ ca('TK6', (ok) => {
   ghi(
     k,
     'plugins/acceptance-gate/scripts/pre-merge-check.sh',
-    `#!/usr/bin/env bash\nprintf '%s\\n%s\\n' "$0" "$(ps -o comm= -p $PPID)" > "$LUOI_GIA_GHI"\ncase "$LUOI_GIA_CHE" in\n  a) echo "VIOLATION [s]: verdict PASS but human_signoff is empty (Gate 2 pending)"; exit 1 ;;\n  b) exit 1 ;;\n  c) echo "VIOLATION [s]: dong la"; exit 0 ;;\nesac\n`,
+    `#!/usr/bin/env bash\nprintf '%s\\n%s\\n' "$0" "$(ps -o args= -p $PPID)" > "$LUOI_GIA_GHI"\ncase "$LUOI_GIA_CHE" in\n  a) echo "VIOLATION [s]: verdict PASS but human_signoff is empty (Gate 2 pending)"; exit 1 ;;\n  b) exit 1 ;;\n  c) echo "VIOLATION [s]: dong la"; exit 0 ;;\nesac\n`,
   );
   vat(k);
   hoSo(k, 's', { status: 'verified', verdict: 'PASS' });
@@ -405,7 +408,12 @@ ca('TK6', (ok) => {
   const cCanh = c.chu.includes('lưới thoát 0');
   ok(c.ma === 0 && cCanh, `(c) phải thoát 0 kèm cảnh báo, nhận ${c.ma}: ${c.chu}`);
   const [s0, cha] = fs.readFileSync(ghiLai, 'utf8').split('\n');
-  const tt = s0.endsWith('plugins/acceptance-gate/scripts/pre-merge-check.sh') && /node/.test(path.basename(cha.trim()));
+  // Cha đọc bằng dòng lệnh (ps -o args), không bằng tên: trên Linux node đặt tên luồng chính là «MainThread», nên
+  // `comm` không nói được cha là node (CI đỏ r1). Cha là node chạy chính lõi ⇔ lệnh đầu là node và có truoc-khi-day.mjs;
+  // gọi qua `sh -c` thì cha là sh, dòng lệnh không có tên lõi.
+  const lenhCha = cha.trim().split(/\s+/);
+  const tt = s0.endsWith('plugins/acceptance-gate/scripts/pre-merge-check.sh')
+    && /node/.test(path.basename(lenhCha[0] || '')) && lenhCha.some((x) => x.endsWith('truoc-khi-day.mjs'));
   ok(tt, `lưới phải được node gọi trực tiếp: $0=${s0} cha=${cha}`);
   console.log(`TK6 a ${a.ma} · b ${b.ma} ${bDoc ? 'khong-doc-duoc' : '?'} · c ${c.ma} ${cCanh ? 'canh-bao' : '?'} · ${tt ? 'goi-truc-tiep' : 'goi-qua-shell'}`);
 });
@@ -454,7 +462,7 @@ ca('TK8', (ok) => {
     const r = khoMoi();
     if (coCu) {
       vat(r.k, 'src/b.ts');
-      hoSo(r.k, 'ho-so-cu', { status: 'signed-off', verdict: 'PASS', ky: KY });
+      hoSo(r.k, 'ho-so-cu', { status: DA_KY, verdict: 'PASS', ky: KY });
       vat(r.k, 'src/b.ts', 'doi sau ky\n');
     }
     vat(r.k);
@@ -484,7 +492,7 @@ ca('TK8', (ok) => {
 ca('TK9', (ok) => {
   const { goc, k } = khoMoi();
   vat(k);
-  hoSo(k, 's', { status: 'signed-off', verdict: 'PASS', ky: KY });
+  hoSo(k, 's', { status: DA_KY, verdict: 'PASS', ky: KY });
   vat(k, 'src/a.ts', 'doi sau ky\n');
   const m1 = moc(k);
   git(k, 'revert', '--no-edit', 'HEAD');
