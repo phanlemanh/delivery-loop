@@ -6,11 +6,11 @@
 
 ```mermaid
 flowchart TD
-  A["Đang cân nhắc cơ hội<br/>4 việc"] --> GD{"Cổng Đáng"}
+  A["Đang cân nhắc cơ hội<br/>3 việc"] --> GD{"Cổng Đáng"}
   GD --> B["Sắp mở vòng<br/>chưa có"]
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
-  B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
+  B --> CD["Chờ duyệt phạm vi<br/>1 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>178 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>82 việc"] --> GG{"Cổng Giá trị"}
@@ -26,8 +26,11 @@ flowchart TD
 
 - Phát hiện của làn rà soát đến được người ký — thẻ Cổng 2 và luật xanh-sạch đọc cùng một nguồn, và đọc được đúng chữ in trên nút (`phat-hien-den-duoc-nguoi-ky`)
 - Phép kiểm xanh-sạch đo theo vùng có cấu trúc, không quét trọn file (`phep-kiem-sach-do-theo-vung`)
-- Chạy lưới trước-merge đúng như CI — trên cây đã gộp nhánh chính, có base — TRƯỚC khi mở PR, để CI không là nơi đầu tiên phát hiện (`premerge-nhu-ci-truoc-khi-mo-pr`)
 - Răng của hồ sơ mốc phát hành neo theo lúc hồ sơ ra đời, không theo số phiên bản ở cây — để hồ sơ mốc đã ký không đỏ giả ở mốc kế (`rang-moc-neo-theo-ho-so`)
+
+## Chờ duyệt phạm vi
+
+- Lưới chạy trước mỗi lần đẩy — kho bật khoá feature_loop.pre_push_premerge thì mỗi lần đẩy nhánh ở phiên (và lệnh đẩy của máy) chạy lưới trước-gộp tại máy trên cây đã gộp nhánh chính; lớp tránh được thì chặn và gọi tên hồ sơ, lớp dở theo thiết kế thì in ra mà để đi; kho không bật thì như bản trước (`premerge-nhu-ci-truoc-khi-mo-pr`)
 
 ## Đã giao — chờ phiên nghiệm thu
 

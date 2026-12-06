@@ -1,0 +1,39 @@
+{
+  "feature_plain": "Kho bật một khoá thì mỗi lần đẩy nhánh từ phiên, máy chạy đúng lưới của CI trên bản đã gộp nhánh chính và chặn lần đẩy khi lỗi là thứ tránh được — để PR không mở ra chỉ để đỏ.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ để kho không bật khoá đẩy y như hôm nay — không in gì, không chờ thêm giây nào."},
+    {"id": "AC-2", "p": "Sẽ chặn lần đẩy khi bằng chứng của một hồ sơ đã cũ vì vật đổi sau lượt chấm, và gọi đúng tên hồ sơ đó."},
+    {"id": "AC-3", "p": "Sẽ chặn cả những lỗi tránh được mà bảng chưa liệt kê (kiểm lại bằng chứng, chữ ký duyệt trống, PR thiếu hồ sơ, cấu hình) — mặc định là chặn."},
+    {"id": "AC-4", "p": "Sẽ in ra mà vẫn cho đẩy khi hồ sơ đang dở đúng thiết kế (chưa chấm, còn đỏ, chờ ký); một hồ sơ chờ ký mà bằng chứng cũ vẫn bị chặn."},
+    {"id": "AC-7", "p": "Sẽ in một dòng rồi cho đẩy khi máy không chạy được lưới (xung đột với nhánh chính, không thấy nhánh chính, đang đứng trên nhánh chính, không tìm được lưới)."},
+    {"id": "AC-8", "p": "Sẽ chặn cả lần đẩy do máy tự làm ở cuối bước làm và ở Cổng Bằng chứng — không đẩy, không mở PR, gọi tên hồ sơ."},
+    {"id": "AC-9", "p": "Sẽ ghi mỗi lần chạy một dòng vào sổ chung của kho (kể cả từ worktree): kết quả, dòng gây chặn, nhánh chính đã dùng, có lấy bản mới không, mất bao lâu."}
+  ],
+  "wont_do": [
+    {"id": "AC-5", "p": "Chặn đúng những gì CI sẽ chặn: trên bản đã gộp nhánh chính mới nhất, dòng lỗi tại máy trùng dòng lỗi của CI — không lệch vì máy đang cầm nhánh chính cũ."},
+    {"id": "AC-6", "p": "Sẽ KHÔNG tự đoán màu: lưới xanh là xanh; lưới đỏ mà không in được dòng nào thì chặn; lưới chỉ in dòng chờ ký thì cho đi."},
+    {"id": "AC-10", "p": "Sẽ KHÔNG chạy lưới cho lệnh không phải đẩy (xem trạng thái, đọc lịch sử) — chỉ lệnh đẩy nhánh mới qua móc."},
+    {"id": "OOS-1", "p": "Không đổi CI hay luật của lưới — lưới đã đúng, việc này chỉ chạy nó sớm hơn."},
+    {"id": "OOS-2", "p": "Không chạy bộ test của kho trong móc (khoảng 54 phút)."},
+    {"id": "OOS-3", "p": "Không chặn lần anh đẩy tay ở terminal — trừ khi Hỏi-1 chọn móc của git."},
+    {"id": "OOS-4", "p": "Không bật khoá ở crm, Quỹ hàng, Inventory — để vòng nâng kit của từng kho."},
+    {"id": "OOS-5", "p": "Không dựng bộ đếm tự động lượt đỏ CI theo lớp — mốc kế đếm tay từ sổ chạy."}
+  ],
+  "scope_plain": "Năm thứ cố ý để ngoài vòng này:",
+  "coverage_plain": [
+    {"i": 0, "p": "Khoá vắng, tắt, bật — kho không bật thì lần đẩy như hôm nay (AC-1 khoá tắt, AC-9 sổ chạy)."},
+    {"i": 1, "p": "Mọi dạng lỗi lưới in × sáu trạng thái hồ sơ đã viết thành ma trận trước khi làm; có ca cho lỗi tránh được đã kê, chưa kê, dở theo thiết kế, hai hồ sơ trộn, và cùng một hồ sơ vừa chờ ký vừa cũ (AC-2, AC-3, AC-4)."},
+    {"i": 2, "p": "Bản đã gộp khi nhánh chính đứng yên, khi nhánh chính tiến, và khi xung đột (AC-5 trùng CI, AC-7 không chạy được)."},
+    {"i": 3, "p": "Lưới xanh, lưới đỏ có dòng, lưới đỏ không dòng, không tìm thấy lưới (AC-6 mã thoát của lưới, AC-7)."},
+    {"i": 4, "p": "Lệnh đẩy của phiên, lệnh không phải đẩy, lệnh đẩy của máy, đứng trên nhánh chính (AC-8, AC-10, AC-7)."},
+    {"i": 5, "p": "Sổ chạy ghi được từ kho chính và từ worktree vào cùng một tệp (AC-9)."},
+    {"i": 6, "p": "Để sau: móc của git, bật ở ba kho khác, bộ đếm tự động. Không bao giờ: chạy bộ test trong móc."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Máy định không lấy bản mới của nhánh chính trước khi gộp thử — dễ xanh tại máy mà CI đỏ, đúng vế «chết» anh đã khai. Đã đổi thành câu hỏi cho anh (Hỏi-3)."},
+    {"i": 1, "p": "Lý do bỏ quét độ phủ dựa vào một bảng chưa đối chiếu với mọi trạng thái hồ sơ. Đã viết ma trận đủ sáu trạng thái × bảy dạng lỗi; ô trống vẫn chặn."},
+    {"i": 2, "p": "Chưa phát lại 52 lượt đỏ đo hôm 04/12 qua bộ phân lớp để biết có chặn oan lượt nào không. Hoãn: cần log CI từng lượt; sổ chạy đo đúng câu này trên lượt thật sau mốc."},
+    {"i": 3, "p": "Một hồ sơ chờ ký mà bằng chứng cũ in hai dòng lỗi; thiết kế chưa nói gom theo dòng hay theo hồ sơ. Đã chốt: xét từng dòng, chỉ cần một dòng tránh được là chặn; có ca riêng."},
+    {"i": 4, "p": "Vế «móc làm tăng lượt gọi người» không có gì để đếm. Sổ chạy nay ghi dòng gây chặn để lúc cắt mốc đếm được lần chặn oan."}
+  ]
+}
