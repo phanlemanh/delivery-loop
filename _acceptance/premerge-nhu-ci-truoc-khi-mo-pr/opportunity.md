@@ -35,6 +35,32 @@ sẽ được gộp) và đảo-rẻ của nguyên tố 3. **Mở dưới luật
 CỘNG» tạm ngưng): ô này CỘNG một bước kiểm trước khi mở PR; phải trả bằng số lượt
 CI đỏ giảm, và không được thêm lượt gọi người nào.
 
+### Ca kho tiêu thụ — Inventory PR #185 (đo 05/12/2026)
+
+Nhánh `claude/trong-chan-khung-chu-trinh-duyet` của `onehub-inventory`, kit `v3.5.0`
+(chưa có TC10), hồ sơ `trong-chan-khung-chu-trinh-duyet`. 15 lượt CI trong một
+ngày, 11 đỏ và 4 bị huỷ vì lần đẩy sau đè lên. Đọc từ log của từng lượt:
+
+| Đỏ ở | Số lượt | Lớp | Lưới tại máy có đổi gì? |
+|---|---|---|---|
+| `gate` — hồ sơ `approved`/`implemented`, chưa có báo cáo bằng chứng | 3 | dở theo thiết kế (vòng chưa chấm) | không — in ra, để đẩy đi |
+| `gate` — `verdict=REJECT` | 3 | dở theo thiết kế (vòng còn đỏ) | không |
+| `gate` — hạng T2 chạm `t3_paths`, chưa có chữ ký người | 1 | dở theo thiết kế (chờ ký Cổng Bằng chứng) | không |
+| `gate` — báo cáo PASS không qua thanh bằng chứng (`L2 SUBSTANCE`, verifier `ui-check`), lượt 47495009089 | 1 | **tránh được** | có — chặn trước khi đẩy |
+| `quick` (bài đơn vị của kho) | 2, một lượt trùng dòng trên | ngoài lưới | không — lưới không chạy bài của kho |
+| `e2e-db` (bài trình duyệt có đăng nhập), 65 và 80 phút | 2 | ngoài lưới | không |
+
+Hai điều ca này thêm vào số của kho kit:
+
+- **Tỉ lệ cùng cỡ:** 1 trên 8 lượt đỏ ở `gate` là tránh được (kit: 12 trên 52). Phần
+  lớn lượt đỏ ở `gate` là trạng thái dở theo thiết kế, ở kho tiêu thụ cũng vậy.
+- **Ba lớp bị chặn chưa phải danh sách đóng:** lớp «báo cáo PASS không qua thanh bằng
+  chứng» không nằm trong ba lớp đã kê (bằng chứng cũ · `approved_by` trống làn V · PR
+  thiếu hồ sơ).
+
+Giới hạn của ca: một PR, một ngày, một kho; chưa đo cây gộp tại máy cho 8 lượt này như
+đã làm ở giả định 1.
+
 ## Giả định chốt sinh tử
 
 | # | Giả định | Nếu sai thì | Phép thử rẻ nhất | Trạng thái |
@@ -51,6 +77,7 @@ CI đỏ giảm, và không được thêm lượt gọi người nào.
 - [đề xuất sau đo 04/12] **Thu hẹp «loại đó»:** cả 52 lượt đỏ đều đo được tại máy, nhưng chỉ **12 lượt / 7 PR** là bất ngờ tránh được (8 bằng chứng cũ · 1 cũ kèm chờ ký · 2 `approved_by` trống làn V · 1 PR thiếu hồ sơ). 40 lượt còn lại là trạng thái dở THEO THIẾT KẾ — PR mở khi vòng chưa chấm xong (24) hoặc đang chờ chữ ký Cổng Bằng chứng (16) — đỏ là đúng, bước mới không được tính chúng. Cả 12 lượt tránh được đều sinh từ commit vừa đẩy, **không lượt nào** do nhánh chính đổi dưới chân (cùng head, base đổi: 0) — nên chạy một lần trước mỗi push là phủ đủ. Mỗi lượt tốn 0,2–2,7 giờ tới lượt xanh kế.
 - [đề xuất sau đo 05/12] **Chỗ gắn phải là MỖI LẦN ĐẨY, ở MỌI phiên, chạy lưới TOÀN KHO** — không phải một bước của S5. Dạng đúng tầng là vật-máy-giữ (móc trước-khi-đẩy của git, hay móc công cụ của phiên trên `git push`) thay vì dặn bằng lời trong SKILL. Đó là một CỘNG — owner quyết ở Cổng Đáng, kèm giá ~80 giây mỗi lần đẩy (giả định 2).
 - [đề xuất sau đo 05/12, giả định 2] **Bước chỉ chạy LƯỚI, không chạy suite; và chỉ CHẶN ba lớp tránh được** — bằng chứng cũ, `approved_by` trống làn V, PR thiếu hồ sơ — còn lớp dở theo thiết kế (vòng chưa chấm, chờ ký Cổng Bằng chứng: 40/52 lượt đỏ) thì in ra mà để đẩy đi. Chặn cả lớp ấy là khoá mọi PR đang dở, đẩy lượt gọi người lên. Giá ~2 phút mỗi lần đẩy ở kit, ~2,5 phút ở crm.
+- [đề xuất sau ca Inventory 05/12] **Lớp bị chặn định nghĩa theo «lưới đỏ mà hồ sơ không ở trạng thái dở theo thiết kế», không theo danh sách ba tên** — ca PR #185 lộ lớp thứ tư. Và **thời điểm mở vòng: sau khi Mốc D (TC10) vào một kho tiêu thụ** — TC10 đẩy nhánh cuối S3 khi vòng chưa chấm, nên số lượt `gate` đỏ theo thiết kế sẽ đổi; số nền trước–sau phải đo trên kho đang chạy TC10. Hàng C2 của lộ trình giữ thứ tự ấy.
 - Timebox: …
 
 ## Kết quả prototype
