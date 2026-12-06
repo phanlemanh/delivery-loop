@@ -11,6 +11,20 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## Chưa phát hành
+
+### Lưới chạy trước mỗi lần đẩy (hồ sơ `premerge-nhu-ci-truoc-khi-mo-pr`, T2 — C2)
+
+- **Đổi gì:** khoá mới `feature_loop.pre_push_premerge` (mặc định tắt). Bật thì trước mỗi lần đẩy — cả lệnh `git push`
+  của phiên (móc PreToolUse của `feature-loop`) lẫn `pr-san-sang.mjs` — máy dựng cây gộp nhánh đang làm với nhánh chính
+  (lấy mới nhánh chính, trần 30 giây), chạy đúng lưới trước-gộp mà CI chạy trên cây đó, và chặn lần đẩy nếu còn dòng vi
+  phạm tránh được. Dòng «dở theo thiết kế» (vòng chưa chấm, chờ ký) chỉ báo, không chặn. Hồ sơ chờ ký được soi trước
+  chữ ký: hai luật lưới bỏ qua khi `human_signoff` còn trống (bằng chứng cũ, đối chiếu lại bằng chứng) chạy ngay.
+  Mỗi lần chạy ghi một dòng vào `<git-common-dir>/truoc-khi-day.jsonl`.
+- **Ai bị ảnh hưởng:** chỉ kho khai khoá. Kho kit tự bật khoá này trong vòng thử.
+- **Làm gì khi update:** muốn dùng thì thêm `pre_push_premerge: true` dưới `feature_loop:` trong
+  `_acceptance/config.yaml`. Không khai thì mọi lần đẩy chạy như bản trước.
+
 ## 3.6.0 — 05/12/2026
 
 Mốc D: mang tới kho tiêu thụ hàng TC10 — lượt chấm đọc bộ test từ CI thay vì chạy lại ở máy —, đã gộp vào nhánh chính sau

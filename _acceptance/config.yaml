@@ -1320,6 +1320,9 @@ feature_loop:
   # Hồ sơ duong-nen-mot-lan-cho-mot-commit (NV2): đường nền đọc lại kết quả bộ test xanh của cùng commit gốc thay vì
   # chạy lại (yêu cầu cham-tep D2-1 của đợt moc-c-0212). Kho kit không có thư mục phụ thuộc bị git bỏ qua theo worktree.
   duong_nen_doc_lai: true
+  # Hồ sơ premerge-nhu-ci-truoc-khi-mo-pr (C2, Hỏi-2 Cổng Phạm vi 06/12): chạy lưới trước-gộp trên cây gộp với nhánh
+  # chính tại máy trước mỗi lần đẩy (móc phiên + pr-san-sang); chặn đúng dòng CI sẽ đỏ. Kho chính là kho thử đầu tiên.
+  pre_push_premerge: true
   suite_keys:
     # Chạy mỗi vòng verify. Ba suite + cổng chống trôi từ vựng.
     # Khoá `mirror_sync` đã CHẾT cùng mirror (hồ sơ luu-kho, Cổng 1 duyệt
