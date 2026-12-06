@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'd=$(cat); case \"$d\" in *push*) printf %s \"$d\" | node \"${CLAUDE_PLUGIN_ROOT}/scripts/truoc-khi-day.mjs\" --hook;; esac'",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -104,6 +104,12 @@ const SO_KHOA = [
     loi_ich: 'lượt chấm giữ khoá s4 ngắn đi đúng phần bộ test đã khai', danh_doi: 'vòng chờ lượt CI trên đúng commit sau lượt chấm; GitHub hỏng thì vòng BLOCKED, không tự chạy tại máy',
     cach_dao: 'xoá khối khoá', so_do: null,
   },
+  {
+    khoa: 'feature_loop.pre_push_premerge', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'lượt đỏ tránh được ở CI',
+    giai_thich: 'Mỗi lần đẩy nhánh ở phiên (móc PreToolUse của feature-loop) và mỗi lần pr-san-sang.mjs đẩy, chạy lưới trước-gộp tại máy trên cây đã gộp nhánh chính: khối tránh được thì chặn và gọi tên hồ sơ, khối dở theo thiết kế (vòng chưa chấm, chờ ký) thì in ra mà đi; sổ chạy ở <git-common-dir>/truoc-khi-day.jsonl; vắng hay khác true = như trước từng byte.',
+    loi_ich: 'lỗi tránh được (bằng chứng cũ, approved_by trống, PR thiếu hồ sơ) bắt trước khi nhánh rời máy, không tốn một lượt CI đỏ', danh_doi: 'mỗi lần đẩy chờ thêm một lượt lưới trước-gộp chạy tại máy; lần đẩy ngoài phiên không qua móc',
+    cach_dao: 'xoá dòng khoá hay đổi thành false', so_do: null,
+  },
   kb('feature_loop.suites_from_ci_workflow', 'Tên workflow CI mà doc-ci.mjs đọc lượt của nó; vắng = mọi workflow chạy trên commit.'),
   kb('feature_loop.models', 'Model theo vai của tác tử chấm (judge, finder…); session = kế thừa model phiên.', { khuon: '#   models: { judge: opus, finder: session }   # tuỳ chọn: model theo vai của tác tử chấm' }),
   kb('feature_loop.ship_default', 'Cách S5 giao vật: pr (vắng = pr), merge, branch hay ask.', { khuon: '#   ship_default: pr         # pr (vắng = pr) | merge | branch | ask' }),

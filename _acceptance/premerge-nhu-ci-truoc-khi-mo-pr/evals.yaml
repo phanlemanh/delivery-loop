@@ -1,0 +1,113 @@
+schema_version: 1
+feature_slug: premerge-nhu-ci-truoc-khi-mo-pr
+# Ca đo TK1–TK10 sống ở tests/workflows/truoc-khi-day.test.mjs (tên ca TKn ↔ AC-n; tệp chạy trong khoá bộ test `workflows`, thước
+# ở cùng nhà với vật). Lệnh riêng của hồ sơ (LENH-HO-SO): rang/chay.sh <ca,…> chạy đúng các ca và đỏ khi thiếu dòng «PASS: [<ca>]».
+# Kho mẫu do mã sinh trong thư mục tạm (remote trần làm origin); `gh` giả đặt đầu PATH; đường dẫn suy từ vị trí tệp ca.
+# Mỗi ca chứa cặp hai chiều trên cùng kho mẫu (vế đỏ + đối chứng) và ghim dòng tóm tắt dưới đây.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/chay.sh TK1
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, plugins/feature-loop/scripts/pr-san-sang.mjs, tests/workflows/truoc-khi-day.test.mjs, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [TK1]" và dòng "TK1 vang im · false im · worktree 0 · so 0 · pr-san-sang giong-goc · true so
+      1"; «im» = móc thoát 0 và stdout lẫn stderr rỗng; «worktree 0» = `git worktree list` trước và sau giống nhau; «so 0» =
+      sổ chạy không tồn tại; «giong-goc» = nhật ký git push của remote trần và nhật ký gh giả do pr-san-sang.mjs của cây
+      sinh giống byte bản do pr-san-sang.mjs ở gốc vòng (git archive trọn plugins/ của merge-base) sinh trên cùng kho mẫu
+      khoá vắng; «true so 1» = đối chứng dương: cùng kho khai `true` thì sổ chạy có đúng một dòng.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/chay.sh TK2
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, tests/workflows/truoc-khi-day.test.mjs, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [TK2]" và dòng "TK2 cu thoat 2 · goi ten <hồ sơ> · dong stale co · hoan lai thoat 0"; stderr
+      của móc ở vế đỏ mở đầu bằng "lưới trước khi đẩy: CHẶN" và chứa nguyên văn dòng lưới có "evidence is stale" mang tên hồ
+      sơ; vế hoàn lại (revert commit vật, cùng kho) thoát 0.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/chay.sh TK3
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, tests/workflows/truoc-khi-day.test.mjs, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [TK3]" và dòng "TK3 recheck 2 · approved_by 2 · thieu-ho-so 2 · config 2 · sua 4/4 thoat 0";
+      mỗi vế đỏ: thoát 2 và stderr chứa nguyên văn dòng VIOLATION mà chính lưới in khi chạy trực tiếp trên cây gộp của kho
+      ấy (so chuỗi, không viết tay mẫu); «sua 4/4» = mỗi kho sửa đúng lỗi của nó thì móc thoát 0.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/chay.sh TK4
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, tests/workflows/truoc-khi-day.test.mjs, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [TK4]" và dòng "TK4 chua-bao-cao vong-chua-cham 0 · reject vong-chua-cham 0 · cho-ky cho-ky 0
+      · t3 cho-ky-t3 0 · tron 2 tach-nhom"; mỗi vế dở theo thiết kế thoát 0 và đầu ra chứa tên lớp và tên hồ sơ; vế trộn
+      thoát 2, stderr có hai đề mục «chặn» và «dở theo thiết kế», dòng stale nằm dưới «chặn», dòng chờ ký nằm dưới «dở theo
+      thiết kế»; mỗi mẫu dòng của bảng LOP-DO-THEO-THIET-KE có mặt nguyên văn trong pre-merge-check.sh của cây ("mau 6/6 co
+      trong luoi" in thêm).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/chay.sh TK5
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, tests/workflows/truoc-khi-day.test.mjs, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [TK5]" và dòng "TK5 moc = ci (n dong) · nhanh khac ci · stale chi tren gop"; tập dòng
+      VIOLATION (dòng đầu của mỗi khối, bỏ khoảng trắng cuối) của móc bằng hợp tập của hai bước như gate.yml chạy trong bản
+      clone đã git merge --no-ff; tập chạy trên cây nhánh khác tập ấy và thiếu dòng hoá cũ; n ≥ 1.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/chay.sh TK6
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, tests/workflows/truoc-khi-day.test.mjs, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [TK6]" và dòng "TK6 a 0 · b 2 khong-doc-duoc · c 0 canh-bao · goi-truc-tiep"; (b) stderr chứa
+      "lưới đỏ mà không đọc được dòng vi phạm"; (c) đầu ra chứa "lưới thoát 0"; «goi-truc-tiep» = lưới giả ghi `$0` và cha
+      của nó vào tệp và tiến trình cha là node (không phải sh).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/chay.sh TK7
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, tests/workflows/truoc-khi-day.test.mjs, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [TK7]" và dòng "TK7 xung-dot 0 · khong-nhanh-chinh 0 · tren-nhanh-chinh 0 · khong-luoi 0 ·
+      moi ca 1 dong · worktree sach"; mỗi vế thoát 0, đầu ra đúng một dòng mở đầu "lưới trước khi đẩy không chạy:" chứa từ
+      khoá nguyên nhân của ca (xung đột · nhánh chính · đang đứng trên · không tìm được lưới), sổ chạy dòng cuối ket_qua khong-
+      chay; `git worktree list` sau mỗi vế bằng trước.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/chay.sh TK8
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, plugins/feature-loop/scripts/pr-san-sang.mjs, tests/workflows/truoc-khi-day.test.mjs, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [TK8]" và dòng "TK8 cong2 thoat 2 · cuoi-s3 thoat 2 · day 0 · gh-pr 0 · goi ten <hồ sơ> ·
+      doi-chung cong2 day ready · doi-chung cuoi-s3 day draft"; vế đỏ (mỗi lối): remote trần không có nhánh việc, nhật ký gh
+      giả không có lời gọi `pr`, stderr chứa tên hồ sơ có bằng chứng cũ; vế đối chứng: remote có nhánh, gh nhận create
+      (nháp ở cuoi-s3) và ready (ở Cổng 2) như bản trước.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/chay.sh TK9
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, tests/workflows/truoc-khi-day.test.mjs, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [TK9]" và dòng "TK9 3 dong · chan di khong-chay · worktree cung tep · khoa du · chan_boi khop · fetch thay commit moi"; sổ chạy ở
+      `git rev-parse --git-common-dir` có đúng 3 dòng JSON theo thứ tự chạy, ket_qua đúng thứ tự, mỗi dòng có đủ năm khoá
+      sha, base_sha, ket_qua, lop, giay (giay là số ≥ 0); không có sổ chạy nào trong thư mục .git riêng của worktree.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: test
+    cmd: bash _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/chay.sh TK10
+    paths: [plugins/feature-loop/hooks/hooks.json, plugins/feature-loop/scripts/truoc-khi-day.mjs, tests/workflows/truoc-khi-day.test.mjs, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [TK10]" và dòng "TK10 status 0 · log-grep 0 · push 1 · matcher Bash · timeout >=600"; lệnh
+      móc rút từ hooks.json (không chép tay), chạy bằng sh với CLAUDE_PLUGIN_ROOT trỏ plugins/feature-loop của cây và stdin
+      JSON {tool_input:{command},cwd} của kho mẫu khoá bật; đếm số dòng sổ chạy sau mỗi lệnh.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

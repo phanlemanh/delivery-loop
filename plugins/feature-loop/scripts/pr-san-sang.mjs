@@ -29,6 +29,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { vatDoiSauPin, GIT_TEN_THAT } from './lib/vat-doi-sau-pin.mjs';
+import { khoaBat, truocKhiDay } from './truoc-khi-day.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const AG_CAN = ['lib/evidence-core.cjs', 'lib/eval-yaml.cjs'];
@@ -114,6 +115,16 @@ export class Loi extends Error {
   }
 }
 
+// Lưới trước khi đẩy (hồ sơ premerge-nhu-ci-truoc-khi-mo-pr): kho bật `feature_loop.pre_push_premerge` thì chạy lưới
+// trước-gộp trên cây gộp ngay trước MỖI lần đẩy của lệnh này; khối tránh được → thoát 2, không đẩy, không gọi gh. Kho không
+// bật → không làm gì (đường cũ từng byte).
+function luoiTruocKhiDay(root, agRoot, bao) {
+  if (!khoaBat(root)) return;
+  const kq = truocKhiDay({ root, agRoot: agRoot ?? undefined });
+  if (kq.ket_qua === 'chan') throw new Loi(2, kq.chu);
+  if (kq.chu) bao(kq.chu);
+}
+
 export function prSanSang({ root, slug, base = null, chay, core = undefined, agRoot = null, chiXet = false, cuoiS3 = false, bao = (d) => process.stderr.write(`${d}\n`) }) {
   const ws = path.join(root, '_acceptance', slug);
   const doc = (f) => {
@@ -125,7 +136,7 @@ export function prSanSang({ root, slug, base = null, chay, core = undefined, agR
   };
   const hd = doc('contract.md');
   const st = frontmatter(hd, 'status');
-  if (cuoiS3) return dayCuoiS3({ root, slug, base, chay, hd });
+  if (cuoiS3) return dayCuoiS3({ root, slug, base, chay, hd, agRoot, bao });
   if (!chiXet) {
     if (st !== 'verified') throw new Loi(2, `pr-san-sang: hợp đồng ở «${st || '?'}», cần verified — bước này chạy lúc trình thẻ Cổng Bằng chứng`);
   }
@@ -155,6 +166,7 @@ export function prSanSang({ root, slug, base = null, chay, core = undefined, agR
   if (nhanh === 'HEAD') throw new Loi(2, 'pr-san-sang: HEAD tách rời — không có nhánh để đẩy');
   if (base && nhanh === base) throw new Loi(2, `pr-san-sang: đang đứng trên nhánh chính ${base}`);
   const sd = shipDefault(root);
+  luoiTruocKhiDay(root, agRoot, bao);
   try {
     git('push', '-q', '-u', 'origin', 'HEAD');
   } catch (e) {
@@ -190,12 +202,13 @@ export function prSanSang({ root, slug, base = null, chay, core = undefined, agR
 // ── --cuoi-s3 (bo-test-doc-tu-ci): kho đọc bộ test từ CI cần CI chạy SONG SONG với lượt chấm, nên nhánh được đẩy ngay
 // cuối S3 và — nhánh chưa có PR — một PR NHÁP được mở (chủ kho chọn nháp ở Cổng Phạm vi: không lộ PR sẵn sàng cho người
 // duyệt và bot qua các lượt REJECT). Không đòi verified, không đổi trạng thái nháp: bước PR sẵn sàng ở Cổng 2 giữ như cũ.
-function dayCuoiS3({ root, slug, base, chay, hd }) {
+function dayCuoiS3({ root, slug, base, chay, hd, agRoot = null, bao = (d) => process.stderr.write(`${d}\n`) }) {
   const git = (...a) => chay('git', a).trim();
   const nhanh = git('rev-parse', '--abbrev-ref', 'HEAD');
   const sha = git('rev-parse', 'HEAD');
   if (nhanh === 'HEAD') throw new Loi(2, 'pr-san-sang: HEAD tách rời — không có nhánh để đẩy');
   if (base && nhanh === base) throw new Loi(2, `pr-san-sang: đang đứng trên nhánh chính ${base}`);
+  luoiTruocKhiDay(root, agRoot, bao);
   try {
     git('push', '-q', '-u', 'origin', 'HEAD');
   } catch (e) {
