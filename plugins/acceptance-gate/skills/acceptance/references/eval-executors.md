@@ -190,9 +190,14 @@ runs again in the re-pin lane, inside another dossier's S4 round whose suite
 includes it, in CI, in a developer's `test` — a path under `_acceptance/` is
 overwritten on every one of those runs. `_acceptance/{slug}/evidence/**` is
 written only by the S4 round of that dossier while its contract is
-`implemented`: the verifier saves ui-check frames there with explicit paths
-(`config:capture.ui`), and copies a run-directory artifact there when the round
-wants it as evidence — an act of the round, not of the command.
+`implemented`: the ui-check verifier saves its frames and network dump under the
+run directory (`.acceptance-runs/{slug}/s4-ui/<round label>/`, explicit paths,
+`config:capture.ui`) while the round's machine commands are still running, and
+the round copies them to `evidence/` under the same names only after the last
+machine command has finished — a suite that watches `_acceptance/` must not see
+the round write into it mid-run. The round likewise copies any other
+run-directory artifact there when it wants it as evidence — an act of the round,
+not of the command.
 
 - Once a dossier is past the Evidence Gate (either status in
   `DA_THONG_CONG_2`, `lib/workspace-record.cjs`), its whole tree

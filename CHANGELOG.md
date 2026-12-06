@@ -13,6 +13,18 @@
 
 ## Chưa phát hành
 
+### Người chấm giao diện không ghi vào hồ sơ khi lệnh máy còn chạy (sửa, sự cố onehub-inventory `so-chu-nha` lượt 3)
+
+- **Đổi gì:** trong lượt chấm, khung hình và tệp mạng của tiêu chí soi giao diện trước đây rơi thẳng vào
+  `evidence/` của hồ sơ trong lúc các lệnh máy cùng lượt còn chạy; bộ test nào canh `_acceptance/` (lưới của
+  onehub-inventory quanh bộ có đăng nhập) thấy hồ sơ đổi giữa chừng và đỏ oan. Nay người chấm lưu vào chỗ tạm
+  `.acceptance-runs/<slug>/s4-ui/<nhãn lượt>/` (tự bỏ khỏi git), và máy chép sang `evidence/` cùng tên SAU khi lệnh máy
+  cuối cùng xong; chỉ tệp chép khớp từng byte mới được báo cáo trỏ tới `evidence/…`. Chép hỏng thì báo cáo giữ đường
+  chỗ tạm thật thay vì khai một tệp không có. Thêm một tác tử nhỏ mỗi lượt có tiêu chí soi giao diện.
+- **Ai bị ảnh hưởng:** mọi kho có tiêu chí `ui-check`. Hồ sơ, `evals.yaml`, tham số chấm và báo cáo giữ nguyên dạng.
+- **Làm gì khi update:** không gì. Kho nào chưa bỏ `.acceptance-runs/` khỏi git thì bước dựng chỗ tạm tự ghi
+  `.acceptance-runs/.gitignore`.
+
 ### Lưới chạy trước mỗi lần đẩy (hồ sơ `premerge-nhu-ci-truoc-khi-mo-pr`, T2 — C2)
 
 - **Đổi gì:** khoá mới `feature_loop.pre_push_premerge` (mặc định tắt). Bật thì trước mỗi lần đẩy — cả lệnh `git push`
