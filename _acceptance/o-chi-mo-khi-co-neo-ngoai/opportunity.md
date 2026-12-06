@@ -296,6 +296,9 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-03-hat-giong-khe-kit-tu-dot-moc-c-0212.md` — 02–03/12 đợt `moc-c-0212` trên gói 3.4.0: chín khe của
   kit đo ở sổ lách tay của giám sát (tiêu chí phạm-vi-tệp dạng danh sách đóng đẻ 3 trong 5 lượt gọi chủ kho của TC7, thợ
   giăng lệnh chờ sau khi xin chữ ký, `gop` từ chối hồ sơ máy đã thông và PR nháp, không có lệnh chuyển dãy sang worktree mới).
+- `docs/plans/2026-12-06-hat-giong-khe-kit-tu-sp-3-viet-lai.md` — 06/12 onehub-inventory, vòng `sp-3-viet-lai` trên gói 3.6.0:
+  làn trước chữ ký không tự bỏ qua khi cách khai phép đo đã đo trên cây làm việc; phép soát tại máy thiếu bước kiểm vùng
+  của cổng gộp CI (hai lần trong một ngày); ghi kèm eval viết lệnh trực tiếp bị chặn lên «Đạt».
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
