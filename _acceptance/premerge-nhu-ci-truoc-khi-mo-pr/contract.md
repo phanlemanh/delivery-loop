@@ -5,7 +5,7 @@ slug: premerge-nhu-ci-truoc-khi-mo-pr
 owner: phanlemanh@gmail.com
 risk_tier: T2      # truoc-khi-day.mjs (mới) + hooks/hooks.json mới của feature-loop + pr-san-sang.mjs + so-khoa.cjs + GUIDE + config kit + test — không chạm acceptance-gate/hooks/**, lib/**, pre-merge-check.sh, recheck-evidence.cjs
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Phan Le Manh
 approved_at: 2026-12-06
 design_doc: _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/design.md
@@ -76,3 +76,5 @@ Quét dựng tại chỗ từ sáu vế `bat_khi` của hàng C2 và bảng lớ
 - Ngoài-6 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Khi bước kiểm bằng chứng cũ của hồ sơ chờ ký gặp lỗi lạ, lần đẩy vẫn đi qua mà không báo gì, nên người dùng tưởng bằng chứng còn mới. — `plugins/feature-loop/scripts/truoc-khi-day.mjs`
 - Ngoài-7 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Nếu cấu hình ghi giá trị kiểm lại theo dạng có ngoặc kép hoặc thụt lề, lần đẩy có thể bị chặn dù CI sẽ không làm đỏ. — `plugins/feature-loop/scripts/truoc-khi-day.mjs`
 - Ngoài-9 (máy định tuyến 2026-12-06, đề xuất S4 known-limits): Dòng cảnh báo bằng chứng cũ cho hồ sơ chờ ký có thể khác chữ với dòng CI sẽ in sau khi ký, nên người dùng có thể thấy hai thông báo không khớp nhau. — `tests/workflows/truoc-khi-day.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-06:
+  - Ngoài-8: Bảng xếp lớp mới được thử ở các ca đại diện, chưa thử đủ mọi tổ hợp lớp × trạng thái hồ sơ; một ô hiếm bị xếp sai thì chưa ca nào báo, gỡ bằng thêm ca ma trận số phép kiểm bằng số ô.
