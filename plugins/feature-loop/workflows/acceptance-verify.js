@@ -1532,7 +1532,7 @@ const [machineRaw, uiRaw, judgeRaw, reviewRaw] = await parallel([
     // với nhau — không chồng suite, không chồng eval khác. Cùng agentCuaLenh nên lệnh vừa chạy-riêng
     // vừa dài (ca crm E6/E7) vẫn nhận khung nền.
     const rr = []
-    for (const cmd of cmdChayRieng) for (let n = 0; n < (cmdRuns.get(cmd) || 1); n++) rr.push(await Promise.resolve().then(() => agentCuaLenh(cmd, n)).catch(() => null))
+    for (const cmd of cmdChayRieng) for (let n = 0; n < (cmdRuns.get(cmd) || 1); n++) rr.push(await Promise.resolve().then(() => agentCuaLenh(cmd, n)).catch(() => null)) // <<<CHAY-RIENG-CHO-KIM>>>
     return [...ss, ...tt, ...rr]
   }),
 
@@ -1587,12 +1587,17 @@ const [machineRaw, uiRaw, judgeRaw, reviewRaw] = await parallel([
 // Tới đây MỌI lệnh máy đã xong (nhánh song song, chuỗi bộ test, nhóm chạy riêng — cùng một lane của barrier trên), nên
 // ghi vào `_acceptance/` không còn chạm cửa sổ của lệnh nào. Lệnh chép do kit sinh; tác tử chỉ chạy nó nguyên văn, JS
 // đọc dòng `__ANH_CHEP <tên>` (in SAU khi cmp khớp từng byte) — không tin lời khai. Kết quả ui chỉ được đổi đường sang
-// evidence/ khi MỌI tệp nó nhắc đã chép khớp; thiếu một tệp (tác tử chép chết, cp lỗi) → giữ đường chỗ tạm thật, báo
-// cáo không khai một `evidence/…` không có trên đĩa. Kết quả ui không nhắc chỗ tạm (tác tử tự lưu nơi khác, ca kiểm cũ)
-// → không gọi tác tử nào, hành vi cũ y nguyên.
+// evidence/ khi MỌI tệp nó nhắc đã chép khớp; thiếu một tệp (tác tử chép chết, cp lỗi) → giữ đường chỗ tạm thật kèm
+// nhãn «khung chua vao evidence/» ở đuôi outputTail (sống qua phép cắt ba dòng của lệnh PASS) — báo cáo không khai một
+// `evidence/…` không có trên đĩa, và người ký thấy nhãn. Kết quả ui không nhắc chỗ tạm → không gọi tác tử nào; nếu nó
+// nhắc evidence/ của hồ sơ bằng đường tuyệt đối thì người chấm đã ghi thẳng vào hồ sơ trái đề bài (nơi người chấm ghi
+// chỉ do lời dặn giữ — giới hạn khai ở hồ sơ anh-ui-cho-lenh-may-xong) → nhãn «ghi thang» tự xưng, không chặn.
 const DAU_CHEP = '__ANH_CHEP'
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const tenTrongTam = r => [...JSON.stringify(r).matchAll(new RegExp(`${escRe(UI_TAM)}/([A-Za-z0-9._-]+)`, 'g'))].map(m => m[1])
+const nhanDuoi = (r, dong) => ({ ...r, outputTail: `${String(r.outputTail || '').replace(/\s+$/, '')}\n⚠ ${dong}` })
+const NHAN_CHUA_VAO = `khung chua vao evidence/ cua ho so — con o cho tam ${UI_TAM}`
+const NHAN_GHI_THANG = `nguoi cham ui ghi thang vao evidence/ cua ho so trong luc lenh may co the con chay (de bai: cho tam ${UI_TAM})`
 let uiRa = uiRaw || []
 if (uiRa.some(r => r && tenTrongTam(r).length)) { // <<<UI-CHEP-SAU-MAY-KIM>>>
   const lenhChep = `S="${UI_TAM}"; D="${EVD}"; mkdir -p "$D" && cp -Rp "$S"/. "$D"/; for f in "$S"/*; do [ -f "$f" ] && cmp -s "$f" "$D/\${f##*/}" && echo "${DAU_CHEP} \${f##*/}"; done; true`
@@ -1607,12 +1612,16 @@ if (uiRa.some(r => r && tenTrongTam(r).length)) { // <<<UI-CHEP-SAU-MAY-KIM>>>
     if (!r) return r
     const ten = tenTrongTam(r)
     if (!ten.length) return r
-    if (!ten.every(t => daChep.has(t))) { giu += 1; return r }
+    if (!ten.every(t => daChep.has(t))) { giu += 1; return nhanDuoi(r, NHAN_CHUA_VAO) } // <<<UI-CHEP-DU-KIM>>>
     return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, thay(v)]))
   })
   log(giu
     ? `Chep khung ui: ${giu} ket qua GIU duong cho tam ${UI_TAM} — khung chua chep khop sang evidence/ (tac tu chep ${chep ? 'tra thieu dong ' + DAU_CHEP : 'chet'})`
     : `Chep khung ui: ${daChep.size} tep tu cho tam sang evidence/ sau khi moi lenh may xong`)
+} else {
+  let ghiThang = 0
+  uiRa = uiRa.map(r => (r && JSON.stringify(r).includes(`${EVD}/`)) ? (ghiThang += 1, nhanDuoi(r, NHAN_GHI_THANG)) : r)
+  if (ghiThang) log(`Chep khung ui: ${ghiThang} ket qua ui ghi thang vao ${EVD} — trai de bai, co the cham cua so lenh may`)
 }
 
 // ---- variance-N: gộp các lần chạy của 1 lệnh → 1 entry/lệnh với pass-rate ----
