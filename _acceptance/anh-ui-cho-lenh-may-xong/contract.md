@@ -5,7 +5,7 @@ slug: anh-ui-cho-lenh-may-xong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: verified
 approved_by: Manh Phan
 approved_at: 2026-12-07
 design_doc: docs/superpowers/specs/2026-12-07-anh-ui-cho-lenh-may-xong-design.md
@@ -52,3 +52,8 @@ Bỏ coverage-scan — ma trận viết thẳng, ba trục (thay dòng sổ cũ,
 - Bên ghi khác đã soát (bản thiết kế, mục «Bên ghi khác»): chỉ khối ui ghi vào `_acceptance/` trong cửa sổ lệnh máy.
 - Bản sửa chỉ có hiệu lực ở máy chạy kho tiêu thụ khi bản chép kit ở đó mang commit của vòng này.
 - **Giới hạn đã khai (hiến pháp cấm dặn-bằng-lời làm nghiệm):** nơi người chấm ui (một LLM) lưu khung chỉ do lời dặn trong đề bài giữ — các ca kiểm dùng tác tử giả luôn tuân thủ. Máy không chặn được, nhưng tự xưng: kết quả nhắc `evidence/` của hồ sơ bằng đường tuyệt đối mang nhãn «người chấm ui ghi thẳng vào evidence/ của hồ sơ» trên báo cáo (AC-5). Ngưỡng mở lại: ≥1 báo cáo của kho tiêu thụ mang nhãn ấy — lúc đó mở vòng cho chốt máy (ví dụ chụp `_acceptance/` quanh lane máy). Đếm: `grep -l "nguoi cham ui ghi thang vao evidence/" _acceptance/*/evidence-report.md` ở mỗi kho.
+- Ngoài-1 (máy định tuyến 2026-12-07, đề xuất S4 known-limits): Khi một lượt chấm có nhiều tiêu chí giao diện và chỉ một người chấm ghi thẳng vào hồ sơ trái lời dặn, báo cáo không báo điều đó. Người ký có thể không biết hồ sơ vẫn bị ghi song song với lệnh máy. — `plugins/feature-loop/workflows/acceptance-verify.js`
+- Ngoài-2 (máy định tuyến 2026-12-07, đề xuất S4 known-limits): Một bài kiểm thử có thể báo đã bắt được lỗi trong khi thật ra lượt chạy bị hỏng giữa chừng. Người dùng cuối không bị ảnh hưởng, nhưng độ tin của bài kiểm này thấp hơn vẻ ngoài. — `tests/workflows/ui-anh-ngoai-ho-so.test.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-07, đề xuất S4 known-limits): Nếu người chấm giao diện kết thúc câu bằng dấu chấm ngay sau tên ảnh, ảnh đã chép xong vẫn bị báo là chưa vào hồ sơ. Người ký sẽ thấy cảnh báo sai và đường dẫn tạm thay vì đường trong hồ sơ. — `plugins/feature-loop/workflows/acceptance-verify.js`
+- Ngoài-4 (máy định tuyến 2026-12-07, đề xuất S4 known-limits): Khi một người chấm giao diện làm đúng lời dặn còn người kia ghi thẳng vào hồ sơ, vi phạm của người thứ hai không được báo. Dấu hiệu để mở vòng khoá máy tiếp theo cũng bị đếm thiếu. — `plugins/feature-loop/workflows/acceptance-verify.js`
+- Ngoài-7 (máy định tuyến 2026-12-07, đề xuất S4 known-limits): Bài kiểm chỉ xác nhận tệp loại trừ có tồn tại, không xác nhận git thật sự bỏ qua thư mục tạm. Nếu nội dung tệp sai, ảnh tạm có thể lọt vào git của kho. — `tests/workflows/ui-anh-ngoai-ho-so.test.mjs`
