@@ -253,6 +253,13 @@ if (!TOOL_KILL_RULE) {
 
 const KILLED_BY_TOOL_FIELD = { type: 'boolean', description: 'true khi lenh bi CONG CU dung (timeout tool/output cat) — exit code khong phai cua lenh; di kem cannotRun=true' }
 
+// ui-anh-ngoai-ho-so: bước chép khung ui sang evidence/ — JS đọc dòng dấu trong dauRa, tác tử không khai gì khác.
+const CHEP_ANH_SCHEMA = {
+  type: 'object',
+  properties: { dauRa: { type: 'string', description: 'NGUYEN VAN ket qua lan goi Bash' } },
+  required: ['dauRa'],
+}
+
 const MACHINE_SCHEMA = {
   type: 'object',
   properties: {
@@ -1378,6 +1385,13 @@ const agentCuaLenh = (cmd, __i) => {
 // cham-khong-tu-dot-luot AC-9: ảnh ui lưu DƯỚI hồ sơ bằng đường tuyệt đối — đường tương đối
 // `evidence/…` rơi vào cwd của tác tử (không phải hồ sơ). Báo cáo mang lại đường tương đối.
 const EVD = `${args.repoRoot}/_acceptance/${args.slug}/evidence`
+// ui-anh-ngoai-ho-so: người chấm ui KHÔNG ghi dưới `_acceptance/` lúc lệnh máy còn chạy — khối ui chạy song song với
+// lệnh máy, mà bộ test của kho có thể canh `_acceptance/` (onehub-inventory so-chu-nha lượt 3, 06/12: lưới chụp
+// git status của `_acceptance/` quanh bộ test có đăng nhập, năm tiêu chí đỏ oan vì khung E<id>-stepN.png rơi vào giữa).
+// Khung đi vào chỗ tạm của lượt dưới `.acceptance-runs/` (tự bỏ khỏi git như s4-lenh-dai); máy chép sang EVD SAU khi
+// lệnh máy cuối cùng xong — xem khối «Chép khung ui sang hồ sơ».
+const UI_TAM = `${args.repoRoot}/.acceptance-runs/${args.slug}/s4-ui/${NHAN_LUOT}` // <<<UI-ANH-TAM-KIM>>>
+const UI_TAM_TAO = `mkdir -p "${UI_TAM}" && { [ -f "${args.repoRoot}/.acceptance-runs/.gitignore" ] || printf '*\\n' > "${args.repoRoot}/.acceptance-runs/.gitignore"; }`
 // ui-check (#477 lỗi 5): người chấm biết URL bản dev đã giải, vắng thì nói thẳng — không để nó đoán cổng.
 const DEV_SERVER_DONG = typeof args.devServerUrl === 'string' && args.devServerUrl.trim()
   ? `Dev server (config:dev_server.url da giai): ${args.devServerUrl.trim()} — dung URL nay cho moi buoc mo trang.\n`
@@ -1518,7 +1532,7 @@ const [machineRaw, uiRaw, judgeRaw, reviewRaw] = await parallel([
     // với nhau — không chồng suite, không chồng eval khác. Cùng agentCuaLenh nên lệnh vừa chạy-riêng
     // vừa dài (ca crm E6/E7) vẫn nhận khung nền.
     const rr = []
-    for (const cmd of cmdChayRieng) for (let n = 0; n < (cmdRuns.get(cmd) || 1); n++) rr.push(await Promise.resolve().then(() => agentCuaLenh(cmd, n)).catch(() => null))
+    for (const cmd of cmdChayRieng) for (let n = 0; n < (cmdRuns.get(cmd) || 1); n++) rr.push(await Promise.resolve().then(() => agentCuaLenh(cmd, n)).catch(() => null)) // <<<CHAY-RIENG-CHO-KIM>>>
     return [...ss, ...tt, ...rr]
   }),
 
@@ -1534,9 +1548,9 @@ const [machineRaw, uiRaw, judgeRaw, reviewRaw] = await parallel([
       `Quy tac:\n` +
       `- Tu quan dev server: start NEN (background) neu steps yeu cau, doi ready (poll HTTP toi 90s); TAT server truoc khi tra ket qua (chi tat server minh start — port dang co server san thi dung chung va KHONG tat).\n` +
       `- Assertion phai MAY-KIEM-DUOC: HTTP status + marker trong HTML/DOM (trang SSR thi curl + grep du). Ghi tung assertion + ket qua vao outputTail.\n` +
-      `- Evidence file: mkdir -p thu muc truoc. LUU FRAME RA FILE: neu config.yaml co "capture.ui" (lenh <cmd> <url> <out.png>, vd npm run ui:capture) thi DUNG no de luu moi frame — preview_screenshot tra anh INLINE, khong luu file duoc. NHIEU FRAME: luu 1 anh o MOI buoc co screenshot trong steps → ${EVD}/${e.id}-step1.png, ${EVD}/${e.id}-step2.png... (de trang bang chung phat slideshow nhu flow). Tra frame DAU vao screenshotPath — Khai screenshotPath bang duong TUYET DOI da luu; liet ke moi frame da luu vao outputTail. KHONG co capture.ui/tool chup → luu HTML da assert (duoi .html) vao screenshotPath va GHI RO fallback trong outputTail.\n` +
+      `- Evidence file: TRUOC khi luu, chay nguyen van \`${UI_TAM_TAO}\`. MOI file evidence (frame, html, network) luu vao thu muc tam ${UI_TAM} — TUYET DOI KHONG ghi vao ${EVD}/, khong ghi, khong mkdir gi duoi ${args.repoRoot}/_acceptance/ (lenh may cua kho dang chay song song va co the canh thu muc do; may tu chep moi file tu thu muc tam sang ${EVD}/ sau khi moi lenh may xong). LUU FRAME RA FILE: neu config.yaml co "capture.ui" (lenh <cmd> <url> <out.png>, vd npm run ui:capture) thi DUNG no de luu moi frame — preview_screenshot tra anh INLINE, khong luu file duoc. NHIEU FRAME: luu 1 anh o MOI buoc co screenshot trong steps → ${UI_TAM}/${e.id}-step1.png, ${UI_TAM}/${e.id}-step2.png... (de trang bang chung phat slideshow nhu flow). Tra frame DAU vao screenshotPath — Khai screenshotPath bang duong TUYET DOI da luu; liet ke moi frame da luu vao outputTail. KHONG co capture.ui/tool chup → luu HTML da assert (duoi .html) vao screenshotPath va GHI RO fallback trong outputTail.\n` +
       `- observed (BAT BUOC khi co frame): MO TUNG file frame vua luu bang Read (anh doc truc tiep; .html doc noi dung file) roi VIET field observed = thay gi CU THE trong tung frame, doi chieu Expected. KHONG viet observed tu tri nho lenh/steps — phai doc file that. Neu noi dung frame MAU THUAN Expected → assertion do FAIL: exitCode phai khac 0 du lenh exit 0.\n` +
-      `- NETWORK TRUTH (mo rong rail observed tu pixels sang wire): NEU driver la browser tool co duong doc network (read_network_requests / read_console_messages hoac tuong duong) — SAU khi chay xong steps: doc failed requests + console errors, dump tho vao ${EVD}/${e.id}-network.txt (mkdir -p truoc). Luat scoping: FAIL-eligible = fetch/XHR toi origin cua config dev_server.url HOAC prefix trong dev_server.api_base (co the la LIST); third-party (analytics/CDN/tracker) KHONG BAO GIO fail; static asset (.map/favicon/anh/font) ke ca app-origin → chi note. Trong tap FAIL-eligible: connection-error/timeout/status tu 500 tro len → eval FAIL: exitCode phai khac 0 KE CA khi frame dep; loi 4xx → FAIL TRU KHI expected cua eval khai dung status do. Dien field networkObserved bang VOCAB CHU (cam so status/exit): "clean" = CO thay traffic app-scope va tat ca OK — khong thay request app nao thi PHAI ghi "no-app-traffic" (cam ghi clean khi khong co traffic); "third-party-only" = chi third-party fail; "app-fail" = co request FAIL-eligible fail; "unscoped" = config chua khai dev_server.url/api_base; "unscoped-partial" = thay XHR toi origin la ngoai scope da khai (note-only); driver khong doc duoc network (curl+grep, capture-only) → "n-a (driver)"; tool doc network tu loi → "n-a (tool-error: <ly do ngan>)" kem chi tiet trong outputTail. Cac gia tri n-a/unscoped/no-app-traffic KHONG lam eval fail.\n` +
+      `- NETWORK TRUTH (mo rong rail observed tu pixels sang wire): NEU driver la browser tool co duong doc network (read_network_requests / read_console_messages hoac tuong duong) — SAU khi chay xong steps: doc failed requests + console errors, dump tho vao ${UI_TAM}/${e.id}-network.txt. Luat scoping: FAIL-eligible = fetch/XHR toi origin cua config dev_server.url HOAC prefix trong dev_server.api_base (co the la LIST); third-party (analytics/CDN/tracker) KHONG BAO GIO fail; static asset (.map/favicon/anh/font) ke ca app-origin → chi note. Trong tap FAIL-eligible: connection-error/timeout/status tu 500 tro len → eval FAIL: exitCode phai khac 0 KE CA khi frame dep; loi 4xx → FAIL TRU KHI expected cua eval khai dung status do. Dien field networkObserved bang VOCAB CHU (cam so status/exit): "clean" = CO thay traffic app-scope va tat ca OK — khong thay request app nao thi PHAI ghi "no-app-traffic" (cam ghi clean khi khong co traffic); "third-party-only" = chi third-party fail; "app-fail" = co request FAIL-eligible fail; "unscoped" = config chua khai dev_server.url/api_base; "unscoped-partial" = thay XHR toi origin la ngoai scope da khai (note-only); driver khong doc duoc network (curl+grep, capture-only) → "n-a (driver)"; tool doc network tu loi → "n-a (tool-error: <ly do ngan>)" kem chi tiet trong outputTail. Cac gia tri n-a/unscoped/no-app-traffic KHONG lam eval fail.\n` +
       `- exitCode=0 CHI khi MOI assertion pass. KHONG sua code. Khong the chay (port ban khong xu ly duoc, thieu env...) → cannotRun=true + reason cu the.\n` +
       `- ${TOOL_KILL_RULE}`,
       { label: `ui:${e.id}`, phase: 'Machine', schema: UI_SCHEMA, ...vaiOpt('ui') }
@@ -1569,6 +1583,47 @@ const [machineRaw, uiRaw, judgeRaw, reviewRaw] = await parallel([
 
 ])
 
+// ---- Chép khung ui sang hồ sơ (ui-anh-ngoai-ho-so) ----
+// Tới đây MỌI lệnh máy đã xong (nhánh song song, chuỗi bộ test, nhóm chạy riêng — cùng một lane của barrier trên), nên
+// ghi vào `_acceptance/` không còn chạm cửa sổ của lệnh nào. Lệnh chép do kit sinh; tác tử chỉ chạy nó nguyên văn, JS
+// đọc dòng `__ANH_CHEP <tên>` (in SAU khi cmp khớp từng byte) — không tin lời khai. Kết quả ui chỉ được đổi đường sang
+// evidence/ khi MỌI tệp nó nhắc đã chép khớp; thiếu một tệp (tác tử chép chết, cp lỗi) → giữ đường chỗ tạm thật kèm
+// nhãn «khung chua vao evidence/» ở đuôi outputTail (sống qua phép cắt ba dòng của lệnh PASS) — báo cáo không khai một
+// `evidence/…` không có trên đĩa, và người ký thấy nhãn. Kết quả ui không nhắc chỗ tạm → không gọi tác tử nào; nếu nó
+// nhắc evidence/ của hồ sơ bằng đường tuyệt đối thì người chấm đã ghi thẳng vào hồ sơ trái đề bài (nơi người chấm ghi
+// chỉ do lời dặn giữ — giới hạn khai ở hồ sơ anh-ui-cho-lenh-may-xong) → nhãn «ghi thang» tự xưng, không chặn.
+const DAU_CHEP = '__ANH_CHEP'
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const tenTrongTam = r => [...JSON.stringify(r).matchAll(new RegExp(`${escRe(UI_TAM)}/([A-Za-z0-9._-]+)`, 'g'))].map(m => m[1])
+const nhanDuoi = (r, dong) => ({ ...r, outputTail: `${String(r.outputTail || '').replace(/\s+$/, '')}\n⚠ ${dong}` })
+const NHAN_CHUA_VAO = `khung chua vao evidence/ cua ho so — con o cho tam ${UI_TAM}`
+const NHAN_GHI_THANG = `nguoi cham ui ghi thang vao evidence/ cua ho so trong luc lenh may co the con chay (de bai: cho tam ${UI_TAM})`
+let uiRa = uiRaw || []
+if (uiRa.some(r => r && tenTrongTam(r).length)) { // <<<UI-CHEP-SAU-MAY-KIM>>>
+  const lenhChep = `S="${UI_TAM}"; D="${EVD}"; mkdir -p "$D" && cp -Rp "$S"/. "$D"/; for f in "$S"/*; do [ -f "$f" ] && cmp -s "$f" "$D/\${f##*/}" && echo "${DAU_CHEP} \${f##*/}"; done; true`
+  const chep = await agentT(
+    `Chay DUNG MOT lan goi Bash voi lenh giua hai dong dau duoi day, chep NGUYEN VAN tung byte (KHONG tach, KHONG sua, KHONG them lenh khac); hai dong dau KHONG thuoc lenh.\n<<<AGK-CHEP-ANH\n${lenhChep}\nAGK-CHEP-ANH>>>\nTra ve dauRa = NGUYEN VAN ket qua cua lan goi do (ke ca rong). Cong cu tu choi/bao loi → dauRa = nguyen van chu cong cu tra va DUNG: KHONG thu cach khac. KHONG doc, KHONG sua tep nao khac.`,
+    { label: 'chep-anh:ui', phase: 'Machine', schema: CHEP_ANH_SCHEMA, ...vaiOpt('machine') }
+  ).catch(() => null)
+  const daChep = new Set([...String((chep && chep.dauRa) || '').matchAll(new RegExp(`^${DAU_CHEP} ([A-Za-z0-9._-]+)\\s*$`, 'gm'))].map(m => m[1]))
+  const thay = v => (typeof v === 'string' ? v.split(`${UI_TAM}/`).join(`${EVD}/`) : v)
+  let giu = 0
+  uiRa = uiRa.map(r => {
+    if (!r) return r
+    const ten = tenTrongTam(r)
+    if (!ten.length) return r
+    if (!ten.every(t => daChep.has(t))) { giu += 1; return nhanDuoi(r, NHAN_CHUA_VAO) } // <<<UI-CHEP-DU-KIM>>>
+    return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, thay(v)]))
+  })
+  log(giu
+    ? `Chep khung ui: ${giu} ket qua GIU duong cho tam ${UI_TAM} — khung chua chep khop sang evidence/ (tac tu chep ${chep ? 'tra thieu dong ' + DAU_CHEP : 'chet'})`
+    : `Chep khung ui: ${daChep.size} tep tu cho tam sang evidence/ sau khi moi lenh may xong`)
+} else {
+  let ghiThang = 0
+  uiRa = uiRa.map(r => (r && JSON.stringify(r).includes(`${EVD}/`)) ? (ghiThang += 1, nhanDuoi(r, NHAN_GHI_THANG)) : r)
+  if (ghiThang) log(`Chep khung ui: ${ghiThang} ket qua ui ghi thang vao ${EVD} — trai de bai, co the cham cua so lenh may`)
+}
+
 // ---- variance-N: gộp các lần chạy của 1 lệnh → 1 entry/lệnh với pass-rate ----
 const runsByCmd = new Map()
 for (const r of (machineRaw || []).filter(Boolean).map(normDau).map(normKill).map(normInfra)) {
@@ -1588,7 +1643,7 @@ for (const cmd of distinctCmds) {
 const EVD_PREFIX = `${args.repoRoot}/_acceptance/${args.slug}/`
 const neoAnh = r => (r && typeof r.screenshotPath === 'string' && r.screenshotPath.startsWith(EVD_PREFIX + 'evidence/'))
   ? { ...r, screenshotPath: r.screenshotPath.slice(EVD_PREFIX.length) } : r
-machine.push(...(uiRaw || []).filter(Boolean).map(neoAnh).map(normKill).map(normInfra).map(r => ({ ...r, runs: 1, passes: !r.cannotRun && r.exitCode === 0 ? 1 : 0, variance: false })))
+machine.push(...uiRa.filter(Boolean).map(neoAnh).map(normKill).map(normInfra).map(r => ({ ...r, runs: 1, passes: !r.cannotRun && r.exitCode === 0 ? 1 : 0, variance: false })))
 
 // ---- run-log: run_id per eval do JS THUẦN quyết (verifier có runId thật → dùng; rỗng → mint
 // deterministic) + build NGUYÊN VĂN từng dòng JSONL. Synthesize CHỈ chép map này — hết quyền
