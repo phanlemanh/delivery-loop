@@ -1,0 +1,31 @@
+{
+  "feature_plain": "Trong lượt chấm, người chấm giao diện không còn ghi ảnh hay tệp nào vào hồ sơ của kho trong lúc bộ test của kho còn chạy; ảnh vẫn vào thư mục bằng chứng của hồ sơ như cũ, chỉ là sau khi bộ test xong.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ để hồ sơ của kho đứng yên suốt lúc bộ test chạy — người chấm giao diện lưu ảnh ở chỗ tạm ngoài hồ sơ, máy chép vào sau khi bộ test xong."},
+    {"id": "AC-2", "p": "Sẽ đưa ảnh từng bước và tệp mạng vào thư mục bằng chứng của hồ sơ, giống từng byte bản người chấm đã lưu; chỗ tạm không lọt vào git."},
+    {"id": "AC-3", "p": "Sẽ giữ báo cáo trỏ ảnh bằng đường ngắn trong hồ sơ như hôm nay, không nhắc chỗ tạm."},
+    {"id": "AC-6", "p": "Sẽ chứng minh mỗi phép đo biết đỏ: năm bản hỏng có chủ ý (ghi thẳng vào hồ sơ, bỏ bước chép, chép thiếu vẫn khai, không chờ đủ bộ test, gọi chép cho lượt kiểu cũ) đều làm ca của nó đỏ."},
+    {"id": "AC-7", "p": "Sẽ xét từng tiêu chí giao diện riêng: tiêu chí chép đủ thì vào hồ sơ, tiêu chí chép lệch giữ đường chỗ tạm kèm nhãn «khung chưa vào» và không khai ảnh không có."},
+    {"id": "AC-8", "p": "Sẽ chỉ chép khi mọi nhóm lệnh máy đã xong — lệnh song song, bộ test tuần tự và nhóm chạy riêng."}
+  ],
+  "wont_do": [
+    {"id": "AC-4", "p": "Sẽ KHÔNG khai ảnh không có trên đĩa khi bước chép chết: báo cáo giữ đường chỗ tạm kèm nhãn «khung chưa vào», lượt chấm vẫn đi tiếp."},
+    {"id": "AC-5", "p": "Sẽ KHÔNG đổi gì với lượt kiểu cũ (người chấm không dùng chỗ tạm): không gọi bước chép, báo cáo như trước, và nếu người chấm ghi thẳng vào hồ sơ thì báo cáo mang nhãn «ghi thẳng» để lộ ra."},
+    {"id": "OOS-1", "p": "Kho tiêu thụ không phải đổi lưới, cấu hình hay thêm khoá nào."},
+    {"id": "OOS-2", "p": "Không đổi dạng tệp tiêu chí, tham số chấm, báo cáo hay trang bằng chứng — hồ sơ cũ đọc như cũ."},
+    {"id": "OOS-3", "p": "Không bắt khối giao diện chờ bộ test xong mới chạy (lối khác của câu hỏi dưới — nếu anh chọn lối ấy thì mục này đảo)."},
+    {"id": "OOS-4", "p": "Không thêm khoá công cụ cho các tác tử tìm lỗi; lời dặn chỉ đọc vẫn là chốt duy nhất của họ."},
+    {"id": "OOS-5", "p": "Không sửa hồ sơ của onehub-inventory (so-chu-nha, hàng 15)."}
+  ],
+  "scope_plain": "Phần cắt: chỉ đổi nơi người chấm giao diện ghi và lúc máy chép, không đụng kho tiêu thụ.",
+  "coverage_plain": [
+    {"i": 0, "p": "Phủ ba trục viết tay thay lượt quét: số tiêu chí giao diện (một / nhiều) × kết cục chép (đủ / lệch / chết / không dùng chỗ tạm) × số nhóm lệnh máy (một / ba). Ô nào cũng có ca riêng (AC-1..AC-5, AC-7 nhiều tiêu chí, AC-8 ba nhóm) hoặc bỏ có lý do; mỗi ô có bản hỏng chứng minh nó đỏ được (AC-6)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Bộ tiêu chí ban đầu sót hai tình huống: một lượt có nhiều tiêu chí giao diện, và một lượt có nhiều nhóm lệnh máy. Đã thêm AC-7 và AC-8 kèm bản hỏng chứng minh đỏ; máy nay xét chép đủ cho TỪNG tiêu chí."},
+    {"i": 1, "p": "Lựa chọn «chỗ tạm rồi chép» từng được máy tự quyết, mà thực chất là đánh đổi khẩu vị của anh. Đã chuyển thành câu hỏi cho anh ở cổng này."},
+    {"i": 2, "p": "Phép đo cũ chỉ thấy bước chép được gọi sau, chưa chứng minh mọi lệnh máy đã xong lúc chép. Đã thêm phép đếm bắt đầu/xong cho cả ba nhóm, kèm bản hỏng không chờ nhóm chạy riêng."},
+    {"i": 3, "p": "Lời hứa «hồ sơ cũ không đổi» chưa có phép đo riêng. Đã thêm ca lượt kiểu cũ, và phép đo chạy trọn bộ kiểm của kit cộng soát không ca cũ nào bị xoá hay sửa."},
+    {"i": 4, "p": "Nơi người chấm giao diện ghi vẫn chỉ do lời dặn giữ — máy không chặn được. Đã khai thẳng giới hạn: ghi lệch thì báo cáo tự mang nhãn «ghi thẳng», và chỉ một báo cáo có nhãn ấy là đủ để mở vòng dựng chốt máy."}
+  ]
+}
