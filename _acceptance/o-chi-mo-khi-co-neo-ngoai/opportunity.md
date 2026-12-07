@@ -299,6 +299,9 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-06-hat-giong-khe-kit-tu-sp-3-viet-lai.md` — 06/12 onehub-inventory, vòng `sp-3-viet-lai` trên gói 3.6.0:
   làn trước chữ ký không tự bỏ qua khi cách khai phép đo đã đo trên cây làm việc; phép soát tại máy thiếu bước kiểm vùng
   của cổng gộp CI (hai lần trong một ngày); ghi kèm eval viết lệnh trực tiếp bị chặn lên «Đạt».
+- `docs/plans/2026-12-08-hat-giong-dot-dung-la-trang-thai-khong-phai-su-kien.md` — 08/12, tách từ mục 1 của hạt giống đợt
+  `moc-b-2911`: việc chờ của giám sát đọc sự kiện nên đợt đứng 3 giờ 36 phút không còn mục nào nhắc; đồng hồ trần 60 phút
+  sẽ gọi 26 lần ở hai đợt cho một lần đứng thật. CỘNG, chờ chủ kho gọi tên.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
