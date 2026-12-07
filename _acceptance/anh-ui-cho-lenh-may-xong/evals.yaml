@@ -1,0 +1,97 @@
+schema_version: 1
+feature_slug: anh-ui-cho-lenh-may-xong
+
+# T2, tám tiêu chí. E1–E8 cùng chạy tests/workflows/ui-anh-ngoai-ho-so.test.mjs qua rang/chay.sh, mỗi eval ghim
+# dòng PASS riêng (chay.sh đỏ khi thiếu dòng ghim dù lệnh thoát 0). Ca chạy trên thư mục thật: tác tử ui giả ghi vào
+# đường rút từ CHÍNH đề bài, lệnh chép do kit sinh được chạy thật bằng bash. Chiều đỏ trong lịch sử: commit ca
+# (1bad59d8f) đứng trước commit vật và đỏ 6/7 trên vật cũ; ca theo phản biện (d3a004dad) đứng trước commit vật thứ hai
+# (89e927ebb) và đỏ 5/13 trên vật ac9ff0315 (UA-2, UA-3, UA-4, UA-4-do, UA-5-do — kim chưa có). Không judgment, không ui-check (kit không có mặt giao diện).
+
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash _acceptance/anh-ui-cho-lenh-may-xong/rang/chay.sh E1
+    paths: ["plugins/feature-loop/workflows/acceptance-verify.js", "tests/workflows/ui-anh-ngoai-ho-so.test.mjs", "tests/workflows/harness.mjs"]
+    expected: >-
+      exit 0; stdout có `PASS: UA-1 người chấm ui lưu khung ngoài hồ sơ` (hai lần chụp _acceptance/ của lệnh máy bằng
+      nhau VÀ đường khung không chứa /_acceptance/) và `PASS: UA-1 bước chép chạy sau lệnh máy` (lời gọi chep-anh đứng
+      sau lời gọi machine, loại feature-loop:cham-lenh). Chiều đỏ: E6 (UA-1-do-a).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: bash _acceptance/anh-ui-cho-lenh-may-xong/rang/chay.sh E2
+    paths: ["plugins/feature-loop/workflows/acceptance-verify.js", "tests/workflows/ui-anh-ngoai-ho-so.test.mjs"]
+    expected: >-
+      exit 0; stdout có `PASS: UA-1 sau lượt: evidence/E1-step1.png và E1-network.txt có mặt` — nội dung E1-step1.png
+      bằng đúng chuỗi tác tử ui đã ghi; và dòng E1 ghim `.acceptance-runs/.gitignore` có mặt. Chiều đỏ: E6 (UA-1-do-b).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/anh-ui-cho-lenh-may-xong/rang/chay.sh E3
+    paths: ["plugins/feature-loop/workflows/acceptance-verify.js", "tests/workflows/ui-anh-ngoai-ho-so.test.mjs"]
+    expected: >-
+      exit 0; stdout có `PASS: UA-1 báo cáo mang đường tương đối evidence/E1-step1.png` — đề bài tổng hợp chứa
+      `"screenshotPath":"evidence/E1-step1.png"` và KHÔNG chứa đường chỗ tạm. Chiều đỏ: E6 (UA-1-do-b làm ca này đỏ).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/anh-ui-cho-lenh-may-xong/rang/chay.sh E4
+    paths: ["plugins/feature-loop/workflows/acceptance-verify.js", "tests/workflows/ui-anh-ngoai-ho-so.test.mjs"]
+    expected: >-
+      exit 0; stdout có `PASS: UA-2 tác tử chép chết` — evidence/E1-step1.png vắng, đề bài tổng hợp KHÔNG chứa
+      `evidence/E1-step1.png`, CÓ đường chỗ tạm và chứa ĐÚNG MỘT lần nhãn `khung chua vao evidence/ cua ho so`;
+      workflow trả về không ném. Đối chứng dương cùng ca: UA-1 (chép sống, 0 nhãn).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/anh-ui-cho-lenh-may-xong/rang/chay.sh E5
+    paths: ["plugins/feature-loop/workflows/acceptance-verify.js", "tests/workflows/**"]
+    expected: >-
+      exit 0; stdout có `PASS: UA-3 kết quả ui không nhắc chỗ tạm` (0 lời gọi chép, `evidence/E1-step1.png` tương đối,
+      đúng một nhãn `nguoi cham ui ghi thang`), có `Results: all workflow tests passed` (bộ chạy in `Results: workflow tests FAILED`
+      và thoát 1 khi một tệp ca đỏ — gồm tac-tu-cham-hep, ui-check-tuan-tu, round-signal, acceptance-verify), và dòng
+      `chay.sh: tests/ không ca nào bị xoá hay sửa so với 7aa140200` (git diff --diff-filter=DMR rỗng trên tests/ trừ
+      tests/workflows/ui-anh-ngoai-ho-so.test.mjs).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: bash _acceptance/anh-ui-cho-lenh-may-xong/rang/chay.sh E6
+    paths: ["plugins/feature-loop/workflows/acceptance-verify.js", "tests/workflows/ui-anh-ngoai-ho-so.test.mjs"]
+    expected: >-
+      exit 0; stdout có năm dòng `PASS: UA-1-do-a`, `PASS: UA-1-do-b`, `PASS: UA-4-do`, `PASS: UA-5-do`, `PASS: UA-3-do`
+      — mỗi đột biến làm ca của nó đỏ; kim `<<<UI-ANH-TAM-KIM>>>`, `<<<UI-CHEP-SAU-MAY-KIM>>>`, `<<<UI-CHEP-DU-KIM>>>`,
+      `<<<CHAY-RIENG-CHO-KIM>>>` mỗi cái khớp đúng một lần trong nguồn (ca tự kiểm, kim lệch thì dòng PASS không in).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/anh-ui-cho-lenh-may-xong/rang/chay.sh E7
+    paths: ["plugins/feature-loop/workflows/acceptance-verify.js", "tests/workflows/ui-anh-ngoai-ho-so.test.mjs"]
+    expected: >-
+      exit 0; stdout có `PASS: UA-4 hai eval ui` — đề bài tổng hợp có `"screenshotPath":"evidence/E1-step1.png"`, KHÔNG có
+      `"screenshotPath":"evidence/E2-step1.png"`, CÓ đường chỗ tạm của E2 và đúng một nhãn `khung chua vao`; cửa sổ lệnh
+      máy đứng yên. Chiều đỏ: UA-4-do (E6).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: bash _acceptance/anh-ui-cho-lenh-may-xong/rang/chay.sh E8
+    paths: ["plugins/feature-loop/workflows/acceptance-verify.js", "tests/workflows/ui-anh-ngoai-ho-so.test.mjs"]
+    expected: >-
+      exit 0; stdout có `PASS: UA-5 ba nhóm lệnh máy` — lúc bước chép được gọi, bộ đếm lệnh máy giả ghi 3 bắt đầu và 3
+      xong; hai lần chụp `_acceptance/` (lệnh đầu bắt đầu, lệnh cuối xong) bằng nhau; evidence/E1-step1.png có mặt.
+      Chiều đỏ: UA-5-do (E6) — bản sao không chờ nhóm chạy riêng cho số xong < 3.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
