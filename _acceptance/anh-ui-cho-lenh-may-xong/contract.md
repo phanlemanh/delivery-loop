@@ -5,7 +5,7 @@ slug: anh-ui-cho-lenh-may-xong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Manh Phan
 approved_at: 2026-12-07
 design_doc: docs/superpowers/specs/2026-12-07-anh-ui-cho-lenh-may-xong-design.md
@@ -57,3 +57,6 @@ Bỏ coverage-scan — ma trận viết thẳng, ba trục (thay dòng sổ cũ,
 - Ngoài-3 (máy định tuyến 2026-12-07, đề xuất S4 known-limits): Nếu người chấm giao diện kết thúc câu bằng dấu chấm ngay sau tên ảnh, ảnh đã chép xong vẫn bị báo là chưa vào hồ sơ. Người ký sẽ thấy cảnh báo sai và đường dẫn tạm thay vì đường trong hồ sơ. — `plugins/feature-loop/workflows/acceptance-verify.js`
 - Ngoài-4 (máy định tuyến 2026-12-07, đề xuất S4 known-limits): Khi một người chấm giao diện làm đúng lời dặn còn người kia ghi thẳng vào hồ sơ, vi phạm của người thứ hai không được báo. Dấu hiệu để mở vòng khoá máy tiếp theo cũng bị đếm thiếu. — `plugins/feature-loop/workflows/acceptance-verify.js`
 - Ngoài-7 (máy định tuyến 2026-12-07, đề xuất S4 known-limits): Bài kiểm chỉ xác nhận tệp loại trừ có tồn tại, không xác nhận git thật sự bỏ qua thư mục tạm. Nếu nội dung tệp sai, ảnh tạm có thể lọt vào git của kho. — `tests/workflows/ui-anh-ngoai-ho-so.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-07:
+  - Ngoài-5: Chưa có bài kiểm chứng minh bước so từng byte sau khi chép biết đỏ — ca «chép lệch» giả lập kết quả chứ không làm tệp lệch thật; hỏng bước so sau này thì ảnh lệch có thể vào hồ sơ mà vẫn xanh.
+  - Ngoài-6: Một bản hỏng cố ý chưa ghim «lượt chấm chạy tới cuối», nên nếu bản ấy ném lỗi thì ca vẫn báo đỏ đúng — đã kiểm 07/12: hôm nay nó chạy tới cuối, không ném lỗi.
