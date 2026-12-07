@@ -1626,6 +1626,44 @@
       "vi_sao": "Gốc: acceptance-gate-kit/_acceptance/ma-so-quyet-dinh-duy-nhat/ — PR #168 (gộp 11/09), ba lượt đẩy đỏ ở ô `gate` mà cả ba đo được tại máy trước khi đẩy. Đo 18/11→04/12 ở kho kit, ghi trong ô premerge-nhu-ci-truoc-khi-mo-pr: 58 PR, 138 lượt `gate`; cả 52 lượt đỏ máy dựng lại được trên cây gộp, tập dòng vi phạm trùng CI; 12 lượt ở 7 PR là bất ngờ tránh được, tổng 16,2 giờ từ đỏ tới lượt xanh kế; 40 lượt còn lại là trạng thái dở theo thiết kế. Ở kho tiêu thụ: Inventory PR #185 (05/12, kit 3.5.0, hồ sơ trong-chan-khung-chu-trinh-duyet) có 8 lượt đỏ ở `gate` — 7 theo thiết kế, 1 tránh được (lượt 47495009089, báo cáo PASS không qua thanh bằng chứng); crm từ 01/11 có 30 trên 51 lượt PR đỏ ở ô lưới, chưa tách lớp. Người chịu: chủ kho chờ thêm một vòng CI, và phiên bị đánh thức sau mỗi lượt đỏ.",
       "bat_khi": "Kho mẫu do mã sinh, khoá bật: hồ sơ có bằng chứng cũ → lần đẩy bị chặn, dòng báo gọi tên hồ sơ; cùng kho đã hết lỗi ấy → lần đẩy đi (đối chứng); hồ sơ của vòng chưa chấm hoặc đang chờ ký Cổng Bằng chứng → in ra mà lần đẩy vẫn đi; trên cùng một cây gộp, tập dòng vi phạm tại máy trùng tập của ô `gate` trên CI; mã thoát là của chính script lưới, không qua ống lệnh; khoá tắt → lần đẩy như bản trước",
       "ghi_chu": "Chủ kho 05/12 ở phiên giám sát: «Thêm hàng», xếp sau Mốc D. CỘNG một móc trước-khi-đẩy — chủ kho phê ở Cổng Đáng của hàng; ô còn ở giai đoạn cân nhắc, chưa có chữ quyết. «Cần xong trước» của lộ trình chỉ trỏ việc nên điều kiện mở vòng ghi ở đây: Mốc D đã cắt và một kho tiêu thụ đã cài. Ba lý do: luật chiều rộng (b) — TC10 đã dùng suất của cửa sổ sau Mốc C; số 12 trên 52 đo trước TC10, cần số của kho đang chạy TC10 làm nền trước–sau; TC10 đẩy nhánh cuối S3 khi vòng chưa chấm, nên móc phải để lớp ấy đi. Việc của Cổng Phạm vi: kho tự bật hay đổi mặc định (luật «cân trên mọi kho» 26/09; giá đo được khoảng 2 phút mỗi lần đẩy ở kit, 2,5 phút ở crm); móc của git hay móc công cụ của phiên; danh sách lớp bị chặn — ba lớp của ô (bằng chứng cũ, approved_by trống làn V, PR thiếu hồ sơ) chưa đóng, ca Inventory là lớp thứ tư. Không chạy bộ test (giả định 2 của ô). Không đổi gate.yml hay luật của pre-merge-check.sh. Ở Inventory PR #185, hai lượt đỏ ở tầng kiểm nhanh và hai lượt đỏ ở bài trình duyệt có đăng nhập nằm NGOÀI hàng này — lưới không thấy chúng. Chưa gắn mốc. Vùng mã dự kiến: một script mới trong plugins/acceptance-gate/scripts/, plugins/acceptance-gate/hooks/, tests/**."
+    },
+    {
+      "ma": "DP10",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "lenh-gop-di-tron-duong",
+      "ten_ngan": "Lệnh gộp đi trọn đường",
+      "cau_giao": "Trong một đợt Điều phối – Thợ, mỗi lần giám sát gộp một PR ngoài hàng để lại một dòng dùng quyền kèm đường đảo và hiện ở báo cáo đợt; lệnh gộp gặp hồ sơ máy đã thông hoặc PR còn nháp thì gộp được, hoặc báo đúng một lệnh kế tiếp — không còn lối cụt phải lách tay",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "vi_sao": "Gốc: kit/_acceptance/va-dieu-phoi-sau-dot-nen/ — review-findings.md mục Ngoài-1, 11, 23, 39: lối gộp ngoài hàng do DP9 thêm không đọc bản uỷ quyền và không ghi dòng dùng quyền; chủ kho chọn «mở hợp đồng mới» ở Cổng Bằng chứng 01/12. Đợt moc-c-0212 (02–03/12): lối ấy dùng 2 lần, báo cáo đợt đếm 0 lần dùng quyền. Cùng đợt: lệnh gộp theo lời từ chối hồ sơ máy đã thông ở hàng TC9 (PR #80) và lệnh gộp chặn PR còn nháp ở hàng NV2 (PR #79) — cả hai lần phiên phải lách tay. Người chịu: chủ kho, đọc báo cáo đợt thiếu hai lần gộp và không có đường đảo ghi sẵn; phiên giám sát và thợ ở mọi kho chạy đợt.",
+      "bat_khi": "Thư mục đợt mẫu do mã sinh, lệnh gh giả: giám sát gộp một PR ngoài hàng → sổ sự kiện có dòng dùng quyền mang đường đảo ĐỨNG TRƯỚC dòng gộp, báo cáo đợt đếm lần ấy; gộp theo hàng thường → không thêm dòng dùng quyền (đối chứng); PR ngoài hàng chạm vùng cấm → vẫn bị chặn như bản trước; hồ sơ máy đã thông gọi lệnh gộp theo lời → gộp, hoặc câu báo gọi đúng lệnh kế; hồ sơ đã ký mà PR còn nháp → gộp được hoặc câu báo gọi đúng lệnh chuyển PR sang sẵn sàng; hồ sơ chưa ký, chưa thông mà PR nháp → vẫn chặn (đối chứng); thư mục đợt mở bằng bản gói cũ vẫn đọc được",
+      "dot": "va-dieu-phoi-0712",
+      "phu": [
+        "GO1",
+        "GO2",
+        "GO3"
+      ],
+      "ghi_chu": "Chủ kho 07/12 ở phiên phân tích vai của phiên giám sát: «Nhóm B (sửa nhỏ)». Đo lại trên main 76c56607 (07/12): ba mã còn đúng (docs/plans/pham-vi-va-dieu-phoi-0712.md). Việc của Cổng Phạm vi, chỉ chủ kho trả lời được: lối gộp ngoài hàng ĐÒI quyền merge của bản uỷ quyền như lối gộp theo quyền, chỉ GHI dòng dùng quyền, hay bỏ cờ — đòi quyền thì kho chưa có governance/delegation.yaml mất lối này (luật «cân trên mọi kho» 26/09; kho kit đã dùng 2 lần và chưa có tệp ấy). Câu giao chỉ cam kết phần không tranh cãi: mỗi lần gộp có dấu và đường đảo. GO2 có lối rẻ là sửa câu báo — lời gộp theo thiết kế nằm trong câu ký của người; chọn lối ở S1. GO3: từ 3.6.0 kho bật feature_loop.suites_from_ci mở PR nháp cuối S3, bước chuyển PR sang sẵn sàng đòi hợp đồng verified nên làn máy thông không qua được. Hạng thật đặt ở S0: hàng chạm lối gộp vào nhánh chính và phép kiểm quyền, xếp T3 thì có Gate 1.5. Chạy song song với DP11 được (tệp mã không giao; chung tests/dieu-phoi/** ở tệp khác nhau). Chưa gắn mốc, chưa xếp với TC8 và C2 — chủ kho quyết. Neo ở chính kho kit: việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Vùng mã dự kiến: plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/uy-quyen.mjs (chỉ gọi), plugins/feature-loop/scripts/pr-san-sang.mjs (nếu S1 chọn sửa ở bước PR sẵn sàng), tests/dieu-phoi/**."
+    },
+    {
+      "ma": "DP11",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "chan-doan-va-giam-tai-khong-oan",
+      "ten_ngan": "Chẩn đoán và giảm tải không báo oan",
+      "cau_giao": "Trong một đợt Điều phối – Thợ, dãy đang chờ chữ ký của chủ kho không bị chẩn đoán báo giăng lại lệnh chờ, và thợ không giăng lệnh chờ trả lời cho yêu cầu cần-người; bộ phát lịch chỉ ngừng cấp lượt chấm và đường nền khi số đo của máy nói thiếu chỗ, không vì một cờ áp lực của hệ điều hành đứng một mình",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "vi_sao": "Gốc: kit/_acceptance/duong-nen-mot-lan-cho-mot-commit/ — hàng NV2 của đợt moc-c-0212: gần bốn giờ chờ chữ ký Cổng Bằng chứng (02/12 18:55Z → 22:50Z), ba lượt thợ thức dậy vì lệnh chờ trả lời hết hạn 60 phút, ít nhất 5 lần chẩn đoán xếp dãy vào «giăng lại lệnh chờ» trong khi dãy chỉ chờ người. Đợt moc-b-2911: hàng V2a (kit/_acceptance/so-khoa-mot-nguon/) không được cấp lượt chấm 01/12 03:39Z → 07:15Z vì cờ áp lực mức 2, lúc máy trống 49 %, chỗ trống khoảng 17 GB, tốc độ đọc lại từ swap 0 MB/phút; đợt đứng 3 giờ 38 phút và người phát hiện là chủ kho. Người chịu: chủ kho — lần thứ nhất bị gọi oan qua báo động giả của chẩn đoán, lần thứ hai là người duy nhất thấy đợt đứng; phiên giám sát tốn lượt cho việc không có.",
+      "bat_khi": "Thư mục đợt mẫu do mã sinh: dãy có yêu cầu cần-người chưa có trả lời, còn giữ khoá hoặc còn sống → chẩn đoán không ra nhan-giang-lai; dãy có yêu cầu loại khác chưa có trả lời → vẫn ra (đối chứng); thợ gửi yêu cầu cần-người → câu trả của lệnh không mời chờ tệp trả lời, loại khác vẫn mời (đối chứng); cờ áp lực ở mức ngưỡng mà chỗ trống đủ nhu cầu và tốc độ đọc lại từ swap bằng 0 → lượt chấm vẫn được cấp; chỗ trống thiếu so nhu cầu → vẫn chặn (đối chứng); thư mục đợt mang cấu hình cũ có ap_luc_muc vẫn đọc được, kèm cờ vàng nếu nghĩa của khoá đổi",
+      "dot": "va-dieu-phoi-0712",
+      "phu": [
+        "BO1",
+        "BO2",
+        "BO3"
+      ],
+      "ghi_chu": "Chủ kho 07/12 ở phiên phân tích vai của phiên giám sát: «Nhóm B (sửa nhỏ)». Đo lại trên main 76c56607 (07/12): ba mã còn đúng (docs/plans/pham-vi-va-dieu-phoi-0712.md). BO1 và BO2 đạt ngưỡng hai đợt liên tiếp ghi ở hạt giống 03/12 (mục 2, 3). BO3: khuôn cấu hình đợt vẫn đặt ap_luc_muc 2 — đúng mức đã kẹt 01/12; đợt moc-c-0212 lách bằng cách nâng lên 4 ở gói đợt. Nửa «báo» đã có từ trước 3.6.0 (sự kiện giam-tai mang can_phan), nên hàng chỉ sửa độ đúng của tín hiệu; «đợt đứng quá N phút thành việc cần phán» là CỘNG, không nằm ở đây. Việc của Cổng Phạm vi: đổi mặc định của khuôn cấu hình là mọi kho trả giá (luật «cân trên mọi kho» 26/09) — kho đang dựa vào cờ áp lực làm phanh mất phanh ấy nếu bỏ hẳn; lớp chặn theo chỗ trống giữ nguyên. Chạy song song với DP10 được. Chưa gắn mốc, chưa xếp với TC8 và C2 — chủ kho quyết. Neo ở chính kho kit: việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Vùng mã dự kiến: plugins/dispatch/scripts/tiep-tuc.mjs, yeu-cau.mjs, suc-khoe.mjs, plugins/dispatch/scripts/mau/LUAT.md, plugins/dispatch/scripts/mau/dieu-phoi.config.json, tests/dieu-phoi/**."
     }
   ],
   "chan_troi": [
