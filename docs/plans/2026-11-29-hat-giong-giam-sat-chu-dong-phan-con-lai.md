@@ -65,5 +65,49 @@ chỗ phiên kế nhiệm đọc trước tiên, không ở vị trí thời gia
   hoặc **≥ 1 lần chủ kho bị gọi ngoài cổng vì giám sát không gom được cổng**. Đếm bằng `yeu-cau/` + `tra-loi/` và dòng
   `hoi-chu-kho`/`can-nguoi` trong sổ sự kiện của đợt.
 
+## Đo lại 08/12/2026 — hai ngưỡng trên hai đợt của kho kit
+
+Chủ kho 08/12 ở phiên phân tích vai của phiên giám sát: «Soạn tiếp C3,C4,C5 thành hạt giống». C3 («câu lặp lần hai thành
+một dòng ở đầu sổ luật đợt, giám sát kế nhiệm đọc lại») là `phan-quyet` + `--thanh-luat`; C4 («một khối các thẻ đang chờ,
+mỗi thẻ kèm dòng gõ và liên kết phiên») là `xem --cong`. Cả hai đã ở bảng trên, nên không viết tệp mới; mục này đếm hai
+ngưỡng vừa khai trên hai đợt đã chạy sau khi lát 1 có trong gói (bộ đọc bản uỷ quyền vào `main` 27/11, có từ `v3.2.0`):
+`moc-b-2911` (30/11–01/12) và `moc-c-0212` (02–03/12), mỗi đợt hai dãy. Kho kit không có `governance/delegation.yaml`,
+nên không loại quyết định nào được uỷ quyền và ngưỡng của hạt giống lát 2 chưa đọc được ở đây.
+
+| | `moc-b-2911` | `moc-c-0212` | ngưỡng |
+|---|---|---|---|
+| Yêu cầu trong `yeu-cau/` | 11 (10 cần-người · 1 gia hạn) | 17 (8 cần-người · 4 gia hạn · 3 chạm tệp · 2 việc phụ) | — |
+| Giám sát phán lại cùng một câu cho dãy khác | 1 | 0 | ≥ 3 trong một đợt |
+| Chủ kho bị gọi ngoài cổng vì giám sát không gom được cổng | 0 | 0 | ≥ 1 |
+| Cặp yêu cầu cần-người của hai dãy chờ trùng lúc | 0 | 1 (52 phút) | — |
+
+**Cả hai ngưỡng CHƯA đạt.** Hai ca sau là thứ gần ngưỡng nhất, ghi để lần đo sau có chỗ so.
+
+**Ca phán lại (C3) — câu ấy đã là luật của đợt, thợ vẫn hỏi.** Đợt `moc-b-2911`, tệp `docs/research/known-limits-ledger.tsv`
+(tệp dùng chung, chỉ thêm dòng — luật 14, 15 của đợt). 30/11 12:59Z giám sát trả dãy D2 (hàng DP9) qua tin: chạy bộ ghi sổ
+giới hạn, chỉ thêm dòng, khai trước bằng `hang vung`. 16:43Z dãy D1 (hàng AN1) hỏi đúng việc ấy bằng yêu cầu `D1-2`; 16
+giây sau giám sát trả «quyết theo luật 14, 15 của đợt (cùng tiền lệ D2-3011-3, không cần chủ kho)». Nhật ký của sổ luật
+ghi ba hàng khai thêm đúng tệp ấy, riêng rẽ (DP9 12:59Z · AN1 16:44Z · V2a 01/12 09:05Z). Sang đợt `moc-c-0212` câu ấy đã
+đi theo gói đợt bằng tay (`docs/plans/dot-moc-c-0212/LUAT-rieng.md`, luật 15), vậy mà hàng TC7 vẫn phải hỏi chủ kho về
+chính tệp ấy (`D1-10`, 03/12 05:54Z) — vì tiêu chí đã ký liệt tên tệp, không vì thiếu phán quyết (hạt giống
+`2026-12-08-hat-giong-vung-tep-chep-vao-tieu-chi-da-ky.md`). Điều đọc được: ở cả hai lần câu trả lời ĐÃ nằm trong sổ luật
+trước khi thợ hỏi; một dòng nữa ở đầu sổ không gỡ được lần hỏi nào trong hai lần này. `LUAT.md` của cả hai đợt không có mục
+phán quyết nào; phán quyết xuyên đợt hiện đi bằng tay qua `LUAT-rieng.md` của gói đợt kế.
+
+**Ca hai cổng cùng lúc (C4) — chủ kho không tốn thêm lượt nào.** Đợt `moc-c-0212`, 02/12 13:22Z: hai yêu cầu cần-người
+`D1-2` (Cổng Phạm vi của TC9) và `D2-2` (Cổng Phạm vi của NV2) ghi cùng phút. Chủ kho duyệt NV2 lúc 13:26Z ở phiên của
+vòng ấy; hai yêu cầu đóng trong sổ lúc 14:14Z. Hai chữ gõ ở hai phiên, không lượt gọi nào ngoài cổng. Báo cáo đợt đếm
+`moc-b-2911` 9 lượt gọi ở cổng (7 trong thiết kế, 2 ngoài) cộng 3 lượt chủ kho tự vào (tin lạc · giảm tải oan · giao lại
+vai), `moc-c-0212` 8 lượt (TC9 1 · NV2 2 · TC7 5) — không lượt nào ghi lý do là cổng không được gom. Thời gian từ lúc yêu
+cầu cần-người mở tới lúc đóng trong sổ (phút, đã xếp): `moc-b-2911` 0 · 2 · 13 · 22 · 23 · 24 · 25 · 40 · 64 · 241;
+`moc-c-0212` 20 · 23 · 52 · 52 · 66 · 79 · 162 · 255. Hai lần chờ dài nhất đều là một cổng đứng một mình, không trùng dãy
+khác — khối gom cổng không rút ngắn được lần nào trong hai lần ấy.
+
+**Giới hạn của số đo.** (i) Hai đợt, mỗi đợt hai dãy, cùng một kho — đợt nhiều dãy hơn thì số cặp chờ trùng có thể khác.
+(ii) Giờ đóng yêu cầu là lúc giám sát ghi sổ, muộn hơn lúc chủ kho gõ (ca 13:26Z → 14:14Z ở trên), nên dãy số phút là
+trần của thời gian chờ chữ, không phải chính nó. (iii) «Phán lại cùng một câu» đếm bằng đọc `yeu-cau/`, `tra-loi/` và
+`tin.jsonl`, không có lệnh nào đếm; các tệp ấy nằm ngoài git, chỉ có trên máy chạy đợt. (iv) Lý do của lượt gọi ngoài
+thiết kế lấy từ `BAO-CAO.md` do giám sát viết tay.
+
 **Người hưởng:** chủ kho (ít lượt gọi ngoài cổng — nguyên tố 3) và giám sát kế nhiệm (thừa hưởng phán quyết từ vật, không từ
 hội thoại).

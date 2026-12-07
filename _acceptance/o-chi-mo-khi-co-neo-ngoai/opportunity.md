@@ -305,6 +305,9 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-08-hat-giong-vung-tep-chep-vao-tieu-chi-da-ky.md` — 08/12, đọc tiếp mục 1 của hạt giống đợt
   `moc-c-0212`: gói không bảo S1 viết tiêu chí liệt tên tệp được chạm; TC7 tốn ba lượt gọi chủ kho vì nó, TC9 gộp kèm một
   tệp ngoài danh sách của chính mình; 57 và 50 trên 60 vòng đã gộp chạm bản đồ và sổ giới hạn. Ba nấc nghiệm, chưa chọn.
+- `docs/plans/2026-12-08-hat-giong-kho-nao-da-cai-moc-khong-co-cho-ghi.md` — 08/12, đề xuất C5 của bản tổng hợp 07/12: việc
+  «kho nào đã cài mốc nào» chỉ vào git của kho kit khi vòng phát hành kế đo tay; đợt đóng trước thẻ nên đóng đợt không phải
+  chỗ ghi; ngưỡng 21 ngày đếm 0 trên ba mốc B, C, D. Hai nấc nghiệm, chưa chọn.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
