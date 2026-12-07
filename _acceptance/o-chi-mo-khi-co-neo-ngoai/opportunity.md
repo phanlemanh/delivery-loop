@@ -302,6 +302,9 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-08-hat-giong-dot-dung-la-trang-thai-khong-phai-su-kien.md` — 08/12, tách từ mục 1 của hạt giống đợt
   `moc-b-2911`: việc chờ của giám sát đọc sự kiện nên đợt đứng 3 giờ 36 phút không còn mục nào nhắc; đồng hồ trần 60 phút
   sẽ gọi 26 lần ở hai đợt cho một lần đứng thật. CỘNG, chờ chủ kho gọi tên.
+- `docs/plans/2026-12-08-hat-giong-vung-tep-chep-vao-tieu-chi-da-ky.md` — 08/12, đọc tiếp mục 1 của hạt giống đợt
+  `moc-c-0212`: gói không bảo S1 viết tiêu chí liệt tên tệp được chạm; TC7 tốn ba lượt gọi chủ kho vì nó, TC9 gộp kèm một
+  tệp ngoài danh sách của chính mình; 57 và 50 trên 60 vòng đã gộp chạm bản đồ và sổ giới hạn. Ba nấc nghiệm, chưa chọn.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
