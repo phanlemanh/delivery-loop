@@ -65,3 +65,25 @@ kiểm `recheck-evidence` của làn).
 làm-xong→gộp-được **↓** (đoạn ký→gộp: lượt ghim lại ngắn hơn) · lượt gọi người **=** · vòng bị hạ tầng đốt **=** · token
 **=** · phút máy/lượt ghim **↓**. Điều kiện tin cậy: bộ test `repin-lane-theo-phan-doi` có chiều đỏ (eval có vùng bị chạm
 phải chạy, vật hỏng thì làn đỏ) và chiều im (eval không bị chạm không chạy).
+
+## Ước tính trên số liệu đợt studio (đo 08/12)
+
+Cách đo: chạy chính vị từ `keHoachGhim` của nhánh này trên 15 lượt ghim lại thật của sáu hồ sơ trong cửa sổ 06–08/12 ở
+onehub-inventory (gom dòng `repin`/`repin-do` từ mọi commit từng chạm `run-log.jsonl`; pin cũ = sha lượt chấm cuối hay
+lượt ghim xanh liền trước; phần đổi = `git diff pin..sha`; bản ở pin đọc bằng `git show`). Kết quả: **48 / 184** eval máy
+được giữ. Theo hồ sơ: sua-nhanh 9/11 mỗi lượt · pyyaml 5/9 · lich-su-muc-thue-phi 0–6/14 · them-can 2/18 · migrate-doc
+0/8 (phần đổi chạm `db/**` thật — giữ 0 là đúng).
+
+Quy ra phút: run-log không ghi thời lượng từng eval, nên mỗi làn tách T = S + E, với S là phần suite chung đo từ mtime log
+của bốn làn còn trên đĩa (22, 22, 41, 42 phút) và E chia đều cho eval máy. Tiết kiệm = Σ (T − S) × giữ / tổng:
+
+| S giả định | Phút ghim của 15 lượt | Tiết kiệm | Tỉ lệ |
+|---|---|---|---|
+| 22 | 727 | 126 | 17 % |
+| 30 | 727 | 98 | 13 % |
+| 42 | 727 | 61 | 8 % |
+
+**Khoảng 1–2 giờ mỗi đợt, không phải 10–13 giờ như chẩn đoán dự.** Lý do: suite chung (make check, build, e2e) luôn chạy
+và chiếm 330–630 phút của 727; còn số lượt ghim (15) mới là cấp số nhân. Hai đòn bẩy lớn hơn nằm ngoài vị từ này: (1) ghim
+ít lần hơn — đề xuất «chỉ ghim ngay trước khi gộp» của phiên `plugins/dispatch/`; (2) đọc lại kết quả suite chung đã có
+cho đúng sha thay vì chạy lại trong làn (cùng dạng `duong_nen_doc_lai` của đường nền) — chưa có hạt giống.
