@@ -13,6 +13,16 @@
 
 ## Chưa phát hành
 
+### Máy chấm phụ cho đợt (hạt giống `2026-12-08-hat-giong-may-cham-phu`)
+
+- **Đổi gì:** khoá mới `may_phu` trong `dieu-phoi.config.json` của gói đợt (mặc định tắt). Bật thì bộ phát lịch có
+  khe nặng thứ hai ở một máy khác nối qua SSH: lượt ghim lại và đường nền chạy ở đó trước, khe chính của máy chính để
+  cho lượt chấm. Thợ bọc lệnh nặng qua `may-phu.mjs`; máy phụ chết thì lượt tự về máy chính, không chặn đợt. Sổ đo
+  máy ghi tên máy và khe của mỗi lượt.
+- **Ai bị ảnh hưởng:** kho có máy thứ hai muốn dùng. Kho không khai khoá thấy y như cũ (lệnh chờ, sổ đo, khoá).
+- **Làm gì khi update:** không gì. Muốn dùng: cài cùng bản kit trên máy phụ, clone kho ở đó, thêm khoá `may_phu`
+  vào gói đợt (README của dispatch, mục «Máy chấm phụ») và chép dòng lệnh mới của LUAT mẫu vào LUAT của đợt.
+
 ### Người chấm giao diện không ghi vào hồ sơ khi lệnh máy còn chạy (sửa, sự cố onehub-inventory `so-chu-nha` lượt 3)
 
 - **Đổi gì:** trong lượt chấm, khung hình và tệp mạng của tiêu chí soi giao diện trước đây rơi thẳng vào

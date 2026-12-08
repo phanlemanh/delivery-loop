@@ -317,6 +317,8 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-08-hat-giong-ghim-ngay-truoc-gop.md` — 08/12, đề xuất 2–3 của bản chẩn đoán S4 đợt studio
   (onehub-inventory): 13 lượt ghim lại sau chữ ký, 693′; luật «chỉ hàng đầu hàng gộp được ghim» giữ nhiều nhất 5 lượt,
   tránh 8 lượt ≈ 382′. Bản làm đi cùng PR, CỘNG, chờ chủ kho duyệt.
+- `docs/plans/2026-12-08-hat-giong-may-cham-phu.md` — 08/12, máy chấm phụ qua SSH (Mac mini của chủ kho): khe nặng thứ
+  hai cho ghim lại và đường nền, máy phụ chết thì lượt về máy chính. Bản làm đi cùng PR, CỘNG, chờ chủ kho duyệt.
 - `docs/plans/2026-12-08-hat-giong-can-nguoi-tra-loi-qua-xong.md` — 08/12 Cổng Bằng chứng DP11, mục Ngoài-1 «mở hợp đồng
   mới»: yêu cầu `can-nguoi` có hai đường trả lời (chủ kho gõ trong phiên của dãy · giám sát `tin XONG`), không đường nào
   khép vòng ở cả hai phía; đợt `va-dieu-phoi-0712` đếm 4 yêu cầu đã trả lời mà sổ việc chờ còn giữ suốt chín nhịp. Ba nấc

@@ -45,7 +45,8 @@ function kiemKhoaLa(du, cho, tep, tienTo) {
   if (la.length > 0) throw new Error(`${tep}: khoá lạ ${la.map((k) => `${tienTo}${k}`).join(', ')}`);
 }
 
-export const KHOA_CAU_HINH = ['nhanh_chinh', 'tick_giay', 'han_thue_phut', 'nhip_cu_phut', 'suc_khoe', 's4_tran_gom_phut', 'bao_ve', 'goc_kho', 'nguon_hang', 'kiem_moi_truong', 'han_muc', 'gop_khong_chay_lai_ci', 'chuyen_gop', 'ghim_lai_chi_dau_hang_gop'];
+export const KHOA_CAU_HINH = ['nhanh_chinh', 'tick_giay', 'han_thue_phut', 'nhip_cu_phut', 'suc_khoe', 's4_tran_gom_phut', 'bao_ve', 'goc_kho', 'nguon_hang', 'kiem_moi_truong', 'han_muc', 'gop_khong_chay_lai_ci', 'chuyen_gop', 'ghim_lai_chi_dau_hang_gop', 'may_phu'];
+const KHOA_MAY_PHU = ['ten', 'ssh', 'kho', 'thu_muc_worktree', 'lenh_chuan_bi', 'chet_phut'];
 const KHOA_CHUYEN_GOP = ['bat', 'cua_so_phut', 'lenh_kiem'];
 const KHOA_HAN_MUC = ['bao_truoc_pct', 'ban_giao_pct', 'cho_ban_giao_phut', 'cho_dat_lai_phut'];
 const KHOA_SUC_KHOE = ['ap_luc_muc'];
@@ -98,6 +99,18 @@ export function kiemCauHinh(du, { canGocKho = false } = {}) {
   if (du.gop_khong_chay_lai_ci !== undefined && typeof du.gop_khong_chay_lai_ci !== 'boolean') sai('gop_khong_chay_lai_ci phải là true/false');
   // Hạt giống ghim-ngay-truoc-gop: đơn ghim-lai chỉ cấp cho dãy đứng đầu hàng gộp. Vắng = tắt.
   if (du.ghim_lai_chi_dau_hang_gop !== undefined && typeof du.ghim_lai_chi_dau_hang_gop !== 'boolean') sai('ghim_lai_chi_dau_hang_gop phải là true/false');
+  // Hạt giống may-cham-phu: máy chấm phụ qua SSH (khe nặng thứ hai cho ghim lại và đường nền). Vắng = tắt.
+  if (du.may_phu !== undefined) {
+    const m = du.may_phu;
+    if (!laObject(m)) sai('may_phu phải là object {ten, ssh, kho}');
+    kiemKhoaLa(m, KHOA_MAY_PHU, TEP_CAU_HINH, 'may_phu.');
+    for (const k of ['ten', 'ssh', 'kho']) if (!laChuoi(m[k])) sai(`may_phu.${k} phải là chuỗi không rỗng`);
+    // `ssh` đi thẳng vào dòng lệnh ssh/git: không cho nó thành một cờ hay tách thành nhiều đối số.
+    if (m.ssh.startsWith('-') || /\s/.test(m.ssh)) sai('may_phu.ssh không được bắt đầu bằng «-» hay chứa dấu cách');
+    if (!m.kho.startsWith('/')) sai('may_phu.kho phải là đường tuyệt đối trên máy phụ');
+    for (const k of ['thu_muc_worktree', 'lenh_chuan_bi']) if (m[k] !== undefined && !laChuoi(m[k])) sai(`may_phu.${k} phải là chuỗi không rỗng`);
+    if (m.chet_phut !== undefined && !laSoDuong(m.chet_phut)) sai('may_phu.chet_phut phải là số phút dương');
+  }
   // Hồ sơ chuyen-gop: chuyến gộp — gom PR đã đạt bằng chứng trong một cửa sổ, kiểm một lần trên ngọn. Vắng = tắt.
   if (du.chuyen_gop !== undefined) {
     const c = du.chuyen_gop;

@@ -280,6 +280,28 @@ Lệnh ghim bọc qua `scripts/ve-sinh-ghim.mjs` (luật mẫu ghi đủ dòng l
 dõi và cất tạm `.env*` git không theo dõi ra ngoài worktree, rồi trả lại sau. Lượt ghim trước đỏ thì nó chạy lẻ từng lệnh
 đỏ trước, còn đỏ thì không ghim cả bộ. Hook chặn S4 vẫn nhận ra lệnh ghim nằm bên trong lớp bọc này.
 
+**Máy chấm phụ** (hạt giống `docs/plans/2026-12-08-hat-giong-may-cham-phu.md`): kho khai trong `dieu-phoi.config.json`
+của gói đợt (vắng = tắt, như bản mẫu):
+
+```json
+"may_phu": { "ten": "Mini M6", "ssh": "mini", "kho": "/Users/<người>/dev/<kho>",
+             "thu_muc_worktree": "~/dev/worktrees.noindex", "lenh_chuan_bi": "make setup", "chet_phut": 15 }
+```
+
+`ten` là tên đọc được trên sổ (tên kết nối SSH trong app), `ssh` là bí danh `ssh` của máy chính tới máy phụ, `kho` là bản
+clone của kho trên máy phụ. Bộ phát lịch có thêm khe `phu` (khoá `khoa/phu` của đợt và khoá máy
+`~/.claude/dieu-phoi/may/phu-<tên>`): đơn `ghim-lai` và `duong-nen` vào khe phụ trước, khe phụ bận hay máy phụ bị đánh
+dấu chết thì về khe chính ngay; `s4` và `merge` ở máy chính. Giảm tải và phép vừa bộ nhớ của máy chính không chặn khe
+phụ. Thợ bọc lệnh nặng qua `scripts/may-phu.mjs` (LUAT mẫu ghi đủ dòng): giữ khe phụ thì lệnh đẩy đúng commit (cộng tệp
+chưa commit) sang máy phụ bằng `git push`, chạy ở worktree `<thu_muc_worktree>/may-phu-<tên kho>` qua `ssh`, rồi `git
+fetch` nhánh kết quả về và áp phần `_acceptance/` cùng tạo phẩm `.acceptance-runs/<slug>/`; giữ khoá máy chính thì
+chạy thẳng. Máy phụ không tới, đẩy hỏng, thiếu bản kit hay `lenh_chuan_bi` hỏng → máy phụ bị đánh dấu chết
+`chet_phut` phút (`<thư mục đợt>/may-phu.json`), khe phụ nhả, đơn xếp lại giữ giờ xin và lượt chạy ở máy chính khi
+được khoá — sự kiện `may-phu-hong`. Sổ đo `do-lan.jsonl` mang `may` và `khe` cho mọi lượt nặng của đợt có máy phụ
+(lượt máy phụ thêm `chang`: đẩy · chạy · kéo về, giây), để so thời lượng hai khe; lượt máy phụ không vào hiệu chuẩn
+bộ nhớ của máy chính. Máy phụ cần: `git`, bản clone của kho ở `kho`, cùng bản kit đã cài ở `~/.claude/plugins/` như
+máy chính, và công cụ của kho trong `zsh -l` (không cần `gh` hay keychain).
+
 **Chuyến gộp** (hồ sơ `chuyen-gop`, thí điểm «trợ lý quyết định»): kho khai `"chuyen_gop": {"bat": true,
 "cua_so_phut": 60, "lenh_kiem": "<lệnh kiểm của kho>"}` trong `dieu-phoi.config.json` → thợ giữ khoá `merge` chạy
 `node <thư mục đợt>/loi/dieu-phoi.mjs chuyen <số PR>,<số PR>,…`. Lệnh gom các PR đã đạt bằng chứng (mở, không nháp, CI

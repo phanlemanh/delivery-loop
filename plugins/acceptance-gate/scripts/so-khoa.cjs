@@ -253,6 +253,11 @@ const SO_KHOA = [
     lan: 'chinh-sach', thuoc: 'giờ máy ký→gộp', loi_ich: 'mỗi hàng đã ký ghim lại một lần thay vì mỗi lần nhánh chính dời',
     danh_doi: 'hàng đầu giữ khoá merge suốt lượt ghim — các hàng sau chờ gộp', cach_dao: 'xoá khoá hay đổi thành false',
   },
+  {
+    ...dp('may_phu', 'Máy chấm phụ nối qua SSH: khe nặng thứ hai cho ghim lại và đường nền; máy phụ chết thì lượt về máy chính.'),
+    lan: 'chinh-sach', thuoc: 'giờ máy ký→gộp', loi_ich: 'ghim lại và đường nền chạy ở máy phụ, khe chính của máy chính để cho lượt chấm',
+    danh_doi: 'lượt ghim đo trên máy phụ — môi trường của nó phải tương đương máy chính', cach_dao: 'xoá khoá',
+  },
   // ── dieu-khien.json (thư mục đợt) ────────────────────────────────────────────────────────────────────────────
   {
     khoa: 'auto_merge', tep: 'dieu-khien.json', ten_cu: ['tu_merge'], lan: 'nguoi-quyet', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
