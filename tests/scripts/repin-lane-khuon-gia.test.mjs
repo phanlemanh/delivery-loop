@@ -70,9 +70,9 @@ await ca('AC6-guide-du-khoa', 'mỗi khoá của khối LAN-KHOA có một dòng
     ok(new RegExp(`^\\| \`${ngan}\` \\|`, 'm').test(doan), `ghim: khoá chưa khai ở GUIDE — ${ngan}`);
   }
 });
-await ca('AC6-lan-khoa-rut', 'khối LAN-KHOA rút đúng 6 khoá; giá trị sai ném lỗi gọi tên khoá; model_carry_cmd rỗng = vắng', async () => {
+await ca('AC6-lan-khoa-rut', 'khối LAN-KHOA rút đúng 7 khoá; giá trị sai ném lỗi gọi tên khoá; model_carry_cmd rỗng = vắng', async () => {
   const khoa = rutLanKhoa();
-  ok(khoa.length === 6, `số ô lệch: ${khoa.length} khoá, hứa 6`);
+  ok(khoa.length === 7, `số ô lệch: ${khoa.length} khoá, hứa 7`);
   const { docKhoa } = await import(LAN_KHOA);
   const { createRequire } = await import('node:module');
   const core = createRequire(import.meta.url)(path.join(ROOT, 'plugins/acceptance-gate/lib', 'evidence-core.cjs'));

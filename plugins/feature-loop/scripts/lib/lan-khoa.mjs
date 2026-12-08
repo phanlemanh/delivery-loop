@@ -12,6 +12,7 @@ export const LAN_KHOA = [
   { khoa: 'feature_loop.repin_cost_cmd', kieu: 'lệnh in một số tăng theo chi tiêu', mo_ta: 'chạy trước lệnh đầu và sau lệnh cuối, tổng kết ghi chênh' },
   { khoa: 'feature_loop.repin_ci_blank_env', kieu: 'danh sách tên biến', mo_ta: 'suite chạy với các biến này đặt rỗng (giống CI); eval giữ env đầy đủ' },
   { khoa: 'feature_loop.model_carry_cmd', kieu: 'lệnh in dấu vân tay môi trường model', mo_ta: 'bật dùng lại kết quả eval model khi băm đầu vào không đổi (hạn 7 ngày); đầu ra chỉ vào băm' },
+  { khoa: 'feature_loop.repin_scope', kieu: 'diff | full', mo_ta: 'diff: suite chung luôn chạy, eval máy chỉ chạy lại khi paths giao phần đổi từ pin cũ; eval khác giữ kết quả đạt kèm vết evals_giu; cờ --tron-bo chạy trọn' },
 ];
 // LAN-KHOA>>>
 
@@ -46,7 +47,11 @@ export function docKhoa(configText, core) {
   for (const x of blank) if (!BIEN_RE.test(x)) throw loi('feature_loop.repin_ci_blank_env', 'tên biến môi trường (chữ, số, gạch dưới; không bắt đầu bằng số)', x);
   // Hồ sơ eval-goi-model-that-khong-chay: rỗng = vắng (hành vi trước vòng); giá trị giữ nguyên văn.
   const carry = k('feature_loop.model_carry_cmd');
-  return { repin_retry: retry, model_evals: new Set(model), repin_budget_min: budget, repin_cost_cmd: rong(cost) ? null : String(cost), repin_ci_blank_env: blank, model_carry_cmd: rong(carry) ? null : String(carry) };
+  // Hạt giống ghim-lai-theo-phan-doi: vắng = full (hành vi trước khoá).
+  const sc = k('feature_loop.repin_scope');
+  let scope = 'full';
+  if (!rong(sc)) { scope = String(sc).trim().replace(/^['"]|['"]$/g, ''); if (scope !== 'diff' && scope !== 'full') throw loi('feature_loop.repin_scope', 'dùng diff | full', sc); }
+  return { repin_retry: retry, model_evals: new Set(model), repin_budget_min: budget, repin_cost_cmd: rong(cost) ? null : String(cost), repin_ci_blank_env: blank, model_carry_cmd: rong(carry) ? null : String(carry), repin_scope: scope };
 }
 
 // Chạy lệnh đo chi phí — không bao giờ ném: lỗi trả { loi } để tổng kết in «lỗi (…)».

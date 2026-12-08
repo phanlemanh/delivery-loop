@@ -89,6 +89,16 @@ frame) — it is resolved anyway with one notice line, and a judge that still
 finds it missing returns UNCERTAIN. That `evidence/**` is written only by the
 dossier's own S4 round — see «Where a run writes its artifacts».
 
+`paths` names the files the eval actually measures. In a repo that turns on
+`risk_tiers.stale_scope: paths` or `feature_loop.repin_scope: diff`, a NEW eval
+whose `paths` covers the whole repo (`**`, `**/*`, any glob matching every
+tracked file) is refused at S4 (exit 2, eval named): such an eval goes stale on
+every change to the main branch and has to be re-pinned every time. A shared
+suite that measures the whole repo on purpose declares it with one field,
+`vung_toan_kho: "<why>"`. An eval that already carried the same entry at the
+diff base is left alone, so signed dossiers do not break. The same check runs
+standalone: `node "$AG/scripts/vung-phu-kho.cjs" --root . --base origin/main`.
+
 The panel reads STATE, not HISTORY. A source file in `inputs` is legitimate: it
 is the tree as it stands, and the panel memo (P3, keyed by a hash of `inputs`)
 re-grades when it changes. A diff or patch is never an input: a hand-made diff
