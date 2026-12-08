@@ -18,9 +18,12 @@ const mocDon = (d, hangViec) => (PHIEN_MANG_MOC.has(d.phien) && d.moc) || mocCua
 // `thuTu` (hồ sơ giam-sat-doc-ban-uy-quyen, lệnh `thu-tu-gop`): danh sách dãy giám sát đã xếp cho đơn `merge` — đơn merge
 // của dãy có trong danh sách lấy vị trí làm khoá đầu; đơn ngoài danh sách và đơn loại khác đứng sau, giữ khoá cũ. Vắng
 // (null) → khoá y như trước.
-export function xepHang(donXin, hangViec, thuTu = null) {
+// `dauHang` (hạt giống ghim-ngay-truoc-gop): đơn ghim của dãy đứng đầu hàng gộp đứng trước mọi đơn s4 như đơn `--mo-merge`
+// — dãy ấy đang (hoặc sắp) giữ khoá merge, mọi phút chờ s4 là phút cả hàng gộp đứng.
+export function xepHang(donXin, hangViec, thuTu = null, { dauHang = null } = {}) {
   const viTri = (d) => (thuTu && d.loai === 'merge' && thuTu.includes(d.phien) ? thuTu.indexOf(d.phien) : thuTu ? thuTu.length : 0);
-  const khoa = (d) => [...(thuTu ? [viTri(d)] : []), d.loai === 'ghim-lai' && d.mo_merge ? 0 : 1, mocDon(d, hangViec), d.luc];
+  const ghimTruoc = (d) => d.loai === 'ghim-lai' && (d.mo_merge || (dauHang !== null && d.phien === dauHang));
+  const khoa = (d) => [...(thuTu ? [viTri(d)] : []), ghimTruoc(d) ? 0 : 1, mocDon(d, hangViec), d.luc];
   return [...donXin].sort((a, b) => {
     const ka = khoa(a);
     const kb = khoa(b);
@@ -32,13 +35,47 @@ export function xepHang(donXin, hangViec, thuTu = null) {
   });
 }
 
-export function capLuot({ donXin, dangGiu, giamTai, hangViec, vua = () => ({ duoc: true }), thuTu = null }) {
+// ── Ghim lại ngay trước khi gộp (hạt giống 2026-12-08-hat-giong-ghim-ngay-truoc-gop) ───────────────────────────────────
+// Khoá cấu hình `ghim_lai_chi_dau_hang_gop` (vắng = tắt). Bật thì đơn `ghim-lai` chỉ được cấp cho dãy ĐỨNG ĐẦU HÀNG GỘP:
+// dãy đang giữ khoá merge; không ai giữ thì dãy có đơn merge đứng trước theo đúng thứ tự cấp (thứ tự giám sát xếp, rồi mốc,
+// rồi giờ xin). Hàng đã ký chờ gộp không ghim lại mỗi lần nhánh chính dời — nó ghim một lần, lúc tới lượt, và giữ khoá
+// merge suốt lượt ghim nên nhánh chính không kịp dời thêm. Đợt studio 06–08/12: 13 lượt ghim sau ký, 693′; luật này giữ
+// nhiều nhất 5.
+export function dauHangGop({ dangGiu, donXin, hangViec, thuTu = null }) {
+  if (dangGiu?.merge?.phien) return dangGiu.merge.phien;
+  return xepHang(donXin.filter((d) => d.loai === 'merge'), hangViec, thuTu)[0]?.phien ?? null;
+}
+
+// Một dòng lý do cho đơn bị giữ (bảng đợt, `hang_cho`, sự kiện `thieu-cho`). Hồ sơ đã gộp thì không chặn: ghim lại hồ
+// sơ đã gộp là cố ý (`slugVuaGop` của bộ phát lịch).
+export function xetGhimDauHang({ don, dauHang, daGop = new Set() }) {
+  if (don.loai !== 'ghim-lai' || daGop.has(don.slug) || don.phien === dauHang) return { duoc: true, ly_do: null };
+  const ly_do = dauHang === null
+    ? 'chưa vào hàng gộp — xin merge trước; ghim lại chỉ cấp ngay trước lượt gộp'
+    : `chưa đứng đầu hàng gộp (đầu hàng: ${dauHang}) — ghim lại chỉ cấp ngay trước lượt gộp`;
+  return { duoc: false, ly_do };
+}
+
+// Bên lệnh `xin ghim-lai`: dãy không giữ merge và không có đơn merge thì đơn ghim không bao giờ được cấp — từ chối ngay.
+// Có đơn merge mà chưa tới lượt: nhận đơn, kèm một dòng chờ.
+export function xetXinGhimLai({ phien, dangGiu, donXin, hangViec, thuTu = null }) {
+  const dau = dauHangGop({ dangGiu, donXin, hangViec, thuTu });
+  if (dau === phien) return { duoc: true, ly_do: null };
+  if (!donXin.some((d) => d.loai === 'merge' && d.phien === phien)) {
+    return { duoc: false, ly_do: `xin: ghim-lai chỉ cấp cho dãy đứng đầu hàng gộp — ${phien} không giữ khoá merge và chưa có đơn merge; xin merge trước, ghim khi tới lượt gộp` };
+  }
+  return { duoc: true, ly_do: `chờ: chưa đứng đầu hàng gộp (đầu hàng: ${dau}) — đơn ghim được cấp khi ${phien} tới lượt gộp` };
+}
+
+export function capLuot({ donXin, dangGiu, giamTai, hangViec, vua = () => ({ duoc: true }), thuTu = null, ghimDauHang = false, daGop = new Set() }) {
   const cap = [];
   const ban = new Set(Object.entries(dangGiu).filter(([, chu]) => chu).map(([tn]) => tn));
-  for (const don of xepHang(donXin, hangViec, thuTu)) {
+  const dauHang = ghimDauHang ? dauHangGop({ dangGiu, donXin, hangViec, thuTu }) : null;
+  for (const don of xepHang(donXin, hangViec, thuTu, { dauHang })) {
     const tn = TAI_NGUYEN[don.loai];
     if (!tn || ban.has(tn)) continue;
     if (giamTai && tn !== 'merge') continue;
+    if (ghimDauHang && !xetGhimDauHang({ don, dauHang, daGop }).duoc) continue;
     if (!vua(don).duoc) continue;
     cap.push({ taiNguyen: tn, don });
     ban.add(tn);

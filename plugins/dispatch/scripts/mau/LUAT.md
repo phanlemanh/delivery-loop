@@ -26,6 +26,24 @@ nói lý do. `<thư mục đợt>` là đường trong lời ghi danh của chip
      được chấm lại một lần) thì không chấm lại nữa;
   3. lần chấm lại vẫn đỏ, hoặc không được thử lại, thì đỏ là của vật — sửa vật như mọi lượt đỏ.
   Lượt không mang nhãn thì đỏ là của vật như thường lệ.
+- Ghim lại ngay trước khi gộp (khi `dieu-phoi.config.json` của đợt có `ghim_lai_chi_dau_hang_gop: true`): hàng đã
+  ký KHÔNG xin `ghim-lai` khi nhánh chính dời. Nó xin `merge` để vào hàng gộp và chỉ ghim lại khi đứng đầu hàng ấy:
+  1. Ký xong: `xin merge`, chờ khoá `merge` bằng lệnh chờ `xin` in.
+  2. Được khoá `merge`: `gop <số PR>`. Thoát 0 là xong. Thoát 4 mà bằng chứng của hồ sơ đã cũ: GIỮ khoá `merge`, `xin
+     ghim-lai` — dãy đang giữ `merge` là đầu hàng, đơn ghim của nó được cấp trước mọi đơn `s4`.
+  3. Ghim qua lệnh vệ sinh (dòng dưới), đẩy commit ghim, chờ CI, rồi `gop` ngay. Không nhả `merge` giữa lượt ghim
+     và lần gộp: khoá `merge` độc quyền nên nhánh chính không dời trong quãng ấy.
+  4. Ghim đỏ vì vật mà sửa quá một lượt: `nha merge` (hàng sau được gộp), sửa xong thì `xin merge` lại từ bước 1.
+  Dãy không giữ `merge` và không có đơn `merge` mà `xin ghim-lai` thì lệnh thoát 1 kèm một dòng lý do. Có đơn `merge`
+  mà chưa tới lượt thì đơn ghim được ghi và chờ; bảng đợt ghi lý do chờ một dòng. Đơn ghim cho hồ sơ đã gộp không bị
+  luật này giữ.
+- Lệnh ghim luôn bọc qua `ve-sinh-ghim.mjs`, nằm trong lệnh `giu-nhip.mjs`:
+  `node <gói dieu-phoi>/scripts/giu-nhip.mjs -- node <gói dieu-phoi>/scripts/ve-sinh-ghim.mjs -- node
+  <đường>/repin-lane.mjs --root . --slug <slug> --write`. Trước lệnh ghim nó xoá thư mục `.next` git không theo dõi
+  và cất tạm các tệp `.env*` git không theo dõi ra ngoài worktree, để build và start không đọc chúng; xong lệnh ghim
+  nó trả các tệp ấy lại. Nếu lượt ghim trước của hồ sơ đỏ (dòng `repin-do` mới nhất trong `run-log.jsonl`), nó chạy lẻ
+  từng lệnh đỏ trước. Còn lệnh đỏ thì thoát 1 và không ghim cả bộ: sửa cho xanh rồi chạy lại. Eval khai mã thoát
+  khác 0 thì thêm `--bo-chay-le` trước `--`.
 - Việc nền dài khi đang giữ khoá: chạy qua lệnh bọc. Chép đúng dòng lệnh bọc mà hook in sẵn khi
   chặn — nó mang đường tuyệt đối tới `giu-nhip.mjs` của bản gói đang cài, ví dụ
   `node <gói dieu-phoi>/scripts/giu-nhip.mjs -- node <đường>/repin-lane.mjs --root . --slug <slug> --write`.
