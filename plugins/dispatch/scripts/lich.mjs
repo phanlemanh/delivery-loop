@@ -8,10 +8,11 @@ export const TAI_NGUYEN = { s4: 's4', 'ghim-lai': 's4', 'duong-nen': 'duong-nen'
 export const giaiTaiNguyen = (ten) => (Object.hasOwn(TAI_NGUYEN, ten) ? TAI_NGUYEN[ten] : null);
 // Thợ chạy NGUYÊN VĂN dòng này (LUAT.md), và lệnh nuốt lỗi của jq: đối số ghép trần mà hỏng thì vòng chờ treo im lặng.
 // `phu` (hạt giống may-cham-phu): đợt có máy chấm phụ và loại đi được khe phụ → chờ khoá chính HOẶC khoá `phu`.
+// Vế khoá chính giữ nguyên văn biểu thức cũ: các ca KN phá bản sao bằng kim khớp đúng chuỗi nguồn này.
 export const lenhChoKhoa = (thuMuc, phien, loai, { phu = false } = {}) => {
-  const loc = nhayDoiSo(`.phien==${JSON.stringify(phien)}`);
-  const cho = (tn) => `jq -e ${loc} ${nhayDoiSo(path.join(thuMuc, 'khoa', tn, 'chu.json'))} >/dev/null 2>&1`;
-  return `until ${cho(giaiTaiNguyen(loai))}${phu ? ` || ${cho(KHE_PHU)}` : ''}; do sleep 15; done`;
+  const chinh = `jq -e ${nhayDoiSo(`.phien==${JSON.stringify(phien)}`)} ${nhayDoiSo(path.join(thuMuc, 'khoa', giaiTaiNguyen(loai), 'chu.json'))} >/dev/null 2>&1`;
+  const khePhu = `jq -e ${nhayDoiSo(`.phien==${JSON.stringify(phien)}`)} ${nhayDoiSo(path.join(thuMuc, 'khoa', KHE_PHU, 'chu.json'))} >/dev/null 2>&1`;
+  return `until ${chinh}${phu ? ` || ${khePhu}` : ''}; do sleep 15; done`;
 };
 
 // ── Máy chấm phụ (hạt giống 2026-12-08-hat-giong-may-cham-phu) ──────────────────────────────────────────────────────
