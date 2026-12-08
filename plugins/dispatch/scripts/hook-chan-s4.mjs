@@ -7,6 +7,7 @@ import { docJson, phienCuaCwd, timThuMucDot, trongWorktree } from './dot.mjs';
 import { docCauHinh, docHangViec } from './hinh-dang.mjs';
 import { BANG_BASH, phanLoaiLenh } from './phan-loai-s4.mjs';
 import { KY_TU_AN_TOAN, nhayDon, nhayDoiSo } from './nhay.mjs';
+import { giaiTaiNguyen, KHE_PHU } from './lich.mjs';
 
 const DAY_GOI = path.dirname(fileURLToPath(import.meta.url));
 export const TEP_GIU_NHIP = path.join(DAY_GOI, 'giu-nhip.mjs');
@@ -70,6 +71,15 @@ function xetLenhNen(dauVao, taiNguyen) {
   return { ma: 2, loi: `chan-s4: lệnh nền giữ khoá ${taiNguyen} phải chạy qua giu-nhip: ${lenhBoc(lenh)}` };
 }
 
+// Hạt giống may-cham-phu: dãy giữ khoá `phu` cho đúng loại lượt (ghim → s4, đường nền → duong-nen) chạy được lệnh ấy
+// CHỈ khi lệnh đi qua `may-phu.mjs` — lệnh bọc là bên đưa lượt sang máy phụ; chạy trần ở máy chính là chiếm máy chính
+// mà không giữ khoá của nó.
+function giuKhePhuCho(thuMuc, dauVao, taiNguyen) {
+  const chu = docJson(path.join(thuMuc, 'khoa', KHE_PHU, 'chu.json'));
+  if (!chu || !trongWorktree(chu.worktree, dauVao.cwd) || giaiTaiNguyen(chu.loai) !== taiNguyen) return false;
+  return dauVao.tool_name === 'Bash' && /(^|[\s/'"])may-phu\.mjs(['"]?)\s+--\s/.test(String(dauVao.tool_input?.command ?? ''));
+}
+
 // Lõi để chạy lệnh `xin` (lệnh con của DP3 — một bên viết của `xin/`): lõi đã chép vào đợt (`chay`) nếu có,
 // không thì lõi của gói đang chạy hook (design DP6 §4 C1).
 function cliXin(thuMuc) {
@@ -85,6 +95,7 @@ export function quyet(dauVao, { timDot = timThuMucDot } = {}) {
   if (!taiNguyen) return { ma: 0 };
   const chu = docJson(path.join(thuMuc, 'khoa', taiNguyen, 'chu.json'));
   if (chu && trongWorktree(chu.worktree, dauVao.cwd)) return xetLenhNen(dauVao, taiNguyen);
+  if (giuKhePhuCho(thuMuc, dauVao, taiNguyen)) return xetLenhNen(dauVao, KHE_PHU);
   const tinhTrang = chu ? `đang thuộc ${chu.phien}` : 'đang trống nhưng chưa cấp cho phiên này';
   // Phiên thợ của một dãy (DP7 AC-6): nói rõ đây là chờ lượt, để phiên không đọc lời chặn thành lỗi —
   // không hỏi người, không tung lượt mới. Tiền tố cũ giữ nguyên (ca DP1 ghim nó).

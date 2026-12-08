@@ -8,11 +8,12 @@ import { docCauHinh, docHangViec, kiemCoBan, kiemDon, kiemTraLoi, kiemYeuCau } f
 import { GIAY_MS, NHIP, PHUT_MS } from './cau-hinh.mjs';
 import { docJson, ghiJsonNguyenTu, ghiSuKien } from './dot.mjs';
 import { docPha } from './pha.mjs';
-import { giuMay, nhaMay, thuHoiMayChet } from './may.mjs';
+import { docChuMay, giuMay, khoaMayPhu, nhaMay, thuHoiMayChet } from './may.mjs';
+import { docMayPhu, songMayPhu, tenMayChinh } from './may-phu.mjs';
 import { xetHanMucNhip } from './han-muc.mjs';
 import { buocBanGiao } from './ban-giao.mjs';
 import { docNhomKeHoach } from './nguon-hang.mjs';
-import { capLuot, chonHangKe, dauHangGop, hanGiaHan, xetGhimDauHang, xetHanThue } from './lich.mjs';
+import { capLuot, chonHangKe, dauHangGop, hanGiaHan, KHE_PHU, xetGhimDauHang, xetHanThue } from './lich.mjs';
 import { bangQuyet } from './the.mjs';
 import { coThuMucSong, NGUONG_SONG_MS, nhipMoiNhatCua } from './song.mjs';
 import { danhGiaSucKhoe, docApLuc, docLoad, docMucTrong, docRamGb, docRssLonNhat, docSwap, docVmStat, tocDoSwapinMbPhut, vuaLan } from './suc-khoe.mjs';
@@ -24,7 +25,9 @@ import { themSau } from './khoa-hang-viec.mjs';
 import { soDoGop } from './do-gop.mjs';
 import { TEP_THU_TU_GOP } from './thu-tu-gop.mjs';
 
-export const CAC_TAI_NGUYEN = ['s4', 'duong-nen', 'merge'];
+// `phu` (hạt giống may-cham-phu): khe máy chấm phụ — chỉ có thư mục khi đợt khai `may_phu`; vắng thì mọi vòng lặp qua
+// nó là không làm gì.
+export const CAC_TAI_NGUYEN = ['s4', 'duong-nen', 'merge', 'phu'];
 // Thư mục mã của CHÍNH bộ phát lịch đang chạy (bình thường là `<thư mục đợt>/loi/`, do `chay` chép).
 // Mã đã nạp vẫn chạy khi thư mục bị xoá, nhưng không ai khởi động lại được nó và hook của cùng bản
 // cũng mất — nên nhịp ngừng thu hồi/cấp khoá thay vì cấp lại khoá cho người khác.
@@ -138,6 +141,23 @@ const commitCua = (io, worktree) => {
   }
 };
 
+// Hạt giống may-cham-phu. Khoá máy phụ trống (hay của chính đợt này); khoá của đợt đã chết thì thu hồi trước khi xét.
+function khoaMayPhuRanh(thuMuc, mayPhu, nowMs) {
+  const ten = khoaMayPhu(mayPhu.ten);
+  const thuHoi = thuHoiMayChet(nowMs, ten);
+  if (thuHoi) ghiSuKien(thuMuc, { loai: 'thu-hoi-may', kho: thuHoi.kho, dot: thuHoi.dot, may: mayPhu.ten, ly_do: thuHoi.ly_do, can_phan: true });
+  const chu = docChuMay(ten);
+  return chu === null || chu.dot === fs.realpathSync(thuMuc);
+}
+
+// Trường khe của chủ khoá: đợt khai máy phụ thì mọi lượt nặng mang tên máy và khe (sổ đo so được hai khe); khe phụ thêm
+// giờ xin gốc để lượt hỏng xếp lại đơn đúng chỗ. Đợt không khai → không thêm gì.
+function cuaKhe(mayPhu, taiNguyen, don) {
+  if (!mayPhu) return {};
+  if (taiNguyen === KHE_PHU) return { may: mayPhu.ten, khe: 'phu', xin_luc: don.luc };
+  return TAI_NGUYEN_NANG.includes(taiNguyen) ? { may: tenMayChinh(), khe: 'chinh' } : {};
+}
+
 // `daGop` (hạt giống ghim-ngay-truoc-gop): slug đã gộp trên nhánh chính — đơn ghim của chúng không qua luật đầu hàng gộp.
 function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-chay', may = { ap: false, cho: null }, choDatLai = null, sk = null, io = null, so = [], daGop = new Set()) {
   const donXin = docThuMucJson(thuMuc, 'xin', kiemDon);
@@ -149,9 +169,12 @@ function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-cha
   const vua = (don) => (sk ? vuaLan(don.loai, sk, nhuCauCua(don.loai), cfg) : { duoc: true, ly_do: null });
   const thuTu = docJson(path.join(thuMuc, TEP_THU_TU_GOP), null)?.thu_tu ?? null;
   const ghimDauHang = cfg.ghim_lai_chi_dau_hang_gop === true;
-  for (const { taiNguyen, don } of capLuot({ donXin, dangGiu, giamTai, hangViec, vua, thuTu, ghimDauHang, daGop })) {
+  const mayPhu = docMayPhu(cfg);
+  const phu = mayPhu ? { ranh: songMayPhu(thuMuc, nowMs).song && khoaMayPhuRanh(thuMuc, mayPhu, nowMs) } : null;
+  for (const { taiNguyen, don } of capLuot({ donXin, dangGiu, giamTai, hangViec, vua, thuTu, ghimDauHang, daGop, phu })) {
     if (!choPhepTheoPha(pha, taiNguyen)) continue;
     if (choDatLai) continue;
+    if (taiNguyen === KHE_PHU && !giuMay(thuMuc, { kho: cfg.goc_kho ?? null, phien: don.phien }, khoaMayPhu(mayPhu.ten)).duoc) continue;
     if (taiNguyen === 's4' && may.ap) {
       const thuHoi = thuHoiMayChet(nowMs);
       if (thuHoi) ghiSuKien(thuMuc, { loai: 'thu-hoi-may', kho: thuHoi.kho, dot: thuHoi.dot, ly_do: thuHoi.ly_do, can_phan: true });
@@ -174,11 +197,14 @@ function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-cha
       worktree: fs.realpathSync(don.worktree),
       cap_luc: new Date(nowMs).toISOString(),
       han_thue_den: new Date(nowMs + cfg.han_thue_phut[don.loai] * PHUT_MS).toISOString(),
+      ...cuaKhe(mayPhu, taiNguyen, don),
     };
     ghiJsonNguyenTu(path.join(d, 'chu.json'), chu);
     if (sk && TAI_NGUYEN_NANG.includes(taiNguyen)) batDauLuot(thuMuc, taiNguyen, chu, { sk, nguon: nhuCauCua(don.loai).nguon, commit: commitCua(io, chu.worktree), nowMs });
+    // Lượt máy phụ: số đo sức khoẻ của máy chính không nói gì về nó — ghi lượt với các ô ấy rỗng.
+    if (taiNguyen === KHE_PHU) batDauLuot(thuMuc, taiNguyen, chu, { sk: {}, nguon: null, commit: commitCua(io, chu.worktree), nowMs });
     fs.rmSync(don._tep, { force: true });
-    ghiSuKien(thuMuc, { loai: 'cap', tai_nguyen: taiNguyen, phien: don.phien, slug: don.slug, don: don.loai });
+    ghiSuKien(thuMuc, { loai: 'cap', tai_nguyen: taiNguyen, phien: don.phien, slug: don.slug, don: don.loai, ...(taiNguyen === KHE_PHU ? { may: mayPhu.ten } : {}) });
   }
   // Lý do chờ đọc lại khoá merge SAU khi cấp: dãy vừa nhận merge ở nhịp này đã là đầu hàng, `dangGiu` đầu nhịp chưa biết.
   const conLai = docThuMucJson(thuMuc, 'xin', kiemDon);
@@ -559,6 +585,8 @@ export async function motNhip(thuMuc, io) {
   if (pha === 'dang-ban-giao') pha = buocBanGiao(thuMuc, { nowMs }).pha;
   const may = { ap: Boolean(dk.nguon_goi), cho: null };
   if (may.ap && !dangGiu.s4) nhaMay(thuMuc);
+  // Hạt giống may-cham-phu: khe phụ của đợt đã nhả (hay bị thu hồi) → nhả khoá máy phụ, như khoá s4 cấp máy ở dòng trên.
+  if (docMayPhu(cfg) && !dangGiu[KHE_PHU]) nhaMay(thuMuc, khoaMayPhu(docMayPhu(cfg).ten));
   const daGop = new Set([...tienDo].filter(([, td]) => td === 'gop').map(([slug]) => slug));
   const hangCho = capPhat(thuMuc, cfg, hangViec, dangGiu, sucKhoe.giamTai, nowMs, pha, may, hm.cho_dat_lai, sucKhoe, io, soDo, daGop);
   const giuNang = TAI_NGUYEN_NANG.filter((tn) => fs.existsSync(path.join(thuMuc, 'khoa', tn, 'chu.json')));

@@ -11,7 +11,7 @@ import { ghiNhatKy } from './hang.mjs';
 import { docHangViec, kiemDon, kiemTraLoi, kiemYeuCau } from './hinh-dang.mjs';
 import { docVai, laGiamSat } from './vai.mjs';
 import { ghiKetQuaNha } from './do-lan.mjs';
-import { giaiTaiNguyen, lenhChoKhoa, TAI_NGUYEN, xetXinGhimLai } from './lich.mjs';
+import { giaiTaiNguyen, KHE_PHU, LOAI_MAY_PHU, lenhChoKhoa, TAI_NGUYEN, xetXinGhimLai } from './lich.mjs';
 import { TEP_THU_TU_GOP } from './thu-tu-gop.mjs';
 
 function canDot(cwd, lenh) {
@@ -114,9 +114,17 @@ export function ghiDon(cwd, { loai, uocPhut = null, moMerge = false, slug = null
 }
 
 // Lệnh chờ đi kèm đơn: đã giải tên loại thành khoá bộ phát lịch thật sự tạo (`ghim-lai` → `khoa/s4`, #477 lỗi 4).
+// Đợt khai máy phụ (hạt giống may-cham-phu) và loại đi được khe phụ → chờ khoá chính hoặc khoá `phu`.
 export const lenhChoDon = (cwd, loai) => {
   const { thuMuc, day } = dayCua(cwd, 'xin');
-  return lenhChoKhoa(thuMuc, day.id, loai);
+  const phu = LOAI_MAY_PHU.includes(loai) && Boolean(docJson(path.join(thuMuc, 'dieu-phoi.config.json'), {})?.may_phu);
+  return lenhChoKhoa(thuMuc, day.id, loai, { phu });
+};
+
+// Khoá `phu` của dãy cho đúng loại lượt — bên `rut`/`nha` gõ tên loại (`ghim-lai`) như khi lượt ở máy chính.
+const khePhuCuaDay = (thuMuc, phien, ten) => {
+  const chu = docJson(path.join(thuMuc, 'khoa', KHE_PHU, 'chu.json'), null);
+  return chu?.phien === phien && (ten === KHE_PHU || chu.loai === ten || giaiTaiNguyen(chu.loai) === ten) ? chu : null;
 };
 
 // Rút đơn đã xếp (hồ sơ va-dieu-phoi-sau-dot-nen, #4-16): xoá `xin/<dãy>-<loại>.json` của CHÍNH dãy khi khoá chưa cấp
@@ -132,6 +140,7 @@ export function rutDon(cwd, loai) {
   // Khoá xét TRƯỚC đơn: bộ phát lịch cấp xong là xoá đơn, nên dãy đã được cấp thì đơn đã mất — xét đơn trước sẽ trả
   // «không có đơn» và để khoá treo tới hết hạn thuê mà không ai được báo.
   if (daCap()) throw new Error(`rut: khoá ${taiNguyen} đã cấp cho ${day.id} — nhả lượt bằng: nha ${loai}`);
+  if (khePhuCuaDay(thuMuc, day.id, String(loai))) throw new Error(`rut: khoá ${KHE_PHU} đã cấp cho ${day.id} — nhả lượt bằng: nha ${loai}`);
   if (!fs.existsSync(p)) return `rut: không có đơn ${loai} của ${day.id} — không làm gì`;
   fs.rmSync(p, { force: true });
   // Bộ phát lịch chụp đơn đầu nhịp rồi mới cấp: lời rút có thể rơi vào khe ấy. Đọc lại khoá SAU khi xoá — vừa được cấp
@@ -146,7 +155,9 @@ export function rutDon(cwd, loai) {
 // là vô hại.
 export function nhaKhoa(cwd, ten, { ma = null, haTang = null } = {}) {
   const { thuMuc, day } = dayCua(cwd, 'nha');
-  const taiNguyen = giaiTaiNguyen(String(ten));
+  const chinh = giaiTaiNguyen(String(ten));
+  // Lượt đang ở khe phụ (hạt giống may-cham-phu): khoá chính không thuộc dãy mà khoá `phu` thì có → nhả khoá `phu`.
+  const taiNguyen = docJson(path.join(thuMuc, 'khoa', String(chinh), 'chu.json'), null)?.phien !== day.id && khePhuCuaDay(thuMuc, day.id, String(ten)) ? KHE_PHU : chinh;
   if (!taiNguyen) throw new Error(`nha: «${ten}» không phải loại hay tài nguyên (${Object.keys(TAI_NGUYEN).join(', ')})`);
   const maSo = ma === null || ma === undefined || ma === '' ? null : Number(ma);
   if (maSo !== null && !Number.isInteger(maSo)) throw new Error(`nha: --ma ${ma} không phải mã thoát nguyên`);

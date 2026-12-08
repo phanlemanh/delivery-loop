@@ -8,7 +8,8 @@ import path from 'node:path';
 export const BANG_BASH = { 'repin-lane': 's4', 's4-args': 's4', 'duong-nen': 'duong-nen' };
 // Script node của gói bọc một lệnh khác sau `--`: lệnh thật là phần sau `--`. `ve-sinh-ghim.mjs` (hạt giống
 // ghim-ngay-truoc-gop) bọc lệnh ghim — không xét phần sau thì hook mất răng với lệnh ghim đã vệ sinh.
-const BOC_NODE = new Set(['giu-nhip.mjs', 've-sinh-ghim.mjs']);
+// `may-phu.mjs` (hạt giống may-cham-phu) bọc lệnh nặng chạy ở máy chấm phụ.
+const BOC_NODE = new Set(['giu-nhip.mjs', 've-sinh-ghim.mjs', 'may-phu.mjs']);
 
 // Vỏ bọc: lệnh đứng trước và chạy lệnh thật. `giaTri` = cờ ăn từ kế; `viTri` = số đối số vị trí bắt buộc
 // trước lệnh thật (thời lượng của timeout). Nguồn: GNU coreutils timeout(1), nice(1); BSD caffeinate(8);
