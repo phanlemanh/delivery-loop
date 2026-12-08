@@ -1,0 +1,50 @@
+{
+ "dot": "va-dieu-phoi-0712",
+ "muc_tieu": "Gói Điều phối không còn bắt phiên lách tay ở lệnh gộp, và không còn báo oan ở chẩn đoán và giảm tải: mỗi lần giám sát gộp ngoài hàng để lại dấu kèm đường đảo, lệnh gộp không còn lối cụt, dãy đang chờ chữ ký của chủ kho không bị báo giăng lại lệnh chờ, lượt chấm chỉ bị giữ khi máy thật sự thiếu chỗ — DP10 và DP11 gộp vào main",
+ "day": [
+  {
+   "id": "D1",
+   "worktree": "/CHUA-CO-WORKTREE/D1",
+   "link": ""
+  },
+  {
+   "id": "D2",
+   "worktree": "/CHUA-CO-WORKTREE/D2",
+   "link": ""
+  }
+ ],
+ "hang": [
+  {
+   "ma": "DP10",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "lenh-gop-di-tron-duong",
+   "day": "D1",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/gop.mjs",
+    "plugins/dispatch/scripts/uy-quyen.mjs",
+    "plugins/feature-loop/scripts/pr-san-sang.mjs",
+    "tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs",
+    "_acceptance/lenh-gop-di-tron-duong/**"
+   ]
+  },
+  {
+   "ma": "DP11",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "chan-doan-va-giam-tai-khong-oan",
+   "day": "D2",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/tiep-tuc.mjs",
+    "plugins/dispatch/scripts/yeu-cau.mjs",
+    "plugins/dispatch/scripts/suc-khoe.mjs",
+    "plugins/dispatch/scripts/mau/LUAT.md",
+    "plugins/dispatch/scripts/mau/dieu-phoi.config.json",
+    "tests/dieu-phoi/chan-doan-va-giam-tai-khong-oan.test.mjs",
+    "_acceptance/chan-doan-va-giam-tai-khong-oan/**"
+   ]
+  }
+ ]
+}
