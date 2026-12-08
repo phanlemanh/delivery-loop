@@ -10,7 +10,7 @@ flowchart TD
   GD --> B["Sắp mở vòng<br/>1 việc"]
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
-  B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
+  B --> CD["Chờ duyệt phạm vi<br/>1 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>179 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>84 việc"] --> GG{"Cổng Giá trị"}
@@ -31,6 +31,10 @@ flowchart TD
 ## Sắp mở vòng
 
 - Trong một đợt Điều phối – Thợ, mỗi lần giám sát gộp một PR ngoài hàng để lại một dòng dùng quyền kèm đường đảo và hiện ở báo cáo đợt; lệnh gộp gặp hồ sơ máy đã thông hoặc PR còn nháp thì gộp được, hoặc báo đúng một lệnh kế tiếp — không còn lối cụt phải lách tay (`lenh-gop-di-tron-duong`)
+
+## Chờ duyệt phạm vi
+
+- Phát hành kit — Mốc E, mang tới kho tiêu thụ ba hồ sơ được ký sau thẻ v3.6.0 (C2 lưới trước mỗi lần đẩy, DP11 chẩn đoán và giảm tải không oan, ảnh ui chờ lệnh máy xong) cùng ba PR gộp không hồ sơ (#105 ghim lại ngay trước gộp, (`release-3-7-0`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
