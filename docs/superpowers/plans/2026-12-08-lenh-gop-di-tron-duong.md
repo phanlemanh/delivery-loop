@@ -4,7 +4,7 @@ Hợp đồng: `_acceptance/lenh-gop-di-tron-duong/contract.md` (duyệt 08/12, 
 `docs/superpowers/specs/2026-12-08-lenh-gop-di-tron-duong-design.md`. Hạng T2 — không có Gate 1.5. S3 chỉ bắt đầu khi
 chủ kho đã xác nhận ngoại lệ luật chiều rộng (b) (luật riêng mục 6).
 
-| Người dùng thấy gì khác | Đụng đâu | Phục vụ tiêu chí |
+| Sau vòng này | Tệp chạm | Tiêu chí |
 |---|---|---|
 | Mỗi lần giám sát gộp PR ngoài hàng có dấu dùng quyền kèm cách hoàn lại | `gop.mjs` (`gopNgoaiHang`), `uy-quyen.mjs` (`ghiDungQuyen`) | AC-1, AC-2, AC-3, AC-4 (lối ngoài hàng để dấu) |
 | Lời gộp gặp hồ sơ máy thông thì nói đúng một lệnh kế chạy được | `gop.mjs` (`xetLoiKy`, nhánh `--theo-loi` của `gop`) | AC-5 (lệnh kế của lời gộp) |
