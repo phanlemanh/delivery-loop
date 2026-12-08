@@ -353,7 +353,7 @@ function xetTheoLoi({ io, pr, slug, choCi, ngu, chuKyThat, chuanHoa = null }) {
     }
     if (!GOP_DUOC.includes(kq.duong)) return kq;
     const loi = xetLoiKy({ io, sha: kq.sha, slug, chuKyThat, chuanHoa });
-    return loi.duoc ? { ...kq, ly_do: `${kq.ly_do} · ${loi.ly_do}` } : { duong: 'chan', sha: kq.sha, ly_do: loi.ly_do, ...(loi.may_thong ? { may_thong: true } : {}) };
+    return loi.duoc ? { ...kq, ly_do: `${kq.ly_do} · ${loi.ly_do}` } : { duong: 'chan', sha: kq.sha, ly_do: loi.ly_do, ...(loi.may_thong ? { may_thong: true, ...(kq.chuyen_san_sang ? { nhap: true } : {}) } : {}) };
   }
 }
 
@@ -376,12 +376,15 @@ function voiNhap(kq, pr, xet) {
 }
 
 // Lệnh kế của lời gộp gặp hồ sơ máy đã thông (GO2): hồ sơ ấy không có câu ký của người nên không có lời gộp (ADR 0029);
-// câu từ chối gọi đúng MỘT lệnh chạy được — trong đợt: lệnh gộp theo hàng của dãy; ngoài đợt: lời gọi gộp của người trên
-// đúng đầu PR.
-function lenhKeMayThong(cwd, pr, slug, sha) {
+// câu từ chối gọi đúng MỘT lệnh chạy được — trong đợt: lệnh gộp theo hàng của dãy (nó tự chuyển sẵn sàng PR nháp máy mở);
+// ngoài đợt: lời gọi gộp của người trên đúng đầu PR. PR còn nháp mà chưa từng rời nháp (`nhap` của `xetTheoLoi`) thì GitHub
+// từ chối gộp, nên dòng lệnh của người chuyển sẵn sàng trước, trong CÙNG một dòng.
+function lenhKeMayThong(cwd, pr, slug, sha, nhap) {
   const thuMuc = timThuMucDot(cwd);
   if (thuMuc) return `trong đợt, gộp bằng lệnh của dãy: giữ khoá merge rồi chạy «node ${path.join(thuMuc, 'loi', 'dieu-phoi.mjs')} gop ${pr} --slug ${slug}»`;
-  return `hồ sơ máy đã thông không có câu ký của người — bấm gộp là của người: «gh pr merge ${pr} --merge --match-head-commit ${sha}»`;
+  const gopNguoi = `gh pr merge ${pr} --merge --match-head-commit ${sha}`;
+  const lenh = nhap ? `gh pr ready ${pr} && ${gopNguoi}` : gopNguoi;
+  return `hồ sơ máy đã thông không có câu ký của người — bấm gộp là của người${nhap ? ' (PR còn nháp: chuyển sẵn sàng trước)' : ''}: «${lenh}»`;
 }
 
 const IO_THAT = (cwd) => ({ chay: (cmd, args) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }) });
@@ -507,7 +510,7 @@ export function gop(cwd, pr, { slug = null, xet = false, io = IO_THAT(cwd), theo
     const bd = napBoDocChuKy({ cwd, loi });
     if (bd.loi) return { duong: 'chan', sha: null, ly_do: bd.loi, da_gop: false, nha_merge: false };
     const kqLoi = xetTheoLoi({ io, pr, slug, choCi, ngu, chuKyThat: bd.chuKyThat, chuanHoa: bd.chuanHoa });
-    const kq = kqLoi.may_thong ? { ...kqLoi, ly_do: `${kqLoi.ly_do}; ${lenhKeMayThong(cwd, pr, slug, kqLoi.sha)}` } : voiNhap(kqLoi, pr, xet);
+    const kq = kqLoi.may_thong ? { ...kqLoi, ly_do: `${kqLoi.ly_do}; ${lenhKeMayThong(cwd, pr, slug, kqLoi.sha, kqLoi.nhap === true)}` } : voiNhap(kqLoi, pr, xet);
     return { ...kq, da_gop: bamGop(io, pr, kq, xet), nha_merge: false };
   }
   const thuMuc = timThuMucDot(cwd);
