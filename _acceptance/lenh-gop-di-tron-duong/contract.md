@@ -5,7 +5,7 @@ slug: lenh-gop-di-tron-duong
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/** · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-08-lenh-gop-di-tron-duong-design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-08
@@ -87,3 +87,13 @@ Cổng Bằng chứng — xem Out of scope.
   bao giờ» thì AC-6 đổi thành chặn kèm `gh pr ready <n>` như AC-7d.
 - Hai tệp ca cũ đổi theo hành vi mới, khai vùng ở Cổng Phạm vi (luật riêng mục 14): `tests/dieu-phoi/loi/gop.test.mjs`
   (ca I-3, hàng PR nháp) và `tests/dieu-phoi/loi/gop-theo-loi.test.mjs` (ca GL-6b, hàng máy đã thông).
+- Ngoài-1 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Khi chế độ chỉ ghim lại đầu hàng gộp đang bật, một dãy vừa gộp xong hồ sơ muốn ghim lại hồ sơ đó sẽ bị từ chối, dù tài liệu hứa là cho qua. Người dùng phải đi đường vòng bằng tay. — `plugins/dispatch/scripts/ghi.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Gõ sai tên hồ sơ hoặc truyền mốc so sánh hỏng, lệnh kiểm có thể báo đạt dù chưa kiểm gì, hoặc báo lỗi với lý do sai. Người đọc kết quả có thể tin nhầm là đã được kiểm. — `plugins/acceptance-gate/scripts/vung-phu-kho.cjs`
+- Ngoài-3 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Khi thư mục không phải kho git hoặc git lỗi lúc dọn, lệnh báo lỗi giống hệt trường hợp vật còn đỏ. Phiên thợ có thể đi sửa sai chỗ. — `plugins/dispatch/scripts/ve-sinh-ghim.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Dãy vừa gộp xong muốn ghim lại hồ sơ đã gộp sẽ bị bảo xin quyền gộp trước, dù không cần. Người dùng phải lách bằng tay. — `plugins/dispatch/scripts/ghi.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Bài kiểm tra tự dựng dữ liệu sổ nên nếu khuôn sổ thật đổi thì bài kiểm tra vẫn xanh trong khi tính năng đã hỏng. Người dùng có thể nhận một lần báo đạt không đáng tin. — `tests/dieu-phoi/loi/ve-sinh-ghim.test.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Hai bài kiểm tra lỗi có thể báo đỏ vì một lỗi khác với lỗi định bắt, nên khó biết đúng chỗ hỏng. Tính năng gộp vẫn chạy đúng cho người dùng. — `tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Tài liệu vận hành vẫn nói lệnh gộp chặn mọi PR nháp, nên người đọc có thể tưởng lệnh không tự chuyển sẵn sàng và làm tay thừa, hoặc không biết lối ngoài hàng nay đòi bản uỷ quyền. — `plugins/dispatch/README.md`
+- Ngoài-9 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Khi kho có đợt đang chạy nhưng người gõ lệnh đứng ngoài dãy hoặc đợt không cho tự gộp, câu từ chối chỉ một lệnh mà lệnh ấy sẽ báo lỗi, nên người phải tự đoán lối gộp đúng. — `plugins/dispatch/scripts/gop.mjs`
+- Ngoài-10 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Nếu lời gọi lấy lịch sử PR bị sai cách, công cụ có thể không thấy việc người đã chuyển PR về nháp và tự chuyển sẵn sàng một PR người đang giữ, mà bộ kiểm thử vẫn báo xanh. — `tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs`
+- Ngoài-11 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Khi kiểm thử cố ý phá lệnh, nó có thể báo đỏ vì lệnh hỏng chứ không phải vì đúng lỗi thiếu ghi sổ dùng quyền, nên người đọc khó biết bộ kiểm có thật bắt đúng lỗi không. — `tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs`
