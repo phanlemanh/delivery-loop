@@ -1,0 +1,6 @@
+# Bản uỷ quyền của kho kit (ADR 0030). Chủ kho viết và gộp; gói Điều phối chỉ đọc, ở đỉnh origin/main lúc dùng quyền.
+# merge: giám sát gộp PR đã qua cổng — chỉ khi đợt bật tự gộp ở thẻ khởi tạo.
+# merge-order: giám sát xếp lại thứ tự cấp khoá gộp; tập PR được gộp không đổi.
+# Thu quyền: xoá tên khỏi danh sách rồi gộp vào main.
+version: 1
+delegated: [merge, merge-order]
