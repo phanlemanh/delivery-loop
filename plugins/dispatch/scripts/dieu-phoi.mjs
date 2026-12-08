@@ -33,6 +33,7 @@ import { baoCaoHieuChuan, docSoDo as docSoDoLan } from './do-lan.mjs';
 import { gop, maThoatGop } from './gop.mjs';
 import { chuyen, maThoatChuyen } from './chuyen-gop.mjs';
 import { thuTuGop } from './thu-tu-gop.mjs';
+import { CAU_KHONG_CHO_TRA_LOI } from './yeu-cau.mjs';
 
 export { kiemChuyen, phanLopChuyen };
 
@@ -445,7 +446,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
         const noiDung = typeof co['noi-dung'] === 'string' ? JSON.parse(co['noi-dung']) : {};
         if (typeof co.tep === 'string') noiDung.tep = co.tep.split(',').filter(Boolean);
         if (co.chan === true) noiDung.chan = true;
-        return ghiYeuCau(cwd, { loai: doiSo, hang: typeof co.hang === 'string' ? co.hang : null, noiDung });
+        const ma = ghiYeuCau(cwd, { loai: doiSo, hang: typeof co.hang === 'string' ? co.hang : null, noiDung });
+        // BO2: câu cần-người không có tệp trả lời — nói ra ngay chỗ thợ vừa gửi; loại khác in đúng một dòng mã như cũ.
+        return doiSo === 'can-nguoi' ? `${ma}\n${CAU_KHONG_CHO_TRA_LOI}` : ma;
       },
       'tra-loi': () => {
         const traLoi = { ...(typeof co.them === 'string' ? JSON.parse(co.them) : {}) };
