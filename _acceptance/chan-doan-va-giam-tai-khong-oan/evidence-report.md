@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: a36eea97a56bc0557664339cb7b5b0c12147ac41
+verified_commit: 2f66ef929ef600b7dd0b495c92b7d24e43be039d
 human_signoff: Phan Le Manh 2026-12-08
 ci_run: 48055995773 a36eea97a56bc0557664339cb7b5b0c12147ac41
 ---
@@ -159,3 +159,7 @@ none — mọi eval đều deterministic (một lần chạy), không có eval n
 
 Round 1: lượt chấm 1 REJECT — trả về bước hiện thực (xem hồ sơ lượt ở lịch sử nhánh).
 Round 2: E1–E7 đều xanh, lệnh suite xanh, không có judgment item. Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-08, do hoá cũ do gộp nhánh chính (#105, #106) sau chữ ký
+run_id: repin-20261208T160635Z-42990
+sha: 2f66ef929ef600b7dd0b495c92b7d24e43be039d · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
