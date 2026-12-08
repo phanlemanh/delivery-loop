@@ -13,7 +13,47 @@
 
 ## Chưa phát hành
 
-### Máy chấm phụ cho đợt (hạt giống `2026-12-08-hat-giong-may-cham-phu`)
+### Hàng đã ký chỉ ghim lại một lần, ngay trước khi gộp (#105, hạt giống `2026-12-08-hat-giong-ghim-ngay-truoc-gop` — không có hồ sơ chấm)
+
+- **Đổi gì:** khoá mới `ghim_lai_chi_dau_hang_gop` trong `dieu-phoi.config.json` của gói đợt (vắng = tắt). Bật thì bộ
+  phát lịch chỉ cấp đơn `ghim-lai` cho dãy đứng đầu hàng gộp (dãy giữ khoá `merge`, hoặc dãy có đơn `merge` đứng trước),
+  và cấp nó trước mọi đơn `s4`; dãy khác chờ, cột «Chờ» của bảng đợt nói lý do. `xin ghim-lai` từ chối ngay dãy không giữ
+  và không xin `merge`. Script mới `ve-sinh-ghim.mjs` bọc lệnh ghim: xoá `.next` không theo dõi, cất tạm `.env*` không
+  theo dõi trong lúc ghim rồi trả lại, và chạy lẻ trước các lệnh đỏ của lượt ghim đỏ gần nhất. LUAT mẫu thêm bốn bước
+  «ký → xin merge → gop → giữ merge, ghim, gộp ngay».
+- **Ai bị ảnh hưởng:** chỉ đợt khai khoá. Đợt không khai cấp lượt như cũ.
+- **Làm gì khi update:** nâng dispatch TRƯỚC rồi mới thêm khoá vào gói đợt — dispatch cũ gặp khoá này báo «khoá lạ» lúc
+  mở đợt. Kho cần `.env.local` cho bộ đo thì biết rằng bước vệ sinh cất nó đi trong lúc ghim (giới hạn đã khai của hạt giống).
+- **Ước tính** (đợt studio, 06–08/12): 13 lượt ghim sau ký, 693′ → tối đa 5 lượt; tránh được tới 8 lượt, ≈ 382′. Cận
+  trên — lượt ghim ở đầu hàng vẫn có thể đỏ.
+
+### Ghim lại theo phần đổi, và cấm eval mới phủ cả kho (#106, hạt giống `2026-12-08-hat-giong-ghim-lai-theo-phan-doi` — không có hồ sơ chấm)
+
+- **Đổi gì:** khoá mới `feature_loop.repin_scope: diff` (vắng hay `full` = như cũ). Bật thì `repin-lane.mjs` chạy mọi
+  suite chung, nhưng chỉ chạy lại eval có `paths` hay tệp lệnh gọi tên giao `git diff <pin cũ>`; eval không bị chạm giữ mã
+  đạt ở pin cũ, kèm vết `pham_vi: "phan-doi"` và `evals_giu` trên dòng `repin`. Không chứng được thì chạy (mười một lý do,
+  khối `GHIM-PHAN-DOI-LY-DO`); `--tron-bo` chạy trọn. Ở kho khai `stale_scope: paths` hoặc `repin_scope: diff`,
+  `s4-args.mjs` thoát 2 cho eval MỚI mang `paths` khớp mọi tệp, trừ khi eval khai `vung_toan_kho: "<lý do>"`; mục đã có ở
+  mốc so được giữ. CLI mới `acceptance-gate/scripts/vung-phu-kho.cjs --root . --base <ref>` cho CI.
+- **Ai bị ảnh hưởng:** kho không khai hai khoá trên: không gì đổi. Kho đã khai `stale_scope: paths`: eval mới mang `**`
+  bị chặn ở lượt chấm, kèm lối khai ngoại lệ có tên.
+- **Làm gì khi update:** muốn dùng thì thêm `repin_scope: diff` dưới `feature_loop:`. Chiến dịch ghim lại của mốc vẫn
+  chạy `--tron-bo` — đó là lưới cuối cho phụ thuộc nằm ngoài `paths`.
+- **Ước tính** (15 lượt ghim thật của đợt studio): giữ được 48 / 184 eval máy, ≈ 1–2 giờ mỗi đợt; còn khoảng 25–50′ khi
+  đi cùng #105.
+
+### Chẩn đoán và giảm tải không oan (hồ sơ `chan-doan-va-giam-tai-khong-oan`, T2 — DP11)
+
+- **Đổi gì:** chẩn đoán của đợt không còn bảo dãy chỉ còn chờ chủ kho «giăng lại lệnh chờ», kể cả khi dãy giữ lượt chấm
+  (BO1). `yeu-cau can-nguoi` in thêm dòng «không chờ tệp trả lời» (BO2). Khoá mới `suc_khoe.ap_luc_can_so_do: true`:
+  cờ áp lực bộ nhớ bị số đo cùng nhịp bác khi đọc được chỗ trống và tốc độ swap-in không vượt `swapin_mb_phut` — lượt
+  chấm và đường nền được cấp lại, lượt thiếu chỗ vẫn bị chặn riêng (BO3).
+- **Ai bị ảnh hưởng:** mọi đợt nhận BO1 và BO2. BO3 chỉ ở đợt bật khoá; khoá vắng hay khác `true` thì hành vi cũ từng
+  byte (AC-7).
+- **Làm gì khi update:** không gì. Muốn BO3 thì thêm khoá vào khối `suc_khoe` của gói đợt. Giới hạn đã khai: gõ nhầm giá
+  trị khoá (khác `true`) thì tính năng tắt im lặng (Ngoài-2).
+
+### Máy chấm phụ cho đợt (#108, hạt giống `2026-12-08-hat-giong-may-cham-phu` — không có hồ sơ chấm)
 
 - **Đổi gì:** khoá mới `may_phu` trong `dieu-phoi.config.json` của gói đợt (mặc định tắt). Bật thì bộ phát lịch có
   khe nặng thứ hai ở một máy khác nối qua SSH: lượt ghim lại và đường nền chạy ở đó trước, khe chính của máy chính để
