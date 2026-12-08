@@ -268,25 +268,37 @@ test('CD-6 nhan duoi tai theo cung phep bac', async () => {
     { ten: '(iii) khoá vắng, swap yên', sk: {}, swap: 0, mong: 'áp lực bộ nhớ mức 2' },
   ];
   const hang = [];
-  for (const h of MA_TRAN) {
-    const { dot, k1 } = dungDot(GOI, { sucKhoe: { ...h.sk, dinh_lan_gb: { s4: 8 } } });
-    xin(dot, 'P1', 's4', k1.w, 'a');
-    const so = soMoi(MAY.mbp, { apLuc: 1 });
-    await nhip(GOI, dot, so);
-    assert.equal(chuKhoa(dot, 's4')?.phien, 'P1', `${h.ten}: s4 chưa cấp`);
-    so.apLuc = 2;
-    for (let i = 0; i < 4; i++) {
-      so.now += PHUT;
-      so.swapins += h.swap;
-      await nhip(GOI, dot, so);
-    }
-    const luot = JSON.parse(fs.readFileSync(path.join(dot, 'do-dang-chay', 's4.json'), 'utf8'));
-    hang.push(hangMoi(h.ten, h.mong, luot.duoi_tai?.ly_do ?? '—'));
-  }
+  for (const h of MA_TRAN) hang.push(hangMoi(h.ten, h.mong, await duoiTaiSauNhip(h)));
   assert.equal(hang.length, MA_TRAN.length);
   assert.deepEqual(inMaTran('CD-6', hang), []);
   console.log(`  ${hang.length}/${MA_TRAN.length} hàng`);
+  // Biên ngưỡng (S4 lượt 1, mục trong hợp đồng AC-6): tốc độ swap-in ĐÚNG bằng swapin_mb_phut. Cờ áp lực bị bác thì
+  // lượt vừa được cấp không bị gắn nhãn dưới tải; cờ không bật thì vế swap-in vẫn gắn nhãn như cũ.
+  const BIEN = [
+    { ten: '(biên) khoá bật, cờ bị bác, swap = ngưỡng', sk: { ...KHOA, swapin_mb_phut: 5 }, swap: trangChoMb(5), mong: '—' },
+    { ten: '(biên) khoá bật, không cờ, swap = ngưỡng', sk: { ...KHOA, swapin_mb_phut: 5 }, swap: trangChoMb(5), apLuc: 1, mong: 'swapin 5.0 MB/phút' },
+  ];
+  const hangBien = [];
+  for (const h of BIEN) hangBien.push(hangMoi(h.ten, h.mong, await duoiTaiSauNhip(h)));
+  assert.deepEqual(inMaTran('CD-6 biên', hangBien), []);
+  console.log(`  biên ngưỡng: ${hangBien.length}/${BIEN.length} hàng`);
 });
+
+async function duoiTaiSauNhip(h) {
+  const { dot, k1 } = dungDot(GOI, { sucKhoe: { ...h.sk, dinh_lan_gb: { s4: 8 } } });
+  xin(dot, 'P1', 's4', k1.w, 'a');
+  const so = soMoi(MAY.mbp, { apLuc: 1 });
+  await nhip(GOI, dot, so);
+  assert.equal(chuKhoa(dot, 's4')?.phien, 'P1', `${h.ten}: s4 chưa cấp`);
+  so.apLuc = h.apLuc ?? 2;
+  for (let i = 0; i < 4; i++) {
+    so.now += PHUT;
+    so.swapins += h.swap;
+    await nhip(GOI, dot, so);
+  }
+  const luot = JSON.parse(fs.readFileSync(path.join(dot, 'do-dang-chay', 's4.json'), 'utf8'));
+  return luot.duoi_tai?.ly_do ?? '—';
+}
 
 // ── CD-7 (BO3): khoá vắng hay sai giá trị → bằng gói gốc vòng từng byte ──────────────────────────
 const coGocVong = spawnSync('git', ['cat-file', '-e', `${GOC_VONG}^{commit}`], { cwd: KIT }).status === 0;
