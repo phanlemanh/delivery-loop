@@ -5,7 +5,7 @@ slug: chan-doan-va-giam-tai-khong-oan
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: approved
+status: implemented
 design_doc: _acceptance/chan-doan-va-giam-tai-khong-oan/design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-08
