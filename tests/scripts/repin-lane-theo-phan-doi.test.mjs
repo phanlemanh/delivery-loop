@@ -165,27 +165,108 @@ function dungKho(scope = 'diff') {
   });
 }
 
-// ── PD9: evals.yaml của hồ sơ đổi → mọi eval của hồ sơ chạy (thước đổi là đầu vào) ──
+// ── PD9: bản ghi eval trong evals.yaml đổi (paths của E2) → CHỈ eval đó chạy; E1 không đổi bản ghi được giữ ──
+// (đợt studio 06–08/12: evals.yaml đổi sau lượt chấm ở 9/19 lượt ghim — sửa paths, sửa bước ui-check — mà lệnh
+// của eval máy không đổi; luật «evals.yaml đổi → chạy cả» cũ làm vị từ không giữ được gì trên dữ liệu thật)
 {
   const k = dungKho();
-  writeFileSync(path.join(k.WS, 'evals.yaml'), EVALS.replace('expected: exit 0\n    paths: ["src/b.js"]', 'expected: exit 0 (ghi lai)\n    paths: ["src/b.js"]'));
-  k.git('add', '-A'); k.git('commit', '-qm', 'sua evals');
-  k.lane();
-  check('PD9 evals.yaml doi — moi eval chay', () => {
-    const c = k.daChay();
-    for (const id of ['E1', 'E2', 'E3']) assert.ok(c.includes(id), `${id} phải chạy: ${c.join(',')}`);
+  writeFileSync(path.join(k.WS, 'evals.yaml'), EVALS.replace('paths: ["src/b.js"]', 'paths: ["src/b.js", "docs/c.md"]'));
+  k.git('add', '-A'); k.git('commit', '-qm', 'sua paths E2');
+  const r = k.lane('--write');
+  check('PD9 chieu do — ban ghi E2 doi (paths) thi E2 chay lai, ly do goi ten ban ghi', () => {
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(k.daChay().includes('E2'), `E2 phải chạy: ${k.daChay().join(',')}`);
+    assert.match(k.baoCao().split('### Re-pin').at(-1), /E2 \(bản ghi eval đổi so pin cũ\)/);
+  });
+  check('PD9b chieu im — E1 khong doi ban ghi, khong bi cham: giu', () => {
+    assert.ok(!k.daChay().includes('E1'), `E1 không được chạy: ${k.daChay().join(',')}`);
+    assert.deepEqual(Object.keys(k.dongRepin().at(-1).evals_giu || {}), ['E1']);
   });
 }
 
-// ── PD10: config.yaml đổi → mọi eval chạy ────────────────────────────────────
+// ── PD9c: eval MỚI thêm sau pin (vắng ở pin) → chạy ─────────────────────────
 {
   const k = dungKho();
-  writeFileSync(path.join(k.R, '_acceptance', 'config.yaml'), cfg('diff') + '# them dong\n');
-  k.git('add', '-A'); k.git('commit', '-qm', 'sua config');
+  writeFileSync(path.join(k.R, 'rang-e4.sh'), 'echo E4 >> "$PD_MARKER"\nexit 0\n');
+  writeFileSync(path.join(k.R, '_acceptance', 'config.yaml'), cfg('diff') + '    rang_e4: "sh rang-e4.sh"\n');
+  writeFileSync(path.join(k.WS, 'evals.yaml'), EVALS + '  - id: E4\n    criterion: AC-4\n    executor: script\n    cmd: config:executors.script.rang_e4\n    expected: exit 0\n    paths: ["src/d.js"]\n');
+  k.git('add', '-A'); k.git('commit', '-qm', 'them E4');
   k.lane();
-  check('PD10 config.yaml doi — moi eval chay', () => {
+  check('PD9c eval moi vang o pin — chay; E1, E2 van giu', () => {
+    const c = k.daChay();
+    assert.ok(c.includes('E4'), `E4 phải chạy: ${c.join(',')}`);
+    assert.ok(!c.includes('E1') && !c.includes('E2'), `E1, E2 phải giữ: ${c.join(',')}`);
+  });
+}
+
+// ── PD10: config.yaml đổi ở chỗ KHÔNG phải lệnh của hồ sơ này (khoá executors của hồ sơ khác) → giữ ──
+// (đợt studio: mỗi hồ sơ thêm khoá executors của riêng nó, nên config.yaml đổi ở gần như mọi lượt ghim)
+{
+  const k = dungKho();
+  writeFileSync(path.join(k.R, '_acceptance', 'config.yaml'), cfg('diff') + '    rang_ho_so_khac: "sh khac.sh"\n# them dong\n');
+  k.git('add', '-A'); k.git('commit', '-qm', 'sua config');
+  const r = k.lane();
+  check('PD10 chieu im — config doi ngoai lenh cua ho so: E1, E2 giu', () => {
+    assert.equal(r.status, 0, r.stderr);
+    const c = k.daChay();
+    assert.ok(!c.includes('E1') && !c.includes('E2') && c.includes('E3'), c.join(','));
+  });
+}
+
+// ── PD13: config.yaml đổi LỆNH mà eval E2 giải ra → E2 chạy, E1 giữ ─────────────
+{
+  const k = dungKho();
+  writeFileSync(path.join(k.R, '_acceptance', 'config.yaml'), cfg('diff').replace('rang_e2: "sh rang-e2.sh"', 'rang_e2: "bash rang-e2.sh"'));
+  k.git('add', '-A'); k.git('commit', '-qm', 'doi lenh E2');
+  k.lane();
+  check('PD13 chieu do — lenh da giai cua E2 doi thi E2 chay, E1 giu', () => {
+    const c = k.daChay();
+    assert.ok(c.includes('E2') && !c.includes('E1'), c.join(','));
+  });
+}
+
+// ── PD14: khoá làn đổi môi trường chạy eval (repin_ci_blank_env) → mọi eval chạy ──
+{
+  const k = dungKho();
+  writeFileSync(path.join(k.R, '_acceptance', 'config.yaml'), cfg('diff').replace('  suite_keys:', '  repin_ci_blank_env: [PD_KHONG_CO]\n  suite_keys:'));
+  k.git('add', '-A'); k.git('commit', '-qm', 'doi khoa lan');
+  const r = k.lane('--write');
+  check('PD14 chieu do — khoa lan doi moi truong chay eval thi moi eval chay', () => {
     const c = k.daChay();
     for (const id of ['E1', 'E2', 'E3']) assert.ok(c.includes(id), `${id} phải chạy: ${c.join(',')}`);
+    assert.match(k.baoCao().split('### Re-pin').at(-1), /khoá làn đổi môi trường chạy eval so pin cũ/, r.stderr);
+  });
+}
+
+// ── PD15: vật do nghi thức ký ghi vào thư mục hồ sơ (contract.md, card.html, evidence/, *.json) → giữ ──
+// (đợt studio: 19/19 lượt ghim có các tệp này đổi so pin — chính lượt ký ghi chúng sau lượt chấm)
+{
+  const k = dungKho();
+  writeFileSync(path.join(k.WS, 'contract.md'), readFileSync(path.join(k.WS, 'contract.md'), 'utf8').replace('status: signed-off', 'status: signed-off\nsigned_at: 2026-12-07'));
+  writeFileSync(path.join(k.WS, 'card.html'), '<p>the</p>\n');
+  writeFileSync(path.join(k.WS, 'luat-cham.json'), '{}\n');
+  mkdirSync(path.join(k.WS, 'evidence'), { recursive: true });
+  writeFileSync(path.join(k.WS, 'evidence', 'E1.png'), 'png');
+  k.git('add', '-A'); k.git('commit', '-qm', 'ky');
+  const r = k.lane();
+  check('PD15 chieu im — van ban va du lieu cua ho so doi: E1, E2 giu', () => {
+    assert.equal(r.status, 0, r.stderr);
+    const c = k.daChay();
+    assert.ok(!c.includes('E1') && !c.includes('E2'), c.join(','));
+  });
+}
+
+// ── PD16: MÃ trong thư mục hồ sơ đổi (rang/ không được lệnh gọi tên) → mọi eval chạy ──
+{
+  const k = dungKho();
+  mkdirSync(path.join(k.WS, 'rang'), { recursive: true });
+  writeFileSync(path.join(k.WS, 'rang', 'chung.sh'), 'exit 0\n');
+  k.git('add', '-A'); k.git('commit', '-qm', 'rang');
+  const r = k.lane('--write');
+  check('PD16 chieu do — ma trong thu muc ho so doi thi moi eval chay, goi ten tep', () => {
+    const c = k.daChay();
+    for (const id of ['E1', 'E2', 'E3']) assert.ok(c.includes(id), `${id} phải chạy: ${c.join(',')}`);
+    assert.match(k.baoCao().split('### Re-pin').at(-1), /mã trong thư mục hồ sơ đổi so pin cũ: _acceptance\/feat\/rang\/chung\.sh/, r.stderr);
   });
 }
 
