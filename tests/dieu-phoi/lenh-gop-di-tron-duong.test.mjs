@@ -205,6 +205,27 @@ function ghGia(k, sha, { ten = 'feat', nhap = false, rollup = XANH, dongThoiGian
   };
   return io;
 }
+// `gh` giả trên PATH, cho ca chạy CHÍNH dòng lệnh in ra bằng tiến trình thật: cùng hành vi với `ghGia` (PR 7 ở `sha`, nháp
+// đổi bằng `pr ready`, `pr merge` trên PR nháp thì hỏng), ghi mỗi lời gọi một dòng JSON vào `goi.jsonl`.
+function ghTrenPath(sha, { ten = 'feat', nhap = false } = {}) {
+  const d = tam('lg-ghp-');
+  const bin = path.join(d, 'bin');
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(d, 'pr.json'), JSON.stringify({ nhap }));
+  fs.writeFileSync(path.join(bin, 'gh'), `#!${process.execPath}
+const fs = require('fs'); const path = require('path');
+const d = ${JSON.stringify(d)}; const a = process.argv.slice(2);
+fs.appendFileSync(path.join(d, 'goi.jsonl'), JSON.stringify(a) + '\\n');
+const st = JSON.parse(fs.readFileSync(path.join(d, 'pr.json'), 'utf8'));
+if (a[0] === 'pr' && a[1] === 'view') { process.stdout.write(JSON.stringify({ number: 7, state: 'OPEN', isDraft: st.nhap, mergeable: 'MERGEABLE', headRefOid: ${JSON.stringify(sha)}, headRefName: ${JSON.stringify(ten)}, baseRefName: 'main', statusCheckRollup: ${JSON.stringify(XANH)} })); process.exit(0); }
+if (a[0] === 'api') { process.stdout.write('committed\\n'); process.exit(0); }
+if (a[0] === 'pr' && a[1] === 'ready') { fs.writeFileSync(path.join(d, 'pr.json'), JSON.stringify({ nhap: false })); process.exit(0); }
+if (a[0] === 'pr' && a[1] === 'merge' && st.nhap) { process.stderr.write('gh giả: PR #7 còn nháp — không gộp được\\n'); process.exit(1); }
+if (a[0] === 'run') process.stdout.write('[]');
+`, { mode: 0o755 });
+  const goi = () => (fs.existsSync(path.join(d, 'goi.jsonl')) ? fs.readFileSync(path.join(d, 'goi.jsonl'), 'utf8').split('\n').filter(Boolean).map((x) => JSON.parse(x)) : []);
+  return { d, bin, goi };
+}
 const goiPr = (io, l) => io.goi.filter((a) => a[0] === 'pr' && a[1] === l);
 const lenhGop = (sha) => ['pr', 'merge', '7', '--merge', '--match-head-commit', sha];
 // Lời gọi gh ngay trước lời gọi gộp là `gh pr ready 7`.
@@ -474,21 +495,20 @@ test('AC-5 may-thong-trong-dot', async () => {
 });
 
 test('AC-5 lenh-ke-chay', async () => {
+  // Chạy CHÍNH dòng lệnh câu từ chối in ra — đường dẫn script lẫn đối số — bằng tiến trình thật trên CÙNG kho thử: thư
+  // mục `loi/` của đợt là gói đang kiểm (đợt thật chép gói vào đó), `gh` giả đứng đầu PATH, cwd là worktree của dãy P1
+  // đang giữ khoá merge. Đo quan hệ «lệnh in ra đi tiếp được», không đo chuỗi có mặt.
   const r = await mayThong(GOI, { coDot: true });
-  const m = /dieu-phoi\.mjs ([^»]+)»/.exec(r.kq.ly_do);
+  fs.symlinkSync(path.join(GOI, 'scripts'), path.join(r.d, 'loi'));
+  const m = /chạy «(node \S+ gop [^»]+)»/.exec(r.kq.ly_do);
   assert.ok(m, `không rút được lệnh kế: ${r.kq.ly_do}`);
-  // Đối số rút được: «gop <số PR> [--slug <slug>]» — cờ lạ thì ca hỏng, không đoán nghĩa.
-  const tu = m[1].trim().split(/\s+/);
-  assert.equal(tu[0], 'gop');
-  const o = {};
-  for (let i = 2; i < tu.length; i += 2) {
-    assert.equal(tu[i], '--slug', `cờ lạ trong lệnh kế: ${tu[i]}`);
-    o.slug = tu[i + 1];
-  }
-  const io = ghGia(r.k, r.sha, { dot: r.d });
-  const kq = await chay(GOI, r.k, io, o);
-  assert.equal(kq.ma, 0, kq.nem ?? kq.kq.ly_do);
-  assert.deepEqual(goiPr(io, 'merge'), [lenhGop(r.sha)]);
+  const [node, script, ...doi] = m[1].trim().split(/\s+/);
+  assert.equal(node, 'node');
+  assert.equal(script, path.join(r.d, 'loi', 'dieu-phoi.mjs'), 'lệnh kế phải trỏ dieu-phoi.mjs trong loi/ của đợt');
+  const gh = ghTrenPath(r.sha);
+  const p = spawnSync(process.execPath, [script, ...doi], { cwd: r.k, encoding: 'utf8', timeout: 60_000, env: { ...ENV_GIT, PATH: `${gh.bin}:${process.env.PATH}` } });
+  assert.equal(p.status, 0, `lệnh kế in ra không chạy được: ${p.stdout}${p.stderr}`);
+  assert.deepEqual(gh.goi().filter((a) => a[0] === 'pr' && a[1] === 'merge'), [lenhGop(r.sha)]);
 });
 
 test('AC-5 may-thong-ngoai-dot', async () => {
@@ -500,8 +520,24 @@ test('AC-5 may-thong-ngoai-dot', async () => {
   assert.equal(ke[0][1], r.sha, 'sha trong lệnh kế phải là đầu PR');
 });
 
+// Hàng PR nháp ngoài đợt: chặn như trên, rồi chạy lệnh kế của người in ra (mỗi vế `gh …` nối bằng `&&`) trên CÙNG gh giả
+// — PR nháp mà dòng lệnh chỉ có `gh pr merge` thì gh giả hỏng như gh thật.
 async function kiemNhapMayThong(gocGoi) {
-  return loiTuChoi(await mayThong(gocGoi, { coDot: false, nhap: true }), 'PR nháp');
+  const r = await mayThong(gocGoi, { coDot: false, nhap: true });
+  const loi = loiTuChoi(r, 'PR nháp');
+  const m = /«((?:gh [^»&]+ && )*gh pr merge 7 [^»]+)»/.exec(r.kq.ly_do);
+  if (!m) return [...loi, `PR nháp: câu từ chối không gọi lệnh gộp của người: ${r.kq.ly_do}`];
+  try {
+    for (const ve of m[1].split(' && ')) {
+      const tu = ve.trim().split(/\s+/);
+      if (tu[0] !== 'gh') throw new Error(`vế lạ: ${ve}`);
+      r.io.chay('gh', tu.slice(1));
+    }
+  } catch (e) {
+    return [...loi, `lệnh kế cho PR nháp không chạy được: ${e.message}`];
+  }
+  if (JSON.stringify(goiPr(r.io, 'merge')) !== JSON.stringify([lenhGop(r.sha)])) loi.push(`PR nháp: lệnh kế không gộp đúng đầu PR: ${JSON.stringify(goiPr(r.io, 'merge'))}`);
+  return loi;
 }
 
 test('AC-5 nhap-may-thong', async () => {
@@ -540,6 +576,14 @@ test('AC-5-do san-sang-truoc-xet', async () => {
   const loi = await kiemNhapMayThong(sao);
   assert.ok(loi.includes('chuyển sẵn sàng khi lời gộp bị từ chối'), `AC-5-do: ${loi.join(' | ')}`);
   console.log('  AC-5-do: chuyển sẵn sàng khi lời gộp bị từ chối');
+});
+
+test('AC-5-do lenh-ke-nhap', async () => {
+  assert.deepEqual(await kiemNhapMayThong(GOI), [], 'đối chứng dương');
+  const sao = banSao(['scripts/gop.mjs', 'const lenh = nhap ?', 'const lenh = false ?']);
+  const loi = await kiemNhapMayThong(sao);
+  assert.ok(loi.some((x) => x.startsWith('lệnh kế cho PR nháp không chạy được: gh giả: PR #7 còn nháp — không gộp được')), `AC-5-do: ${loi.join(' | ')}`);
+  console.log('  AC-5-do: lệnh kế cho PR nháp không chạy được');
 });
 
 // ── AC-6 — PR nháp máy mở, hồ sơ đã thông: chuyển sẵn sàng rồi gộp ────────────────────────────────────────────────
