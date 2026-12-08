@@ -2189,6 +2189,7 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `han_muc` (dieu-phoi.config.json) | — | Khai báo của kho | Ngưỡng hạn mức (báo trước, bàn giao) của đợt. |
 | `gop_khong_chay_lai_ci` (dieu-phoi.config.json) | — | Chính sách rủi ro | Gộp PR không trùng tệp với nhánh chính mà không chạy lại CI. |
 | `chuyen_gop` (dieu-phoi.config.json) | — | Chính sách rủi ro | Chuyến gộp: gom PR đã đạt bằng chứng trong một cửa sổ, kiểm một lần trên ngọn. |
+| `ghim_lai_chi_dau_hang_gop` (dieu-phoi.config.json) | — | Chính sách rủi ro | Hàng đã ký chỉ được cấp lượt ghim lại khi đứng đầu hàng gộp, rồi gộp ngay sau lượt ghim. |
 | `auto_merge` (dieu-khien.json) | `tu_merge` | Người quyết | Quyền tự gộp của đợt — chủ kho trả ở thẻ khởi tạo; lệnh pha ghi, lệnh gộp đọc. |
 <!-- GUIDE-SO-KHOA>>> -->
 

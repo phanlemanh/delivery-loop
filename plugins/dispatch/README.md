@@ -268,6 +268,18 @@ CI theo lệ của kho, chạy lại · 1 = chặn (PR nháp, hồ sơ chưa ký
 `hang-moi`) theo mục «Cách xin tài nguyên» của `LUAT.md` của đợt. Yêu cầu `can-nguoi` chưa trả lời hiện ở danh
 sách chờ người của bảng đợt và được lệnh đếm tính một lần.
 
+**Ghim lại ngay trước khi gộp** (hạt giống `docs/plans/2026-12-08-hat-giong-ghim-ngay-truoc-gop.md`): kho khai
+`"ghim_lai_chi_dau_hang_gop": true` trong `dieu-phoi.config.json` của gói đợt (vắng = tắt, như bản mẫu) → bộ phát lịch
+chỉ cấp đơn `ghim-lai` cho dãy đứng đầu hàng gộp. Đầu hàng gộp là dãy đang giữ khoá `merge`; không ai giữ thì là dãy có đơn
+`merge` đứng trước theo thứ tự cấp (`thu-tu-gop` của giám sát, rồi mốc, rồi giờ xin). Đơn ghim của dãy đầu hàng đứng trước
+mọi đơn `s4`. Đơn của dãy khác ở lại hàng chờ, cột «Chờ» của bảng đợt và sự kiện `thieu-cho` nói lý do một dòng. `xin
+ghim-lai` của dãy không giữ `merge` và không có đơn `merge` thoát 1. Đơn ghim cho hồ sơ đã gộp không bị giữ. Hàng đã ký vì
+thế không ghim lại mỗi lần nhánh chính dời: nó ghim một lần, khi tới lượt gộp, giữ khoá `merge` suốt lượt ghim rồi gộp
+ngay. Một đợt bảy hàng đo 06–08/12 có 13 lượt ghim sau ký, tổng 693′; luật này giữ lại nhiều nhất 5 lượt.
+Lệnh ghim bọc qua `scripts/ve-sinh-ghim.mjs` (luật mẫu ghi đủ dòng lệnh). Trước lượt ghim nó xoá `.next` git không theo
+dõi và cất tạm `.env*` git không theo dõi ra ngoài worktree, rồi trả lại sau. Lượt ghim trước đỏ thì nó chạy lẻ từng lệnh
+đỏ trước, còn đỏ thì không ghim cả bộ. Hook chặn S4 vẫn nhận ra lệnh ghim nằm bên trong lớp bọc này.
+
 **Chuyến gộp** (hồ sơ `chuyen-gop`, thí điểm «trợ lý quyết định»): kho khai `"chuyen_gop": {"bat": true,
 "cua_so_phut": 60, "lenh_kiem": "<lệnh kiểm của kho>"}` trong `dieu-phoi.config.json` → thợ giữ khoá `merge` chạy
 `node <thư mục đợt>/loi/dieu-phoi.mjs chuyen <số PR>,<số PR>,…`. Lệnh gom các PR đã đạt bằng chứng (mở, không nháp, CI

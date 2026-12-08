@@ -6,6 +6,9 @@ import path from 'node:path';
 
 // Khoá = tên script bỏ đuôi .mjs/.js/.cjs.
 export const BANG_BASH = { 'repin-lane': 's4', 's4-args': 's4', 'duong-nen': 'duong-nen' };
+// Script node của gói bọc một lệnh khác sau `--`: lệnh thật là phần sau `--`. `ve-sinh-ghim.mjs` (hạt giống
+// ghim-ngay-truoc-gop) bọc lệnh ghim — không xét phần sau thì hook mất răng với lệnh ghim đã vệ sinh.
+const BOC_NODE = new Set(['giu-nhip.mjs', 've-sinh-ghim.mjs']);
 
 // Vỏ bọc: lệnh đứng trước và chạy lệnh thật. `giaTri` = cờ ăn từ kế; `viTri` = số đối số vị trí bắt buộc
 // trước lệnh thật (thời lượng của timeout). Nguồn: GNU coreutils timeout(1), nice(1); BSD caffeinate(8);
@@ -152,7 +155,7 @@ function phanLoaiTu(tu, bang, sau) {
     }
     if (j >= tu.length) return null;
     const script = tu[j];
-    if (path.basename(script) === 'giu-nhip.mjs') {
+    if (BOC_NODE.has(path.basename(script))) {
       const ngan = tu.indexOf('--', j + 1);
       return ngan === -1 ? null : phanLoaiTu(tu.slice(ngan + 1), bang, sau + 1);
     }
