@@ -121,6 +121,7 @@ feature_loop:              # (feature-loop) khoá rút từ sổ khoá — scrip
 #   model_carry_cmd: "<lệnh>"  # in dấu vân tay môi trường model; có thì eval model dùng lại theo băm đầu vào
 #   repin_budget_min: 80     # trần phút của làn ghim lại
 #   repin_cost_cmd: "<lệnh>"  # in một số tăng theo chi phí
+#   repin_scope: diff         # làn ghim lại chỉ chạy lại eval có paths giao phần đổi; --tron-bo chạy trọn
 #   repin_ci_blank_env: [KEY]  # suite chạy với các biến này rỗng (như CI)
 #   red_on_base: true        # chính sách: nhận nhãn «đỏ sẵn trên nền» khi nhánh chính đã ghi cùng chỗ đỏ
   route_out_of_contract: true  # máy bật sẵn: máy tự định tuyến mục ngoài hợp đồng nó đề xuất; xoá dòng là tắt

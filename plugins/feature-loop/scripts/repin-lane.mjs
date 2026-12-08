@@ -12,7 +12,12 @@
 //
 //   node repin-lane.mjs --root <repo> --slug <s> [--slug <s2> ...]
 //        [--reason "<lý do 1 dòng>"] [--run-id <id>] [--ag-root <path>]
-//        [--write] [--allow-dirty] [--tung-ho-so]
+//        [--write] [--allow-dirty] [--tung-ho-so] [--tron-bo]
+//
+// --tron-bo (hạt giống ghim-lai-theo-phan-doi): đường thoát chạy trọn khi kho khai feature_loop.repin_scope: diff.
+//   Khoá ấy bật: suite chung vẫn chạy MỘT lần; eval máy chỉ chạy lại khi `paths` (hay tệp lệnh gọi tên) giao phần đổi
+//   từ verified_commit cũ — vị từ một nguồn ở lib/ghim-theo-phan-doi.mjs; eval khác giữ mã đạt ở pin cũ, dòng repin
+//   mang `pham_vi: "phan-doi"` + `evals_giu`, mục Re-pin nêu eval giữ từ đâu và eval chạy lại vì tệp nào.
 //
 // --tung-ho-so (hồ sơ ho-so-da-ky-giu-tuoi): suite chung vẫn chạy MỘT lần; suite đỏ → không hồ sơ nào được
 //   ghim (thoát 1, «suite chung đỏ — không ghim hồ sơ nào»); suite xanh → mỗi hồ sơ tự quyết: mọi eval đạt
@@ -46,15 +51,17 @@ import { docKhoa, doChiPhi, dungTongKet } from './lib/lan-khoa.mjs';
 import { coChayLai, rutTenCa } from './lib/chay-lai.mjs';
 // Hồ sơ eval-goi-model-that-khong-chay (hàng G3): dùng lại eval model thật khi băm đầu vào không đổi.
 import { chayVanTay, tepGoiTen, coBienShell, bamDauVao, chonNguon, phatHienLech, docRunLog, LY_DO_CHAY, TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
+// Hạt giống ghim-lai-theo-phan-doi: vị từ giữ/chạy lại một nguồn.
+import { keHoachGhim, ketQuaTaiPin, vanTayMoiTruong } from './lib/ghim-theo-phan-doi.mjs';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const KNOWN = new Set(['root', 'slug', 'reason', 'run-id', 'ag-root', 'write', 'allow-dirty', 'skip-unchanged', 'tran-phut', 'chay-lai-model', 'tung-ho-so']);
+const KNOWN = new Set(['root', 'slug', 'reason', 'run-id', 'ag-root', 'write', 'allow-dirty', 'skip-unchanged', 'tran-phut', 'chay-lai-model', 'tung-ho-so', 'tron-bo']);
 // Đồng hồ trần (AC-2) tính từ lúc làn KHỞI ĐỘNG, không từ suite đầu.
 const tKhoiDong = Date.now();
-const BOOL = new Set(['write', 'allow-dirty', 'skip-unchanged', 'chay-lai-model', 'tung-ho-so']);
+const BOOL = new Set(['write', 'allow-dirty', 'skip-unchanged', 'chay-lai-model', 'tung-ho-so', 'tron-bo']);
 
-function usage(msg) { console.error(`repin-lane: ${msg}\nusage: repin-lane.mjs --root <repo> --slug <s> [--slug <s2> ...] [--reason "<lý do>"] [--run-id <id>] [--ag-root <path>] [--write] [--allow-dirty] [--skip-unchanged] [--tran-phut <phút>] [--chay-lai-model] [--tung-ho-so]`); process.exit(3); }
+function usage(msg) { console.error(`repin-lane: ${msg}\nusage: repin-lane.mjs --root <repo> --slug <s> [--slug <s2> ...] [--reason "<lý do>"] [--run-id <id>] [--ag-root <path>] [--write] [--allow-dirty] [--skip-unchanged] [--tran-phut <phút>] [--chay-lai-model] [--tung-ho-so] [--tron-bo]`); process.exit(3); }
 function die(msg) { console.error(`repin-lane: ${msg}`); process.exit(2); }
 // Thoát SAU khi stdout đã xả (hồ sơ xa-stdout-truoc-khi-thoat): JSON làn đỏ in mọi slug, vượt bộ đệm
 // pipe (65 536 byte trên macOS) từ vài chục slug; process.exit ngay thì phần sau mất im lặng. Lần ghi
@@ -312,6 +319,50 @@ for (const s of perSlug) {
   // không chạy ở đây hôm nay; giữ để một bên gọi tương lai không lách qua
   // lặng lẽ — cùng nếp fail-closed với bên đọc.
   if (khongDoiChieuDuoc.length) die(`${s.slug}: eval ${khongDoiChieuDuoc.join(', ')} khai không-chạy mà không đọc được báo cáo đã ký để đối chiếu vế hai — làn không ghi gì; khôi phục evidence-report.md rồi chạy làn mới`);
+}
+
+// ── Ghim lại theo phần đổi (hạt giống ghim-lai-theo-phan-doi) ─────────────────────────────────────────
+// Khoá vắng / full, hoặc --tron-bo → không tính gì ở đây; làn y như trước. Bật: mỗi hồ sơ nhận một kế hoạch từ vị từ
+// một nguồn (keHoachGhim). Phần đổi tính THÔ so verified_commit cũ (cây làm việc tính luôn, không loại _acceptance/ hay
+// t1_skip_globs — `paths` của eval có thể trỏ chính răng hay tài liệu nó đo), --no-renames để cả tên cũ lẫn tên mới vào.
+// Bản của hồ sơ ở pin cũ, giải cùng cách với HEAD (cmd qua config.yaml CỦA PIN). Đọc hỏng bất kỳ vế nào → null
+// (vị từ chạy cả hồ sơ, lý do «pin cũ không giải được»). Không die: pin cũ là quá khứ, làn không sửa được nó.
+function banTaiPin(vc, tienTo, slug) {
+  const doc = (rel) => { const r = spawnSync('git', ['-C', root, 'show', `${vc}:${tienTo}${rel}`], { encoding: 'utf8', maxBuffer: 1 << 26 }); return r.status === 0 ? r.stdout : null; };
+  const cfgCu = doc('_acceptance/config.yaml');
+  const evalsTextCu = doc(`_acceptance/${slug}/evals.yaml`);
+  if (cfgCu === null || evalsTextCu === null) return null;
+  try {
+    const { byId, errs } = expectedExits(evalsTextCu);
+    if (errs.length) return null;
+    const evalsCu = parseEvals(evalsTextCu, ['executor', 'cmd', 'status', 'criterion']).filter(e => core.isRepinMachineEval(e)).map(e => {
+      let cmd = String(e.cmd || '').trim();
+      if (cmd.startsWith('config:')) cmd = core.resolveConfigKey(cfgCu, cmd.slice('config:'.length)) || `(không giải được ${cmd})`;
+      return { id: e.id, cmd, expected: byId.get(e.id) || 0 };
+    });
+    return { evals: evalsCu, evalsText: evalsTextCu, moiTruong: vanTayMoiTruong(docKhoa(cfgCu, core)) };
+  } catch { return null; }
+}
+const theoPhanDoi = khoa.repin_scope === 'diff' && !flags['tron-bo'];
+if (khoa.repin_scope === 'diff' && flags['tron-bo']) log('--tron-bo: feature_loop.repin_scope: diff bị bỏ qua ở lượt này — mọi eval máy chạy lại');
+const keHoach = new Map(); // slug → { vc, theoEval: Map(id → {giu, exit?, tu?, lyDo?}) }
+if (theoPhanDoi) {
+  const tienTo = gitRaw('rev-parse', '--show-prefix').trim();
+  const cay = typeof core.dungCayPaths === 'function' ? cayHead() : null;
+  const moiTruong = vanTayMoiTruong(khoa);
+  for (const s of perSlug) {
+    const vc = (s.report.match(/^verified_commit\s*:\s*(\S+)/m) || [])[1];
+    const coPin = vc && spawnSync('git', ['-C', root, 'cat-file', '-e', `${vc}^{commit}`], { stdio: 'ignore' }).status === 0;
+    const doi = !coPin || !cay ? null : gitRaw(...GIT_TEN_THAT, 'diff', '--name-only', '--no-renames', vc, '--').split('\n').filter(Boolean)
+      .map(f => (tienTo && f.startsWith(tienTo) ? f.slice(tienTo.length) : f));
+    const rl = path.join(s.ws, 'run-log.jsonl');
+    const ketQuaCu = coPin ? ketQuaTaiPin({ runLog: fs.existsSync(rl) ? fs.readFileSync(rl, 'utf8') : '', report: s.report, vc, core }) : new Map();
+    const truoc = coPin ? banTaiPin(vc, tienTo, s.slug) : null;
+    const theoEval = keHoachGhim({ slug: s.slug, evals: s.evals, evalsText: s.evalsText, truoc, moiTruong, doi, cay: cay || { tep: new Set() }, core, suiteCmds, ketQuaCu, tepGoiTen, coBienShell });
+    keHoach.set(s.slug, { vc, theoEval });
+    const giu = s.evals.filter(e => theoEval.get(e.id) && theoEval.get(e.id).giu).map(e => e.id);
+    log(`${s.slug}: theo phần đổi từ ${vc ? vc.slice(0, 7) : '(không pin)'} — giữ ${giu.length}/${s.evals.length} eval máy${giu.length ? ` (${giu.join(', ')})` : ''}`);
+  }
 }
 
 // ── chạy: một lệnh trùng chỉ chạy MỘT lần (dedupe cmd như S4) ─────────────
@@ -685,6 +736,15 @@ const henTran = hanMs == null ? null : setTimeout(() => {
 const suitesExit = await runSuites(suiteCmds);
 for (const s of perSlug) for (const e of s.evals) {
   const nhan = `${s.slug} ${e.id}`;
+  const kh = keHoach.has(s.slug) ? keHoach.get(s.slug).theoEval.get(e.id) : null;
+  if (kh && kh.giu) {
+    e.exit = kh.exit;
+    e.giu = { tu: kh.tu, pin_cu: keHoach.get(s.slug).vc };
+    daXong.add(nhan);
+    log(`${nhan}: giữ theo phần đổi — paths không giao phần đổi từ ${e.giu.pin_cu.slice(0, 7)}, exit ${e.exit} từ ${e.giu.tu}`);
+    continue;
+  }
+  if (kh) e.chayVi = kh.lyDo;
   const muc = dungLai.get(`${s.slug}/${e.id}`);
   if (muc) {
     // Thứ tự: lý do điều kiện → lệnh đã chạy ở lượt này (đã trả tiền rồi) → lý do nguồn → dùng lại.
@@ -715,6 +775,12 @@ const cham = soChup(anhTruoc, chup(root, daThong));
 const wallS = Math.round((Date.now() - tBatDau) / 100) / 10;
 const soLenh = results.size;
 log(`chụp ${daThong.length} hồ sơ đã thông Cổng Bằng chứng (${anhTruoc.size} tệp) trước suite · sau eval: ${cham.length} tệp bị chạm`);
+
+// Eval giữ theo phần đổi của một hồ sơ → { Eid: { tu, pin_cu } }, hoặc null khi không có.
+function giuCua(s) {
+  const g = Object.fromEntries(s.evals.filter(e => e.giu).map(e => [e.id, e.giu]));
+  return Object.keys(g).length ? g : null;
+}
 
 // Ba khoá dùng lại của một hồ sơ, luật hiện diện (rỗng → vắng hẳn), thứ tự cố định theo khuôn REPIN-TEMPLATE.
 function dungLaiCua(s) {
@@ -830,6 +896,9 @@ for (const s of perSlug) {
     chapChon.length ? { chap_chon: chapChon } : {},
     envCi ? { suites_env: 'ci' } : {},
     dungLaiCua(s),
+    // Hạt giống ghim-lai-theo-phan-doi — luật hiện diện: khoá vắng / --tron-bo thì cả hai khoá VẮNG HẲN.
+    keHoach.has(s.slug) ? { pham_vi: 'phan-doi' } : {},
+    giuCua(s) ? { evals_giu: giuCua(s) } : {},
     // Nhãn «đỏ sẵn trên nền» — luật hiện diện: không nhãn thì VẮNG HẲN (bên đọc cũ lọc theo `kind`, nên khoá
     // lạ này với mã eval ≠ 0 vẫn là VIOLATION ở bản kit cũ — đóng kín về phía đỏ).
     nhanCua.has(s.slug) ? { do_san: nhanCua.get(s.slug).do_san } : {},
@@ -856,12 +925,17 @@ for (const s of perSlug) {
   const dl = dungLaiCua(s);
   const veDungLai = dl.evals_carry ? ` · dùng lại theo băm đầu vào (không gọi model): ${Object.entries(dl.evals_carry).map(([id, r]) => `${id}←${r}`).join(', ')}` : '';
   const veLech = dl.carry_lech ? ` · cùng băm mà kết quả khác (carry_lech): ${dl.carry_lech.join(', ')}` : '';
+  const gs = giuCua(s);
+  const veGiu = gs ? ` · giữ theo phần đổi từ ${Object.values(gs)[0].pin_cu.slice(0, 7)} (paths không giao phần đổi, không chạy lại): ${Object.entries(gs).map(([id, g]) => `${id}←${g.tu}`).join(', ')}` : '';
+  const chayLaiPd = s.evals.filter(e => e.chayVi);
+  const veChayLaiPd = keHoach.has(s.slug) && chayLaiPd.length ? ` · chạy lại theo phần đổi: ${chayLaiPd.map(e => `${e.id} (${e.chayVi})`).join(', ')}` : '';
   const veDoSan = nhanCua.has(s.slug) ? ` · đỏ sẵn trên nền: ${Object.entries(nhanCua.get(s.slug).do_san).map(([id, d]) => `${id}←${d.run_id}`).join(', ')}` : '';
-  const section = `### Re-pin lần ${n} — ${day}, do ${reason}\nrun_id: ${runId}\nsha: ${sha} · suites: ${suiteCmds.length} lệnh exit 0 · evals: ${dat}/${s.evals.length} eval máy đạt kỳ vọng${veGioiHan}${veHet}${veBoQua}${veThayBoi}${veNgoaiMay}${veCham}${veAcKhong}${veChapChon}${veEnvCi}${veDungLai}${veLech}${veDoSan}\n`;
+  const section = `### Re-pin lần ${n} — ${day}, do ${reason}\nrun_id: ${runId}\nsha: ${sha} · suites: ${suiteCmds.length} lệnh exit 0 · evals: ${dat}/${s.evals.length} eval máy đạt kỳ vọng${veGioiHan}${veHet}${veBoQua}${veThayBoi}${veNgoaiMay}${veCham}${veAcKhong}${veChapChon}${veEnvCi}${veDungLai}${veLech}${veDoSan}${veGiu}${veChayLaiPd}\n`;
   // `line` giữ CHỖ trong thứ tự khoá cũ (stdout là mặt máy — AC-7 so từng byte); gán sau khi có tổng kết.
   lineObjs.set(s.slug, lineObj);
   out.slugs[s.slug] = Object.assign({ evals_exit: evalsExit, line: null, section, lech: s.evals.filter(e => e.exit !== e.expected && !(e.expected !== 0 && e.exit === 0)) },
     dl.evals_carry ? { evals_carry: dl.evals_carry } : {},
+    giuCua(s) ? { evals_giu: giuCua(s) } : {},
     nhanCua.has(s.slug) ? { do_san: nhanCua.get(s.slug).do_san } : {},
     tungHoSo ? { ket_cuc: (redChung || doSlug.has(s.slug)) ? 'do' : 'ghim' } : {});
 }
