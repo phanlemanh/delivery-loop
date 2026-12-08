@@ -1,0 +1,27 @@
+{
+  "feature_plain": "Kho tiêu thụ nhận một bản kit mới có số, ghi chú nâng cấp và một thẻ để cài. Bản này mang lưới kiểm trước mỗi lần đẩy, bản vá chẩn đoán đợt, bản vá ảnh giao diện, cùng ba tính năng điều phối mà onehub-inventory đang chờ: ghim lại ngay trước gộp, ghim lại theo phần đổi, máy chấm phụ.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ đặt cùng một số mới cho năm gói lõi của kit, và mô tả của gói nói rõ người cài nhận được gì ở số ấy (AC-1 — số khớp nhau)."},
+    {"id": "AC-2", "p": "Sẽ chỉ cắt mốc khi toàn bộ bộ test của kit xanh trên đúng commit được chấm (AC-2 — bộ test xanh)."},
+    {"id": "AC-3", "p": "Sẽ kể đúng ba hồ sơ đã ký kể từ bản 3.6.0 — không sót, không thừa — trong ghi chú phát hành (AC-3 — cửa sổ hồ sơ)."},
+    {"id": "AC-5", "p": "Sẽ để hai gói phụ (lộ trình, tri thức) chỉ đổi đúng con số phiên bản, không đổi gì khác (AC-5 — gói chỉ đổi số)."},
+    {"id": "AC-6", "p": "Sẽ báo cho kho tiêu thụ chính xác những tệp nào phải chép lại vào CI của kho (AC-6 — lớp chép CI)."},
+    {"id": "AC-7", "p": "Sẽ làm mới bằng chứng của mọi hồ sơ đã ký bị số mới làm cũ, để kho không gặp cổng đỏ vì bằng chứng lỗi thời (AC-7 — chiến dịch ghim lại)."},
+    {"id": "AC-8", "p": "Sẽ viết ghi chú phát hành đúng chữ của từng hồ sơ, nói thẳng ba PR gộp không qua lượt chấm, và dặn kho nâng kit trước rồi mới bật khoá mới (AC-8 — ghi chú nhận)."},
+    {"id": "AC-9", "p": "Sẽ thử cài đúng bản mới và chỉ cắt mốc khi bản cài khớp số đã đặt (AC-9 — bản cài khớp thẻ)."},
+    {"id": "AC-10", "p": "Sẽ chạy phép kiểm «mọi hạt giống ý tưởng đều có hồ sơ trỏ tới» ở máy trước khi mời ký (AC-10 — hạt giống có chủ)."}
+  ],
+  "wont_do": [
+    {"id": "AC-4", "p": "Sẽ KHÔNG đụng gói vẽ sơ đồ: không một dòng đổi, giữ nguyên số (AC-4 — gói giữ số)."},
+    {"id": "OOS-1", "p": "KHÔNG sửa cách kit chạy cổng hay đóng gói trong vòng này; bản vá dừng máy phụ đi PR riêng của nó và chỉ vào mốc khi đã gộp."},
+    {"id": "OOS-2", "p": "KHÔNG dựng hồ sơ chấm bù cho ba PR đã gộp không hồ sơ — ghi chú nói thẳng mức tin của chúng."},
+    {"id": "OOS-3", "p": "KHÔNG cài bản mới lên kho tiêu thụ nào, không sửa cấu hình của onehub-inventory — việc của phiên nâng kit bên ấy, sau khi có thẻ."},
+    {"id": "OOS-4", "p": "KHÔNG đổi thẻ kit đang ghim trên máy làm kit — chỉ làm khi chủ kho nói."},
+    {"id": "OOS-5", "p": "KHÔNG sửa ghi chú phát hành của các bản 3.6.0 trở về trước."},
+    {"id": "OOS-6", "p": "KHÔNG sửa hồ sơ đã ký nào, ngoài phần sổ chạy và báo cáo mà bước làm mới bằng chứng tự ghi."}
+  ],
+  "scope_plain": "Mốc phát hành chỉ đóng gói và đưa đi thứ đã gộp; mọi thay đổi hành vi, mọi lần nâng kho tiêu thụ đều nằm ngoài vòng này:",
+  "coverage_plain": [
+    {"i": 0, "p": "Phủ theo hai trục đã dùng ở mọi mốc trước: vật của một lần cắt số (số, mô tả, gói đổi/giữ, tệp chép CI, bản cài khớp thẻ — AC-1, AC-3 … AC-6, AC-9) và hành trình hồ sơ (bộ test xanh, làm mới bằng chứng, ghi chú nhận, hạt giống có chủ — AC-2, AC-7, AC-8, AC-10). Ô mới của mốc này: ba PR gộp không hồ sơ — ghi chú phải nói thẳng chúng không có lượt chấm (AC-8)."}
+  ]
+}
