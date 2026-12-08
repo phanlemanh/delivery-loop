@@ -1,8 +1,22 @@
 import { NHIP } from './cau-hinh.mjs';
 import { khopMot } from './glob.mjs';
 import { CAU_DA_GHI, LOI_GUI_LAI } from './cua-tin-hieu.mjs';
+import { docJson } from './dot.mjs';
 
 const MOT_NGAY_MS = NHIP.motNgayMs;
+
+// Hồ sơ chan-doan-va-giam-tai-khong-oan (BO1, BO2): yêu cầu `can-nguoi` là việc của chủ kho — giám sát không trả lời
+// nó bằng tệp, nên nó không phải việc chờ máy. Lệnh `yeu-cau can-nguoi` in câu dưới làm dòng hai.
+export const CAU_KHONG_CHO_TRA_LOI = 'không chờ tệp trả lời: chủ kho trả lời câu cần-người trong phiên của dãy — đừng giăng lệnh chờ, đi tiếp việc khác hoặc dừng ở cổng.';
+
+// Tệp yêu cầu ở `p` có chờ máy trả lời không. Đọc không được (tệp hỏng) thì vẫn tính là chờ, như trước.
+export function choMayTraLoi(p) {
+  try {
+    return docJson(p, null)?.loai !== 'can-nguoi';
+  } catch {
+    return true;
+  }
+}
 
 export function xetYeuCau(yc, nguCanh, cfg) {
   switch (yc.loai) {
