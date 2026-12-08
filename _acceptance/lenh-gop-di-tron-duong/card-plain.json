@@ -1,0 +1,35 @@
+{
+  "feature_plain": "Trong một đợt Điều phối – Thợ, lệnh gộp không còn để giám sát hay thợ kẹt ở lối cụt. Mỗi lần giám sát gộp một PR ngoài hàng đều để lại dấu dùng quyền kèm cách hoàn lại, và báo cáo đợt đếm được lần ấy. Mỗi lần lệnh không gộp được thì nó nói đúng một lệnh kế tiếp.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ gộp PR ngoài hàng khi bản uỷ quyền của kho giao quyền gộp, ghi dấu dùng quyền kèm cách hoàn lại trước khi bấm gộp, và báo cáo đợt đếm lần ấy."},
+    {"id": "AC-2", "p": "Sẽ vẫn gộp PR ngoài hàng ở kho chưa có bản uỷ quyền như hôm nay, nhưng ghi dấu «ô tự gộp» trước khi bấm, và báo cáo đợt đếm lần ấy."},
+    {"id": "AC-6", "p": "Sẽ tự chuyển PR nháp do máy mở sang sẵn sàng ngay trước khi gộp, khi hồ sơ đã ký hoặc máy đã thông. Chạy chế độ chỉ xét thì chỉ báo, không chuyển."},
+    {"id": "AC-8", "p": "Sẽ đọc báo cáo của đợt cũ ra y hệt bản trước, và lối gộp theo quyền cũ ghi sổ đúng khuôn cũ."}
+  ],
+  "wont_do": [
+    {"id": "AC-3", "p": "Chặn gộp PR ngoài hàng khi bản uỷ quyền không giao quyền gộp, hỏng khuôn hoặc đọc lỗi. Khi ấy bấm gộp là việc của người, và lệnh không để dấu nào."},
+    {"id": "AC-4", "p": "Sẽ KHÔNG ghi dấu dùng quyền khi lệnh không đi tới bước bấm gộp. Sổ hỏng thì lệnh dừng và không gộp."},
+    {"id": "AC-5", "p": "Sẽ KHÔNG gộp theo lời ký khi hồ sơ chỉ được máy thông qua, nhưng câu từ chối nay chỉ đúng một lệnh kế, và chạy lệnh ấy thì gộp được."},
+    {"id": "AC-7", "p": "Chặn PR nháp khi hồ sơ chưa ký hoặc chưa thông, khi người đã chuyển PR về nháp để giữ lại, khi không đọc được lịch sử PR, hoặc khi PR ngoài hàng còn nháp. Mỗi câu chặn nói rõ vì sao."},
+    {"id": "OOS-1", "p": "Lệnh gộp nhiều PR một lượt vẫn để PR nháp ra ngoài. Chưa ai phải lách tay ở lối ấy."},
+    {"id": "OOS-2", "p": "Thẻ Cổng Bằng chứng không hiện lần gộp ngoài hàng, vì PR ngoài hàng không có hồ sơ để thẻ đọc."},
+    {"id": "OOS-3", "p": "Không sửa bước mở PR cuối vòng. Lệnh gộp tự chuyển sẵn sàng thay cho bước ấy."},
+    {"id": "OOS-4", "p": "Không đụng mục «Quyền của giám sát» trong luật mẫu của đợt, vì mục ấy thuộc hàng DP11."},
+    {"id": "OOS-5", "p": "Không đổi số phiên bản và không ghim lại hồ sơ cũ (luật riêng của đợt)."}
+  ],
+  "scope_plain": "Năm thứ cố ý để ngoài vòng này:",
+  "coverage_plain": [
+    {"i": 0, "p": "Bảng dưới kê trước mọi ô của bốn lối gộp × PR sẵn sàng hay nháp × trạng thái hồ sơ. Mỗi ô ghi tiêu chí đo nó, hoặc ghi «hành vi cũ» khi vòng này không đổi ô ấy."},
+    {"i": 14, "p": "Lối ngoài hàng được đo trên cả bốn trạng thái bản uỷ quyền: giao quyền gộp (AC-1), không giao hoặc hỏng (AC-3), và chưa có tệp (AC-2)."},
+    {"i": 15, "p": "Mọi kết cục đều có tiêu chí đo: gộp, chặn, chỉ xét, sổ hỏng, và không đọc được lịch sử PR."},
+    {"i": 16, "p": "Đọc cũ (AC-8): báo cáo của đợt cũ ra y hệt bản trước, và sổ của lối cũ giữ khuôn cũ."},
+    {"i": 17, "p": "Báo cáo đợt đếm lần gộp ngoài hàng ở cả kho có bản uỷ quyền (AC-1) lẫn kho chưa có tệp (AC-2)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Việc tự chuyển PR nháp rồi gộp từng được ghi là máy tự quyết. Nhưng người có thể chuyển PR về nháp để giữ nó lại, và vật đã vào nhánh chính thì khó đảo. Đã xử lý: việc này thành câu hỏi Hỏi-2 cho chủ kho, khuyến nghị chỉ tự chuyển PR do máy mở. Thêm tiêu chí và ca đo cho PR người đang giữ."},
+    {"i": 1, "p": "Căn cứ xếp hạng T2 (không cần duyệt kế hoạch riêng) từng trích nhầm câu. Đã xử lý: nay trích đúng luật xếp hạng theo đường dẫn tệp. Dòng «chỉ một lối» cho việc không sửa bước mở PR được đổi thành «hai cách đều đảo được, máy chọn»."},
+    {"i": 2, "p": "Ở kho chưa có bản uỷ quyền, không ca nào đo báo cáo đợt có đếm lần gộp hay không, mà cơn đau gốc nằm đúng ở ca ấy. Đã xử lý: thêm vế đếm, và thêm một bản lỗi cố ý phải bị bắt."},
+    {"i": 3, "p": "Độ phủ chỉ kê từng trục rời nên lọt hai ô. Ô thứ nhất: PR nháp đi lối lời ký với hồ sơ máy thông có thể bị chuyển sẵn sàng rồi mới bị từ chối. Ô thứ hai: PR nháp đi lối theo quyền chưa được đo. Đã xử lý: kê đủ ma trận, và chỉ chuyển sẵn sàng ngay trước khi bấm gộp."},
+    {"i": 4, "p": "Vài phép đo còn yếu: không ghim câu chặn, sổ đời cũ có thể viết tay, và chỉ kiểm câu có in lệnh kế chứ không chạy thử lệnh ấy. Đã xử lý: ghim mã và câu, cho chính bản cũ ghi sổ, và chạy lệnh kế trên cùng kho thử."}
+  ]
+}

@@ -1,0 +1,124 @@
+schema_version: 1
+feature_slug: lenh-gop-di-tron-duong
+# Một tệp ca mới (tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs), tên ca mở đầu bằng mã tiêu chí («AC-1 …» đo AC-1).
+# Kho thử do mã sinh trong lượt: origin trần + bản clone (git thật), đợt dựng trong kho thử, chỉ `gh` là giả (ghi mọi lời
+# gọi, chụp số dòng dung-quyen lúc nhận `pr merge`). `rang/chay.sh AC-n` chạy đúng các ca của tiêu chí và ĐÒI từng tên ca
+# có dòng «ok» — mẫu lọc không khớp ca nào thì thoát 1. Mỗi ca «-do» chạy CHÍNH hàm kiểm trên bản sao TRỌN
+# `plugins/dispatch` bị tiêm, sau khi bản lành xanh trên cùng loại kho thử, kiểm bước tiêm đã đổi tệp, và ghim thông điệp
+# của đúng lỗi được tiêm. Ca AC-8 dựng bản gói cũ bằng `git archive <gốc vòng> plugins/dispatch` (trọn thư mục).
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/lenh-gop-di-tron-duong/rang/chay.sh AC-1
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/uy-quyen.mjs, plugins/dispatch/scripts/dem.mjs, tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs, _acceptance/lenh-gop-di-tron-duong/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-1 co-uy-quyen" (kho thử có bản uỷ quyền nhận merge ở origin/main: đúng một lời gọi
+      `gh pr merge 7 --merge --match-head-commit <sha>`; số dòng dung-quyen gh giả chụp lúc nhận merge = 1; dòng mang quyen
+      merge, viec chứa «PR ngoài hàng #7», duong_dao chứa «git revert -m 1», sha_uy_quyen = rev-parse origin/main của kho thử,
+      can_cu ban-uy-quyen, can_phan false; chỉ số dòng dung-quyen trong sổ nhỏ hơn chỉ số dòng gop của lần ấy; `dem --json`
+      có dung_quyen.theo_quyen.merge = 1) và "AC-1-do bo-ghi-dung-quyen"; «# fail 0». Chiều đỏ: bản sao gói bỏ lời gọi
+      ghiDungQuyen ở lối ngoài hàng → ca đỏ với thông điệp «gộp ngoài hàng mà không có dòng dung-quyen».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/lenh-gop-di-tron-duong/rang/chay.sh AC-2
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/uy-quyen.mjs, plugins/dispatch/scripts/dem.mjs, tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs, _acceptance/lenh-gop-di-tron-duong/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-2 khong-tep" (kho thử KHÔNG có governance/delegation.yaml ở origin/main: lệnh gộp, mã 0,
+      chuỗi lời gọi gh pr merge bằng đúng chuỗi của bản gói gốc vòng chạy trên cùng kho thử; đúng một dòng dung-quyen có mặt lúc
+      gộp, sha_uy_quyen null, can_cu o-tu-gop; `dem --json` của đợt có dung_quyen.theo_quyen.merge = 1),
+      "AC-2-do doi-han-khi-khong-tep" và "AC-2-do dem-bo-dong-null"; «# fail 0». Chiều đỏ: bản sao gói chặn khi bộ đọc trả co
+      false → ca đỏ «kho không có bản uỷ quyền mà lối ngoài hàng chặn»; bản sao gói cho bộ đếm bỏ dòng sha_uy_quyen null → ca đỏ
+      «báo cáo đợt không đếm lần gộp ngoài hàng ở kho chưa có bản uỷ quyền».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/lenh-gop-di-tron-duong/rang/chay.sh AC-3
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/uy-quyen.mjs, tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs, _acceptance/lenh-gop-di-tron-duong/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-3 khong-nhan-merge" (ma trận ba hàng viết trước trong ca, số hàng kiểm = 3:
+      delegated [merge-order] · tệp hỏng khuôn · origin trỏ đường chết mà ref cũ có tệp — mỗi hàng: maThoatGop 1, ly_do chứa
+      «bấm gộp PR ngoài hàng là của người», 0 lời gọi gh pr merge, 0 dòng dung-quyen, không còn thư mục khoa/merge; đối chứng
+      dương trên cùng kho sau khi đẩy delegated [merge]: gộp) và "AC-3-do bo-doc-uy-quyen"; «# fail 0». Chiều đỏ: bản sao gói
+      bỏ phép kiểm quyền ở lối ngoài hàng → ca đỏ «bản uỷ quyền không nhận merge mà vẫn gộp».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/lenh-gop-di-tron-duong/rang/chay.sh AC-4
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/uy-quyen.mjs, tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs, _acceptance/lenh-gop-di-tron-duong/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-4 khong-dau-thua" (ma trận bốn hàng viết trước, số hàng kiểm = 4: PR ngoài hàng chạm
+      .github/workflows/x.yml → maThoatGop 1, ly_do bằng «PR chạm vùng cấm: .github/workflows/x.yml — bấm gộp là của người» ·
+      CI đang chạy → maThoatGop 4, ly_do của bước xét CI ghim trong ca · phiên không phải giám sát → maThoatGop 1, ly_do bằng
+      «phiên <mã> không phải giám sát của đợt» · gộp theo hàng của dãy P1 thành công → mã 0, đúng một lời gọi merge; mỗi hàng 0
+      dòng dung-quyen mới, ba hàng đầu 0 lời gọi merge), "AC-4 doi-chung" (CÙNG kho thử, PR ngoài hàng hợp lệ: mã 0, đúng một
+      lời gọi merge, đúng một dòng dung-quyen — chạy trước ba hàng chặn để chứng kho thử lành), "AC-4 so-hong" (su-kien.jsonl là
+      thư mục → lệnh ném «không ghi được sự kiện dung-quyen — không làm», 0 lời gọi merge, không còn khoa/merge) và
+      "AC-4-do ghi-truoc-vung-cam"; «# fail 0». Chiều đỏ: bản sao gói ghi dung-quyen trước phép kiểm vùng cấm → ca đỏ «chặn vùng
+      cấm mà vẫn có dòng dung-quyen».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/lenh-gop-di-tron-duong/rang/chay.sh AC-5
+    paths: [plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs, _acceptance/lenh-gop-di-tron-duong/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-5 may-thong-trong-dot" (kho thử có đợt đang chạy, hồ sơ machine-cleared trên đầu PR:
+      maThoatGop 1, 0 lời gọi merge, 0 lời gọi gh pr ready, ly_do chứa «lời gộp chỉ có ở hồ sơ đã ký» và đúng một lệnh kế
+      «dieu-phoi.mjs gop 7 --slug s»), "AC-5 lenh-ke-chay" (rút lệnh kế từ ly_do bằng mẫu, dãy giữ khoá merge trên CÙNG kho thử,
+      chạy đúng đối số rút được: mã 0, đúng một lời gọi merge — quan hệ «lệnh in ra đi tiếp được», không chỉ chuỗi có mặt),
+      "AC-5 may-thong-ngoai-dot" (cùng hồ sơ, kho không có đợt: ly_do chứa «bấm gộp là của người» và lệnh
+      «gh pr merge 7 --merge --match-head-commit <sha>» với <sha> rút từ câu bằng headRefOid của PR), "AC-5 nhap-may-thong" (cùng
+      hồ sơ, PR nháp chưa từng rời nháp: vẫn chặn như trên, 0 lời gọi gh pr ready), "AC-5 doi-chung" (hồ sơ verified: ly_do bằng
+      từng byte câu của bản gói gốc vòng; hồ sơ đã ký đủ sáu vế: đúng một lời gọi merge, mã 0), "AC-5-do cau-cu" và
+      "AC-5-do san-sang-truoc-xet"; «# fail 0». Chiều đỏ: bản sao gói trả lại câu cũ cho machine-cleared → ca đỏ «câu từ chối máy
+      đã thông không gọi lệnh kế»; bản sao gói gọi gh pr ready trong bước xét → ca đỏ «chuyển sẵn sàng khi lời gộp bị từ chối».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/lenh-gop-di-tron-duong/rang/chay.sh AC-6
+    paths: [plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs, _acceptance/lenh-gop-di-tron-duong/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-6 nhap-da-thong" (ma trận hai hàng viết trước — hồ sơ đã ký · machine-cleared — PR nháp,
+      dòng thời gian gh giả không có convert_to_draft, CI xanh, dãy giữ khoá merge, ô tự gộp bật: đúng một lời gọi
+      `gh pr ready 7`, đứng ngay trước đúng một lời gọi `gh pr merge 7 --merge --match-head-commit <sha>`; maThoatGop 0; ly_do
+      mở đầu «đã chuyển PR #7 từ nháp sang sẵn sàng»), "AC-6 xet" (cùng PR với --xet: 0 lời gọi gh pr ready, 0 lời gọi merge,
+      ly_do chứa «lệnh không --xet sẽ chuyển sẵn sàng»), "AC-6 theo-loi-nhap" (hồ sơ đã ký đủ sáu vế, PR nháp, --theo-loi: ready
+      rồi merge, mã 0), "AC-6 theo-quyen-nhap" (giám sát, bản uỷ quyền nhận merge, hồ sơ đã ký, PR nháp: ready rồi merge, số dòng
+      dung-quyen gh giả chụp lúc nhận ready = 1) và "AC-6-do bo-san-sang"; «# fail 0». Chiều đỏ: bản sao gói bỏ lời gọi gh pr
+      ready → ca đỏ «gộp PR nháp mà không chuyển sẵn sàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/lenh-gop-di-tron-duong/rang/chay.sh AC-7
+    paths: [plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs, _acceptance/lenh-gop-di-tron-duong/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-7 nhap-chua-thong" (ma trận ba hàng viết trước — verified · implemented · không có hợp
+      đồng — PR nháp ở lối theo hàng: maThoatGop 1, 0 lời gọi gh pr ready, 0 lời gọi merge, ly_do chứa «còn nháp» và trạng thái
+      hồ sơ), "AC-7 nguoi-giu" (hồ sơ đã ký, dòng thời gian gh giả có convert_to_draft: mã 1, 0 ready, 0 merge, ly_do chứa «bị
+      chuyển về nháp sau khi mở» và «gh pr ready 7»), "AC-7 dong-thoi-gian-loi" (gh giả lỗi ở lời gọi dòng thời gian: mã 1, 0
+      ready, 0 merge, ly_do chứa dòng lỗi của gh giả), "AC-7 nhap-ngoai-hang" (PR ngoài hàng nháp: mã 1, 0 ready, 0 merge, ly_do
+      chứa «gh pr ready 7»; rồi chạy lệnh ấy trên gh giả — PR thôi nháp — và chạy lại lối ngoài hàng: mã 0, đúng một merge),
+      "AC-7-do bo-kiem-ho-so" và "AC-7-do tu-chuyen-moi-nhap"; «# fail 0». Chiều đỏ: bản sao gói chuyển sẵn sàng mọi PR nháp
+      không nhìn hồ sơ → ca đỏ «PR nháp hồ sơ verified mà vẫn chuyển sẵn sàng»; bản sao gói bỏ phép đọc dòng thời gian → ca đỏ
+      «PR người chuyển về nháp mà lệnh vẫn chuyển sẵn sàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/lenh-gop-di-tron-duong/rang/chay.sh AC-8
+    paths: [plugins/dispatch/scripts/**, tests/dieu-phoi/lenh-gop-di-tron-duong.test.mjs, _acceptance/lenh-gop-di-tron-duong/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-8 so-cu" (bản gói dựng bằng git archive <gốc vòng> plugins/dispatch; CHÍNH bản cũ ghi
+      sổ đời cũ bằng một lần gộp ngoài hàng trên gh giả — một dòng gop ngoai_hang true, không dòng dung-quyen; bản cũ và bản
+      mới cùng chạy `dem --json`, `xem --json` trên thư mục ấy: bốn lần chạy mã 0, đầu ra bản cũ có lần gộp đời cũ, rồi hai cặp
+      đầu ra bằng nhau từng byte), "AC-8 khoa-cu" (gộp theo quyền bằng bản mới: dòng dung-quyen có tập khoá đúng bằng luc, loai,
+      quyen, viec, duong_dao, sha_uy_quyen, can_phan) và "AC-8-do them-khoa"; «# fail 0». Chiều đỏ: bản sao gói luôn ghi can_cu
+      → ca đỏ «dòng dung-quyen của lối theo quyền có khoá lạ: can_cu».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
