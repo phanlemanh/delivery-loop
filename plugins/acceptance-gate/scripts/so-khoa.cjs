@@ -241,6 +241,11 @@ const SO_KHOA = [
     lan: 'chinh-sach', thuoc: 'giờ máy làm-xong→gộp', loi_ich: 'nhiều PR gộp qua một lượt CI', danh_doi: 'một PR đỏ trên ngọn giữ cả chuyến',
     cach_dao: 'xoá khoá hay đặt bat: false',
   },
+  {
+    ...dp('ghim_lai_chi_dau_hang_gop', 'Hàng đã ký chỉ được cấp lượt ghim lại khi đứng đầu hàng gộp, rồi gộp ngay sau lượt ghim.'),
+    lan: 'chinh-sach', thuoc: 'giờ máy ký→gộp', loi_ich: 'mỗi hàng đã ký ghim lại một lần thay vì mỗi lần nhánh chính dời',
+    danh_doi: 'hàng đầu giữ khoá merge suốt lượt ghim — các hàng sau chờ gộp', cach_dao: 'xoá khoá hay đổi thành false',
+  },
   // ── dieu-khien.json (thư mục đợt) ────────────────────────────────────────────────────────────────────────────
   {
     khoa: 'auto_merge', tep: 'dieu-khien.json', ten_cu: ['tu_merge'], lan: 'nguoi-quyet', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
