@@ -64,15 +64,28 @@ export function nguongSucKhoe(cfg) {
   return { ...SUC_KHOE_MAC_DINH, dinh_lan_gb: {}, swapin_mb_phut: null, ...cfg.suc_khoe };
 }
 
+// Hồ sơ chan-doan-va-giam-tai-khong-oan (BO3): cờ áp lực của hệ điều hành là MỘT phiếu. Đợt bật
+// `suc_khoe.ap_luc_can_so_do: true` thì số đo cùng nhịp bác được nó: đọc được chỗ trống, đã có tốc độ swap-in (tức có
+// mẫu nhịp trước), và tốc độ ấy không vượt `swapin_mb_phut` (vắng = 0). Bị bác thì chặn từng lượt còn ở `vuaLan`.
+// Khoá vắng hay khác `true` → không bao giờ bác: hành vi cũ từng byte.
+export function biBacApLuc({ choTrongGb, tocDoSwapinMbPhut }, n) {
+  if (n.ap_luc_can_so_do !== true) return false;
+  if (!Number.isFinite(choTrongGb) || !Number.isFinite(tocDoSwapinMbPhut)) return false;
+  return tocDoSwapinMbPhut <= (n.swapin_mb_phut ?? 0);
+}
+
 export function danhGiaSucKhoe({ swap, apLuc, load, rssLonNhat, mucTrong = null, ramGb = null, tocDo = null }, cfg) {
   const n = nguongSucKhoe(cfg);
   const lyDo = [];
   if (Number.isFinite(apLuc) && apLuc >= n.ap_luc_muc) lyDo.push(`áp lực bộ nhớ mức ${apLuc}`);
   const choTrongGb = Number.isFinite(mucTrong) && Number.isFinite(ramGb) ? (mucTrong / 100) * ramGb : null;
+  const tocDoSo = Number.isFinite(tocDo) ? tocDo : null;
+  const bac = lyDo.length > 0 && biBacApLuc({ choTrongGb, tocDoSwapinMbPhut: tocDoSo }, n);
+  const lyDoCuoi = bac ? [] : lyDo;
   const coSwap = Number.isFinite(swap?.dungGb) && Number.isFinite(swap?.tongGb);
   return {
-    giamTai: lyDo.length > 0,
-    lyDo,
+    giamTai: lyDoCuoi.length > 0,
+    lyDo: lyDoCuoi,
     canNguoi: null,
     load,
     apLuc: Number.isFinite(apLuc) ? apLuc : null,
@@ -82,6 +95,7 @@ export function danhGiaSucKhoe({ swap, apLuc, load, rssLonNhat, mucTrong = null,
       swap: coSwap ? `${swap.dungGb.toFixed(1)}/${swap.tongGb.toFixed(1)} GB` : null,
       rss_lon_nhat: rssLonNhat ? { lenh: rssLonNhat.lenh, gb: rssLonNhat.gb } : null,
     },
+    ...(bac ? { apLucBiBac: { muc: apLuc, cho_trong_gb: choTrongGb, toc_do: tocDoSo } } : {}),
   };
 }
 
@@ -94,7 +108,7 @@ export function vuaLan(loai, sk, nhuCau, cfg) {
 
 export function dieuKienDuoiTai(sk, cfg) {
   const n = nguongSucKhoe(cfg);
-  if (Number.isFinite(sk.apLuc) && sk.apLuc >= n.ap_luc_muc) return `áp lực bộ nhớ mức ${sk.apLuc}`;
+  if (Number.isFinite(sk.apLuc) && sk.apLuc >= n.ap_luc_muc && !biBacApLuc(sk, n)) return `áp lực bộ nhớ mức ${sk.apLuc}`;
   if (Number.isFinite(n.swapin_mb_phut) && Number.isFinite(sk.tocDoSwapinMbPhut) && sk.tocDoSwapinMbPhut >= n.swapin_mb_phut) {
     return `swapin ${sk.tocDoSwapinMbPhut.toFixed(1)} MB/phút`;
   }
