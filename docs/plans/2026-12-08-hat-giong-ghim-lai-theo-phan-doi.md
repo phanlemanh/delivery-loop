@@ -1,0 +1,61 @@
+# Hạt giống: ghim lại theo phần đổi, và cấm vùng tệp phủ cả kho trên eval mới
+
+Gốc: onehub-inventory/_acceptance/lich-su-muc-thue-phi/run-log.jsonl (6 dòng `kind: repin` của đợt studio, 06–08/12/2026).
+Bản chẩn đoán của phiên giám sát đợt nằm ngoài kho, ở thư mục ghi chú phiên `local_d51fe69c…/chan-doan-s4.md`.
+
+**Trạng thái:** hạt giống, kèm một PR đề xuất. Chưa phải ô vì chủ kho chưa gõ Cổng Đáng trong phiên của vòng.
+**Hạng dự kiến:** T2. PR chạm `plugins/feature-loop/scripts/` và `plugins/acceptance-gate/scripts/`. Nó không chạm
+`lib/**`, `pre-merge-check.sh` hay `recheck-evidence.cjs`.
+**Loại:** CỘNG, hai khoá và một trường eval mới, cần chủ kho duyệt đích danh.
+
+## Người dùng gặp gì
+
+Đợt studio của onehub-inventory (7 hàng, 06–08/12) giữ khoá nặng của máy khoảng 33 giờ. Mỗi hàng chỉ cần một lượt chấm
+đạt, tổng 3,5 giờ. **46 % (922 phút) là lượt ghim lại sau chữ ký**: mỗi lần main dời, lưới trước-gộp báo «bằng chứng cũ»
+cho các hàng đã ký. Làn `repin-lane.mjs` rồi chạy trọn bộ: suite chung, rồi mọi eval máy của hồ sơ, mỗi lần 30–90 phút.
+Hàng `lich-su-muc-thue-phi` ghim 6 lần vì main dời 3 lần trong lúc nó chờ gộp.
+
+Kho đã bật `risk_tiers.stale_scope: paths` (28/11), nên lưới chỉ gọi hồ sơ là cũ khi diff chạm `paths` của eval. Có hai
+chỗ vẫn hở:
+
+1. **Làn không dùng `paths`.** Hồ sơ cũ vì diff chạm `paths` của E3, nhưng làn chạy lại cả E1…E12.
+2. **`paths: ["**"]` vô hiệu cả bộ lọc.** Eval khai vùng phủ cả kho (pyyaml E7, migrate) thì mọi thay đổi trên main đều
+   chạm nó, nên hồ sơ luôn cũ và luôn phải ghim lại.
+
+## Nghiệm đề xuất (đúng tầng: vật máy giữ, không dặn bằng lời)
+
+- **Ghim lại theo phần đổi.** Khoá `feature_loop.repin_scope: diff`. Làn tính `git diff <verified_commit cũ>` cho từng hồ
+  sơ. Nó chạy lại mọi suite chung và các eval có `paths` giao phần đổi. Eval không giao giữ mã thoát đạt ở pin cũ. Dòng
+  `repin` mang `pham_vi: "phan-doi"` và `evals_giu: {Eid: {tu, pin_cu}}`; mục Re-pin của báo cáo nêu eval nào được giữ, từ
+  lượt nào, và eval nào chạy lại vì tệp nào. Mười một lý do chạy lại nằm ở khối `GHIM-PHAN-DOI-LY-DO`
+  (`feature-loop/scripts/lib/ghim-theo-phan-doi.mjs`). Vị từ đóng mặc định: không chứng được thì chạy. Đường thoát chạy
+  trọn bộ là cờ `--tron-bo`; khoá vắng thì làn y như trước.
+- **Cấm vùng phủ cả kho trên eval mới.** Một mục `paths` phủ cả kho khi glob của nó không bắt đầu bằng một thư mục hay tệp
+  cố định và khớp mọi tệp git theo dõi. `s4-args.mjs` từ chối sinh args (thoát 2, gọi tên eval) cho eval mang mục ấy, trừ
+  khi eval khai ngoại lệ có tên `vung_toan_kho: "<lý do>"`, dành cho suite chung. Luật chỉ bật ở kho khai
+  `stale_scope: paths` hoặc `repin_scope: diff`: ở kho khác, `**` không tốn gì thêm. Mục đã có ở mốc so (nhánh chính) được
+  giữ nguyên, nên hồ sơ đã ký không vỡ. Lệnh `acceptance-gate/scripts/vung-phu-kho.cjs --root . --base <ref>` dùng cùng vị
+  từ cho CI hay `kiem-vung` của kho tiêu thụ.
+
+## Giới hạn đã khai, kèm ngưỡng đang đếm
+
+- **Bên đọc không chứng lại lý do giữ.** `checkRepinEvals` đọc `evals_exit` như cũ; nó không tự tính lại diff để xác nhận
+  eval được giữ thật sự không bị chạm. Tiền lệ: `evals_carry` của eval model cũng vậy. Răng bên đọc chạm `lib/**`, tức T3.
+  Ngưỡng mở: ≥ 1 dòng `evals_giu` mà diff `pin_cu..sha` có chạm `paths` của eval ấy (đếm bằng lệnh ở PR).
+- **Eval tin `paths` đã khai.** Một phụ thuộc gián tiếp nằm ngoài `paths` và ngoài tệp lệnh gọi tên thì không kéo eval chạy
+  lại. Đây là cùng giới hạn của `stale_scope: paths`. Lưới cuối là chiến dịch mốc chạy `--tron-bo`. Ngưỡng: ≥ 1 hồ sơ đã ghim
+  theo phần đổi rồi đỏ ở lượt `--tron-bo` kế mà vật của nó không đổi.
+- **Tệp chưa theo dõi ngoài `_acceptance/` vô hình với `git diff`.** Giới hạn của ADR 0019; cây bẩn đã bị làn chặn.
+
+## Cân trên mọi kho (luật 26/09)
+
+Kho không khai khoá: không được gì, không mất gì; làn chạy từng byte như trước. Kho đã bật `stale_scope: paths`: eval mới
+mang `**` bị chặn ở lượt chấm kèm lối khai ngoại lệ có tên; eval cũ không đổi. Hành vi cũ ai dựa: bên đọc dòng `repin` lọc
+theo khoá, nên `evals_giu` và `pham_vi` là khoá bổ sung. Chiều im đã chứng: bộ đọc hiện tại vẫn xanh trên dòng mới (bước tự
+kiểm `recheck-evidence` của làn).
+
+## Thước năm dòng (dự báo)
+
+làm-xong→gộp-được **↓** (đoạn ký→gộp: lượt ghim lại ngắn hơn) · lượt gọi người **=** · vòng bị hạ tầng đốt **=** · token
+**=** · phút máy/lượt ghim **↓**. Điều kiện tin cậy: bộ test `repin-lane-theo-phan-doi` có chiều đỏ (eval có vùng bị chạm
+phải chạy, vật hỏng thì làn đỏ) và chiều im (eval không bị chạm không chạy).
