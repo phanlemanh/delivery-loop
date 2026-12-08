@@ -1853,10 +1853,15 @@ cat _acceptance/*/run-log.jsonl 2>/dev/null | grep -cE '"ly_do":"(vuot-tran|bi-n
 Đợt studio của onehub-inventory (06–08/12) tốn 922 phút ghim lại sau chữ ký vì làn chạy mọi eval mỗi lần main dời. Bật
 khoá thì với từng hồ sơ làn tính `git diff <verified_commit cũ>` (cây làm việc tính luôn, cả tên cũ lẫn tên mới của tệp dời)
 và xét từng eval máy theo một vị từ đóng mặc định (`feature-loop/scripts/lib/ghim-theo-phan-doi.mjs`, khối
-`GHIM-PHAN-DOI-LY-DO`): chạy lại khi pin cũ không giải được · `config.yaml` hay `evals.yaml` của hồ sơ đổi · một tệp khác
-trong thư mục hồ sơ đổi (trừ sổ chạy, báo cáo, `decisions.jsonl`, `opportunity.md`) · lệnh trùng một suite · không khai
-`paths` hay có mục không chứng được · lệnh mang biến shell · phần đổi chạm `paths` hay tệp lệnh gọi tên · không có mã đạt ở
-pin cũ. Còn lại thì GIỮ: `evals_exit` mang mã ở pin cũ (bên đọc đòi đủ eval máy), `evals_giu.<Eid>` = `{tu: <lượt đã CHẠY
+`GHIM-PHAN-DOI-LY-DO`): chạy cả hồ sơ khi pin cũ không giải được · khoá làn đổi môi trường chạy eval
+(`repin_ci_blank_env`, `model_evals`, `model_carry_cmd`) · MÃ trong thư mục hồ sơ đổi (tệp ở thư mục con khác `evidence/`,
+hay tệp cấp một mang đuôi mã — răng `rang/` nạp tệp anh em mà lệnh không gọi tên); chạy một eval khi lệnh trùng một suite ·
+BẢN GHI của nó đổi so pin (lệnh đã giải qua `config.yaml` của từng bên, mã mong đợi, `paths`; eval mới cũng vậy) · không
+khai `paths` hay có mục không chứng được · lệnh mang biến shell · phần đổi chạm `paths` hay tệp lệnh gọi tên · không có mã
+đạt ở pin cũ. So theo bản ghi, không theo cả tệp: đo trên 19 lượt ghim của đợt studio, so cả tệp làm mọi lượt «chạy cả» —
+khoá `executors` của hồ sơ khác, bước ui-check sửa sau lượt chấm, và vật do chính lượt ký ghi vào thư mục hồ sơ
+(`contract.md`, `card.html`, `evidence/`, `*.json`) đều làm tệp «đổi». Văn bản và dữ liệu của hồ sơ chỉ kéo một eval chạy
+lại khi `paths` của nó phủ chúng. Còn lại thì GIỮ: `evals_exit` mang mã ở pin cũ (bên đọc đòi đủ eval máy), `evals_giu.<Eid>` = `{tu: <lượt đã CHẠY
 eval ấy>, pin_cu: <pin liền trước>}`, mục Re-pin nêu eval giữ từ đâu và eval chạy lại vì đâu. Nguồn mã ở pin cũ là dòng
 `repin` mới nhất có `sha` bằng pin; không có thì khối eval của báo cáo đã ký. **Giới hạn đã khai:** bên đọc
 (`checkRepinEvals`) không tính lại diff để chứng lý do giữ — như `evals_carry`; ngưỡng mở răng bên đọc (T3): ≥ 1 dòng

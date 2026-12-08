@@ -30,6 +30,12 @@ chỗ vẫn hở:
   lượt nào, và eval nào chạy lại vì tệp nào. Mười một lý do chạy lại nằm ở khối `GHIM-PHAN-DOI-LY-DO`
   (`feature-loop/scripts/lib/ghim-theo-phan-doi.mjs`). Vị từ đóng mặc định: không chứng được thì chạy. Đường thoát chạy
   trọn bộ là cờ `--tron-bo`; khoá vắng thì làn y như trước.
+- **So theo bản ghi, không theo cả tệp.** Bản đầu của vị từ chạy cả hồ sơ khi `config.yaml`, `evals.yaml` hay bất kỳ tệp nào
+  của thư mục hồ sơ đổi. Mô phỏng nó trên 19 lượt ghim thật của đợt studio cho 0–3 eval giữ được mỗi lượt: khoá
+  `executors` của hồ sơ khác, bước ui-check sửa sau lượt chấm và vật do lượt ký ghi (`contract.md`, `card.html`,
+  `evidence/`, `*.json`) làm mọi lượt «chạy cả». Bản gộp so bản ghi đã giải của từng eval ở pin và ở HEAD (lệnh, mã mong
+  đợi, `paths`), so khoá làn đổi môi trường chạy (`repin_ci_blank_env`, `model_evals`, `model_carry_cmd`), và chỉ coi MÃ
+  trong thư mục hồ sơ (thư mục con khác `evidence/`, tệp cấp một mang đuôi mã) là đầu vào ngầm của mọi eval.
 - **Cấm vùng phủ cả kho trên eval mới.** Một mục `paths` phủ cả kho khi glob của nó không bắt đầu bằng một thư mục hay tệp
   cố định và khớp mọi tệp git theo dõi. `s4-args.mjs` từ chối sinh args (thoát 2, gọi tên eval) cho eval mang mục ấy, trừ
   khi eval khai ngoại lệ có tên `vung_toan_kho: "<lý do>"`, dành cho suite chung. Luật chỉ bật ở kho khai

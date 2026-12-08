@@ -52,7 +52,7 @@ import { coChayLai, rutTenCa } from './lib/chay-lai.mjs';
 // Hồ sơ eval-goi-model-that-khong-chay (hàng G3): dùng lại eval model thật khi băm đầu vào không đổi.
 import { chayVanTay, tepGoiTen, coBienShell, bamDauVao, chonNguon, phatHienLech, docRunLog, LY_DO_CHAY, TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
 // Hạt giống ghim-lai-theo-phan-doi: vị từ giữ/chạy lại một nguồn.
-import { keHoachGhim, ketQuaTaiPin } from './lib/ghim-theo-phan-doi.mjs';
+import { keHoachGhim, ketQuaTaiPin, vanTayMoiTruong } from './lib/ghim-theo-phan-doi.mjs';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -325,12 +325,31 @@ for (const s of perSlug) {
 // Khoá vắng / full, hoặc --tron-bo → không tính gì ở đây; làn y như trước. Bật: mỗi hồ sơ nhận một kế hoạch từ vị từ
 // một nguồn (keHoachGhim). Phần đổi tính THÔ so verified_commit cũ (cây làm việc tính luôn, không loại _acceptance/ hay
 // t1_skip_globs — `paths` của eval có thể trỏ chính răng hay tài liệu nó đo), --no-renames để cả tên cũ lẫn tên mới vào.
+// Bản của hồ sơ ở pin cũ, giải cùng cách với HEAD (cmd qua config.yaml CỦA PIN). Đọc hỏng bất kỳ vế nào → null
+// (vị từ chạy cả hồ sơ, lý do «pin cũ không giải được»). Không die: pin cũ là quá khứ, làn không sửa được nó.
+function banTaiPin(vc, tienTo, slug) {
+  const doc = (rel) => { const r = spawnSync('git', ['-C', root, 'show', `${vc}:${tienTo}${rel}`], { encoding: 'utf8', maxBuffer: 1 << 26 }); return r.status === 0 ? r.stdout : null; };
+  const cfgCu = doc('_acceptance/config.yaml');
+  const evalsTextCu = doc(`_acceptance/${slug}/evals.yaml`);
+  if (cfgCu === null || evalsTextCu === null) return null;
+  try {
+    const { byId, errs } = expectedExits(evalsTextCu);
+    if (errs.length) return null;
+    const evalsCu = parseEvals(evalsTextCu, ['executor', 'cmd', 'status', 'criterion']).filter(e => core.isRepinMachineEval(e)).map(e => {
+      let cmd = String(e.cmd || '').trim();
+      if (cmd.startsWith('config:')) cmd = core.resolveConfigKey(cfgCu, cmd.slice('config:'.length)) || `(không giải được ${cmd})`;
+      return { id: e.id, cmd, expected: byId.get(e.id) || 0 };
+    });
+    return { evals: evalsCu, evalsText: evalsTextCu, moiTruong: vanTayMoiTruong(docKhoa(cfgCu, core)) };
+  } catch { return null; }
+}
 const theoPhanDoi = khoa.repin_scope === 'diff' && !flags['tron-bo'];
 if (khoa.repin_scope === 'diff' && flags['tron-bo']) log('--tron-bo: feature_loop.repin_scope: diff bị bỏ qua ở lượt này — mọi eval máy chạy lại');
 const keHoach = new Map(); // slug → { vc, theoEval: Map(id → {giu, exit?, tu?, lyDo?}) }
 if (theoPhanDoi) {
   const tienTo = gitRaw('rev-parse', '--show-prefix').trim();
   const cay = typeof core.dungCayPaths === 'function' ? cayHead() : null;
+  const moiTruong = vanTayMoiTruong(khoa);
   for (const s of perSlug) {
     const vc = (s.report.match(/^verified_commit\s*:\s*(\S+)/m) || [])[1];
     const coPin = vc && spawnSync('git', ['-C', root, 'cat-file', '-e', `${vc}^{commit}`], { stdio: 'ignore' }).status === 0;
@@ -338,7 +357,8 @@ if (theoPhanDoi) {
       .map(f => (tienTo && f.startsWith(tienTo) ? f.slice(tienTo.length) : f));
     const rl = path.join(s.ws, 'run-log.jsonl');
     const ketQuaCu = coPin ? ketQuaTaiPin({ runLog: fs.existsSync(rl) ? fs.readFileSync(rl, 'utf8') : '', report: s.report, vc, core }) : new Map();
-    const theoEval = keHoachGhim({ slug: s.slug, evals: s.evals, evalsText: s.evalsText, doi, cay: cay || { tep: new Set() }, core, suiteCmds, ketQuaCu, tepGoiTen, coBienShell });
+    const truoc = coPin ? banTaiPin(vc, tienTo, s.slug) : null;
+    const theoEval = keHoachGhim({ slug: s.slug, evals: s.evals, evalsText: s.evalsText, truoc, moiTruong, doi, cay: cay || { tep: new Set() }, core, suiteCmds, ketQuaCu, tepGoiTen, coBienShell });
     keHoach.set(s.slug, { vc, theoEval });
     const giu = s.evals.filter(e => theoEval.get(e.id) && theoEval.get(e.id).giu).map(e => e.id);
     log(`${s.slug}: theo phần đổi từ ${vc ? vc.slice(0, 7) : '(không pin)'} — giữ ${giu.length}/${s.evals.length} eval máy${giu.length ? ` (${giu.join(', ')})` : ''}`);
