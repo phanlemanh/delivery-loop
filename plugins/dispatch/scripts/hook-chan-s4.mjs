@@ -17,7 +17,8 @@ export const LENH_MAC_DINH = {
   bash: BANG_BASH,
 };
 const MAU_THO = /acceptance-verify|repin-lane|s4-args|duong-nen\.mjs/;
-const MAU_LENH_BOC = /^\s*\S*node\s+\S*giu-nhip\.mjs\s+--\s/;
+// `--db <lane>:<cổng>` (dung-cay.mjs) được phép đứng giữa tên lệnh bọc và `--`.
+const MAU_LENH_BOC = /^\s*\S*node\s+\S*giu-nhip\.mjs(?:\s+--db\s+\S+)?\s+--\s/;
 
 export function lenhBoc(lenhGoc) {
   const lenh = lenhGoc.trim();
@@ -77,7 +78,7 @@ function xetLenhNen(dauVao, taiNguyen) {
 function giuKhePhuCho(thuMuc, dauVao, taiNguyen) {
   const chu = docJson(path.join(thuMuc, 'khoa', KHE_PHU, 'chu.json'));
   if (!chu || !trongWorktree(chu.worktree, dauVao.cwd) || giaiTaiNguyen(chu.loai) !== taiNguyen) return false;
-  return dauVao.tool_name === 'Bash' && /(^|[\s/'"])may-phu\.mjs(['"]?)\s+--\s/.test(String(dauVao.tool_input?.command ?? ''));
+  return dauVao.tool_name === 'Bash' && /(^|[\s/'"])may-phu\.mjs(['"]?)(?:\s+--db\s+\S+)?\s+--\s/.test(String(dauVao.tool_input?.command ?? ''));
 }
 
 // Lõi để chạy lệnh `xin` (lệnh con của DP3 — một bên viết của `xin/`): lõi đã chép vào đợt (`chay`) nếu có,

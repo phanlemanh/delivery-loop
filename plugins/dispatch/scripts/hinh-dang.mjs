@@ -45,7 +45,8 @@ function kiemKhoaLa(du, cho, tep, tienTo) {
   if (la.length > 0) throw new Error(`${tep}: khoá lạ ${la.map((k) => `${tienTo}${k}`).join(', ')}`);
 }
 
-export const KHOA_CAU_HINH = ['nhanh_chinh', 'tick_giay', 'han_thue_phut', 'nhip_cu_phut', 'suc_khoe', 's4_tran_gom_phut', 'bao_ve', 'goc_kho', 'nguon_hang', 'kiem_moi_truong', 'han_muc', 'gop_khong_chay_lai_ci', 'chuyen_gop', 'ghim_lai_chi_dau_hang_gop', 'may_phu'];
+export const KHOA_CAU_HINH = ['nhanh_chinh', 'tick_giay', 'han_thue_phut', 'nhip_cu_phut', 'suc_khoe', 's4_tran_gom_phut', 'bao_ve', 'goc_kho', 'nguon_hang', 'kiem_moi_truong', 'han_muc', 'gop_khong_chay_lai_ci', 'chuyen_gop', 'ghim_lai_chi_dau_hang_gop', 'may_phu', 'lan_db'];
+const KHOA_LAN_DB = ['len', 'xuong'];
 const KHOA_MAY_PHU = ['ten', 'ssh', 'kho', 'thu_muc_worktree', 'lenh_chuan_bi', 'chet_phut'];
 const KHOA_CHUYEN_GOP = ['bat', 'cua_so_phut', 'lenh_kiem'];
 const KHOA_HAN_MUC = ['bao_truoc_pct', 'ban_giao_pct', 'cho_ban_giao_phut', 'cho_dat_lai_phut'];
@@ -110,6 +111,14 @@ export function kiemCauHinh(du, { canGocKho = false } = {}) {
     if (!m.kho.startsWith('/')) sai('may_phu.kho phải là đường tuyệt đối trên máy phụ');
     for (const k of ['thu_muc_worktree', 'lenh_chuan_bi']) if (m[k] !== undefined && !laChuoi(m[k])) sai(`may_phu.${k} phải là chuỗi không rỗng`);
     if (m.chet_phut !== undefined && !laSoDuong(m.chet_phut)) sai('may_phu.chet_phut phải là số phút dương');
+  }
+  // Lane DB của lượt nặng (dung-cay.mjs): lệnh dựng và hạ một lane, chạy qua `sh -c` với DB_LANE/DB_PORT của lượt.
+  // Vắng = không lượt nào được mang `--db`.
+  if (du.lan_db !== undefined) {
+    const l = du.lan_db;
+    if (!laObject(l)) sai('lan_db phải là object {len, xuong}');
+    kiemKhoaLa(l, KHOA_LAN_DB, TEP_CAU_HINH, 'lan_db.');
+    for (const k of KHOA_LAN_DB) if (!laChuoi(l[k])) sai(`lan_db.${k} phải là chuỗi không rỗng`);
   }
   // Hồ sơ chuyen-gop: chuyến gộp — gom PR đã đạt bằng chứng trong một cửa sổ, kiểm một lần trên ngọn. Vắng = tắt.
   if (du.chuyen_gop !== undefined) {

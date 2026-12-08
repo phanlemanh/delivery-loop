@@ -2223,6 +2223,7 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `chuyen_gop` (dieu-phoi.config.json) | — | Chính sách rủi ro | Chuyến gộp: gom PR đã đạt bằng chứng trong một cửa sổ, kiểm một lần trên ngọn. |
 | `ghim_lai_chi_dau_hang_gop` (dieu-phoi.config.json) | — | Chính sách rủi ro | Hàng đã ký chỉ được cấp lượt ghim lại khi đứng đầu hàng gộp, rồi gộp ngay sau lượt ghim. |
 | `may_phu` (dieu-phoi.config.json) | — | Chính sách rủi ro | Máy chấm phụ nối qua SSH: khe nặng thứ hai cho ghim lại và đường nền; máy phụ chết thì lượt về máy chính. |
+| `lan_db` (dieu-phoi.config.json) | — | Chính sách rủi ro | Lệnh dựng và hạ một lane DB; lượt nặng mang --db tự dựng lane của nó và hạ lane khi xong hay bị dừng. |
 | `auto_merge` (dieu-khien.json) | `tu_merge` | Người quyết | Quyền tự gộp của đợt — chủ kho trả ở thẻ khởi tạo; lệnh pha ghi, lệnh gộp đọc. |
 <!-- GUIDE-SO-KHOA>>> -->
 

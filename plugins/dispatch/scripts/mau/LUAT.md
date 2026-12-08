@@ -64,6 +64,15 @@ nói lý do. `<thư mục đợt>` là đường trong lời ghi danh của chip
   Lệnh bọc chạm tín hiệu sống của khoá mỗi phút tới khi lệnh con thoát, rồi trả đúng mã thoát của
   nó. Không bọc thì trong lúc anh chờ không có lời gọi công cụ nào, tín hiệu sống cũ dần, và khoá bị
   thu hồi giữa chừng. Hook chặn lệnh nặng chạy nền chưa bọc và in sẵn dòng lệnh đã bọc để chép.
+- Lượt nặng dùng một lane DB (khi `dieu-phoi.config.json` của đợt có `lan_db`): thêm `--db <lane>:<cổng>` ngay sau
+  `giu-nhip.mjs` — hoặc ngay sau `may-phu.mjs` khi lệnh có lớp ấy, không đặt cả hai chỗ:
+  `node <gói dieu-phoi>/scripts/giu-nhip.mjs --db <lane>:<cổng> -- make ci-db`. Lệnh bọc tự dựng lane đó trước khi chạy
+  và hạ nó khi lượt xong hay bị dừng, ở máy chạy lượt. Đừng dựng lane bằng tay trước lệnh, và đừng tin lane mà một bước
+  trước để lại: mỗi lượt nặng tự dựng lane nó dùng. Thoát 96 = dựng lane hỏng, lệnh nặng chưa chạy.
+- Dừng một lượt nặng: dừng lệnh bọc (dừng tác vụ nền), không giết từng tiến trình con. Lệnh bọc dừng cả cây — TERM, chờ
+  10″, KILL phần còn lại, kiểm — rồi hạ lane, và in một dòng `giu-nhip: đã dừng cây lệnh con — …`. Dòng ấy nói `CÒN
+  SỐNG <pid>` thì báo giám sát, đừng chạy lượt kế trên cùng lane. Bộ phát lịch thu hồi khoá của dãy giữa lượt thì lệnh
+  bọc tự dừng lượt theo cách ấy.
 - Yêu cầu: `node <thư mục đợt>/loi/dieu-phoi.mjs yeu-cau <loại> [--chan] [--hang <slug>] [--tep a,b]
   [--noi-dung '<json>']` — lệnh in mã yêu cầu `<dãy>-<số>`; trả lời ở `tra-loi/<mã>.json`, trừ
   `can-nguoi`: `can-nguoi` không có tệp trả lời — chủ kho trả lời trong phiên của dãy, nên đừng giăng lệnh chờ cho nó.

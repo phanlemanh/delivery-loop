@@ -302,6 +302,32 @@ chạy thẳng. Máy phụ không tới, đẩy hỏng, thiếu bản kit hay `l
 bộ nhớ của máy chính. Máy phụ cần: `git`, bản clone của kho ở `kho`, cùng bản kit đã cài ở `~/.claude/plugins/` như
 máy chính, và công cụ của kho trong `zsh -l` (không cần `gh` hay keychain).
 
+**Dừng lượt nặng và lane DB** (`scripts/dung-cay.mjs`, bài học 09/12 trên máy phụ: `ci-db.sh` và worker vitest không
+thoát khi nhận TERM, giữ lane Postgres sau khi lượt dừng). `giu-nhip.mjs`, `ve-sinh-ghim.mjs` và `may-phu.mjs` chạy lệnh
+nặng dưới cùng một bộ dừng: lượt bị dừng thì TERM **cả cây** (cây được quét suốt lượt, nên worker mồ côi vẫn trong danh
+sách), chờ ân hạn `AN_HAN_MS` (10″), KILL phần còn lại, rồi quét lại tới 2″ — còn tiến trình nào thì dòng báo nêu pid,
+không bao giờ báo «sạch» khi chưa sạch. Lượt bị dừng khi: lệnh bọc nhận TERM/INT/HUP; bộ phát lịch thu hồi khoá của phiên
+giữa lượt (`giu-nhip` đọc sự kiện `thu-hoi` mang phiên của nó); kết nối ssh tới máy phụ đóng. Lệnh bọc lồng bên trong
+(may-phu, ve-sinh-ghim) được lệnh bọc ngoài cho thêm `DON_DEP_MS` (30″) để tự dừng cây và dọn trước khi bị KILL.
+
+Lane DB (vắng = tắt): kho khai lệnh dựng và hạ một lane trong `dieu-phoi.config.json`, chạy qua `sh -c` với `DB_LANE` và
+`DB_PORT` của lượt:
+
+```json
+"lan_db": { "len": "make db-up DB_LANE=$DB_LANE DB_PORT=$DB_PORT", "xuong": "make db-down DB_LANE=$DB_LANE DB_PORT=$DB_PORT" }
+```
+
+Lượt mang `--db <lane>:<cổng>` (đặt ngay sau `giu-nhip.mjs`, hoặc sau `may-phu.mjs` khi có lớp ấy) TỰ dựng lane của nó
+trước khi chạy — không lượt nào tin bước trước để lại lane — chạy lệnh nặng với `DB_LANE`/`DB_PORT` ấy, và hạ lane khi
+xong hay bị dừng, ở đúng máy chạy lượt. Dựng lane hỏng: lệnh nặng không chạy (mã 96); ở máy phụ thì đó là hỏng trước khi
+chạy — lượt về máy chính, và máy chính dựng lane của chính nó.
+
+Trên máy phụ, lệnh nặng chạy dưới `dung-cay.mjs --theo-stdin`: stdin của nó là kết nối ssh của máy chính, nên dừng lượt
+là đóng chính kết nối ấy — máy phụ dừng cây, hạ lane, gửi về dòng `dung-cay: <json>`; máy chính ghi sự kiện
+`may-phu-dung` (`xac_minh`, `term`, `kill`, `con_lai`, `lan`) và KHÔNG chuyển máy. Kết nối đứt giữa lượt (ssh 255) thì
+máy chính không xác minh được: sự kiện `may-phu-hong` mang `cay_tu_xa`, máy phụ tự dừng cây khi thấy kết nối đóng, và
+lượt kế trên máy phụ dừng lượt cũ còn sống (tệp `<worktree máy phụ>.pid`) trước khi đặt lại worktree.
+
 **Chuyến gộp** (hồ sơ `chuyen-gop`, thí điểm «trợ lý quyết định»): kho khai `"chuyen_gop": {"bat": true,
 "cua_so_phut": 60, "lenh_kiem": "<lệnh kiểm của kho>"}` trong `dieu-phoi.config.json` → thợ giữ khoá `merge` chạy
 `node <thư mục đợt>/loi/dieu-phoi.mjs chuyen <số PR>,<số PR>,…`. Lệnh gom các PR đã đạt bằng chứng (mở, không nháp, CI

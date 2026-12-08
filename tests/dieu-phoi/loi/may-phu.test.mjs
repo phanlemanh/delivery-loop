@@ -4,7 +4,7 @@
 //   node --test tests/dieu-phoi/loi/may-phu.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,7 +13,7 @@ import { capLuot, LOAI_MAY_PHU, lenhChoKhoa } from '../../../plugins/dispatch/sc
 import { motNhip } from '../../../plugins/dispatch/scripts/phat-lich.mjs';
 import { kiemCauHinh } from '../../../plugins/dispatch/scripts/hinh-dang.mjs';
 import { docChuMay, giuMay, khoaMayPhu, nhaMay, thuHoiMayChet } from '../../../plugins/dispatch/scripts/may.mjs';
-import { chayLenhNang, dichLenh, docMayPhu, songMayPhu, TEP_MAY_PHU } from '../../../plugins/dispatch/scripts/may-phu.mjs';
+import { boSsh, chayLenhNang, dichLenh, docMayPhu, songMayPhu, TEP_MAY_PHU } from '../../../plugins/dispatch/scripts/may-phu.mjs';
 import { docSoDo, nhuCau } from '../../../plugins/dispatch/scripts/do-lan.mjs';
 import { quyet } from '../../../plugins/dispatch/scripts/hook-chan-s4.mjs';
 import { BANG_BASH, phanLoaiLenh } from '../../../plugins/dispatch/scripts/phan-loai-s4.mjs';
@@ -260,7 +260,7 @@ test('MP-11 hook: dãy giữ khoá phụ chạy lệnh ghim QUA may-phu.mjs thì
 });
 
 // ── Lượt chạy trên máy phụ: đẩy, chạy, kéo về (máy phụ giả = một bản sao cục bộ, «ssh» = bash cục bộ) ─────────────
-function canh({ lenhChuanBi = null } = {}) {
+function canh({ lenhChuanBi = null, lanDb = null } = {}) {
   const kho = tam('mp-kho-');
   git(kho, 'init', '-q', '-b', 'main');
   git(kho, 'config', 'user.email', 't@t');
@@ -269,11 +269,22 @@ function canh({ lenhChuanBi = null } = {}) {
   fs.writeFileSync(path.join(kho, '_acceptance', 'a', 'run-log.jsonl'), '{"kind":"s4"}\n');
   fs.writeFileSync(path.join(kho, 'chay.mjs'), [
     "import fs from 'node:fs';",
-    "fs.appendFileSync('_acceptance/a/run-log.jsonl', JSON.stringify({ kind: 'repin', o: process.cwd() }) + '\\n');",
+    "fs.appendFileSync('_acceptance/a/run-log.jsonl', JSON.stringify({ kind: 'repin', o: process.cwd(), lan: process.env.DB_LANE ?? null }) + '\\n');",
     "fs.mkdirSync('.acceptance-runs/a', { recursive: true });",
     "fs.writeFileSync('.acceptance-runs/a/log.txt', 'nhat ky');",
     "fs.writeFileSync('rac-ngoai.txt', 'x');",
     "process.exit(Number(process.env.MA_THOAT ?? 0));",
+  ].join('\n'));
+  // Cây giả bỏ qua TERM (ci-db.sh, worker vitest): ghi pid vào `.pid/`, hai con, mọi tiến trình lờ TERM.
+  fs.writeFileSync(path.join(kho, 'cay.mjs'), [
+    "import fs from 'node:fs';",
+    "import { spawn } from 'node:child_process';",
+    "const [dir, sau] = process.argv.slice(2);",
+    "process.on('SIGTERM', () => {});",
+    "for (let i = 0; i < (Number(sau) > 0 ? 2 : 0); i++) spawn(process.execPath, [process.argv[1], dir, String(Number(sau) - 1)], { stdio: 'ignore' });",
+    "fs.mkdirSync(dir, { recursive: true });",
+    "fs.writeFileSync(`${dir}/${process.pid}`, '');",
+    "setInterval(() => {}, 1000);",
   ].join('\n'));
   fs.writeFileSync(path.join(kho, '.gitignore'), '.acceptance-runs/\n');
   git(kho, 'add', '-A');
@@ -290,7 +301,7 @@ function canh({ lenhChuanBi = null } = {}) {
   const d = tam('mp-dot-');
   fs.mkdirSync(path.join(kho, '.acceptance-runs'), { recursive: true });
   fs.symlinkSync(d, path.join(kho, '.acceptance-runs', 'dieu-phoi-hien-tai'));
-  const cfg = { ...CFG_PHAT_LICH, may_phu: { ten: 'Mini Thu', ssh: 'gia', kho: mini, thu_muc_worktree: wtGoc, ...(lenhChuanBi ? { lenh_chuan_bi: lenhChuanBi } : {}) } };
+  const cfg = { ...CFG_PHAT_LICH, may_phu: { ten: 'Mini Thu', ssh: 'gia', kho: mini, thu_muc_worktree: wtGoc, ...(lenhChuanBi ? { lenh_chuan_bi: lenhChuanBi } : {}) }, ...(lanDb ? { lan_db: lanDb } : {}) };
   fs.writeFileSync(path.join(d, 'dieu-phoi.config.json'), JSON.stringify(cfg));
   fs.writeFileSync(path.join(d, 'hang-viec.json'), JSON.stringify(hangViecHai({ dot: 'thu', w1: fs.realpathSync(w1), w2: fs.realpathSync(w2) })));
   for (const t of ['khoa', 'xin']) fs.mkdirSync(path.join(d, t));
@@ -298,12 +309,13 @@ function canh({ lenhChuanBi = null } = {}) {
   ghiJ(path.join(d, 'do-dang-chay', 'phu.json'), { phien: 'P1', slug: 'a', loai: 'ghim-lai', may: 'Mini Thu', khe: 'phu', cap_luc: '2026-10-05T11:59:00Z' });
   return { kho, w1: fs.realpathSync(w1), mini, wtGoc, d };
 }
-const ioGia = (c, { sshMa = null, dich = null } = {}) => ({
+// «ssh» giả: bash cục bộ với stdin là một ống máy chính giữ mở — cùng hình dạng kết nối thật (boSsh), nên đóng stdin
+// là tín hiệu dừng cho dung-cay.mjs ở «máy phụ» y như qua ssh.
+const ioGia = (c, { sshMa = null, dich = null, env = {}, ra = () => {} } = {}) => ({
   dich: () => dich ?? c.mini,
-  ssh: (_may, kichBan, env = {}) => {
+  ssh: (_may, kichBan) => {
     if (sshMa !== null) return { status: sshMa };
-    const r = spawnSync('bash', ['-c', kichBan], { env: { ...sachEnv(), ...env }, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' });
-    return { status: r.status, stdout: r.stdout, stderr: r.stderr };
+    return boSsh(spawn('bash', ['-c', kichBan], { env: { ...sachEnv(), ...env }, stdio: ['pipe', 'ignore', 'pipe'] }), { ra });
   },
   ghiRa: () => {},
 });
@@ -428,4 +440,170 @@ test('MP-17 nha ghim-lai nhả khoá phụ khi dãy giữ khoá phụ; rut thấ
   const xin = cli('xin', 'duong-nen', '--slug', 'a');
   assert.equal(xin.status, 0, xin.stderr);
   assert.match(xin.stdout, /khoa\/duong-nen\/chu\.json >\/dev\/null 2>&1 \|\| jq -e '\.phien=="P1"' \S+khoa\/phu\/chu\.json/);
+});
+
+// ── Dừng lượt và lane DB (bài học 09/12: ci-db.sh và worker vitest lờ TERM, giữ lane Postgres sau khi lượt dừng) ───────
+const pidCua = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).map(Number).filter(Boolean) : []);
+const song = (pid) => {
+  try {
+    return !execFileSync('ps', ['-o', 'stat=', '-p', String(pid)], { encoding: 'utf8' }).trim().startsWith('Z');
+  } catch {
+    return false;
+  }
+};
+async function choDu(dir, n, ms = 15_000) {
+  for (let t = 0; t < ms && pidCua(dir).length < n; t += 25) await new Promise((r) => setTimeout(r, 25));
+  assert.equal(pidCua(dir).length, n, `cây giả chưa dựng đủ ${n} tiến trình ở ${dir}`);
+  return pidCua(dir);
+}
+const giet = (dir) => {
+  for (const p of pidCua(dir)) {
+    try {
+      process.kill(p, 'SIGKILL');
+    } catch {}
+  }
+};
+// Lệnh lane giả ghi nơi nó chạy ($PWD): máy phụ hay máy chính.
+const lanGia = (log) => ({ len: `echo "len $DB_LANE $DB_PORT $PWD" >> ${log}`, xuong: `echo "xuong $DB_LANE $DB_PORT $PWD" >> ${log}` });
+const dongSo = (log) => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n') : []);
+const wtMayPhu = (c) => path.join(c.wtGoc, 'may-phu-kho');
+const AN_HAN_PHU = { DIEU_PHOI_AN_HAN_MS: '300' };
+
+test('MP-18 dừng lượt đang chạy trên máy phụ: đóng chính kết nối ssh → máy phụ dừng cả cây lờ TERM, hạ lane, báo về; không chuyển máy', async () => {
+  const log = path.join(tam(), 'lane.log');
+  const c = canh({ lanDb: lanGia(log) });
+  const W = wtMayPhu(c);
+  const ac = new AbortController();
+  let choGoi = 0;
+  const chay = chayLenhNang({
+    cwd: c.w1,
+    lenh: ['node', 'cay.mjs', '.pid', '1'],
+    db: 'c2:5602',
+    signal: ac.signal,
+    io: ioGia(c, { env: AN_HAN_PHU }),
+    nowMs: () => NOW,
+    choKhoaChinh: async () => {
+      choGoi += 1;
+      return true;
+    },
+  });
+  const dir = path.join(W, '.pid');
+  try {
+    const pids = await choDu(dir, 3);
+    ac.abort();
+    assert.deepEqual(await chay, { ma: 143, khe: 'phu' });
+    assert.deepEqual(pids.filter(song), [], 'không còn tiến trình nào của cây trên máy phụ');
+    assert.deepEqual(dongSo(log), [`len c2 5602 ${W}`, `xuong c2 5602 ${W}`], 'lane dựng và hạ ở máy phụ');
+    const ev = suKien(c.d).find((e) => e.loai === 'may-phu-dung');
+    assert.equal(ev.may, 'Mini Thu');
+    assert.equal(ev.xac_minh, true);
+    assert.equal(ev.ly_do, 'stdin đóng (kết nối của máy chính đóng)');
+    assert.equal(ev.term, 3);
+    assert.equal(ev.kill, 3);
+    assert.deepEqual(ev.con_lai, []);
+    assert.equal(ev.lan.xuong, 0);
+    assert.equal(ev.can_phan, false);
+    // Dừng không phải hỏng: không chuyển máy, không đánh dấu máy phụ chết, không xếp lại đơn.
+    assert.equal(choGoi, 0);
+    assert.equal(fs.existsSync(path.join(c.d, TEP_MAY_PHU)), false);
+    assert.equal(fs.existsSync(path.join(c.d, 'xin', 'P1-ghim-lai.json')), false);
+  } finally {
+    giet(dir);
+  }
+});
+
+test('MP-19 lượt mang lane tự dựng lane ở máy chạy nó: máy phụ dựng rồi hạ; dựng hỏng ở máy phụ → về máy chính và máy chính TỰ dựng lane của nó', async () => {
+  const log = path.join(tam(), 'lane.log');
+  const c = canh({ lanDb: lanGia(log) });
+  const W = wtMayPhu(c);
+  const kq = await chayLenhNang({ cwd: c.w1, lenh: ['node', 'chay.mjs'], db: 'c2:5602', io: ioGia(c), nowMs: () => NOW });
+  assert.deepEqual(kq, { ma: 0, khe: 'phu' });
+  const dong = JSON.parse(fs.readFileSync(path.join(c.w1, '_acceptance', 'a', 'run-log.jsonl'), 'utf8').trim().split('\n').at(-1));
+  assert.equal(dong.lan, 'c2', 'lệnh nặng thấy DB_LANE của lượt');
+  assert.equal(dong.o, W);
+  assert.deepEqual(dongSo(log), [`len c2 5602 ${W}`, `xuong c2 5602 ${W}`]);
+
+  // Dựng lane hỏng CHỈ ở máy phụ (tệp đánh dấu do lệnh chuẩn bị của máy phụ tạo).
+  const log2 = path.join(tam(), 'lane.log');
+  const hong = canh({ lenhChuanBi: 'touch .lan-hong', lanDb: { len: `[ ! -e .lan-hong ] || exit 5; echo "len $DB_LANE $PWD" >> ${log2}`, xuong: `echo "xuong $DB_LANE $PWD" >> ${log2}` } });
+  const W2 = wtMayPhu(hong);
+  const kq2 = await chayLenhNang({ cwd: hong.w1, lenh: ['node', 'chay.mjs'], db: 'c2:5602', io: ioGia(hong), nowMs: () => NOW, choKhoaChinh: async () => true });
+  assert.deepEqual(kq2, { ma: 0, khe: 'chinh' });
+  assert.match(docJ(path.join(hong.d, TEP_MAY_PHU)).ly_do, /^không dựng được lane c2:5602 trên máy phụ$/);
+  assert.deepEqual(dongSo(log2), [`xuong c2 ${W2}`, `len c2 ${hong.w1}`, `xuong c2 ${hong.w1}`], 'máy phụ hạ lane đã thử; máy chính dựng lane của chính nó');
+  const dong2 = JSON.parse(fs.readFileSync(path.join(hong.w1, '_acceptance', 'a', 'run-log.jsonl'), 'utf8').trim().split('\n').at(-1));
+  assert.deepEqual([dong2.o, dong2.lan], [hong.w1, 'c2']);
+});
+
+test('MP-20 lượt trước còn sống trên máy phụ (kết nối đứt mà máy phụ chưa thấy): lượt kế dừng nó — cây và lane — TRƯỚC khi đặt lại worktree', async () => {
+  const log = path.join(tam(), 'lane.log');
+  const c = canh({ lanDb: lanGia(log) });
+  assert.equal((await chayLenhNang({ cwd: c.w1, lenh: ['node', 'chay.mjs'], io: ioGia(c), nowMs: () => NOW })).ma, 0, 'lượt đầu dựng worktree máy phụ');
+  const W = wtMayPhu(c);
+  const L = lanGia(log);
+  const dir = path.join(tam(), 'pid');
+  // Lượt cũ: stdin là một ống còn mở — máy phụ chưa thấy kết nối đóng.
+  const cu = spawn(process.execPath, [path.join(GOI, 'scripts', 'dung-cay.mjs'), '--theo-stdin', '--pid-tep', `${W}.pid`, '--db', 'c2:5602', '--len', L.len, '--xuong', L.xuong, '--', process.execPath, path.join(W, 'cay.mjs'), dir, '1'], {
+    cwd: W,
+    env: { ...sachEnv(), ...AN_HAN_PHU },
+    stdio: ['pipe', 'ignore', 'ignore'],
+  });
+  const cuHet = new Promise((r) => cu.on('exit', (m) => r(m)));
+  try {
+    const pids = await choDu(dir, 3);
+    const kq = await chayLenhNang({ cwd: c.w1, lenh: ['node', 'chay.mjs'], db: 'c2:5602', io: ioGia(c, { env: AN_HAN_PHU }), nowMs: () => NOW });
+    assert.deepEqual(kq, { ma: 0, khe: 'phu' });
+    assert.equal(await cuHet, 143);
+    assert.deepEqual(pids.filter(song), []);
+    assert.deepEqual(dongSo(log), [`len c2 5602 ${W}`, `xuong c2 5602 ${W}`, `len c2 5602 ${W}`, `xuong c2 5602 ${W}`], 'lượt cũ hạ lane trước khi lượt mới dựng lại');
+  } finally {
+    cu.stdin.end();
+    giet(dir);
+  }
+});
+
+test('MP-21 lượt ở máy chính qua may-phu: dừng cả cây và hạ lane ở máy chính; --db sai hay đợt không khai lan_db thì không chạy gì', async () => {
+  const log = path.join(tam(), 'lane.log');
+  const c = canh({ lanDb: lanGia(log) });
+  fs.rmSync(path.join(c.d, 'khoa', 'phu'), { recursive: true, force: true });
+  const ac = new AbortController();
+  const chay = chayLenhNang({ cwd: c.w1, lenh: ['node', 'cay.mjs', '.pid', '1'], db: 'c2:5602', signal: ac.signal, io: ioGia(c), nowMs: () => NOW, anHanMs: 300 });
+  const dir = path.join(c.w1, '.pid');
+  try {
+    const pids = await choDu(dir, 3);
+    ac.abort();
+    assert.deepEqual(await chay, { ma: 143, khe: 'chinh' });
+    assert.deepEqual(pids.filter(song), []);
+    assert.deepEqual(dongSo(log), [`len c2 5602 ${c.w1}`, `xuong c2 5602 ${c.w1}`]);
+  } finally {
+    giet(dir);
+  }
+  const khong = canh();
+  fs.rmSync(path.join(khong.d, 'khoa', 'phu'), { recursive: true, force: true });
+  const dau = path.join(khong.w1, 'da-chay');
+  const lenh = ['bash', '-c', 'touch da-chay'];
+  assert.deepEqual(await chayLenhNang({ cwd: khong.w1, lenh, db: 'c2:5602', io: ioGia(khong), nowMs: () => NOW }), { ma: 2, khe: null, loi: 'lượt mang --db mà dieu-phoi.config.json của đợt không khai lan_db {len, xuong}' });
+  assert.deepEqual(await chayLenhNang({ cwd: c.w1, lenh, db: 'c2', io: ioGia(c), nowMs: () => NOW }), { ma: 2, khe: null, loi: '--db phải có dạng <lane>:<cổng> (nhận «c2»)' });
+  assert.equal(fs.existsSync(dau), false);
+  // Đối chứng: không --db thì chạy.
+  assert.equal((await chayLenhNang({ cwd: khong.w1, lenh, io: ioGia(khong), nowMs: () => NOW })).ma, 0);
+  assert.equal(fs.existsSync(path.join(khong.w1, 'da-chay')), true);
+});
+
+test('MP-22 hook nhận lệnh bọc mang --db: giu-nhip --db và may-phu --db vẫn là lệnh đã bọc; đối chứng: không bọc thì vẫn chặn', () => {
+  const { d, w1 } = khoHook();
+  const vao = (command) => ({ tool_name: 'Bash', tool_input: { command, run_in_background: true }, cwd: w1 });
+  ghiJ(path.join(d, 'khoa', 'phu', 'chu.json'), { phien: 'P1', slug: 'a', loai: 'ghim-lai', worktree: w1, may: 'Mini M6' });
+  const boc = 'node /g/giu-nhip.mjs -- node /g/may-phu.mjs --db c2:5602 -- node /f/repin-lane.mjs --root . --slug a --write';
+  assert.equal(phanLoaiLenh(boc, BANG_BASH), 's4');
+  assert.equal(quyet(vao(boc)).ma, 0);
+  assert.equal(quyet(vao('node /g/giu-nhip.mjs -- node /f/repin-lane.mjs --root . --slug a --write')).ma, 2);
+  fs.rmSync(path.join(d, 'khoa', 'phu'), { recursive: true });
+  ghiJ(path.join(d, 'khoa', 's4', 'chu.json'), { phien: 'P1', slug: 'a', loai: 'ghim-lai', worktree: w1 });
+  const nen = 'node /g/giu-nhip.mjs --db c2:5602 -- node /f/repin-lane.mjs --root . --slug a --write';
+  assert.equal(phanLoaiLenh(nen, BANG_BASH), 's4');
+  assert.equal(quyet(vao(nen)).ma, 0);
+  const tran = quyet(vao('node /f/repin-lane.mjs --root . --slug a --write'));
+  assert.equal(tran.ma, 2);
+  assert.match(tran.loi, /lệnh nền giữ khoá s4 phải chạy qua giu-nhip/);
 });
