@@ -4,6 +4,7 @@ Gốc: onehub-inventory/_acceptance/lich-su-muc-thue-phi/run-log.jsonl (6 dòng 
 Bản chẩn đoán của phiên giám sát đợt nằm ngoài kho, ở thư mục ghi chú phiên `local_d51fe69c…/chan-doan-s4.md`.
 
 **Trạng thái:** hạt giống, kèm một PR đề xuất. Chưa phải ô vì chủ kho chưa gõ Cổng Đáng trong phiên của vòng.
+**Chân VC8 (cơ học, KHÔNG phải neo):** `_acceptance/o-chi-mo-khi-co-neo-ngoai/` trích lại tệp này.
 **Hạng dự kiến:** T2. PR chạm `plugins/feature-loop/scripts/` và `plugins/acceptance-gate/scripts/`. Nó không chạm
 `lib/**`, `pre-merge-check.sh` hay `recheck-evidence.cjs`.
 **Loại:** CỘNG, hai khoá và một trường eval mới, cần chủ kho duyệt đích danh.

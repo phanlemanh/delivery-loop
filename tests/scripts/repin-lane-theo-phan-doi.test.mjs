@@ -44,7 +44,7 @@ function dungKho(scope = 'diff') {
   writeFileSync(path.join(R, 'src', 'b.js'), 'tot 1\n');
   writeFileSync(path.join(R, 'docs', 'c.md'), 'tai lieu\n');
   writeFileSync(path.join(R, '_acceptance', 'config.yaml'), cfg(scope));
-  writeFileSync(path.join(WS, 'contract.md'), '---\nschema_version: 1\nfeature: feat\nslug: feat\nrisk_tier: T2\nsurfaces: [api]\nstatus: signed-off\napproved_by: Manh Phan\n---\n');
+  writeFileSync(path.join(WS, 'contract.md'), '---\nschema_version: 1\nfeature: feat\nslug: feat\nrisk_tier: T2\nsurfaces: [api]\nstatus: implemented\napproved_by: Manh Phan\n---\n');
   writeFileSync(path.join(WS, 'evals.yaml'), EVALS);
   git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'impl');
   const H1 = git('rev-parse', 'HEAD');
@@ -242,7 +242,7 @@ function dungKho(scope = 'diff') {
 // (đợt studio: 19/19 lượt ghim có các tệp này đổi so pin — chính lượt ký ghi chúng sau lượt chấm)
 {
   const k = dungKho();
-  writeFileSync(path.join(k.WS, 'contract.md'), readFileSync(path.join(k.WS, 'contract.md'), 'utf8').replace('status: signed-off', 'status: signed-off\nsigned_at: 2026-12-07'));
+  writeFileSync(path.join(k.WS, 'contract.md'), readFileSync(path.join(k.WS, 'contract.md'), 'utf8').replace('status: implemented', 'status: implemented\nsigned_at: 2026-12-07'));
   writeFileSync(path.join(k.WS, 'card.html'), '<p>the</p>\n');
   writeFileSync(path.join(k.WS, 'luat-cham.json'), '{}\n');
   mkdirSync(path.join(k.WS, 'evidence'), { recursive: true });

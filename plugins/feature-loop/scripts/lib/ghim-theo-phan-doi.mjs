@@ -1,7 +1,7 @@
 // ghim-theo-phan-doi.mjs — MỘT vị từ «eval nào của hồ sơ được GIỮ kết quả ở pin cũ khi ghim lại» (khoá
 // feature_loop.repin_scope: diff; hạt giống docs/plans/2026-12-08-hat-giong-ghim-lai-theo-phan-doi.md).
 //
-// Vì sao: đợt studio của onehub-inventory (06–08/12) tốn 922 phút ghim lại sau chữ ký — 46 % giờ khoá nặng — vì làn
+// Vì sao: đợt studio của onehub-inventory (06–08/12) tốn khoảng 15 giờ máy ghim lại sau chữ ký — 46 % giờ khoá nặng — vì làn
 // chạy MỌI eval máy mỗi lần main dời, kể cả khi phần đổi không chạm `paths` của eval nào.
 //
 // Đóng mặc định: một eval chỉ được giữ khi chứng được ĐỦ các vế dưới; vế đầu tiên không chứng được là lý do chạy lại
