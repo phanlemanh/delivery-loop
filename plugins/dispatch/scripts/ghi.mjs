@@ -11,7 +11,8 @@ import { ghiNhatKy } from './hang.mjs';
 import { docHangViec, kiemDon, kiemTraLoi, kiemYeuCau } from './hinh-dang.mjs';
 import { docVai, laGiamSat } from './vai.mjs';
 import { ghiKetQuaNha } from './do-lan.mjs';
-import { giaiTaiNguyen, lenhChoKhoa, TAI_NGUYEN } from './lich.mjs';
+import { giaiTaiNguyen, lenhChoKhoa, TAI_NGUYEN, xetXinGhimLai } from './lich.mjs';
+import { TEP_THU_TU_GOP } from './thu-tu-gop.mjs';
 
 function canDot(cwd, lenh) {
   const thuMuc = timThuMucDot(cwd);
@@ -78,15 +79,38 @@ function slugCuaDon(thuMuc, hangViec, day, loai) {
   return slugKeCua(thuMuc, hangViec, day.id);
 }
 
+// Đơn `ghim-lai` khi đợt bật `ghim_lai_chi_dau_hang_gop` (hạt giống ghim-ngay-truoc-gop): đọc đúng những gì bộ phát lịch
+// đọc (khoá merge, đơn đang xếp, thứ tự giám sát) và hỏi CÙNG hàm của lich.mjs. Đơn không bao giờ được cấp → từ chối.
+function xetGhimKhiXin(thuMuc, hangViec, day) {
+  if (docJson(path.join(thuMuc, 'dieu-phoi.config.json'), {})?.ghim_lai_chi_dau_hang_gop !== true) return { duoc: true, ly_do: null };
+  const dXin = path.join(thuMuc, 'xin');
+  const donXin = fs.existsSync(dXin)
+    ? fs.readdirSync(dXin).filter((t) => t.endsWith('.json')).flatMap((t) => {
+        const d = docJson(path.join(dXin, t), null);
+        return d && typeof d.phien === 'string' && typeof d.loai === 'string' ? [d] : [];
+      })
+    : [];
+  return xetXinGhimLai({
+    phien: day.id,
+    dangGiu: { merge: docJson(path.join(thuMuc, 'khoa', 'merge', 'chu.json'), null) },
+    donXin,
+    hangViec,
+    thuTu: docJson(path.join(thuMuc, TEP_THU_TU_GOP), null)?.thu_tu ?? null,
+  });
+}
+
+// Trả đường đơn; đơn ghim còn chờ đầu hàng gộp thì thêm một dòng chờ ngay dưới.
 export function ghiDon(cwd, { loai, uocPhut = null, moMerge = false, slug = null }) {
   const { thuMuc, hangViec, day } = dayCua(cwd, 'xin');
+  const ghim = loai === 'ghim-lai' ? xetGhimKhiXin(thuMuc, hangViec, day) : { duoc: true, ly_do: null };
+  if (!ghim.duoc) throw new Error(ghim.ly_do);
   const don = { phien: day.id, slug: slug ?? slugCuaDon(thuMuc, hangViec, day, loai), loai, luc: new Date().toISOString(), worktree: day.worktree };
   if (uocPhut != null) don.uoc_phut = Number(uocPhut);
   if (moMerge) don.mo_merge = true;
   kiemDon(don);
   const p = path.join(thuMuc, 'xin', `${day.id}-${loai}.json`);
   ghiJsonNguyenTu(p, don);
-  return p;
+  return ghim.ly_do ? `${p}\n${ghim.ly_do}` : p;
 }
 
 // Lệnh chờ đi kèm đơn: đã giải tên loại thành khoá bộ phát lịch thật sự tạo (`ghim-lai` → `khoa/s4`, #477 lỗi 4).

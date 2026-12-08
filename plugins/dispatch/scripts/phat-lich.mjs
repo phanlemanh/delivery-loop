@@ -12,7 +12,7 @@ import { giuMay, nhaMay, thuHoiMayChet } from './may.mjs';
 import { xetHanMucNhip } from './han-muc.mjs';
 import { buocBanGiao } from './ban-giao.mjs';
 import { docNhomKeHoach } from './nguon-hang.mjs';
-import { capLuot, chonHangKe, hanGiaHan, xetHanThue } from './lich.mjs';
+import { capLuot, chonHangKe, dauHangGop, hanGiaHan, xetGhimDauHang, xetHanThue } from './lich.mjs';
 import { bangQuyet } from './the.mjs';
 import { coThuMucSong, NGUONG_SONG_MS, nhipMoiNhatCua } from './song.mjs';
 import { danhGiaSucKhoe, docApLuc, docLoad, docMucTrong, docRamGb, docRssLonNhat, docSwap, docVmStat, tocDoSwapinMbPhut, vuaLan } from './suc-khoe.mjs';
@@ -138,7 +138,8 @@ const commitCua = (io, worktree) => {
   }
 };
 
-function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-chay', may = { ap: false, cho: null }, choDatLai = null, sk = null, io = null, so = []) {
+// `daGop` (hạt giống ghim-ngay-truoc-gop): slug đã gộp trên nhánh chính — đơn ghim của chúng không qua luật đầu hàng gộp.
+function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-chay', may = { ap: false, cho: null }, choDatLai = null, sk = null, io = null, so = [], daGop = new Set()) {
   const donXin = docThuMucJson(thuMuc, 'xin', kiemDon);
   const nhuCauLoai = new Map();
   const nhuCauCua = (loai) => {
@@ -147,7 +148,8 @@ function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-cha
   };
   const vua = (don) => (sk ? vuaLan(don.loai, sk, nhuCauCua(don.loai), cfg) : { duoc: true, ly_do: null });
   const thuTu = docJson(path.join(thuMuc, TEP_THU_TU_GOP), null)?.thu_tu ?? null;
-  for (const { taiNguyen, don } of capLuot({ donXin, dangGiu, giamTai, hangViec, vua, thuTu })) {
+  const ghimDauHang = cfg.ghim_lai_chi_dau_hang_gop === true;
+  for (const { taiNguyen, don } of capLuot({ donXin, dangGiu, giamTai, hangViec, vua, thuTu, ghimDauHang, daGop })) {
     if (!choPhepTheoPha(pha, taiNguyen)) continue;
     if (choDatLai) continue;
     if (taiNguyen === 's4' && may.ap) {
@@ -178,7 +180,11 @@ function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-cha
     fs.rmSync(don._tep, { force: true });
     ghiSuKien(thuMuc, { loai: 'cap', tai_nguyen: taiNguyen, phien: don.phien, slug: don.slug, don: don.loai });
   }
-  return docThuMucJson(thuMuc, 'xin', kiemDon).map(({ phien, loai, luc }) => ({ phien, loai, luc, cho: vua({ loai }).ly_do }));
+  // Lý do chờ đọc lại khoá merge SAU khi cấp: dãy vừa nhận merge ở nhịp này đã là đầu hàng, `dangGiu` đầu nhịp chưa biết.
+  const conLai = docThuMucJson(thuMuc, 'xin', kiemDon);
+  const dauHang = ghimDauHang ? dauHangGop({ dangGiu: { merge: docJson(path.join(thuMuc, 'khoa', 'merge', 'chu.json'), null) }, donXin: conLai, hangViec, thuTu }) : null;
+  const lyDoCho = (d) => (ghimDauHang ? xetGhimDauHang({ don: d, dauHang, daGop }).ly_do : null) ?? vua({ loai: d.loai }).ly_do;
+  return conLai.map((d) => ({ phien: d.phien, loai: d.loai, luc: d.luc, cho: lyDoCho(d) }));
 }
 
 // PR đang mở + nhánh của từng dãy, dò lười và nhiều nhất một lần mỗi nhịp (hồ sơ ky-den-gop, hạng C). `song()` dò lại
@@ -553,7 +559,8 @@ export async function motNhip(thuMuc, io) {
   if (pha === 'dang-ban-giao') pha = buocBanGiao(thuMuc, { nowMs }).pha;
   const may = { ap: Boolean(dk.nguon_goi), cho: null };
   if (may.ap && !dangGiu.s4) nhaMay(thuMuc);
-  const hangCho = capPhat(thuMuc, cfg, hangViec, dangGiu, sucKhoe.giamTai, nowMs, pha, may, hm.cho_dat_lai, sucKhoe, io, soDo);
+  const daGop = new Set([...tienDo].filter(([, td]) => td === 'gop').map(([slug]) => slug));
+  const hangCho = capPhat(thuMuc, cfg, hangViec, dangGiu, sucKhoe.giamTai, nowMs, pha, may, hm.cho_dat_lai, sucKhoe, io, soDo, daGop);
   const giuNang = TAI_NGUYEN_NANG.filter((tn) => fs.existsSync(path.join(thuMuc, 'khoa', tn, 'chu.json')));
   for (const tn of giuNang) capNhatLuot(thuMuc, tn, { sk: sucKhoe, nowMs, cfg, chong: giuNang.length > 1 });
   const thieuChoCu = new Set(cu.thieu_cho_da_bao ?? []);
