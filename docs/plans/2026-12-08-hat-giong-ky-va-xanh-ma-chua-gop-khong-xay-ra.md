@@ -78,8 +78,8 @@ trên thước ấy sẽ không có số ở đúng những hàng nó cần gọ
   CỘNG không có người hưởng.
 - **Chỗ thời gian thật nằm đã có sổ:** vòng CI trên commit chữ ký (hạt giống 26/11) và thước mù khi có commit sau chữ ký
   (hạt giống 25/10, ngưỡng đã đạt).
-- **Chưa có sổ nào gom chi phí «ghim lại sau chữ ký» thành một số:** 5 trên 30 PR, 58 % số phút. Tệp này ghi số; chưa
-  đọc vì sao từng PR trong năm PR phải ghim lại sau chữ ký, nên chưa nêu nghiệm. Các tệp đã nhắc tới nó:
+- **Chưa có sổ nào gom chi phí «ghim lại sau chữ ký» thành một số:** 5 trên 30 PR, 58 % số phút. Nguyên nhân từng PR
+  đọc ở mục 8: ba PR vì gộp nhánh chính vào sau chữ ký, hai PR vì CI đã đỏ trước chữ ký. Các tệp đã nhắc tới nó:
   `2026-11-28-hat-giong-eval-vung-vat-chan-ghim-lai.md`, mục 13 của `2026-12-01-hat-giong-khe-kit-tu-dot-moc-b-2911.md`.
 - Phiên chết giữa ký và xanh: nếu làm, làm trong nghiệm của hạt giống đợt đứng (nguồn việc chờ theo trạng thái), không
   phải một đồng hồ riêng.
@@ -109,9 +109,67 @@ nào vào nhánh.** Đếm hôm nay ở kho kit: 0 trên 30. Kho tiêu thụ ch�
 
 **Người hưởng nếu ngưỡng đạt:** chủ kho — kết quả đã ký không nằm thành hàng tồn (North Star: đích là gộp được).
 
+## 8. Vì sao năm PR phải ghim lại sau chữ ký — đọc thêm 08/12
+
+Chủ kho 08/12: «Đọc vì sao năm PR phải ghim lại sau chữ ký». Đọc commit sau chữ ký của từng PR, bản ghim
+(`verified_commit`) trước và sau, CI trên commit ngay trước chữ ký, và dòng `kind: repin` của sổ chạy.
+
+| PR | Hồ sơ | Điều làm bằng chứng cũ | Lúc nó xảy ra so với chữ ký | Làn ghim lại |
+|---|---|---|---|---|
+| #26 | `va-chu-ky-giu-cho-lenh-gop` | gộp nhánh chính vào nhánh: 6 tệp vật của PR #24 (năm `plugin.json` đổi số bản, một tệp mẫu) | ghim 12:17Z · PR #24 gộp 12:53Z · ký 13:58Z · gộp nhánh chính 13:59Z | 63 phút |
+| #27 | `dac-ta-ux-doc-so-man` | gộp nhánh chính vào nhánh: 7 tệp vật của PR #26 | PR #26 gộp 22/11 15:12Z · ghim 23/11 00:14Z (nhánh chậm 9 giờ) · ký 01:25Z · gộp nhánh chính 01:28Z | 64 phút |
+| #71 | `va-dieu-phoi-sau-dot-nen` (DP9) | gộp nhánh chính vào nhánh: 5 tệp vật của PR #69 (hàng AN1, gói khác) | ghim 17:58Z · PR #69 gộp 19:24Z · ký 23:28Z · gộp nhánh chính 23:28Z | 81 phút |
+| #59 | `xanh-phai-duoc-chung` | vòng sinh lại một tệp mẫu thuộc bằng chứng của hồ sơ KHÁC (`s4-scope-triage`) | sinh lại 02:09Z · ô `gate` đỏ trên commit 07:09Z · ký 07:16Z · ghim lại hồ sơ kia 08:29Z | 69 phút |
+| #73 | `so-khoa-mot-nguon` (V2a) | bản sửa sau chữ ký chạm một tệp test | CI đỏ ba ô trên commit 12:10Z · ký 12:37Z · sửa 12:55Z · ghim lại 14:08Z | 72 phút |
+
+Năm làn ghim lại chạy 349 trên 463 phút ký → gộp của năm PR này (75 %). Cả năm làn đều chạy đủ 11 bộ test tại máy.
+
+**Lớp 1 — nhánh chính tiến, gộp nó vào sau chữ ký (3 trên 5: #26, #27, #71).**
+
+- Lệnh gộp đòi nhánh chứa đỉnh nhánh chính (lối `moi-nhat`); lối `khong-trung` chỉ có khi đợt bật
+  `gop_khong_chay_lai_ci`, và cấu hình đợt `moc-c-0212` ghi `false`, sự kiện gộp của `moc-b-2911` ghi «khoá tắt». SKILL
+  feature-loop chỉ nhắc gộp nhánh chính vào nhánh ở bước gộp (dòng 43, 657), tức SAU chữ ký; không dòng nào nhắc làm
+  việc ấy trước lượt chấm.
+- Kho kit không khai `risk_tiers.stale_scope`, tức luật cũ: MỌI tệp vật đổi sau bản ghim làm bằng chứng cũ (ca 6 của
+  ma trận ở hồ sơ `bang-chung-cu-theo-dau-vao`). Lưới in «evidence is stale», lệnh ký bước 8 bảo chạy làn ghim lại.
+- Hai trong ba tránh được bằng thứ tự: nhánh chính đã tiến TRƯỚC khi lượt chấm cuối bắt đầu — 9 giờ ở #27, 2 giờ 38
+  phút ở #71 (PR #69 gộp 19:24Z; lượt 5 của DP9 chạy 22:02Z → 23:19Z trên commit 17:58Z). Gộp nhánh chính vào nhánh
+  trước lượt chấm ấy thì bản ghim đã phủ nó.
+- #26 không tránh được bằng thứ tự: PR #24 gộp 12:53Z, chín phút sau khi một làn ghim lại TRƯỚC chữ ký đã bắt đầu
+  (12:44Z → 13:51Z, 67 phút). Hồ sơ này chạy làn ghim lại ba lần trong một ngày: một lần đỏ, một lần trước chữ ký, một
+  lần sau.
+- Tệp nhánh chính mang vào ở #26 (số bản của năm gói) và #71 (bộ vẽ thẻ của gói acceptance-gate, trong khi DP9 sửa gói
+  Điều phối) không phải vật của hồ sơ đang ký. Hai PR khác gộp nhánh chính sau chữ ký mà nó chỉ mang tệp chữ và hồ sơ
+  (#37, #69) thì không phải ghim lại.
+
+**Lớp 2 — CI đã đỏ TRƯỚC chữ ký, việc sửa làm sau chữ ký (2 trên 5: #59, #73).**
+
+- #59: ô `gate` đỏ trên commit ngay trước chữ ký với đúng dòng «evidence is stale» của `s4-scope-triage`; bảy phút sau
+  hồ sơ được ký. Bằng chứng của hồ sơ kia đã cũ từ năm giờ trước.
+- #73: ba ô đỏ trên commit ngay trước chữ ký (`tests`, `tests · scripts mjs 7/7`, `gate`); 27 phút sau hồ sơ được ký. Hai
+  gốc đã ghi ở mục 13 của hạt giống đợt `moc-b-2911`: ca kiểm cần kho tiêu thụ nằm trên máy, và bước ký bỏ sót vẽ lại bản
+  đồ.
+- Ở ba PR của lớp 1, commit ngay trước chữ ký không có lượt CI nào (PR chưa được đẩy ở đầu nhánh ấy).
+
+**Đòn bẩy đã có trong gói, kho kit chưa dùng hoặc chưa nối** (ghi để cân, chưa chọn):
+
+1. `risk_tiers.stale_scope: paths` — chỉ tệp trong `paths` của eval mới làm bằng chứng cũ. Đòi MỌI eval máy của hồ sơ
+   khai `paths`; hồ sơ của kho kit không khai. Chưa đo được nó có gỡ #26 và #71 không vì không có `paths` để so.
+2. Lối gộp `khong-trung` (`gop_khong_chay_lai_ci`) — không gộp nhánh chính vào nhánh khi tệp không giao; chủ kho đã chấp
+   rủi ro này 23/10 cho kho bật khoá.
+3. Làn ghim lại không đọc bộ test từ CI: `repin-lane.mjs` không có lời gọi nào tới `suites_from_ci`, trong khi lượt chấm
+   S4 đã đọc từ 3.6.0. Mỗi làn vẫn chạy 11 bộ tại máy, 63–81 phút.
+4. Cho lớp 2: lưới chạy trước mỗi lần đẩy (hồ sơ `premerge-nhu-ci-truoc-khi-mo-pr`, ký 06/12) bắt được phần đỏ của ô
+   `gate`; phần «mời Cổng Bằng chứng khi CI của PR còn đỏ» chưa có răng — vòng `release-3-6-0` tự ghi «Cổng Bằng chứng chỉ
+   mời khi CI của PR mốc xanh» như một lời hứa của riêng vòng ấy.
+
+**Giới hạn của phần đọc này.** (i) Từ 02/12 không PR nào có ghim lại sau chữ ký (0 trên 10), nên chưa biết ba mốc
+3.4.0–3.6.0 đã đổi con số nào chưa; cơ chế của lớp 1 thì không đổi trong mã. (ii) Không đọc được thẻ Cổng Bằng chứng lúc
+ký có in trạng thái CI đỏ ở #59, #73 hay không. (iii) Năm ca, một kho.
+
 ## Không thuộc hạt giống này
 
 - Bỏ vòng CI trên commit chữ ký: hạt giống 26/11.
 - Sửa thước `ky_den_gop` khi có commit sau chữ ký: hạt giống 25/10.
-- Vì sao phải ghim lại sau chữ ký ở năm PR: chưa đọc.
+- Chọn đòn bẩy nào trong bốn đòn bẩy của mục 8: chưa chọn.
 - Đợt đứng không ai nhắc: hạt giống 08/12 vế đầu của C1.
