@@ -5,10 +5,10 @@ slug: lenh-gop-di-tron-duong
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/** · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-08-lenh-gop-di-tron-duong-design.md
-approved_by:
-approved_at:
+approved_by: Phan Le Manh
+approved_at: 2026-12-08
 ---
 
 # Acceptance Contract: lenh-gop-di-tron-duong
