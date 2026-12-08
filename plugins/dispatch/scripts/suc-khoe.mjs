@@ -108,8 +108,11 @@ export function vuaLan(loai, sk, nhuCau, cfg) {
 
 export function dieuKienDuoiTai(sk, cfg) {
   const n = nguongSucKhoe(cfg);
-  if (Number.isFinite(sk.apLuc) && sk.apLuc >= n.ap_luc_muc && !biBacApLuc(sk, n)) return `áp lực bộ nhớ mức ${sk.apLuc}`;
-  if (Number.isFinite(n.swapin_mb_phut) && Number.isFinite(sk.tocDoSwapinMbPhut) && sk.tocDoSwapinMbPhut >= n.swapin_mb_phut) {
+  const coAp = Number.isFinite(sk.apLuc) && sk.apLuc >= n.ap_luc_muc;
+  // Cờ bị bác nghĩa là swap-in đã được xét là không vượt ngưỡng — vế swap-in dưới không được nói ngược ở đúng ngưỡng.
+  const bac = coAp && biBacApLuc(sk, n);
+  if (coAp && !bac) return `áp lực bộ nhớ mức ${sk.apLuc}`;
+  if (!bac && Number.isFinite(n.swapin_mb_phut) && Number.isFinite(sk.tocDoSwapinMbPhut) && sk.tocDoSwapinMbPhut >= n.swapin_mb_phut) {
     return `swapin ${sk.tocDoSwapinMbPhut.toFixed(1)} MB/phút`;
   }
   return null;
