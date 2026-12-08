@@ -1299,6 +1299,13 @@ risk_tiers:
     # bước, đổi cờ) vẫn phải tự giác đi vòng nghiệm thu — reviewer PR là chốt
     # còn lại cho ca đó.
     - ".github/workflows/gate.yml"
+    # Bản uỷ quyền của kho (ADR 0030; chủ kho chọn «Thêm vào T1» 08/12, PR #101). KHÁC các dòng trên: gói Điều phối CÓ
+    # đọc tệp này, nên nó không phải văn xuôi thuần. Cổng thật của nó là chữ gộp của chủ kho, do máy giữ: `governance/`
+    # nằm trong vùng cấm của cả lối gộp theo quyền lẫn lối gộp ngoài hàng (`VUNG_CAM_TEP` trong uy-quyen.mjs), và gói chỉ
+    # đọc tệp ở đỉnh origin/<nhánh chính>, không đọc cây làm việc. Một vòng nghiệm thu cho hai dòng cấu hình là trạm thu
+    # phí. Liệt ĐÍCH DANH, không glob `governance/**`. ĐIỀU KIỆN THU HỒI: ngày `governance/` ra khỏi vùng cấm, hoặc gói đọc
+    # tệp từ nơi khác nhánh chính, dòng dưới phải GỠ trong cùng PR.
+    - "governance/delegation.yaml"
   t3_paths:
     # Lõi cưỡng chế: bug ở đây biến thành false-green im lặng trên MỌI repo tiêu thụ.
     # Mốc 3.0: hai glob dưới từng trỏ thư mục móc và thư mục thư viện ở GỐC kho — sau dọn nhà không khớp tệp nào, PR chạm lõi tụt T3 → T2
