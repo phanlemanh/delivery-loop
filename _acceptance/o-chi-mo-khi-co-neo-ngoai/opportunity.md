@@ -308,6 +308,9 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-08-hat-giong-kho-nao-da-cai-moc-khong-co-cho-ghi.md` — 08/12, đề xuất C5 của bản tổng hợp 07/12: việc
   «kho nào đã cài mốc nào» chỉ vào git của kho kit khi vòng phát hành kế đo tay; đợt đóng trước thẻ nên đóng đợt không phải
   chỗ ghi; ngưỡng 21 ngày đếm 0 trên ba mốc B, C, D. Hai nấc nghiệm, chưa chọn.
+- `docs/plans/2026-12-08-hat-giong-ky-va-xanh-ma-chua-gop-khong-xay-ra.md` — 08/12, vế hai của đề xuất C1: trên 30 PR đã
+  thông từ 20/11, CI xanh tới gộp là 0–1 phút nên đồng hồ «ký và xanh mà chưa gộp» gọi 0 lần; năm PR ghim lại sau chữ
+  ký chiếm 58 % số phút ký → gộp; thước của đợt rỗng ở ba trên bảy hàng. Không dựng đồng hồ.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
