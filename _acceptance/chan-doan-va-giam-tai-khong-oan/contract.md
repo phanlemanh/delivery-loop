@@ -5,7 +5,7 @@ slug: chan-doan-va-giam-tai-khong-oan
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 design_doc: _acceptance/chan-doan-va-giam-tai-khong-oan/design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-08
@@ -114,3 +114,5 @@ Bỏ quét bằng skill `morphological-scan` — dòng sổ `descope` «bỏ cov
 - Giới hạn đã khai: ngưỡng swap-in yên mặc định là 0 — một máy luôn có swap-in nhỏ sẽ không bao giờ bác được cờ trừ khi
   đợt khai `swapin_mb_phut`. Ngưỡng mở lại: ≥1 ca giảm tải mà người đọc số đo thấy máy rảnh trong lúc khoá bật.
 - Ngoài-2 (máy định tuyến 2026-12-08, đề xuất S4 known-limits): Nếu chủ kho gõ nhầm giá trị của khoá bật chế độ bác cờ áp lực (ví dụ viết chữ thay vì true), tính năng tắt im lặng và không có thông báo nào cho biết. — `plugins/dispatch/scripts/suc-khoe.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-08:
+  - Ngoài-2: Gõ nhầm giá trị của khoá bật chế độ bác cờ áp lực (khác `true`) thì tính năng tắt im lặng, không có thông báo nào.
