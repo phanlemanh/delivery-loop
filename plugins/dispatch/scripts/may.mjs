@@ -10,8 +10,11 @@ import { docJson, ghiJsonNguyenTu, TEN_LIEN_KET } from './dot.mjs';
 const KHOA_TRONG_MS = 60_000;
 
 export const thuMucMay = () => process.env.DIEU_PHOI_MAY_DIR || path.join(os.homedir(), '.claude', 'dieu-phoi', 'may');
-const dirS4 = () => path.join(thuMucMay(), 's4');
-export const docChuMay = () => docJson(path.join(dirS4(), 'chu.json'), null);
+// Hạt giống may-cham-phu: mỗi máy chấm phụ có khoá máy riêng cạnh khoá s4 (`phu-<tên>`), cùng luật mkdir — nhiều đợt trên
+// máy chính không đẩy hai lượt nặng sang cùng một máy phụ. Tham số `ten` vắng = khoá s4 như trước.
+export const khoaMayPhu = (tenMay) => `phu-${String(tenMay).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+const dirKhoa = (ten = 's4') => path.join(thuMucMay(), ten);
+export const docChuMay = (ten = 's4') => docJson(path.join(dirKhoa(ten), 'chu.json'), null);
 
 const thuc = (p) => {
   try {
@@ -21,25 +24,25 @@ const thuc = (p) => {
   }
 };
 
-export function giuMay(thuMuc, { kho, phien }) {
+export function giuMay(thuMuc, { kho, phien }, ten = 's4') {
   const dot = thuc(thuMuc) ?? thuMuc;
   fs.mkdirSync(thuMucMay(), { recursive: true });
   try {
-    fs.mkdirSync(dirS4());
+    fs.mkdirSync(dirKhoa(ten));
   } catch (e) {
     if (e.code !== 'EEXIST') throw e;
-    const chu = docChuMay();
+    const chu = docChuMay(ten);
     return { duoc: chu?.dot === dot, chu };
   }
-  ghiJsonNguyenTu(path.join(dirS4(), 'chu.json'), { kho, dot, phien, cap_luc: new Date().toISOString() });
-  return { duoc: true, chu: docChuMay() };
+  ghiJsonNguyenTu(path.join(dirKhoa(ten), 'chu.json'), { kho, dot, phien, cap_luc: new Date().toISOString() });
+  return { duoc: true, chu: docChuMay(ten) };
 }
 
 // Chỉ chủ mới gỡ được.
-export function nhaMay(thuMuc) {
-  const chu = docChuMay();
+export function nhaMay(thuMuc, ten = 's4') {
+  const chu = docChuMay(ten);
   if (chu && chu.dot === (thuc(thuMuc) ?? thuMuc)) {
-    fs.rmSync(dirS4(), { recursive: true, force: true });
+    fs.rmSync(dirKhoa(ten), { recursive: true, force: true });
     return true;
   }
   return false;
@@ -48,12 +51,12 @@ export function nhaMay(thuMuc) {
 // Khoá của một đợt không còn chạy: thư mục đợt vắng, hoặc symlink đợt hiện tại của kho ấy không còn trỏ
 // đợt đó (đợt đã đóng mà bộ phát lịch dừng trước khi gỡ). Thư mục khoá rỗng quá 60″ (một bên chết giữa
 // mkdir và ghi chủ) cũng thu hồi. Trả chủ cũ, hoặc null khi không thu gì.
-export function thuHoiMayChet(nowMs = Date.now()) {
-  if (!fs.existsSync(dirS4())) return null;
-  const chu = docChuMay();
+export function thuHoiMayChet(nowMs = Date.now(), ten = 's4') {
+  if (!fs.existsSync(dirKhoa(ten))) return null;
+  const chu = docChuMay(ten);
   if (!chu) {
-    if (nowMs - fs.statSync(dirS4()).mtimeMs > KHOA_TRONG_MS) {
-      fs.rmSync(dirS4(), { recursive: true, force: true });
+    if (nowMs - fs.statSync(dirKhoa(ten)).mtimeMs > KHOA_TRONG_MS) {
+      fs.rmSync(dirKhoa(ten), { recursive: true, force: true });
       return { kho: null, dot: null, ly_do: 'thư mục khoá máy rỗng quá 60″' };
     }
     return null;
@@ -61,6 +64,6 @@ export function thuHoiMayChet(nowMs = Date.now()) {
   const conDot = fs.existsSync(chu.dot);
   const dangTro = thuc(path.join(chu.kho ?? '', '.acceptance-runs', TEN_LIEN_KET));
   if (conDot && dangTro === chu.dot) return null;
-  fs.rmSync(dirS4(), { recursive: true, force: true });
+  fs.rmSync(dirKhoa(ten), { recursive: true, force: true });
   return { ...chu, ly_do: conDot ? 'đợt giữ khoá máy đã đóng' : 'thư mục đợt giữ khoá máy đã vắng' };
 }

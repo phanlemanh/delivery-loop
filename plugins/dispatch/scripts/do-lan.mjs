@@ -51,21 +51,26 @@ export function p95(ds) {
 }
 
 export const laSach = (r) => !r.duoi_tai && !r.ha_tang && !r.chong;
+// Hạt giống may-cham-phu: lượt chạy ở máy phụ không tốn bộ nhớ máy chính — không vào hiệu chuẩn của máy chính.
+const cuaMayChinh = (r) => r.khe !== 'phu';
 
 export function nhuCau({ kho, loai, cfg, so }) {
   const n = nguongSucKhoe(cfg);
-  const sach = so.filter((r) => cungKho(r.kho, kho) && r.loai === loai && laSach(r) && Number.isFinite(r.nhu_cau_gb)).map((r) => r.nhu_cau_gb);
+  const sach = so.filter((r) => cungKho(r.kho, kho) && r.loai === loai && laSach(r) && cuaMayChinh(r) && Number.isFinite(r.nhu_cau_gb)).map((r) => r.nhu_cau_gb);
   if (sach.length >= n.mau_hieu_chuan) return { gb: p95(sach), nguon: 'so' };
   const c = n.dinh_lan_gb?.[loai];
   if (Number.isFinite(c)) return { gb: c, nguon: 'cau-hinh' };
   return { gb: null, nguon: 'chua' };
 }
 
+// `chu.may`/`chu.khe` (hạt giống may-cham-phu) chỉ có khi đợt khai máy phụ — dòng sổ đo khi ấy mang tên máy và khe để
+// so thời lượng hai khe; đợt không khai thì dòng y khuôn cũ.
 export function batDauLuot(thuMuc, tn, chu, { sk, nguon, commit, nowMs }) {
   ghiJsonNguyenTu(tepLuot(thuMuc, tn), {
     phien: chu.phien,
     slug: chu.slug ?? null,
     loai: chu.loai,
+    ...(chu.may ? { may: chu.may, khe: chu.khe } : {}),
     commit: commit ?? null,
     cap_luc: chu.cap_luc ?? new Date(nowMs).toISOString(),
     trong_luc_cap_gb: tron(sk.choTrongGb),
@@ -106,6 +111,14 @@ export function ghiKetQuaNha(thuMuc, tn, { ma = null, haTang = null } = {}) {
   ghiJsonNguyenTu(p, { ...d, ma, ha_tang_ly_do: haTang });
 }
 
+// Chặng của một lượt máy phụ (giây): đẩy commit · chạy · kéo kết quả về. Bên ghi: may-phu.mjs.
+export function ghiChang(thuMuc, tn, chang) {
+  const p = tepLuot(thuMuc, tn);
+  const d = docJson(p, null);
+  if (!d) return;
+  ghiJsonNguyenTu(p, { ...d, chang });
+}
+
 export function danhDauThuHoi(thuMuc, tn) {
   const p = tepLuot(thuMuc, tn);
   const d = docJson(p, null);
@@ -142,6 +155,8 @@ export function khepLuot(thuMuc, tn, { kho, nowMs }) {
     ma: d.ma ?? null,
     ha_tang: ketThuc === 'thu-hoi' || MA_HA_TANG.includes(d.ma) || Boolean(d.ha_tang_ly_do),
     ...(d.ha_tang_ly_do ? { ha_tang_ly_do: d.ha_tang_ly_do } : {}),
+    ...(d.may ? { may: d.may, khe: d.khe } : {}),
+    ...(d.chang ? { chang: d.chang } : {}),
   };
   ghiDongSo(thuMuc, row);
   fs.rmSync(p, { force: true });
@@ -163,7 +178,7 @@ export function dongLuotDaXong(thuMuc, dangGiu, { kho, nowMs }) {
 export function baoCaoHieuChuan({ kho, cfg, so }) {
   const dong = [];
   for (const loai of LOAI_NANG) {
-    const sach = so.filter((r) => cungKho(r.kho, kho) && r.loai === loai && laSach(r)).map((r) => r.nhu_cau_gb).filter(Number.isFinite);
+    const sach = so.filter((r) => cungKho(r.kho, kho) && r.loai === loai && laSach(r) && cuaMayChinh(r)).map((r) => r.nhu_cau_gb).filter(Number.isFinite);
     const n = nhuCau({ kho, loai, cfg, so });
     const p = p95(sach);
     dong.push(`${loai} · ${sach.length} lượt · p95 ${p === null ? '—' : `${p.toFixed(1)} GB`} · nguồn ${TEN_NGUON[n.nguon]}`);

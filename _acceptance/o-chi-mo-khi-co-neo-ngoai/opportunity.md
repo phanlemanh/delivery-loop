@@ -317,6 +317,8 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-08-hat-giong-ghim-ngay-truoc-gop.md` — 08/12, đề xuất 2–3 của bản chẩn đoán S4 đợt studio
   (onehub-inventory): 13 lượt ghim lại sau chữ ký, 693′; luật «chỉ hàng đầu hàng gộp được ghim» giữ nhiều nhất 5 lượt,
   tránh 8 lượt ≈ 382′. Bản làm đi cùng PR, CỘNG, chờ chủ kho duyệt.
+- `docs/plans/2026-12-08-hat-giong-may-cham-phu.md` — 08/12, máy chấm phụ qua SSH (Mac mini của chủ kho): khe nặng thứ
+  hai cho ghim lại và đường nền, máy phụ chết thì lượt về máy chính. Bản làm đi cùng PR, CỘNG, chờ chủ kho duyệt.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.

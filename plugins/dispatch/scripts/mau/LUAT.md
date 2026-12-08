@@ -44,6 +44,20 @@ nói lý do. `<thư mục đợt>` là đường trong lời ghi danh của chip
   nó trả các tệp ấy lại. Nếu lượt ghim trước của hồ sơ đỏ (dòng `repin-do` mới nhất trong `run-log.jsonl`), nó chạy lẻ
   từng lệnh đỏ trước. Còn lệnh đỏ thì thoát 1 và không ghim cả bộ: sửa cho xanh rồi chạy lại. Eval khai mã thoát
   khác 0 thì thêm `--bo-chay-le` trước `--`.
+- Máy chấm phụ (khi `dieu-phoi.config.json` của đợt có `may_phu`): bộ phát lịch có thể cấp đơn `ghim-lai` hay
+  `duong-nen` vào khe `phu` — một máy khác nối qua SSH — thay vì khoá của máy chính. Lệnh chờ mà `xin` in khi ấy chờ
+  cả hai khoá; không tự ghép lại. Lệnh nặng của hai loại này luôn bọc thêm `may-phu.mjs` ngay sau `giu-nhip.mjs`:
+  `node <gói dieu-phoi>/scripts/giu-nhip.mjs -- node <gói dieu-phoi>/scripts/may-phu.mjs -- node <gói
+  dieu-phoi>/scripts/ve-sinh-ghim.mjs -- node <đường>/repin-lane.mjs --root . --slug <slug> --write`.
+  1. Được khoá `phu`: lệnh bọc đẩy đúng commit (cộng tệp chưa commit) sang máy phụ, chạy ở đó, rồi đưa phần đổi của
+     `_acceptance/` và tạo phẩm `.acceptance-runs/<slug>/` về worktree này. Mã thoát là mã của lệnh nặng. Commit, đẩy
+     lên GitHub và gộp vẫn làm ở đây như thường.
+  2. Được khoá của máy chính: lệnh bọc chạy thẳng lệnh nặng ở đây.
+  3. Máy phụ hỏng giữa chừng: lệnh bọc tự nhả khe `phu`, xếp lại đơn (giữ giờ xin), chờ khoá của máy chính rồi chạy
+     ở đây. Không xin lại, không hỏi người — chờ lệnh bọc thoát.
+  Nhả như thường: `nha ghim-lai` (hay `nha duong-nen`) nhả khoá `phu` khi lượt ở khe phụ. Đường dẫn trong lệnh nặng
+  phải là đường của gói đã cài (`~/.claude/plugins/…`) hay đường trong worktree; đường khác không sang được máy phụ và
+  lượt chạy ở máy chính.
 - Việc nền dài khi đang giữ khoá: chạy qua lệnh bọc. Chép đúng dòng lệnh bọc mà hook in sẵn khi
   chặn — nó mang đường tuyệt đối tới `giu-nhip.mjs` của bản gói đang cài, ví dụ
   `node <gói dieu-phoi>/scripts/giu-nhip.mjs -- node <đường>/repin-lane.mjs --root . --slug <slug> --write`.
