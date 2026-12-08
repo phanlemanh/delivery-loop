@@ -543,8 +543,6 @@ function goiBase(layBase = baseTruocDp7) {
   execFileSync('tar', ['-x', '-C', dich], { input: tar });
   return { base, goi: path.join(dich, duong('dieu-phoi', moc)) };
 }
-// Blob của hook ở một mốc — đường giải theo bố cục của mốc ấy, nên hai đầu khác bố cục vẫn so được.
-const blobHook = (ref) => git(KIT, 'rev-parse', `${ref}:${pathspec('dieu-phoi/scripts/hook-chan-s4.mjs', { kho: KIT, ref })}`).trim();
 const s4Workflow = (cwd) => JSON.stringify({ hook_event_name: 'PreToolUse', session_id: 's', cwd, tool_name: 'Workflow', tool_input: { scriptPath: '/x/acceptance-verify.js' } });
 
 async function haiLoiChan(layBase) {
@@ -575,7 +573,11 @@ test('DP7-06-do merge-base-song', async () => {
   assert.deepEqual(kiemTienTo(...lanh.trong), [], 'đối chứng dương: neo lịch sử phải xanh trên cùng cây');
   const song = await haiLoiChan(baseMergeBaseSong);
   const moc = baseMergeBaseSong();
-  assert.equal(blobHook(moc), blobHook('HEAD'), 'mốc sống phải mang đúng hook của HEAD');
+  // Mốc sống phải ở SAU gộp #306 (mang hook mới), không cần trùng blob với HEAD: một nhánh sửa hook (máy chấm phụ,
+  // 12/2026) có merge-base mang hook mới mà khác blob HEAD — ca đỏ vẫn phải đỏ.
+  const goc306 = git(KIT, 'rev-parse', `${baseTruocDp7()}^{commit}`).trim();
+  const sau306 = spawnSync('git', ['merge-base', '--is-ancestor', goc306, moc], { cwd: KIT }).status === 0;
+  assert.ok(sau306 && moc !== goc306, `mốc sống ${moc.slice(0, 12)} phải ở sau gộp #306 (mang hook mới)`);
   const loi = kiemTienTo(...song.trong);
   assert.ok(loi.some((l) => l.startsWith(TIEN_TO_MSG)), `merge-base sống phải đỏ: ${loi.join(' | ')}`);
 });
