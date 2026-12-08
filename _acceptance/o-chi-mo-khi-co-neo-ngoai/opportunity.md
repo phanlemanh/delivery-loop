@@ -319,6 +319,10 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   tránh 8 lượt ≈ 382′. Bản làm đi cùng PR, CỘNG, chờ chủ kho duyệt.
 - `docs/plans/2026-12-08-hat-giong-may-cham-phu.md` — 08/12, máy chấm phụ qua SSH (Mac mini của chủ kho): khe nặng thứ
   hai cho ghim lại và đường nền, máy phụ chết thì lượt về máy chính. Bản làm đi cùng PR, CỘNG, chờ chủ kho duyệt.
+- `docs/plans/2026-12-08-hat-giong-can-nguoi-tra-loi-qua-xong.md` — 08/12 Cổng Bằng chứng DP11, mục Ngoài-1 «mở hợp đồng
+  mới»: yêu cầu `can-nguoi` có hai đường trả lời (chủ kho gõ trong phiên của dãy · giám sát `tin XONG`), không đường nào
+  khép vòng ở cả hai phía; đợt `va-dieu-phoi-0712` đếm 4 yêu cầu đã trả lời mà sổ việc chờ còn giữ suốt chín nhịp. Ba nấc
+  nghiệm, chưa chọn.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.

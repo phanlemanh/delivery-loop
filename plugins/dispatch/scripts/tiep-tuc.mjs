@@ -15,6 +15,7 @@ import { giaiTaiNguyen, hangKeTuTiep } from './lich.mjs';
 import { trangThaiHopDong } from './phat-lich.mjs';
 import { bayGio, conSong, coThuMucSong, laMaPhien, nhipCuaPhien, nhipMoiNhatCua } from './song.mjs';
 import { loiGiaoViec, suyLoiGiaoDot } from './tin-giao.mjs';
+import { choMayTraLoi } from './yeu-cau.mjs';
 import { docVai, ghiHookThieu, ghiThucLuc, laGiamSat, nhanVaiGiamSat } from './vai.mjs';
 
 // Bảy hành động của một dãy — MỘT nguồn cho chẩn đoán, tiep-tuc và thân lệnh người.
@@ -112,13 +113,14 @@ function xetDay(thuMuc, d, { hangViec, coSong, khoaGiu, nowMs, bgGan = null, ban
   const nhip = nhipMoiNhatCua(thuMuc, d.worktree, { boQua: phienCu, denLuc: moc });
   const nen = { day: d.id, worktree: d.worktree, song: conSong(nhip, nowMs) ? nhip.phien : null };
   const giuKhoa = khoaGiu.has(d.id);
+  // Yêu cầu `can-nguoi` không tính là «còn chờ» (BO1): nó đã ở hàng việc chờ chủ kho, không có tệp trả lời để chờ.
   // Đơn có lệnh chờ khoá còn sống không tính là «còn chờ» (#53): dãy đang chờ lượt đúng cách, nhắn giăng lại là báo động oan.
   const donCho = coTep(thuMuc, 'xin', `${d.id}-`).filter((f) => {
     const loai = docJson(path.join(thuMuc, 'xin', f), null)?.loai ?? f.slice(d.id.length + 1, -'.json'.length);
     return !lenhChoSong(bangTienTrinh(), thuMuc, d.id, loai);
   });
   const conCho = donCho.length > 0
-    || coTep(thuMuc, 'yeu-cau', `${d.id}-`).some((f) => !fs.existsSync(path.join(thuMuc, 'tra-loi', f)));
+    || coTep(thuMuc, 'yeu-cau', `${d.id}-`).some((f) => !fs.existsSync(path.join(thuMuc, 'tra-loi', f)) && choMayTraLoi(path.join(thuMuc, 'yeu-cau', f)));
   // DP8 (design chỗ chọn 2c): worktree không phải thư mục mà dãy mang dấu chưa ghi danh (chỗ giữ của gói) → đi tiếp như
   // dãy không phiên sống; không dấu (đã ghi danh rồi mất, hay đợt mở bằng bản gói cũ) → worktree-mat như cũ.
   const chuaGhiDanh = !laThuMuc(d.worktree) && fs.existsSync(path.join(thuMuc, THU_MUC_CHO_GHI_DANH, `${d.id}.json`));

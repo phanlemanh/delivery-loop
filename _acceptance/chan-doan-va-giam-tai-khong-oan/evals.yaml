@@ -1,0 +1,92 @@
+schema_version: 1
+feature_slug: chan-doan-va-giam-tai-khong-oan
+# Ca đo sống ở tests/dieu-phoi/chan-doan-va-giam-tai-khong-oan.test.mjs (tên ca bắt đầu «CD-<n> »). Đợt thử do mã sinh
+# trong lượt: BO1/BO2 mở bằng `mo` thật từ gói đợt khai qua cấu hình (git init + git worktree add thật), chạy
+# `chan-doan --json` và `yeu-cau` bằng CLI thật; BO3 chạy `motNhip` thật của phat-lich.mjs với io giả trả đúng khuôn
+# lệnh macOS (tests/dieu-phoi/loi/suc-khoe-chung.mjs). Mỗi ca mang đối chứng trên CÙNG đợt thử (vật lành → xanh) và
+# ghim thông điệp. Chiều đỏ nằm trong lịch sử: commit ca đứng trước commit vật (TDD). rang/chay.sh ghim dòng TAP
+# «ok … - CD-<n> »; mẫu tên không khớp ca nào là ĐỎ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/chan-doan-va-giam-tai-khong-oan/rang/chay.sh CD-1
+    paths: [plugins/dispatch/scripts/tiep-tuc.mjs, plugins/dispatch/scripts/yeu-cau.mjs, tests/dieu-phoi/chan-doan-va-giam-tai-khong-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - CD-1 …»: ma trận ba hàng viết trước trên cùng đợt thử, P1 có nhịp sống, không khoá —
+      (i) chỉ can-nguoi chưa trả lời → day:P1 hanh_dong = khong; (ii) chỉ khac → nhan-giang-lai; (iii) can-nguoi + khac
+      → nhan-giang-lai. Ca in «3/3 hàng». Chiều đỏ: trên gốc vòng, hàng (i) ra nhan-giang-lai.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/chan-doan-va-giam-tai-khong-oan/rang/chay.sh CD-2
+    paths: [plugins/dispatch/scripts/tiep-tuc.mjs, plugins/dispatch/scripts/yeu-cau.mjs, tests/dieu-phoi/chan-doan-va-giam-tai-khong-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - CD-2 …»: ma trận ba hàng, P1 giữ khoá s4 (khoa/s4/chu.json), không nhịp sống — (i) chỉ
+      can-nguoi → khong; (ii) chỉ khac → nhan-giang-lai; (iii) tệp yêu cầu JSON hỏng → nhan-giang-lai. Ca in «3/3 hàng».
+      Chiều đỏ: trên gốc vòng, hàng (i) ra nhan-giang-lai.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/chan-doan-va-giam-tai-khong-oan/rang/chay.sh CD-3
+    paths: [plugins/dispatch/scripts/dieu-phoi.mjs, plugins/dispatch/scripts/yeu-cau.mjs, plugins/dispatch/scripts/mau/LUAT.md, tests/dieu-phoi/chan-doan-va-giam-tai-khong-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - CD-3 …»: `yeu-cau can-nguoi` thật từ worktree P1 → mã 0, stdout đúng hai dòng: dòng một
+      khớp /^P1-\d+$/, dòng hai chứa chuỗi ghim «không chờ tệp trả lời», toàn stdout không chứa «tra-loi/»; tệp
+      yeu-cau/<mã>.json có loai can-nguoi. `yeu-cau khac` và `yeu-cau cham-tep --tep a` → stdout đúng một dòng mã.
+      Khuôn mau/LUAT.md: câu chứa «trả lời ở `tra-loi/<mã>.json`» nêu `can-nguoi` trong mệnh đề phủ định («`can-nguoi`
+      không có tệp trả lời»). Hai mutant trên bản sao trọn gói plugins/dispatch: đổi hằng thành câu mời chờ «trả lời ở
+      tra-loi/<mã>.json» → CD-3 đỏ với thông điệp «dòng hai không ghim «không chờ tệp trả lời»»; xoá chữ «không» khỏi
+      câu khuôn → CD-3 đỏ với thông điệp «khuôn không phủ định tệp trả lời của can-nguoi». Chiều đỏ: trên gốc vòng,
+      `yeu-cau can-nguoi` in một dòng.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/chan-doan-va-giam-tai-khong-oan/rang/chay.sh CD-4
+    paths: [plugins/dispatch/scripts/suc-khoe.mjs, tests/dieu-phoi/chan-doan-va-giam-tai-khong-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - CD-4 …»: đợt thử khoá bác áp lực, dinh_lan_gb.s4 = 8, hai nhịp giả áp lực 2, mức 46 % của
+      36 GB, swapins không đổi; P1 xin s4, P2 xin duong-nen → sau nhịp hai chu khoá s4 = P1, duong-nen = P2,
+      trang_thai dang-chay, suc_khoe.apLucBiBac.muc = 2 và toc_do = 0, 0 sự kiện giam-tai sau nhịp hai. Chiều đỏ: trên
+      gốc vòng, s4 và duong-nen không cấp, trang_thai giam-tai.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/chan-doan-va-giam-tai-khong-oan/rang/chay.sh CD-5
+    paths: [plugins/dispatch/scripts/suc-khoe.mjs, tests/dieu-phoi/chan-doan-va-giam-tai-khong-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - CD-5 …»: ma trận sáu hàng viết trước, mỗi hàng P1 xin s4, P2 xin merge, áp lực 2 —
+      (a) s4 12 GB → s4 vắng, dang-chay, thieu-cho «thiếu chỗ: cần 18.0 GB, trống 16.6 GB»; (b) swap tăng, (c) một nhịp,
+      (d) mức khả dụng không đọc được, (e) swapin_mb_phut 5 với 6 MB/phút → giam-tai, lý do «áp lực bộ nhớ mức 2», s4
+      vắng, merge có; (e′) 3 MB/phút → s4 có. Ca in «6/6 hàng». Thêm hai mutant trên bản sao trọn gói: bỏ điều kiện
+      swap-in của phép bác → hàng (b) đỏ; bỏ điều kiện chỗ trống → hàng (d) đỏ.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/chan-doan-va-giam-tai-khong-oan/rang/chay.sh CD-6
+    paths: [plugins/dispatch/scripts/suc-khoe.mjs, tests/dieu-phoi/chan-doan-va-giam-tai-khong-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - CD-6 …»: ma trận ba hàng, s4 cấp ở nhịp áp lực 1 rồi các nhịp áp lực 2 cách 60 s kéo
+      quá duoi_tai_phut — (i) khoá bật, swap yên → do-dang-chay/s4.json duoi_tai null; (ii) khoá bật, swap tăng →
+      duoi_tai.ly_do «áp lực bộ nhớ mức 2»; (iii) khoá vắng, swap yên → duoi_tai.ly_do «áp lực bộ nhớ mức 2». Ca in
+      «3/3 hàng». Chiều đỏ: trên gốc vòng, hàng (i) có duoi_tai.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/chan-doan-va-giam-tai-khong-oan/rang/chay.sh CD-7
+    paths: [plugins/dispatch/scripts/suc-khoe.mjs, plugins/dispatch/scripts/mau/dieu-phoi.config.json, tests/dieu-phoi/chan-doan-va-giam-tai-khong-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - CD-7 …»: gói gốc vòng lấy trọn plugins/dispatch bằng git archive ở sha cố định
+      52356fb7ea5b29905bb4416a2dcc798a41db3a2f (đường dẫn suy từ vị trí tệp ca, không ghi cứng tên remote) vào thư mục
+      tạm (đối chứng dương: gốc chạy được, ra giam-tai); kho không có sha → ca bỏ với tên «CD-7 — bỏ: không có lịch sử
+      gốc vòng», không đỏ mơ hồ; cùng chuỗi nhịp và đơn của AC-4
+      không khoá, và với khoá = chuỗi "true" → trang-thai.json và su-kien.jsonl bằng gói gốc từng byte sau khi bỏ
+      trường thời gian (luc, nhip_cuoi, mau_swapin.luc); s4 vắng ở cả hai. kiemCauHinh không ném với cấu hình có khoá
+      và với khuôn; khuôn không mang khoá ap_luc_can_so_do.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

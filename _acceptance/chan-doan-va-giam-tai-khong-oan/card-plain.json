@@ -1,0 +1,34 @@
+{
+  "feature_plain": "Trong một đợt có nhiều thợ, thợ đang chờ chủ kho không còn bị đánh thức vô cớ, và máy không ngừng cấp lượt chấm chỉ vì một cờ báo bộ nhớ khi số đo nói máy còn chỗ.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ không bảo một thợ đang chạy mà chỉ còn chờ chủ kho trả lời phải «giăng lại lệnh chờ»; thợ chờ việc của máy vẫn được nhắc như cũ."},
+    {"id": "AC-2", "p": "Sẽ làm đúng như vậy cả khi thợ ấy đang giữ một lượt chấm; tệp yêu cầu hỏng vẫn tính là đang chờ như hôm nay."},
+    {"id": "AC-3", "p": "Sẽ nói thẳng với thợ vừa gửi câu hỏi cho chủ kho rằng không có tệp trả lời nào để chờ; các loại yêu cầu khác in đúng như cũ."},
+    {"id": "AC-4", "p": "Sẽ cấp lượt chấm và đường nền khi hệ điều hành báo áp lực bộ nhớ mà số đo cho thấy còn đủ chỗ và máy không phải đẩy bộ nhớ ra đĩa (chỉ khi đợt bật khoá mới)."},
+    {"id": "AC-5", "p": "Sẽ vẫn giảm tải khi số đo xác nhận máy chật: thiếu chỗ cho lượt đã đo, đang đẩy bộ nhớ ra đĩa, mới có một nhịp đo, hay không đọc được chỗ trống."},
+    {"id": "AC-6", "p": "Sẽ không gắn nhãn «chạy dưới tải» cho lượt được cấp nhờ số đo bác cờ áp lực."}
+  ],
+  "wont_do": [
+    {"id": "AC-7", "p": "Sẽ KHÔNG đổi gì ở đợt không bật khoá mới: kết quả của bộ phát lịch giống bản cũ từng byte."},
+    {"id": "OOS-1", "p": "KHÔNG sửa thông báo rảnh của thợ (nằm ngoài vùng tệp giao) — ca thợ đã tắt phiên mà chỉ chờ chủ kho vẫn có thể bị đề nghị mở lại phiên."},
+    {"id": "OOS-2", "p": "KHÔNG bật khoá mới trong khuôn đợt — mỗi kho tự bật trong gói đợt của mình."},
+    {"id": "OOS-3", "p": "KHÔNG làm món «đợt đứng quá N phút thành việc cần phán» — để ở hạt giống riêng."},
+    {"id": "OOS-4", "p": "KHÔNG thêm bước kiểm kiểu cho khoá mới; giá trị nào khác đúng true đều coi như tắt."}
+  ],
+  "scope_plain": "Bốn thứ cố ý để ngoài vòng này:",
+  "coverage_plain": [
+    {"i": 0, "p": "Thợ đang chạy (AC-1) và thợ đang giữ lượt chấm (AC-2) đều được xét."},
+    {"i": 1, "p": "Bốn trạng thái câu hỏi còn treo — chỉ hỏi chủ kho, chỉ việc của máy, cả hai, tệp hỏng — mỗi trạng thái một hàng đo (AC-1, AC-2)."},
+    {"i": 2, "p": "Câu hỏi cho chủ kho có dòng nhắc; hai loại yêu cầu khác làm đối chứng (AC-3)."},
+    {"i": 3, "p": "Sáu tình huống số đo khi cờ áp lực báo, từ còn chỗ tới thiếu chỗ và đẩy ra đĩa (AC-4, AC-5)."},
+    {"i": 4, "p": "Lượt chấm, đường nền được cấp lại; lượt gộp vẫn đi trong giảm tải (AC-4, AC-5)."},
+    {"i": 5, "p": "Nhãn «chạy dưới tải» theo cùng phép bác, kèm ca khoá vắng (AC-6)."},
+    {"i": 6, "p": "Khoá vắng, khoá sai giá trị và khuôn đợt giữ đúng hành vi cũ (AC-7)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Sổ đã ghi một luật chặt hơn thiết kế và giấu một đánh đổi: lượt chưa từng đo nhu cầu sẽ được cấp lúc cờ bị bác. Đã sửa dòng sổ và đưa đánh đổi lên thành câu hỏi Hỏi-4 cho anh."},
+    {"i": 1, "p": "Một lựa chọn đã trình như ý định chốt, trong khi căn cứ chỉ là mã hiện có. Đã tách thành hai dòng: một dòng trích đúng câu của ô, một dòng nêu vì sao lối kia chết."},
+    {"i": 2, "p": "Phép đo dòng nhắc cho thợ so với chính nó nên luôn xanh. Đã ghim nội dung «không chờ tệp trả lời», và thêm hai lần phá thử phải đỏ."},
+    {"i": 3, "p": "Phép so với bản cũ phụ thuộc tên kho từ xa và mất nghĩa sau khi gộp. Đã đổi sang so với một bản cố định; thiếu bản ấy thì ca báo bỏ có tên."}
+  ]
+}
