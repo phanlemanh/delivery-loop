@@ -417,6 +417,24 @@ if (tepLenh) {
   for (const v of cv.pathsVang) console.error(`s4-args: cảnh báo: eval ${v.id} khai paths «${v.muc}» không khớp tệp nào`);
   for (const m of cv.mergeBase) console.error(`s4-args: cảnh báo: eval ${m.id} — tệp lệnh ${m.tep} tự tính điểm rẽ nhánh (merge-base); sau khi gộp phép đo có thể xanh rỗng — đưa mốc so vào lệnh`);
 }
+// ── Vùng phủ cả kho trên eval MỚI (hạt giống ghim-lai-theo-phan-doi): kho khai `risk_tiers.stale_scope: paths` hay
+// `feature_loop.repin_scope: diff` thì eval mới mang mục `paths` phủ cả kho vô hiệu đúng bộ lọc kho đã bật — dừng, không
+// sinh tệp, gọi tên eval. Mục đã có ở mốc so (nhánh chính) của cùng eval được giữ: hồ sơ đã ký không vỡ. Ngoại lệ có tên:
+// `vung_toan_kho: "<lý do>"`. Vị từ một nguồn ở acceptance-gate/scripts/vung-phu-kho.cjs; bộ máy đời cũ không có tệp →
+// một dòng cảnh báo, không chặn.
+{
+  const vpkPath = path.join(agRoot, 'scripts', 'vung-phu-kho.cjs');
+  if (!fs.existsSync(vpkPath)) console.error('s4-args: cảnh báo: bộ máy acceptance-gate thiếu scripts/vung-phu-kho.cjs — không kiểm vùng phủ cả kho trên eval mới');
+  else {
+    const VPK = require_(vpkPath);
+    if (VPK.batLuat(configText)) {
+      const files = execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8', maxBuffer: 1 << 30 }).split('\0').filter(Boolean);
+      const evalsGoc = gitTry('show', `${diffBase}:_acceptance/${flags.slug}/evals.yaml`);
+      const vi = VPK.evalPhuKhoMoi({ evalsText, evalsGoc, files });
+      if (vi.length) die(`${vi.map(v => VPK.cauLoi(v.id, v.muc)).join('\n  ')} — KHÔNG sinh tệp`);
+    }
+  }
+}
 // ── Lưới khuôn (hồ sơ khuon-loi, AC-11): kho khai bản đồ khuôn, vòng chạm vùng một nhóm mà evals.yaml không có eval
 // mang config:executors.design.khuon → dừng, không sinh tệp. Nhờ đó «màn ngoài khuôn bị trả lại» không phụ thuộc tác tử
 // S1 nhớ chép khối eval, và không đụng vị từ còn-cần-người. Gốc kit đời cũ không có bộ đọc → bỏ qua; kho không khai

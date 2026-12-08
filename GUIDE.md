@@ -1825,7 +1825,8 @@ cat _acceptance/*/run-log.jsonl 2>/dev/null | grep -c '"kind":"repin-do"'
 ```
 
 **Năm khoá của làn — chạy lại, trần, môi trường giống CI, tổng kết (2.23, hồ sơ gia-lan-ghim-lai) — và
-khoá thứ sáu `model_carry_cmd` (hồ sơ eval-goi-model-that-khong-chay, mục ngay dưới bảng).**
+khoá thứ sáu `model_carry_cmd` (hồ sơ eval-goi-model-that-khong-chay, mục ngay dưới bảng) — và khoá thứ bảy `repin_scope`
+(hạt giống ghim-lai-theo-phan-doi, mục «Ghim lại theo phần đổi» dưới bảng).**
 Mọi khoá dưới `feature_loop`, VẮNG = như 2.22 (khoá thứ sáu vắng = như 2.26). Danh sách nguồn là khối `LAN-KHOA` trong
 `feature-loop/scripts/lib/lan-khoa.mjs`; giá trị sai → làn thoát 2 gọi tên khoá.
 
@@ -1837,6 +1838,7 @@ Mọi khoá dưới `feature_loop`, VẮNG = như 2.22 (khoá thứ sáu vắng 
 | `repin_cost_cmd` | lệnh in một số tăng theo chi tiêu | Làn chạy nó trước lệnh đầu và lúc tổng kết; «chi phí đo» = chênh — gồm mọi phiên chạy cùng lúc. Lỗi → «chi phí đo: lỗi (…)», kết cục làn không đổi. | lệnh in tổng đã dùng của AI Gateway — kiểm khi bật |
 | `repin_ci_blank_env` | danh sách tên biến | Suite chạy với các biến này đặt RỖNG tường minh (giống CI không có khoá; xoá biến thì bộ nạp `.env` điền lại — đo 06/10); eval giữ env đầy đủ; dòng pin mang `suites_env: "ci"`. **Giới hạn:** test tự bỏ qua khi thiếu khoá mất phủ ở làn — lưới là eval chạy có khoá; mã đọc khoá bằng `??` coi rỗng là «có khoá». | `[ZALO_BOT_TOKEN, …]` — crm liệt kê |
 | `model_carry_cmd` | lệnh in dấu vân tay môi trường model | Bật DÙNG LẠI kết quả eval trong `model_evals` khi băm năm lớp đầu vào không đổi (hạn 7 ngày). Lệnh chạy một lần mỗi lượt, trần 60 s; đầu ra chỉ vào băm, không bao giờ ghi ra. Lỗi, hết giờ hay in rỗng → lượt đó không dùng lại. Chi tiết ngay dưới bảng. | lệnh in id model Gateway trả (lời dò như E15 AC-11) + băm `bun.lock` |
+| `repin_scope` | `diff` · `full` | `diff`: suite chung luôn chạy; eval máy chỉ chạy lại khi `paths` (hay tệp lệnh gọi tên) giao phần đổi từ `verified_commit` cũ, eval khác giữ mã đạt ở pin cũ — dòng pin mang `pham_vi: "phan-doi"` + `evals_giu`. Vắng / `full` = chạy mọi eval. Cờ `--tron-bo` chạy trọn ở một lượt. Chi tiết dưới bảng. | `diff` khi đã bật `stale_scope: paths` |
 
 Bật mặc định, không khoá (chỉ thêm, không đổi kết cục làn nào): dòng stderr cuối `[lane] TỔNG KẾT`
 và khoá `tong_ket` (kết cục · phút · số lệnh · eval model thật đã gọi · `model_carry` = số eval model
@@ -1846,6 +1848,30 @@ dùng lại ở lượt, 0 khi `model_carry_cmd` vắng · số chập chờn ·
 ```bash
 cat _acceptance/*/run-log.jsonl 2>/dev/null | grep -cE '"ly_do":"(vuot-tran|bi-ngat)"'
 ```
+
+**Ghim lại theo phần đổi — `repin_scope: diff` (hạt giống `docs/plans/2026-12-08-hat-giong-ghim-lai-theo-phan-doi.md`).**
+Đợt studio của onehub-inventory (06–08/12) tốn 922 phút ghim lại sau chữ ký vì làn chạy mọi eval mỗi lần main dời. Bật
+khoá thì với từng hồ sơ làn tính `git diff <verified_commit cũ>` (cây làm việc tính luôn, cả tên cũ lẫn tên mới của tệp dời)
+và xét từng eval máy theo một vị từ đóng mặc định (`feature-loop/scripts/lib/ghim-theo-phan-doi.mjs`, khối
+`GHIM-PHAN-DOI-LY-DO`): chạy lại khi pin cũ không giải được · `config.yaml` hay `evals.yaml` của hồ sơ đổi · một tệp khác
+trong thư mục hồ sơ đổi (trừ sổ chạy, báo cáo, `decisions.jsonl`, `opportunity.md`) · lệnh trùng một suite · không khai
+`paths` hay có mục không chứng được · lệnh mang biến shell · phần đổi chạm `paths` hay tệp lệnh gọi tên · không có mã đạt ở
+pin cũ. Còn lại thì GIỮ: `evals_exit` mang mã ở pin cũ (bên đọc đòi đủ eval máy), `evals_giu.<Eid>` = `{tu: <lượt đã CHẠY
+eval ấy>, pin_cu: <pin liền trước>}`, mục Re-pin nêu eval giữ từ đâu và eval chạy lại vì đâu. Nguồn mã ở pin cũ là dòng
+`repin` mới nhất có `sha` bằng pin; không có thì khối eval của báo cáo đã ký. **Giới hạn đã khai:** bên đọc
+(`checkRepinEvals`) không tính lại diff để chứng lý do giữ — như `evals_carry`; ngưỡng mở răng bên đọc (T3): ≥ 1 dòng
+`evals_giu` mà diff `pin_cu..sha` chạm `paths` của eval ấy. Eval tin `paths` đã khai — phụ thuộc gián tiếp ngoài `paths`
+không kéo nó chạy; **chiến dịch mốc chạy `--tron-bo`**. Đếm eval đã giữ giữa hai mốc:
+
+```bash
+cat _acceptance/*/run-log.jsonl 2>/dev/null | grep '"pham_vi":"phan-doi"' | grep -o '"evals_giu":{[^}]*}' | wc -l
+```
+
+**Vùng phủ cả kho trên eval mới bị chặn ở lượt chấm.** Kho khai `stale_scope: paths` hay `repin_scope: diff` thì
+`s4-args.mjs` thoát 2 cho eval mang mục `paths` phủ cả kho (`**`, `**/*` — glob không mở bằng thư mục cố định và khớp mọi
+tệp git theo dõi): eval ấy bị mọi thay đổi chạm, nên hồ sơ luôn cũ. Suite chung cố ý đo cả kho khai ngoại lệ có tên
+`vung_toan_kho: "<lý do>"` trên eval. Mục đã có ở mốc so của cùng eval được giữ — hồ sơ đã ký không vỡ. CI hay phép kiểm
+riêng của kho gọi cùng vị từ: `node "$AG/scripts/vung-phu-kho.cjs" --root . --base origin/main` (thoát 1 khi có vi phạm).
 
 **Dùng lại eval model thật theo băm đầu vào — `model_carry_cmd` (hồ sơ eval-goi-model-that-khong-chay).**
 Đo 11/10 ở crm: 14/44 lần chạy lại eval model trong làn ghim lại có đầu vào không đổi; 15 làn gọi model
@@ -2146,6 +2172,7 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `feature_loop.model_carry_cmd` (config.yaml) | — | Khai báo của kho | Lệnh in dấu vân tay môi trường model — bật dùng lại kết quả eval model theo băm đầu vào. |
 | `feature_loop.repin_budget_min` (config.yaml) | — | Khai báo của kho | Trần phút của làn ghim lại (đặt dưới trần công cụ); vượt thì thoát 4. |
 | `feature_loop.repin_cost_cmd` (config.yaml) | — | Khai báo của kho | Lệnh in một số tăng theo chi phí; dòng tổng kết của làn ghi phần chênh. |
+| `feature_loop.repin_scope` (config.yaml) | — | Chính sách rủi ro | Phạm vi làn ghim lại: diff chỉ chạy lại eval có paths giao phần đổi từ pin cũ (suite chung luôn chạy), eval khác giữ kết quả đạt kèm vết; full (vắng) chạy mọi eval. |
 | `feature_loop.repin_ci_blank_env` (config.yaml) | — | Khai báo của kho | Biến môi trường đặt RỖNG cho suite (như CI); eval giữ đủ biến. |
 | `feature_loop.red_on_base` (config.yaml) | `feature_loop.do_san_tren_nen` | Chính sách rủi ro | Nhận nhãn «đỏ sẵn trên nền»: dòng ghim lại mang do_san chỉ được nhận khi cùng chỗ đỏ đã ghi trên nhánh chính. |
 | `feature_loop.duong_nen_doc_lai` (config.yaml) | — (đề nghị đổi: `feature_loop.baseline_reuse`) | Chính sách rủi ro | Đường nền đọc lại kết quả bộ test XANH đã có cho đúng commit gốc (mọi worktree của bản clone) thay vì chạy lại; vắng = chạy mỗi lần. |

@@ -134,6 +134,13 @@ const SO_KHOA = [
   kb('feature_loop.model_carry_cmd', 'Lệnh in dấu vân tay môi trường model — bật dùng lại kết quả eval model theo băm đầu vào.', { khuon: '#   model_carry_cmd: "<lệnh>"  # in dấu vân tay môi trường model; có thì eval model dùng lại theo băm đầu vào' }),
   kb('feature_loop.repin_budget_min', 'Trần phút của làn ghim lại (đặt dưới trần công cụ); vượt thì thoát 4.', { khuon: '#   repin_budget_min: 80     # trần phút của làn ghim lại' }),
   kb('feature_loop.repin_cost_cmd', 'Lệnh in một số tăng theo chi phí; dòng tổng kết của làn ghi phần chênh.', { khuon: '#   repin_cost_cmd: "<lệnh>"  # in một số tăng theo chi phí' }),
+  {
+    khoa: 'feature_loop.repin_scope', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
+    giai_thich: 'Phạm vi làn ghim lại: diff chỉ chạy lại eval có paths giao phần đổi từ pin cũ (suite chung luôn chạy), eval khác giữ kết quả đạt kèm vết; full (vắng) chạy mọi eval.',
+    loi_ich: 'lượt ghim lại sau chữ ký ngắn hơn khi main dời mà không chạm vùng của eval', danh_doi: 'eval khai paths thiếu thì giữ kết quả mà vật nó đo đã đổi',
+    cach_dao: 'xoá dòng (về full), hoặc chạy làn với --tron-bo', so_do: null,
+    khuon: '#   repin_scope: diff         # làn ghim lại chỉ chạy lại eval có paths giao phần đổi; --tron-bo chạy trọn',
+  },
   kb('feature_loop.repin_ci_blank_env', 'Biến môi trường đặt RỖNG cho suite (như CI); eval giữ đủ biến.', { khuon: '#   repin_ci_blank_env: [KEY]  # suite chạy với các biến này rỗng (như CI)' }),
   {
     khoa: 'feature_loop.red_on_base', tep: 'config.yaml', ten_cu: ['feature_loop.do_san_tren_nen'], lan: 'chinh-sach',
