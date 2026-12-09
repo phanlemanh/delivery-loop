@@ -11,7 +11,28 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
-## Chưa phát hành
+## 3.7.0 — 09/12/2026
+
+Mốc E: mang tới kho tiêu thụ lưới chạy trước mỗi lần đẩy (C2), lệnh gộp đi trọn đường (DP10), chẩn đoán và giảm tải không
+oan (DP11), và bốn bản vá gói Điều phối cho đợt có máy chấm phụ, đã gộp vào nhánh chính sau thẻ `v3.6.0`. Có **bốn hồ sơ
+được ký** trong cửa sổ — tập đối chiếu bằng `_acceptance/release-3-7-0/chay.sh cua-so` (AC-3 của hồ sơ mốc):
+`premerge-nhu-ci-truoc-khi-mo-pr` (#90, C2), `anh-ui-cho-lenh-may-xong` (#92, sửa sự cố), `chan-doan-va-giam-tai-khong-oan`
+(#104, DP11) và `lenh-gop-di-tron-duong` (#107, DP10) — cả bốn chủ kho ký. **Bốn PR đổi vật gộp KHÔNG kèm hồ sơ:** #105,
+#106, #108, #111 — vật của chúng chỉ được chứng bởi bộ test của kho và bộ test riêng của từng PR, KHÔNG qua lượt chấm nào;
+mỗi mục con dưới đây nói thế ở tiêu đề. PR khác trong cửa sổ là tài liệu và ô. Năm gói `acceptance-gate`, `feature-loop`,
+`dispatch`, `roadmap`, `knowledge` cùng lên `3.7.0` (`acceptance-gate`, `feature-loop`, `dispatch` đổi vật; `roadmap`,
+`knowledge` chỉ đổi số — AC-5); `diagram-design` giữ `3.0.0` vì thư mục của nó không đổi từ thẻ trước (AC-4). Thẻ `v3.7.0`
+gắn vào commit gộp của PR mốc.
+
+**Vì sao 3.7.0** (minor, chủ kho chọn ở Cổng Phạm vi 09/12): theo nếp «minor cho bề mặt mới», cửa sổ thêm sáu bề mặt bật
+theo lựa chọn — khoá `feature_loop.pre_push_premerge` (C2) và `feature_loop.repin_scope` (#106) trong `config.yaml`; khoá
+`ghim_lai_chi_dau_hang_gop` (#105), `may_phu` (#108), `lan_db` (#111) và `suc_khoe.ap_luc_can_so_do` (DP11) trong gói đợt —
+cùng trường eval `vung_toan_kho` và CLI `vung-phu-kho.cjs` (#106). Kho không khai chúng chạy như bản trước, TRỪ bốn đổi hành vi
+không qua khoá, khai ở «Kho tiêu thụ làm gì khi nhận». Không gỡ bề mặt nào; không đổi khuôn hồ sơ.
+
+**DP10 đi cùng mốc dù Cổng Phạm vi chọn «cắt không DP10»:** lúc mời cổng DP10 chưa có hợp đồng; nó ký và gộp (#107) trước
+#111 trên nhánh chính, và nhánh mốc gộp nhánh chính để lấy #111 theo lựa chọn Hỏi-4 — sổ quyết định của hồ sơ mốc ghi dòng
+`revisit` thay khuyến nghị Hỏi-3; người ký đảo được ở Cổng Bằng chứng.
 
 ### Hàng đã ký chỉ ghim lại một lần, ngay trước khi gộp (#105, hạt giống `2026-12-08-hat-giong-ghim-ngay-truoc-gop` — không có hồ sơ chấm)
 
@@ -115,6 +136,108 @@
 - **Ai bị ảnh hưởng:** chỉ kho khai khoá. Kho kit tự bật khoá này trong vòng thử.
 - **Làm gì khi update:** muốn dùng thì thêm `pre_push_premerge: true` dưới `feature_loop:` trong
   `_acceptance/config.yaml`. Không khai thì mọi lần đẩy chạy như bản trước.
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.7.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ
+  `v3.7.0` rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.7.0 --root <bản clone kit đã git
+  fetch --tags>` — `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Kho đang ở 3.5.0 trở về trước làm thêm phần «Kho tiêu thụ làm gì khi
+  nhận» của từng mục ở giữa.
+- **Thứ tự: nâng kit TRƯỚC, bật khoá SAU.** Dispatch `3.6.0` từ chối `ghim_lai_chi_dau_hang_gop`, `may_phu` và `lan_db` là
+  «khoá lạ», nên bộ phát lịch của đợt không khởi động nếu gói đợt khai chúng trước khi cài `3.7.0`.
+- **Lớp chép CI: chép lại hai tệp** — `scripts/so-khoa.cjs` và `scripts/hop-thu/hinh-dang.mjs`; 39 tệp còn lại của khối
+  INIT-CI-COPY-LIST (41 tệp) không đổi từ `v3.6.0`, không có tệp mới. `so-khoa.cjs` chỉ thêm dòng sổ khoá cho các khoá mới
+  (lệnh kiểm khoá liệt thêm chúng, trạng thái «vắng — hành vi cũ»); `hop-thu/hinh-dang.mjs` nhận thêm ba khoá gói đợt
+  `ghim_lai_chi_dau_hang_gop`, `may_phu`, `lan_db`. Hai tệp không nạp tệp nào mới — chép riêng từng tệp vẫn chạy.
+- **Bốn đổi hành vi không qua khoá:** (1) kho có tiêu chí `ui-check`: người chấm giao diện ghi vào chỗ tạm
+  `.acceptance-runs/<slug>/s4-ui/…` rồi máy chép sang `evidence/` sau lệnh máy cuối — hồ sơ, evals và báo cáo giữ dạng;
+  (2) mọi đợt: chẩn đoán không còn bảo dãy chỉ chờ chủ kho «giăng lại lệnh chờ», và `yeu-cau can-nguoi` in thêm một dòng
+  (DP11 BO1, BO2); (3) mọi đợt dùng `gop`: lối gộp PR ngoài hàng đòi bản uỷ quyền của kho và ghi dòng dùng quyền trước khi
+  gộp; PR nháp máy mở mà hồ sơ đã ký hay máy đã thông được chuyển sẵn sàng (DP10); (4) mọi đợt chạy lệnh qua `giu-nhip.mjs`:
+  dừng lượt là dừng cả cây tiến trình, chậm tối đa 10″ khi có tiến trình lờ TERM (#111).
+- **Sáu khoá bật theo lựa chọn và cái giá khi bật:** `pre_push_premerge` — mỗi lần đẩy dựng cây gộp và chạy lưới trước-gộp
+  (khoảng 2 phút ở kit); `repin_scope: diff` — ghim lại tin `paths` đã khai, chiến dịch mốc phải chạy trọn bộ; eval mới mang
+  `**` bị chặn ở kho đã khai `stale_scope: paths`; `ghim_lai_chi_dau_hang_gop` — hàng đầu giữ khoá `merge` suốt lượt ghim
+  (30–90′), hàng sau chờ, và bước vệ sinh cất tạm `.env*` không theo dõi trong lúc ghim; `may_phu` — cần cài cùng bản kit và
+  clone kho trên máy phụ, `node` trong `zsh -l`; `lan_db` — lượt mang `--db` tự dựng và hạ lane, không lượt nào tin lane
+  bước trước để lại; `suc_khoe.ap_luc_can_so_do` — gõ khác `true` thì tắt im lặng (Ngoài-2 của DP11).
+- **Lỗ đã biết đáng nhớ khi bật `ghim_lai_chi_dau_hang_gop`:** dãy vừa gộp xong muốn ghim lại chính hồ sơ ấy bị từ chối hay
+  bị bảo xin quyền gộp trước, dù tài liệu hứa cho qua — phải lách tay (Ngoài-12, Ngoài-16 của DP10).
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.7.0` (KC1).
+Đối chiếu tập hồ sơ của mốc sau bằng `_acceptance/release-3-7-0/chay.sh cua-so <mốc-trước>`; hai gói chỉ đổi số so bằng
+`_acceptance/release-3-7-0/chay.sh goi-doi`.
+
+**Kho nhận** (chủ kho chọn ở Cổng Phạm vi 09/12): `onehub-inventory` (đang ghim `v3.6.0` từ 06/12 — Mốc D đã được kho này
+nhận); phiên `bat-may-phu` của kho chờ thẻ này để bật `ghim_lai_chi_dau_hang_gop`, `may_phu` và `repin_scope: diff`. `crm`
+(đang ghim `v3.3.0`) và `onehub-quy-hang` (`v3.0.0`) chờ vòng nâng riêng. Mốc chỉ tính là «được kho nhận» khi có một commit
+ở nhánh chính kho ấy kéo kit ở thẻ `v3.7.0`.
+
+**Chiến dịch ghim lại của mốc** (GUIDE §7.1): danh sách rút bằng quan hệ, không chọn tay — vòng đo vị từ «bằng chứng còn
+mới» (`pr-san-sang.mjs --chi-xet`) trên mọi hồ sơ đã ký ở hai điểm, thẻ `v3.6.0` và commit nâng số `5e71d9d4`: **mười lăm hồ
+sơ còn mới ở thẻ đều hoá cũ trong cửa sổ**; 198 hồ sơ đã cũ từ trước thẻ giữ lý do của các mốc trước. Danh sách gồm **mười
+chín hồ sơ** (AC-7 của hồ sơ mốc): bốn hồ sơ của cửa sổ — `anh-ui-cho-lenh-may-xong`, `chan-doan-va-giam-tai-khong-oan`,
+`lenh-gop-di-tron-duong`, `premerge-nhu-ci-truoc-khi-mo-pr` — và mười lăm hồ sơ còn mới ở thẻ (`anh-ui-check-tren-the-ky`,
+`bo-test-doc-tu-ci`, `co-qua-timebox-nhom-da-xong`, `dac-ta-ux-doc-so-man`, `doi-ten-ban-uy-quyen`,
+`duong-nen-mot-lan-cho-mot-commit`, `ghim-lai-tren-lop-cu`, `giam-sat-doc-ban-uy-quyen`, `s4-scope-triage`,
+`so-gioi-han-co-nguong`, `so-khoa-mot-nguon`, `tep-chung-khong-chan-gop`, `va-dieu-phoi-sau-dot-nen`, `va-loi-dot-nen`,
+`xanh-phai-duoc-chung`). **Một làn máy `--tung-ho-so`** tại `5e71d9d4`, làn `repin-20261209T015704Z-58984`, kết cục
+**«một phần»**: 11 lệnh bộ test xanh, 18/19 hồ sơ ghim, 169 lệnh khác nhau, 297,7 phút, 0 lệnh chập chờn, 0 eval gọi model.
+**Một hồ sơ đỏ vì THƯỚC, không vì vật:** `anh-ui-cho-lenh-may-xong` E5 — vế «không ca test nào bị xoá hay sửa» so gốc vòng
+với HEAD, nên đỏ ở mọi commit sau khi nhánh chính sửa `tests/` hợp lệ (7 tệp, bởi các PR gộp sau vòng). Vòng mốc sửa răng cho vế ấy so
+gốc vòng với commit vòng được chấm (`74fc6f97` — danh sách rỗng, đúng điều đã đo lúc ký), ghi sổ quyết định của hồ sơ mốc
+(dòng `fix`, hiện ở Cổng Bằng chứng), rồi ghim lại riêng hồ sơ đó: @@LAN2@@ Năm eval ngoài làn máy của mười tám hồ sơ đã ghim (ui-check, judgment)
+không được chứng lại; **hai trong số đó có vật đo bị diff chạm** — `doi-ten-ban-uy-quyen` E8 và
+`giam-sat-doc-ban-uy-quyen` E11, hai câu hỏi phán xét đọc chỉ dẫn của gói Điều phối (`LUAT.md`, `README.md`, `open.md`,
+`close.md`) mà DP10, #108 và #111 sửa — chứng của chúng vẫn là lượt chấm S4 của vòng gốc; làn không chặn (luật 20/09).
+
+**Năm dòng số của luật (c)**: BỐN vòng trong mẫu số (giờ VN). Định nghĩa giữ như mốc 3.6.0, đo bằng
+`_acceptance/release-3-1-1/do-dong-1.sh` (bảng ở `_acceptance/release-3-7-0/do-dong-1.md`); nguồn từng ô và cách đếm:
+`_acceptance/release-3-7-0/so-lieu.md`. Dòng 4–5 lấy từ bảng vai trò của `usage-report.md`: vật = baseline + machine +
+judge + ui · tìm-lỗi = review + refute · tổng hợp = triage + capture + synthesize. Bốn PR không hồ sơ không có vòng nên
+không vào mẫu số.
+
+| Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người trong / ngoài (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
+|---|---|---|---|---|---|
+| `premerge-nhu-ci-truoc-khi-mo-pr` (#90, T2) | máy không đo được (đếm tay 1 g 00) · 0 g 13 · 2 (PASS, PASS) | 3 / chưa xác nhận (3) | 0 | 97 072 · 22,4 / 60,3 / 17,3 | 5,7 · 2,0 |
+| `anh-ui-cho-lenh-may-xong` (#92, T2) | máy không đo được (đếm tay 0 g 19) · 0 g 11 · 1 (PASS) | 2 / chưa xác nhận (3) | 0 | 61 902 · 31,3 / 49,1 / 19,6 | 6,2 |
+| `chan-doan-va-giam-tai-khong-oan` (#104, T2) | 5 g 02 · 3 g 02 · 2 (REJECT, PASS) | 3 / chưa xác nhận (3) | 0 | 86 365 · 40,1 / 44,6 / 15,3 | 75,3 · 1,9 |
+| `lenh-gop-di-tron-duong` (#107, T2) | 10 g 29 · 0 g 11 · 3 (REJECT, PASS, PASS) | 3 / chưa xác nhận (3) | 0 | 208 312 · 10,4 / 74,6 / 15,0 | 4,0 · 6,0 · 7,2 |
+
+- **Nửa làm-xong → ký RỖNG ở bộ đo cho hai hồ sơ** (C2, ảnh ui) — khuyết đã khai ở mốc 3.6.0: kho kit bật
+  `suites_from_ci`, hợp đồng không qua commit `implemented`. Số trong ngoặc là đếm tay từ dòng `round-tally` lượt 1 tới ký.
+- **Ký → gộp lớn nhất là DP11, 3 g 02:** hai lần gộp nhánh chính vào nhánh và một lượt ghim lại SAU chữ ký. **DP10 gộp
+  nhánh chính vào nhánh 6 lần trước chữ ký**; lần cuối làm bằng chứng cũ và đẻ lượt chấm 3. Đây là lớp chi phí #105 và
+  #106 nhắm tới. **Ký chưa gộp: 0.**
+- **Gọi người ngoài thiết kế: chưa xác nhận** ở cả bốn — báo cáo phiên không đọc được từ hồ sơ; ô để trống, không ghi 0.
+- **Lượt chấm:** 8 lượt, 2 REJECT đều vì vật (DP11 AC-6, DP10 AC-5) — **0 / 8** đốt.
+
+**Khoá đã phát hành: k/N kho bật** (N = 3 kho tiêu thụ trên máy, nhánh chính 09/12; bảng đủ ở `so-lieu.md`): sáu khoá mới
+của cửa sổ 0/3 — kho kit bật `pre_push_premerge` cho chính nó · khoá của 3.6.0 `suites_from_ci` 0/3 · ba khoá của 3.5.0
+`duong_nen_doc_lai`, `suite_paths`, `suites_after_evals` 0/3 — hai mốc liền 0 kho bật, đến lúc hỏi lại người hưởng (đề
+xuất 28/11 §3). Mốc này có một kho chờ bật ba khoá (Inventory, phiên `bat-may-phu`).
+
+**Đọc số:**
+- **Phút máy của lượt chấm: 108 phút qua 8 lượt**, trong đó 75 phút là lượt 1 của DP11 (bộ test `tests/dieu-phoi/**` chạy
+  tại máy, không thuộc khoá nào đọc từ CI); bảy lượt còn lại 2–7 phút.
+- **Tỉ lệ tìm-lỗi 62 %** (Mốc D: 66 %), riêng DP10 75 %: lượt 3 chỉ chạy 2 eval mà phần soát vẫn soát lại cả vật.
+- **Ký → gộp đo được ở cả bốn hồ sơ** — lần đầu từ khi có dòng này; trung vị 0 g 12, đuôi 3 g 02.
+
+**Điều kiện tin cậy:**
+- **(i)** Đường phán quyết ĐỔI ở làn máy: `git diff --stat v3.6.0 HEAD -- plugins/feature-loop/workflows/
+  plugins/feature-loop/agents/` không rỗng — `acceptance-verify.js` thêm bước chép ảnh ui sau lệnh máy cuối (hồ sơ ảnh ui);
+  phần tìm-lỗi (soát → phản bác → REJECT) không đổi. Răng: chiều đỏ — ca ui-anh-ngoai-ho-so (ảnh ghi thẳng vào hồ sơ thì
+  đỏ); chiều im — hồ sơ không có tiêu chí giao diện chạy như cũ. Giới hạn đã khai: bước so từng byte sau khi chép chưa có
+  ca đỏ thật (Ngoài-5 của hồ sơ ấy).
+- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được.
+
+**Dự báo năm dòng cho thay đổi của mốc này:** dòng 1 — nửa ký → gộp ↓ ở kho bật `ghim_lai_chi_dau_hang_gop` và
+`repin_scope` (ít lượt ghim lại, lượt ngắn hơn) · nửa làm-xong → ký = · dòng 2 = · dòng 3 ↓ ở kho bật `may_phu` và `lan_db`
+(lượt không còn đỏ vì lane bỏ lại) · dòng 4 = · dòng 5 = (lượt chấm không đổi; phút ghim lại nằm ngoài lượt chấm). Kho
+không khai gì: cả năm dòng =.
+
+**Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`, đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
+--root .` (09/12). N không tăng so mốc 3.6.0 — dòng vô hiệu cho cửa sổ này, cấm đọc thành «0 sự cố».
 
 ## 3.6.0 — 05/12/2026
 

@@ -57,3 +57,25 @@ Bộ đo của kit (`do-gop.mjs`, `soDoGop`) trên cùng nhánh:
 Bộ đo của kit (`do-gop.mjs`, `soDoGop`) trên cùng nhánh:
 `{"ky_luc":null,"gop_luc":null,"ky_den_gop_phut":null,"gop_vao_nhanh":null}`
 
+## Dòng 1 — lenh-gop-di-tron-duong (đo 2026-12-09T01:58:24Z trên origin/main = 96570723b)
+
+| mốc | commit | giờ |
+|---|---|---|
+| làm-xong | `d9ffe0dd` | 2026-12-08T21:49:28+07:00 |
+| ký | `e09839f8` | 2026-12-09T08:19:00+07:00 |
+| gộp | `3f7be6bf` | 2026-12-09T08:30:18+07:00 |
+
+- làm-xong → ký: **10 g 29**
+- ký → gộp: **0 g 11**
+- gộp nhánh chính vào nhánh trong PR (commit gộp có một cha trên nhánh chính):
+  - `725ff8f93 2026-12-09T06:51:03+07:00 Merge remote-tracking branch 'origin/main' into claude/infallible-proskuriakova-b3beb7`
+  - `80ca09b10 2026-12-09T01:22:35+07:00 Merge remote-tracking branch 'origin/main' into claude/infallible-proskuriakova-b3beb7`
+  - `e5c7298eb 2026-12-09T01:06:20+07:00 Merge remote-tracking branch 'origin/main' into claude/infallible-proskuriakova-b3beb7`
+  - `447978603 2026-12-08T22:51:33+07:00 Merge remote-tracking branch 'origin/main' into claude/infallible-proskuriakova-b3beb7`
+  - `16921466b 2026-12-08T22:18:28+07:00 Merge remote-tracking branch 'origin/main' into claude/infallible-proskuriakova-b3beb7`
+  - `0c209f251 2026-12-08T17:42:20+07:00 Merge remote-tracking branch 'origin/main' into claude/infallible-proskuriakova-b3beb7`
+  - tổng: **6**
+- commit sau chữ ký trên lối cha-đầu của nhánh PR (ký → gộp):
+
+Bộ đo của kit (`do-gop.mjs`, `soDoGop`) trên cùng nhánh:
+`{"ky_luc":"2026-12-09T01:19:00.000Z","gop_luc":"2026-12-09T01:30:18.000Z","ky_den_gop_phut":11,"gop_vao_nhanh":6}`
