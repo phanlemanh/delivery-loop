@@ -58,10 +58,10 @@ không qua khoá, khai ở «Kho tiêu thụ làm gì khi nhận». Không gỡ 
   mốc so được giữ. CLI mới `acceptance-gate/scripts/vung-phu-kho.cjs --root . --base <ref>` cho CI.
 - **Ai bị ảnh hưởng:** kho không khai hai khoá trên: không gì đổi. Kho đã khai `stale_scope: paths`: eval mới mang `**`
   bị chặn ở lượt chấm, kèm lối khai ngoại lệ có tên.
-- **Làm gì khi update:** muốn dùng thì thêm `repin_scope: diff` dưới `feature_loop:`. Chiến dịch ghim lại của mốc vẫn
+- **Làm gì khi update:** nâng kit lên `3.7.0` TRƯỚC, rồi mới thêm `repin_scope: diff` dưới `feature_loop:` — bản
+  cũ bỏ qua khoá và vẫn ghim trọn bộ, nên khai sớm không hỏng gì mà cũng không được gì. Chiến dịch ghim lại của mốc vẫn
   chạy `--tron-bo` — đó là lưới cuối cho phụ thuộc nằm ngoài `paths`.
-- **Ước tính** (15 lượt ghim thật của đợt studio): giữ được 48 / 184 eval máy, ≈ 1–2 giờ mỗi đợt; còn khoảng 25–50′ khi
-  đi cùng #105.
+- **Ước tính** (15 lượt ghim thật của đợt studio): giữ được 48 / 184 eval máy, ≈ 1–2 giờ mỗi đợt.
 
 ### Lệnh gộp đi trọn đường (hồ sơ `lenh-gop-di-tron-duong`, T2 — DP10)
 
@@ -69,7 +69,9 @@ không qua khoá, khai ở «Kho tiêu thụ làm gì khi nhận». Không gỡ 
   TRƯỚC khi gộp, và báo cáo đợt đếm lần ấy. Lệnh gộp theo lời gặp hồ sơ máy đã thông thì gọi đúng lệnh kế thay vì từ
   chối cụt. PR nháp do máy mở mà hồ sơ đã ký hay máy đã thông được chuyển sang sẵn sàng rồi gộp; PR người tự chuyển về
   nháp thì lệnh giữ nguyên.
-- **Ai bị ảnh hưởng:** mọi đợt dùng `gop`. Lối gộp ngoài hàng nay cần bản uỷ quyền của kho.
+- **Ai bị ảnh hưởng:** mọi đợt dùng `gop`. Lối gộp ngoài hàng: kho có `governance/delegation.yaml` trên nhánh chính
+  mà bản ấy không nhận `merge` (hay tệp hỏng khuôn, hay lấy về hỏng) thì lệnh chặn và trả việc bấm gộp cho người; kho
+  KHÔNG có tệp ấy vẫn gộp như bản trước, chỉ ghi thêm một dòng dùng quyền (`can_cu: o-tu-gop`).
 - **Làm gì khi update:** không gì. Tài liệu vận hành vẫn nói «lệnh gộp chặn mọi PR nháp» — đọc theo hành vi mới
   (Ngoài-19).
 - **Giới hạn đã khai:** 16 mục Known limits chọn ở Cổng Bằng chứng 09/12; sáu mục chọn «mở hợp đồng mới» (Ngoài-1, 5, 6,
@@ -86,8 +88,14 @@ không qua khoá, khai ở «Kho tiêu thụ làm gì khi nhận». Không gỡ 
   chấm và đường nền được cấp lại, lượt thiếu chỗ vẫn bị chặn riêng (BO3).
 - **Ai bị ảnh hưởng:** mọi đợt nhận BO1 và BO2. BO3 chỉ ở đợt bật khoá; khoá vắng hay khác `true` thì hành vi cũ từng
   byte (AC-7).
-- **Làm gì khi update:** không gì. Muốn BO3 thì thêm khoá vào khối `suc_khoe` của gói đợt. Giới hạn đã khai: gõ nhầm giá
-  trị khoá (khác `true`) thì tính năng tắt im lặng (Ngoài-2).
+- **Làm gì khi update:** không gì. Muốn BO3 thì nâng dispatch lên `3.7.0` TRƯỚC rồi thêm khoá vào khối `suc_khoe` của
+  gói đợt.
+- **Giới hạn đã khai:** (1) khoá bật mà cờ áp lực bị bác thì lượt có nhu cầu CHƯA hiệu chuẩn được cấp như lúc không áp
+  lực — ngưỡng mở lại: ≥1 lượt bị giết vì hết bộ nhớ (mã 137) khi `trang-thai.json` ghi `apLucBiBac`; (2) ngưỡng swap-in
+  yên mặc định là 0, nên máy luôn có swap-in nhỏ không bao giờ bác được cờ trừ khi đợt khai `swapin_mb_phut`; (3) gõ nhầm
+  giá trị khoá (khác `true`) thì tính năng tắt im lặng (Ngoài-2, Known limits ở Cổng Bằng chứng). Ngoài-1 — câu «không
+  chờ tệp trả lời» của BO2 trái đường trả lời đang có — chủ kho chọn «mở hợp đồng mới»; hạt giống
+  `2026-12-08-hat-giong-can-nguoi-tra-loi-qua-xong`, sổ, chưa là ô.
 
 ### Dừng lượt nặng là dừng cả cây, rồi hạ lane DB (#111, hạt giống `2026-12-09-hat-giong-dung-ca-cay-va-lan-db` — không có hồ sơ chấm)
 
@@ -101,8 +109,13 @@ không qua khoá, khai ở «Kho tiêu thụ làm gì khi nhận». Không gỡ 
   `may-phu-dung`; lượt kế trên máy phụ dừng lượt cũ còn sống trước khi đặt lại worktree.
 - **Ai bị ảnh hưởng:** mọi đợt chạy lệnh qua `giu-nhip.mjs` — dừng lượt nay chậm tối đa 10″ khi có tiến trình lờ TERM, và
   không còn để sót tiến trình. Kho chạy máy phụ: máy phụ cần `node` trong `zsh -l` (đã cần cho `ve-sinh-ghim`).
-- **Làm gì khi update:** không gì. Muốn lane tự dựng/hạ: thêm `lan_db` vào gói đợt và `--db <lane>:<cổng>` vào lệnh bọc
-  của lượt dùng DB (LUAT mẫu ghi dòng lệnh; README của dispatch, mục «Dừng lượt nặng và lane DB»).
+- **Làm gì khi update:** không gì. Muốn lane tự dựng/hạ: nâng dispatch lên `3.7.0` TRƯỚC (dispatch `3.6.0` báo `lan_db`
+  là «khoá lạ»), rồi thêm `lan_db` vào gói đợt và `--db <lane>:<cổng>` vào lệnh bọc của lượt dùng DB (LUAT mẫu ghi dòng
+  lệnh; README của dispatch, mục «Dừng lượt nặng và lane DB»).
+- **Giới hạn đã khai** (hạt giống, mục 4): lệnh bọc ngoài bị KILL thì không dừng được cây (trên máy phụ cây vẫn dừng khi
+  đầu kia thấy kết nối đóng); ssh 255 giữa lượt thì máy chính không xác minh được cây ở máy phụ đã dừng (sự kiện
+  `may-phu-hong` ghi `cay_tu_xa`); tiến trình tự tách khỏi cây (daemon, container Docker) không thuộc cây — lane do lệnh
+  `xuong` hạ.
 
 ### Máy chấm phụ cho đợt (#108, hạt giống `2026-12-08-hat-giong-may-cham-phu` — không có hồ sơ chấm)
 
@@ -111,7 +124,8 @@ không qua khoá, khai ở «Kho tiêu thụ làm gì khi nhận». Không gỡ 
   cho lượt chấm. Thợ bọc lệnh nặng qua `may-phu.mjs`; máy phụ chết thì lượt tự về máy chính, không chặn đợt. Sổ đo
   máy ghi tên máy và khe của mỗi lượt.
 - **Ai bị ảnh hưởng:** kho có máy thứ hai muốn dùng. Kho không khai khoá thấy y như cũ (lệnh chờ, sổ đo, khoá).
-- **Làm gì khi update:** không gì. Muốn dùng: cài cùng bản kit trên máy phụ, clone kho ở đó, thêm khoá `may_phu`
+- **Làm gì khi update:** không gì. Muốn dùng: nâng dispatch lên `3.7.0` TRƯỚC (dispatch `3.6.0` báo `may_phu` là «khoá
+  lạ»), cài cùng bản kit trên máy phụ, clone kho ở đó, thêm khoá `may_phu`
   vào gói đợt (README của dispatch, mục «Máy chấm phụ») và chép dòng lệnh mới của LUAT mẫu vào LUAT của đợt.
 
 ### Người chấm giao diện không ghi vào hồ sơ khi lệnh máy còn chạy (sửa, sự cố onehub-inventory `so-chu-nha` lượt 3)
@@ -153,8 +167,8 @@ không qua khoá, khai ở «Kho tiêu thụ làm gì khi nhận». Không gỡ 
 - **Bốn đổi hành vi không qua khoá:** (1) kho có tiêu chí `ui-check`: người chấm giao diện ghi vào chỗ tạm
   `.acceptance-runs/<slug>/s4-ui/…` rồi máy chép sang `evidence/` sau lệnh máy cuối — hồ sơ, evals và báo cáo giữ dạng;
   (2) mọi đợt: chẩn đoán không còn bảo dãy chỉ chờ chủ kho «giăng lại lệnh chờ», và `yeu-cau can-nguoi` in thêm một dòng
-  (DP11 BO1, BO2); (3) mọi đợt dùng `gop`: lối gộp PR ngoài hàng đòi bản uỷ quyền của kho và ghi dòng dùng quyền trước khi
-  gộp; PR nháp máy mở mà hồ sơ đã ký hay máy đã thông được chuyển sẵn sàng (DP10); (4) mọi đợt chạy lệnh qua `giu-nhip.mjs`:
+  (DP11 BO1, BO2); (3) mọi đợt dùng `gop`: lối gộp PR ngoài hàng ghi dòng dùng quyền trước khi gộp, và chặn khi nhánh chính có
+  bản uỷ quyền không nhận `merge` — kho không có tệp ấy vẫn gộp như cũ; PR nháp máy mở mà hồ sơ đã ký hay máy đã thông được chuyển sẵn sàng (DP10); (4) mọi đợt chạy lệnh qua `giu-nhip.mjs`:
   dừng lượt là dừng cả cây tiến trình, chậm tối đa 10″ khi có tiến trình lờ TERM (#111).
 - **Sáu khoá bật theo lựa chọn và cái giá khi bật:** `pre_push_premerge` — mỗi lần đẩy dựng cây gộp và chạy lưới trước-gộp
   (khoảng 2 phút ở kit); `repin_scope: diff` — ghim lại tin `paths` đã khai, chiến dịch mốc phải chạy trọn bộ; eval mới mang
