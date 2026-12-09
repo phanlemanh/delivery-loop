@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: c6152d82f69ad0a03982d34638f8315de5c60fd9
+verified_commit: 5e71d9d4822a9ab0c5dc1e4c8b5be3dbe76ae6be
 human_signoff: Phan Le Manh 2026-12-06 — ký lượt chấm 2; Ngoài-1, Ngoài-2, Ngoài-3, Ngoài-4, Ngoài-6, Ngoài-7, Ngoài-8, Ngoài-9 ghi Known limits; Ngoài-5, Ngoài-10 chấp nhận không sửa; cắt/hoãn đồng ý cắt; Treo phê hết; gộp khi CI xanh
 ci_run: 47626983284 c6152d82f69ad0a03982d34638f8315de5c60fd9
 ---
@@ -189,3 +189,7 @@ none — every multi-run eval is uniform
 
 Round 1: ba ca CI đỏ (TK6 trên Linux, RT13, P30) — đã sửa ở commit c6152d82f. Returned to implementation.
 Round 2: E1–E10 xanh, lệnh suite xanh. Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-09, do chiến dịch ghim lại của mốc 3.7.0 (Mốc E) tại commit nâng số
+run_id: repin-20261209T015704Z-58984
+sha: 5e71d9d4822a9ab0c5dc1e4c8b5be3dbe76ae6be · suites: 11 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng

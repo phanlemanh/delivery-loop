@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2f66ef929ef600b7dd0b495c92b7d24e43be039d
+verified_commit: 5e71d9d4822a9ab0c5dc1e4c8b5be3dbe76ae6be
 human_signoff: Phan Le Manh 2026-12-08
 ci_run: 48055995773 a36eea97a56bc0557664339cb7b5b0c12147ac41
 ---
@@ -163,3 +163,7 @@ Round 2: E1–E7 đều xanh, lệnh suite xanh, không có judgment item. Verdi
 ### Re-pin lần 1 — 2026-12-08, do hoá cũ do gộp nhánh chính (#105, #106) sau chữ ký
 run_id: repin-20261208T160635Z-42990
 sha: 2f66ef929ef600b7dd0b495c92b7d24e43be039d · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-09, do chiến dịch ghim lại của mốc 3.7.0 (Mốc E) tại commit nâng số
+run_id: repin-20261209T015704Z-58984
+sha: 5e71d9d4822a9ab0c5dc1e4c8b5be3dbe76ae6be · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng

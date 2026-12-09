@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 725ff8f93ee600b0462bb26d2909c84523f5fd35
+verified_commit: 5e71d9d4822a9ab0c5dc1e4c8b5be3dbe76ae6be
 human_signoff: Phan Le Manh 2026-12-09
 ci_run: 48190827652 725ff8f93ee600b0462bb26d2909c84523f5fd35
 ---
@@ -179,3 +179,7 @@ none — every multi-run eval is uniform (moi eval deterministic, runs 1)
 Round 1: baseline do lan dau; evals.yaml chot.
 Round 2: E1-E7 chay, qua.
 Round 3: E8 va lenh suite chay lai, qua; E1-E7 carry-forward tu round 2 (delta khong cham paths cua eval).
+
+### Re-pin lần 1 — 2026-12-09, do chiến dịch ghim lại của mốc 3.7.0 (Mốc E) tại commit nâng số
+run_id: repin-20261209T015704Z-58984
+sha: 5e71d9d4822a9ab0c5dc1e4c8b5be3dbe76ae6be · suites: 11 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
