@@ -5,7 +5,7 @@ slug: release-3-7-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Phan Le Manh
 approved_at: 2026-12-09
 ---
@@ -123,3 +123,11 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
 - **Đường nền đầu vòng không chạy** (tiền lệ release-3-1-1 → release-3-6-0): nền đối chiếu bằng CI push trên nhánh chính.
 - **Luật chiều rộng (b):** Mốc D đã được một kho nhận (onehub-inventory ghim `v3.6.0`). Giữa Mốc D và mốc này có các vòng
   sửa kit C2, DP10, DP11 và vòng sửa sự cố ảnh ui — cùng bốn PR không hồ sơ; ghi số vòng ở `so-lieu.md`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-09:
+  - Ngoài-1: Vòng mốc đã sửa phép kiểm E5 của hồ sơ đã ký `anh-ui-cho-lenh-may-xong` (`rang/chay.sh`), trái mục ngoài phạm vi cuối của hợp đồng này; người ký chấp nhận thay vì ghim lại hồ sơ ấy.
+  - Ngoài-2: Chữ «expected» của E3 nói bốn hồ sơ nhưng chỉ kể ba, thiếu `lenh-gop-di-tron-duong`; lệnh đo vẫn rút đủ bốn.
+  - Ngoài-3: Cùng lỗi chữ của E3 như Ngoài-2, do một làn soát khác báo.
+  - Ngoài-4: Vế «không ca test nào bị xoá hay sửa» của E5 ở hồ sơ `anh-ui-cho-lenh-may-xong` nay so hai commit cố định, nên không còn đỏ được ở commit về sau.
+  - Ngoài-5: Vế ấy không kiểm hai commit có tồn tại không, nên trên bản clone thiếu lịch sử nó vẫn báo xanh.
+  - Ngoài-6: Dòng «expected» của E5 ở hồ sơ `anh-ui-cho-lenh-may-xong` không còn khớp dòng mà `chay.sh` in ra.
+  - Ngoài-7: Nhóm `ghim-lai` của mốc chỉ soát các hồ sơ trong danh sách chiến dịch, không soát hồ sơ đã ký nào bị số mới làm cũ mà nằm ngoài danh sách.
