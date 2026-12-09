@@ -75,3 +75,31 @@ wall: 358s
 - **claude-sonnet-5-5**: 3 agent · 6 calls · out 8,432 · in 12 · cache_read 124,454 · cache_create 160,137
 - **claude-haiku-5-5**: 9 agent · 18 calls · out 7,096 · in 36 · cache_read 342,043 · cache_create 355,513
 
+### S4 round 3 — wf_efc1c4a3-a22 (8 agent, 73,844 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 34 | 31,954 | 68 | 4,020,015 | 353 |
+| review:conventions | claude-opus-5-5 | 23 | 22,020 | 46 | 2,204,013 | 237 |
+| review:measurement | claude-opus-5-5 | 7 | 7,535 | 14 | 363,525 | 77 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 6,310 | 4 | 57,805 | 37 |
+| triage | claude-sonnet-5-5 | 2 | 4,201 | 4 | 41,231 | 28 |
+| machine:bash _acceptance/lenh-gop-di-tron-duong/ | claude-haiku-5-5 | 2 | 891 | 4 | 38,418 | 10 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 499 | 4 | 34,924 | 7 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 434 | 4 | 33,664 | 10 |
+
+
+wall: 429s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 2 | 1,390 | 73,342 | 12 | 23:55:01 | 23:55:13 |
+| review | 3 | 61,509 | 6,587,553 | 354 | 23:55:01 | 00:00:55 |
+| triage | 1 | 4,201 | 41,231 | 28 | 00:00:55 | 00:01:23 |
+| capture | 1 | 434 | 33,664 | 10 | 00:01:23 | 00:01:33 |
+| synthesize | 1 | 6,310 | 57,805 | 37 | 00:01:33 | 00:02:10 |
+
+- **claude-opus-5-5**: 3 agent · 64 calls · out 61,509 · in 128 · cache_read 6,587,553 · cache_create 388,721
+- **claude-sonnet-5-5**: 3 agent · 6 calls · out 10,945 · in 12 · cache_read 132,700 · cache_create 170,193
+- **claude-haiku-5-5**: 2 agent · 4 calls · out 1,390 · in 8 · cache_read 73,342 · cache_create 81,379
+
