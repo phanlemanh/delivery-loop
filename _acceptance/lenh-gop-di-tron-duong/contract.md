@@ -5,7 +5,7 @@ slug: lenh-gop-di-tron-duong
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/** · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-08-lenh-gop-di-tron-duong-design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-08
@@ -103,3 +103,20 @@ Cổng Bằng chứng — xem Out of scope.
 - Ngoài-8 (máy định tuyến 2026-12-09, đề xuất S4 known-limits): Một ca kiểm có thể bị bỏ qua mà vẫn báo xanh, nên người đọc tưởng phép so sánh đã chạy trong khi chưa chạy, nhất là trên bản tải nông. — `_acceptance/chan-doan-va-giam-tai-khong-oan/rang/chay.sh`
 - Ngoài-10 (máy định tuyến 2026-12-09, đề xuất S4 known-limits): Một ca kiểm bị bỏ qua vẫn được đếm là xanh, nên bằng chứng không chứng minh được phép so sánh đã chạy thật. — `_acceptance/chan-doan-va-giam-tai-khong-oan/rang/chay.sh`
 - Ngoài-11 (máy định tuyến 2026-12-09, đề xuất S4 known-limits): Hai bài kiểm về việc chặn khoá máy phụ không phân biệt được lý do chặn, nên có thể báo xanh vì một lý do khác lý do định kiểm. — `tests/dieu-phoi/loi/may-phu.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-09:
+  - Ngoài-2: Vài bài kiểm tra của máy chấm phụ có thể báo xanh dù tính năng không thật sự chạy đúng, nên người đọc có thể tin nhầm là đã được kiểm.
+  - Ngoài-3: Nếu người cấu hình đợt gõ sai kiểu giá trị cho cờ áp lực, hệ thống nhận mà không báo lỗi và cờ đó im lặng không có tác dụng.
+  - Ngoài-4: Nếu gỡ khai báo máy phụ giữa đợt, các đợt khác trên máy chính bị chặn khỏi máy phụ đó cho tới khi đợt hiện tại đóng.
+  - Ngoài-8: Một ca kiểm có thể bị bỏ qua mà vẫn báo xanh, nên người đọc tưởng phép so sánh đã chạy trong khi chưa chạy, nhất là trên bản tải nông.
+  - Ngoài-10: Một ca kiểm bị bỏ qua vẫn được đếm là xanh, nên bằng chứng không chứng minh được phép so sánh đã chạy thật.
+  - Ngoài-11: Hai bài kiểm về việc chặn khoá máy phụ không phân biệt được lý do chặn, nên có thể báo xanh vì một lý do khác lý do định kiểm.
+  - Ngoài-12: Khi chế độ chỉ ghim lại đầu hàng gộp đang bật, một dãy vừa gộp xong hồ sơ muốn ghim lại hồ sơ đó sẽ bị từ chối, dù tài liệu hứa là cho qua. Người dùng phải đi đường vòng bằng tay.
+  - Ngoài-13: Gõ sai tên hồ sơ hoặc truyền mốc so sánh hỏng, lệnh kiểm có thể báo đạt dù chưa kiểm gì, hoặc báo lỗi với lý do sai. Người đọc kết quả có thể tin nhầm là đã được kiểm.
+  - Ngoài-14: Khi thư mục không phải kho git hoặc git lỗi lúc dọn, lệnh báo lỗi giống hệt trường hợp vật còn đỏ. Phiên thợ có thể đi sửa sai chỗ.
+  - Ngoài-16: Dãy vừa gộp xong muốn ghim lại hồ sơ đã gộp sẽ bị bảo xin quyền gộp trước, dù không cần. Người dùng phải lách bằng tay.
+  - Ngoài-17: Bài kiểm tra tự dựng dữ liệu sổ nên nếu khuôn sổ thật đổi thì bài kiểm tra vẫn xanh trong khi tính năng đã hỏng. Người dùng có thể nhận một lần báo đạt không đáng tin.
+  - Ngoài-18: Hai bài kiểm tra lỗi có thể báo đỏ vì một lỗi khác với lỗi định bắt, nên khó biết đúng chỗ hỏng. Tính năng gộp vẫn chạy đúng cho người dùng.
+  - Ngoài-19: Tài liệu vận hành vẫn nói lệnh gộp chặn mọi PR nháp, nên người đọc có thể tưởng lệnh không tự chuyển sẵn sàng và làm tay thừa, hoặc không biết lối ngoài hàng nay đòi bản uỷ quyền.
+  - Ngoài-20: Khi kho có đợt đang chạy nhưng người gõ lệnh đứng ngoài dãy hoặc đợt không cho tự gộp, câu từ chối chỉ một lệnh mà lệnh ấy sẽ báo lỗi, nên người phải tự đoán lối gộp đúng.
+  - Ngoài-21: Nếu lời gọi lấy lịch sử PR bị sai cách, công cụ có thể không thấy việc người đã chuyển PR về nháp và tự chuyển sẵn sàng một PR người đang giữ, mà bộ kiểm thử vẫn báo xanh.
+  - Ngoài-22: Khi kiểm thử cố ý phá lệnh, nó có thể báo đỏ vì lệnh hỏng chứ không phải vì đúng lỗi thiếu ghi sổ dùng quyền, nên người đọc khó biết bộ kiểm có thật bắt đúng lỗi không.

@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 725ff8f93ee600b0462bb26d2909c84523f5fd35
-human_signoff:
+human_signoff: Phan Le Manh 2026-12-09
 ci_run: 48190827652 725ff8f93ee600b0462bb26d2909c84523f5fd35
 ---
 
