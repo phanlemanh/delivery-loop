@@ -73,7 +73,8 @@ không qua khoá, khai ở «Kho tiêu thụ làm gì khi nhận». Không gỡ 
 - **Làm gì khi update:** không gì. Tài liệu vận hành vẫn nói «lệnh gộp chặn mọi PR nháp» — đọc theo hành vi mới
   (Ngoài-19).
 - **Giới hạn đã khai:** 16 mục Known limits chọn ở Cổng Bằng chứng 09/12; sáu mục chọn «mở hợp đồng mới» (Ngoài-1, 5, 6,
-  7, 9, 15) CHƯA có hạt giống trong cửa sổ. Đáng nhớ cho kho bật `ghim_lai_chi_dau_hang_gop` (#105): dãy vừa gộp xong
+  7, 9, 15) có hạt giống từ #112 — `2026-12-09-hat-giong-may-cham-phu-khi-hong-va-khi-ap-ket-qua` (năm mục đầu) và
+  `2026-12-09-hat-giong-ve-sinh-ghim-mat-ban-env-da-cat` (Ngoài-15); sổ, chưa là ô. Đáng nhớ cho kho bật `ghim_lai_chi_dau_hang_gop` (#105): dãy vừa gộp xong
   muốn ghim lại chính hồ sơ ấy bị từ chối hay bị bảo xin quyền gộp trước, dù tài liệu hứa cho qua — phải lách tay
   (Ngoài-12, Ngoài-16).
 
