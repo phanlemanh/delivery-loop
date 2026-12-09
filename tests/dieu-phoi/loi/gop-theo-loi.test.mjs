@@ -298,7 +298,8 @@ caKit('GL-6a đủ sáu vế trên đầu nhánh → đúng MỘT lời gọi `g
 caKit('GL-6b ma trận sáu vế (vế chữ ký hai hàng: rỗng, giữ chỗ) — bỏ từng vế trên đầu nhánh: 0 lời gọi merge, mã thoát 1, thông điệp gọi tên đúng vế', () => {
   const HANG = [
     ['khoá kho tắt', { khoa: 'false' }, /^kho chưa bật feature_loop\.merge_on_signoff trên đầu nhánh$/],
-    ['hợp đồng máy đã thông', { trangThai: MAY_THONG }, /^hồ sơ s trên đầu PR ở «machine-cleared» — lời gộp chỉ có ở hồ sơ đã ký$/],
+    // Hồ sơ máy đã thông: giữ vế cũ, nối một lệnh kế (hồ sơ lenh-gop-di-tron-duong, AC-5 đo lệnh kế).
+    ['hợp đồng máy đã thông', { trangThai: MAY_THONG }, /^hồ sơ s trên đầu PR ở «machine-cleared» — lời gộp chỉ có ở hồ sơ đã ký; /],
     ['chữ ký rỗng', { chuKy: '' }, /^báo cáo bằng chứng trên đầu PR không có chữ ký người$/],
     ['chữ ký giữ chỗ pending', { chuKy: 'pending' }, /^báo cáo bằng chứng trên đầu PR không có chữ ký người — «pending» là chữ ký giữ chỗ$/],
     ['không dòng lời gộp', { coDong: false }, /^không có dòng lời gộp trong sổ$/],

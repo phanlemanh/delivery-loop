@@ -49,32 +49,58 @@ export function ciXanh(rollup) {
   return chua.length ? { xanh: false, ly_do: `check chưa xanh — ${chua.join(', ')}` } : { xanh: true };
 }
 
+// Dòng thời gian của PR (hồ sơ lenh-gop-di-tron-duong, Hỏi-2): có sự kiện `convert_to_draft` → người đã chuyển PR về nháp
+// sau khi mở, cái giữ của người; trả câu chặn. Không có → máy mở nháp, trả null. Đọc lỗi → chặn nêu dòng lỗi, không đoán.
+function nguoiGiuNhap(io, pr) {
+  let ra;
+  try {
+    ra = io.chay('gh', ['api', `repos/{owner}/{repo}/issues/${pr}/timeline`, '--paginate', '--jq', '.[].event']);
+  } catch (e) {
+    return `PR #${pr} còn nháp mà không đọc được dòng thời gian của nó (${dongDauLoi(e)}) — chưa biết ai để nháp, không chuyển sẵn sàng`;
+  }
+  return dong(ra).includes('convert_to_draft') ? `PR #${pr} bị chuyển về nháp sau khi mở — cái giữ của người; người gỡ bằng «gh pr ready ${pr}» rồi chạy lại` : null;
+}
+
 // `boHoSo` (lối ngoài hàng, #4-6): bỏ đúng một bước — xét hồ sơ đã ký trên đầu PR; mọi bước khác giữ nguyên.
+// PR nháp (hồ sơ lenh-gop-di-tron-duong, Hỏi-2): nháp có hai nghĩa — máy mở nháp cuối S3 để CI chạy sớm, hay người chuyển
+// về nháp để giữ PR. Lối ngoài hàng không có hồ sơ để biết ai giữ → chặn, gọi lệnh kế. Lối có hồ sơ: chỉ khi hồ sơ trên đầu
+// PR đã thông VÀ dòng thời gian chưa từng có `convert_to_draft` thì kết quả gộp mang `chuyen_san_sang` — `bamGop` chuyển
+// sẵn sàng ngay trước lời gọi gộp; bước xét này không đổi trạng thái PR nào.
 export function xetGop({ io, cfg, pr, slug, boHoSo = false }) {
   const git = (args) => io.chay('git', args);
   const v = JSON.parse(io.chay('gh', ['pr', 'view', String(pr), '--json', 'number,state,isDraft,mergeable,headRefOid,headRefName,baseRefName,statusCheckRollup']));
   if (v.state !== 'OPEN') return { duong: 'chan', ly_do: `PR #${pr} không mở (${v.state})` };
-  if (v.isDraft) return { duong: 'chan', ly_do: `PR #${pr} còn nháp` };
+  if (v.isDraft && boHoSo) return { duong: 'chan', ly_do: `PR #${pr} còn nháp — PR ngoài hàng không có hồ sơ để biết máy hay người để nháp: chuyển sẵn sàng bằng «gh pr ready ${pr}» rồi chạy lại` };
   const sha = v.headRefOid;
+  const docTrangThai = () => {
+    try {
+      return trangThaiHopDong(git(['show', `${sha}:_acceptance/${slug}/contract.md`]));
+    } catch {
+      return null;
+    }
+  };
+  let nhap = false;
+  if (v.isDraft && !boHoSo) {
+    git(['fetch', '-q', 'origin', v.baseRefName, v.headRefName]);
+    const stNhap = docTrangThai();
+    if (!DA_THONG.includes(stNhap)) return { duong: 'chan', sha, ly_do: `PR #${pr} còn nháp và hồ sơ ${slug} trên đầu PR ở «${stNhap ?? 'không có'}» — chưa ký, chưa thông` };
+    const giu = nguoiGiuNhap(io, pr);
+    if (giu) return { duong: 'chan', sha, ly_do: giu };
+    nhap = true;
+  }
+  const gopDuoc = (kq) => (nhap ? { ...kq, chuyen_san_sang: true } : kq);
   if (v.mergeable === 'CONFLICTING') return { duong: 'cu', sha, ly_do: 'PR xung đột với nhánh chính — gộp nhánh chính vào nhánh, gỡ xung đột' };
   const ci = ciXanh(v.statusCheckRollup);
   if (!ci.xanh) return { duong: 'cho-ci', sha, ly_do: ci.ly_do };
   git(['fetch', '-q', 'origin', v.baseRefName, v.headRefName]);
-  let st = null;
-  if (!boHoSo) {
-    try {
-      st = trangThaiHopDong(git(['show', `${sha}:_acceptance/${slug}/contract.md`]));
-    } catch {
-      st = null;
-    }
-  }
+  const st = boHoSo ? null : docTrangThai();
   if (!boHoSo && !DA_THONG.includes(st)) return { duong: 'chan', sha, ly_do: `hồ sơ ${slug} trên đầu PR ở «${st ?? 'không có'}» — chưa ký, chưa thông` };
   const dinh = git(['rev-parse', `origin/${v.baseRefName}`]).trim();
   const mb = git(['merge-base', sha, dinh]).trim();
   // Cửa proof (hồ sơ chuyen-gop): hồ sơ mang món mặc-ký chỉ tự gộp ở kho đã khai proof check — luật đọc ở nhánh chính.
   const cp = xetCuaProof({ io, sha, dinh, mb, slug, rollup: v.statusCheckRollup });
   if (!cp.qua) return { duong: 'chan', sha, ly_do: cp.ly_do };
-  if (mb === dinh) return { duong: 'moi-nhat', sha, ly_do: 'nhánh đã chứa đỉnh nhánh chính; CI xanh trên đúng đầu nhánh' };
+  if (mb === dinh) return gopDuoc({ duong: 'moi-nhat', sha, ly_do: 'nhánh đã chứa đỉnh nhánh chính; CI xanh trên đúng đầu nhánh' });
   const tien = Number(git(['rev-list', '--count', `${mb}..${dinh}`]).trim());
   if (cfg.gop_khong_chay_lai_ci !== true) return { duong: 'cu', sha, ly_do: `nhánh chính đã tiến ${tien} commit từ base của CI; khoá gop_khong_chay_lai_ci tắt — gộp nhánh chính vào nhánh, chờ CI` };
   const tepPr = dong(git(['diff', '--name-only', '--no-renames', mb, sha]));
@@ -91,7 +117,7 @@ export function xetGop({ io, cfg, pr, slug, boHoSo = false }) {
   }
   const doChinh = ciChinh.filter((r) => r.status === 'completed' && CI_DO.has(r.conclusion)).map((r) => r.name);
   if (doChinh.length) return { duong: 'cu', sha, ly_do: `CI nhánh chính đỏ ở đỉnh ${dinh.slice(0, 7)} (${doChinh.join(', ')}) — không gộp nhanh chồng lên nhánh đỏ; gộp nhánh chính vào nhánh, chờ CI` };
-  return { duong: 'khong-trung', sha, tep_pr: tepPr.length, tep_chinh: tepChinh.size, ly_do: `không tệp nào trùng (${tepPr.length} tệp của PR · ${tepChinh.size} tệp vào nhánh chính qua ${tien} commit) — gộp ngay, không chạy lại CI; lưới: CI trên nhánh chính sau gộp` };
+  return gopDuoc({ duong: 'khong-trung', sha, tep_pr: tepPr.length, tep_chinh: tepChinh.size, ly_do: `không tệp nào trùng (${tepPr.length} tệp của PR · ${tepChinh.size} tệp vào nhánh chính qua ${tien} commit) — gộp ngay, không chạy lại CI; lưới: CI trên nhánh chính sau gộp` });
 }
 
 // ── Lời gộp trong câu ký (hồ sơ loi-gop-trong-cau-ky) ───────────────────────────────────────────────────────────
@@ -247,7 +273,8 @@ export function xetLoiKy({ io, sha, slug, chuKyThat, chuanHoa = null }) {
   const hs = `_acceptance/${slug}`;
   if (!khoaGopTheoLoi(doc('_acceptance/config.yaml'), chuanHoa)) return khong('kho chưa bật feature_loop.merge_on_signoff trên đầu nhánh');
   const st = trangThaiHopDong(doc(`${hs}/contract.md`) ?? '');
-  if (st !== DA_KY_NGUOI) return khong(`hồ sơ ${slug} trên đầu PR ở «${st ?? 'không có'}» — lời gộp chỉ có ở hồ sơ đã ký`);
+  // Hồ sơ máy đã thông (hồ sơ lenh-gop-di-tron-duong, GO2): giữ từ chối, đánh dấu để lệnh nối đúng một lệnh kế.
+  if (st !== DA_KY_NGUOI) return { ...khong(`hồ sơ ${slug} trên đầu PR ở «${st ?? 'không có'}» — lời gộp chỉ có ở hồ sơ đã ký`), ...(st === 'machine-cleared' ? { may_thong: true } : {}) };
   const ck = dongChuKy(doc(`${hs}/evidence-report.md`), chuKyThat);
   if (ck.giuCho) return khong(`báo cáo bằng chứng trên đầu PR không có chữ ký người — «${ck.giuCho}» là chữ ký giữ chỗ`);
   const chuKy = ck.dong;
@@ -326,15 +353,38 @@ function xetTheoLoi({ io, pr, slug, choCi, ngu, chuKyThat, chuanHoa = null }) {
     }
     if (!GOP_DUOC.includes(kq.duong)) return kq;
     const loi = xetLoiKy({ io, sha: kq.sha, slug, chuKyThat, chuanHoa });
-    return loi.duoc ? { ...kq, ly_do: `${kq.ly_do} · ${loi.ly_do}` } : { duong: 'chan', sha: kq.sha, ly_do: loi.ly_do };
+    return loi.duoc ? { ...kq, ly_do: `${kq.ly_do} · ${loi.ly_do}` } : { duong: 'chan', sha: kq.sha, ly_do: loi.ly_do, ...(loi.may_thong ? { may_thong: true, ...(kq.chuyen_san_sang ? { nhap: true } : {}) } : {}) };
   }
 }
 
-// Chỗ DUY NHẤT gọi `gh pr merge` — cả lệnh trong đợt lẫn lối theo lời ký đi qua đây.
+// Chỗ DUY NHẤT gọi `gh pr merge` — cả lệnh trong đợt lẫn lối theo lời ký đi qua đây. PR nháp máy mở mà hồ sơ đã thông
+// (`chuyen_san_sang` của `xetGop`) được chuyển sẵn sàng ngay TRƯỚC lời gọi gộp — sau mọi phép xét của mọi lối (lối theo
+// lời: sau `xetLoiKy`; lối theo quyền: sau dòng `dung-quyen`).
 function bamGop(io, pr, kq, xet) {
   const gopNgay = !xet && GOP_DUOC.includes(kq.duong);
-  if (gopNgay) io.chay('gh', ['pr', 'merge', String(pr), '--merge', '--match-head-commit', kq.sha]);
+  if (gopNgay) {
+    if (kq.chuyen_san_sang) io.chay('gh', ['pr', 'ready', String(pr)]);
+    io.chay('gh', ['pr', 'merge', String(pr), '--merge', '--match-head-commit', kq.sha]);
+  }
   return gopNgay;
+}
+
+// Lời của lần chuyển sẵn sàng: gộp ngay thì câu mở đầu bằng việc đã chuyển; chỉ xét thì nói lệnh không --xet sẽ chuyển.
+function voiNhap(kq, pr, xet) {
+  if (!kq.chuyen_san_sang || !GOP_DUOC.includes(kq.duong)) return kq;
+  return { ...kq, ly_do: xet ? `PR còn nháp — lệnh không --xet sẽ chuyển sẵn sàng trước khi gộp · ${kq.ly_do}` : `đã chuyển PR #${pr} từ nháp sang sẵn sàng · ${kq.ly_do}` };
+}
+
+// Lệnh kế của lời gộp gặp hồ sơ máy đã thông (GO2): hồ sơ ấy không có câu ký của người nên không có lời gộp (ADR 0029);
+// câu từ chối gọi đúng MỘT lệnh chạy được — trong đợt: lệnh gộp theo hàng của dãy (nó tự chuyển sẵn sàng PR nháp máy mở);
+// ngoài đợt: lời gọi gộp của người trên đúng đầu PR. PR còn nháp mà chưa từng rời nháp (`nhap` của `xetTheoLoi`) thì GitHub
+// từ chối gộp, nên dòng lệnh của người chuyển sẵn sàng trước, trong CÙNG một dòng.
+function lenhKeMayThong(cwd, pr, slug, sha, nhap) {
+  const thuMuc = timThuMucDot(cwd);
+  if (thuMuc) return `trong đợt, gộp bằng lệnh của dãy: giữ khoá merge rồi chạy «node ${path.join(thuMuc, 'loi', 'dieu-phoi.mjs')} gop ${pr} --slug ${slug}»`;
+  const gopNguoi = `gh pr merge ${pr} --merge --match-head-commit ${sha}`;
+  const lenh = nhap ? `gh pr ready ${pr} && ${gopNguoi}` : gopNguoi;
+  return `hồ sơ máy đã thông không có câu ký của người — bấm gộp là của người${nhap ? ' (PR còn nháp: chuyển sẵn sàng trước)' : ''}: «${lenh}»`;
 }
 
 const IO_THAT = (cwd) => ({ chay: (cmd, args) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }) });
@@ -378,6 +428,7 @@ function gopTheoQuyen(cwd, pr, { slug, phien, io }) {
     }
     if (GOP_DUOC.includes(kq.duong)) {
       ghiDungQuyen(thuMuc, { quyen: 'merge', viec: `gộp PR #${pr} (hồ sơ ${slug}) ở ${kq.sha.slice(0, 7)}`, duong_dao: `hoàn lại commit gộp của PR #${pr}: git revert -m 1 <commit gộp>`, sha_uy_quyen: uq.sha });
+      kq = voiNhap(kq, pr, false);
       daGop = bamGop(io, pr, kq, false);
     }
     ghiSuKien(thuMuc, { loai: 'gop', pr: Number(pr), hang: slug, phien, duong: kq.duong, sha: kq.sha ?? null, da_gop: daGop, nha_merge: true, ly_do: kq.ly_do, theo_quyen: true });
@@ -392,6 +443,10 @@ function gopTheoQuyen(cwd, pr, { slug, phien, io }) {
 // bằng `mkdir` như lối theo quyền; `xetGop` bỏ đúng bước xét hồ sơ — CI xanh trên đầu nhánh và luật nhánh chính giữ nguyên;
 // PR chạm vùng cấm → bấm gộp là của người. Lưới cho phần còn lại là CI của kho (kho kit: `pre-merge-check.sh` trong
 // `gate.yml`). Khoá `ngoai_hang_merge` của `hang-viec.json` không được đọc — giới hạn đã khai. Khoá nhả trong `finally`.
+// Bản uỷ quyền (hồ sơ lenh-gop-di-tron-duong, GO1 — Hỏi-1 «đòi khi kho có tệp, ghi khi chưa có»): đọc bằng CHÍNH bộ đọc
+// của lối theo quyền, ở đỉnh nhánh chính. Kho có tệp thì tệp phải nhận `merge` — không nhận, đọc lỗi, lấy về hỏng mà ref cũ
+// có tệp → chặn trước khi giữ khoá; kho chưa có tệp → ô tự gộp của thẻ khởi tạo là lời cho phép. Lối nào gộp cũng ghi một
+// dòng `dung-quyen` kèm đường đảo và căn cứ (`ban-uy-quyen` · `o-tu-gop`) TRƯỚC lời gọi gộp, sau phép kiểm vùng cấm.
 function gopNgoaiHang(cwd, pr, { phien, io }) {
   if (!phien) throw new Error('gop: --ngoai-hang đòi --phien <mã giám sát>');
   const thuMuc = timThuMucDot(cwd);
@@ -400,6 +455,8 @@ function gopNgoaiHang(cwd, pr, { phien, io }) {
   if (docPha(thuMuc).auto_merge !== true) return chanQuyen('đợt không cho tự gộp (auto_merge) — bấm gộp PR ngoài hàng là của người');
   const cfg = docCauHinh(thuMuc);
   const nhanh = cfg.nhanh_chinh ?? 'main';
+  const uq = docUyQuyen({ gocKho: cfg.goc_kho ?? gocKhoChinh(cwd), nhanhChinh: nhanh, io });
+  if (uq.co && !uq.nhan.includes('merge')) return chanQuyen(`bản uỷ quyền không nhận quyền merge — ${uq.loi ?? 'delegated không có merge'} — bấm gộp PR ngoài hàng là của người`);
   fs.mkdirSync(path.join(thuMuc, 'khoa'), { recursive: true });
   const dKhoa = path.join(thuMuc, 'khoa', 'merge');
   const pChu = path.join(dKhoa, 'chu.json');
@@ -417,6 +474,9 @@ function gopNgoaiHang(cwd, pr, { phien, io }) {
       const mb = io.chay('git', ['merge-base', kq.sha, `origin/${nhanh}`]).trim();
       const cham = tepChamVungCam(dong2(io.chay('git', ['diff', '--name-only', '--no-renames', mb, kq.sha])));
       if (cham.length) kq = { duong: 'chan', sha: kq.sha, ly_do: `PR chạm vùng cấm: ${cham.join(', ')} — bấm gộp là của người` };
+    }
+    if (GOP_DUOC.includes(kq.duong)) {
+      ghiDungQuyen(thuMuc, { quyen: 'merge', viec: `gộp PR ngoài hàng #${pr} ở ${kq.sha.slice(0, 7)}`, duong_dao: `hoàn lại commit gộp của PR #${pr}: git revert -m 1 <commit gộp>`, sha_uy_quyen: uq.co ? uq.sha : null, can_cu: uq.co ? 'ban-uy-quyen' : 'o-tu-gop' });
     }
     const daGop = bamGop(io, pr, kq, false);
     ghiSuKien(thuMuc, { loai: 'gop', pr: Number(pr), hang: null, phien, duong: kq.duong, sha: kq.sha ?? null, da_gop: daGop, nha_merge: true, ly_do: kq.ly_do, ngoai_hang: true });
@@ -449,7 +509,8 @@ export function gop(cwd, pr, { slug = null, xet = false, io = IO_THAT(cwd), theo
     if (loi !== null && (typeof loi !== 'string' || loi.trim() === '')) throw new Error('gop: --loi <gốc acceptance-gate> thiếu giá trị');
     const bd = napBoDocChuKy({ cwd, loi });
     if (bd.loi) return { duong: 'chan', sha: null, ly_do: bd.loi, da_gop: false, nha_merge: false };
-    const kq = xetTheoLoi({ io, pr, slug, choCi, ngu, chuKyThat: bd.chuKyThat, chuanHoa: bd.chuanHoa });
+    const kqLoi = xetTheoLoi({ io, pr, slug, choCi, ngu, chuKyThat: bd.chuKyThat, chuanHoa: bd.chuanHoa });
+    const kq = kqLoi.may_thong ? { ...kqLoi, ly_do: `${kqLoi.ly_do}; ${lenhKeMayThong(cwd, pr, slug, kqLoi.sha, kqLoi.nhap === true)}` } : voiNhap(kqLoi, pr, xet);
     return { ...kq, da_gop: bamGop(io, pr, kq, xet), nha_merge: false };
   }
   const thuMuc = timThuMucDot(cwd);
@@ -464,7 +525,7 @@ export function gop(cwd, pr, { slug = null, xet = false, io = IO_THAT(cwd), theo
   }
   const s = slug ?? (chu?.phien === day ? chu?.slug : null);
   if (!s) throw new Error('gop: không suy được slug hồ sơ — ghi --slug <slug>');
-  const kq = xetGop({ io, cfg, pr, slug: s });
+  const kq = voiNhap(xetGop({ io, cfg, pr, slug: s }), pr, xet);
   const gopNgay = bamGop(io, pr, kq, xet);
   // Gộp xong thì khoá merge hết việc (#477 lỗi 3c): nhả ngay, không để treo tới hết hạn thuê. Chỉ nhả khoá của CHÍNH
   // dãy — lối không gộp đã đòi chu.phien === day ở trên.
