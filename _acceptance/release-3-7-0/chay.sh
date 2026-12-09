@@ -3,7 +3,7 @@
 #   bash _acceptance/release-3-7-0/chay.sh <cua-so|dd-giu|goi-doi|lop-chep|ghim-lai|vc8> [mốc]
 # Mốc mặc định = commit gắn thẻ v3.6.0 (d3c1dc91). Gốc kho suy từ vị trí tệp này.
 # Bản của release-3-6-0, đổi mốc, tập cửa sổ, tập ghim lại và gói chỉ đổi số. Logic các nhóm không đổi.
-# Nhóm `goi-doi` so hai gói chỉ đổi số của cửa sổ này (`roadmap`, `knowledge` — `dispatch` đổi vật ở #104, #105, #108)
+# Nhóm `goi-doi` so hai gói chỉ đổi số của cửa sổ này (`roadmap`, `knowledge` — `dispatch` đổi vật ở #104, #105, #107, #108, #111)
 # ngay trong tệp này: tập tệp đổi BẰNG đúng các tệp khai, mọi dòng đổi là dòng "version".
 # Dùng lại `release-3-1-0/lop-chep-doi.sh` (lớp chép CI) và vị từ «bằng chứng còn mới» sẵn có của kit
 # (`pr-san-sang.mjs --chi-xet`) cho nhóm `ghim-lai`. Thẻ gắn vào commit gộp PR mốc nên mọi nhóm đo ở HEAD.
@@ -12,7 +12,7 @@
 set -o pipefail
 cd "$(dirname "$0")/../.." || exit 2
 NHOM="$1"; MOC="${2:-d3c1dc912752d9b785448bf2210dac8996e68967}"
-# Ba hồ sơ được ký trong cửa sổ v3.6.0..HEAD (Context của hợp đồng).
+# Bốn hồ sơ được ký trong cửa sổ v3.6.0..HEAD (Context của hợp đồng).
 CUA_SO="anh-ui-cho-lenh-may-xong chan-doan-va-giam-tai-khong-oan lenh-gop-di-tron-duong premerge-nhu-ci-truoc-khi-mo-pr"
 # Hồ sơ mà làn ghim lại của mốc đã ghim (Context của hợp đồng, mục 3). Hồ sơ không ghim lại: Notes của hợp đồng.
 GHIM="${GHIM_LAI:-}"   # chốt ở S3 tại commit nâng số (Notes «Chiến dịch ghim lại» của hợp đồng)
