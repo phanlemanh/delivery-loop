@@ -333,6 +333,10 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-09-hat-giong-ve-sinh-ghim-mat-ban-env-da-cat.md` — 09/12 Cổng Bằng chứng DP10, mục Ngoài-15 «mở
   hợp đồng mới»: lượt trước bị giết giữa chừng rồi chỗ cũ có tệp mới thì bản `.env*` đã cất bị ghi đè, trong khi máy in
   «giữ bản cất». Đọc mã, chưa tái hiện; hai nấc nghiệm, chưa chọn.
+- `docs/plans/2026-12-09-hat-giong-khe-kit-tu-dot-va-dieu-phoi-0712.md` — 09/12, sáu nhóm khe đo ở đợt `va-dieu-phoi-0712`
+  (gói 3.6.0): khoá chấm cấp máy không có hàng chờ giữa hai đợt (một đơn 12 phút chờ 344 phút) · lệnh nối lại và chẩn
+  đoán báo oan 16 nhịp · dãy ở đoạn ký → gộp không còn ai canh, thước ký → gộp bắt đầu ở commit chữ ký · hai hàng cùng
+  gói trong một đợt · hai khe lúc mở đợt · hai khe do đợt khác báo, chưa tái hiện.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
