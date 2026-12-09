@@ -326,6 +326,13 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   mới»: yêu cầu `can-nguoi` có hai đường trả lời (chủ kho gõ trong phiên của dãy · giám sát `tin XONG`), không đường nào
   khép vòng ở cả hai phía; đợt `va-dieu-phoi-0712` đếm 4 yêu cầu đã trả lời mà sổ việc chờ còn giữ suốt chín nhịp. Ba nấc
   nghiệm, chưa chọn.
+- `docs/plans/2026-12-09-hat-giong-may-cham-phu-khi-hong-va-khi-ap-ket-qua.md` — 09/12 Cổng Bằng chứng DP10, các mục
+  Ngoài-1, 5, 6, 7, 9 «mở hợp đồng mới»: năm chỗ lệch của máy chấm phụ khi máy phụ hỏng và khi kết quả về máy chính
+  (lệnh chờ không được nhận ra · đơn xếp lại mất mức ưu tiên · áp hỏng trông như bài kiểm đỏ · hai máy nhìn hai nhánh
+  chính · bàn giao không thấy khe phụ). Đọc mã, chưa tái hiện; nghiệm chưa chọn.
+- `docs/plans/2026-12-09-hat-giong-ve-sinh-ghim-mat-ban-env-da-cat.md` — 09/12 Cổng Bằng chứng DP10, mục Ngoài-15 «mở
+  hợp đồng mới»: lượt trước bị giết giữa chừng rồi chỗ cũ có tệp mới thì bản `.env*` đã cất bị ghi đè, trong khi máy in
+  «giữ bản cất». Đọc mã, chưa tái hiện; hai nấc nghiệm, chưa chọn.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
