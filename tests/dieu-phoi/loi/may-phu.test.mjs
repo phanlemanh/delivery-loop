@@ -498,8 +498,9 @@ test('MP-18 dừng lượt đang chạy trên máy phụ: đóng chính kết n�
     assert.equal(ev.may, 'Mini Thu');
     assert.equal(ev.xac_minh, true);
     assert.equal(ev.ly_do, 'stdin đóng (kết nối của máy chính đóng)');
-    assert.equal(ev.term, 3);
-    assert.equal(ev.kill, 3);
+    // Ba tiến trình của cây giả, cộng `sh -c` khi sh của máy không exec lệnh cuối (dash trên Linux).
+    assert.ok(ev.term >= 3 && ev.term <= 4, `term ${ev.term}`);
+    assert.equal(ev.kill, ev.term, 'mọi tiến trình đều lờ TERM: tiến trình nào nhận TERM cũng phải KILL');
     assert.deepEqual(ev.con_lai, []);
     assert.equal(ev.lan.xuong, 0);
     assert.equal(ev.can_phan, false);
