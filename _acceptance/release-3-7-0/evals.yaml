@@ -83,7 +83,7 @@ evals:
     cmd: bash _acceptance/release-3-7-0/chay.sh cua-so
     expected: >
       Exit 0 và dòng «XANH: hai tập bằng nhau» — tập hồ sơ ĐƯỢC KÝ (signed-off · machine-cleared · da-cham-boi-thuc-te)
-      trong cửa sổ `d3c1dc91..HEAD`, suy từ kho bằng QUAN HỆ (bỏ hồ sơ mốc `release-*`), BẰNG đúng ba hồ sơ kể trong Context:
+      trong cửa sổ `d3c1dc91..HEAD`, suy từ kho bằng QUAN HỆ (bỏ hồ sơ mốc `release-*`), BẰNG đúng bốn hồ sơ kể trong Context:
       anh-ui-cho-lenh-may-xong, chan-doan-va-giam-tai-khong-oan, premerge-nhu-ci-truoc-khi-mo-pr. Chiều đỏ đo 09/12: mốc lùi về
       thẻ v3.5.0 thì rút thêm ba hồ sơ của Mốc D → «ĐỎ: hồ sơ ĐƯỢC KÝ trong cửa sổ mà mốc KHÔNG kể».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -124,12 +124,13 @@ evals:
   - id: E8
     criterion: AC-8
     executor: judgment
-    inputs: [CHANGELOG.md, _acceptance/release-3-7-0/contract.md, _acceptance/release-3-7-0/decisions.jsonl, _acceptance/release-3-7-0/do-dong-1.md, _acceptance/release-3-7-0/so-lieu.md, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/contract.md, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/decisions.jsonl, _acceptance/anh-ui-cho-lenh-may-xong/contract.md, _acceptance/anh-ui-cho-lenh-may-xong/decisions.jsonl, _acceptance/chan-doan-va-giam-tai-khong-oan/contract.md, _acceptance/chan-doan-va-giam-tai-khong-oan/decisions.jsonl, docs/plans/2026-12-08-hat-giong-ghim-ngay-truoc-gop.md, docs/plans/2026-12-08-hat-giong-ghim-lai-theo-phan-doi.md, docs/plans/2026-12-08-hat-giong-may-cham-phu.md, plugins/acceptance-gate/commands/acceptance-init.md]
+    inputs: [CHANGELOG.md, _acceptance/release-3-7-0/contract.md, _acceptance/release-3-7-0/decisions.jsonl, _acceptance/release-3-7-0/do-dong-1.md, _acceptance/release-3-7-0/so-lieu.md, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/contract.md, _acceptance/premerge-nhu-ci-truoc-khi-mo-pr/decisions.jsonl, _acceptance/anh-ui-cho-lenh-may-xong/contract.md, _acceptance/anh-ui-cho-lenh-may-xong/decisions.jsonl, _acceptance/chan-doan-va-giam-tai-khong-oan/contract.md, _acceptance/chan-doan-va-giam-tai-khong-oan/decisions.jsonl, _acceptance/lenh-gop-di-tron-duong/contract.md, _acceptance/lenh-gop-di-tron-duong/decisions.jsonl, docs/plans/2026-12-08-hat-giong-ghim-ngay-truoc-gop.md, docs/plans/2026-12-08-hat-giong-ghim-lai-theo-phan-doi.md, docs/plans/2026-12-08-hat-giong-may-cham-phu.md, docs/plans/2026-12-09-hat-giong-dung-ca-cay-va-lan-db.md, plugins/acceptance-gate/commands/acceptance-init.md]
     question: >
       Đọc AC-8 của contract release-3-7-0 và mục «## 3.7.0» của CHANGELOG.md (chỉ mục đó), cạnh đúng nguồn nó chép. (i) Mục
-      con của ba hồ sơ (premerge-nhu-ci-truoc-khi-mo-pr, anh-ui-cho-lenh-may-xong, chan-doan-va-giam-tai-khong-oan): có phải
+      con của bốn hồ sơ (premerge-nhu-ci-truoc-khi-mo-pr, anh-ui-cho-lenh-may-xong, chan-doan-va-giam-tai-khong-oan,
+      lenh-gop-di-tron-duong): có phải
       chữ của hồ sơ ấy, không nói rộng hơn, và số giới hạn có khớp Notes hợp đồng và các dòng gate2 của sổ quyết định không?
-      (ii) Mục con của ba PR không hồ sơ (#105, #106, #108): có nói đúng khoá như hạt giống của PR ấy, mặc định tắt, thứ tự
+      (ii) Mục con của bốn PR không hồ sơ (#105, #106, #108, #111): có nói đúng khoá như hạt giống của PR ấy, mặc định tắt, thứ tự
       «nâng kit trước, bật khoá sau», trỏ đúng hạt giống, và nói thẳng các PR ấy không có lượt chấm không? (iii) Bảng năm
       dòng số: mỗi ô có khớp so-lieu.md và do-dong-1.md, ô máy không đo được có nói là đếm tay, rỗng hay chưa xác nhận không?
       (iv) Gạch «Lớp chép CI» có kể tệp theo khối INIT-CI-COPY-LIST trong acceptance-init.md và nói kho nhận phải chép lại

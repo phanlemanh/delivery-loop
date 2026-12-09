@@ -181,10 +181,12 @@ export function docUyQuyen({ gocKho, nhanhChinh = 'main', io = IO_THAT }) {
 }
 
 // Mỗi lần dùng quyền là một sự kiện ghi TRƯỚC hành động (ADR 0030, Quyết định 4). `can_phan: false` để Monitor của giám
-// sát không tự thức vì việc của chính nó. Ghi hỏng thì ném — bên gọi không được hành động.
-export function ghiDungQuyen(thuMuc, { quyen, viec, duong_dao, sha_uy_quyen }) {
+// sát không tự thức vì việc của chính nó. Ghi hỏng thì ném — bên gọi không được hành động. `can_cu` TUỲ CHỌN (hồ sơ
+// lenh-gop-di-tron-duong): lối gộp ngoài hàng ghi căn cứ của lần dùng quyền — `ban-uy-quyen` hay `o-tu-gop` (kho chưa có
+// bản uỷ quyền); bên gọi không truyền thì dòng sổ đúng bảy khoá cũ, không thêm khoá rỗng.
+export function ghiDungQuyen(thuMuc, { quyen, viec, duong_dao, sha_uy_quyen, can_cu }) {
   try {
-    ghiSuKien(thuMuc, { loai: 'dung-quyen', quyen, viec, duong_dao, sha_uy_quyen, can_phan: false });
+    ghiSuKien(thuMuc, { loai: 'dung-quyen', quyen, viec, duong_dao, sha_uy_quyen, ...(can_cu === undefined ? {} : { can_cu }), can_phan: false });
   } catch (e) {
     throw new Error(`không ghi được sự kiện dung-quyen — không làm (${dongDau(e)})`);
   }

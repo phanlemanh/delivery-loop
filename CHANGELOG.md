@@ -42,6 +42,20 @@
 - **Ước tính** (15 lượt ghim thật của đợt studio): giữ được 48 / 184 eval máy, ≈ 1–2 giờ mỗi đợt; còn khoảng 25–50′ khi
   đi cùng #105.
 
+### Lệnh gộp đi trọn đường (hồ sơ `lenh-gop-di-tron-duong`, T2 — DP10)
+
+- **Đổi gì:** trong gói Điều phối, lối gộp PR ngoài hàng nay đọc bản uỷ quyền và ghi một dòng dùng quyền kèm đường đảo
+  TRƯỚC khi gộp, và báo cáo đợt đếm lần ấy. Lệnh gộp theo lời gặp hồ sơ máy đã thông thì gọi đúng lệnh kế thay vì từ
+  chối cụt. PR nháp do máy mở mà hồ sơ đã ký hay máy đã thông được chuyển sang sẵn sàng rồi gộp; PR người tự chuyển về
+  nháp thì lệnh giữ nguyên.
+- **Ai bị ảnh hưởng:** mọi đợt dùng `gop`. Lối gộp ngoài hàng nay cần bản uỷ quyền của kho.
+- **Làm gì khi update:** không gì. Tài liệu vận hành vẫn nói «lệnh gộp chặn mọi PR nháp» — đọc theo hành vi mới
+  (Ngoài-19).
+- **Giới hạn đã khai:** 16 mục Known limits chọn ở Cổng Bằng chứng 09/12; sáu mục chọn «mở hợp đồng mới» (Ngoài-1, 5, 6,
+  7, 9, 15) CHƯA có hạt giống trong cửa sổ. Đáng nhớ cho kho bật `ghim_lai_chi_dau_hang_gop` (#105): dãy vừa gộp xong
+  muốn ghim lại chính hồ sơ ấy bị từ chối hay bị bảo xin quyền gộp trước, dù tài liệu hứa cho qua — phải lách tay
+  (Ngoài-12, Ngoài-16).
+
 ### Chẩn đoán và giảm tải không oan (hồ sơ `chan-doan-va-giam-tai-khong-oan`, T2 — DP11)
 
 - **Đổi gì:** chẩn đoán của đợt không còn bảo dãy chỉ còn chờ chủ kho «giăng lại lệnh chờ», kể cả khi dãy giữ lượt chấm
@@ -52,6 +66,21 @@
   byte (AC-7).
 - **Làm gì khi update:** không gì. Muốn BO3 thì thêm khoá vào khối `suc_khoe` của gói đợt. Giới hạn đã khai: gõ nhầm giá
   trị khoá (khác `true`) thì tính năng tắt im lặng (Ngoài-2).
+
+### Dừng lượt nặng là dừng cả cây, rồi hạ lane DB (#111, hạt giống `2026-12-09-hat-giong-dung-ca-cay-va-lan-db` — không có hồ sơ chấm)
+
+- **Đổi gì:** `giu-nhip.mjs`, `ve-sinh-ghim.mjs` và `may-phu.mjs` chạy lệnh nặng dưới một bộ dừng chung
+  (`dung-cay.mjs`). Lượt bị dừng — lệnh bọc nhận TERM/INT/HUP, bộ phát lịch thu hồi khoá của phiên giữa lượt, hay kết
+  nối ssh tới máy phụ đóng — thì TERM cả cây tiến trình, chờ 10″, KILL phần còn lại và kiểm lại; còn tiến trình nào thì
+  dòng báo nêu pid. Trước đây chỉ tiến trình con trực tiếp nhận tín hiệu, nên `ci-db.sh` và worker vitest (lờ TERM) sống
+  tiếp và giữ lane Postgres. Khoá mới `lan_db {len, xuong}` trong `dieu-phoi.config.json` (vắng = tắt): lượt mang `--db
+  <lane>:<cổng>` tự dựng lane trước khi chạy và hạ nó khi xong hay bị dừng, ở đúng máy chạy lượt — không lượt nào tin
+  lane mà bước trước để lại. Trên máy phụ, dừng lượt đi qua chính kết nối ssh (đóng stdin); máy phụ báo về sự kiện
+  `may-phu-dung`; lượt kế trên máy phụ dừng lượt cũ còn sống trước khi đặt lại worktree.
+- **Ai bị ảnh hưởng:** mọi đợt chạy lệnh qua `giu-nhip.mjs` — dừng lượt nay chậm tối đa 10″ khi có tiến trình lờ TERM, và
+  không còn để sót tiến trình. Kho chạy máy phụ: máy phụ cần `node` trong `zsh -l` (đã cần cho `ve-sinh-ghim`).
+- **Làm gì khi update:** không gì. Muốn lane tự dựng/hạ: thêm `lan_db` vào gói đợt và `--db <lane>:<cổng>` vào lệnh bọc
+  của lượt dùng DB (LUAT mẫu ghi dòng lệnh; README của dispatch, mục «Dừng lượt nặng và lane DB»).
 
 ### Máy chấm phụ cho đợt (#108, hạt giống `2026-12-08-hat-giong-may-cham-phu` — không có hồ sơ chấm)
 

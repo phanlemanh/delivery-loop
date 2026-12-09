@@ -58,7 +58,8 @@ function kho({ tien = null, ky = KY, doiTen = false } = {}) {
   return { k, sha };
 }
 const XANH = [{ __typename: 'CheckRun', name: 'gate', status: 'COMPLETED', conclusion: 'SUCCESS' }, { __typename: 'StatusContext', context: 'ci/x', state: 'SUCCESS' }];
-function ioCua(k, sha, { rollup = XANH, them = {}, ciChinh = () => '[]' } = {}) {
+// `dongThoiGian`: tên sự kiện của dòng thời gian PR, một dòng mỗi sự kiện (dạng `--jq '.[].event'`).
+function ioCua(k, sha, { rollup = XANH, them = {}, ciChinh = () => '[]', dongThoiGian = '' } = {}) {
   const goiGh = [];
   return {
     goiGh,
@@ -66,6 +67,7 @@ function ioCua(k, sha, { rollup = XANH, them = {}, ciChinh = () => '[]' } = {}) 
       if (cmd !== 'gh') return execFileSync(cmd, args, { cwd: k, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
       goiGh.push(args);
       if (args[0] === 'run' && args[1] === 'list') return ciChinh(args);
+      if (args[0] === 'api') return dongThoiGian;
       if (args[0] === 'pr' && args[1] === 'view') return JSON.stringify({ number: 7, state: 'OPEN', isDraft: false, mergeable: 'MERGEABLE', headRefOid: sha, headRefName: 'feat', baseRefName: 'main', statusCheckRollup: rollup, ...them });
       return '';
     },
@@ -104,7 +106,8 @@ test('I-3 CI chưa xanh trên đầu nhánh, hồ sơ chưa ký, PR nháp hay xu
     [{ rollup: [{ name: 'gate', status: 'IN_PROGRESS' }] }, 'cho-ci', /gate: IN_PROGRESS/],
     [{ rollup: [{ name: 'gate', status: 'COMPLETED', conclusion: 'FAILURE' }] }, 'cho-ci', /gate: FAILURE/],
     [{ rollup: [{ context: 'ci/x', state: 'PENDING' }] }, 'cho-ci', /ci\/x: PENDING/],
-    [{ them: { isDraft: true } }, 'chan', /còn nháp/],
+    // PR nháp (hồ sơ lenh-gop-di-tron-duong): người đã chuyển về nháp sau khi mở → chặn; nháp máy mở đo ở AC-6.
+    [{ them: { isDraft: true }, dongThoiGian: 'committed\nconvert_to_draft\n' }, 'chan', /bị chuyển về nháp sau khi mở — cái giữ của người/],
     [{ them: { mergeable: 'CONFLICTING' } }, 'cu', /xung đột/],
   ];
   for (const [o, duong, re] of doi) {
@@ -115,6 +118,8 @@ test('I-3 CI chưa xanh trên đầu nhánh, hồ sơ chưa ký, PR nháp hay xu
   const chuaKy = kho({ tien: 'apps/api/b.ts', ky: '---\nslug: s\nstatus: verified\n---\n' });
   const kq = xetGop({ io: ioCua(chuaKy.k, chuaKy.sha), cfg: BAT, pr: 7, slug: 's' });
   assert.deepEqual([kq.duong, /«verified»/.test(kq.ly_do)], ['chan', true]);
+  const nhapChuaKy = xetGop({ io: ioCua(chuaKy.k, chuaKy.sha, { them: { isDraft: true } }), cfg: BAT, pr: 7, slug: 's' });
+  assert.deepEqual([nhapChuaKy.duong, nhapChuaKy.ly_do], ['chan', 'PR #7 còn nháp và hồ sơ s trên đầu PR ở «verified» — chưa ký, chưa thông']);
   assert.deepEqual(ciXanh([{ name: 'a', status: 'COMPLETED', conclusion: 'SKIPPED' }, { name: 'b', status: 'COMPLETED', conclusion: 'NEUTRAL' }]), { xanh: true });
 });
 

@@ -13,7 +13,7 @@ set -o pipefail
 cd "$(dirname "$0")/../.." || exit 2
 NHOM="$1"; MOC="${2:-d3c1dc912752d9b785448bf2210dac8996e68967}"
 # Ba hồ sơ được ký trong cửa sổ v3.6.0..HEAD (Context của hợp đồng).
-CUA_SO="anh-ui-cho-lenh-may-xong chan-doan-va-giam-tai-khong-oan premerge-nhu-ci-truoc-khi-mo-pr"
+CUA_SO="anh-ui-cho-lenh-may-xong chan-doan-va-giam-tai-khong-oan lenh-gop-di-tron-duong premerge-nhu-ci-truoc-khi-mo-pr"
 # Hồ sơ mà làn ghim lại của mốc đã ghim (Context của hợp đồng, mục 3). Hồ sơ không ghim lại: Notes của hợp đồng.
 GHIM="${GHIM_LAI:-}"   # chốt ở S3 tại commit nâng số (Notes «Chiến dịch ghim lại» của hợp đồng)
 # Gói chỉ đổi số ở cửa sổ này (AC-5).

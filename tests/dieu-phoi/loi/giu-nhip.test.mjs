@@ -96,7 +96,7 @@ test('lệnh bọc: mã thoát, SIGTERM, ngoài đợt', async () => {
   assert.equal(fs.existsSync(dau), true);
   const sai = spawnSync(process.execPath, [GIU_NHIP], { cwd: ngoai, encoding: 'utf8' });
   assert.equal(sai.status, 2);
-  assert.equal(sai.stderr.trim(), 'dùng: giu-nhip.mjs -- <lệnh> [đối số…]');
+  assert.equal(sai.stderr.trim(), 'dùng: giu-nhip.mjs [--db <lane>:<cổng>] -- <lệnh> [đối số…]');
 
   const san = path.join(ngoai, 'san-sang');
   const nhan = path.join(ngoai, 'nhan-sigterm');

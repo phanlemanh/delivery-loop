@@ -1,6 +1,6 @@
 ---
 schema_version: 1
-feature: Phát hành kit — Mốc E, mang tới kho tiêu thụ ba hồ sơ được ký sau thẻ v3.6.0 (C2 lưới trước mỗi lần đẩy, DP11 chẩn đoán và giảm tải không oan, ảnh ui chờ lệnh máy xong) cùng ba PR gộp không hồ sơ (#105 ghim lại ngay trước gộp, #106 ghim lại theo phần đổi, #108 máy chấm phụ); chiến dịch ghim lại của mốc; số đặt lúc cắt
+feature: Phát hành kit — Mốc E, mang tới kho tiêu thụ bốn hồ sơ được ký sau thẻ v3.6.0 (C2 lưới trước mỗi lần đẩy, DP10 lệnh gộp đi trọn đường, DP11 chẩn đoán và giảm tải không oan, ảnh ui chờ lệnh máy xong) cùng bốn PR gộp không hồ sơ (#105 ghim lại ngay trước gộp, #106 ghim lại theo phần đổi, #108 máy chấm phụ, #111 dừng cả cây và lane DB); chiến dịch ghim lại của mốc; số đặt lúc cắt
 slug: release-3-7-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
@@ -22,21 +22,25 @@ phiên khác nên là KHUYẾN NGHỊ trên thẻ (Hỏi-1), không phải lời
 
 **Lộ trình:** mục `Mốc E` của `docs/plans/lo-trinh-kit.json` (ngày ước 15/12) gom ba hàng: C2 (`premerge-nhu-ci-truoc-khi-mo-pr`),
 DP10 (`lenh-gop-di-tron-duong`), DP11 (`chan-doan-va-giam-tai-khong-oan`). C2 và DP11 đã ký; **DP10 mới qua Cổng Đáng**
-(`_acceptance/lenh-gop-di-tron-duong/` chỉ có `opportunity.md`) — Hỏi-3.
+(`_acceptance/lenh-gop-di-tron-duong/` chỉ có `opportunity.md`) — Hỏi-3. **Sau Cổng Phạm vi (09/12):** DP10 ký và gộp (#107,
+08:30 +07) trước khi nhánh mốc gộp nhánh chính để lấy #111 (Hỏi-4) — #111 nằm sau #107 trên nhánh chính, nên DP10 đi cùng mốc;
+sổ quyết định ghi dòng `revisit` thay khuyến nghị của Hỏi-3.
 
 **Nền:** gốc vòng `a21f4ca6` (đỉnh nhánh chính, gộp PR #108, 09/12). Không đợt Điều phối nào chạy trong kho kit.
 
-**Cửa sổ này có gì** — suy từ kho bằng quan hệ (AC-3), không chép tay. **Ba hồ sơ được ký** sau thẻ `v3.6.0` (`d3c1dc91`):
+**Cửa sổ này có gì** — suy từ kho bằng quan hệ (AC-3), không chép tay. **Bốn hồ sơ được ký** sau thẻ `v3.6.0` (`d3c1dc91`):
 
 | Hồ sơ | Hàng | PR | Trạng thái |
 |---|---|---|---|
 | `premerge-nhu-ci-truoc-khi-mo-pr` (T2) | C2 | #90 | `signed-off` 06/12 |
 | `anh-ui-cho-lenh-may-xong` (T2) | — (sự cố onehub-inventory `so-chu-nha` lượt 3) | #92 | `signed-off` 07/12 |
 | `chan-doan-va-giam-tai-khong-oan` (T2) | DP11 | #104 | `signed-off` 08/12 |
+| `lenh-gop-di-tron-duong` (T2) | DP10 | #107 | `signed-off` 09/12 |
 
-**Ba PR đổi vật gộp KHÔNG kèm hồ sơ** (chủ kho gộp; mỗi PR mang một hạt giống ở `docs/plans/`): #105 khoá
+**Bốn PR đổi vật gộp KHÔNG kèm hồ sơ** (chủ kho gộp; mỗi PR mang một hạt giống ở `docs/plans/`): #105 khoá
 `ghim_lai_chi_dau_hang_gop` của gói đợt (`plugins/dispatch/`), #106 `feature_loop.repin_scope: diff` và chặn eval mới phủ cả kho
-(`plugins/acceptance-gate/`, `plugins/feature-loop/`), #108 khoá `may_phu` (`plugins/dispatch/`). Chúng vào mục CHANGELOG như
+(`plugins/acceptance-gate/`, `plugins/feature-loop/`), #108 khoá `may_phu` (`plugins/dispatch/`), #111 dừng cả cây tiến trình và khoá `lan_db` của gói đợt (`plugins/dispatch/`,
+`plugins/acceptance-gate/`). Chúng vào mục CHANGELOG như
 vật của cửa sổ nhưng KHÔNG vào mẫu số năm dòng số (không có vòng). PR khác trong cửa sổ là tài liệu và ô (#88, #91, #94, #96–#103,
 #109). Gói đổi tệp từ thẻ trước: `acceptance-gate`, `feature-loop`, `dispatch`; `roadmap`, `knowledge` chỉ đổi số;
 `diagram-design` không đổi.
@@ -48,7 +52,7 @@ thợ giữ một làn cơ sở dữ liệu. Lời giao muốn nó trong mốc �
 
 1. Năm gói `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` lên số mốc (ca vĩnh viễn P200: năm gói lõi
    CÙNG một số); `diagram-design` giữ `3.0.0`. Mô tả hai gói lõi đổi mục của số mới; câu «Khớp phiên bản» của GUIDE đổi theo.
-2. Mục `«Chưa phát hành»` của `CHANGELOG.md` thành mục số mới: đủ mục con cho ba hồ sơ và ba PR không hồ sơ (#105 và #106
+2. Mục `«Chưa phát hành»` của `CHANGELOG.md` thành mục số mới: đủ mục con cho bốn hồ sơ và bốn PR không hồ sơ (#105 và #106
    hiện CHƯA có mục), ai bị ảnh hưởng, kho tiêu thụ làm gì khi nhận (thứ tự: nâng kit TRƯỚC, bật khoá SAU — bản cũ báo «khoá
    lạ»), lớp chép CI, giới hạn đã khai, năm dòng số, dòng «khoá đã phát hành: k/N kho bật», dự báo, điều kiện tin cậy, dòng
    hiệu chuẩn.
@@ -70,12 +74,12 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
 
 - AC-1: Given cây đã sửa, When chạy vùng 3 của suite plugins (ca vĩnh viễn P200), Then lệnh thoát 0 — năm gói lõi mang CÙNG một số hợp semver, `diagram-design` hợp semver, mô tả `acceptance-gate` có mục của đúng số ấy, mục ấy của `feature-loop` tự khai cặp `acceptance-gate >= <số>`, và câu «Khớp phiên bản» của GUIDE dựng từ số trong tệp khai.
 - AC-2: Given cây đã sửa, When chạy mọi lệnh suite của lượt chấm (`feature_loop.suite_keys` — các khoá đọc từ CI theo `suites_from_ci` của kho kit, `kiem_ban_cai_moc` tại máy), Then mọi lệnh XANH trên đúng commit lượt chấm.
-- AC-3: Given tập hồ sơ ĐƯỢC KÝ (`signed-off`, `machine-cleared`, `da-cham-boi-thuc-te`) sau thẻ `v3.6.0` tới HEAD, suy từ kho (`chay.sh cua-so`), When so với ba hồ sơ kể trong Context, Then hai tập BẰNG NHAU.
+- AC-3: Given tập hồ sơ ĐƯỢC KÝ (`signed-off`, `machine-cleared`, `da-cham-boi-thuc-te`) sau thẻ `v3.6.0` tới HEAD, suy từ kho (`chay.sh cua-so`), When so với bốn hồ sơ kể trong Context, Then hai tập BẰNG NHAU.
 - AC-4: Given mốc `d3c1dc91` (thẻ `v3.6.0`), When so `plugins/diagram-design/` và số của nó với HEAD (`chay.sh dd-giu`), Then thư mục KHÔNG có dòng đổi VÀ số bằng số ở mốc.
 - AC-5: Given mốc `d3c1dc91`, When liệt tệp đổi dưới `plugins/roadmap/`, `plugins/knowledge/` tới HEAD (`chay.sh goi-doi`), Then tập tệp đổi BẰNG đúng hai tệp khai VÀ mọi dòng đổi là dòng `"version"`.
 - AC-6: Given khối INIT-CI-COPY-LIST của `acceptance-init`, gạch «Lớp chép CI» của mục mới trong CHANGELOG và mốc `d3c1dc91`, When so tệp nào của lớp chép đổi byte hay mới có tới HEAD (`chay.sh lop-chep`), Then tập tệp đổi BẰNG tập ghi chú kể.
 - AC-7: Given các hồ sơ mà chiến dịch ghim lại đã ghim, kể trong Notes «Chiến dịch ghim lại», When hỏi vị từ «bằng chứng còn mới» cho từng hồ sơ ở HEAD (`chay.sh ghim-lai`), Then mọi hồ sơ trả «còn mới» và lệnh thoát 0 với «XANH: <n>/<n> hồ sơ của chiến dịch ghim lại còn mới ở HEAD».
-- AC-8: Given mục mới của `CHANGELOG.md` cùng nguồn nó chép, When đọc từng phần, Then (i) mục con của ba hồ sơ là chữ của hồ sơ ấy, không nói rộng hơn, và số giới hạn khớp Notes và sổ quyết định của nó; (ii) mục con của ba PR không hồ sơ (#105, #106, #108) nói đúng khoá, mặc định tắt và thứ tự «nâng kit trước, bật khoá sau», trỏ hạt giống của PR, và nói thẳng các PR ấy không có lượt chấm; (iii) năm dòng số khớp `so-lieu.md` và `do-dong-1.md`, ô máy không đo được nói rõ là đếm tay, rỗng hay chưa xác nhận; (iv) «Kho tiêu thụ làm gì khi nhận» nêu lớp chép CI, bốn khoá bật theo lựa chọn và cái giá khi bật; (v) dòng «khoá đã phát hành: k/N kho bật» và dòng hiệu chuẩn khớp `so-lieu.md`; (vi) câu kho nhận đúng chữ chủ kho chọn ở Cổng Phạm vi. (judgment)
+- AC-8: Given mục mới của `CHANGELOG.md` cùng nguồn nó chép, When đọc từng phần, Then (i) mục con của bốn hồ sơ là chữ của hồ sơ ấy, không nói rộng hơn, và số giới hạn khớp Notes và sổ quyết định của nó; (ii) mục con của bốn PR không hồ sơ (#105, #106, #108) nói đúng khoá, mặc định tắt và thứ tự «nâng kit trước, bật khoá sau», trỏ hạt giống của PR, và nói thẳng các PR ấy không có lượt chấm; (iii) năm dòng số khớp `so-lieu.md` và `do-dong-1.md`, ô máy không đo được nói rõ là đếm tay, rỗng hay chưa xác nhận; (iv) «Kho tiêu thụ làm gì khi nhận» nêu lớp chép CI, bốn khoá bật theo lựa chọn và cái giá khi bật; (v) dòng «khoá đã phát hành: k/N kho bật» và dòng hiệu chuẩn khớp `so-lieu.md`; (vi) câu kho nhận đúng chữ chủ kho chọn ở Cổng Phạm vi. (judgment)
 - AC-9: Given số trong tệp khai `acceptance-gate` ở HEAD khác gốc vòng, When chạy khoá `kiem_ban_cai_moc`, Then lệnh chạy TRỌN kiểm bản cài trên HEAD và thoát 0 với «TỔNG KẾT: ĐẠT … — HEAD (<sha>) cài đúng tag»; đỏ thì KHÔNG cắt mốc.
 - AC-10: Given cây ở commit lượt chấm, When chạy ca VC8 (`chay.sh vc8`) ở máy trước khi mời Cổng Bằng chứng và trong lượt chấm, Then ca VC8 (mọi tệp `docs/plans/*-hat-giong-*.md` được một hồ sơ trích tên) xanh — cửa sổ thêm ít nhất bốn hạt giống mới (ba của #105/#106/#108 và một của #109).
 
@@ -86,7 +90,7 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
   CE: bốn mươi bốn mốc trước đã dùng thật]` · Trục B · hành trình hồ sơ (bằng chứng | biên merge | chiến dịch ghim lại)
   `[thước CE: xanh_sach_check + ADR 0012 + GUIDE mục 7.1]`. Ô Core → AC-1 · AC-2 · AC-3; gói giữ số → AC-4; gói chỉ đổi số
   → AC-5; lớp chép CI → AC-6; ghim lại → AC-7; ghi chú nhận → AC-8 (judgment); bản cài khớp thẻ → AC-9; hạt giống ↔ hồ sơ
-  → AC-10. Ô mới của mốc này: vật gộp KHÔNG kèm hồ sơ (ba PR) — AC-8 (ii) đòi ghi chú nói thẳng chúng không có lượt chấm.
+  → AC-10. Ô mới của mốc này: vật gộp KHÔNG kèm hồ sơ (bốn PR) — AC-8 (ii) đòi ghi chú nói thẳng chúng không có lượt chấm.
 
 ## Đường đo
 
@@ -96,7 +100,7 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
 
 - Đổi dòng mã cổng hay mã gói — mốc không dựng răng mới và không sửa engine; thấy lỗi engine thì dừng và báo. Bản vá KILL
   cả cây của `kit-kill-cay` đi PR riêng của nó; mốc chỉ mang nó khi nó đã gộp (Hỏi-4).
-- Dựng hồ sơ hồi tố cho #105, #106, #108 — vật của chúng chỉ được chứng bởi bộ test kho (AC-2) và ghi chú nói thẳng điều đó.
+- Dựng hồ sơ hồi tố cho #105, #106, #108, #111 — vật của chúng chỉ được chứng bởi bộ test kho (AC-2) và ghi chú nói thẳng điều đó.
 - Cài số mới lên kho tiêu thụ nào, sửa gói đợt hay `ci.yml` của onehub-inventory — vòng `bat-may-phu` của kho ấy, sau khi thẻ có.
 - Đổi thẻ marketplace đang ghim trên máy làm kit (`~/.claude/settings.json`) — việc sau mốc, khi chủ kho nói.
 - Sửa sử cũ: mục CHANGELOG 3.6.0 trở về trước giữ nguyên.
@@ -118,4 +122,4 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
 - **Chiến dịch ghim lại** — danh sách chốt ở S3 (Context, mục 3).
 - **Đường nền đầu vòng không chạy** (tiền lệ release-3-1-1 → release-3-6-0): nền đối chiếu bằng CI push trên nhánh chính.
 - **Luật chiều rộng (b):** Mốc D đã được một kho nhận (onehub-inventory ghim `v3.6.0`). Giữa Mốc D và mốc này có các vòng
-  sửa kit C2, DP11 và vòng sửa sự cố ảnh ui — cùng ba PR không hồ sơ; ghi số vòng ở `so-lieu.md`.
+  sửa kit C2, DP10, DP11 và vòng sửa sự cố ảnh ui — cùng bốn PR không hồ sơ; ghi số vòng ở `so-lieu.md`.
