@@ -30,8 +30,11 @@ if [ "$E" = E5 ]; then
   BO="$(bash "$GOC/tests/workflows/run-tests.sh" 2>&1)"; MB=$?
   printf '%s\n' "$BO" | grep -E '^(=== |Results:)|[0-9]+ failed' || true
   if [ "$MB" -ne 0 ]; then echo "chay.sh: bộ kiểm workflow đỏ (thoát $MB)" >&2; [ "$MA" -eq 0 ] && MA=1; fi
-  DOI="$(git -C "$GOC" diff --name-only --diff-filter=DMR 7aa140200 HEAD -- tests/ | grep -v '^tests/workflows/ui-anh-ngoai-ho-so.test.mjs$' || true)"
-  if [ -n "$DOI" ]; then echo "chay.sh: tests/ có ca bị xoá hay sửa so với 7aa140200:" >&2; printf '%s\n' "$DOI" >&2; [ "$MA" -eq 0 ] && MA=1
-  else echo "chay.sh: tests/ không ca nào bị xoá hay sửa so với 7aa140200"; fi
+  # Vế này đo DIFF CỦA VÒNG: gốc vòng 7aa140200 → commit vòng được chấm 74fc6f972 (verified_commit lúc ký 07/12). Bản đầu
+  # so với HEAD nên đỏ ở mọi commit sau khi nhánh chính sửa tests/ (chiến dịch ghim lại mốc 3.7.0, 09/12): ghim cố định
+  # đầu mút để vế đo đúng điều đã ký; vế bộ kiểm workflow ở trên vẫn chạy tại HEAD.
+  DOI="$(git -C "$GOC" diff --name-only --diff-filter=DMR 7aa140200 74fc6f972 -- tests/ | grep -v '^tests/workflows/ui-anh-ngoai-ho-so.test.mjs$' || true)"
+  if [ -n "$DOI" ]; then echo "chay.sh: tests/ có ca bị xoá hay sửa trong vòng (7aa140200 → 74fc6f972):" >&2; printf '%s\n' "$DOI" >&2; [ "$MA" -eq 0 ] && MA=1
+  else echo "chay.sh: tests/ không ca nào bị xoá hay sửa trong vòng (7aa140200 → 74fc6f972)"; fi
 fi
 exit "$MA"
