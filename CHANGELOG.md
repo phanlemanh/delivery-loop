@@ -186,7 +186,7 @@ chín hồ sơ** (AC-7 của hồ sơ mốc): bốn hồ sơ của cửa sổ �
 **Một hồ sơ đỏ vì THƯỚC, không vì vật:** `anh-ui-cho-lenh-may-xong` E5 — vế «không ca test nào bị xoá hay sửa» so gốc vòng
 với HEAD, nên đỏ ở mọi commit sau khi nhánh chính sửa `tests/` hợp lệ (7 tệp, bởi các PR gộp sau vòng). Vòng mốc sửa răng cho vế ấy so
 gốc vòng với commit vòng được chấm (`74fc6f97` — danh sách rỗng, đúng điều đã đo lúc ký), ghi sổ quyết định của hồ sơ mốc
-(dòng `fix`, hiện ở Cổng Bằng chứng), rồi ghim lại riêng hồ sơ đó: @@LAN2@@ Năm eval ngoài làn máy của mười tám hồ sơ đã ghim (ui-check, judgment)
+(dòng `fix`, hiện ở Cổng Bằng chứng), rồi ghim lại riêng hồ sơ đó: làn `repin-20261209T071458Z-44968` tại `79473142` **xanh** — 11 lệnh bộ test và 8 eval máy đạt, 79,8 phút, 0 lệnh chập chờn; cả mười chín hồ sơ còn mới ở HEAD (`chay.sh ghim-lai`). Năm eval ngoài làn máy của mười tám hồ sơ đã ghim (ui-check, judgment)
 không được chứng lại; **hai trong số đó có vật đo bị diff chạm** — `doi-ten-ban-uy-quyen` E8 và
 `giam-sat-doc-ban-uy-quyen` E11, hai câu hỏi phán xét đọc chỉ dẫn của gói Điều phối (`LUAT.md`, `README.md`, `open.md`,
 `close.md`) mà DP10, #108 và #111 sửa — chứng của chúng vẫn là lượt chấm S4 của vòng gốc; làn không chặn (luật 20/09).

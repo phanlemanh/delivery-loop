@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 74fc6f972bbd8935e636819f46278c60c32f083b
+verified_commit: 7947314226312972bb208ab2b3ab7a090e59866f
 human_signoff: Manh Phan 2026-12-07
 ci_run: 47764263305 74fc6f972bbd8935e636819f46278c60c32f083b
 ---
@@ -176,3 +176,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: tất cả eval E1–E8 xanh, không eval nào thất bại; chín phát hiện ngoài hợp đồng nằm ở review-findings.md để người quyết ở Gate 2.
+
+### Re-pin lần 1 — 2026-12-09, do chiến dịch ghim lại của mốc 3.7.0 — ghim riêng sau khi sửa răng E5
+run_id: repin-20261209T071458Z-44968
+sha: 7947314226312972bb208ab2b3ab7a090e59866f · suites: 11 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng
