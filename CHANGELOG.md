@@ -13,6 +13,21 @@
 
 ## Chưa phát hành
 
+### Dừng lượt nặng là dừng cả cây, rồi hạ lane DB (bài học 09/12 trên máy phụ)
+
+- **Đổi gì:** `giu-nhip.mjs`, `ve-sinh-ghim.mjs` và `may-phu.mjs` chạy lệnh nặng dưới một bộ dừng chung
+  (`dung-cay.mjs`). Lượt bị dừng — lệnh bọc nhận TERM/INT/HUP, bộ phát lịch thu hồi khoá của phiên giữa lượt, hay kết
+  nối ssh tới máy phụ đóng — thì TERM cả cây tiến trình, chờ 10″, KILL phần còn lại và kiểm lại; còn tiến trình nào thì
+  dòng báo nêu pid. Trước đây chỉ tiến trình con trực tiếp nhận tín hiệu, nên `ci-db.sh` và worker vitest (lờ TERM) sống
+  tiếp và giữ lane Postgres. Khoá mới `lan_db {len, xuong}` trong `dieu-phoi.config.json` (vắng = tắt): lượt mang `--db
+  <lane>:<cổng>` tự dựng lane trước khi chạy và hạ nó khi xong hay bị dừng, ở đúng máy chạy lượt — không lượt nào tin
+  lane mà bước trước để lại. Trên máy phụ, dừng lượt đi qua chính kết nối ssh (đóng stdin); máy phụ báo về sự kiện
+  `may-phu-dung`; lượt kế trên máy phụ dừng lượt cũ còn sống trước khi đặt lại worktree.
+- **Ai bị ảnh hưởng:** mọi đợt chạy lệnh qua `giu-nhip.mjs` — dừng lượt nay chậm tối đa 10″ khi có tiến trình lờ TERM, và
+  không còn để sót tiến trình. Kho chạy máy phụ: máy phụ cần `node` trong `zsh -l` (đã cần cho `ve-sinh-ghim`).
+- **Làm gì khi update:** không gì. Muốn lane tự dựng/hạ: thêm `lan_db` vào gói đợt và `--db <lane>:<cổng>` vào lệnh bọc
+  của lượt dùng DB (LUAT mẫu ghi dòng lệnh; README của dispatch, mục «Dừng lượt nặng và lane DB»).
+
 ### Máy chấm phụ cho đợt (hạt giống `2026-12-08-hat-giong-may-cham-phu`)
 
 - **Đổi gì:** khoá mới `may_phu` trong `dieu-phoi.config.json` của gói đợt (mặc định tắt). Bật thì bộ phát lịch có

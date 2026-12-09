@@ -12,11 +12,12 @@
 //      mã thoát khác 0 thì «xanh» của nó không phải 0 — dùng `--bo-chay-le`.
 //   4. Chạy lệnh ghim, trả `.env*` lại (cả khi lệnh đỏ hay bị tín hiệu), thoát đúng mã của lệnh ghim.
 // `--root` và `--slug` vắng thì đọc từ đối số của chính lệnh ghim (`repin-lane.mjs --root . --slug a`), rồi cwd.
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chayCay } from './dung-cay.mjs';
 
 const TIN_HIEU_CHUYEN = ['SIGTERM', 'SIGINT', 'SIGHUP'];
 const MA_SAI_CACH_DUNG = 2;
@@ -123,21 +124,31 @@ function chayLe(root, slug, truoc) {
   return true;
 }
 
-function chayCon(lenh, cwd) {
-  return new Promise((xong) => {
-    const con = spawn(lenh[0], lenh.slice(1), { cwd, stdio: 'inherit' });
-    const nghe = Object.fromEntries(TIN_HIEU_CHUYEN.map((ten) => [ten, () => con.kill(ten)]));
-    for (const [ten, f] of Object.entries(nghe)) process.on(ten, f);
-    const ket = (ma) => {
-      for (const [ten, f] of Object.entries(nghe)) process.off(ten, f);
-      xong(ma);
-    };
-    con.on('error', (e) => {
-      bao(`không chạy được ${lenh[0]}: ${e.message}`);
-      ket(127);
-    });
-    con.on('exit', (ma, tin) => ket(ma ?? 128 + (os.constants.signals[tin] ?? 0)));
-  });
+// Tín hiệu dừng cả cây lệnh ghim (dung-cay.mjs), không chỉ tiến trình con trực tiếp: build hay trình duyệt bỏ qua TERM
+// không được sống tiếp sau lượt. Dừng xong thì bước trả `.env*` ở dưới vẫn chạy.
+async function chayCon(lenh, cwd) {
+  const r = chayCay(lenh, { cwd });
+  let tin = null;
+  const nghe = Object.fromEntries(
+    TIN_HIEU_CHUYEN.map((ten) => [
+      ten,
+      () => {
+        tin ??= ten;
+        r.dung();
+      },
+    ]),
+  );
+  for (const [ten, f] of Object.entries(nghe)) process.on(ten, f);
+  try {
+    const { ma, loi } = await r.xong;
+    if (loi) bao(`không chạy được ${lenh[0]}: ${loi}`);
+    if (!tin) return ma;
+    const kq = await r.dung();
+    bao(`đã dừng cây lệnh ghim — TERM ${kq.term}, KILL ${kq.kill}, ${kq.con_lai.length ? `CÒN SỐNG ${kq.con_lai.join(', ')}` : 'không còn tiến trình nào'}`);
+    return 128 + (os.constants.signals[tin] ?? 0);
+  } finally {
+    for (const [ten, f] of Object.entries(nghe)) process.off(ten, f);
+  }
 }
 
 export async function veSinhGhim(argv, cwd = process.cwd()) {

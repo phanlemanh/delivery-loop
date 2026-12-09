@@ -258,6 +258,11 @@ const SO_KHOA = [
     lan: 'chinh-sach', thuoc: 'giờ máy ký→gộp', loi_ich: 'ghim lại và đường nền chạy ở máy phụ, khe chính của máy chính để cho lượt chấm',
     danh_doi: 'lượt ghim đo trên máy phụ — môi trường của nó phải tương đương máy chính', cach_dao: 'xoá khoá',
   },
+  {
+    ...dp('lan_db', 'Lệnh dựng và hạ một lane DB; lượt nặng mang --db tự dựng lane của nó và hạ lane khi xong hay bị dừng.'),
+    lan: 'chinh-sach', thuoc: 'giờ máy ký→gộp', loi_ich: 'lượt sau không vấp lane mà lượt trước bỏ dở hay đã hạ',
+    danh_doi: 'mỗi lượt mang lane trả thêm thời gian dựng và hạ lane', cach_dao: 'xoá khoá và bỏ --db khỏi lệnh bọc',
+  },
   // ── dieu-khien.json (thư mục đợt) ────────────────────────────────────────────────────────────────────────────
   {
     khoa: 'auto_merge', tep: 'dieu-khien.json', ten_cu: ['tu_merge'], lan: 'nguoi-quyet', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
