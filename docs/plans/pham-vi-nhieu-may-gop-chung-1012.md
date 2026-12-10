@@ -1,6 +1,7 @@
 # Bản phạm vi — kit trên nhiều máy, gộp chung một nhánh chính (đợt phạm vi `nhieu-may-gop-chung-1012`)
 
-**Trạng thái: chủ kho đồng ý thứ tự năm bước ngày 10/12 (mục 6); câu 6 về khâu cắt lượt còn CHỜ.** Đồng ý ở đây là
+**Trạng thái: chủ kho đồng ý thứ tự năm bước ngày 10/12 (mục 6); câu 6 về khâu cắt lượt còn CHỜ, khuyến nghị của nó
+đã đổi sau phép thử ở mục 2b.** Đồng ý ở đây là
 đồng ý phạm vi và thứ tự, chưa phải Cổng Đáng của hàng nào. Chủ kho gọi tên ba nhu cầu ngày 10/12/2026: kit chạy
 trên nhiều máy · trao đổi giữa các máy theo hai mô hình đang dùng thật («máy độc lập»: hai máy, hai tài khoản, mỗi máy
 một đợt; «máy mở rộng»: một máy chính, một máy chỉ chạy lượt nặng qua SSH) · máy giữ thứ tự gộp vào nhánh chính.
@@ -135,8 +136,8 @@ không tính là tệp chung.
 | Lần máy thấy chồng vùng ở Cổng Phạm vi | 17, cả 17 «chỉ báo, hai hàng vẫn chạy» |
 
 Ba điều rút ra:
-- Vùng ghi lúc cắt là dự đoán thô: sót hơn nửa số cặp chạm chung ở mã, và sót cả 13 cặp của hai máy. Vùng thật chỉ có ở
-  Cổng Phạm vi, khi thiết kế đã xong và mã chưa viết.
+- Vùng ghi lúc cắt là dự đoán thô: sót hơn nửa số cặp chạm chung ở mã, và sót cả 13 cặp của hai máy. Vùng sát thật hơn có ở
+  Cổng Phạm vi, khi thiết kế đã xong và mã chưa viết; mục 2b đo lại: ở đó nó vẫn chỉ phủ 33–69 % tệp thật.
 - Ở Cổng Phạm vi máy đã thấy chồng vùng nhưng chỉ báo, và chỉ thấy các hàng trong cùng một đợt. Máy kia không đọc được
   vùng ấy, nên chuyện «ai gộp trước» dồn về sau chữ ký, đúng lúc mỗi lần đổi thứ tự là một lượt ghim lại.
 - Bốn phần năm số lượt chạm chung (340 / 430) nằm ở ba loại tệp mà cách cắt nào cũng không tránh được: mọi hàng thêm một
@@ -172,12 +173,64 @@ Số đo ủng hộ một nửa ý và sửa một nửa:
 
 Biến thật vì thế không phải «khung hay tính năng» mà là **số hàng cùng cắm vào một thứ**.
 
+## 2b. Bốn nguyên tắc gốc, thử lại trên ca thật
+
+Chủ kho yêu cầu 10/12: rút nguyên tắc gốc, thử lại trên các ca đã xảy ra, rồi mới đề xuất cách cắt. Mẫu: 98 PR mang hồ
+sơ của một hàng trong 210 lần gộp của Inventory, 10/11–10/12; giờ mở và giờ gộp lấy từ GitHub. Hai PR «chạm chung» khi
+cùng mở một lúc và cùng đụng một tệp ngoài thư mục hồ sơ.
+
+| # | Nguyên tắc | Phép thử có thể bác nó | Kết quả |
+|---|---|---|---|
+| G1 | Va chạm = hai việc mở cùng lúc × cùng ghi một chỗ; chỗ ghi chung dồn vào rất ít thứ | Nếu chỗ ghi chung rải đều thì không có vài tệp nào gánh phần lớn | **Đứng.** 172 / 208 cặp mở cùng lúc chạm chung. 50 tệp (3,6 % số tệp) gánh 86 % số lượt chạm; 10 tệp gánh 45 % |
+| G2 | ĐỔI một thứ thì trả theo số thứ đã cắm vào nó; THÊM vào nó thì không | Nếu sai, số bộ thử phải sửa không đi theo số bộ thử đã có | **Đứng, và chỉ cho ĐỔI.** Hàng khung: tương quan hạng 0,69 (20 hàng). Hàng tính năng: −0,02 (36 hàng), trả đều khoảng 2 bộ thử dù sớm hay muộn |
+| G3 | Chỗ một hàng sẽ ghi không biết đủ trước khi viết mã | Nếu sai, vùng khai trước phủ gần hết tệp thật | **Đứng.** Vùng ghi lúc cắt phủ 7–26 % tệp thật của hàng; lần khai đầu ở Cổng Phạm vi 33–69 %; cộng mọi lần khai thêm 48–88 % (năm hàng đợt MacBook) |
+| G4 | Thứ tự mua an toàn bằng thời gian chờ, và đắt | Nếu sai, xếp nối tiếp các hàng chạm chung không kéo dài thời gian mở → gộp | **Đứng.** Bảng mô phỏng dưới |
+
+**Một thí nghiệm đã tự xảy ra cho G1.** Ngày 21/11 Inventory cho các tệp máy sinh và tệp nhật ký một chủ (PR #100; trước
+đó `LO-TRINH.html`, `PRODUCT-MAP.md`, `wiki/log.md` bị 46–47 trong 47 PR của tuần đầu sửa). Không có luật thứ tự nào
+được thêm:
+
+| Cửa sổ | Cặp PR mở cùng lúc chạm chung | Lần nhánh chính dời trúng tệp của một hàng đang mở |
+|---|---|---|
+| 10–20/11 | 105 / 105 | 128 / 129 (99 %) |
+| 21–30/11 | 17 / 18 | 45 / 64 (70 %) |
+| 01–10/12, hai máy từ 06/12 | 50 / 79 (63 %) | 58 / 193 (30 %) |
+
+Hai trong ba tệp đứng đầu là tệp do chính kit sinh (trang lộ trình, bản đồ sản phẩm) mà kho commit trong mỗi PR.
+
+**Mô phỏng các cách cắt trên lịch sử thật.** Mỗi hàng giữ nguyên giờ sẵn sàng và thời lượng thật; cách cắt chỉ đổi giờ
+bắt đầu (hàng phải chờ hàng mà luật bắt nó đứng sau). Thật: trung vị mở → gộp 6,8 giờ, p75 16,4 giờ, cả chuỗi 29,2 ngày.
+
+| Cách cắt | Trung vị mở → gộp | p75 | Cả chuỗi | Cặp còn chạm chung |
+|---|---:|---:|---:|---:|
+| Như thật, không thứ tự | 6,8 giờ | 16,4 giờ | 29,2 ngày | 172 |
+| Mọi cặp chạm chung đều xếp nối tiếp | 160 giờ | 248 giờ | 45,7 ngày | 0 |
+| Chỉ xếp nối tiếp theo vùng ghi lúc cắt | 21,7 giờ | 69,4 giờ | 36,9 ngày | 99 |
+| 50 tệp đứng đầu có chỗ cắm, không thứ tự | 6,8 giờ | 16,4 giờ | 29,2 ngày | 62 |
+| 50 tệp đứng đầu có chỗ cắm, phần còn lại xếp nối tiếp | 18,7 giờ | 86,1 giờ | 36,3 ngày | 0 |
+
+Cho 50 tệp ấy chỗ cắm còn bớt số lần nhánh chính dời trúng tệp của một hàng đang mở từ 231 xuống 73, không thêm phút
+chờ nào.
+
+**Ca PR #208** (ghim lại năm lần trong 18 giờ): trong 37 giờ nó mở, 11 PR khác gộp, 5 PR trúng tệp của nó. Có chỗ cắm
+cho 50 tệp thì còn 2 PR trúng. Khoá «chỉ ghim khi đứng đầu hàng gộp» đưa năm lượt về một, bất kể mấy PR trúng.
+
+**Điều các phép thử lật lại ở chính bản này:**
+- «Hai hàng chồng vùng phải có thứ tự» (vế 1 của `NM6` bản trước) **sai ở dạng tổng quát**: nó kéo thời gian mở → gộp
+  lên ba lần mà vẫn sót 99 cặp. Thứ tự chỉ đáng mua ở chỗ va chạm đắt, tức hàng ĐỔI một thứ nhiều hàng đã cắm vào (G2).
+- «Chốt thứ tự ở Cổng Phạm vi là đủ tin» (nửa đầu `NM2` bản trước) **quá lời**: ở đó vùng khai mới phủ 33–69 % tệp thật.
+- «Soi chéo vùng lúc mở đợt» (`NM5` bản trước) **yếu**: vùng lúc cắt phủ 7–26 % tệp thật. Chuyển xuống mục 4.
+
+**Điều chưa chứng được, nói thẳng:** tỉ lệ chạm chung giảm (100 % → 63 %) trong khi trung vị mở → gộp TĂNG (3,1 → 18,4
+giờ qua ba cửa sổ). Chạm chung ít đi chưa kéo thời gian gộp xuống; phiên này chưa tách được vì sao. Vì thế mọi hàng
+dưới đây đứng sau số đo của `NM0`.
+
 ## 3. Hàng đề xuất
 
 **Thứ tự làm chủ kho đã đồng ý 10/12:** (1) việc ở Inventory, không sửa kit: `NM0` · (2) hai sửa nhỏ ở kit, chung một
 đợt vá: `NM3`, `NM1` · (3) một CỘNG vừa: `NM2` · (4) hàng gộp chung một làn và các mục máy phụ: gác kèm ngưỡng ở mục 4
-· (5) `NM4`. Các mục dưới giữ mã cũ, không xếp theo thứ tự làm. `NM5`, `NM6` và nửa đầu của `NM2` là phần thêm sau
-câu hỏi về khâu cắt lượt, còn chờ câu 6.
+· (5) `NM4`. Các mục dưới giữ mã cũ, không xếp theo thứ tự làm. `NM6` và phần thu hẹp của `NM2` là phần thêm sau câu
+hỏi về khâu cắt lượt, đã thử lại ở mục 2b, còn chờ câu 6.
 
 ### NM0 — Bật ba khoá đã giao ở đợt studio của Inventory, chẩn đoán nhánh chính đỏ, đo một đợt (việc của kho, không sửa kit)
 
@@ -222,7 +275,9 @@ gộp. Nó chuyển xuống mục 4 kèm ngưỡng. Hình dạng thay thế, đ�
 
 - **PR không đụng nhau không chờ ai.** Đây là lối «không trùng tệp thì gộp ngay» chủ kho đã chấp nhận 23/10; lưới của nó
   là CI trên nhánh chính, nên script dừng gộp khi nhánh chính đang đỏ ô bắt buộc.
-- **Thứ tự giữa hai hàng đụng nhau chốt ở Cổng Phạm vi, không ở lúc gộp.** Cổng Phạm vi là lúc sớm nhất vùng thật đã
+- **Thứ tự chỉ cho hàng ĐỔI một thứ nhiều hàng đã cắm vào, chốt ở Cổng Phạm vi.** Mô phỏng ở mục 2b cho thấy xếp thứ tự
+  cho mọi cặp đụng nhau đắt hơn chính va chạm; các cặp còn lại chạy song song và trả một lần ở sát lúc gộp (ba khoá của
+  `NM0`). Cổng Phạm vi là lúc sớm nhất vùng thật đã
   biết (27 lần khai thêm ở đợt MacBook) và là lúc rẻ nhất để xếp: mã chưa viết, chưa có bằng chứng nào để ghim lại. Hôm
   nay máy thấy chồng vùng ở đó 17 lần và cả 17 lần chỉ báo.
 - **Vùng thật phải đọc được từ máy kia.** Hôm nay nó nằm trong sổ của một đợt trên một máy. Đặt nó ở chỗ cả hai máy đọc
@@ -243,6 +298,7 @@ xếp sau thì chờ hay làm tiếp trên nhánh của hàng trước.
 | Giá với kho không bật, kho một máy | Không: khoá vắng thì không đọc, không ghi gì thêm |
 | Đường đảo | Xoá khoá cấu hình; mỗi PR vẫn qua đúng phép xét gộp hiện có |
 | Phụ thuộc | Ba loại tệp mọi hàng đều sửa (mục 5) phải ra khỏi phép so trước, không thì mọi cặp đều «đụng nhau» và thứ tự này thành hàng một làn |
+| Giới hạn đã đo | Vùng khai ở Cổng Phạm vi phủ 33–69 % tệp thật của hàng (năm hàng): thứ tự chốt ở đó vẫn sót, nên lượt ghim ở đầu hàng gộp vẫn là lưới cuối |
 
 Điều kiện mở vòng: `NM0` đã chạy một đợt và có số; nhánh chính của Inventory có máy đọc.
 
@@ -282,56 +338,39 @@ bản lõi của đợt với bản đang cài (`plugins/dispatch/scripts/moi-tr
 | Đường đảo | Cờ vàng không chặn gì; gỡ tiêu chí là xong |
 | Đã gạt | Kiểm ở lúc mở MỌI phiên: mọi phiên của mọi kho trả giá cho một lỗi chỉ gây hại ở lượt nặng |
 
-### NM5 — Soi chéo các đợt của một kho lúc mở đợt (`CL1`) — CỘNG nhỏ, chỉ đọc; chờ câu 6
-
-Gốc: onehub-inventory/_acceptance/lien-he-tren-luoi — hàng 13a của đợt MacBook: chồng vùng với bốn hàng của đợt Mac
-Studio ngay trên lộ trình và khai đứng trên hàng 13 của đợt ấy; không phép nào nói điều đó lúc chia hàng.
-
-Kit đã có đủ dữ liệu (vùng và «đứng trên» của từng hàng) và đủ phép so (cùng phép lịch biết tệp đang dùng trong một
-đợt). Thiếu đúng một lần chạy: lúc mở hay nối lại một đợt ở kho đang có đợt khác, in các cặp hàng chồng vùng và các
-phụ thuộc bắc qua hai đợt, để người chia hàng dời hàng về cùng một máy hoặc biết trước cặp nào sẽ phải xếp thứ tự.
-
-| | |
-|---|---|
-| Thước trước | 30 / 165 cặp hàng của hai máy chồng vùng và 6 phụ thuộc bắc qua hai máy ở Inventory, biết được từ ngày chia hàng, không ai được báo |
-| Thước sau | Mỗi lần mở đợt ở kho có đợt khác in hai con số ấy; số hàng được dời máy sau khi đọc (đếm tay ở đợt đầu) |
-| Giới hạn đã đo | Vùng lúc cắt chỉ đoán trúng 16 / 34 cặp chạm chung ở mã và 0 / 13 cặp của hai máy: đây là lưới thô cho phụ thuộc và cho các cặp cùng thư mục, không thay được `NM2` |
-| Giá khi bật | Kho chỉ có một đợt: không in gì, không đọc gì thêm. Kho hai đợt: một lần đọc tệp lúc mở đợt |
-| Đường đảo | Chỉ in, không chặn, không ghi; gỡ là xong |
-
-### NM6 — Cắt theo độ bền: thứ nhiều hàng cắm vào đứng trước và phải giao chỗ cắm (`CL3`) — CỘNG vào luật cắt; chờ câu 6
+### NM6 — Cắt để THÊM, không để SỬA (`CL3`) — CỘNG vào luật cắt; chờ câu 6
 
 Gốc: onehub-inventory/_acceptance/app-shell-khuon-dau-trang — hàng 1y, lần làm lại khung ứng dụng thứ ba (26/11), sửa
 10 trong 40 bộ thử đã có của các màn khác.
 
-Sáu luật cắt hôm nay xếp hàng theo dữ liệu («hàng sau đứng trên dữ liệu thật của hàng trước») và tách lớp khó đảo. Không
-luật nào nói về thứ nhiều hàng cùng cắm vào. Đề xuất bốn vế, để cân ở Cổng Đáng; cả bốn chạy trên vùng mã và «đứng
-trên» lượt cắt đã ghi, không thêm trường nào vào lộ trình:
+Bản trước của mục này có bốn vế; vế «hàng chồng vùng phải có thứ tự» đã bị mô phỏng ở mục 2b bác và rút. Ba vế còn lại
+đứng trên G1 và G2, cộng một đồng hồ thay cho vế đã rút:
 
-1. **Hàng chồng vùng phải có thứ tự.** Hai hàng của một đợt chồng vùng mà không hàng nào đứng trên hàng kia (kể cả bắc
-   cầu) thì răng cắt gắn cờ: khai thứ tự, hoặc thu hẹp vùng cho hết chồng. Luật 2 nới một ý: «đứng trên» nhận cả
-   «cắm vào thứ hàng trước dựng», không chỉ «dùng dữ liệu hàng trước».
-2. **Hàng nhiều hàng khác cắm vào đứng đầu khu của nó.** Răng đếm với mỗi hàng số hàng khác chồng vùng; hàng đếm cao
-   nhất của một khu phải ở thượng nguồn các hàng kia. Đợt đầu của một ứng dụng mới vì thế mở bằng một lát mỏng đi suốt
-   (khung, một màn, dữ liệu, đăng nhập, đưa bản lên) trước khi các hàng tính năng chạy song song: khung chỉ lộ hình
-   dạng đúng khi có màn thật cắm vào.
-3. **Hàng nền chung giao CHỖ CẮM, không chỉ giao hình.** Hàng mà nhiều hàng sẽ cắm vào mang một tiêu chí đo được: thêm
-   một màn (một mục điều hướng, một cột của lưới) mới mà không sửa tệp nào của phần nền chung. Đây là định nghĩa đo được
-   của «đã chốt», và là thứ làm tỉ lệ 14 / 36 giảm.
-4. **Đổi nền chung muộn là hàng riêng, và lượt cắt nói trước giá.** Không gói đổi khung vào một hàng tính năng. Răng in
-   số bộ thử đã có nằm trong vùng của hàng ấy, để người gộp PR cắt lượt thấy giá trước khi nhận.
+1. **Đồng hồ «tệp nhiều hàng cùng sửa», in lúc cắt lượt.** Một lệnh chỉ đọc đếm từ lịch sử gộp của kho: tệp nào bị bao
+   nhiêu hàng sửa. Đây là danh sách những chỗ cần một chủ hoặc một chỗ cắm; ở Inventory 50 tệp gánh 86 % số lượt chạm.
+   Không thêm trường nào vào lộ trình, không chặn gì.
+2. **Thứ nhiều hàng sẽ cắm vào được cắt thành hàng nền chung, đứng trước, và phải giao CHỖ CẮM.** Hàng ấy mang một tiêu
+   chí đo được: thêm một màn (một mục điều hướng, một cột của lưới, một dòng sổ đăng ký) mới mà không sửa tệp nào của
+   phần nền chung. Đây là định nghĩa đo được của «đã chốt». Đợt đầu của một ứng dụng mới mở bằng một lát mỏng đi suốt
+   (khung, một màn, dữ liệu, đăng nhập, đưa bản lên) để khung lộ hình dạng thật trước khi các hàng tính năng chạy song
+   song; vế «lát mỏng» này là suy luận từ việc khung ứng dụng bị làm lại bốn lần, chưa có phép thử riêng.
+3. **Hàng ĐỔI một thứ nhiều hàng đã cắm vào là hàng riêng, và lượt cắt nói trước giá.** Không gói đổi khung vào một
+   hàng tính năng. Răng in số bộ thử đã có nằm trong vùng của hàng ấy. Đây là chỗ duy nhất luật cắt đòi thứ tự: hàng
+   ấy chạy khi khu của nó vắng.
+4. **Hàng chỉ THÊM thì cứ chạy song song, kể cả khi chồng vùng.** Phần va chạm còn lại trả một lần ở sát lúc gộp.
 
 | | |
 |---|---|
-| Thước trước | 12 hàng khung muộn sửa 79 bộ thử đã có (trung vị 6); 14 / 36 hàng tính năng phải sửa tệp khung; 30 / 165 cặp hàng hai máy và 8 / 21 cặp của đợt `nap-tep-1` chồng vùng không thứ tự |
-| Thước sau | Số cặp chồng vùng không thứ tự của một đợt lúc cắt: 0, hoặc từng cặp có lý do ghi ở mô tả PR; tỉ lệ hàng tính năng phải sửa tệp khung, đo lại sau một đợt; số bộ thử đã có mà một hàng nền chung muộn phải sửa, so với số răng đã in lúc cắt |
-| Giá khi bật | Đợt mở chậm hơn: vài hàng nền chung chạy nối tiếp trước khi mở rộng song song. Lịch có thêm cạnh «đứng trên» nên ít hàng chạy cùng lúc hơn trong một khu. Lượt cắt thêm một lần đọc cờ |
-| Giá với kho khác | Kho chưa ghi vùng: răng không xét (như năm cờ vùng hiện có). Lộ trình đã cắt: chỉ hàng của đợt đang cắt mang cờ. Kho không có giao diện: luật nói về vùng mã, không nói về màn, nên áp y như vậy cho thư viện lõi hay lược đồ dữ liệu |
-| Đường đảo | Cờ ở mức cảnh báo trong mốc đầu; gỡ bốn vế là sáu luật cũ nguyên vẹn |
-| Chưa chắc | Vùng lúc cắt đoán sót hơn nửa (mục 2), nên vế 1 và 2 chỉ bắt được các cặp cùng thư mục; phần còn lại vẫn cần `NM2` ở Cổng Phạm vi. Ngưỡng «nhiều hàng cắm vào» là bao nhiêu: để bước thiết kế đo |
+| Thước trước | 50 tệp gánh 86 % số lượt chạm; 14 / 36 hàng tính năng phải sửa tệp khung; 12 hàng khung muộn sửa 79 bộ thử đã có (trung vị 6); 231 lần nhánh chính dời trúng tệp của một hàng đang mở |
+| Thước sau | Số tệp có từ năm hàng cùng sửa trong một đợt, đo lại sau mỗi đợt (phải giảm); tỉ lệ hàng tính năng phải sửa tệp nền chung; số bộ thử đã có mà một hàng đổi nền chung phải sửa, so với số răng in lúc cắt |
+| Giá khi bật | Đợt mở chậm hơn một nhịp: hàng nền chung của khu chạy trước. Lượt cắt thêm một lần đọc lịch sử gộp. Không hàng nào phải chờ chỉ vì chồng vùng |
+| Giá với kho khác | Kho chưa có lịch sử gộp: đồng hồ in rỗng. Lộ trình đã cắt: không hàng nào bị gắn cờ lại. Kho không có giao diện: luật nói về tệp nhiều hàng cùng sửa, áp y như vậy cho thư viện lõi hay lược đồ dữ liệu |
+| Đường đảo | Đồng hồ chỉ in; hai vế về hàng nền chung là chữ trong luật cắt, gỡ là sáu luật cũ nguyên vẹn |
+| Chưa chắc | Ngưỡng «nhiều hàng» là bao nhiêu; chỗ cắm cho từng loại tệp ở Inventory tốn mấy hàng; và điều lớn nhất: chạm chung giảm có kéo thời gian mở → gộp xuống không (mục 2b) |
 
-Thử trước khi dựng, không tốn mã: đợt `nap-tep-1` của Inventory đã cắt và chưa chạy; áp vế 1 bằng tay lên 8 cặp của
-nó rồi so số va chạm của đợt ấy với đợt `mvp-dot-1`.
+Thử trước khi dựng, không tốn mã: chạy đồng hồ bằng tay trên Inventory (đã có ở mục 2b), cắt một hàng nền chung cho
+nhóm tệp đứng đầu còn lại (cụm màn lưới kho: `data-region.tsx`, `inventory/page.tsx`, `inventory-grid.tsx`; sổ nhãn và
+sổ thao tác; ba bộ thử liệt kê), rồi đo lại bảng ba cửa sổ ở đợt kế.
 
 ## 4. Chờ điều kiện
 
@@ -342,6 +381,7 @@ nó rồi so số va chạm của đợt ấy với đợt `mvp-dot-1`.
 | Lượt chấm đầy đủ trên máy phụ | Lượt chấm là nhiều tác tử trong một phiên; mở phiên trên máy phụ là một lượt gọi người mỗi lượt; phần cần trình duyệt không sang được | Sau một đợt có `may_phu`: còn đơn chấm chờ khe của máy chính quá 60 phút (đọc `do-lan.jsonl` theo `khe`) |
 | Kit nhận khuôn «Bảng máy + phiếu hỏi» thành lệnh | Gói đã có lệnh tin trên kênh issue (hồ sơ `vong-mo-co-chu-giu`); nhận thêm là khuôn thứ hai. Sau `NM1` và `NM2`, phần còn phải đi giữa hai máy là 6 trong 18 phiếu (chạm tệp vùng máy kia), đóng trong 5–30 phút bằng khuôn của kho; phần này co lại nữa khi ba loại tệp chung ở mục 5 có chủ | Sau `NM2`: ≥ 1 phiếu quá hai nhịp phải gắn nhãn gọi chủ kho, hoặc ≥ 10 phiếu một tuần không thuộc thứ tự gộp |
 | Hàng gộp chung MỘT làn cho mọi máy, giữ bằng một ref có điều kiện trên kho của sản phẩm (`HG2`) | Bắt cả PR không đụng nhau chờ nhau suốt lượt ghim; thêm câu hỏi «máy giữ đầu hàng chết thì ai phá» | Sau `NM2`: ≥ 1 lần hai PR đụng nhau cùng lọt vào nhánh chính làm đỏ ô bắt buộc, hoặc ≥ 1 lượt ghim đầu hàng bị máy kia làm cũ dù thứ tự đã chốt |
+| Soi chéo vùng giữa các đợt của một kho lúc mở đợt (`CL1`) | Vùng ghi lúc cắt phủ 7–26 % tệp thật của hàng và đoán trúng 0 / 13 cặp của hai máy; phần phụ thuộc bắc qua hai đợt (6 hàng) đã nằm ở `NM1` | Một đợt đo lại mà vùng ghi lúc cắt phủ từ một nửa tệp thật của hàng |
 | Kho git làm hộp thư; A2A | Hạt giống 13/10, ngưỡng đếm thiệt hại chưa chạm | Giữ nguyên ngưỡng của hạt giống |
 | Chuyển kho sang một tổ chức GitHub (hàng chờ gộp của GitHub), mua gói Team (Claude Ship) | Khó đảo hoặc tốn tiền, và không thứ nào giữ thứ tự gộp kèm lượt ghim lại (mục 2) | Chủ kho gọi tên |
 
@@ -379,7 +419,7 @@ Chủ kho trả lời ngày 10/12 cho thứ tự năm bước ở đầu mục 3
 | 3 | Máy mở rộng | Bật ba khoá ở Inventory và đo trước (`NM0`); thử `MP7` ngay lượt đầu; bốn chỗ lệch còn lại và lượt chấm đầy đủ trên máy phụ: gác theo ngưỡng | đồng ý 10/12 |
 | 4 | Máy độc lập | Không nhận khuôn phiếu hỏi thành lệnh lúc này; hàng chờ hàng của máy kia tự vào đợt (`NM1`) | đồng ý 10/12 |
 | 5 | Cùng bản kit trên mọi máy | Thêm một tiêu chí vào `KM1`: kiểm ở bốn điểm dùng, cờ vàng, không chặn (`NM4`) | đồng ý 10/12 |
-| 6 | Gốc ở khâu cắt lượt: có nguyên tắc nào giải từ đó | Một nguyên tắc: chỗ hai hàng cùng ghi phải có đúng một chủ, định ở lúc sớm nhất đã đủ tin, không thương lượng sau chữ ký. Ba chỗ áp, theo lợi trên giá: (a) ba loại tệp mọi hàng đều sửa có chủ ở Inventory (mục 5); (b) thứ tự giữa hai hàng đụng nhau chốt ở Cổng Phạm vi, vùng thật đọc được từ máy kia (nửa đầu của `NM2`); (c) soi chéo đợt lúc mở đợt (`NM5`); (d) cắt theo độ bền: thứ nhiều hàng cắm vào đứng trước và phải giao chỗ cắm (`NM6`). Đưa (a) lên bước 1 cùng `NM0`, (c) vào bước 2, (d) thử tay trên đợt `nap-tep-1` rồi mới mở vòng | chờ |
+| 6 | Gốc ở khâu cắt lượt: nguyên tắc nào, cách cắt nào | Bốn nguyên tắc đã thử lại ở mục 2b. Cách cắt: (a) cắt để THÊM — thứ nhiều hàng cùng sửa có một chủ hoặc một chỗ cắm trước khi mở song song; ở Inventory là việc của kho (mục 5), ở kit là đồng hồ in lúc cắt và hai vế về hàng nền chung (`NM6`); (b) chỉ hàng ĐỔI nền chung mới có thứ tự, chạy khi khu vắng, răng in giá; (c) KHÔNG xếp nối tiếp các hàng chỉ vì chồng vùng — phần còn lại trả một lần ở sát lúc gộp bằng ba khoá của `NM0`; (d) `NM2` thu hẹp về (b) và chỉ mở sau số đo của `NM0`. Đưa việc ở Inventory lên bước 1 cùng `NM0` | chờ |
 
 ## Giới hạn của số đo
 
@@ -396,3 +436,7 @@ Chủ kho trả lời ngày 10/12 cho thứ tự năm bước ở đầu mục 3
 - Hàng khung (20) do phiên này xếp tay theo câu giao; ranh «sớm / muộn» đặt ở 16/11 vì lịch sử có khoảng trống
   16–26/11. «Bộ thử đã có phải sửa» là thước thay cho «thước của màn khác gãy»; chưa đo số lượt ghim lại một hàng khung
   gây ra cho các hồ sơ đã ký. Một kho, một tháng: chưa có kho thứ hai để so.
+- Mô phỏng ở mục 2b giữ nguyên thời lượng thật của từng hàng, mà thời lượng ấy đã gồm cả phần chờ do va chạm: nó nói quá
+  giá của việc xếp nối tiếp và không tính phần lợi. «Chạm chung» ở đó là cùng đụng một tệp, rộng hơn xung đột thật.
+  «Có chỗ cắm cho 50 tệp» là giả định rằng 50 tệp ấy thôi bị nhiều hàng sửa; chưa ai ước giá dựng chỗ cắm.
+- Bảng ba cửa sổ là quan sát, không phải thí nghiệm có đối chứng: cỡ hàng, số máy và lưới chấm cũng đổi qua ba cửa sổ.
