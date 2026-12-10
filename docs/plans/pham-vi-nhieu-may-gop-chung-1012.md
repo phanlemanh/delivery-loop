@@ -3,7 +3,8 @@
 **Trạng thái: chủ kho đồng ý thứ tự năm bước và nhận câu 6 về khâu cắt lượt, cùng ngày 10/12 (mục 6).** Đồng ý ở đây là
 đồng ý phạm vi và thứ tự, chưa phải Cổng Đáng của hàng nào; phần CỘNG vào luật cắt (`NM6`) vẫn phải được phê đích danh
 ở Cổng Phạm vi của vòng dựng nó. **Bổ sung cùng ngày, sau khi bản này đã gộp:** chủ kho bảo đối chiếu issue 114 của kho
-kit; mục 2c và ba hàng `NM7`–`NM9` là phần thêm ấy, còn CHỜ câu 7. Chủ kho gọi tên ba nhu cầu ngày 10/12/2026: kit chạy
+kit; mục 2c và ba hàng `NM7`–`NM9` là phần thêm ấy, chủ kho nhận ở câu 7 cùng ngày. Nhận vẫn là nhận phạm vi và thứ
+tự: hai CỘNG nhỏ `NM7`, `NM8` còn phải được phê đích danh ở Cổng Phạm vi của vòng dựng chúng. Chủ kho gọi tên ba nhu cầu ngày 10/12/2026: kit chạy
 trên nhiều máy · trao đổi giữa các máy theo hai mô hình đang dùng thật («máy độc lập»: hai máy, hai tài khoản, mỗi máy
 một đợt; «máy mở rộng»: một máy chính, một máy chỉ chạy lượt nặng qua SSH) · máy giữ thứ tự gộp vào nhánh chính.
 
@@ -270,8 +271,9 @@ này đọc lại ngày 10/12 trên mã gói 3.7.0 và trên GitHub của Invent
 có chủ, cụm màn lưới kho) chạy cùng `NM0`; bước 3 là `NM2` bản thu hẹp, chỉ mở sau số đo của `NM0`; `NM6` đứng cùng
 bước 3, cũng sau số đo ấy. Bước 2, 4, 5 không đổi.
 
-**Phần bổ sung từ issue 114, chờ câu 7:** `NM7`, `NM8`, `NM9` đề xuất đứng ở bước 2, cùng đợt vá với `NM3` và `NM1`.
-`NM9` là sửa chữ. `NM7` và `NM8` là CỘNG nhỏ, phải được phê đích danh.
+**Phần bổ sung từ issue 114, chủ kho nhận ở câu 7 ngày 10/12:** `NM7`, `NM8`, `NM9` đứng ở bước 2, cùng đợt vá với
+`NM3` và `NM1`. `NM9` là sửa chữ. `NM7` và `NM8` là CỘNG nhỏ, phải được phê đích danh; `NM7` đứng sau lần Inventory thử
+làm xanh ô đang đỏ.
 
 ### NM0 — Bật ba khoá đã giao ở đợt studio của Inventory, chẩn đoán nhánh chính đỏ, đo một đợt (việc của kho, không sửa kit)
 
@@ -413,7 +415,7 @@ Thử trước khi dựng, không tốn mã: chạy đồng hồ bằng tay trê
 nhóm tệp đứng đầu còn lại (cụm màn lưới kho: `data-region.tsx`, `inventory/page.tsx`, `inventory-grid.tsx`; sổ nhãn và
 sổ thao tác; ba bộ thử liệt kê), rồi đo lại bảng ba cửa sổ ở đợt kế.
 
-### NM7 — Lệnh gộp không chặn vì ô không bắt buộc đã đỏ sẵn trên nhánh chính (`GD1`) — CỘNG nhỏ, khoá bật thêm; chờ câu 7
+### NM7 — Lệnh gộp không chặn vì ô không bắt buộc đã đỏ sẵn trên nhánh chính (`GD1`) — CỘNG nhỏ, khoá bật thêm; chủ kho nhận hướng 10/12, chưa phê CỘNG
 
 Gốc: onehub-inventory/_acceptance/axe-cho-dung-yen — PR #252: sáu ô bắt buộc xanh, sáu ô `e2e-db` đỏ cùng tên với nhánh
 chính; lệnh gộp trả «chờ CI», chủ kho gõ hai câu rồi dãy gộp bằng tay dưới khoá gộp (issue 114, khe 1).
@@ -441,7 +443,7 @@ không bắt buộc mới đỏ ở PR mà nhánh chính không đỏ vẫn ch�
 Nối hạt giống `docs/plans/2026-12-08-hat-giong-ky-va-xanh-ma-chua-gop-khong-xay-ra.md`: ngưỡng của nó đặt trên «CI xanh
 trên đầu nhánh đã thông»; ở kho có nợ đỏ điều ấy không bao giờ đúng, nên đồng hồ ấy im dù PR đã ký đứng nhiều giờ.
 
-### NM8 — PR đã ký mà chỉ người được bấm gộp tự vào hộp quyết định (`GN1`) — CỘNG nhỏ; chờ câu 7
+### NM8 — PR đã ký mà chỉ người được bấm gộp tự vào hộp quyết định (`GN1`) — CỘNG nhỏ; chủ kho nhận hướng 10/12, chưa phê CỘNG
 
 Gốc: onehub-inventory/_acceptance/nang-kit-3-7-0 — PR #265 ký 09/12 22:32 UTC, vào nhánh chính 10/12 03:48 UTC (giờ ký
 là số của issue 114, khe 2); nó chạm tệp CI nên chỉ người được bấm gộp, và chỉ được xếp sau khi chủ kho tự hỏi.
@@ -461,7 +463,7 @@ việc khi một hàng của đợt sang gộp. Mục tự gỡ khi PR đã vào
 | Giới hạn | PR ngoài hàng mà không ai gọi lệnh gộp lên thì vẫn không sinh mục, vì đợt không biết nó đã ký. «Vị trí trong hàng gộp» issue đề nghị chưa có: gói chưa có một hàng gộp chung để chỉ vị trí (nối `NM2`) |
 | Loại | CỘNG nhỏ, không khoá cấu hình mới |
 
-### NM9 — Khuôn luật đợt nói đúng điều gói chạy được (`KL1`) — sửa chữ; chờ câu 7
+### NM9 — Khuôn luật đợt nói đúng điều gói chạy được (`KL1`) — sửa chữ; chủ kho nhận 10/12
 
 Gốc: onehub-inventory/_acceptance/nang-kit-3-7-0 — hai giám sát cùng viết trên phiếu #243 rằng PR #265 «không nằm trong
 thứ tự», và sổ đợt có 0 dòng dùng quyền (số của issue 114, khe 5): câu luật cấm đúng việc chủ kho đã giao bằng lời.
@@ -533,7 +535,8 @@ Máy mở rộng không cần kênh: máy phụ là tài nguyên, không là tá
 
 Chủ kho trả lời ngày 10/12 cho thứ tự năm bước ở đầu mục 3: «Tôi đồng ý», kèm một câu hỏi mới về khâu cắt lượt (câu 6).
 Sau khi đọc bốn nguyên tắc và mô phỏng ở mục 2b, chủ kho trả lời câu 6 cùng ngày: «Nhận câu 6». Câu 7 thêm sau khi
-chủ kho bảo đối chiếu issue 114 («Bổ sung»); lời ấy là bảo ghi vào bản này, chưa phải câu trả lời cho câu 7.
+chủ kho bảo đối chiếu issue 114 («Bổ sung»); lời ấy là bảo ghi vào bản này. Sau khi đọc phần đối chiếu, chủ kho trả lời
+câu 7 cùng ngày: «Nhận câu 7».
 
 | # | Câu | Khuyến nghị | Chủ kho |
 |---|---|---|---|
@@ -543,7 +546,7 @@ chủ kho bảo đối chiếu issue 114 («Bổ sung»); lời ấy là bảo g
 | 4 | Máy độc lập | Không nhận khuôn phiếu hỏi thành lệnh lúc này; hàng chờ hàng của máy kia tự vào đợt (`NM1`) | đồng ý 10/12 |
 | 5 | Cùng bản kit trên mọi máy | Thêm một tiêu chí vào `KM1`: kiểm ở bốn điểm dùng, cờ vàng, không chặn (`NM4`) | đồng ý 10/12 |
 | 6 | Gốc ở khâu cắt lượt: nguyên tắc nào, cách cắt nào | Bốn nguyên tắc đã thử lại ở mục 2b. Cách cắt: (a) cắt để THÊM — thứ nhiều hàng cùng sửa có một chủ hoặc một chỗ cắm trước khi mở song song; ở Inventory là việc của kho (mục 5), ở kit là đồng hồ in lúc cắt và hai vế về hàng nền chung (`NM6`); (b) chỉ hàng ĐỔI nền chung mới có thứ tự, chạy khi khu vắng, răng in giá; (c) KHÔNG xếp nối tiếp các hàng chỉ vì chồng vùng — phần còn lại trả một lần ở sát lúc gộp bằng ba khoá của `NM0`; (d) `NM2` thu hẹp về (b) và chỉ mở sau số đo của `NM0`. Đưa việc ở Inventory lên bước 1 cùng `NM0` | nhận 10/12 |
-| 7 | Bốn khe của issue 114 bản này chưa phủ | Ba hàng mới vào bước 2, cùng đợt vá với `NM3`, `NM1`: `NM9` sửa chữ khuôn luật; `NM8` PR chờ người bấm tự vào hộp quyết định; `NM7` khoá bật thêm cho ô không bắt buộc đỏ sẵn, sau khi Inventory đã thử làm xanh ô ấy. Hai khe còn lại gác kèm ngưỡng (`PD1`, `PK1`, mục 4). Bản uỷ quyền của Inventory là quyết định riêng ở kho ấy (mục 5), không nằm trong câu này | chờ |
+| 7 | Bốn khe của issue 114 bản này chưa phủ | Ba hàng mới vào bước 2, cùng đợt vá với `NM3`, `NM1`: `NM9` sửa chữ khuôn luật; `NM8` PR chờ người bấm tự vào hộp quyết định; `NM7` khoá bật thêm cho ô không bắt buộc đỏ sẵn, sau khi Inventory đã thử làm xanh ô ấy. Hai khe còn lại gác kèm ngưỡng (`PD1`, `PK1`, mục 4). Bản uỷ quyền của Inventory là quyết định riêng ở kho ấy (mục 5), không nằm trong câu này | nhận 10/12 |
 
 ## Giới hạn của số đo
 
