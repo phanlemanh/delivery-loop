@@ -84,7 +84,7 @@ của đợt cấm dùng).
 luật 22.
 
 **Nhánh chính của Inventory từ khi chạy hai máy** (`gh run list --branch main`, từ 06/12): 18 lượt CI chạy xong đều đỏ
-(15 lượt chỉ đỏ ô `e2e`, ô này không nằm trong các ô bắt buộc), 23 lượt bị huỷ vì lần gộp kế tới, 2 lượt xanh đều
+(13 lượt chỉ đỏ ô `e2e`, ô này không nằm trong các ô bắt buộc; 2 lượt ngày 08/12 đỏ cả ô bắt buộc `check`), 23 lượt bị huỷ vì lần gộp kế tới, 2 lượt xanh đều
 trước giờ mở kênh hai máy. Bốn cặp PR gộp cách nhau dưới 10 phút. **Chưa chẩn đoán nguyên nhân đỏ**; số này không
 chứng minh hai máy gộp đè nhau, nó cho thấy lưới «lỗi lọt thì CI trên nhánh chính bắt» đang không có ai đọc.
 
@@ -172,7 +172,7 @@ chỉ lấy lại khoá khi đơn kế của nó xin sớm hơn mọi dấu ch�
 | Đường đảo | Quay lại bản gói trước; không khoá cấu hình, không dữ liệu đổi dạng |
 | Đã gạt | «Đợt vừa nhả bỏ một nhịp»: công bằng theo lượt chứ không theo giờ xin, cùng cơ chế dấu chờ nên không rẻ hơn. «Đơn ngắn đi trước»: cần ước lượng đáng tin và có thể bỏ đói lượt dài |
 
-### NM5 — Lượt nặng tự biết bản gói lệch thẻ kho ghim (`BK1`) — thêm vào hàng KM1 đang có, không mở hàng mới
+### NM4 — Lượt nặng tự biết bản gói lệch thẻ kho ghim (`BK1`) — thêm vào hàng KM1 đang có, không mở hàng mới
 
 Gốc: onehub-inventory/_acceptance/them-can — hàng dùng cho lượt chấm thử trên Mac mini 08/12; máy ấy cài gói bằng tay
 ở phạm vi người dùng (`docs/van-hanh/mac-mini.md`), kho nâng gói thì phải nhớ cài lại.
@@ -220,7 +220,7 @@ Máy mở rộng không cần kênh: máy phụ là tài nguyên, không là tá
 | 2 | Khoá chấm cấp máy giữa hai đợt | Hàng chờ theo giờ xin (`NM3`) | chờ |
 | 3 | Máy mở rộng | Bật ở Inventory và đo trước (`NM0`); thử `MP7` ngay lượt đầu; bốn chỗ lệch còn lại và lượt chấm đầy đủ trên máy phụ: gác theo ngưỡng | chờ |
 | 4 | Máy độc lập | Không nhận khuôn phiếu hỏi thành lệnh lúc này; đo lại sau `NM2` | chờ |
-| 5 | Cùng bản kit trên mọi máy | Thêm một tiêu chí vào `KM1`: kiểm ở bốn điểm dùng, cờ vàng, không chặn (`NM5`) | chờ |
+| 5 | Cùng bản kit trên mọi máy | Thêm một tiêu chí vào `KM1`: kiểm ở bốn điểm dùng, cờ vàng, không chặn (`NM4`) | chờ |
 
 ## Giới hạn của số đo
 
