@@ -1,8 +1,8 @@
 # Bản phạm vi — kit trên nhiều máy, gộp chung một nhánh chính (đợt phạm vi `nhieu-may-gop-chung-1012`)
 
-**Trạng thái: chủ kho đồng ý thứ tự năm bước ngày 10/12 (mục 6); câu 6 về khâu cắt lượt còn CHỜ, khuyến nghị của nó
-đã đổi sau phép thử ở mục 2b.** Đồng ý ở đây là
-đồng ý phạm vi và thứ tự, chưa phải Cổng Đáng của hàng nào. Chủ kho gọi tên ba nhu cầu ngày 10/12/2026: kit chạy
+**Trạng thái: chủ kho đồng ý thứ tự năm bước và nhận câu 6 về khâu cắt lượt, cùng ngày 10/12 (mục 6).** Đồng ý ở đây là
+đồng ý phạm vi và thứ tự, chưa phải Cổng Đáng của hàng nào; phần CỘNG vào luật cắt (`NM6`) vẫn phải được phê đích danh
+ở Cổng Phạm vi của vòng dựng nó. Chủ kho gọi tên ba nhu cầu ngày 10/12/2026: kit chạy
 trên nhiều máy · trao đổi giữa các máy theo hai mô hình đang dùng thật («máy độc lập»: hai máy, hai tài khoản, mỗi máy
 một đợt; «máy mở rộng»: một máy chính, một máy chỉ chạy lượt nặng qua SSH) · máy giữ thứ tự gộp vào nhánh chính.
 
@@ -229,8 +229,11 @@ dưới đây đứng sau số đo của `NM0`.
 
 **Thứ tự làm chủ kho đã đồng ý 10/12:** (1) việc ở Inventory, không sửa kit: `NM0` · (2) hai sửa nhỏ ở kit, chung một
 đợt vá: `NM3`, `NM1` · (3) một CỘNG vừa: `NM2` · (4) hàng gộp chung một làn và các mục máy phụ: gác kèm ngưỡng ở mục 4
-· (5) `NM4`. Các mục dưới giữ mã cũ, không xếp theo thứ tự làm. `NM6` và phần thu hẹp của `NM2` là phần thêm sau câu
-hỏi về khâu cắt lượt, đã thử lại ở mục 2b, còn chờ câu 6.
+· (5) `NM4`. Các mục dưới giữ mã cũ, không xếp theo thứ tự làm.
+
+**Câu 6 chủ kho nhận cùng ngày đổi ba chỗ trong thứ tự ấy:** bước 1 thêm việc của Inventory ở mục 5 (ba lớp tệp chung
+có chủ, cụm màn lưới kho) chạy cùng `NM0`; bước 3 là `NM2` bản thu hẹp, chỉ mở sau số đo của `NM0`; `NM6` đứng cùng
+bước 3, cũng sau số đo ấy. Bước 2, 4, 5 không đổi.
 
 ### NM0 — Bật ba khoá đã giao ở đợt studio của Inventory, chẩn đoán nhánh chính đỏ, đo một đợt (việc của kho, không sửa kit)
 
@@ -338,7 +341,7 @@ bản lõi của đợt với bản đang cài (`plugins/dispatch/scripts/moi-tr
 | Đường đảo | Cờ vàng không chặn gì; gỡ tiêu chí là xong |
 | Đã gạt | Kiểm ở lúc mở MỌI phiên: mọi phiên của mọi kho trả giá cho một lỗi chỉ gây hại ở lượt nặng |
 
-### NM6 — Cắt để THÊM, không để SỬA (`CL3`) — CỘNG vào luật cắt; chờ câu 6
+### NM6 — Cắt để THÊM, không để SỬA (`CL3`) — CỘNG vào luật cắt; chủ kho nhận hướng 10/12, chưa phê CỘNG
 
 Gốc: onehub-inventory/_acceptance/app-shell-khuon-dau-trang — hàng 1y, lần làm lại khung ứng dụng thứ ba (26/11), sửa
 10 trong 40 bộ thử đã có của các màn khác.
@@ -411,6 +414,7 @@ Máy mở rộng không cần kênh: máy phụ là tài nguyên, không là tá
 ## 6. Câu hỏi cho chủ kho
 
 Chủ kho trả lời ngày 10/12 cho thứ tự năm bước ở đầu mục 3: «Tôi đồng ý», kèm một câu hỏi mới về khâu cắt lượt (câu 6).
+Sau khi đọc bốn nguyên tắc và mô phỏng ở mục 2b, chủ kho trả lời câu 6 cùng ngày: «Nhận câu 6».
 
 | # | Câu | Khuyến nghị | Chủ kho |
 |---|---|---|---|
@@ -419,7 +423,7 @@ Chủ kho trả lời ngày 10/12 cho thứ tự năm bước ở đầu mục 3
 | 3 | Máy mở rộng | Bật ba khoá ở Inventory và đo trước (`NM0`); thử `MP7` ngay lượt đầu; bốn chỗ lệch còn lại và lượt chấm đầy đủ trên máy phụ: gác theo ngưỡng | đồng ý 10/12 |
 | 4 | Máy độc lập | Không nhận khuôn phiếu hỏi thành lệnh lúc này; hàng chờ hàng của máy kia tự vào đợt (`NM1`) | đồng ý 10/12 |
 | 5 | Cùng bản kit trên mọi máy | Thêm một tiêu chí vào `KM1`: kiểm ở bốn điểm dùng, cờ vàng, không chặn (`NM4`) | đồng ý 10/12 |
-| 6 | Gốc ở khâu cắt lượt: nguyên tắc nào, cách cắt nào | Bốn nguyên tắc đã thử lại ở mục 2b. Cách cắt: (a) cắt để THÊM — thứ nhiều hàng cùng sửa có một chủ hoặc một chỗ cắm trước khi mở song song; ở Inventory là việc của kho (mục 5), ở kit là đồng hồ in lúc cắt và hai vế về hàng nền chung (`NM6`); (b) chỉ hàng ĐỔI nền chung mới có thứ tự, chạy khi khu vắng, răng in giá; (c) KHÔNG xếp nối tiếp các hàng chỉ vì chồng vùng — phần còn lại trả một lần ở sát lúc gộp bằng ba khoá của `NM0`; (d) `NM2` thu hẹp về (b) và chỉ mở sau số đo của `NM0`. Đưa việc ở Inventory lên bước 1 cùng `NM0` | chờ |
+| 6 | Gốc ở khâu cắt lượt: nguyên tắc nào, cách cắt nào | Bốn nguyên tắc đã thử lại ở mục 2b. Cách cắt: (a) cắt để THÊM — thứ nhiều hàng cùng sửa có một chủ hoặc một chỗ cắm trước khi mở song song; ở Inventory là việc của kho (mục 5), ở kit là đồng hồ in lúc cắt và hai vế về hàng nền chung (`NM6`); (b) chỉ hàng ĐỔI nền chung mới có thứ tự, chạy khi khu vắng, răng in giá; (c) KHÔNG xếp nối tiếp các hàng chỉ vì chồng vùng — phần còn lại trả một lần ở sát lúc gộp bằng ba khoá của `NM0`; (d) `NM2` thu hẹp về (b) và chỉ mở sau số đo của `NM0`. Đưa việc ở Inventory lên bước 1 cùng `NM0` | nhận 10/12 |
 
 ## Giới hạn của số đo
 
