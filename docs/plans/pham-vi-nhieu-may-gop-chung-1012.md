@@ -54,6 +54,21 @@ Hai điều khiến hàng chờ gộp của GitHub không hợp kể cả khi d�
 - Nó giữ «hai PR xanh riêng lẻ không cùng làm đỏ nhánh chính», không giữ chi phí lớn nhất đã đo của kit: bằng chứng cũ
   khi nhánh chính dời, phải ghim lại. Nhánh gộp thử của GitHub là một commit mới, lưới bằng chứng sẽ coi là cũ.
 
+**Công cụ có sẵn của Claude Code không xếp thứ tự gộp.** Nguồn: bài công bố Claude Ship 23/11/2026
+(`claude.com/blog/introducing-claude-ship`) và ba trang tài liệu `code.claude.com/docs/en/` (`claude-ship`,
+`pr-steward`, `approvals`), đọc 10/12; phiên điều phối gửi kết quả tra trước, phiên này mở lại bốn trang ấy.
+- Claude Ship (soát mã, tác tử theo PR, duyệt theo chính sách) chỉ có cho tổ chức Claude gói Team hoặc Enterprise. Nó
+  trả lời «PR này sẵn sàng chưa» cho TỪNG PR; không trang nào mô tả một hàng gộp riêng hay thứ tự giữa các PR.
+- Tác tử theo PR không tự gộp. Phần duyệt theo chính sách không đọc được kết quả CI, nên ô `gate` của kit vẫn phải là
+  ô bắt buộc riêng.
+- Lệnh theo PR dùng được ở tài khoản cá nhân chỉ chạy khi người gõ: mỗi PR một lượt gọi người, ngược mục tiêu của đợt.
+- Chưa kiểm: kho GitHub thuộc tài khoản cá nhân có nối được với một tổ chức Claude hay không (các trang đã đọc không
+  nói); trang về luật GitHub và hàng chờ gộp của phần duyệt (`approvals-github-rules`) chưa đọc.
+
+Hệ quả cho câu 1: chuyển kho sang một tổ chức GitHub mở được hàng chờ gộp của GitHub, mua gói Team mở được Claude
+Ship, nhưng không thứ nào trong hai giữ thứ tự gộp giữa hai máy kèm lượt ghim lại bằng chứng. Chọn «kit giữ» ở câu 1
+nghĩa là KHÔNG chuyển kho và không mua gói vì việc này; cả hai vẫn là quyết định riêng của chủ kho.
+
 **Ruleset của `main` ở Inventory** (`gh api repos/phanlemanh/onehub-inventory/rulesets/<id>`, hai bộ đang bật): cấm xoá
 và cấm đẩy đè · bắt đi qua PR, 0 người duyệt · ô kiểm bắt buộc gồm `check`, `gate`, `autonomy`, `secret-scan`,
 `conventional-title`, `conventional-commits` · «nhánh phải mới nhất» **tắt** ở cả hai bộ · không ai được miễn · không
@@ -199,7 +214,7 @@ bản lõi của đợt với bản đang cài (`plugins/dispatch/scripts/moi-tr
 | Lượt chấm đầy đủ trên máy phụ | Lượt chấm là nhiều tác tử trong một phiên; mở phiên trên máy phụ là một lượt gọi người mỗi lượt; phần cần trình duyệt không sang được | Sau một đợt có `may_phu`: còn đơn chấm chờ khe của máy chính quá 60 phút (đọc `do-lan.jsonl` theo `khe`) |
 | Kit nhận khuôn «Bảng máy + phiếu hỏi» thành lệnh | Gói đã có lệnh tin trên kênh issue (hồ sơ `vong-mo-co-chu-giu`); nhận thêm là khuôn thứ hai. Sau `NM1` và `NM2`, phần còn phải đi giữa hai máy là 6 trong 18 phiếu (chạm tệp vùng máy kia), đóng trong 5–30 phút bằng khuôn của kho | Sau `NM2`: ≥ 1 phiếu quá hai nhịp phải gắn nhãn gọi chủ kho, hoặc ≥ 10 phiếu một tuần không thuộc thứ tự gộp |
 | Kho git làm hộp thư; A2A | Hạt giống 13/10, ngưỡng đếm thiệt hại chưa chạm | Giữ nguyên ngưỡng của hạt giống |
-| Chuyển kho sang một tổ chức để dùng hàng chờ gộp của GitHub | Khó đảo, và không chữa chi phí ghim lại (mục 2) | Chủ kho gọi tên |
+| Chuyển kho sang một tổ chức GitHub (hàng chờ gộp của GitHub), mua gói Team (Claude Ship) | Khó đảo hoặc tốn tiền, và không thứ nào giữ thứ tự gộp kèm lượt ghim lại (mục 2) | Chủ kho gọi tên |
 
 Máy mở rộng không cần kênh: máy phụ là tài nguyên, không là tác nhân; mọi lần đẩy lên GitHub vẫn do máy chính.
 
