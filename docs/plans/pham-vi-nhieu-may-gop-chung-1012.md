@@ -2,7 +2,8 @@
 
 **Trạng thái: chủ kho đồng ý thứ tự năm bước và nhận câu 6 về khâu cắt lượt, cùng ngày 10/12 (mục 6).** Đồng ý ở đây là
 đồng ý phạm vi và thứ tự, chưa phải Cổng Đáng của hàng nào; phần CỘNG vào luật cắt (`NM6`) vẫn phải được phê đích danh
-ở Cổng Phạm vi của vòng dựng nó. Chủ kho gọi tên ba nhu cầu ngày 10/12/2026: kit chạy
+ở Cổng Phạm vi của vòng dựng nó. **Bổ sung cùng ngày, sau khi bản này đã gộp:** chủ kho bảo đối chiếu issue 114 của kho
+kit; mục 2c và ba hàng `NM7`–`NM9` là phần thêm ấy, còn CHỜ câu 7. Chủ kho gọi tên ba nhu cầu ngày 10/12/2026: kit chạy
 trên nhiều máy · trao đổi giữa các máy theo hai mô hình đang dùng thật («máy độc lập»: hai máy, hai tài khoản, mỗi máy
 một đợt; «máy mở rộng»: một máy chính, một máy chỉ chạy lượt nặng qua SSH) · máy giữ thứ tự gộp vào nhánh chính.
 
@@ -27,6 +28,11 @@ nguon: chủ kho gọi tên ba nhu cầu 10/12 · hạt giống docs/plans/2026-
 - `CL1` — chia hàng cho hai máy bằng danh sách tay: không phép nào so vùng và phụ thuộc giữa hai đợt của cùng một kho lúc mở đợt
 - `CL2` — vùng thật khai ở Cổng Phạm vi chỉ sống trong sổ của một đợt: máy kia không thấy, và chồng vùng lúc ấy chỉ được báo
 - `CL3` — sáu luật cắt không có luật nào về thứ nhiều hàng cùng cắm vào: hàng chồng vùng được cắt song song, và phần nền chung không phải giao chỗ cắm
+- `GD1` — lệnh gộp coi mọi ô chưa xanh là «chờ CI»: một ô không bắt buộc đã đỏ sẵn trên nhánh chính chặn mọi PR, và mỗi lần gộp quay về một lượt gọi người
+- `GN1` — PR đã ký mà chỉ người được bấm gộp (chạm tệp CI, thư mục quyền, luật sản phẩm) không sinh mục chờ người nào: nó tới chủ kho chỉ khi chủ kho tự hỏi
+- `KL1` — khuôn luật đợt nói «hai lệnh» trong khi gói có ba lối gộp, cấm giám sát gộp ở kho chưa có bản uỷ quyền, và trỏ mã thoát 4 tới một mục trống
+- `PD1` — ở kho chưa có bản uỷ quyền, hàng đã ký chỉ gộp được từ phiên của dãy: phiên ấy chết thì hàng đứng
+- `PK1` — hồ sơ có phép đo phủ cả kho bị mọi lần gộp làm cũ, và không gì xếp chỗ cho nó trong thứ tự gộp
 ```
 <!-- PHAM-VI-MA>>> -->
 
@@ -225,6 +231,35 @@ cho 50 tệp thì còn 2 PR trúng. Khoá «chỉ ghim khi đứng đầu hàng 
 giờ qua ba cửa sổ). Chạm chung ít đi chưa kéo thời gian gộp xuống; phiên này chưa tách được vì sao. Vì thế mọi hàng
 dưới đây đứng sau số đo của `NM0`.
 
+## 2c. Đối chiếu issue 114 của kho kit (bổ sung 10/12)
+
+Issue 114 (chủ kho mở 10/12, 04:07 UTC) ghi sáu khe từ đợt studio của Inventory ngày 09–10/12, lúc đợt còn chạy gói
+3.6.0. Bản đầu của tệp này không đọc issue ấy. Bảng dưới đặt từng khe vào chỗ của nó. Cột «Đã kiểm lại» là điều phiên
+này đọc lại ngày 10/12 trên mã gói 3.7.0 và trên GitHub của Inventory, chỉ đọc; số nào lấy nguyên từ issue thì ghi rõ.
+
+| Khe | Issue nói | Đã kiểm lại | Về đâu trong bản này |
+|---|---|---|---|
+| 1 | Lệnh gộp chặn khi có bất kỳ ô nào đỏ, kể cả ô không bắt buộc đã đỏ sẵn trên nhánh chính | Đúng ở 3.7.0: phép kiểm «CI xanh» của lệnh gộp duyệt mọi ô (`plugins/dispatch/scripts/gop.mjs`, `ciXanh`), lối chuyến gộp dùng cùng hàm. Ba PR #249, #252, #265 mỗi PR có 17 ô xanh và 6 ô đỏ; sáu ô ấy cùng tên với sáu ô đỏ ở đỉnh nhánh chính sau #256. Hai bộ luật nhánh chính của Inventory đòi sáu ô (`check`, `gate`, `autonomy`, `secret-scan`, `conventional-title`, `conventional-commits`), không đòi ô `e2e-db` nào | Hàng mới `NM7` |
+| 2 | Thứ tự gộp không có vật nào giữ; PR ngoài hàng và PR chờ người bấm không vào danh sách nào | Lệnh xếp thứ tự chỉ nhận các dãy đang xin gộp và đòi bản uỷ quyền (`thu-tu-gop.mjs`). Hai lối gộp của giám sát trả «bấm gộp là của người» khi PR chạm vùng cấm rồi dừng; không lối nào ghi mục chờ người | Thứ tự: `NM2`. PR chờ người bấm: hàng mới `NM8`. Lệnh xếp thứ tự: mục 5 |
+| 3 | Chỉ phiên của dãy gộp được; phiên chết thì hàng đã ký đứng, chủ kho phải gõ lại lời gộp | Lối giám sát gộp thay dãy đã có, đòi bản uỷ quyền nhận quyền gộp và ô tự gộp của đợt bật. Đỉnh nhánh chính của Inventory không có `governance/delegation.yaml`. Vế «phiên dãy từ chối lời gộp chuyển tiếp» issue ghi là chưa kiểm; phiên này cũng chưa kiểm | Mục 5 (quyết định của chủ kho) và mục 4 (`PD1`) |
+| 4 | PR có phép đo phủ cả kho bị mọi PR khác làm cũ, mỗi lần khoảng 65 phút ghim lại (số của issue) | Trường khai «phép đo phủ cả kho» có ở 3.7.0 và chỉ làn chấm đọc; lệnh gộp và bộ phát lịch không đọc | Mục 4 (`PK1`), đo ở `NM0` |
+| 5 | Khuôn luật đợt cấm giám sát gộp ngoài hai lệnh, mà hai lệnh ấy chặn ở kho chưa có bản uỷ quyền; mã thoát 4 trỏ tới một mục trống | Đúng (`plugins/dispatch/scripts/mau/LUAT.md` dòng 88, 167, 173). Thêm một chỗ lệch issue chưa nêu: gói 3.7.0 có lối thứ ba, giám sát gộp PR ngoài hàng, chạy được cả khi kho chưa có bản uỷ quyền miễn ô tự gộp bật; khuôn luật không nhắc lối ấy | Hàng mới `NM9` |
+| 6 | Hai giám sát giữ nhánh chính cho nhau bằng lời xin, ít nhất năm lần ngày 10/12 (số của issue) | Chưa đọc lại từng lần trên phiếu #243 | Đã là `HG1`, `HG2`: `NM2` và hàng một làn ở mục 4. Năm lần xin ấy là thước trước của `NM2` |
+| Đã có ở kit | Ba khoá chưa bật; thước ký → gộp chỉ đo được 3 / 11 hàng (số của issue) | Trùng mục 2 của bản này | `NM0` |
+
+**Hai điều issue làm đổi trong bản này.**
+
+1. **Khe 1 đứng ngay trước bước 1.** Trong lệnh gộp, phép kiểm «CI xanh» chạy trước mọi lối gộp. Chừng nào nhánh chính
+   còn một ô không bắt buộc đỏ, mọi PR nhận «chờ CI», và khoá «không trùng tệp thì gộp ngay» sắp bật ở `NM0` không bao
+   giờ được thử. Nợ đỏ ấy không phải chuyện một lần: trong 212 PR đã gộp của Inventory từ 10/11, 13 PR gộp khi sáu ô bắt
+   buộc đều xanh và chỉ ô không bắt buộc đỏ (2 · 1 · 6 · 4 qua bốn cửa sổ 10–20/11, 21–30/11, 01–05/12, 06–10/12), cả
+   13 đều ở họ ô `e2e-db`. Khuôn luật còn dặn thợ một vòng không có lối ra: mã thoát 4 nghĩa là «gộp nhánh chính vào
+   nhánh, chờ CI, chạy lại», mà ô đỏ sẵn thì chạy lại vẫn đỏ.
+2. **Một phần issue là việc của kho, không phải của kit.** Gói 3.7.0 đã có lối giám sát gộp thay dãy, lối giám sát gộp
+   PR ngoài hàng và lệnh xếp thứ tự; lối đầu và lệnh xếp thứ tự đòi bản uỷ quyền mà Inventory chưa có, và chủ kho chưa
+   quyết có viết nó không. Nhưng cả hai lối gộp ấy đều dừng ở PR chạm vùng cấm, và nhóm ấy không nhỏ: 31 trong 210 lần
+   gộp của tháng (9 · 7 · 8 · 7 qua bốn cửa sổ), 24 lần mang hồ sơ của một hàng.
+
 ## 3. Hàng đề xuất
 
 **Thứ tự làm chủ kho đã đồng ý 10/12:** (1) việc ở Inventory, không sửa kit: `NM0` · (2) hai sửa nhỏ ở kit, chung một
@@ -234,6 +269,9 @@ dưới đây đứng sau số đo của `NM0`.
 **Câu 6 chủ kho nhận cùng ngày đổi ba chỗ trong thứ tự ấy:** bước 1 thêm việc của Inventory ở mục 5 (ba lớp tệp chung
 có chủ, cụm màn lưới kho) chạy cùng `NM0`; bước 3 là `NM2` bản thu hẹp, chỉ mở sau số đo của `NM0`; `NM6` đứng cùng
 bước 3, cũng sau số đo ấy. Bước 2, 4, 5 không đổi.
+
+**Phần bổ sung từ issue 114, chờ câu 7:** `NM7`, `NM8`, `NM9` đề xuất đứng ở bước 2, cùng đợt vá với `NM3` và `NM1`.
+`NM9` là sửa chữ. `NM7` và `NM8` là CỘNG nhỏ, phải được phê đích danh.
 
 ### NM0 — Bật ba khoá đã giao ở đợt studio của Inventory, chẩn đoán nhánh chính đỏ, đo một đợt (việc của kho, không sửa kit)
 
@@ -375,6 +413,78 @@ Thử trước khi dựng, không tốn mã: chạy đồng hồ bằng tay trê
 nhóm tệp đứng đầu còn lại (cụm màn lưới kho: `data-region.tsx`, `inventory/page.tsx`, `inventory-grid.tsx`; sổ nhãn và
 sổ thao tác; ba bộ thử liệt kê), rồi đo lại bảng ba cửa sổ ở đợt kế.
 
+### NM7 — Lệnh gộp không chặn vì ô không bắt buộc đã đỏ sẵn trên nhánh chính (`GD1`) — CỘNG nhỏ, khoá bật thêm; chờ câu 7
+
+Gốc: onehub-inventory/_acceptance/axe-cho-dung-yen — PR #252: sáu ô bắt buộc xanh, sáu ô `e2e-db` đỏ cùng tên với nhánh
+chính; lệnh gộp trả «chờ CI», chủ kho gõ hai câu rồi dãy gộp bằng tay dưới khoá gộp (issue 114, khe 1).
+
+Hôm nay lệnh gộp coi mọi ô chưa xanh là «chờ CI». Kho mang nợ đỏ ở một ô không bắt buộc thì lệnh chặn mọi PR, và mỗi
+lần gộp quay về một lượt gọi người. Ngày 09–10/12, ba lượt gọi cho #252 và #249 đều nhận cùng một câu trả lời, «gộp»
+(số của issue): một trạm thu phí. Nghiệm đúng tầng đứng trước là kho làm xanh ô ấy, đã nằm ở bước 1. Hàng này là lưới
+cho lúc nợ đỏ còn hoặc quay lại.
+
+Đề xuất: một khoá bật thêm ở cấu hình đợt. Khi bật, một ô đỏ không chặn nếu đủ hai điều: luật nhánh chính không đòi ô
+ấy, và ô cùng tên đang đỏ ở đỉnh nhánh chính. Lệnh ghi tên các ô được tha vào sự kiện gộp. Ô bắt buộc đỏ vẫn chặn; ô
+không bắt buộc mới đỏ ở PR mà nhánh chính không đỏ vẫn chặn. Lối chuyến gộp dùng chung phép kiểm nên đi cùng.
+
+| | |
+|---|---|
+| Thước trước | 13 / 212 PR của tháng gộp khi ô bắt buộc đều xanh và chỉ ô không bắt buộc đỏ; ngày 09–10/12: ba PR đã ký đều bị lệnh gộp trả «chờ CI», 0 lần gộp qua lệnh; 3 lượt gọi chủ kho sau chữ ký cho #252 và #249 chỉ để nói «gộp»; ký → gộp của #249 là 12 giờ 48 phút (số của issue, chưa tách phần chờ và phần ghim lại) |
+| Thước sau | Số PR đã ký phải gộp vòng qua lệnh vì ô không bắt buộc đỏ sẵn: 0; lượt gọi người sau chữ ký vì lý do ấy: 0; mỗi lần đi lối này có một dòng sự kiện nêu tên ô, đếm được |
+| Giá khi bật | Mỗi lần gộp đọc thêm bảng kiểm ở đỉnh nhánh chính. Phép so theo TÊN ô, không theo từng bài thử: PR làm gãy thêm bài trong một ô vốn đỏ sẽ lọt, và lưới «CI trên nhánh chính bắt» không bắt được vì ô ấy đang đỏ. Nợ đỏ càng lâu, vùng mù càng rộng |
+| Giá với kho khác | Khoá tắt: không đổi byte. Kho không khai ô bắt buộc nào: bật khoá cũng chỉ tha ô đang đỏ sẵn trên nhánh chính, mọi ô khác vẫn phải xanh |
+| Đường đảo | Tắt khoá |
+| Loại | CỘNG nhỏ: một khoá cấu hình, cùng họ với khoá «đỏ sẵn trên nền» làn ghim lại đã có |
+| Đã gạt | Đổi mặc định thành «xanh là các ô bắt buộc xanh» cho mọi kho: kho không khai ô bắt buộc sẽ không còn gì chặn lệnh gộp, và ô không bắt buộc đỏ vì chính PR cũng lọt |
+| Chưa chắc | Có đặt trần tuổi cho nợ đỏ không (ô đỏ sẵn quá N ngày thì khoá hết tác dụng), để vùng mù không thành thường trực |
+
+Nối hạt giống `docs/plans/2026-12-08-hat-giong-ky-va-xanh-ma-chua-gop-khong-xay-ra.md`: ngưỡng của nó đặt trên «CI xanh
+trên đầu nhánh đã thông»; ở kho có nợ đỏ điều ấy không bao giờ đúng, nên đồng hồ ấy im dù PR đã ký đứng nhiều giờ.
+
+### NM8 — PR đã ký mà chỉ người được bấm gộp tự vào hộp quyết định (`GN1`) — CỘNG nhỏ; chờ câu 7
+
+Gốc: onehub-inventory/_acceptance/nang-kit-3-7-0 — PR #265 ký 09/12 22:32 UTC, vào nhánh chính 10/12 03:48 UTC (giờ ký
+là số của issue 114, khe 2); nó chạm tệp CI nên chỉ người được bấm gộp, và chỉ được xếp sau khi chủ kho tự hỏi.
+
+Hai lối gộp của giám sát trả «bấm gộp là của người» khi PR chạm vùng cấm (tệp CI, thư mục quyền, luật sản phẩm), rồi
+dừng: câu ấy về tay phiên gọi lệnh, không vào hộp quyết định trên bảng của đợt. Đề xuất: lần đầu một lối gộp trả câu ấy
+cho một PR đã ký, đợt ghi một mục chờ người gồm số PR, tệp chạm vùng cấm và lệnh bấm gộp soạn sẵn; bộ phát lịch làm cùng
+việc khi một hàng của đợt sang gộp. Mục tự gỡ khi PR đã vào nhánh chính.
+
+| | |
+|---|---|
+| Thước trước | 31 / 210 lần gộp của tháng chạm vùng cấm, 24 lần mang hồ sơ của một hàng; #265: ký → gộp 5 giờ 16 phút, 2 lượt gọi chủ kho, 0 mục chờ người |
+| Thước sau | Mỗi PR loại này có đúng một mục trong hộp quyết định, chậm nhất một nhịp sau lần lệnh gộp chặn; số lần chủ kho phải tự hỏi «PR này ai gộp»: 0; ký → gộp của nhóm này: đo, chưa đặt kỳ vọng |
+| Giá khi bật | Hộp quyết định thêm một mục cho khoảng một trong bảy PR ở Inventory. Không thêm lượt gọi mới: nút ấy vốn của người, mục chỉ đưa nó tới đúng lúc |
+| Giá với kho khác | Kho không có PR chạm vùng cấm, và vòng chạy lẻ ngoài đợt: không đổi byte |
+| Đường đảo | Gỡ phép ghi mục; lệnh gộp vẫn trả câu chặn như hôm nay |
+| Giới hạn | PR ngoài hàng mà không ai gọi lệnh gộp lên thì vẫn không sinh mục, vì đợt không biết nó đã ký. «Vị trí trong hàng gộp» issue đề nghị chưa có: gói chưa có một hàng gộp chung để chỉ vị trí (nối `NM2`) |
+| Loại | CỘNG nhỏ, không khoá cấu hình mới |
+
+### NM9 — Khuôn luật đợt nói đúng điều gói chạy được (`KL1`) — sửa chữ; chờ câu 7
+
+Gốc: onehub-inventory/_acceptance/nang-kit-3-7-0 — hai giám sát cùng viết trên phiếu #243 rằng PR #265 «không nằm trong
+thứ tự», và sổ đợt có 0 dòng dùng quyền (số của issue 114, khe 5): câu luật cấm đúng việc chủ kho đã giao bằng lời.
+
+Ba chỗ khuôn luật đợt lệch với gói 3.7.0, đều đọc được trên `plugins/dispatch/scripts/mau/LUAT.md`:
+- dòng 167 ghi giám sát không gộp hay xếp thứ tự «bằng cách nào khác hai lệnh trên», trong khi gói có lối thứ ba (giám
+  sát gộp PR ngoài hàng), chạy được ở kho chưa có bản uỷ quyền;
+- khuôn không nói giám sát làm gì ở kho chưa có bản uỷ quyền, khi hai lệnh kia đều chặn;
+- dòng 88 trỏ mã thoát 4 tới mục «Thứ tự gộp», mục ấy trống ở dòng 173.
+
+Đề xuất: sửa ba chỗ ấy thành chữ khớp với mã. Kho chưa có bản uỷ quyền: nêu rõ hàng do dãy gộp, PR ngoài hàng do giám
+sát gộp bằng lối thứ ba khi ô tự gộp bật, thứ tự theo giờ máy cấp khoá gộp, và chủ kho muốn giao thêm thì viết bản uỷ
+quyền. Mục «Thứ tự gộp» có một câu mặc định thay vì để trống.
+
+| | |
+|---|---|
+| Thước trước | Ba chỗ lệch nêu trên; 0 dòng dùng quyền ở đợt studio (số của issue) |
+| Thước sau | 0 câu trong khuôn luật trỏ tới mục trống hay tới một lệnh chặn ở mọi kho chưa có bản uỷ quyền; mỗi lối gộp của gói có đúng một chỗ nhắc trong khuôn |
+| Giá khi bật | Chỉ đợt mở sau bản vá nhận khuôn mới; đợt đang chạy giữ bản luật nó đã chép |
+| Giá với kho khác | Kho đã có bản uỷ quyền: chữ dài thêm vài dòng, quyền không đổi. Không lệnh nào đổi hành vi |
+| Đường đảo | Hoàn commit sửa khuôn |
+| Loại | Sửa chữ, không mã, không khoá |
+
 ## 4. Chờ điều kiện
 
 | Mục | Vì sao gác | Ngưỡng mở lại |
@@ -385,6 +495,8 @@ sổ thao tác; ba bộ thử liệt kê), rồi đo lại bảng ba cửa sổ 
 | Kit nhận khuôn «Bảng máy + phiếu hỏi» thành lệnh | Gói đã có lệnh tin trên kênh issue (hồ sơ `vong-mo-co-chu-giu`); nhận thêm là khuôn thứ hai. Sau `NM1` và `NM2`, phần còn phải đi giữa hai máy là 6 trong 18 phiếu (chạm tệp vùng máy kia), đóng trong 5–30 phút bằng khuôn của kho; phần này co lại nữa khi ba loại tệp chung ở mục 5 có chủ | Sau `NM2`: ≥ 1 phiếu quá hai nhịp phải gắn nhãn gọi chủ kho, hoặc ≥ 10 phiếu một tuần không thuộc thứ tự gộp |
 | Hàng gộp chung MỘT làn cho mọi máy, giữ bằng một ref có điều kiện trên kho của sản phẩm (`HG2`) | Bắt cả PR không đụng nhau chờ nhau suốt lượt ghim; thêm câu hỏi «máy giữ đầu hàng chết thì ai phá» | Sau `NM2`: ≥ 1 lần hai PR đụng nhau cùng lọt vào nhánh chính làm đỏ ô bắt buộc, hoặc ≥ 1 lượt ghim đầu hàng bị máy kia làm cũ dù thứ tự đã chốt |
 | Soi chéo vùng giữa các đợt của một kho lúc mở đợt (`CL1`) | Vùng ghi lúc cắt phủ 7–26 % tệp thật của hàng và đoán trúng 0 / 13 cặp của hai máy; phần phụ thuộc bắc qua hai đợt (6 hàng) đã nằm ở `NM1` | Một đợt đo lại mà vùng ghi lúc cắt phủ từ một nửa tệp thật của hàng |
+| Hàng đã ký có đường gộp khi phiên của dãy chết, ở kho CHƯA có bản uỷ quyền (`PD1`) | Lối giám sát gộp thay dãy đã có và đòi bản uỷ quyền; viết bản ấy là quyết định của chủ kho (mục 5). Gói không tìm lối vòng qua phép kiểm quyền của một phiên | Sau khi Inventory có bản uỷ quyền nhận quyền gộp: ≥ 1 hàng đã ký đứng quá 60 phút vì phiên của dãy không còn sống |
+| Chỗ trong thứ tự gộp cho hồ sơ có phép đo phủ cả kho (`PK1`) | Khoá «chỉ ghim khi đứng đầu hàng gộp» ở `NM0` đưa số lượt ghim của một hàng về một bất kể nó đứng đâu trong đợt; phần còn lại là máy kia gộp giữa lượt ghim, đã ở hàng một làn bên dưới | Sau một đợt có khoá ấy: một hồ sơ phủ cả kho vẫn ghim lại từ hai lần sau chữ ký. `NM0` đo thêm số này |
 | Kho git làm hộp thư; A2A | Hạt giống 13/10, ngưỡng đếm thiệt hại chưa chạm | Giữ nguyên ngưỡng của hạt giống |
 | Chuyển kho sang một tổ chức GitHub (hàng chờ gộp của GitHub), mua gói Team (Claude Ship) | Khó đảo hoặc tốn tiền, và không thứ nào giữ thứ tự gộp kèm lượt ghim lại (mục 2) | Chủ kho gọi tên |
 
@@ -410,11 +522,18 @@ Máy mở rộng không cần kênh: máy phụ là tài nguyên, không là tá
   nhau trên cùng một máy, hoặc lưới có chỗ cắm để hàng mới thêm tệp. Quyết định của kho.
 - Giữ «nhánh phải mới nhất» ở trạng thái tắt: bật thì mỗi lần nhánh chính dời mọi PR chạy lại CI, và lối gộp «không
   trùng tệp» của gói mất tác dụng. Quyết định 0067 của Inventory để ngỏ câu này.
+- **Bản uỷ quyền của Inventory** (issue 114, khe 2, 3, 5): chủ kho chưa quyết có viết `governance/delegation.yaml` hay
+  không. Có bản ấy nhận quyền gộp và quyền xếp thứ tự thì giám sát gộp được hàng đã ký khi phiên của dãy chết, và xếp
+  được thứ tự các dãy đang xin gộp bằng lệnh. Không có thì hai việc ấy ở lại tay dãy và tay chủ kho. Đây là đánh đổi
+  về lòng tin, chỉ chủ kho cân được. Bản ấy không gỡ được `GD1` và `GN1`.
+- Họ ô `e2e-db` đỏ trên nhánh chính của Inventory từ PR #256 (09/12): làm xanh nó là nghiệm đúng tầng của `GD1` và đứng
+  trước việc bật ba khoá, vì ô ấy còn đỏ thì lệnh gộp chặn mọi PR.
 
 ## 6. Câu hỏi cho chủ kho
 
 Chủ kho trả lời ngày 10/12 cho thứ tự năm bước ở đầu mục 3: «Tôi đồng ý», kèm một câu hỏi mới về khâu cắt lượt (câu 6).
-Sau khi đọc bốn nguyên tắc và mô phỏng ở mục 2b, chủ kho trả lời câu 6 cùng ngày: «Nhận câu 6».
+Sau khi đọc bốn nguyên tắc và mô phỏng ở mục 2b, chủ kho trả lời câu 6 cùng ngày: «Nhận câu 6». Câu 7 thêm sau khi
+chủ kho bảo đối chiếu issue 114 («Bổ sung»); lời ấy là bảo ghi vào bản này, chưa phải câu trả lời cho câu 7.
 
 | # | Câu | Khuyến nghị | Chủ kho |
 |---|---|---|---|
@@ -424,6 +543,7 @@ Sau khi đọc bốn nguyên tắc và mô phỏng ở mục 2b, chủ kho trả
 | 4 | Máy độc lập | Không nhận khuôn phiếu hỏi thành lệnh lúc này; hàng chờ hàng của máy kia tự vào đợt (`NM1`) | đồng ý 10/12 |
 | 5 | Cùng bản kit trên mọi máy | Thêm một tiêu chí vào `KM1`: kiểm ở bốn điểm dùng, cờ vàng, không chặn (`NM4`) | đồng ý 10/12 |
 | 6 | Gốc ở khâu cắt lượt: nguyên tắc nào, cách cắt nào | Bốn nguyên tắc đã thử lại ở mục 2b. Cách cắt: (a) cắt để THÊM — thứ nhiều hàng cùng sửa có một chủ hoặc một chỗ cắm trước khi mở song song; ở Inventory là việc của kho (mục 5), ở kit là đồng hồ in lúc cắt và hai vế về hàng nền chung (`NM6`); (b) chỉ hàng ĐỔI nền chung mới có thứ tự, chạy khi khu vắng, răng in giá; (c) KHÔNG xếp nối tiếp các hàng chỉ vì chồng vùng — phần còn lại trả một lần ở sát lúc gộp bằng ba khoá của `NM0`; (d) `NM2` thu hẹp về (b) và chỉ mở sau số đo của `NM0`. Đưa việc ở Inventory lên bước 1 cùng `NM0` | nhận 10/12 |
+| 7 | Bốn khe của issue 114 bản này chưa phủ | Ba hàng mới vào bước 2, cùng đợt vá với `NM3`, `NM1`: `NM9` sửa chữ khuôn luật; `NM8` PR chờ người bấm tự vào hộp quyết định; `NM7` khoá bật thêm cho ô không bắt buộc đỏ sẵn, sau khi Inventory đã thử làm xanh ô ấy. Hai khe còn lại gác kèm ngưỡng (`PD1`, `PK1`, mục 4). Bản uỷ quyền của Inventory là quyết định riêng ở kho ấy (mục 5), không nằm trong câu này | chờ |
 
 ## Giới hạn của số đo
 
@@ -444,3 +564,9 @@ Sau khi đọc bốn nguyên tắc và mô phỏng ở mục 2b, chủ kho trả
   giá của việc xếp nối tiếp và không tính phần lợi. «Chạm chung» ở đó là cùng đụng một tệp, rộng hơn xung đột thật.
   «Có chỗ cắm cho 50 tệp» là giả định rằng 50 tệp ấy thôi bị nhiều hàng sửa; chưa ai ước giá dựng chỗ cắm.
 - Bảng ba cửa sổ là quan sát, không phải thí nghiệm có đối chứng: cỡ hàng, số máy và lưới chấm cũng đổi qua ba cửa sổ.
+- Phần bổ sung từ issue 114: giờ ký, số lượt gọi chủ kho, «65 phút», «năm lần xin giữ nhánh chính», «0 dòng dùng quyền»
+  và «3 / 11 hàng» là số của issue, phiên này không đo lại được vì sổ đợt studio ở máy khác. Bảng kiểm của PR đọc ở
+  trạng thái hôm nay trên GitHub, tức lần chạy cuối của từng ô, không phải lúc lệnh gộp xét. 13 / 212 đếm theo tên sáu ô
+  bắt buộc của hai bộ luật hôm nay; luật có thể đã khác trong tháng. Ngoài 13 PR ấy còn 11 PR gộp khi một ô bắt buộc
+  chưa xanh ở lần chạy cuối, chưa đọc vì sao. 31 / 210 đếm theo ba đường dẫn vùng cấm của gói 3.7.0. Lối gộp theo lời
+  ký và lối gộp của dãy có kiểm vùng cấm hay không: chưa đọc.
