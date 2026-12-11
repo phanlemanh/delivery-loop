@@ -5,7 +5,7 @@ slug: pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/{gop,phat-lich}.mjs · plugins/dispatch/README.md · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-11-pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
@@ -95,3 +95,13 @@ Quét theo bốn trục (bỏ quét hình thái đầy đủ — xem sổ quyế
 ## Notes
 
 - Đường đảo: gỡ ba lời gọi `ghiMucBamGop`; lệnh gộp vẫn trả câu chặn như hôm nay.
+- Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Ở kho bật phép tha ô đỏ sẵn, một PR chạm vùng cấm mà chỉ đỏ ở ô được tha sẽ không hiện trong hộp quyết định nếu chưa ai gọi lệnh gộp. Chủ kho phải tự nhớ bấm gộp như trước đây. — `plugins/dispatch/scripts/phat-lich.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Tài liệu hướng dẫn nói bộ nhắc xét CI giống lệnh gộp, nhưng ở kho bật phép tha ô đỏ sẵn thì không giống. Chủ kho có thể tin rằng mọi PR gộp được đều sẽ được nhắc. — `plugins/dispatch/README.md`
+- Ngoài-3 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Hộp quyết định có thể mời chủ kho bấm một lệnh gộp mà GitHub sẽ từ chối vì PR đang xung đột. Chủ kho mất một lượt thử rồi phải xử lý xung đột trước. — `plugins/dispatch/scripts/phat-lich.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Ở đợt tắt tự gộp, người dùng vẫn có thể thấy trong hộp quyết định một mục mời bấm gộp cho PR chạm vùng cấm, dù tài liệu nói đợt đó không có mục như vậy. Mục này thừa, nhưng chỉ là thêm một dòng chờ người và không làm gộp nhầm gì. — `plugins/dispatch/scripts/phat-lich.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Ở đợt tắt tự gộp, hộp quyết định vẫn có thể hiện mục mời bấm gộp và tính thành một lượt gọi người, trái với lời tài liệu. Người dùng chỉ thấy thêm một mục thừa. — `plugins/dispatch/scripts/phat-lich.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Khi chạy thật, người dùng không thấy khác gì. Chỉ có nguy cơ về sau: một ca kiểm thử dựng lại đợt cùng chỗ mà quên dời đồng hồ thì có thể bỏ qua âm thầm một lời gọi và cho kết quả xanh hoặc đỏ sai. — `plugins/dispatch/scripts/phat-lich.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Nếu ai đó gỡ mất giới hạn một lần mỗi phút khi hỏi trạng thái của các PR đang chờ người bấm, bộ kiểm thử vẫn xanh. Khi đó máy có thể hỏi GitHub hàng trăm lần mỗi giờ cho mỗi PR chờ lâu, tốn lượt gọi mà người dùng không biết. — `tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs`
+- Ngoài-9 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Khi đợt có PR đã ký đang chờ gộp, máy lấy dữ liệu từ GitHub liên tục mỗi vài giây thay vì thưa hơn. Người dùng không thấy sai kết quả, nhưng tốn công máy và có thể chạm giới hạn gọi GitHub nếu nhiều PR chờ cùng lúc. — `plugins/dispatch/scripts/phat-lich.mjs`
+- Ngoài-11 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Với mỗi PR đã ký đang chờ, máy gọi GitHub và tải nhánh chính ở từng nhịp ngắn, nên vài PR chờ cùng lúc có thể ăn hết hạn mức gọi GitHub của đợt. Lúc đó các thao tác khác của đợt có thể lỗi mà không ai được báo. — `plugins/dispatch/scripts/phat-lich.mjs`
+- Ngoài-12 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Bộ kiểm tra có thể báo xanh cho trường hợp CI đỏ hay khoá bận dù lệnh bị chặn vì lý do khác. Người dùng không bị ảnh hưởng trực tiếp, nhưng độ tin của bộ kiểm tra kém hơn ở hai trường hợp này. — `tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs`
