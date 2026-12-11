@@ -137,6 +137,7 @@ evals:
     criterion: AC-7
     executor: test
     cmd: config:executors.test.dieu_phoi
+    long_running: 20
     paths: [plugins/dispatch/**, tests/dieu-phoi/**]
     expected: >
       exit 0; đầu ra có «# fail 0», «# skipped 0», «# todo 0», không dòng «not ok» nào, và «# pass <n>» với n lớn hơn 0 —
