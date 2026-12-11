@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 698e4107d1d824b0e00e1f088dacb0b60bbc71cd
+verified_commit: bbc66d60b7122a2e44121d1ee879dbd6daf06464
 human_signoff: Manh Phan 2026-12-11
 ci_run: 48797527486 698e4107d1d824b0e00e1f088dacb0b60bbc71cd
 ---
@@ -194,3 +194,7 @@ none — every multi-run eval is uniform
 
 Round 1: PASS tại máy nhưng CI đỏ ở plugins_vung_1 (P30) nên REJECT; trả về triển khai.
 Round 2: sổ khoá suite_long_running sửa sang trần 600 giây thay cho con số phút (P30 LOP-PHUT); E1, E9 và lệnh suite chạy lại, E2–E8 mang từ round 1 (delta không chạm paths của eval). Kết quả PASS.
+
+### Re-pin lần 1 — 2026-12-11, do hoá cũ do gộp nhánh chính sau chữ ký
+run_id: repin-20261211T213440Z-37596
+sha: bbc66d60b7122a2e44121d1ee879dbd6daf06464 · suites: 11 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E10 (E10 không khai paths)
