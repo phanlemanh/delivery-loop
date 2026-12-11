@@ -1,0 +1,25 @@
+{
+  "feature_plain": "Thước «ký → gộp» của đợt Điều phối ra đủ số phút cho cả những hàng có commit sau chữ ký (ghim lại, kéo nhánh chính vào, cập nhật bằng chứng), tức đúng các hàng chậm mà nay sổ đợt ghi rỗng.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ đo được hàng ký rồi còn cập nhật bằng chứng trước khi gộp: ký 11:48, gộp 15:03 → 195 phút."},
+    {"id": "AC-2", "p": "Sẽ đo được hàng ký rồi còn kéo nhánh chính vào và ghim lại, kèm số lần kéo nhánh chính (2)."},
+    {"id": "AC-3", "p": "Sẽ ra đúng số cũ, từng byte, cho bốn kiểu lịch sử thước đang đọc đúng hôm nay; ca cũ và nhát tiêm cũ vẫn xanh."},
+    {"id": "AC-4", "p": "Sẽ để trống cho hàng chưa gộp, kể cả khi máy đang đứng trên chính nhánh của hàng đó."},
+    {"id": "AC-5", "p": "Sẽ lấy lần gộp mang chữ ký vào, không lấy lần gộp sớm trước giờ ký."},
+    {"id": "AC-6", "p": "Sẽ chọn commit gộp theo lịch sử nhánh, không theo giờ ghi trên commit (giờ máy lệch không đánh lừa được)."},
+    {"id": "AC-7", "p": "Sẽ đưa số mới tới tận sổ đợt và lệnh đếm: hàng chậm thôi rơi vào ô «chưa đo»."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "Không tính lại sổ của đợt đã chạy — số mới chỉ có ở hàng gộp sau khi kho cài bản này."},
+    {"id": "OOS-2", "p": "Không đổi cách hiểu «giờ ký» hay «giờ gộp»; hàng gộp kiểu nén một commit vẫn không đo được giờ ký."},
+    {"id": "OOS-3", "p": "Không đổi lệnh đếm, không thêm khoá cấu hình hay cờ lệnh."},
+    {"id": "OOS-4", "p": "Không sửa bộ thử phá cũ của thước — nhát sửa giữ nguyên hai chỗ bộ ấy nhắm vào."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Ngoại lệ «thêm một vòng sửa kit giữa hai mốc» trước đây máy tự quyết dựa vào lời gọi tên issue; nay thành câu Hỏi-1 cho chủ kho, và ô ghi đúng mốc F."},
+    {"i": 1, "p": "Chưa tiêu chí nào chạy lại ca cũ và bộ thử phá cũ của thước trên bản sửa; đã thêm, và đã chạy trước: 28 trên 28 xanh."},
+    {"i": 2, "p": "Việc không tính lại sổ đợt cũ trước đây trích một dòng đề xuất làm căn cứ; nay thành câu Hỏi-2, nói thẳng sổ cũ giữ rỗng."},
+    {"i": 3, "p": "Tiêu chí số cũ giữ nguyên chưa ghi đủ giờ của bốn kiểu lịch sử; nay hợp đồng ghi đủ để số tính tay suy được từ chính nó."},
+    {"i": 4, "p": "Thiếu ca hàng chưa gộp mà đã kéo nhánh chính vào sau chữ ký; đã thêm thành nhánh (c) của tiêu chí hàng chưa gộp."}
+  ]
+}
