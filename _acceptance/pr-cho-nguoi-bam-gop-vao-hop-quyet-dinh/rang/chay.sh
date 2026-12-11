@@ -13,7 +13,7 @@ case "$AC" in
   AC-3) CA=("AC-3 phat-lich" "AC-3 cung-danh-sach" "AC-3-do bo-qua-hang-ky" "AC-3-do khong-fetch") ;;
   AC-4) CA=("AC-4 go" "AC-4 giu" "AC-4-do go-khi-doc-loi" "AC-4-do khong-go") ;;
   AC-5) CA=("AC-5 khong-vung-cam" "AC-5-do ghi-moi-pr") ;;
-  AC-6) CA=("AC-6 chua-toi-buoc-gop" "AC-6 hang-dang-lam" "AC-6 doc-loi" "AC-6-do ghi-truoc-xet" "AC-6-do nem-loi") ;;
+  AC-6) CA=("AC-6 chua-toi-buoc-gop" "AC-6 hang-dang-lam" "AC-6 doc-loi" "AC-6-do ghi-truoc-xet" "AC-6-do nem-loi" "AC-6 tat-tu-gop" "AC-6-do phat-lich-bo-qua-ci") ;;
   AC-7) CA=("AC-7 ngoai-dot" "AC-7 khong-doi-byte" "AC-7-do ghi-ngoai-dot") ;;
   AC-8) CA=("AC-8 bang" "AC-8 xem" "AC-8 readme") ;;
   *) echo "chay.sh: không có tiêu chí $AC"; exit 2 ;;

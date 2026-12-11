@@ -115,9 +115,9 @@ function commitMoCoi(k) {
 }
 
 // Đợt dựng tay trong kho thử (dựng lại từ đầu mỗi lần gọi): dãy P1 có worktree là chính kho, giám sát GS, ô tự gộp bật,
-// khoá merge do `chuKhoa` giữ (null = không ai).
+// khoá merge do `chuKhoa` giữ (null = không ai). `tuGop` false → đợt tắt tự gộp.
 process.env.DIEU_PHOI_MAY_DIR = tamD('nm8-may-');
-function dungDot(k, { chuKhoa = null } = {}) {
+function dungDot(k, { chuKhoa = null, tuGop = true } = {}) {
   const goc = path.join(k, '.acceptance-runs');
   fs.rmSync(goc, { recursive: true, force: true });
   const d = path.join(goc, 'dot-nm8');
@@ -125,7 +125,7 @@ function dungDot(k, { chuKhoa = null } = {}) {
   fs.symlinkSync(d, path.join(goc, 'dieu-phoi-hien-tai'));
   fs.writeFileSync(path.join(d, 'dieu-phoi.config.json'), JSON.stringify({ ...CFG_PHAT_LICH, nhanh_chinh: 'main', goc_kho: k }));
   fs.writeFileSync(path.join(d, 'hang-viec.json'), JSON.stringify({ dot: 'nm8', day: [{ id: 'P1', worktree: k }], hang: [{ ma: 'A', slug: 's', day: 'P1', moc: '2026-12-12', uu_tien: 1, ranh_gioi: ['src/**'] }] }));
-  fs.writeFileSync(path.join(d, 'dieu-khien.json'), JSON.stringify({ pha: 'dang-chay', tu_merge: true, lich_su: [] }));
+  fs.writeFileSync(path.join(d, 'dieu-khien.json'), JSON.stringify({ pha: 'dang-chay', tu_merge: tuGop, lich_su: [] }));
   fs.writeFileSync(path.join(d, 'vai.json'), JSON.stringify({ giam_sat: { phien: GS }, lich_su: [], day: [] }));
   if (chuKhoa) {
     fs.mkdirSync(path.join(d, 'khoa', 'merge'), { recursive: true });
@@ -136,10 +136,12 @@ function dungDot(k, { chuKhoa = null } = {}) {
 
 // ── `gh` giả ────────────────────────────────────────────────────────────────────────────────────────────────────────
 // `st` sống: ca đổi trường giữa các lần gọi. `view`/`list` thay câu trả lời của `gh pr view` / `gh pr list --head`.
+// `gh pr list --head` trả ĐÚNG các trường lời gọi xin ở `--json` (như gh thật): bên gọi quên xin `statusCheckRollup` thì
+// không nhận bảng kiểm nào. `nhap` → PR nháp.
 const XANH = [{ __typename: 'CheckRun', name: 'gate', status: 'COMPLETED', conclusion: 'SUCCESS' }];
 const DO = [{ __typename: 'CheckRun', name: 'gate', status: 'COMPLETED', conclusion: 'FAILURE' }];
 function ghGia(them) {
-  const st = { state: 'OPEN', rollup: XANH, ten: 'feat', view: null, list: null, ...them };
+  const st = { state: 'OPEN', rollup: XANH, ten: 'feat', view: null, list: null, nhap: false, ...them };
   const goi = [];
   const gh = (args) => {
     goi.push(args);
@@ -147,11 +149,13 @@ function ghGia(them) {
     if (a === 'pr' && b === 'view') {
       if (Number(args[2]) !== 7) throw hong(`gh giả: không có PR #${args[2]}`);
       if (st.view) return st.view(args);
-      return JSON.stringify({ number: 7, state: st.state, isDraft: false, mergeable: 'MERGEABLE', headRefOid: st.sha, headRefName: st.ten, baseRefName: 'main', statusCheckRollup: st.rollup });
+      return JSON.stringify({ number: 7, state: st.state, isDraft: st.nhap === true, mergeable: 'MERGEABLE', headRefOid: st.sha, headRefName: st.ten, baseRefName: 'main', statusCheckRollup: st.rollup });
     }
     if (a === 'pr' && b === 'list' && args.includes('--head')) {
       if (st.list) return st.list(args);
-      return JSON.stringify(st.state === 'OPEN' && args[args.indexOf('--head') + 1] === st.ten ? [{ number: 7, headRefOid: st.sha }] : []);
+      const truong = String(args[args.indexOf('--json') + 1] ?? '').split(',');
+      const ds = st.state === 'OPEN' && args[args.indexOf('--head') + 1] === st.ten ? [{ number: 7, headRefOid: st.sha, statusCheckRollup: st.rollup }] : [];
+      return JSON.stringify(ds.map((p) => Object.fromEntries(truong.filter((t) => t in p).map((t) => [t, p[t]]))));
     }
     if (a === 'pr' && b === 'list') return '[]';
     if (a === 'run' && b === 'list') return '[]';
@@ -596,33 +600,107 @@ test('AC-5-do ghi-moi-pr', async () => {
 
 // ── AC-6 — chưa tới bước gộp, hàng đang làm, đọc lỗi ──────────────────────────────────────────────────────────────────
 const CHUA_KY_CO_MUC = 'hồ sơ chưa ký mà hộp quyết định có mục';
+const PL_CI_DO = 'bộ phát lịch ghi mục cho PR CI đỏ';
+const PL_KHOA = 'bộ phát lịch ghi mục cho PR đang chờ khoá merge';
+// Ma trận viết trước: ba điều kiện «chưa tới bước được gộp» × ba bên viết mục. PR chạm vùng cấm (TEP_AC1) ở mọi hàng.
+// · bộ phát lịch × «hồ sơ chưa ký» = hàng ở tiến độ đang làm (cùng dựng với ca hang-dang-lam);
+// · lối ngoài hàng × «hồ sơ chưa ký»: lối ấy bỏ bước xét hồ sơ (PR việc chung không có hồ sơ), nên cái giữ trước bước gộp
+//   của nó là PR nháp — hàng dựng thêm `nhap`;
+// · hàng lệnh gộp ghim `ly_do` đúng câu chặn của bước ấy.
+const DIEU_KIEN = {
+  'hồ sơ chưa ký': { kho: { ky: false }, gh: {}, chuKhoa: null },
+  'CI đỏ': { kho: {}, gh: { rollup: DO }, chuKhoa: null },
+  'khoá merge đang do phiên khác giữ': { kho: {}, gh: {}, chuKhoa: 'P1' },
+};
+const BEN_VIET = ['theo-quyen', 'ngoai-hang', 'phat-lich'];
+const CAU_CHAN = {
+  'hồ sơ chưa ký': {
+    'theo-quyen': 'hồ sơ s trên đầu PR ở «approved» — chưa ký, chưa thông',
+    'ngoai-hang': 'PR #7 còn nháp — PR ngoài hàng không có hồ sơ để biết máy hay người để nháp: chuyển sẵn sàng bằng «gh pr ready 7» rồi chạy lại',
+  },
+  'CI đỏ': { 'theo-quyen': 'check chưa xanh — gate: FAILURE', 'ngoai-hang': 'check chưa xanh — gate: FAILURE' },
+  'khoá merge đang do phiên khác giữ': { 'theo-quyen': 'khoá merge đang do P1 giữ', 'ngoai-hang': 'khoá merge đang do P1 giữ' },
+};
+const MUC_PHAT_LICH = { 'hồ sơ chưa ký': CHUA_KY_CO_MUC, 'CI đỏ': PL_CI_DO, 'khoá merge đang do phiên khác giữ': PL_KHOA };
 async function kiemChuaToiBuoc(goi) {
   const hang = [];
   const loi = [];
-  const ROWS = [
-    ['hồ sơ chưa ký', { ky: false }, {}, null],
-    ['CI đỏ', {}, { rollup: DO }, null],
-    ['khoá merge đang do phiên khác giữ', {}, {}, 'P1'],
-  ];
-  for (const [h, kt, gt, chuKhoa] of ROWS) {
-    const { k, dau } = khoThu({ tep: TEP_AC1, ...kt });
-    const dot = dungDot(k, { chuKhoa });
-    const g = ghGia({ sha: dau(), ...gt });
-    const r = await gopL(goi, k, g, QUYEN, T);
-    if (r.nem) {
-      loi.push(`(${h}) ném: ${r.nem}`);
-      continue;
+  const ROWS = Object.keys(DIEU_KIEN).flatMap((dk) => BEN_VIET.map((ben) => [dk, ben]));
+  let chay = 0;
+  let khoCiDo = null;
+  for (const [dk, ben] of ROWS) {
+    const c = DIEU_KIEN[dk];
+    const h = `${dk} × ${ben}`;
+    const { k, dau } = khoThu({ tep: TEP_AC1, ...c.kho });
+    const dot = dungDot(k, { chuKhoa: c.chuKhoa });
+    const g = ghGia({ sha: dau(), ...c.gh, ...(ben === 'ngoai-hang' && dk === 'hồ sơ chưa ký' ? { nhap: true } : {}) });
+    if (ben === 'phat-lich') {
+      const e = await nhip(goi, dot, k, g, T);
+      if (e) {
+        loi.push(`(${h}) nhịp ném: ${e.message}`);
+        continue;
+      }
+      const td = ttCua(dot)?.day?.[0]?.tien_do;
+      if (dk === 'hồ sơ chưa ký' ? td !== 'dang' : !['ky', 'xong'].includes(td)) loi.push(`(${h}) hạ tầng ca: tiến độ hàng ${td}`);
+      if (dk === 'CI đỏ') {
+        khoCiDo = { k, sha: dau() };
+        if (!goiListHead(g).length) loi.push(`(${h}) hạ tầng ca: bộ phát lịch không hỏi PR mở của hàng đã ký — đường xét CI không chạy`);
+      }
+      const soMuc = mucCua(dot).length;
+      hang.push(hangMoi(`${h} · tệp gop-*`, 0, soMuc), hangMoi(`${h} · gh pr merge`, 0, goiGop(g).length));
+      if (soMuc) loi.push(MUC_PHAT_LICH[dk]);
+    } else {
+      const r = await gopL(goi, k, g, LOI_GOP[ben].opts, T);
+      if (r.nem) {
+        loi.push(`(${h}) ném: ${r.nem}`);
+        continue;
+      }
+      const soMuc = mucCua(dot).length;
+      hang.push(
+        hangMoi(`${h} · kết quả`, 'không gộp', GOP_DUOC.includes(r.kq.duong) ? r.kq.duong : 'không gộp'),
+        hangMoi(`${h} · tệp gop-*`, 0, soMuc),
+        hangMoi(`${h} · gh pr merge`, 0, goiGop(g).length),
+        hangMoi(`${h} · câu chặn`, CAU_CHAN[dk][ben], r.kq.ly_do),
+      );
+      if (soMuc && dk === 'hồ sơ chưa ký') loi.push(CHUA_KY_CO_MUC);
     }
-    const soMuc = mucCua(dot).length;
-    hang.push(
-      hangMoi(`${h} · kết quả`, 'không gộp', GOP_DUOC.includes(r.kq.duong) ? r.kq.duong : 'không gộp'),
-      hangMoi(`${h} · tệp gop-*`, 0, soMuc),
-      hangMoi(`${h} · gh pr merge`, 0, goiGop(g).length),
-    );
-    if (soMuc && h === 'hồ sơ chưa ký') loi.push(CHUA_KY_CO_MUC);
+    chay++;
+  }
+  {
+    // Đối chứng dương: cùng kho thử của hàng «CI đỏ × phat-lich», CI xanh + khoá trống + đã ký → bộ phát lịch có mục.
+    if (!khoCiDo) loi.push('đối chứng: hàng CI đỏ × phat-lich không dựng được kho thử');
+    else {
+      const dot = dungDot(khoCiDo.k);
+      const e = await nhip(goi, dot, khoCiDo.k, ghGia({ sha: khoCiDo.sha }), T + P);
+      hang.push(hangMoi('đối chứng · CI xanh · khoá trống · đã ký · bộ phát lịch · tệp gop-*', 1, e ? `ném (${e.message})` : mucCua(dot).length));
+    }
   }
   loi.push(...inMaTran('AC-6 chua-toi-buoc-gop', hang));
-  return { loi, so: ROWS.length };
+  return { loi, so: Object.keys(DIEU_KIEN).length, soHang: ROWS.length, chay };
+}
+// Đợt tắt tự gộp (README; Out of scope của hợp đồng): bộ phát lịch không sinh mục cho PR nào. Hàng đã ký, PR chạm vùng
+// cấm, CI xanh, khoá trống — chỉ ô tự gộp khác nhau giữa hàng kiểm và đối chứng dương (cùng kho thử, cùng thư mục đợt).
+const TAT_CO_MUC = 'đợt tắt tự gộp mà bộ phát lịch ghi mục';
+async function kiemTatTuGop(goi) {
+  const hang = [];
+  const loi = [];
+  const { k, dau } = khoThu({ tep: TEP_LUAT });
+  const x = dau();
+  const ROWS = [[false, 0], [true, 1]];
+  for (const [i, [tuGop, kyVong]] of ROWS.entries()) {
+    const dot = dungDot(k, { tuGop });
+    const e = await nhip(goi, dot, k, ghGia({ sha: x }), T + i * P);
+    if (e) {
+      loi.push(`(tu_merge ${tuGop}) nhịp ném: ${e.message}`);
+      continue;
+    }
+    const td = ttCua(dot)?.day?.[0]?.tien_do;
+    if (!['ky', 'xong'].includes(td)) loi.push(`(tu_merge ${tuGop}) hạ tầng ca: tiến độ hàng ${td}`);
+    hang.push(hangMoi(`tu_merge ${tuGop} · tệp gop-*`, kyVong, mucCua(dot).length));
+    if (!tuGop && mucCua(dot).length) loi.push(TAT_CO_MUC);
+  }
+  loi.push(...inMaTran('AC-6 tat-tu-gop', hang));
+  return loi;
 }
 async function kiemDangLam(goi) {
   const loi = [];
@@ -647,7 +725,7 @@ async function kiemDocLoi(goi) {
   const ROWS = [
     ['gh pr list thoát khác 0', () => { throw hong('HTTP 502: Bad Gateway'); }],
     ['gh pr list không phải JSON', () => '<html>502</html>'],
-    ['nhánh không có merge-base', () => JSON.stringify([{ number: 7, headRefOid: mo }])],
+    ['nhánh không có merge-base', () => JSON.stringify([{ number: 7, headRefOid: mo, statusCheckRollup: XANH }])],
   ];
   // Mọi hàng dựng lại đợt ở CÙNG đường thư mục (cùng kho thử), mà bộ phát lịch hãm `gh pr list --head` theo thư mục đợt
   // tối đa một lần mỗi 60″ (bộ nhớ trong tiến trình): mỗi hàng — và đối chứng — chạy ở một phút đồng hồ giả riêng.
@@ -678,9 +756,13 @@ async function kiemDocLoi(goi) {
   return { loi, so: ROWS.length };
 }
 test('AC-6 chua-toi-buoc-gop', async () => {
-  const { loi, so } = await kiemChuaToiBuoc(GOI);
+  const { loi, so, soHang, chay } = await kiemChuaToiBuoc(GOI);
   assert.equal(so, 3, 'số hàng kiểm');
+  assert.equal(chay, soHang, `số hàng đã chạy trên ${soHang} hàng của ma trận`);
   assert.deepEqual(loi, []);
+});
+test('AC-6 tat-tu-gop', async () => {
+  assert.deepEqual(await kiemTatTuGop(GOI), []);
 });
 test('AC-6 hang-dang-lam', async () => {
   assert.deepEqual(await kiemDangLam(GOI), []);
@@ -696,6 +778,13 @@ test('AC-6-do ghi-truoc-xet', async () => {
   const { loi } = await kiemChuaToiBuoc(sao);
   assert.ok(loi.includes(CHUA_KY_CO_MUC), `AC-6-do: ${loi.join(' | ')}`);
   console.log(`  AC-6-do: ${CHUA_KY_CO_MUC}`);
+});
+test('AC-6-do phat-lich-bo-qua-ci', async () => {
+  assert.deepEqual((await kiemChuaToiBuoc(GOI)).loi, [], 'đối chứng dương');
+  const sao = banSaoTiem([['phat-lich.mjs', 'if (!ciXanh(p.statusCheckRollup).xanh) continue;', '']]);
+  const { loi } = await kiemChuaToiBuoc(sao);
+  assert.ok(loi.includes(PL_CI_DO), `AC-6-do: ${loi.join(' | ')}`);
+  console.log(`  AC-6-do: ${PL_CI_DO}`);
 });
 test('AC-6-do nem-loi', async () => {
   assert.deepEqual((await kiemDocLoi(GOI)).loi, [], 'đối chứng dương');
