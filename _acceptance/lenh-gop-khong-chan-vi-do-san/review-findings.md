@@ -1,56 +1,85 @@
-# Review findings: lenh-gop-khong-chan-vi-do-san (round 2)
+# Review findings — lenh-gop-khong-chan-vi-do-san (vòng 3)
 
 ## Trong hợp đồng
 
-Không có finding nào map được vào AC.
+- **Dòng sự kiện mang tha_o cả khi lần xét không gộp (chặn, lối cũ, --xet), nên đếm «số dòng gop mang tha_o» ra số lớn hơn số lần tha thật** — `plugins/dispatch/scripts/gop.mjs:190` · low · AC: AC-5
+  `xetGop` gắn `tha_o`/`tha_dinh` vào MỌI kết quả trả từ `sauCi`, kể cả `duong: 'chan'` (hồ sơ chưa ký, cửa proof chặn) và `duong: 'cu'` (trùng tệp, khoá nhanh tắt, CI nhánh chính đỏ): `return tha ? { ...kq, tha_o: tha.tha_o, tha_dinh: tha.tha_dinh, ... } : kq;`. `gop()` ghi một dòng `gop` cho mỗi lần chạy, kể cả lần `--xet` (dòng 650, `...vetTha(kq)`). Vì vậy một PR được xét lại nhiều lần (giám sát chạy `--xet`, hay lối `cu` rồi chạy lại sau khi gộp nhánh chính vào nhánh) sinh nhiều dòng mang `tha_o` mà không lần nào gộp. Trong khi đó README (plugins/dispatch/README.md, đoạn «Dấu vết») nói «Đếm số lần tha: số dòng `gop` mang `tha_o`», và sổ khoá cùng OOS-3 dựa vào phép đếm ấy. Chuyến gộp cũng vậy: `chuyen-gop.mjs` dòng 117 đẩy `{pr, o}` vào `thaO` TRƯỚC các bước xét hồ sơ và cửa proof, nên PR sau đó bị đưa vào `ngoai` (dòng 122/125/127) vẫn hiện trong `tha_o` của dòng `chuyen`. Lối gộp vẫn đúng, nhưng con số đối chiếu ngược trong sổ bị thổi phồng một cách không lộ ra. Cách sửa: chỉ gắn dấu tha khi `GOP_DUOC.includes(kq.duong)`, hoặc đếm theo `da_gop: true`; ở chuyến thì chỉ đẩy vào `thaO` sau khi PR thành ứng viên.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Đếm số lần tha bằng số dòng `gop` mang `tha_o` sẽ đếm dư: cả lần chỉ xét và lần không gộp cũng mang khoá này**
+- **Shape 5: AC-5 khong-tha claims the class 'cùng bốn lối' (all four entry paths) but only runs one point case**
+  Người dùng thấy gì: Bài kiểm chỉ thử một trong bốn cách gọi lệnh gộp khi không có ô nào được tha. Nếu sau này dấu vết tha lọt vào hai cách gọi còn lại thì bài kiểm này vẫn xanh.
+  Căn cứ: Hậu quả nhẹ: chỉ làm sổ ghi dấu vết có thể lệch mà không bị phát hiện, không mất dữ liệu, và bài kiểm khác đã che phần lớn chỗ này.
+  file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Shape 3: AC-6 chuyen-tha asserts `so_lan_kiem < 1` while the promise is exactly one run**
+  Người dùng thấy gì: Bài kiểm chuyến gộp chỉ chắc là lệnh kiểm có chạy, chưa chắc là chạy đúng một lần. Nếu nó chạy dư lần thì chuyến gộp chậm hơn mà không ai thấy.
+  Căn cứ: Hậu quả nhẹ: nếu sai thì chỉ tốn thêm thời gian chạy chứ không gộp sai, và người dùng không phải làm gì.
+  file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Shape 4: AC-8 khuon-mau has only a negative assertion and does not parse the file as E8 promises**
+  Người dùng thấy gì: Bài kiểm khuôn cấu hình mẫu chỉ xem hai khoá có vắng không. Nếu khuôn mẫu bị rỗng hay hỏng thì bài kiểm này vẫn xanh.
+  Căn cứ: Hậu quả nhẹ: khuôn hỏng sẽ lộ ngay khi một kho dùng nó, và các bài kiểm khác của khuôn vẫn bắt được.
+  file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Shape 1/3: AC-8 readme checks trivial tokens instead of the phrase E8 promises**
+  Người dùng thấy gì: Bài kiểm tài liệu hướng dẫn chỉ tìm vài từ đơn giản, nên có thể xanh dù hướng dẫn cách tắt tính năng bị thiếu. Người dùng có thể không tìm thấy cách tắt.
+  Căn cứ: Hậu quả nhẹ: chỉ ảnh hưởng độ đầy đủ của tài liệu, người dùng vẫn đọc thêm được ở nơi khác, và sửa sau rất rẻ.
+  file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Đếm số lần tha bằng số dòng `gop` mang `tha_o` sẽ đếm dư: cả lần chỉ xét và lần không gộp cũng mang khoá này (r2)**
   Người dùng thấy gì: Con số «đã tha bao nhiêu lần» chủ kho đọc từ sổ sự kiện có thể cao hơn thực tế, vì lần chỉ xét thử hay lần rốt cuộc không gộp cũng bị tính. Chủ kho có thể tưởng đã có nhiều ô đỏ lọt vào nhánh chính hơn sự thật.
   Căn cứ: Hậu quả nhẹ: chỉ làm số đọc rủi ro phình lên theo chiều an toàn, không mất dữ liệu, không gộp sai gì, và chủ kho đối chiếu lại từng dòng được; sửa sau vẫn rẻ.
   file: `plugins/dispatch/scripts/gop.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Chuyến gộp ghi `tha_o` cho cả PR sau đó bị gạt ra `ngoai`**
+- **Chuyến gộp ghi `tha_o` cho cả PR sau đó bị gạt ra `ngoai` (r2)**
   Người dùng thấy gì: Sổ sự kiện của một chuyến gộp có thể liệt kê cả những PR được xét tha nhưng cuối cùng không vào chuyến. Người đọc ngược sẽ thấy những lần tha chưa từng chạm nhánh chính.
   Căn cứ: Hậu quả nhẹ: chỉ làm sổ ghi dư, việc gộp vẫn đúng và PR bị gạt vẫn hiện ở danh sách bị loại với lý do riêng; người đọc tự lọc được, sửa sau không đắt.
   file: `plugins/dispatch/scripts/chuyen-gop.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): «AC-5 khong-tha» hứa bốn lối với bảng kiểm xanh trọn, ca chỉ chạy một lối với bảng kiểm đỏ**
+- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): «AC-5 khong-tha» hứa bốn lối với bảng kiểm xanh trọn, ca chỉ chạy một lối với bảng kiểm đỏ (r2)**
   Người dùng thấy gì: Bộ kiểm tự động chưa chứng minh được rằng khi không có lần tha nào thì sổ sự kiện của cả bốn đường gộp đều giữ nguyên như trước. Nếu có người lỡ thêm dấu vết thừa ở hai đường ít dùng, kiểm tự động vẫn báo xanh.
   Căn cứ: Rủi ro thấp và lộ ra chậm: chỉ làm sổ sự kiện có thêm trường thừa ở hai đường ít dùng, không ảnh hưởng việc gộp; bổ sung ca kiểm sau này rẻ.
   file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 5 (thiếu ma trận đếm kiểu P105): AC-2, AC-3, AC-4, AC-8 hứa «số hàng kiểm = N» mà ca không assert số hàng**
+- **Hình dạng 5 (thiếu ma trận đếm kiểu P105): AC-2, AC-3, AC-4, AC-8 hứa «số hàng kiểm = N» mà ca không assert số hàng (r2)**
   Người dùng thấy gì: Nếu ai đó lặng lẽ xoá một tình huống thử khỏi bộ kiểm, bộ kiểm vẫn xanh nên không ai biết một trường hợp biên đã không còn được thử. Sản phẩm hiện tại không sai vì chuyện này.
   Căn cứ: Chỉ là rủi ro về sau, khi có người sửa bộ kiểm, không ảnh hưởng chủ kho hôm nay; thêm phép đếm sau rẻ và không mất gì.
   file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): câu trả lời graphql giả `traLoi`/`rollupCua` viết tay, mẫu thật không phủ ô đỏ hay StatusContext**
+- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): câu trả lời graphql giả `traLoi`/`rollupCua` viết tay, mẫu thật không phủ ô đỏ hay StatusContext (r2)**
   Người dùng thấy gì: Các tình huống ô đỏ và ô kiểu cũ mới chỉ được thử trên dữ liệu do chính người viết tay dựng, chưa từng thử trên dữ liệu thật của GitHub. Nếu GitHub trả khác khuôn, lệnh sẽ thôi tha và trả «chờ CI» như trước.
   Căn cứ: Hậu quả nhẹ và an toàn: nếu khuôn lệch thì lệnh chỉ thôi tha chứ không tha sai, chủ kho chỉ phải gộp tay; chụp lại mẫu thật có ô đỏ sau này không đắt.
   file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 4 (assertion không thể đỏ): «AC-8 readme» ghim chuỗi đã có sẵn trong README bản trước, và bỏ chuỗi hồ sơ hứa**
+- **Hình dạng 4 (assertion không thể đỏ): «AC-8 readme» ghim chuỗi đã có sẵn trong README bản trước, và bỏ chuỗi hồ sơ hứa (r2)**
   Người dùng thấy gì: Bộ kiểm không chắc chắn bắt được trường hợp tài liệu hướng dẫn thiếu câu cách tắt khoá. Người đọc tài liệu có thể gặp hướng dẫn thiếu mà kiểm tự động vẫn xanh.
   Căn cứ: Rủi ro thấp: tài liệu hiện có nội dung và người đọc tự phát hiện được nếu thiếu; sửa phép kiểm sau rẻ, không mất dữ liệu.
   file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 3 (assert lỏng cho quan hệ «đúng một lần»): AC-6 kiểm `so_lan_kiem < 1` thay vì bằng 1**
+- **Hình dạng 3 (assert lỏng cho quan hệ «đúng một lần»): AC-6 kiểm `so_lan_kiem < 1` thay vì bằng 1 (r2)**
   Người dùng thấy gì: Nếu chuyến gộp lỡ chạy lệnh kiểm hai lần, bộ kiểm vẫn báo xanh. Hậu quả nhiều nhất là chuyến chạy kiểm thừa một lần, tốn thêm thời gian máy.
   Căn cứ: Chỉ tốn thêm vài phút máy nếu có chạy thừa, không gộp sai và không mất dữ liệu, nên không đáng mở việc riêng.
   file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
