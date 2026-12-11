@@ -297,7 +297,7 @@ test('AC-2-do tha-o-bat-buoc', async () => {
 });
 test('AC-2-do tha-khi-dinh-khong-do', async () => {
   assert.deepEqual(await kiemKhongTha(GOI), [], 'đối chứng dương');
-  const sao = banSao(['scripts/gop.mjs', "if (oDinh.some((kc) => kc === 'xanh' || kc === 'khac')) {", "if (oDinh.every((kc) => kc === 'xanh' || kc === 'khac')) {"]);
+  const sao = banSao(['scripts/gop.mjs', "oDinh.some((kc) => kc === 'xanh' || kc === 'khac')", "oDinh.every((kc) => kc === 'xanh' || kc === 'khac')"]);
   const loi = await kiemKhongTha(sao);
   assert.ok(loi.some((l) => l.startsWith('(e) không trả chờ CI')), `AC-2-do: ${loi.join(' | ')}`);
   console.log('  AC-2-do: (e) không trả chờ CI');

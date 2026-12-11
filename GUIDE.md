@@ -2220,6 +2220,8 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `kiem_moi_truong` (dieu-phoi.config.json) | — | Khai báo của kho | Lệnh kiểm môi trường trước khi chạy đợt. |
 | `han_muc` (dieu-phoi.config.json) | — | Khai báo của kho | Ngưỡng hạn mức (báo trước, bàn giao) của đợt. |
 | `gop_khong_chay_lai_ci` (dieu-phoi.config.json) | — | Chính sách rủi ro | Gộp PR không trùng tệp với nhánh chính mà không chạy lại CI. |
+| `gop_tha_o_do_san` (dieu-phoi.config.json) | — | Chính sách rủi ro | Lệnh gộp tha ô kiểm KHÔNG bắt buộc đã đỏ thật cùng tên ở đỉnh nhánh chính; mỗi lần tha ghi tên ô vào dòng sự kiện. |
+| `luoi_gop_nhanh` (dieu-phoi.config.json) | — | Chính sách rủi ro | Tên các luồng CI của nhánh chính là lưới của lối gộp nhanh: chỉ luồng này đỏ mới đưa về lối cũ; luồng lưới vắng ở đỉnh cũng về lối cũ. |
 | `chuyen_gop` (dieu-phoi.config.json) | — | Chính sách rủi ro | Chuyến gộp: gom PR đã đạt bằng chứng trong một cửa sổ, kiểm một lần trên ngọn. |
 | `ghim_lai_chi_dau_hang_gop` (dieu-phoi.config.json) | — | Chính sách rủi ro | Hàng đã ký chỉ được cấp lượt ghim lại khi đứng đầu hàng gộp, rồi gộp ngay sau lượt ghim. |
 | `may_phu` (dieu-phoi.config.json) | — | Chính sách rủi ro | Máy chấm phụ nối qua SSH: khe nặng thứ hai cho ghim lại và đường nền; máy phụ chết thì lượt về máy chính. |
