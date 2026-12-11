@@ -102,7 +102,8 @@ function cacMuc(text) {
       muc.push(cur);
     } else if (cur) cur.than.push(dong);
   }
-  return muc.map((x) => ({ ten: x.ten, than: x.than.join('\n').trim() }));
+  // Thân gộp khoảng trắng: câu xuống dòng giữa chừng trong markdown vẫn là một câu.
+  return muc.map((x) => ({ ten: x.ten, than: x.than.join('\n').trim().replace(/\s+/g, ' ') }));
 }
 
 // ── Cờ của lệnh gộp, rút từ mã ────────────────────────────────────────────────────────────────────────────────────────
@@ -330,7 +331,7 @@ async function kiemKhoChuaCo(gocGoi, kq = null) {
     if (/^chặn/.test(h.khongUq) && !chanViUq) loi.push(`bảng ghi chặn mà mã không chặn vì bản uỷ quyền: ${ten}`);
   }
   const doan = khoi(luat, 'LUAT-LOI-GOP') ?? '';
-  const iDoan = doan.indexOf('Kho chưa có bản uỷ quyền');
+  const iDoan = doan.indexOf('**Kho chưa có bản uỷ quyền**');
   if (iDoan < 0) loi.push('bản luật thiếu đoạn «Kho chưa có bản uỷ quyền»');
   else {
     const than = doan.slice(iDoan);
