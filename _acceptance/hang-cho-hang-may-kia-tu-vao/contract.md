@@ -5,7 +5,7 @@ slug: hang-cho-hang-may-kia-tu-vao
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/lich.mjs · phat-lich.mjs · một tệp ca — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-11-hang-cho-hang-may-kia-tu-vao-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
