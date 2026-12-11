@@ -33,3 +33,30 @@ wall: 219s
 - **claude-opus-5-5**: 3 agent · 20 calls · out 13,679 · in 40 · cache_read 704,950 · cache_create 153,100
 - **claude-haiku-5-5**: 9 agent · 18 calls · out 10,400 · in 36 · cache_read 241,504 · cache_create 218,268
 
+### S4 round 2 — wf_4c739b3c-41e (7 agent, 24,830 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:measurement | claude-opus-5-5 | 4 | 6,935 | 8 | 100,705 | 64 |
+| review:conventions | claude-opus-5-5 | 11 | 6,455 | 22 | 485,970 | 62 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 4,516 | 4 | 40,053 | 26 |
+| review:bugs | claude-opus-5-5 | 6 | 4,339 | 12 | 189,802 | 75 |
+| triage | claude-sonnet-5-5 | 2 | 1,535 | 4 | 29,773 | 12 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 676 | 4 | 23,263 | 7 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 374 | 4 | 25,456 | 6 |
+
+
+wall: 122s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 17,729 | 776,477 | 76 | 14:21:15 | 14:22:31 |
+| machine | 1 | 676 | 23,263 | 7 | 14:21:15 | 14:21:22 |
+| triage | 1 | 1,535 | 29,773 | 12 | 14:22:31 | 14:22:43 |
+| capture | 1 | 374 | 25,456 | 6 | 14:22:43 | 14:22:49 |
+| synthesize | 1 | 4,516 | 40,053 | 26 | 14:22:51 | 14:23:17 |
+
+- **claude-opus-5-5**: 3 agent · 21 calls · out 17,729 · in 42 · cache_read 776,477 · cache_create 157,089
+- **claude-sonnet-5-5**: 3 agent · 6 calls · out 6,425 · in 12 · cache_read 95,282 · cache_create 96,703
+- **claude-haiku-5-5**: 1 agent · 2 calls · out 676 · in 4 · cache_read 23,263 · cache_create 27,358
+

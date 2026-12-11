@@ -5,7 +5,7 @@ slug: thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/do-gop.mjs · một tệp ca — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-11-thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
@@ -115,3 +115,5 @@ Số trên kho tiêu thụ thật (trung vị ký → gộp sau khi cài) đọc
 
 - Vùng của hàng: `plugins/dispatch/scripts/do-gop.mjs`, `plugins/dispatch/scripts/dem.mjs`, tệp ca của hồ sơ, hồ sơ, spec và
   plan. Thiết kế chỉ đổi `do-gop.mjs`.
+- Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Phép so sánh số cũ với số mới có thể đỏ nhầm trong tương lai nếu kho lớn thêm và hai mã trùng đầu. Khi đó người dùng thấy báo lỗi mà thước ký → gộp vẫn đúng. — `tests/dieu-phoi/thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky.test.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Người đọc hồ sơ có thể tin rằng bước phá thử xác nhận chuỗi gốc đã biến mất, trong khi thực tế nó chỉ xác nhận tệp đã đổi. Số do thước ký → gộp báo ra không bị ảnh hưởng. — `tests/dieu-phoi/thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky.test.mjs`
