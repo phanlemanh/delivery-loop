@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hai đợt chung một khoá chấm của máy — trước và sau</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    html, body, div, p, h1 { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f5f5f5;
+      --color-ink:    #2d3142;
+      --color-muted:  #4f5d75;
+      --color-accent: #eb6c36;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Lora', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 900px; display: block; }
+    .colophon {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--color-muted);
+      border-top: 1px solid rgba(45,49,66,0.12);
+      margin-top: 1.5rem;
+      padding-top: 0.75rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sơ đồ tuần tự · khoá chấm cấp máy có hàng chờ · Cổng Phạm vi</p>
+    <h1>Hai đợt chung một khoá chấm của máy — trước và sau</h1>
+
+    <svg viewBox="0 0 1080 1008" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="nk-title nk-desc">
+      <title id="nk-title">Hai đợt chung một khoá chấm của máy — trước và sau</title>
+      <desc id="nk-desc">Đợt A giữ khoá. Đợt B xin lúc 10:00, không lấy được, để lại dấu chờ. A nhả khoá, đơn kế của A xin lúc 10:20. Trước: A lấy lại khoá ngay, B chờ tiếp. Sau: A thấy dấu chờ sớm hơn nên nhường, B lấy khoá, B nhả rồi A lấy khoá.</desc>
+      <defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker><marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker></defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      <!-- đường đời -->
+      <line x1="200" y1="96" x2="200" y2="840" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="492" y1="96" x2="492" y2="840" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="620" y1="96" x2="620" y2="840" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="912" y1="96" x2="912" y2="840" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+      <!-- khung rẽ nhánh: Trước / Sau -->
+      <rect x="80" y="384" width="960" height="440" rx="4" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <rect x="80" y="384" width="80" height="16" rx="2" fill="#f5f5f5" stroke="rgba(45,49,66,0.22)" stroke-width="1"/><text x="120" y="396" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.12em">RẼ NHÁNH</text>
+      <line x1="88" y1="500" x2="1032" y2="500" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="96" y="424" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Trước (hôm nay)</text>
+      <text x="96" y="528" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Sau (vòng này)</text>
+      <!-- thanh: đợt đang giữ khoá, đang chấm -->
+      <rect x="196" y="148" width="8" height="192" fill="#f5f5f5"/><rect x="196" y="148" width="8" height="192" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+      <rect x="196" y="448" width="8" height="32" fill="#f5f5f5"/><rect x="196" y="448" width="8" height="32" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+      <rect x="908" y="648" width="8" height="80" fill="#f5f5f5"/><rect x="908" y="648" width="8" height="80" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+      <rect x="196" y="776" width="8" height="32" fill="#f5f5f5"/><rect x="196" y="776" width="8" height="32" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+      <!-- mũi tên, thời gian đi từ trên xuống -->
+      <line x1="204" y1="148" x2="492" y2="148" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="912" y1="196" x2="492" y2="196" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="492" y1="244" x2="912" y2="244" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <line x1="912" y1="292" x2="620" y2="292" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="204" y1="340" x2="492" y2="340" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="204" y1="448" x2="492" y2="448" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="620" y1="552" x2="200" y2="552" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <line x1="200" y1="600" x2="620" y2="600" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <line x1="908" y1="648" x2="492" y2="648" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <line x1="908" y1="728" x2="492" y2="728" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="204" y1="776" x2="492" y2="776" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- nhãn -->
+      <rect x="268" y="120" width="160" height="20" rx="2" fill="#f5f5f5"/><text x="348" y="134" fill="#2d3142" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">A giữ khoá, đang chấm</text>
+      <rect x="668" y="168" width="192" height="20" rx="2" fill="#f5f5f5"/><text x="764" y="182" fill="#2d3142" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">B xin chấm — giờ xin 10:00</text>
+      <rect x="648" y="216" width="232" height="20" rx="2" fill="#f5f5f5"/><text x="764" y="230" fill="#2d3142" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">Không lấy được — A đang giữ khoá</text>
+      <rect x="616" y="264" width="296" height="20" rx="2" fill="#f5f5f5"/><text x="764" y="278" fill="#2d3142" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">Vòng này: B để lại dấu chờ «xin lúc 10:00»</text>
+      <rect x="268" y="312" width="160" height="20" rx="2" fill="#f5f5f5"/><text x="348" y="326" fill="#2d3142" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">A xong lượt, nhả khoá</text>
+      <rect x="252" y="348" width="192" height="20" rx="2" fill="#f5f5f5"/><text x="348" y="362" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', sans-serif" text-anchor="middle">Đơn kế của A xin lúc 10:20</text>
+      <rect x="224" y="420" width="248" height="20" rx="2" fill="#f5f5f5"/><text x="348" y="434" fill="#2d3142" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">A lấy lại khoá ngay trong cùng nhịp</text>
+      <rect x="660" y="438" width="208" height="20" rx="2" fill="#f5f5f5"/><text x="764" y="452" fill="#2d3142" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">B chờ tiếp — đã đo <tspan font-weight="600">344 phút</tspan></text>
+      <rect x="224" y="524" width="248" height="20" rx="2" fill="#f5f5f5"/><text x="348" y="538" fill="#2d3142" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">A thấy dấu chờ 10:00 sớm hơn 10:20</text>
+      <rect x="224" y="572" width="248" height="20" rx="2" fill="#f5f5f5"/><text x="348" y="586" fill="#ba4513" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">A nhường, để lại dấu chờ của mình</text>
+      <rect x="648" y="620" width="232" height="20" rx="2" fill="#f5f5f5"/><text x="764" y="634" fill="#ba4513" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Nhịp kế của B: B lấy khoá, chấm</text>
+      <rect x="696" y="656" width="136" height="20" rx="2" fill="#f5f5f5"/><text x="764" y="670" fill="#4f5d75" font-size="12" font-weight="400" font-family="'Geist', sans-serif" text-anchor="middle">Dấu chờ của B mất</text>
+      <rect x="684" y="700" width="160" height="20" rx="2" fill="#f5f5f5"/><text x="764" y="714" fill="#2d3142" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">B xong lượt, nhả khoá</text>
+      <rect x="244" y="748" width="208" height="20" rx="2" fill="#f5f5f5"/><text x="348" y="762" fill="#2d3142" font-size="12" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">A lấy khoá, dấu chờ của A mất</text>
+      <!-- số bước -->
+      <circle cx="52" cy="148" r="12" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1"/><text x="52" y="152" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">1</text>
+      <circle cx="52" cy="196" r="12" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1"/><text x="52" y="200" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">2</text>
+      <circle cx="52" cy="340" r="12" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1"/><text x="52" y="344" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">3</text>
+      <circle cx="52" cy="448" r="12" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1"/><text x="52" y="452" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">4</text>
+      <circle cx="52" cy="552" r="12" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1"/><text x="52" y="556" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">4</text>
+      <circle cx="52" cy="648" r="12" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1"/><text x="52" y="652" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">5</text>
+      <circle cx="52" cy="728" r="12" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1"/><text x="52" y="732" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">6</text>
+      <!-- cột: Đợt A -->
+      <rect x="120" y="24" width="160" height="72" rx="6" fill="#f5f5f5"/><rect x="120" y="24" width="160" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="200" y="58" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Đợt A</text>
+      <text x="200" y="76" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">đang giữ khoá</text>
+      <!-- cột: Khoá chấm của máy, kèm ngăn dấu chờ -->
+      <rect x="428" y="24" width="256" height="72" rx="6" fill="#f5f5f5"/><rect x="428" y="24" width="256" height="72" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="428" y1="60" x2="684" y2="60" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <line x1="556" y1="60" x2="556" y2="96" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="556" y="48" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Khoá chấm của máy</text>
+      <text x="492" y="82" fill="#2d3142" font-size="11" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">Khoá</text>
+      <text x="620" y="82" fill="#2d3142" font-size="11" font-weight="500" font-family="'Geist', sans-serif" text-anchor="middle">Ngăn dấu chờ</text>
+      <!-- cột: Đợt B -->
+      <rect x="832" y="24" width="160" height="72" rx="6" fill="#f5f5f5"/><rect x="832" y="24" width="160" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="912" y="58" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Đợt B</text>
+      <text x="912" y="76" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif" text-anchor="middle">có đơn chấm đang chờ</text>
+      <!-- chú giải -->
+      <line x1="40" y1="864" x2="1040" y2="864" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="884" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CHÚ GIẢI</text>
+      <rect x="40" y="900" width="8" height="16" fill="rgba(45,49,66,0.06)" stroke="#4f5d75" stroke-width="0.8"/>
+      <text x="56" y="912" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Đợt đang giữ khoá, đang chấm</text>
+      <rect x="232" y="902" width="20" height="12" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <text x="260" y="912" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Thứ các đợt dùng chung trên máy</text>
+      <line x1="452" y1="908" x2="480" y2="908" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <text x="488" y="912" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Việc đợt làm</text>
+      <line x1="584" y1="908" x2="612" y2="908" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <text x="620" y="912" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Điều đợt nhận lại</text>
+      <line x1="740" y1="908" x2="768" y2="908" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <text x="776" y="912" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">Hành vi mới của vòng này</text>
+      <!-- ghi chú dưới hình -->
+      <text x="40" y="944" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">GHI CHÚ</text>
+      <text x="40" y="964" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Đơn kế của A xin sớm hơn dấu chờ của B thì A vẫn đi trước (AC-3)</text>
+      <text x="40" y="984" fill="#4f5d75" font-size="11" font-family="'Geist', sans-serif">Dấu chờ của đợt đã dừng không giữ khoá: bỏ qua sau 60 giây (AC-6)</text>
+      </svg>
+
+    <p class="colophon">Hình là chiếu của nguồn chữ, không phải nguồn. Nguồn: docs/superpowers/specs/2026-12-11-khoa-cham-cap-may-co-hang-cho-design.md (mục 2) · _acceptance/khoa-cham-cap-may-co-hang-cho/contract.md (AC-1, AC-2, AC-3, AC-6) · đề bài ở figures/index.md · cây làm việc trên commit 907c91df (11/12/2026).</p>
+  </div>
+</body>
+</html>
