@@ -32,7 +32,9 @@ Các bước, đúng thứ tự:
    khung hiện cờ vàng «chưa khai mục tiêu đợt».
 3. **Thẻ khởi tạo.** `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" the khoi-tao --json`. Trình
    bằng tiếng sản phẩm: bảng dãy và hàng; mục máy đi tiếp có cửa phản đối (ưu tiên khi tranh chấp, làn V);
-   mục cảnh báo (hàng có ô đã quyết khác `build` — không vào đợt). Thẻ có `han_muc` → in một dòng thông tin
+   mục cảnh báo (hàng có ô đã quyết khác `build` — không vào đợt). Phần tử cảnh báo mang `may_phu` (đợt khai máy chấm
+   phụ mà máy phụ chưa dùng được) → nói nguyên văn `ly_do` của nó thành một dòng thông tin; không đưa vào câu hỏi, không
+   dừng đợt, không tự sửa khoá `may_phu` — đợt vẫn chạy ở máy chính. Thẻ có `han_muc` → in một dòng thông tin
    «ngưỡng hạn mức: báo trước <bao_truoc_pct>% · bàn giao <ban_giao_pct>%», kèm chỗ sửa (`dieu-phoi.config.json`
    của gói đợt), không thành câu hỏi. Thẻ có `uy_quyen` (kho có `governance/delegation.yaml` ở đỉnh nhánh chính — bản
    uỷ quyền chủ kho viết một lần, ADR 0030) → trình nó như MỤC MÁY ĐI TIẾP có cửa phản đối, KHÔNG thành câu hỏi: quyền
