@@ -158,7 +158,7 @@ function ghGia(them) {
     if (a === 'api') return 'committed\n';
     return '';
   };
-  return { st, goi, gh };
+  return { st, goi, gh, git: [] };
 }
 const goiGop = (g) => g.goi.filter((a) => a[0] === 'pr' && a[1] === 'merge');
 const goiList = (g) => g.goi.filter((a) => a[0] === 'pr' && a[1] === 'list');
@@ -189,7 +189,7 @@ function ioNhip(k, g, ms) {
   const goc = taoIo({ now: ms, apLuc: 1, muc: 50, ram: 100 * GB, swapTongM: 1024, swapDungM: 0, swapins: 0 });
   return {
     nowMs: () => ms,
-    chay: (cmd, args) => (cmd === 'gh' ? g.gh(args) : cmd === 'git' ? chayThat(k)(cmd, args) : goc.chay(cmd, args)),
+    chay: (cmd, args) => (cmd === 'gh' ? g.gh(args) : cmd === 'git' ? (g.git.push(args), chayThat(k)(cmd, args)) : goc.chay(cmd, args)),
   };
 }
 // Một nhịp của bộ phát lịch của gói `goi`. Trả lỗi nếu nhịp ném, null nếu không.
@@ -834,4 +834,62 @@ test('AC-8 xem', async () => {
 });
 test('AC-8 readme', () => {
   assert.deepEqual(kiemReadme(), []);
+});
+
+// ── Chi phí nhịp — bộ phát lịch hãm lời gọi gh và lần lấy nhánh chính của mục bấm gộp ───────────────────────────────────
+// Không thuộc tiêu chí nào của hợp đồng (không vào rang/chay.sh): sửa chi phí lượt chấm 1 đo được. Một hàng đã ký, PR chỉ
+// đổi `src/a.js` (không chạm vùng cấm, nên không mục nào chặn đường xét lại): bộ nhớ trong tiến trình của bộ phát lịch
+// (khoá theo thư mục đợt) cho `gh pr list --head` tối đa một lần mỗi 60″ và chỉ tính lại vùng cấm khi đầu PR đổi.
+const GH_MOI_NHIP = 'bộ phát lịch gọi gh mỗi nhịp cho hàng đã ký';
+const FETCH_MOI_NHIP = 'bộ phát lịch lấy nhánh chính mỗi nhịp cho cùng đầu PR';
+const goiFetch = (g) => g.git.filter((a) => a[0] === 'fetch');
+async function kiemNhipHam(goi) {
+  const loi = [];
+  const { k, dau } = khoThu({ tep: { 'src/a.js': 'a2\n' } });
+  const dot = dungDot(k);
+  const g = ghGia({ sha: dau() });
+  // 20 nhịp trải đều trên 59″ đồng hồ giả (nhịp đầu ở T, nhịp cuối ở T+59″).
+  for (let i = 0; i < 20; i++) {
+    const e = await nhip(goi, dot, k, g, T + Math.round((i * 59 * 1000) / 19));
+    if (e) loi.push(`nhịp ${i + 1} ném: ${e.message}`);
+  }
+  // Dãy chỉ có hàng `s`: hàng đã ký thì dãy hết hàng kế (`xong`), như AC-5; lời gọi `gh pr list --head` chỉ có ở hàng `ky`.
+  if (!['ky', 'xong'].includes(ttCua(dot)?.day?.[0]?.tien_do)) loi.push(`hạ tầng ca: hàng không ở tiến độ đã ký: ${JSON.stringify(ttCua(dot)?.day)}`);
+  if (goiListHead(g).length === 0) loi.push('hạ tầng ca: nhịp đầu không gọi gh pr list cho hàng đã ký — đường mới không chạy');
+  else if (goiListHead(g).length > 1) loi.push(`${GH_MOI_NHIP}: ${goiListHead(g).length} lời gọi gh pr list trong 59″`);
+  if (goiFetch(g).length !== 1) loi.push(`${goiFetch(g).length > 1 ? FETCH_MOI_NHIP : 'hạ tầng ca: không lần lấy nhánh chính nào'}: ${goiFetch(g).length} lần git fetch trong 59″`);
+  // Thêm 60″, cùng đầu PR: hỏi lại PR mở, không lấy lại nhánh chính.
+  let e = await nhip(goi, dot, k, g, T + 59 * 1000 + P);
+  if (e) loi.push(`nhịp sau 60″ ném: ${e.message}`);
+  if (goiListHead(g).length !== 2) loi.push(`sau 60″: ${goiListHead(g).length} lời gọi gh pr list, chờ 2`);
+  if (goiFetch(g).length !== 1) loi.push(`${FETCH_MOI_NHIP}: sau 60″ cùng đầu PR có ${goiFetch(g).length} lần git fetch, chờ 1`);
+  // Đầu PR đổi rồi thêm 60″: tính lại vùng cấm trên đầu mới.
+  ghi(k, 'src/a.js', 'a3\n');
+  chot(k, 'dau moi');
+  git(k, 'push', '-q', 'origin', 'feat');
+  g.st.sha = dau();
+  e = await nhip(goi, dot, k, g, T + 59 * 1000 + 2 * P);
+  if (e) loi.push(`nhịp đầu mới ném: ${e.message}`);
+  if (goiFetch(g).length !== 2) loi.push(`đầu PR đổi mà không tính lại vùng cấm: ${goiFetch(g).length} lần git fetch, chờ 2`);
+  if (mucCua(dot).length) loi.push('PR không chạm vùng cấm mà hộp quyết định có mục');
+  {
+    // Đối chứng dương, kiêm kiểm bộ nhớ khoá theo thư mục đợt: kho thử mới (thư mục đợt khác), PR chạm vùng cấm, nhịp
+    // đầu ở T+30″ — trong cửa sổ hãm của đợt trên — vẫn có mục ngay.
+    const b = khoThu({ tep: TEP_LUAT });
+    const dotB = dungDot(b.k);
+    const gB = ghGia({ sha: b.dau() });
+    const eB = await nhip(goi, dotB, b.k, gB, T + 30 * 1000);
+    if (eB || mucCua(dotB).length !== 1) loi.push(`đối chứng: PR chạm vùng cấm mà nhịp đầu không có mục (${eB?.message ?? mucCua(dotB).length})`);
+  }
+  return loi;
+}
+test('chi-phi nhip-ham', async () => {
+  assert.deepEqual(await kiemNhipHam(GOI), []);
+});
+test('chi-phi-do bo-nho', async () => {
+  assert.deepEqual(await kiemNhipHam(GOI), [], 'đối chứng dương');
+  const sao = banSaoTiem([['phat-lich.mjs', 'const HAM_BAM_GOP_MS = PHUT_MS;', 'const HAM_BAM_GOP_MS = 0;']]);
+  const loi = await kiemNhipHam(sao);
+  assert.ok(loi.some((l) => l.startsWith(GH_MOI_NHIP)), `chi-phi-do: ${loi.join(' | ')}`);
+  console.log(`  chi-phi-do: ${GH_MOI_NHIP}`);
 });
