@@ -1,0 +1,99 @@
+{
+ "dot": "nhieu-may-buoc-2-1112",
+ "muc_tieu": "Gói Điều phối chạy được khi hai máy và hai đợt cùng làm một kho mà giám sát không phải lách tay: hàng chờ một hàng của máy kia tự vào đợt, khoá chấm cấp máy có hàng chờ, lệnh gộp không chặn vì thứ đã đỏ sẵn trên nhánh chính, PR chỉ người bấm gộp được tự vào hộp quyết định, khuôn luật đợt nói đúng điều gói chạy được — NM1, NM3, NM7, NM8, NM9 gộp vào main",
+ "day": [
+  {
+   "id": "D1",
+   "worktree": "/CHUA-CO-WORKTREE/D1",
+   "link": ""
+  },
+  {
+   "id": "D2",
+   "worktree": "/CHUA-CO-WORKTREE/D2",
+   "link": ""
+  },
+  {
+   "id": "D3",
+   "worktree": "/CHUA-CO-WORKTREE/D3",
+   "link": ""
+  }
+ ],
+ "hang": [
+  {
+   "ma": "NM3",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "khoa-cham-cap-may-co-hang-cho",
+   "day": "D1",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/may.mjs",
+    "plugins/dispatch/scripts/phat-lich.mjs",
+    "tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs",
+    "_acceptance/khoa-cham-cap-may-co-hang-cho/**"
+   ]
+  },
+  {
+   "ma": "NM1",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "hang-cho-hang-may-kia-tu-vao",
+   "day": "D1",
+   "uu_tien": 1,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/lich.mjs",
+    "plugins/dispatch/scripts/phat-lich.mjs",
+    "tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs",
+    "_acceptance/hang-cho-hang-may-kia-tu-vao/**"
+   ]
+  },
+  {
+   "ma": "NM7",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "lenh-gop-khong-chan-vi-do-san",
+   "day": "D2",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/gop.mjs",
+    "plugins/dispatch/scripts/chuyen-gop.mjs",
+    "plugins/dispatch/scripts/hinh-dang.mjs",
+    "plugins/dispatch/scripts/mau/dieu-phoi.config.json",
+    "tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs",
+    "_acceptance/lenh-gop-khong-chan-vi-do-san/**"
+   ]
+  },
+  {
+   "ma": "NM8",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh",
+   "day": "D2",
+   "sau": [
+    "NM1"
+   ],
+   "uu_tien": 1,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/gop.mjs",
+    "plugins/dispatch/scripts/phat-lich.mjs",
+    "plugins/dispatch/scripts/yeu-cau.mjs",
+    "plugins/dispatch/scripts/bang.mjs",
+    "tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs",
+    "_acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/**"
+   ]
+  },
+  {
+   "ma": "NM9",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "khuon-luat-dot-khop-goi",
+   "day": "D3",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/mau/LUAT.md",
+    "tests/dieu-phoi/khuon-luat-dot-khop-goi.test.mjs",
+    "_acceptance/khuon-luat-dot-khop-goi/**"
+   ]
+  }
+ ]
+}
