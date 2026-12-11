@@ -1,15 +1,14 @@
 ---
 schema_version: 2
 feature_slug: pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh
-verdict: REJECT
+verdict: PASS
 failed_evals: []
-reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 3d7ee3a5b986b29519737e173f5a115978987d4b
+verified_commit: 7febd7a85a8dc3ad1c177856deabf1d0fad3fc96
 human_signoff:
-ci_run: 48785338558 3d7ee3a5b986b29519737e173f5a115978987d4b
+ci_run: 48797877873 7febd7a85a8dc3ad1c177856deabf1d0fad3fc96
 ---
 
 # Evidence Report: pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh
@@ -24,7 +23,7 @@ ci_run: 48785338558 3d7ee3a5b986b29519737e173f5a115978987d4b
 | E6 | AC-6 | test | PASS (mang từ vòng 2) |
 | E7 | AC-7 | test | PASS (mang từ vòng 2) |
 | E8 | AC-8 | test | PASS (mang từ vòng 2) |
-| E9 | AC-7 | script | PASS |
+| E9 | AC-7 | script | PASS (mang từ vòng 3) |
 
 ## Evidence
 
@@ -114,57 +113,61 @@ ci_run: 48785338558 3d7ee3a5b986b29519737e173f5a115978987d4b
   baseline: n-a
   verifier: _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/doc-ci-dieu-phoi.sh
   verified_at: 2026-12-11T13:55:33Z
+  carried_from_round: 3
   output: |
-    ci lượt 48785338558 ô 149984115855 (tests · dieu-phoi) trên 3d7ee3a5b986b29519737e173f5a115978987d4b: kết luận success · # pass 1023|# fail 0|# skipped 0|# todo 0 · not ok: 0
+    carry-forward tu round 3 — delta khong cham paths cua eval
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node tests/scripts/kiem-ban-cai.ca.mjs --chi-luot-moc
-  run_id: minted-pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r3
+  run_id: minted-pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r4
   exit_code: 0
-  verified_at: 2026-12-11T13:55:33Z
+  verified_at: 2026-12-11T14:13:48Z
 
 ### Bộ test đọc từ CI
 
-Lượt CI 48785338558 trên 3d7ee3a5b986b29519737e173f5a115978987d4b — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
+Lượt CI 48797877873 trên 7febd7a85a8dc3ad1c177856deabf1d0fad3fc96 — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
 
 - cmd: ci:executors.test.scripts_bash (tests · scripts bash)
-  run_id: ci-48785338558-executors.test.scripts_bash
+  run_id: ci-48797877873-executors.test.scripts_bash
   exit_code: 0
-  verified_at: 2026-12-11T13:58:29.554Z
-- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 5/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 2/7, tests · scripts mjs 1/7, tests · scripts mjs 4/7, tests · scripts mjs 7/7)
-  run_id: ci-48785338558-executors.test.scripts_mjs_1
+  verified_at: 2026-12-11T14:19:35.903Z
+- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 3/7, tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 7/7, tests · scripts mjs 2/7, tests · scripts mjs 6/7, tests · scripts mjs 5/7)
+  run_id: ci-48797877873-executors.test.scripts_mjs_1
   exit_code: 0
-  verified_at: 2026-12-11T13:58:29.554Z
-- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 5/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 2/7, tests · scripts mjs 1/7, tests · scripts mjs 4/7, tests · scripts mjs 7/7)
-  run_id: ci-48785338558-executors.test.scripts_mjs_2
+  verified_at: 2026-12-11T14:19:35.903Z
+- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 3/7, tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 7/7, tests · scripts mjs 2/7, tests · scripts mjs 6/7, tests · scripts mjs 5/7)
+  run_id: ci-48797877873-executors.test.scripts_mjs_2
   exit_code: 0
-  verified_at: 2026-12-11T13:58:29.554Z
-- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 5/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 2/7, tests · scripts mjs 1/7, tests · scripts mjs 4/7, tests · scripts mjs 7/7)
-  run_id: ci-48785338558-executors.test.scripts_mjs_3
+  verified_at: 2026-12-11T14:19:35.903Z
+- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 3/7, tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 7/7, tests · scripts mjs 2/7, tests · scripts mjs 6/7, tests · scripts mjs 5/7)
+  run_id: ci-48797877873-executors.test.scripts_mjs_3
   exit_code: 0
-  verified_at: 2026-12-11T13:58:29.554Z
+  verified_at: 2026-12-11T14:19:35.903Z
 - cmd: ci:executors.test.hooks (tests · hooks + workflows + ban do)
-  run_id: ci-48785338558-executors.test.hooks
+  run_id: ci-48797877873-executors.test.hooks
   exit_code: 0
-  verified_at: 2026-12-11T13:58:29.554Z
+  verified_at: 2026-12-11T14:19:35.903Z
 - cmd: ci:executors.test.plugins_vung_1 (tests · plugins vung 1)
-  run_id: ci-48785338558-executors.test.plugins_vung_1
+  run_id: ci-48797877873-executors.test.plugins_vung_1
   exit_code: 0
-  verified_at: 2026-12-11T13:58:29.554Z
-- khoá executors.test.plugins_vung_2: đỏ — «tests · plugins vung 2» failure
+  verified_at: 2026-12-11T14:19:35.903Z
+- cmd: ci:executors.test.plugins_vung_2 (tests · plugins vung 2)
+  run_id: ci-48797877873-executors.test.plugins_vung_2
+  exit_code: 0
+  verified_at: 2026-12-11T14:19:35.903Z
 - cmd: ci:executors.test.plugins_vung_3 (tests · plugins vung 3)
-  run_id: ci-48785338558-executors.test.plugins_vung_3
+  run_id: ci-48797877873-executors.test.plugins_vung_3
   exit_code: 0
-  verified_at: 2026-12-11T13:58:29.554Z
+  verified_at: 2026-12-11T14:19:35.903Z
 - cmd: ci:executors.test.workflows (tests · hooks + workflows + ban do)
-  run_id: ci-48785338558-executors.test.workflows
+  run_id: ci-48797877873-executors.test.workflows
   exit_code: 0
-  verified_at: 2026-12-11T13:58:29.554Z
+  verified_at: 2026-12-11T14:19:35.903Z
 - cmd: ci:executors.script.product_map (tests · hooks + workflows + ban do)
-  run_id: ci-48785338558-executors.script.product_map
+  run_id: ci-48797877873-executors.script.product_map
   exit_code: 0
-  verified_at: 2026-12-11T13:58:29.554Z
+  verified_at: 2026-12-11T14:19:35.903Z
 
 ## Known limits
 
@@ -172,9 +175,9 @@ Lượt CI 48785338558 trên 3d7ee3a5b986b29519737e173f5a115978987d4b — đọc
 
 ## Analyst
 
-carried tu round 1 — baseline khong do lai round nay
+carried tu round 1 — baseline khong do lai round nay. Moi eval ghi baseline n-a vi round nay khong do. Khong co eval khong-phan-biet nao duoc liet ke: none. Lenh suite xanh o ca hai phia la regression-guard binh thuong.
 
-Baseline khong do: moi eval ghi n-a vi evals.yaml khong doi tu lan baseline cuoi (round 1). Khong co eval khong-phan-biet nao duoc liet ke.
+Judge panels: khong co eval judgment nao trong round nay, khong co panel nao can cham.
 
 ## Variance
 
@@ -182,6 +185,7 @@ none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: baseline do lan dau; evals.yaml chot tu day.
-Round 2: E1–E8 xanh, E9 chua co o CI (PR xung dot voi nhanh chinh) — tra ve cho buoc gop nhanh chinh.
-Round 3: E1–E8 carry-forward tu round 2; E9 doc o CI dieu-phoi tren dung commit da ghim — xanh, verdict PASS.
+Round 1: baseline do lan dau, khong eval nao bi do.
+Round 2: E1–E8 xanh, E9 chua co o CI (PR xung dot voi nhanh chinh).
+Round 3: chin eval xanh nhung phan quyet bi ha vi o CI plugins vung 2 do do the cua chinh ho so chua dung duoc o commit da ghim.
+Round 4: E1–E8 mang tu round 2, E9 mang tu round 3, lenh suite chay lai; phan quyet PASS.
