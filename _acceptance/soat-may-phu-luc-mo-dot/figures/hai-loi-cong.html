@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hỏi-1 — soát máy phụ ở đâu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f5f5f5;
+      --color-ink:    #2d3142;
+      --color-muted:  #4f5d75;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Lora', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 900px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <svg viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <style>
+          .nm { font-family: 'Geist', sans-serif; font-size: 12px; font-weight: 600; fill: #2d3142; }
+          .tx { font-family: 'Geist', sans-serif; font-size: 12px; font-weight: 400; fill: #2d3142; }
+          .sb { font-family: 'Geist', sans-serif; font-size: 10px; font-weight: 400; fill: #636b80; }
+          .mo { font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 400; fill: #636b80; }
+          .ey { font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.14em; fill: #4f5d75; }
+          .ea { font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.14em; fill: #ba4513; }
+          .tt { font-family: 'Instrument Serif', 'Lora', serif; font-size: 28px; font-weight: 400; fill: #2d3142; }
+          .lg { font-family: 'Geist', sans-serif; font-size: 9px; fill: #4f5d75; }
+        </style>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- ===== Tiêu đề (trong hình, để bản PNG mang theo) ===== -->
+      <text x="24" y="28" class="ey">CỔNG PHẠM VI · SOÁT MÁY CHẤM PHỤ LÚC MỞ ĐỢT</text>
+      <text x="24" y="64" class="tt">Hỏi-1 — soát máy phụ ở đâu</text>
+
+      <g transform="translate(0,72)">
+
+      <!-- ===== Trục thời gian của một đợt (vẽ trước) ===== -->
+      <text x="44" y="32" class="ey">MỘT ĐỢT, THEO GIỜ</text>
+      <line x1="196" y1="28" x2="968" y2="28" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+
+      <!-- ===== Bốn mốc ===== -->
+      <text x="284" y="56" class="ey" text-anchor="middle">MỐC 1</text>
+      <text x="284" y="76" class="nm" text-anchor="middle">Lúc mở đợt</text>
+      <text x="284" y="92" class="sb" text-anchor="middle">thẻ khởi tạo</text>
+
+      <text x="484" y="56" class="ey" text-anchor="middle">MỐC 2</text>
+      <text x="484" y="76" class="nm" text-anchor="middle">Lúc nối lại đầy đủ</text>
+      <text x="484" y="92" class="sb" text-anchor="middle">chẩn đoán đợt</text>
+
+      <text x="684" y="56" class="ey" text-anchor="middle">MỐC 3</text>
+      <text x="684" y="76" class="nm" text-anchor="middle">Mỗi lần thức 30′</text>
+      <text x="684" y="92" class="sb" text-anchor="middle">nối lại nhẹ</text>
+
+      <text x="884" y="56" class="ey" text-anchor="middle">MỐC 4</text>
+      <text x="884" y="76" class="nm" text-anchor="middle">Lượt ghim lại đầu tiên</text>
+      <text x="884" y="92" class="sb" text-anchor="middle">gửi sang máy phụ</text>
+
+      <line x1="44" y1="108" x2="972" y2="108" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+
+      <!-- ===== Lối A — máy khuyên (focal) ===== -->
+      <rect x="24" y="124" width="964" height="164" rx="8" fill="#f5f5f5"/>
+      <rect x="24" y="124" width="964" height="164" rx="8" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="44" y="152" class="ea">LỐI A · KHUYẾN NGHỊ</text>
+      <text x="44" y="176" class="nm">Báo lúc mở</text>
+      <text x="44" y="192" class="nm">và lúc nối lại</text>
+
+      <rect x="196" y="140" width="176" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="212" y="168" class="nm">Một dòng vàng trên thẻ</text>
+      <text x="212" y="188" class="sb">nêu đúng điều máy phụ thiếu;</text>
+      <text x="212" y="202" class="sb">đợt vẫn mở</text>
+
+      <rect x="396" y="140" width="176" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="412" y="168" class="nm">Một dòng vàng nữa</text>
+      <text x="412" y="188" class="sb">phiên giám sát nói lại câu ấy</text>
+      <text x="412" y="202" class="sb">cho chủ kho — không hỏi</text>
+
+      <rect x="596" y="140" width="176" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="612" y="168" class="nm">Soát nhưng im</text>
+      <text x="612" y="188" class="sb">vẫn soát mỗi lần thức,</text>
+      <text x="612" y="202" class="sb">không nhắc lại mỗi nửa giờ</text>
+
+      <rect x="796" y="140" width="176" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="812" y="168" class="nm">Chạy ở máy chính</text>
+      <text x="812" y="188" class="sb">như hôm nay — nhưng chủ kho</text>
+      <text x="812" y="202" class="sb">đã biết lý do từ trước</text>
+
+      <line x1="44" y1="244" x2="972" y2="244" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="44" y="268" class="ea">GIÁ</text>
+      <text x="196" y="268" class="tx">Sửa thêm hai lời dặn cho phiên giám sát · mỗi lần thức tốn thêm một lần gọi sang máy phụ (thường dưới 1 giây)</text>
+
+      <!-- ===== Lối B — lối khác ===== -->
+      <rect x="24" y="308" width="964" height="164" rx="8" fill="#f5f5f5"/>
+      <rect x="24" y="308" width="964" height="164" rx="8" fill="#ffffff" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="44" y="336" class="ey">LỐI B · LỐI KHÁC</text>
+      <text x="44" y="360" class="nm">Chỉ báo lúc mở</text>
+
+      <rect x="196" y="324" width="176" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="212" y="352" class="nm">Một dòng vàng trên thẻ</text>
+      <text x="212" y="372" class="sb">giống hệt lối A;</text>
+      <text x="212" y="386" class="sb">đợt vẫn mở</text>
+
+      <rect x="396" y="324" width="176" height="88" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="412" y="352" class="nm">Im — không ai nói</text>
+      <text x="412" y="372" class="sb">máy phụ vẫn hỏng mà</text>
+      <text x="412" y="386" class="sb">lần nối lại không nhắc</text>
+
+      <rect x="596" y="324" width="176" height="88" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="612" y="352" class="nm">Không soát</text>
+      <text x="612" y="372" class="sb">không tốn lần gọi nào</text>
+
+      <rect x="796" y="324" width="176" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="812" y="352" class="nm">Máy phụ hỏng mới lộ</text>
+      <text x="812" y="372" class="sb">lượt đã đẩy sang rồi mới</text>
+      <text x="812" y="386" class="sb">quay về máy chính</text>
+
+      <line x1="44" y1="428" x2="972" y2="428" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="44" y="452" class="ey">GIÁ</text>
+      <text x="196" y="452" class="tx">Rẻ hơn, không sửa lời dặn, không gọi thêm · nhưng trái phần «lúc nối lại» mà ô cơ hội đã quyết</text>
+
+      <!-- ===== Chú giải ===== -->
+      <line x1="24" y1="496" x2="988" y2="496" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="24" y="516" class="ey">CHÚ GIẢI</text>
+
+      <rect x="24" y="532" width="24" height="16" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="56" y="544" class="lg">Lối máy khuyên</text>
+
+      <rect x="168" y="532" width="24" height="16" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="200" y="544" class="lg">Có báo hay có việc xảy ra</text>
+
+      <rect x="352" y="532" width="24" height="16" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="384" y="544" class="lg">Không có gì xảy ra</text>
+
+      <text x="988" y="544" class="mo" text-anchor="end">căn cứ: hợp đồng AC-1 · AC-6 · AC-7 · AC-8 · thiết kế, mục Cách làm</text>
+      </g>
+    </svg>
+  </div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+schema_version: 1
+feature_slug: soat-may-phu-luc-mo-dot
+# Một tệp ca mới (tests/dieu-phoi/soat-may-phu-luc-mo-dot.test.mjs), tên ca mở đầu bằng mã tiêu chí. Mỗi ca dựng trong lượt
+# chạy: một kho git THẬT có thư mục đợt (liên kết dieu-phoi-hien-tai), một «máy phụ» là thư mục tạm có HOME và PATH riêng,
+# và một lệnh `ssh` giả đặt đầu PATH của lệnh dieu-phoi.mjs. Lệnh ssh giả ghi mỗi lần gọi vào một tệp nhật ký rồi chạy đối số
+# cuối (`zsh -lc '<kịch bản>'`) bằng bash với HOME/PATH của máy phụ, qua một `zsh` giả nhận `-lc` — kịch bản soát của vật chạy
+# thật trên hệ tệp thật; chỉ đường mạng là giả. Chế độ «chet» thoát 255 kèm dòng lỗi; chế độ «treo» exec `sleep`. Thẻ và chẩn
+# đoán đọc bằng chính CLI `dieu-phoi.mjs` (the khoi-tao --json · chan-doan --json [--tran-giay n]); trần của thẻ ở AC-7 đo
+# trên chính CLI không cờ (trần mặc định 30″), vì đó là đường của bước 3 lệnh mở đợt. rang/chay.sh AC-n chạy đúng các ca của tiêu chí và
+# ĐÒI từng tên ca có dòng «ok» — mẫu lọc không khớp ca nào thì thoát 1. Mỗi ca «-do» chạy bản sao TRỌN plugins/dispatch bị
+# tiêm đúng một chỗ (bước tiêm ném khi chuỗi gốc vắng, và kiểm tệp đã đổi), sau khi bản sao lành xanh trên cùng đợt, và ghim
+# thông điệp của đúng lỗi được tiêm (hàm kiểm ném lỗi có tên; ca -do đòi đúng thông điệp ấy). Bản gốc vòng của AC-3 dựng bằng
+# git archive 44def674ed7945d7ca60d3c76526ddaa0ac3742e plugins/dispatch (trọn thư mục, sha GHIM đủ 40 ký tự trong tệp ca).
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/soat-may-phu-luc-mo-dot/rang/chay.sh AC-1
+    paths: [plugins/dispatch/scripts/may-phu.mjs, plugins/dispatch/scripts/the.mjs, plugins/dispatch/scripts/chan-doan.mjs, tests/dieu-phoi/soat-may-phu-luc-mo-dot.test.mjs, _acceptance/soat-may-phu-luc-mo-dot/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-1 kho-vang-node-vang" (canh_bao có đúng một phần tử may_phu «Mini M6», thieu
+      ["kho","node"], ly_do một dòng chứa «không vào được kho «<kho>»», «đường tuyệt đối tới bản clone của kho TRÊN máy phụ»,
+      «không có node trong zsh -l»; hoi bằng hoi của cùng đợt không khai máy phụ; chẩn đoán có mục may-phu trạng thái vang mang
+      đúng câu ấy; tập id mục thieu của chẩn đoán BẰNG tập ấy trên cùng đợt khi không khai máy phụ; đối chứng: thư mục kho thật sự vắng trên máy phụ và PATH máy phụ thật sự
+      không có node) và "AC-1-do bo-soat-kho"; «# fail 0». Chiều đỏ: bản sao gói thay dòng soát kho bằng một dòng luôn báo có
+      → hàm kiểm ném «kho vắng mà thẻ không nêu kho».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/soat-may-phu-luc-mo-dot/rang/chay.sh AC-2
+    paths: [plugins/dispatch/scripts/may-phu.mjs, plugins/dispatch/scripts/the.mjs, plugins/dispatch/scripts/chan-doan.mjs, tests/dieu-phoi/soat-may-phu-luc-mo-dot.test.mjs, _acceptance/soat-may-phu-luc-mo-dot/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-2 du-dieu-kien" (kho là bản clone git ở đường chứa dấu cách và nháy đơn; canh_bao không
+      có phần tử may_phu, bằng canh_bao của cùng đợt không khai máy phụ; chẩn đoán có mục may-phu trạng thái du; nhật ký ssh giả
+      có đúng một lần gọi mỗi lệnh, bí danh «mini») và "AC-2-do bo-nhay-kho"; «# fail 0». Chiều đỏ: bản sao gói đưa đường kho
+      vào kịch bản soát không bọc nháy → hàm kiểm ném «máy phụ đủ mà thẻ có dòng cờ vàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/soat-may-phu-luc-mo-dot/rang/chay.sh AC-3
+    paths: [plugins/dispatch/scripts/**, tests/dieu-phoi/soat-may-phu-luc-mo-dot.test.mjs, _acceptance/soat-may-phu-luc-mo-dot/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-3 khong-khai-giu-nguyen" (bản cây và bản gốc vòng 44def674e in the khoi-tao --json và
+      chan-doan --json giống nhau từng byte trên cùng thư mục đợt; nhật ký ssh giả vắng; chân vi phân: the.mjs gốc khác bản
+      cây, không thì ca đỏ «bản gốc vòng trùng bản cây») và "AC-3-do soat-ca-khi-khong-khai"; «# fail 0». Chiều đỏ: bản sao gói
+      cho chẩn đoán luôn thêm mục may-phu kể cả khi không khai → hàm kiểm ném «đợt không khai máy phụ mà đầu ra khác bản gốc».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/soat-may-phu-luc-mo-dot/rang/chay.sh AC-4
+    paths: [plugins/dispatch/scripts/may-phu.mjs, plugins/dispatch/scripts/the.mjs, tests/dieu-phoi/soat-may-phu-luc-mo-dot.test.mjs, _acceptance/soat-may-phu-luc-mo-dot/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-4 kho-khong-phai-git" (thieu ["git"], ly_do chứa «không phải bản clone git»; đối chứng:
+      thư mục kho có mặt và không có .git) và "AC-4-do bo-soat-git"; «# fail 0». Chiều đỏ: bản sao gói thay dòng soát git bằng
+      một dòng luôn báo có → hàm kiểm ném «kho không phải bản clone mà thẻ im».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/soat-may-phu-luc-mo-dot/rang/chay.sh AC-5
+    paths: [plugins/dispatch/scripts/may-phu.mjs, plugins/dispatch/scripts/the.mjs, tests/dieu-phoi/soat-may-phu-luc-mo-dot.test.mjs, _acceptance/soat-may-phu-luc-mo-dot/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-5 thieu-ban-goi" (gói chép vào <tạm>/.claude/plugins/cache/thu/dispatch/<bản>/ và CLI chạy
+      từ đó; thieu ["ban-goi"], ly_do chứa «thiếu bản gói dieu-phoi <bản của plugin.json>» và
+      «~/.claude/plugins/cache/thu/dispatch/<bản>/scripts/dung-cay.mjs»; đối chứng: đặt tệp ấy vào HOME máy phụ thì canh_bao
+      không còn phần tử may_phu) và "AC-5-do doc-duong-may-chinh"; «# fail 0». Chiều đỏ: bản sao gói soát đường tuyệt đối của
+      máy chính thay vì đường theo $HOME của máy phụ → hàm kiểm ném «thiếu bản gói mà thẻ im».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/soat-may-phu-luc-mo-dot/rang/chay.sh AC-6
+    paths: [plugins/dispatch/scripts/may-phu.mjs, plugins/dispatch/scripts/the.mjs, plugins/dispatch/scripts/chan-doan.mjs, tests/dieu-phoi/soat-may-phu-luc-mo-dot.test.mjs, _acceptance/soat-may-phu-luc-mo-dot/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-6 khong-noi-duoc" (ssh giả thoát 255 kèm «ssh: connect to host mini port 22: Connection
+      refused»; thieu ["ket-noi"], ly_do chứa «không nối được qua ssh «mini»» và «Connection refused»; chẩn đoán có mục may-phu
+      vang cùng câu; tập id mục thieu của chẩn đoán BẰNG tập ấy khi không khai máy phụ; tập khoá của thẻ bằng tập khoá của cùng đợt không khai máy phụ) và "AC-6-do chan-doan-chan"; «# fail 0».
+      Chiều đỏ: bản sao gói ghi mục may-phu của chẩn đoán là thieu thay vì vang → hàm kiểm ném «máy phụ hỏng làm chẩn đoán chặn».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/soat-may-phu-luc-mo-dot/rang/chay.sh AC-7
+    paths: [plugins/dispatch/scripts/may-phu.mjs, plugins/dispatch/scripts/the.mjs, plugins/dispatch/scripts/chan-doan.mjs, plugins/dispatch/scripts/dieu-phoi.mjs, tests/dieu-phoi/soat-may-phu-luc-mo-dot.test.mjs, _acceptance/soat-may-phu-luc-mo-dot/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-7 khong-tra-loi" (ssh giả exec sleep 45; (a) chan-doan --json --tran-giay 1 trả về dưới
+      5000 ms, câu chứa «ssh «mini» không trả lời trong 1″»; (b) the khoi-tao --json KHÔNG cờ trả về dưới 40000 ms, canh_bao có
+      phần tử may_phu thieu ["ket-noi"], câu chứa «không trả lời trong 30″»; tập id mục thieu của chẩn đoán BẰNG tập ấy khi
+      không khai máy phụ), "AC-7-do bo-tran" và "AC-7-do cli-khong-tran"; «# fail 0». Chiều đỏ: (1) bản sao gói bỏ trần của
+      lệnh soát → chẩn đoán treo quá 5000 ms, hàm kiểm ném «lệnh soát treo quá trần»; (2) bản sao gói bỏ trần mặc định ở thẻ
+      khởi tạo → CLI thẻ không trả về trong 40000 ms (ca giết nó), hàm kiểm ném «thẻ khởi tạo treo quá trần».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: judgment
+    inputs: [plugins/dispatch/commands/open.md, plugins/dispatch/commands/resume.md, docs/superpowers/specs/2026-12-11-soat-may-phu-luc-mo-dot-design.md, CONTEXT.md]
+    question: >
+      Hai tệp đầu là chỉ dẫn mà phiên giám sát của gói Điều phối đọc khi mở đợt và khi nối lại đợt; tệp thứ ba là thiết kế của
+      vòng (bề mặt: phần tử may_phu trong canh_bao của thẻ khởi tạo, mục may-phu mang trạng thái vang trong chẩn đoán); tệp thứ
+      tư là bảng từ kit (CONTEXT.md, có danh sách _Avoid_ của từng term). Đọc như
+      một phiên giám sát mới: (1) bước 3 của tệp mở đợt có bảo trình phần tử máy phụ của canh_bao bằng đúng câu ly_do, như một
+      dòng thông tin, KHÔNG thêm nó vào câu hỏi cho người; (2) bước 5 của tệp nối lại có bảo nói nguyên văn câu của mục may-phu
+      khi mục mang vang, thành một dòng trong khối báo người, và không coi nó là việc phiên phải làm tiếp hay lý do dừng; (2b)
+      đoạn «Dạng --nhe» của tệp nối lại có nói dạng ấy KHÔNG nói lại câu máy phụ; (3) có
+      chỗ nào trong hai tệp bảo phiên tự sửa khoá may_phu, đánh dấu máy phụ chết, hay chặn đợt vì máy phụ không; (4) có từ nào
+      trong _Avoid_ của CONTEXT.md (tệp thứ tư) hay chi tiết chỉ một kho tiêu thụ mới hiểu không? PASS khi (1)(2)(2b) đạt và (3)(4) không vướng,
+      trích một dòng cho mỗi điều; FAIL nêu điều thiếu và tệp lẽ ra phải nói; UNCERTAIN khi tệp không đọc được.
+    paths: [plugins/dispatch/commands/open.md, plugins/dispatch/commands/resume.md]
+    expected: PASS kèm trích dòng cho từng điều; FAIL nêu điều thiếu
+    evidence_required: [run_id, verdict, rationale, verifier, verified_at]
