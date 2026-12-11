@@ -5,7 +5,7 @@ slug: thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/do-gop.mjs · một tệp ca — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-11-thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
