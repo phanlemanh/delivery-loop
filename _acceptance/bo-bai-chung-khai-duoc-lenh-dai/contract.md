@@ -5,7 +5,7 @@ slug: bo-bai-chung-khai-duoc-lenh-dai
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/feature-loop/workflows/acceptance-verify.js · plugins/feature-loop/scripts/s4-args.mjs · plugins/acceptance-gate/scripts/so-khoa.cjs · GUIDE.md — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-11-bo-bai-chung-khai-duoc-lenh-dai-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
