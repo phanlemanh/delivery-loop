@@ -1,0 +1,118 @@
+schema_version: 1
+feature_slug: khuon-luat-dot-khop-goi
+# Một tệp ca mới (tests/dieu-phoi/khuon-luat-dot-khop-goi.test.mjs), tên ca mở đầu bằng mã tiêu chí («AC-1 …» đo AC-1).
+# Vật được đo là bản luật do CHÍNH hàm ghép của gói phát ra trong lượt chạy (`ghepLuat` của goi-dot.mjs: khuôn của gói +
+# luật riêng do mã sinh) và sách hướng dẫn của gói — không chuỗi viết tay nào đóng vai bản luật. Kho thử do mã sinh trong
+# lượt: origin trần + bản clone (git thật), đợt dựng trong kho thử, chỉ `gh` là giả. `rang/chay.sh AC-n` chạy đúng các ca
+# của tiêu chí và ĐÒI từng tên ca có dòng «ok» — mẫu lọc không khớp ca nào thì thoát 1. Mỗi ca «-do» chạy CHÍNH hàm kiểm
+# trên bản sao TRỌN `plugins/dispatch` bị tiêm, sau khi bản lành xanh, kiểm bước tiêm đã đổi tệp, và ghim thông điệp của
+# đúng lỗi được tiêm. Bản gói ở gốc vòng lấy bằng `git archive <gốc vòng> plugins/dispatch` (trọn thư mục); gốc vòng là
+# sha ghim trong tệp ca (đỉnh nhánh chính lúc mở vòng, 907c91df4) — không lấy được commit ấy thì ca ném «không lấy được
+# bản gói ở gốc vòng <sha>», không xanh suông. Vế «bộ test của kho xanh» của AC-5 KHÔNG có eval riêng: nó là các khoá
+# `feature_loop.suite_keys` mà lượt chấm đọc từ CI trên đúng commit (bộ `tests/dieu-phoi/**` nằm trong các khoá ấy).
+# Luật rút cờ chế độ (E1): trong khối lệnh `gop` của dieu-phoi.mjs, mọi đối số dạng `co[...] === true` hay `co.x === true`
+# là cờ chế độ (cờ bật/tắt chọn lối); cờ mang giá trị (`--slug`, `--phien`, `--cho-ci`, `--loi`) là cờ đi kèm.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/khuon-luat-dot-khop-goi/rang/chay.sh AC-1
+    paths: [plugins/dispatch/scripts/mau/LUAT.md, plugins/dispatch/scripts/dieu-phoi.mjs, plugins/dispatch/scripts/goi-dot.mjs, tests/dieu-phoi/khuon-luat-dot-khop-goi.test.mjs, _acceptance/khuon-luat-dot-khop-goi/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-1 bang-loi-gop" (tập cờ chế độ rút từ lời gọi lệnh gộp trong dieu-phoi.mjs của gói —
+      hôm nay bốn cờ — bằng đúng tập cờ trong bảng của khối LUAT-LOI-GOP ở bản luật phát ra; mỗi cờ đúng một hàng; đúng một
+      hàng không cờ; ngoài khối không dòng nào nêu cờ chế độ của lệnh gộp; bản luật không chứa «hai lệnh trên»; mọi cờ
+      `--…` trong ô «Lệnh» của từng hàng là cờ mà khối lệnh `gop` của dieu-phoi.mjs có đọc) và bốn ca đỏ
+      "AC-1-do bo-hang" · "AC-1-do nhac-hai-cho" · "AC-1-do ma-them-co" · "AC-1-do o-lenh-co-la"; «# fail 0». Chiều đỏ: bản sao gói bỏ hàng
+      --ngoai-hang → thông điệp «lối --ngoai-hang chưa có hàng»; bản sao chép một dòng nêu --theo-quyen ra ngoài khối →
+      «--theo-quyen được nhắc ngoài bảng»; bản sao thêm cờ thứ năm vào lời gọi lệnh gộp → «lối --<cờ mới> chưa có hàng»;
+      bản sao đổi `--phien` trong ô «Lệnh» của hàng ngoài hàng thành một cờ lệnh không đọc → «ô Lệnh nêu cờ lệnh gộp
+      không nhận».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/khuon-luat-dot-khop-goi/rang/chay.sh AC-2
+    paths: [plugins/dispatch/scripts/mau/LUAT.md, plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/thu-tu-gop.mjs, plugins/dispatch/scripts/uy-quyen.mjs, tests/dieu-phoi/khuon-luat-dot-khop-goi.test.mjs, _acceptance/khuon-luat-dot-khop-goi/rang/**]
+    expected: >
+      exit 0; «# fail 0»; TAP có dòng «ok» cho các ca dưới. Ma trận viết trước, 2 loại kho thử × 5 lệnh = 10 ô, mỗi ô một
+      phép khẳng định, chạy chính hàm gộp và hàm xếp thứ tự của gói (ô tự gộp bật, giám sát đúng vai, PR CI xanh, hàng có
+      hồ sơ đã ký trên đầu PR, dãy giữ khoá merge ở lối của dãy, dãy có đơn merge ở lệnh xếp thứ tự).
+      "AC-2 kho-chua-co-ban-uy-quyen" — kho thử KHÔNG có governance/delegation.yaml ở origin/main: (1) lối của dãy mã 0 và
+      gh giả nhận một lời gọi `pr merge`; (2) lối ngoài hàng mã 0 và một lời gọi `pr merge`; (3) xem quyết định: không lời
+      gọi `pr merge`, lý do không nêu bản uỷ quyền; (4) lối theo quyền mã 1, lý do chứa «kho không có
+      governance/delegation.yaml», không lời gọi `pr merge`; (5) lệnh xếp thứ tự bị chặn, lý do chứa «kho không có
+      governance/delegation.yaml». Tập lối bị chặn VÌ bản uỷ quyền = đúng tập hàng bảng ghi «chặn»; đoạn «Kho chưa có bản
+      uỷ quyền» của bản luật nêu lệnh xếp thứ tự chặn.
+      "AC-2 doi-chung-co-ban-uy-quyen" — kho thử có bản uỷ quyền nhận merge và merge-order: (6) dãy mã 0; (7) ngoài hàng
+      mã 0; (8) xem: không `pr merge`; (9) theo quyền mã 0 và một lời gọi `pr merge`; (10) xếp thứ tự được ghi (tệp thứ tự
+      mang đúng danh sách). Không ô nào mang lý do bản uỷ quyền.
+      "AC-2 o-tu-gop-tat" — kho chưa có bản uỷ quyền, ô tự gộp TẮT: lối của dãy và lối ngoài hàng đều không gộp, lý do
+      nêu tự gộp; bản luật có câu «ô tắt thì bấm gộp là của người».
+      Hai ca đỏ "AC-2-do bang-noi-sai" · "AC-2-do ma-doi-ban-uy-quyen": bản sao đổi ô của --theo-quyen thành «chạy» →
+      «bảng ghi chạy mà mã chặn vì bản uỷ quyền: --theo-quyen»; bản sao mã đòi bản uỷ quyền ở lối ngoài hàng → «bảng ghi
+      chạy mà mã chặn vì bản uỷ quyền: --ngoai-hang».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/khuon-luat-dot-khop-goi/rang/chay.sh AC-3
+    paths: [plugins/dispatch/scripts/mau/LUAT.md, plugins/dispatch/scripts/goi-dot.mjs, plugins/dispatch/scripts/lich.mjs, plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/khuon-luat-dot-khop-goi.test.mjs, _acceptance/khuon-luat-dot-khop-goi/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-3 khong-tro-muc-trong" (ở bản luật phát ra: mọi tên đặt trong «…» khớp đầu một
+      tiêu đề mục thì thân mục ấy khác rỗng; có ít nhất một câu trỏ như vậy; dòng nêu mã thoát 4 của lệnh gộp chứa
+      «Thứ tự gộp khi tranh chấp»; thân mục ấy nêu khoá merge và «thoát 4»), "AC-3 thu-tu-mac-dinh" (chính hàm xếp hàng
+      của gói nhận bốn đơn merge do mã sinh — hai đơn khác mốc, hai đơn cùng mốc khác giờ xin, đưa vào theo thứ tự đảo —
+      trả thứ tự mốc trước rồi giờ xin, khớp câu «theo mốc của hàng, cùng mốc thì theo giờ xin» có trong thân mục),
+      "AC-3 thoat-4-giu-khoa" (kho thử có nhánh chính đã tiến sau base của PR: lối của dãy thoát 4, lý do chứa «gộp nhánh
+      chính vào nhánh», và khoá merge của dãy còn nguyên sau lệnh — khớp câu «khoá merge vẫn của dãy» trong thân mục) và
+      ba ca đỏ "AC-3-do muc-trong" · "AC-3-do thu-tu-doi" · "AC-3-do nha-khoa-khi-thoat-4"; «# fail 0». Chiều đỏ: bản sao
+      xoá thân mục → «mục «Thứ tự gộp khi tranh chấp» được trỏ tới mà trống»; bản sao hàm xếp hàng bỏ mốc khỏi khoá xếp →
+      «thứ tự mặc định của mã khác câu trong luật»; bản sao lệnh gộp nhả khoá khi thoát 4 → «thoát 4 mà khoá merge không
+      còn».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/khuon-luat-dot-khop-goi/rang/chay.sh AC-4
+    paths: [plugins/dispatch/scripts/mau/LUAT.md, plugins/dispatch/README.md, plugins/dispatch/scripts/hinh-dang.mjs, plugins/dispatch/scripts/dieu-phoi.mjs, tests/dieu-phoi/khuon-luat-dot-khop-goi.test.mjs, _acceptance/khuon-luat-dot-khop-goi/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-4 ba-buoc-hai-tep" (khối BAT-KHOA-BA-BUOC có ở khuôn luật và ở sách hướng dẫn của
+      gói, thân hai khối giống nhau từng chữ; đúng ba dòng đánh số; bước 1 nêu nâng lõi và lệnh `chay`, bước 2 nêu mở lại
+      phiên dãy và lịch 30 phút, bước 3 nêu thêm khoá vào dieu-phoi.config.json; khối có câu «Làm ngược» và chữ «lời
+      dặn»), "AC-4 tien-de-khoa-la" (chính bộ đọc cấu hình của gói đọc một cấu hình hợp lệ thì qua, thêm một khoá nó
+      không biết thì ném lỗi chứa «khoá lạ»), "AC-4 chay-nang-loi" (đợt do mã sinh có `loi/` chép từ bản gói ở gốc vòng
+      kèm PHIEN-BAN.json mang một số bản giả và một tệp đánh dấu trong `loi/`; bộ phát lịch không chạy; chạy chính bước
+      chép lõi mà lệnh `chay` của cây đang chấm dùng → PHIEN-BAN.json mang số bản của gói đang chấm, tệp đánh dấu không
+      còn, và `loi/hinh-dang.mjs` bằng từng byte tệp của gói đang chấm) và bốn ca đỏ "AC-4-do dao-buoc" ·
+      "AC-4-do hai-ban-lech" · "AC-4-do tien-de-doi" · "AC-4-do chay-giu-loi-cu"; «# fail 0». Chiều đỏ: bản sao
+      đảo bước 1 và bước 3 ở cả hai tệp → «bước 1 không phải nâng lõi»; bản sao sửa một chữ ở sách hướng dẫn → «hai bản
+      của đoạn ba bước lệch nhau»; bản sao bộ đọc thôi ném khoá lạ → «tiền đề đã đổi: bộ đọc cấu hình nhận khoá lạ»; bản
+      sao bước chép lõi giữ thư mục `loi/` đã có → «lệnh chay không nâng lõi».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/khuon-luat-dot-khop-goi/rang/chay.sh AC-5
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/thu-tu-gop.mjs, plugins/dispatch/scripts/uy-quyen.mjs, tests/dieu-phoi/khuon-luat-dot-khop-goi.test.mjs, _acceptance/khuon-luat-dot-khop-goi/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-5 chieu-im" (trên hai loại kho thử của AC-2, bản gói ở cây đang chấm và bản gói ở
+      gốc vòng — lấy trọn thư mục bằng git archive ở sha ghim 907c91df4 — cho cùng mã thoát và cùng lý do, so bằng nhau
+      từng chữ, ở cả 10 ô của ma trận AC-2 (2 loại kho × lối của dãy, lối ngoài hàng, xem quyết định, lối theo quyền,
+      lệnh xếp thứ tự); mỗi ô của bản gốc vòng phải ra đúng mã ma trận AC-2 đã ghim, nên hai lần hỏng giống nhau không
+      xanh được) và "AC-5-do ma-doi-ly-do"; «# fail 0». Chiều
+      đỏ: bản sao mã đổi câu lý do chặn của lối theo quyền → «lối --theo-quyen khác bản gốc vòng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-2
+    executor: judgment
+    inputs: [plugins/dispatch/scripts/mau/LUAT.md]
+    question: >
+      Chỉ đọc tệp khuôn luật này. Một phiên giám sát ở một kho CHƯA có bản uỷ quyền (không có governance/delegation.yaml),
+      chủ kho đã bật ô tự gộp, cần gộp (a) PR của một hàng đã qua cổng và (b) một PR ngoài hàng. Từ mục «Quyền của giám
+      sát» và mục «Thứ tự gộp khi tranh chấp» của tệp, phiên ấy có biết được — không phải hỏi lại chủ kho — ai gộp PR
+      nào, bằng lệnh nào, lệnh nào sẽ chặn ở kho của mình, thứ tự gộp theo gì, và chủ kho phải làm gì nếu muốn giao thêm
+      quyền không? PASS khi cả năm điều đọc được từ tệp và không câu nào trong tệp cấm một lối mà bảng lối gộp cho phép;
+      FAIL khi thiếu một điều hoặc có hai câu trái nhau; nêu câu trích.
+    expected: PASS
+    evidence_required: [run_id, verdict, judges, rationale]

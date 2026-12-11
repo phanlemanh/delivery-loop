@@ -1,0 +1,28 @@
+{
+  "feature_plain": "Giám sát mở đợt bằng bản luật mới sẽ đọc được đúng điều gói chạy được: ai gộp bằng lối nào, ở kho chưa có bản uỷ quyền thì sao, khi gộp vướng thì làm gì, và nâng gói giữa đợt theo ba bước nào.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ có một bảng duy nhất liệt kê mọi lối gộp của gói, mỗi lối một hàng, không câu nào khác trong luật nhắc lại lối ấy."},
+    {"id": "AC-3", "p": "Sẽ có nội dung ở mục «Thứ tự gộp khi tranh chấp»: khoá gộp cấp theo mốc rồi theo giờ xin, gộp vướng thì làm gì, và dãy vẫn giữ khoá trong lúc ấy — câu báo gộp vướng trỏ đúng tới mục này."},
+    {"id": "AC-4", "p": "Sẽ có cùng một đoạn ở luật và sách hướng dẫn, dặn ba bước theo thứ tự: nâng lõi đợt, mở lại các phiên dãy và lịch 30 phút, rồi mới thêm khoá mới — kèm câu nói làm ngược thì đợt kẹt ra sao."}
+  ],
+  "wont_do": [
+    {"id": "AC-2", "p": "Chặn đúng những lối bảng ghi «chặn» ở kho chưa có bản uỷ quyền, không chặn thêm lối nào — và luật nói bằng lời: hàng do dãy gộp, PR ngoài hàng do giám sát gộp khi ô tự gộp bật, chủ kho muốn giao thêm thì viết bản uỷ quyền."},
+    {"id": "AC-5", "p": "Sẽ KHÔNG đổi hành vi lệnh nào: mọi lối gộp cho cùng kết quả và cùng lý do như bản gói trước vòng, bộ thử của kho xanh trên CI."},
+    {"id": "OOS-1", "p": "KHÔNG làm phép kiểm máy «phiên còn chạy gói cũ» — việc ấy thuộc hàng NM4; ở đây chỉ là lời dặn."},
+    {"id": "OOS-2", "p": "KHÔNG sửa mã nào của gói Điều phối — không thêm khoá, không thêm cờ."},
+    {"id": "OOS-3", "p": "KHÔNG đổi luật của đợt đang chạy hay gói đợt của các kho; chỉ đợt mở sau bản vá nhận khuôn mới."},
+    {"id": "OOS-4", "p": "KHÔNG sửa hướng dẫn chung của kit hay tài liệu của gói khác."},
+    {"id": "OOS-5", "p": "KHÔNG đổi số phiên bản, nhật ký phát hành, hay ghim lại hồ sơ cũ."}
+  ],
+  "scope_plain": "Việc chỉ sửa chữ ở khuôn luật và sách hướng dẫn của gói; mọi thứ dưới đây cố ý để ngoài.",
+  "coverage_plain": [
+    {"i": 0, "p": "Không quét thêm chỗ lệch: bốn chỗ cần sửa đã được bản phạm vi gọi tên từng chỗ; đổi lại, nếu khuôn luật còn chỗ lệch thứ năm thì vòng này không bắt được."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Vế «bộ thử của kho vẫn xanh» chưa có phép đo, và bản gói trước vòng để so chưa ghim ở đâu — đã sửa: đọc vế ấy từ CI ở đúng commit chấm; bản trước vòng ghim mã commit, lấy không được thì báo lỗi có tên."},
+    {"i": 1, "p": "Phép đo kho chưa có bản uỷ quyền chỉ khẳng định «không bị chặn», có thể xanh khi lệnh dừng vì lý do khác — đã sửa: viết trước bảng 10 ô (2 loại kho × 5 lối), mỗi ô ghim kết quả mong đợi."},
+    {"i": 2, "p": "Thứ tự gộp mặc định chỉ được đo bằng chữ có mặt, không đo trên bộ xếp lịch thật — đã sửa: thêm ca chạy chính bộ xếp lịch, và ca kiểm dãy vẫn giữ khoá khi gộp vướng."},
+    {"i": 3, "p": "Bước một «nâng lõi đợt» chưa được đo, và câu «làm ngược thì sao» không có phép kiểm — đã sửa: thêm ca kiểm lệnh chạy lại thật sự chép lõi mới, và đòi có câu «Làm ngược»."},
+    {"i": 4, "p": "Cột «Lệnh» của bảng có thể ghi một cờ lệnh gộp không nhận, và ca ô tự gộp tắt chưa có — đã sửa: kiểm mọi cờ trong cột ấy, thêm ca ô tự gộp tắt. Không làm: chạy từng hàng qua dòng lệnh thật, vì phép đo sẽ nặng hơn chính việc sửa chữ."}
+  ]
+}

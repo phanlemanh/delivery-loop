@@ -165,6 +165,22 @@ thấy chữ ấy. Tài khoản mới cũng quá ngưỡng báo trước (khuyê
   nhánh chính vào nhánh của PR; `dem` in `ky_den_gop` (trung vị, lớn nhất, theo hàng; hàng gộp squash vào
   `chua_do`), `gop_vao_nhanh`, `ghim_lai_sau_ky` (lượt ghim lại được cấp sau giờ ký) và `gop` (lối của lệnh gộp).
 
+### Thêm khoá của bản gói mới vào đợt đang chạy
+
+<!-- <<<BAT-KHOA-BA-BUOC -->
+Thêm khoá cấu hình của một bản gói mới vào `dieu-phoi.config.json` của đợt đang chạy — làm đủ ba bước, đúng thứ tự:
+
+1. Nâng lõi của đợt: nâng gói, dừng bộ phát lịch (`dung`), rồi chạy lại `chay` — lệnh chép lõi của gói đang cài vào
+   `loi/` của đợt.
+2. Mở lại mọi phiên dãy và dựng lại lịch 30 phút trên gói mới; dãy đang dở lượt chấm thì chờ lượt ấy xong rồi mới mở.
+3. Rồi mới thêm khoá của bản mới vào `dieu-phoi.config.json` của đợt.
+
+Làm ngược — thêm khoá trước khi nâng lõi — thì lõi cũ gặp khoá lạ: nhịp không cấp lượt, không duyệt yêu cầu nào, cho tới
+khi khoá được gỡ hoặc lõi được nâng. Khoá mà bản cũ đã biết thì thêm lúc nào cũng được. Bước 2 là lời dặn: phiên mở từ
+trước được báo là vẫn chạy bộ chặn của gói cũ (giám sát một đợt ở kho tiêu thụ, 10/12); gói chưa có phép kiểm nào tự thấy
+điều ấy.
+<!-- BAT-KHOA-BA-BUOC>>> -->
+
 ## Chặn S4 và việc chờ người
 
 - **Việc nền ngoài dãy giữ khoá** — ví dụ kiểm chéo đêm của kho xin khoá `s4` với phiên riêng (không phải mã một
