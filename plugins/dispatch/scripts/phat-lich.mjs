@@ -12,7 +12,7 @@ import { dauXinTruoc, docChuMay, ghiDauCho, giuMay, goDauCho, khoaMayPhu, nhaMay
 import { docMayPhu, songMayPhu, tenMayChinh } from './may-phu.mjs';
 import { xetHanMucNhip } from './han-muc.mjs';
 import { buocBanGiao } from './ban-giao.mjs';
-import { docNhomKeHoach } from './nguon-hang.mjs';
+import { docNhomKeHoach, timHangLoTrinh } from './nguon-hang.mjs';
 import { capLuot, chonHangKe, dauHangGop, hanGiaHan, KHE_PHU, xetGhimDauHang, xetHanThue } from './lich.mjs';
 import { bangQuyet } from './the.mjs';
 import { coThuMucSong, NGUONG_SONG_MS, nhipMoiNhatCua } from './song.mjs';
@@ -427,6 +427,73 @@ function tienDoCua(hangViec, cfg, io) {
   return td;
 }
 
+// Hồ sơ hang-cho-hang-may-kia-tu-vao (NM1): «sau» trỏ hàng NGOÀI đợt — tra tiến độ trên nhánh chính bằng cùng phép đọc
+// của hàng trong đợt (`daGopTrenNhanhChinh`). Trả Map<tham chiếu, 'gop' | 'chua'>; vắng khỏi bảng = không có ở đâu (cờ
+// vàng như cũ). Thứ tự tra: slug có hồ sơ trên nhánh chính → mã mà ĐÚNG MỘT ô trên nhánh chính mang `lo_trinh_ma` (phủ
+// mọi lộ trình của kho) → mã trong lộ trình nguồn hàng của đợt. Ô quyết kill/park hay đã lưu kho → vắng (hàng trên sẽ
+// không gộp; giữ cờ cho giám sát thấy). Không tham chiếu ngoài nào → không lệnh nào chạy, bảng rỗng: đợt không khai «sau»
+// ra ngoài không đổi byte. Tham chiếu ngoài mẫu mã/slug không bao giờ vào đối số git.
+const MAU_THAM_CHIEU = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+const oDaDong = (text) => /^decision:\s*(kill|park)\s*(#.*)?$/m.test(text) || /^stage:\s*archived\s*(#.*)?$/m.test(text);
+export function tienDoNgoai(hangViec, cfg, io, tienDo) {
+  const trongDot = new Set(hangViec.hang.flatMap((h) => [h.ma, h.slug].filter((x) => typeof x === 'string')));
+  const thamChieu = new Set();
+  for (const h of hangViec.hang) {
+    if (tienDo.get(h.slug) === 'gop') continue;
+    for (const ref of h.sau ?? []) {
+      if (typeof ref !== 'string') continue;
+      if (!trongDot.has(ref)) thamChieu.add(ref);
+    }
+  }
+  const ra = new Map();
+  if (thamChieu.size === 0) return ra;
+  const coLoTrinh = Array.isArray(cfg.nguon_hang) && typeof cfg.goc_kho === 'string';
+  const nc = `origin/${cfg.nhanh_chinh}`;
+  const doc = (p) => {
+    try {
+      return io.chay('git', ['show', `${nc}:${p}`]);
+    } catch {
+      return null;
+    }
+  };
+  // 'gop' | 'chua' | null (hàng đã đóng) | undefined (không có hồ sơ nào trên nhánh chính).
+  const traSlug = (slug) => {
+    const hd = doc(`_acceptance/${slug}/contract.md`);
+    if (daGopTrenNhanhChinh(hd)) return 'gop';
+    const o = doc(`_acceptance/${slug}/opportunity.md`);
+    if (typeof o === 'string' && oDaDong(o)) return null;
+    return hd !== null || o !== null ? 'chua' : undefined;
+  };
+  const slugTheoO = (ma) => {
+    let out = '';
+    try {
+      out = io.chay('git', ['grep', '-l', '-E', `^lo_trinh_ma:[[:space:]]*${ma.replace(/\./g, '\\.')}[[:space:]]*(#.*)?$`, nc, '--', '_acceptance/*/opportunity.md']);
+    } catch {
+      return null;
+    }
+    const ung = [...new Set(String(out).split('\n').map((d) => d.match(/:_acceptance\/([^/]+)\/opportunity\.md$/)?.[1]).filter(Boolean))];
+    return ung.length === 1 ? ung[0] : null;
+  };
+  const traMot = (ref) => {
+    if (!MAU_THAM_CHIEU.test(ref)) return null;
+    const s = traSlug(ref);
+    if (s !== undefined) return s;
+    const quaO = slugTheoO(ref);
+    if (quaO) return traSlug(quaO) ?? null;
+    const lt = coLoTrinh ? timHangLoTrinh(cfg.goc_kho, cfg.nguon_hang, ref) : null;
+    if (lt?.slug) {
+      const s2 = traSlug(lt.slug);
+      return s2 === undefined ? 'chua' : s2;
+    }
+    return null;
+  };
+  for (const ref of thamChieu) {
+    const td = traMot(ref);
+    if (td) ra.set(ref, td);
+  }
+  return ra;
+}
+
 // Sự kiện cho lệnh đếm (T14): một `hang-gop` khi một hàng lần đầu sang gộp, một `cho-nguoi` khi một tệp
 // chờ người mới xuất hiện. Sổ đánh dấu nằm trong trang-thai.json; đợt nâng từ bộ phát lịch cũ (đã có
 // trang-thai mà chưa có sổ) nạp im lặng những gì đang có, để lần nâng không đếm vống.
@@ -509,7 +576,7 @@ function baoKhoaKhongNhip(thuMuc, cu, nowMs) {
 // trùng một hàng của đợt → ghi `sau` (themSau, một sự kiện `doi-ke-hoach`); trùng PR ngoài đợt → giữ hàng, một sự
 // kiện `trung-tep` mỗi cặp hàng–nhánh; hàng giao đi mà không khai vùng tệp → một sự kiện `ranh-gioi-vang` mỗi hàng;
 // không dò được PR → một sự kiện `trung-tep-mu` mỗi lỗi, lịch vẫn so phần hàng của đợt. Sổ đánh dấu ở trang-thai.json.
-function capNhatHangKe(thuMuc, hangViec, tienDo, gocKho = null, bo = null, cu = {}) {
+function capNhatHangKe(thuMuc, hangViec, tienDo, gocKho = null, bo = null, cu = {}, ngoai = null) {
   const ketQua = [];
   const quyet = gocKho ? bangQuyet(gocKho, hangViec) : null;
   const keCua = new Map();
@@ -531,7 +598,7 @@ function capNhatHangKe(thuMuc, hangViec, tienDo, gocKho = null, bo = null, cu = 
       }
     : null;
   for (const day of hangViec.day) {
-    const ke = chonHangKe(hangViec, day.id, tienDo, quyet, trung);
+    const ke = chonHangKe(hangViec, day.id, tienDo, quyet, trung, ngoai);
     if (ke.hang) keCua.set(day.id, ke.hang);
     else keCua.delete(day.id);
     for (const b of ke.trung ?? []) {
@@ -591,6 +658,7 @@ export async function motNhip(thuMuc, io) {
   const bo = boNhanhMo(io, cfg, hangViec, cu.nhanh_mo ?? null, nowMs);
   const daBao = apGiaHan(thuMuc, nowMs, xuLyYeuCau(thuMuc, cfg, hangViec, io, cu, nowMs, bo));
   const tienDo = tienDoCua(hangViec, cfg, io);
+  const ngoai = tienDoNgoai(hangViec, cfg, io, tienDo);
   const dangGiu = xuLyKhoa(thuMuc, cfg, nowMs, slugVuaGop(cu, tienDo));
   dongLuotDaXong(thuMuc, dangGiu, { kho, nowMs });
   const dk = docPha(thuMuc);
@@ -613,7 +681,7 @@ export async function motNhip(thuMuc, io) {
     if (!thieuChoCu.has(h.khoa)) ghiSuKien(thuMuc, { loai: 'thieu-cho', phien: h.phien, don: h.loai, ly_do: h.cho, can_phan: false });
   }
   const chuaHieuChuan = LOAI_NANG.filter((loai) => nhuCau({ kho, loai, cfg, so: soDo }).nguon === 'chua');
-  const { day, so: soTrung } = capNhatHangKe(thuMuc, hangViec, tienDo, dk.nguon_goi ? cfg.goc_kho : null, bo, cu);
+  const { day, so: soTrung } = capNhatHangKe(thuMuc, hangViec, tienDo, dk.nguon_goi ? cfg.goc_kho : null, bo, cu, ngoai);
   const lienKetCua = new Map(hangViec.day.map((d) => [d.id, d.link]));
   const choNguoi = [
     ...docThuMucJson(thuMuc, 'cho-nguoi').map(({ phien, loai, tin, luc }) => ({ phien, loai, tin, luc, link: lienKetCua.get(phien) })),

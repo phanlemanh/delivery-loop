@@ -122,7 +122,10 @@ export function hanGiaHan({ hanCu, nowMs, phut }) {
 // `trung` (hồ sơ ky-den-gop, hạng C): hàm hàng → {trung: [...]} (`xetTrungTep`). Hàng sẵn sàng mà trùng tệp với việc
 // đang dở ở chỗ khác thì bị bỏ qua; hàng sau nó không trùng thì được giao. Trả `trung` liệt các hàng đã bỏ qua để bộ
 // phát lịch ghi phụ thuộc `sau`; mọi hàng sẵn sàng đều trùng → `cho: 'trung-tep'`. Vắng hàm thì như cũ.
-export function chonHangKe(hangViec, phien, tienDo, quyet = null, trung = null) {
+// `ngoai` (hồ sơ hang-cho-hang-may-kia-tu-vao): bảng tham chiếu «sau» KHÔNG khớp hàng nào trong đợt → 'gop' | 'chua',
+// do `tienDoNgoai` của bộ phát lịch đọc trên nhánh chính. Hàng trong đợt thắng khi trùng tên; tham chiếu vắng khỏi bảng là
+// «không có ở đâu» (cờ vàng như cũ). Vắng bảng (mọi lời gọi cũ) thì như trước.
+export function chonHangKe(hangViec, phien, tienDo, quyet = null, trung = null, ngoai = null) {
   // Dãy được cho nghỉ (§4.6 «Cho P4 nghỉ») không nhận hàng kế nào.
   if (hangViec.day?.find((d) => d.id === phien)?.nghi === true) return { hang: null, cho: 'nghi' };
   const cua = hangViec.hang.filter((h) => h.day === phien);
@@ -136,9 +139,9 @@ export function chonHangKe(hangViec, phien, tienDo, quyet = null, trung = null) 
   const duPhuThuoc = (h) =>
     (h.sau ?? []).every((ma) => {
       const truoc = hangTruoc(ma);
-      return truoc !== undefined && tienDo.get(truoc.slug) === 'gop';
+      return truoc !== undefined ? tienDo.get(truoc.slug) === 'gop' : ngoai?.get(ma) === 'gop';
     });
-  const sauKhongCo = cua.filter(chua).flatMap((h) => (h.sau ?? []).filter((ma) => hangTruoc(ma) === undefined).map((ma) => `${h.slug}→${ma}`));
+  const sauKhongCo = cua.filter(chua).flatMap((h) => (h.sau ?? []).filter((ma) => hangTruoc(ma) === undefined && !ngoai?.has(ma)).map((ma) => `${h.slug}→${ma}`));
   const coThe = cua.filter((h) => chua(h) && duPhuThuoc(h));
   const sanSang = coThe.filter((h) => quyetCua(h) === 'da-quyet').sort((a, b) => (a.uu_tien ?? 99) - (b.uu_tien ?? 99));
   const boQua = [];
