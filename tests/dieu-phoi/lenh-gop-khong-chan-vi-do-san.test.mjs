@@ -75,8 +75,8 @@ function layBan(sha) {
 // Origin trần + bản clone ở main (mang bản uỷ quyền nhận merge, cho lối theo quyền). Nhánh PR `feat` (PR 7) đổi một tệp
 // và mang hồ sơ s đã ký. `tienMain`: nhánh chính tiến thêm một commit không trùng tệp với PR (lối gộp nhanh).
 // `chuyen`: thêm hai nhánh PR 1 và 2, mỗi nhánh một hồ sơ đã ký (chuyến gộp).
-const hopDong = (slug) => `---\nslug: ${slug}\nstatus: ${DA_KY}\nrisk_tier: T2\n---\n\n# Hợp đồng\n`;
-function khoThu({ tienMain = false, chuyen = false } = {}) {
+const hopDong = (slug, st = DA_KY) => `---\nslug: ${slug}\nstatus: ${st}\nrisk_tier: T2\n---\n\n# Hợp đồng\n`;
+function khoThu({ tienMain = false, chuyen = false, chuaKy = [] } = {}) {
   const goc = tam('nm7-kho-');
   const origin = path.join(goc, 'origin.git');
   git(goc, 'init', '-q', '--bare', '-b', 'main', origin);
@@ -93,7 +93,7 @@ function khoThu({ tienMain = false, chuyen = false } = {}) {
   for (const [n, ten, tep, slug] of nhanh) {
     git(k, 'checkout', '-q', '-b', ten, 'main');
     ghi(k, tep, `${ten}\n`);
-    ghi(k, `_acceptance/${slug}/contract.md`, hopDong(slug));
+    ghi(k, `_acceptance/${slug}/contract.md`, hopDong(slug, chuaKy.includes(slug) ? 'approved' : DA_KY));
     chot(k, `pr ${n}`);
     git(k, 'push', '-q', 'origin', ten);
     sha[n] = git(k, 'rev-parse', 'HEAD');
@@ -474,6 +474,27 @@ test('AC-5 dong-gop', async () => {
 test('AC-5 khong-tha', async () => {
   assert.deepEqual(await kiemKhongThaKhoa(GOI), []);
 });
+// Lần xét tha qua bước CI mà rốt cuộc KHÔNG gộp được (nhánh chưa chứa đỉnh, lối nhanh tắt → lối cũ): dòng `gop` không mang
+// dấu tha, để «số dòng gop mang tha_o» bằng đúng số lần lệnh đi lối tha tới cuối (vòng 4, phát hiện vòng 3 trong AC-5).
+async function kiemThaMaKhongGop(gocGoi) {
+  const loi = [];
+  const { k, sha, dinh } = khoThu({ tienMain: true });
+  for (const lv of ['day', 'xet']) {
+    const d = dungDot(k, { cfg: { gop_tha_o_do_san: true } });
+    const io = ghGia(k, { 7: { sha: sha[7], rollup: rollupCua(PR_GOC) } }, { gql: gqlDung(7, sha[7], dinh, PR_GOC, DINH_GOC) });
+    const { kq, ma, nem } = await LOI_VAO[lv](gocGoi, k, io);
+    if (nem) { loi.push(`[${lv}] ném: ${nem}`); continue; }
+    if (kq.duong !== 'cu' || ma !== 4) { loi.push(`[${lv}] hạ tầng ca: chờ lối cũ mã 4, được ${kq.duong} mã ${ma} (${kq.ly_do})`); continue; }
+    if (goiGql(io).length !== 1) loi.push(`[${lv}] hạ tầng ca: bước CI không xét tha (${goiGql(io).length} lời gọi graphql)`);
+    const e = dongCuoi(d, 'gop');
+    if (!e) { loi.push(`[${lv}] không có dòng gop`); continue; }
+    if (MOI.some((x) => x in e) || MOI.some((x) => x in kq)) loi.push(`[${lv}] không gộp mà dòng gop mang dấu tha: ${JSON.stringify(e)}`);
+  }
+  return loi;
+}
+test('AC-5 tha-ma-khong-gop', async () => {
+  assert.deepEqual(await kiemThaMaKhongGop(GOI), []);
+});
 test('AC-5-do bo-ghi-tha', async () => {
   assert.deepEqual(await kiemDongGop(GOI), [], 'đối chứng dương');
   const sao = banSao(['scripts/gop.mjs', "ly_do: kq.ly_do, ...vetTha(kq), ...(kq.trung ? { trung: kq.trung.slice(0, 20) } : {}) });", "ly_do: kq.ly_do, ...(kq.trung ? { trung: kq.trung.slice(0, 20) } : {}) });"]);
@@ -516,6 +537,28 @@ async function kiemChuyenDoiChung(gocGoi) {
   if (tat.e && 'tha_o' in tat.e) loi.push('khoá tắt mà dòng chuyen mang tha_o');
   return loi;
 }
+// PR tha được ở bước CI mà bị gạt ra `ngoai` ở bước sau (hồ sơ chưa ký): dòng `chuyen` không nêu nó trong `tha_o`.
+async function kiemChuyenThaMaNgoai(gocGoi) {
+  const loi = [];
+  const { k, sha, dinh } = khoThu({ chuyen: true, chuaKy: ['h1'] });
+  const d = dungDot(k, { cfg: { ...CFG_CHUYEN, gop_tha_o_do_san: true } });
+  const pr1 = [GATE, o('lint', 'do')];
+  const io = ghGia(k, { 1: { sha: sha[1], ten: 'pr-1', rollup: rollupCua(pr1) }, 2: { sha: sha[2], ten: 'pr-2', rollup: rollupCua([GATE]) } }, { gql: gqlDung(1, sha[1], dinh, pr1, [o('gate', 'xanh'), o('lint', 'do')]) });
+  const { chuyen } = await nap(gocGoi, 'chuyen-gop.mjs');
+  let kq;
+  try { kq = chuyen(k, '1,2', { io, ngay: true, now: '2026-12-11T12:00:00Z' }); } catch (e) { return [`ném: ${e.message}`]; }
+  const n1 = (kq.ngoai ?? []).find((x) => x.pr === 1);
+  if (!n1 || !String(n1.ly_do).includes('chưa ký')) loi.push(`hạ tầng ca: PR 1 không bị gạt vì hồ sơ chưa ký: ${JSON.stringify(kq.ngoai)}`);
+  if (goiGql(io).length !== 1) loi.push(`hạ tầng ca: PR 1 không qua bước xét tha (${goiGql(io).length} lời gọi graphql)`);
+  const e = dongCuoi(d, 'chuyen');
+  if (!e) loi.push('không có dòng chuyen');
+  else if ('tha_o' in e) loi.push(`PR bị gạt ra ngoài mà dòng chuyen vẫn nêu nó trong tha_o: ${JSON.stringify(e.tha_o)}`);
+  if ('tha_o' in kq) loi.push(`kết quả chuyến mang tha_o của PR bị gạt: ${JSON.stringify(kq.tha_o)}`);
+  return loi;
+}
+test('AC-6 tha-ma-ngoai-chuyen', async () => {
+  assert.deepEqual(await kiemChuyenThaMaNgoai(GOI), []);
+});
 test('AC-6 chuyen-tha', async () => {
   assert.deepEqual(await kiemChuyen(GOI), []);
 });
