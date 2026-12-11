@@ -11,6 +11,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GB, GOI, banSaoTiem, dungDot, hangMoi, inMaTran, nap, suKien, taoIo, tam } from './loi/suc-khoe-chung.mjs';
+import { DA_THONG } from '../../plugins/dispatch/scripts/phat-lich.mjs';
+// Trạng thái «người đã ký» lấy từ chính danh sách đã-thông của bộ phát lịch — một nguồn với bên đọc.
+const DA_KY = DA_THONG[0];
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BAN_GOC = '7a55b5921'; // đỉnh nhánh chính lúc mở vòng — bản gói «trước vòng» của AC-3, AC-4, AC-5
@@ -145,7 +148,7 @@ const dongHangKeTho = (d, id = 'P2') =>
 // ---------- AC-1 ----------
 const GIAO = 'hàng sau trỏ hàng ngoài đợt đã thông mà không được giao';
 const HANG_AC1 = [
-  { hang: 'a', sau: ['ngoai-a'], main: hopDong('ngoai-a', 'signed-off') },
+  { hang: 'a', sau: ['ngoai-a'], main: hopDong('ngoai-a', DA_KY) },
   { hang: 'b', sau: ['ngoai-b'], main: hopDong('ngoai-b', 'machine-cleared') },
   { hang: 'c', sau: ['ngoai-c'], main: hopDong('ngoai-c', 'draft', 'T1') },
   { hang: 'd', sau: ['LT1'], main: hopDong('lt1-viec', 'machine-cleared') },
@@ -364,7 +367,7 @@ async function kiemAC5(goi) {
   const hang = [];
   const loi = trung ? ['bản gốc vòng trùng bản cây'] : [];
   for (const r of HANG_AC5) {
-    const d = dotMoi(goc, { sauB: ['ngoai-a'], main: hopDong('ngoai-a', 'signed-off'), tuGoi: r.tuGoi, nguonHang: r.nguonHang, gocKho: r.gocKho });
+    const d = dotMoi(goc, { sauB: ['ngoai-a'], main: hopDong('ngoai-a', DA_KY), tuGoi: r.tuGoi, nguonHang: r.nguonHang, gocKho: r.gocKho });
     const e1 = await nhip(d, T, goc);
     const t1 = e1 ? null : tiep(d);
     const cuCho = !e1 && t1.hang === null && JSON.stringify(t1.sau_khong_co) === JSON.stringify(['b→ngoai-a']);
@@ -393,10 +396,10 @@ test('AC-5-do doi-nguon-hang', async () => {
 // ---------- AC-6 ----------
 const TRUNG_TEN = 'tham chiếu trùng tên lấy hồ sơ ngoài đợt thay vì hàng trong đợt';
 const HANG_AC6 = [
-  { hang: 'a', sau: ['a', 'ngoai-a'], main: hopDong('ngoai-a', 'signed-off'), giao: false, co: null },
+  { hang: 'a', sau: ['a', 'ngoai-a'], main: hopDong('ngoai-a', DA_KY), giao: false, co: null },
   { hang: 'b', sau: ['a', 'ngoai-chua'], main: { ...hopDong('a', 'machine-cleared'), ...hopDong('ngoai-chua', 'approved') }, giao: false, co: null },
-  { hang: 'c', sau: ['a', 'ngoai-a'], main: { ...hopDong('a', 'machine-cleared'), ...hopDong('ngoai-a', 'signed-off') }, giao: true, co: null },
-  { hang: 'd', sau: ['ngoai-a', 'ZZ7'], main: hopDong('ngoai-a', 'signed-off'), giao: false, co: ['b→ZZ7'] },
+  { hang: 'c', sau: ['a', 'ngoai-a'], main: { ...hopDong('a', 'machine-cleared'), ...hopDong('ngoai-a', DA_KY) }, giao: true, co: null },
+  { hang: 'd', sau: ['ngoai-a', 'ZZ7'], main: hopDong('ngoai-a', DA_KY), giao: false, co: ['b→ZZ7'] },
   { hang: 'e', sau: ['X1'], hangA: { ma: 'X1' }, main: { ...oCo('khac-x1', { ma: 'X1' }), ...hopDong('khac-x1', 'machine-cleared') }, giao: false, co: null },
 ];
 async function kiemAC6(goi) {
