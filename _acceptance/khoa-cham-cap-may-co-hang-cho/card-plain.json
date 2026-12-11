@@ -1,0 +1,36 @@
+{
+  "feature_plain": "Hai đợt cùng chạy trên một máy thì lượt chấm đi theo thứ tự ai xin trước: đợt vừa chấm xong không còn nhả rồi lấy lại ngay khoá chấm trong khi đợt kia đã chờ từ sớm hơn.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ để lại một dấu «đang chờ, xin lúc mấy giờ» khi một đợt muốn chấm mà đợt khác đang giữ khoá chấm của máy, và ghi đúng một dòng «bắt đầu chờ» vào sổ của đợt ấy."},
+    {"id": "AC-3", "p": "Sẽ cho đợt đang giữ khoá lấy lại ngay khi đơn kế của nó xin SỚM hơn đợt đang chờ; hai đơn cùng giờ thì đúng một bên đi trước, không bao giờ cả hai cùng nhường."},
+    {"id": "AC-4", "p": "Sẽ giữ nguyên từng byte hành vi khi máy chỉ có một đợt — so với bản gói lúc mở vòng."},
+    {"id": "AC-6", "p": "Sẽ bỏ qua dấu chờ của đợt đã chết (thư mục mất, đợt đã đóng, hơn 60 giây không ai ghi lại) hay của tệp dấu hỏng, và tự gỡ dấu khi đợt thôi chờ (rút đơn, tạm dừng, giảm tải, chờ hạn mức) để đợt kia được chấm ngay."},
+    {"id": "AC-7", "p": "Sẽ cho người đọc sổ đợt tính được mỗi quãng chờ khoá máy dài bao lâu và đợt nào đã nhường mấy lần, kể cả khi một đợt chờ hai lần."}
+  ],
+  "wont_do": [
+    {"id": "AC-2", "p": "Sẽ KHÔNG để đợt vừa nhả khoá lấy lại ngay khi đơn kế của nó xin muộn hơn đợt đang chờ — nó nhường, đợt chờ chấm ở nhịp kế, rồi mới tới lượt nó."},
+    {"id": "AC-5", "p": "Sẽ KHÔNG làm hỏng đợt chạy bản gói cũ trên cùng máy: đợt cũ vẫn chạy được như trước (nó chưa biết nhường — giới hạn đã khai), đợt mới vẫn để dấu chờ đúng."},
+    {"id": "OOS-1", "p": "Không làm hàng chờ cho khoá của máy chấm phụ — chưa có số đo nào cho thấy chờ ở đó."},
+    {"id": "OOS-2", "p": "Không đổi chữ trên bảng đợt khi đợt đang nhường — phần đó thuộc hàng khác (NM8)."},
+    {"id": "OOS-3", "p": "Không gỡ dấu chờ ở lệnh đóng đợt — luật dấu chết đã tự bỏ qua nó."},
+    {"id": "OOS-4", "p": "Không thêm lệnh đếm quãng chờ cho báo cáo đợt — sổ đã đủ để đếm tay."},
+    {"id": "OOS-5", "p": "Không làm «chia lượt đều» hay «đơn ngắn đi trước» — bản phạm vi đã chọn thứ tự theo giờ xin."},
+    {"id": "OOS-6", "p": "Không đổi số phiên bản, không ghim lại hồ sơ cũ — theo luật đợt."}
+  ],
+  "scope_plain": "Ngoài vòng này:",
+  "coverage_plain": [
+    {"i": 0, "p": "Độ phủ dựng bằng ma trận viết trước, từ mã khoá máy và bộ phát lịch đang có, cùng số đo chờ 344 phút của đợt trước."},
+    {"i": 3, "p": "Chân ngành: khoá công bằng theo vé (thuật toán tiệm bánh của Lamport) — vé theo thứ tự xin, hoà thì so một khoá cố định; chỗ hỏng kinh điển là vé của bên đã chết, phủ ở AC-3 (hoà) và AC-6 (dấu chết)."},
+    {"i": 4, "p": "Và hợp đồng thuê có nhịp sống (lease của Chubby / etcd): dấu chờ chỉ tính khi chủ của nó còn ghi lại trong 60 giây (AC-6)."},
+    {"i": 6, "p": "Trục chính: khoá máy đang ở đâu lúc đợt xét đơn, nhân với dấu chờ của đợt kia so với đơn của mình."},
+    {"i": 19, "p": "Bảng có 15 ô, 10 ô có nghĩa, ô nào có nghĩa cũng trỏ được một tiêu chí hoặc một nhánh mã đã đo."},
+    {"i": 20, "p": "Để lại: ba đợt trở lên cùng máy (luật so từng cặp nên phủ theo cấu trúc), khoá máy chấm phụ, hai đợt cùng xin lần đầu trong một nhịp."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Phép so «như bản cũ» lấy bản gốc theo nhánh chính, nên sau khi gộp nó sẽ so bản mới với chính nó mà vẫn xanh — đã ghim bản gốc vào một commit cố định và thêm chốt: bản gốc phải khác bản mới."},
+    {"i": 1, "p": "Thiếu ca đợt đang chờ hạn mức đặt lại: dấu chờ của nó còn thì đợt kia nhường mãi — đã thêm ca này và đo luôn việc đợt kia được chấm ở nhịp kế."},
+    {"i": 2, "p": "Thiết kế hứa «tệp dấu hỏng thì bỏ qua» mà không có tiêu chí — tệp ghi dở có thể làm chết cả đợt; đã thêm ba ca tệp hỏng và một bản phá thử."},
+    {"i": 3, "p": "Câu «vòng này bỏ được ca chờ 344 phút» chưa nói đợt kia còn bao nhiêu đơn xin trước — đã ghi rõ số đó chưa đo, kèm chặn trên theo cấu trúc."},
+    {"i": 4, "p": "Đường đo mới chỉ đo một quãng chờ — đã kéo thành hai quãng của cùng một đợt và thêm bản phá thử «chỉ ghi lần đầu»."}
+  ]
+}
