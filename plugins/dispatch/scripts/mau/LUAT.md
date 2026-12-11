@@ -85,7 +85,7 @@ nói lý do. `<thư mục đợt>` là đường trong lời ghi danh của chip
   — máy đã ghi phụ thuộc `sau`, chờ nhịp sau; không tự mở hàng.
 - Gộp (khi đợt cho tự gộp): giữ khoá `merge` rồi `node <thư mục đợt>/loi/dieu-phoi.mjs gop <số PR>`. Thoát 0 = đã gộp
   và khoá `merge` đã tự nhả (không cần `nha merge`) ·
-  4 = gộp nhánh chính vào nhánh và chờ CI theo «Thứ tự gộp» dưới, rồi chạy lại · 1 = chặn, báo giám sát. Khoá
+  4 = làm theo mục «Thứ tự gộp khi tranh chấp» dưới (giữ khoá `merge`), rồi chạy lại · 1 = chặn, báo giám sát. Khoá
   `gop_khong_chay_lai_ci` của `dieu-phoi.config.json` (vắng = tắt): bật thì PR không trùng tệp với commit vào nhánh
   chính từ base của CI được gộp ngay, không chạy lại CI — lưới là CI trên nhánh chính sau gộp; CI ấy đỏ thì báo giám
   sát ngay.
@@ -158,18 +158,63 @@ Kho có `governance/delegation.yaml` ở nhánh chính thì giám sát làm mộ
 viết một lần; máy đọc nó ở đỉnh nhánh chính mỗi lần dùng, không đọc cây làm việc hay nhánh PR. Mỗi lần dùng quyền máy ghi
 TRƯỚC một dòng `dung-quyen` (tên quyền, việc, đường đảo) vào sổ sự kiện của đợt. Tên quyền trong tệp và trong sổ là tiếng
 Anh (`delegated: [merge, merge-order]`); nói với chủ kho bằng nghĩa tiếng Việt, tên trong ngoặc.
-- Gộp PR theo quyền (`merge`, chỉ khi chủ kho bật quyền tự merge ở thẻ khởi tạo):
-  `node <thư mục đợt>/loi/dieu-phoi.mjs gop <số PR> --slug <slug> --theo-quyen --phien <mã giám sát>` — qua đúng các phép
-  kiểm gộp của dãy (chữ ký, CI xanh trên đúng commit); PR chạm `.github/workflows/`, `governance/` hay luật sản phẩm thì
-  bấm gộp là của người.
+<!-- <<<LUAT-LOI-GOP -->
+Mỗi lối gộp của gói có đúng một hàng trong bảng dưới; đây là chỗ duy nhất của bản luật nêu cờ của lệnh gộp. `gop` trong
+cột «Lệnh» là `node <thư mục đợt>/loi/dieu-phoi.mjs gop`.
+
+| Lối | Ai gọi | Lệnh | Kho chưa có bản uỷ quyền |
+|---|---|---|---|
+| Hàng của dãy | dãy đang giữ khoá `merge` | `gop <số PR>` | chạy |
+| Hàng đã qua cổng, giám sát gộp thay dãy (`merge`) | giám sát | `gop <số PR> --slug <slug> --theo-quyen --phien <mã giám sát>` | chặn |
+| PR ngoài hàng (gói đợt, hạt giống, ô Cổng Đáng) | giám sát | `gop <số PR> --ngoai-hang --phien <mã giám sát>` | chạy |
+| Vòng chạy ngoài đợt, theo lời gộp trong câu ký | phiên của vòng | `gop <số PR> --theo-loi --slug <slug>` | không dùng trong đợt |
+| Xem quyết định, không gộp | ai cũng được | `gop <số PR> --slug <slug> --xet` | chạy |
+
+- Gộp thay dãy chỉ khi chủ kho bật ô tự gộp ở thẻ khởi tạo và bản uỷ quyền nhận `merge`; lối này qua đúng các phép kiểm
+  gộp của dãy (chữ ký, CI xanh trên đúng commit).
+- Gộp PR ngoài hàng: kho có bản uỷ quyền thì bản ấy phải nhận `merge`; kho chưa có thì ô tự gộp là lời cho phép, máy ghi
+  dòng `dung-quyen` với căn cứ `o-tu-gop`.
+- Hai lối của giám sát: PR chạm `.github/workflows/`, `governance/` hay luật sản phẩm thì bấm gộp là của người.
 - Xếp lại thứ tự gộp (`merge-order`): `node <thư mục đợt>/loi/dieu-phoi.mjs thu-tu-gop <dãy,dãy,…> --phien <mã giám
   sát>` — danh sách phải gồm đúng các dãy đang chờ gộp.
-- Giám sát không gộp hay xếp thứ tự bằng cách nào khác hai lệnh trên.
+
+**Kho chưa có bản uỷ quyền** (không có `governance/delegation.yaml` ở nhánh chính):
+- hàng do dãy gộp bằng lối của dãy; PR ngoài hàng do giám sát gộp bằng lối ngoài hàng — cả hai đòi chủ kho bật ô tự gộp
+  ở thẻ khởi tạo; ô tắt thì bấm gộp là của người;
+- lối gộp thay dãy và lệnh `thu-tu-gop` chặn, vì hai việc ấy cần bản uỷ quyền nhận quyền tương ứng;
+- thứ tự gộp theo mặc định ở mục «Thứ tự gộp khi tranh chấp»;
+- chủ kho muốn giao thêm thì viết `governance/delegation.yaml` ở nhánh chính; máy không viết tệp ấy.
+
+Giám sát không gộp hay xếp thứ tự bằng cách nào khác các lệnh của mục này.
+<!-- LUAT-LOI-GOP>>> -->
 - Vẫn hỏi chủ kho: chuyển hàng (`reassign-row`), mở dãy (`open-lane`), phán quyết chung (`shared-ruling`), lộ trình
   (`roadmap`), dọn phiên (`session`). Không bao giờ thuộc quyền nào (vùng cấm):
   chữ ký ở cổng, cắt bản, xoá nhánh còn commit chưa gộp, đẩy lên kho khác, đổi cài đặt GitHub, `.github/workflows/`,
   `governance/`, luật sản phẩm, phạm vi, luật và bản uỷ quyền của chính đợt.
 
 ## Thứ tự gộp khi tranh chấp
+
+- Thứ tự mặc định: bộ phát lịch cấp khoá `merge` cho từng dãy một; đơn xếp theo mốc của hàng, cùng mốc thì theo giờ
+  xin. Giám sát xếp lại bằng `thu-tu-gop` khi kho có bản uỷ quyền nhận `merge-order`. Luật riêng của đợt ghi khác thì
+  theo luật riêng.
+- Lệnh gộp thoát 4: dòng lệnh in nói vì sao (nhánh chính đã tiến và trùng tệp, PR xung đột, CI chưa xong). Làm đúng điều
+  dòng ấy bảo — thường là gộp nhánh chính vào nhánh, đẩy, chờ CI xanh trên đầu nhánh mới — rồi chạy lại lệnh gộp. Khoá
+  `merge` vẫn của dãy trong lúc ấy: thoát 4 không nhả khoá, đừng nhả rồi xin lại; chờ lâu quá hạn thuê thì xin `gia-han`.
+
+## Thêm khoá của bản gói mới vào đợt đang chạy
+
+<!-- <<<BAT-KHOA-BA-BUOC -->
+Thêm khoá cấu hình của một bản gói mới vào `dieu-phoi.config.json` của đợt đang chạy — làm đủ ba bước, đúng thứ tự:
+
+1. Nâng lõi của đợt: nâng gói, dừng bộ phát lịch (`dung`), rồi chạy lại `chay` — lệnh chép lõi của gói đang cài vào
+   `loi/` của đợt.
+2. Mở lại mọi phiên dãy và dựng lại lịch 30 phút trên gói mới; dãy đang dở lượt chấm thì chờ lượt ấy xong rồi mới mở.
+3. Rồi mới thêm khoá của bản mới vào `dieu-phoi.config.json` của đợt.
+
+Làm ngược — thêm khoá trước khi nâng lõi — thì lõi cũ gặp khoá lạ: nhịp không cấp lượt, không duyệt yêu cầu nào, cho tới
+khi khoá được gỡ hoặc lõi được nâng. Khoá mà bản cũ đã biết thì thêm lúc nào cũng được. Bước 2 là lời dặn: phiên mở từ
+trước được báo là vẫn chạy bộ chặn của gói cũ (giám sát một đợt ở kho tiêu thụ, 10/12); gói chưa có phép kiểm nào tự thấy
+điều ấy.
+<!-- BAT-KHOA-BA-BUOC>>> -->
 
 ## Nhật ký

@@ -7,13 +7,13 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>3 việc"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>4 việc"]
+  GD --> B["Sắp mở vòng<br/>3 việc"]
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>180 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>85 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>86 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
 
@@ -32,7 +32,6 @@ flowchart TD
 
 - Trong một đợt Điều phối – Thợ, hàng khai «sau» trỏ tới một hàng không thuộc đợt được bộ phát lịch giao ngay khi hàng kia đã vào nhánh chính của kho, không cần giám sát thêm tay; «sau» trỏ tới mã không có ở đâu thì vẫn chờ kèm cờ vàng như trước (`hang-cho-hang-may-kia-tu-vao`)
 - Trên một máy chạy nhiều đợt Điều phối – Thợ, đợt xin khoá chấm cấp máy mà chưa được thì để lại dấu chờ mang giờ xin, và đợt vừa nhả chỉ lấy lại khoá khi đơn kế của nó xin sớm hơn mọi dấu chờ — không đợt nào chờ quá một lượt của đợt kia (`khoa-cham-cap-may-co-hang-cho`)
-- Khuôn luật đợt của gói Điều phối nói đúng điều gói chạy được: mỗi lối gộp có đúng một chỗ nhắc, kho chưa có bản uỷ quyền biết ai gộp gì, không câu nào trỏ tới mục trống, và có một đoạn dặn đủ ba bước khi thêm khoá của bản mới vào cấu hình đang chạy: nâng lõi, mở lại các phiên dãy và lịch trên gói mới, rồi mới thêm khoá (`khuon-luat-dot-khop-goi`)
 - Trong một đợt Điều phối – Thợ, PR đã ký mà chỉ người được bấm gộp (chạm tệp CI, thư mục quyền, luật sản phẩm) sinh đúng một mục chờ người trên bảng của đợt, kèm tệp chạm vùng cấm và lệnh bấm gộp soạn sẵn, và mục ấy tự gỡ khi PR đã vào nhánh chính (`pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh`)
 
 ## Đang làm
@@ -85,6 +84,7 @@ flowchart TD
 - Khung đợt mở bằng định vị và đếm đủ mọi câu đang chờ chủ kho — chủ kho ngủ dậy hay đổi máy đọc một khung là biết đợt đang ở đâu và đang chờ mình điều gì (`khung-dot-dinh-vi`)
 - Bước chấm khuôn đọc đúng bản đồ thật của kho đã khai — ngoại lệ dạng danh sách được miễn, tệp dựng qua lớp trình bày đã khai được tính là theo khuôn, lời nhắc chỗ đặt glob nói đúng chỗ (`khuon-doc-ban-do-that`)
 - Kit chấm vật theo bản đồ khuôn của kho bằng một bộ đọc dùng chung mà luật lint của kho cũng gọi được — màn ngoài khuôn bị trả lại, gọi đúng tệp và khối; kho không khai bản đồ thì không đổi gì (`khuon-loi`)
+- Khuôn luật đợt của gói Điều phối nói đúng điều gói chạy được — mỗi lối gộp một chỗ nhắc, kho chưa có bản uỷ quyền biết ai gộp gì, không câu nào trỏ tới mục trống, và một đoạn dặn đủ ba bước khi thêm khoá của bản mới vào đợt đang chạy (`khuon-luat-dot-khop-goi`)
 - Kiểm bản cài sau thẻ phân biệt lệch mã với lệch chỉ ở tệp không chạy, chỉ lệnh lấy thẻ khi bản clone thiếu thẻ, và in cho mỗi bản ghi cây phụ lệch số một lối sửa chạy được (`kiem-ban-cai-loi-sua-chay-duoc`)
 - Mỗi bản kit vừa cắt được cài đúng tag vào một kho giả lập sạch và chạy thử một vòng chạm (tác tử chấm, thẻ cổng, lưới trước-gộp, gói dieu-phoi) trước khi phát tới kho thật; bản cài thiếu thư mục gói hay khác tag thì đỏ (`kiem-ban-cai-sau-phat-hanh`)
 - làn máy sống qua bộ phân loại — lệnh kiểm cố định của kho thôi phải xin phép từng lần (A) + nghi thức biết đường thoái hoá tuần tự khi fan-out nghẽn (B) (`lan-may-song-qua-bo-phan-loai`)
