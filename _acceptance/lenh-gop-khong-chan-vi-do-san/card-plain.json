@@ -1,0 +1,27 @@
+{
+  "feature_plain": "Kho nào bật khoá thì một PR đã ký không còn bị lệnh gộp bắt chờ chỉ vì một ô kiểm không bắt buộc vốn đang đỏ sẵn trên nhánh chính, và lối gộp nhanh chỉ dừng vì những luồng kho đã khai là lưới; mỗi lần tha để lại một dòng nêu tên ô hay luồng. Kho không bật thì không đổi gì.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ gộp PR khi ô bắt buộc xanh và mọi ô đỏ đều là ô không bắt buộc đang đỏ thật cùng tên ở đỉnh nhánh chính, nói rõ đã tha ô nào — và đọc đúng câu trả lời thật của GitHub (mẫu chụp một lần)."},
+    {"id": "AC-2", "p": "Sẽ vẫn bắt chờ khi ô đỏ là ô bắt buộc, khi nhánh chính không đỏ ô ấy, khi ô ở nhánh chính chưa chạy xong, khi ô bị huỷ hay hết giờ (chỉ thất bại thật mới được tha), hay khi PR còn ô đang chạy — mười hai trường hợp viết sẵn, mỗi trường hợp nói rõ vì sao."},
+    {"id": "AC-3", "p": "Sẽ không tha gì khi không đọc được bảng kiểm từ GitHub — bảy kiểu hỏng viết sẵn, lệnh nói rõ kiểu nào."},
+    {"id": "AC-4", "p": "Sẽ cho lối gộp nhanh đi tiếp khi luồng đỏ ở nhánh chính nằm ngoài danh sách lưới kho đã khai, và quay về lối cũ khi luồng lưới đỏ hoặc không có lượt nào (gõ sai tên luồng không thành lối nhanh không lưới)."},
+    {"id": "AC-5", "p": "Sẽ ghi vào sổ sự kiện của đợt, ở cả bốn lối gộp, tên ô được tha cùng số PR và hai commit đã so — đủ để đối chiếu ngược về sau; lần không tha gì ghi y như trước."},
+    {"id": "AC-6", "p": "Sẽ cho chuyến gộp nhiều PR nhận cả PR có ô đỏ sẵn, ghi PR nào được tha ô nào; ô bắt buộc đỏ vẫn bị gạt ra như trước."},
+    {"id": "AC-7", "p": "Sẽ giữ nguyên từng chi tiết hành vi cũ ở kho không bật khoá — so 28 trường hợp với bản trước vòng; lối gộp theo lời ký ngoài đợt không tha gì."},
+    {"id": "AC-8", "p": "Sẽ nhận hai khoá mới trong cấu hình đợt, từ chối giá trị sai kèm tên khoá, vẫn đọc cấu hình cũ, và ghi hai khoá vào sổ khoá, bảng khoá của sách hướng dẫn và README của gói."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "Không tha ở lối gộp theo lời ký chạy ngoài đợt — lối ấy không có cấu hình đợt để bật khoá."},
+    {"id": "OOS-2", "p": "Không so từng bài thử bên trong một ô và không đặt trần tuổi cho nợ đỏ (Hỏi-2)."},
+    {"id": "OOS-3", "p": "Không thêm lệnh đếm riêng số lần tha — đếm thẳng trên sổ sự kiện."},
+    {"id": "OOS-4", "p": "Không sửa khuôn luật đợt và lời dặn nâng lõi trước khi bật khoá — việc của hàng NM9."},
+    {"id": "OOS-5", "p": "Không lùi về các commit trước tìm lượt gần nhất của ô khi đỉnh nhánh chính chưa có ô ấy."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Bản nháp cho lối gộp nhanh đi tiếp khi một luồng lưới không có lượt ở nhánh chính — gõ sai tên luồng là mất lưới mà không ai hay. Đã đổi sang chiều an toàn: luồng lưới vắng thì về lối cũ; bỏ dấu đánh dấu cũ; thêm ca phá thử."},
+    {"i": 1, "p": "Bản nháp không nói kết cục nào của ô kiểm tính là «đỏ»: ô bị huỷ hay hết giờ ở nhánh chính có thể bị hiểu là đỏ sẵn và tha một lỗi thật của PR. Đã ghi bảng kết cục — chỉ thất bại thật mới được tha — và thêm năm trường hợp chặn cùng một ca phá thử."},
+    {"i": 2, "p": "Câu trả lời giả của GitHub viết tay theo bộ đọc, chưa từng chạm GitHub thật, và không kiểm lệnh hỏi đúng commit. Đã ghim bằng một mẫu thật chụp một lần, cho câu trả lời giả chỉ đỏ khi hỏi đúng PR và đúng commit, thêm ba kiểu hỏng, và khai giới hạn kèm ngưỡng chụp lại."},
+    {"i": 3, "p": "Ngưỡng «một lỗi thật lọt qua ô được tha» không có gì đếm, mà khuyến nghị lại dựa vào con số không của nó. Đã nói thẳng trên câu Hỏi-2: lần lọt chỉ lộ khi nợ đỏ được trả; sổ sự kiện nay ghi đủ PR và hai commit để đối chiếu ngược. Câu vẫn chờ chủ kho."},
+    {"i": 4, "p": "Phép so «không đổi gì khi khoá tắt» bỏ sót ba lối gộp và chỉ đòi «nhiều hơn 0» trường hợp. Đã viết ma trận 28 trường hợp phủ đủ bốn lối, bản cũ luôn chạy khoá tắt, kèm khẳng định bản cũ đúng là bản trước."}
+  ]
+}
