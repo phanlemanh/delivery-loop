@@ -79,8 +79,11 @@ function sinhArgs(d, { round = 1, co = [], ban = { s4: S4, ag: AG } } = {}) {
   const text = coTep ? readFileSync(out, 'utf8') : '';
   return { status: r.status, text, args: coTep ? JSON.parse(text) : null, stderr: String(r.stderr || ''), coTep };
 }
-// Dòng stderr có ở `a` mà không có ở `b` (đếm theo bội số).
-function dongThem(a, b) {
+// Dòng stderr có ở `a` mà không có ở `b` (đếm theo bội số). Đường tệp args mỗi lần chạy một khác (dòng «đã sinh <tệp>»)
+// nên thay bằng cùng một nhãn trước khi so.
+function dongThem(a0, b0) {
+  const chuan = t => t.split(TMP).join('<TMP>').replace(/<TMP>\/args-\w+\.json/g, '<ARGS>');
+  const a = chuan(a0), b = chuan(b0);
   const con = new Map();
   for (const l of b.split('\n')) con.set(l, (con.get(l) || 0) + 1);
   const them = [];
@@ -540,7 +543,7 @@ if (chon('AC-9')) {
   const so = readFileSync(path.join(AG, 'scripts', 'so-khoa.cjs'), 'utf8');
   const guide = readFileSync(path.join(KIT, 'GUIDE.md'), 'utf8');
   const nSo = soLan(so, `kb('${KHOA}'`);
-  const nBang = guide.split('\n').filter(l => l.startsWith('|') && l.includes(`\`${KHOA.replace('feature_loop.', '')}\``)).length;
+  const nBang = guide.split('\n').filter(l => l.startsWith('|') && l.includes(`\`${KHOA}\``)).length;
   check('AC-9 so-khoa-mot-dong', nSo === 1 && nBang >= 1, `sổ ${nSo} dòng · bảng GUIDE ${nBang} hàng`);
 }
 
