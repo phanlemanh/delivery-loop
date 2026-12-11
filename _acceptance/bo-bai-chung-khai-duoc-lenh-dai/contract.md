@@ -5,7 +5,7 @@ slug: bo-bai-chung-khai-duoc-lenh-dai
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/feature-loop/workflows/acceptance-verify.js · plugins/feature-loop/scripts/s4-args.mjs · plugins/acceptance-gate/scripts/so-khoa.cjs · GUIDE.md — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-11-bo-bai-chung-khai-duoc-lenh-dai-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
@@ -100,3 +100,7 @@ Quét theo khuôn test-matrix (máy tự quét trong phiên — không gian nh�
 - Mục nhật ký thay đổi (`CHANGELOG.md`): vòng cắt mốc viết từ hồ sơ đã ký.
 
 ## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-11:
+  - Ngoài-1: Khai thời lượng bộ bài theo dạng «tên: số phút» thay vì dạng danh sách thì hệ thống lặng lẽ bỏ qua; bộ bài dài vẫn bị cắt như trước, không có lời nhắc.
+  - Ngoài-2: Bài kiểm hai bộ bài chung một lệnh chưa phân biệt được «lấy số phút lớn nhất» với «lấy dòng khai sau cùng»; chức năng đang đúng, chỉ phép kiểm còn yếu.
