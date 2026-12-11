@@ -1767,6 +1767,45 @@
         "NL1"
       ],
       "ghi_chu": "Chủ kho 10/12 ở phiên thảo luận nhiều máy: đồng ý thứ tự năm bước và nhận câu 7 (docs/plans/pham-vi-nhieu-may-gop-chung-1012.md, mục 6); 11/12: «mở bước 2». Bước 2 là một đợt vá của gói Điều phối, năm hàng chạy song song được. Chủ kho 11/12 gõ «build cả năm» ở thẻ Cổng Đáng; máy chép chữ ấy vào ô. Mốc F là máy đề xuất lúc mở ô (ca MC-11 đòi hàng có hồ sơ đang mở thuộc một mốc), nêu ở cùng thẻ; chủ kho không veto. Số đo ở bản phạm vi lấy trên main b80a7fe3c (gói 3.7.0); từ đó tới 5220769cb thư mục plugins không đổi. Sửa chữ, không mã, không khoá; chủ kho nhận 10/12. Chỉ đợt mở sau bản vá nhận khuôn mới, đợt đang chạy giữ bản luật đã chép. Kho đã có bản uỷ quyền: chữ dài thêm vài dòng, quyền không đổi. Bộ đọc cấu hình vẫn dừng to khi gặp khoá lạ — hành vi đúng, không đổi. Đường đảo: hoàn commit sửa khuôn. Dưới mục tiêu cỡ 8–10 và giữ hàng riêng: bốn hàng kia đổi hành vi, hai trong đó còn chờ phê CỘNG, gộp vào thì chỗ sửa chữ phải chờ theo. Hạng thật đặt ở S0. Vùng mã dự kiến: plugins/dispatch/scripts/mau/LUAT.md (dòng 86–90, 165–173) và sách hướng dẫn của gói (S1 xác định tệp). 11/12: chủ kho bảo «Ghi vào» cho điều thứ sáu của mục 2d — đoạn dặn thành ba bước; đây vẫn là lời dặn, máy chưa tự thấy phiên đang nạp gói cũ (để cân ở NM4)."
+    },
+    {
+      "ma": "NM10",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky",
+      "ten_ngan": "Thước ký → gộp đọc được hàng có commit sau chữ ký",
+      "cau_giao": "Thước «ký → gộp» của gói Điều phối trả đủ giờ ký, giờ gộp và số phút cho hồ sơ có commit nằm sau chữ ký trên nhánh (ghim lại, kéo nhánh chính vào, cập nhật bằng chứng), không chỉ cho hồ sơ gộp ngay sau chữ ký; hồ sơ thước đang đọc đúng thì ra đúng số cũ",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "vi_sao": "Gốc: onehub-inventory/_acceptance/cot-thu-hai-chi-noi-chon/ — PR #249 ký → gộp 12 giờ 48 phút đo tay, sổ đợt studio ghi rỗng (issue 128 của kho kit). Trên 34 hồ sơ của kho ấy gộp từ 06/12: thước trả rỗng ở 25, đúng các hồ sơ chậm (trung vị tính lại 3,4 giờ, dài nhất 18,5 giờ); 9 hồ sơ thước đọc được có trung vị 0,2 giờ. Thước này là thước của đích «gộp được», và hai hạt giống 25/10 và 23/11 đã chờ đúng ngưỡng «thêm một lần thước vắng».",
+      "bat_khi": "Trên một kho dựng bằng mã trong lượt chạy: hồ sơ có commit sau chữ ký rồi mới gộp ra đủ bốn số, khớp số tính tay; hồ sơ gộp ngay sau chữ ký và hồ sơ ký thẳng trên nhánh chính ra đúng số cũ; hồ sơ chưa gộp vẫn rỗng",
+      "ghi_chu": "Chủ kho 11/12 ở phiên giám sát đợt nhieu-may-buoc-2-1112: «Làm các issue 128,129,130 hết rồi khép một lần.» — gọi tên ba hàng, vào đợt đang chạy."
+    },
+    {
+      "ma": "NM11",
+      "nhom": "feature-loop",
+      "hang": "T2",
+      "slug": "bo-bai-chung-khai-duoc-lenh-dai",
+      "ten_ngan": "Bộ bài chung khai được lệnh dài",
+      "cau_giao": "Kho khai một lần thời lượng của từng bộ bài chung theo tên trong danh sách bộ bài của vòng, và lượt chấm chạy bộ bài ấy theo đường lệnh dài đã có; kho không khai thì lượt chấm không đổi gì",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "vi_sao": "Gốc: kit/_acceptance/lenh-dai-chay-rieng/ — hồ sơ ấy khai giới hạn «bộ bài chung chưa khai được lệnh dài». Ở onehub-inventory 06–11/12: 13 trong 93 lượt chấm của các hồ sơ đã gộp kết thúc bị chặn, ít nhất 10 vì bộ e2e của kho chạy 24 phút vượt trần 10 phút của công cụ chạy lệnh (issue 129 của kho kit). Lối tạm hôm nay phải lặp ở từng hồ sơ. CỘNG một khoá cấu hình — chủ kho gọi tên 11/12.",
+      "bat_khi": "Kho khai thời lượng cho một bộ bài chung: lệnh của bộ bài ấy đi đường lệnh dài, không bị chia mảnh và không vào đường thường; kho không khai: đề bài của lượt chấm giống hệt trước; giá trị ngoài khoảng hợp lệ bị từ chối với thông điệp nêu tên khoá",
+      "ghi_chu": "Chủ kho 11/12 ở phiên giám sát đợt nhieu-may-buoc-2-1112: «Làm các issue 128,129,130 hết rồi khép một lần.» — gọi tên ba hàng, vào đợt đang chạy."
+    },
+    {
+      "ma": "NM12",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "soat-may-phu-luc-mo-dot",
+      "ten_ngan": "Soát máy chấm phụ ngay lúc mở đợt",
+      "cau_giao": "Lúc mở đợt và lúc nối lại đợt, gói Điều phối soát máy chấm phụ đã khai bằng một lệnh ngắn — vào được kho ở đường dẫn đã khai, có node, cùng bản gói — và báo chỗ thiếu ngay trên thẻ khởi tạo, không chặn; kho không khai máy phụ thì không đổi gì",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "vi_sao": "Gốc: onehub-inventory/_acceptance/nang-kit-3-7-0/ — gói đợt của kho khai đường dẫn kho của máy CHÍNH cho máy phụ; hôm nay lỗi ấy chỉ lộ khi lượt ghim lại đầu tiên đã gửi sang máy phụ (issue 130 của kho kit; kho sửa ở PR #286 của nó, chưa mất lượt nào). Một ca, mức thấp; CỘNG một bước soát — chủ kho gọi tên 11/12.",
+      "bat_khi": "Máy phụ khai đường dẫn kho không tồn tại: thẻ khởi tạo có một dòng cờ vàng nêu đúng điều thiếu, đợt vẫn mở; máy phụ đủ điều kiện: không có dòng nào; không khai máy phụ: thẻ giống hệt trước; không nối được máy phụ: một dòng cờ vàng, không treo",
+      "ghi_chu": "Chủ kho 11/12 ở phiên giám sát đợt nhieu-may-buoc-2-1112: «Làm các issue 128,129,130 hết rồi khép một lần.» — gọi tên ba hàng, vào đợt đang chạy."
     }
   ],
   "chan_troi": [
