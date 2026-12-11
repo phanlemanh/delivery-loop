@@ -9,6 +9,7 @@ enforcement_mode: strict
 bypass_used: false
 verified_commit: 0ea77372f3fe584bdc16001b9ac1248d8e6802b8
 human_signoff:
+ci_run: 48734342930 0ea77372f3fe584bdc16001b9ac1248d8e6802b8
 ---
 
 # Evidence Report: hang-cho-hang-may-kia-tu-vao
@@ -84,6 +85,51 @@ human_signoff:
   run_id: minted-hang-cho-hang-may-kia-tu-vao-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r3
   exit_code: 0
   verified_at: 2026-12-11T07:17:25Z
+
+### Bộ test đọc từ CI
+
+Lượt CI 48734342930 trên 0ea77372f3fe584bdc16001b9ac1248d8e6802b8 — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
+
+- cmd: ci:executors.test.scripts_bash (tests · scripts bash)
+  run_id: ci-48734342930-executors.test.scripts_bash
+  exit_code: 0
+  verified_at: 2026-12-11T07:26:24.347Z
+- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 7/7, tests · scripts mjs 3/7, tests · scripts mjs 5/7, tests · scripts mjs 2/7, tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 6/7)
+  run_id: ci-48734342930-executors.test.scripts_mjs_1
+  exit_code: 0
+  verified_at: 2026-12-11T07:26:24.347Z
+- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 7/7, tests · scripts mjs 3/7, tests · scripts mjs 5/7, tests · scripts mjs 2/7, tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 6/7)
+  run_id: ci-48734342930-executors.test.scripts_mjs_2
+  exit_code: 0
+  verified_at: 2026-12-11T07:26:24.347Z
+- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 7/7, tests · scripts mjs 3/7, tests · scripts mjs 5/7, tests · scripts mjs 2/7, tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 6/7)
+  run_id: ci-48734342930-executors.test.scripts_mjs_3
+  exit_code: 0
+  verified_at: 2026-12-11T07:26:24.347Z
+- cmd: ci:executors.test.hooks (tests · hooks + workflows + ban do)
+  run_id: ci-48734342930-executors.test.hooks
+  exit_code: 0
+  verified_at: 2026-12-11T07:26:24.347Z
+- cmd: ci:executors.test.plugins_vung_1 (tests · plugins vung 1)
+  run_id: ci-48734342930-executors.test.plugins_vung_1
+  exit_code: 0
+  verified_at: 2026-12-11T07:26:24.347Z
+- cmd: ci:executors.test.plugins_vung_2 (tests · plugins vung 2)
+  run_id: ci-48734342930-executors.test.plugins_vung_2
+  exit_code: 0
+  verified_at: 2026-12-11T07:26:24.347Z
+- cmd: ci:executors.test.plugins_vung_3 (tests · plugins vung 3)
+  run_id: ci-48734342930-executors.test.plugins_vung_3
+  exit_code: 0
+  verified_at: 2026-12-11T07:26:24.347Z
+- cmd: ci:executors.test.workflows (tests · hooks + workflows + ban do)
+  run_id: ci-48734342930-executors.test.workflows
+  exit_code: 0
+  verified_at: 2026-12-11T07:26:24.347Z
+- cmd: ci:executors.script.product_map (tests · hooks + workflows + ban do)
+  run_id: ci-48734342930-executors.script.product_map
+  exit_code: 0
+  verified_at: 2026-12-11T07:26:24.347Z
 
 ## Known limits
 
