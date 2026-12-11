@@ -491,6 +491,35 @@ Cả ba đều tuỳ chọn. Kho không khai gì thì args và lượt chấm gi
   ghi `carry_inputs_hash`. Giới hạn: phép đo phụ thuộc thứ ngoài tệp đã khai và ngoài phiên bản Node thì mang xanh cũ sang
   — lưới là làn ghim lại, nơi eval máy luôn chạy thật.
 
+### Bộ test chạy lâu (khoá `feature_loop.suite_long_running`, hồ sơ bo-bai-chung-khai-duoc-lenh-dai)
+
+Khi nào cần: một khoá bộ test của `suite_keys` chạy quá khoảng 9 phút. Công cụ chạy lệnh của tác tử chấm cắt lệnh ở 10
+phút, nên lệnh ấy bị đẩy sang nền rồi quá hạn chờ, và lượt chấm BLOCKED vì hạ tầng chứ không vì vật. Khai một lần trong
+`_acceptance/config.yaml`, mỗi bộ bài một dòng `"<khoá bộ test> <phút>"` (số phút là thời lượng tối đa dự kiến, nguyên
+1–240 — cùng khoảng với `long_running` của eval):
+
+```yaml
+feature_loop:
+  suite_keys:
+    - executors.test.e2e
+  suite_long_running:
+    - "executors.test.e2e 40"
+```
+
+Lượt chấm S4 chạy lệnh của khoá ấy theo **đường lệnh dài** (chạy nền, nhật ký ở `.acceptance-runs/<slug>/s4-lenh-dai/`,
+chờ bằng lệnh máy sinh, quá số phút khai thì lệnh bị dừng và lượt ghi `cannot_run`) — vẫn một lần, vẫn đúng chỗ trong
+chuỗi bộ test tuần tự, không chia mảnh. Lệnh bộ bài trùng lệnh của một eval khai `long_running` thì hạn chờ là số lớn
+hơn của hai bên.
+
+- **Khoá vắng** → mọi bộ bài đi đường thường; args và lượt chấm bằng hệt bản trước.
+- **Khoá thuộc `feature_loop.suites_from_ci`** → bộ bài ấy không chạy trong lượt chấm: `s4-args` in một dòng rồi bỏ qua.
+- **Khoá không có trong `suite_keys`** → `s4-args` cảnh báo một dòng nêu tên khoá rồi bỏ qua (cùng lệ `suite_paths`) —
+  bộ bài gõ sai tên vẫn đi đường thường, đọc stderr của `s4-args` để thấy.
+- **Giá trị sai** (thiếu phút, thừa chữ, không nguyên, ngoài 1–240) hay **một khoá khai hai lần** → `s4-args` dừng mã 2,
+  thông điệp nêu `feature_loop.suite_long_running` và nguyên văn dòng, không sinh tệp args.
+- **Làn ghim lại không đổi:** nó chạy bộ bài không qua công cụ có trần 10 phút nên không đọc khoá này; trần của làn là
+  `feature_loop.repin_budget_min`.
+
 ### Bộ test đọc từ CI (khoá `feature_loop.suites_from_ci`, hồ sơ bo-test-doc-tu-ci)
 
 Kho khai khoá thì lượt chấm S4 **không chạy** các khoá bộ test đã khai tại máy: `s4-args.mjs` rút chúng khỏi
@@ -2163,6 +2192,7 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `design_pass.host_embed.dev_flag` (config.yaml) | — | Khai báo của kho | Cờ bật chế độ nhúng bản mẫu. |
 | `feature_loop.suite_keys` (config.yaml) | — | Khai báo của kho | Danh sách khoá executors chạy ở mỗi lượt chấm và mỗi lượt ghim lại. |
 | `feature_loop.suite_paths` (config.yaml) | — | Khai báo của kho | Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có --carry-anchor mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại. |
+| `feature_loop.suite_long_running` (config.yaml) | — | Khai báo của kho | Thời lượng tối đa (phút, 1..240) của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, số phút: lượt chấm chạy lệnh của khoá ấy theo đường lệnh dài (chạy nền, chờ bằng lệnh máy sinh, hạn = số phút) thay vì để công cụ cắt ở 10 phút; vắng = bộ test đi đường thường. |
 | `feature_loop.suites_after_evals` (config.yaml) | — | Chính sách rủi ro | Chuỗi lệnh bộ test chỉ mở sau nhánh eval, và không mở khi một lệnh eval đỏ (lượt REJECT, dòng suite-bo-qua); vắng = hai nhánh chạy đồng thời. |
 | `feature_loop.suites_from_ci` (config.yaml) | — | Chính sách rủi ro | Khoá bộ test đọc từ CI, mỗi dòng là tên khoá, một dấu cách, một mẫu tên job (* là đại diện): lượt chấm không chạy các khoá này tại máy, doc-ci.mjs đọc kết luận từng job khớp mẫu trên đúng commit lượt chấm; thẻ Cổng Bằng chứng và bước máy đã thông chờ tới khi đã đọc; vắng hay rỗng = như trước từng byte. |
 | `feature_loop.pre_push_premerge` (config.yaml) | — | Chính sách rủi ro | Mỗi lần đẩy nhánh ở phiên (móc PreToolUse của feature-loop) và mỗi lần pr-san-sang.mjs đẩy, chạy lưới trước-gộp tại máy trên cây đã gộp nhánh chính: khối tránh được thì chặn và gọi tên hồ sơ, khối dở theo thiết kế (vòng chưa chấm, chờ ký) thì in ra mà đi; sổ chạy ở <git-common-dir>/truoc-khi-day.jsonl; vắng hay khác true = như trước từng byte. |

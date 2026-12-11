@@ -30,6 +30,10 @@ export const meta = {
 //   suiteCommands: ['npm run build', 'npm run typecheck', ...],
 //                                      // thuoc-co-cua AC-9: lệnh có tên trong danh sách này chạy TUẦN TỰ (theo thứ tự
 //                                      // xuất hiện) — kể cả khi trùng lệnh của một eval; lệnh máy khác giữ song song.
+//   suitesLongRunning: [{ key, cmd, phut }], // OPTIONAL (bo-bai-chung-khai-duoc-lenh-dai): s4-args rút từ
+//                                      // feature_loop.suite_long_running; cmd thuộc suiteCommands, phut trong khối
+//                                      // LONG-RUNNING-RANGE — lệnh bộ bài ấy đi đường lệnh dài, vẫn giữ chỗ trong chuỗi
+//                                      // tuần tự. Hỏng → BLOCKED (args). Vắng → mọi bộ bài đi đường thường như trước.
 //   diffBase: 'main',
 //   repoRoot: '<abs repo root>',
 //   invokedAt: '2026-07-02T10:00:00Z',   // ISO, do skill lấy bằng `date -u` (script bị cấm Date) — ts cho run-log.jsonl
@@ -768,6 +772,23 @@ if (evalProblems.length) {
   return blockedEarly('(evals)', `evals.yaml khai thieu field bat buoc — sua file roi chay lai CUNG round nay: ${evalProblems.join(' ; ')}`)
 }
 
+// bo-bai-chung-khai-duoc-lenh-dai: thời lượng khai cho lệnh bộ bài. Vắng = mảng rỗng (hành vi cũ). Có mặt mà sai → hỏng
+// args, không đoán: một bộ bài 40 phút chạy như lệnh thường là đúng sự cố issue 129 (fail-open đốt lượt).
+const suitesLongRunning = args.suitesLongRunning === undefined ? [] : args.suitesLongRunning
+const slrProblems = []
+if (!Array.isArray(suitesLongRunning)) slrProblems.push(`suitesLongRunning ${JSON.stringify(suitesLongRunning)} khong phai mang`)
+else suitesLongRunning.forEach((s, i) => {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) { slrProblems.push(`suitesLongRunning[${i}] ${JSON.stringify(s)} khong phai object`); return }
+  if (typeof s.cmd !== 'string' || !args.suiteCommands.includes(s.cmd)) slrProblems.push(`suitesLongRunning[${i}].cmd ${JSON.stringify(s.cmd)} khong co trong suiteCommands`)
+  if (!Number.isInteger(s.phut) || s.phut < LONG_RUNNING_MIN || s.phut > LONG_RUNNING_MAX) slrProblems.push(`suitesLongRunning[${i}].phut ${JSON.stringify(s.phut)} khong hop le — so phut nguyen ${LONG_RUNNING_MIN}..${LONG_RUNNING_MAX}`)
+})
+if (slrProblems.length) {
+  log(`args.suitesLongRunning hong ${slrProblems.length} cho — BLOCKED truoc khi fan-out, 0 agent`)
+  return blockedEarly('(args)', `args.suitesLongRunning hong — sinh lai args bang s4-args.mjs, khong sua tay: ${slrProblems.join(' ; ')}`)
+}
+const SUITE_PHUT = new Map()
+for (const s of suitesLongRunning) SUITE_PHUT.set(s.cmd, Math.max(SUITE_PHUT.get(s.cmd) || 0, s.phut))
+
 // ---- Đợt 5 carry-forward (P1/P2/P3) — sanitize thuần; args thiếu → hành vi cũ y nguyên ----
 // P1: chỉ nhận carried cho eval máy/ui CÓ TRONG args.evals (định nghĩa eval giữ 1 nguồn duy nhất).
 // runId tác tử khai: bỏ khoảng trắng VÀ dấu nháy bao quanh trước khi tin. Tác tử trả chuỗi `""` (hai ký tự
@@ -893,8 +914,9 @@ const cmdTuanTu = distinctCmds.filter(c => SUITE_SET.has(c));
 const cmdSongSong = distinctCmds.filter(c => !SUITE_SET.has(c) && !laChayRieng(c));
 const cmdChayRieng = distinctCmds.filter(c => !SUITE_SET.has(c) && laChayRieng(c));
 // lenh-dai-chay-rieng AC-2: thời lượng tối đa (phút) của LỆNH = max `longRunning` trên mọi eval trỏ
-// tới nó — một lần chạy phục vụ mọi eval, nên hạn chờ phải đủ cho eval đòi dài nhất.
-const cmdPhut = new Map(distinctCmds.map(cmd => [cmd, Math.max(0, ...machineEvals.filter(e => e.cmd === cmd && Number.isInteger(e.longRunning)).map(e => e.longRunning))]))
+// tới nó — một lần chạy phục vụ mọi eval, nên hạn chờ phải đủ cho eval đòi dài nhất. bo-bai-chung-khai-duoc-lenh-dai:
+// lệnh bộ bài còn mang phút khai của chính nó (SUITE_PHUT) — cùng luật «max», bên đòi dài nhất thắng.
+const cmdPhut = new Map(distinctCmds.map(cmd => [cmd, Math.max(SUITE_PHUT.get(cmd) || 0, Math.max(0, ...machineEvals.filter(e => e.cmd === cmd && Number.isInteger(e.longRunning)).map(e => e.longRunning)))]))
 
 // A/B baseline: chỉ chạy lại trên diffBase các lệnh CÓ eval (eval của feature) — để biết lệnh nào
 // xanh-cả-hai-phía (không phân biệt). Suite-only cmd bỏ qua (đắt + green-on-both là regression-guard bình thường).
@@ -1309,6 +1331,7 @@ if (args.dryRun) {
     vungVat: coVungVat ? vungVat : null,
     ungroundedJudgments: [...ungroundedIds],
     runsPerCommand: Object.fromEntries([...cmdRuns.entries()]),
+    ...([...cmdPhut.values()].some(p => p > 0) ? { longRunningPerCommand: Object.fromEntries([...cmdPhut.entries()].filter(([, p]) => p > 0)) } : {}),
     carriedEvals: carriedEvals.map(c => c.id),
     ...(suiteMangSang.length ? { carriedSuites: suiteMangSang.map(c => c.cmd) } : {}),
     carriedPanels: carriedPanels.map(p => p.evalId),
