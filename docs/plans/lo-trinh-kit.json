@@ -1666,6 +1666,93 @@
         "BO3"
       ],
       "ghi_chu": "Chủ kho 07/12 ở phiên phân tích vai của phiên giám sát: «Nhóm B (sửa nhỏ)». Đo lại trên main 76c56607 (07/12): ba mã còn đúng (docs/plans/pham-vi-va-dieu-phoi-0712.md). BO1 và BO2 đạt ngưỡng hai đợt liên tiếp ghi ở hạt giống 03/12 (mục 2, 3). BO3: khuôn cấu hình đợt vẫn đặt ap_luc_muc 2 — đúng mức đã kẹt 01/12; đợt moc-c-0212 lách bằng cách nâng lên 4 ở gói đợt. Nửa «báo» đã có từ trước 3.6.0 (sự kiện giam-tai mang can_phan), nên hàng chỉ sửa độ đúng của tín hiệu; «đợt đứng quá N phút thành việc cần phán» là CỘNG, không nằm ở đây. Việc của Cổng Phạm vi: đổi mặc định của khuôn cấu hình là mọi kho trả giá (luật «cân trên mọi kho» 26/09) — kho đang dựa vào cờ áp lực làm phanh mất phanh ấy nếu bỏ hẳn; lớp chặn theo chỗ trống giữ nguyên. Chạy song song với DP10 được. Chưa gắn mốc, chưa xếp với TC8 và C2 — chủ kho quyết. Neo ở chính kho kit: việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Vùng mã dự kiến: plugins/dispatch/scripts/tiep-tuc.mjs, yeu-cau.mjs, suc-khoe.mjs, plugins/dispatch/scripts/mau/LUAT.md, plugins/dispatch/scripts/mau/dieu-phoi.config.json, tests/dieu-phoi/**."
+    },
+    {
+      "ma": "NM1",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "hang-cho-hang-may-kia-tu-vao",
+      "ten_ngan": "Hàng chờ hàng của máy kia tự vào đợt",
+      "cau_giao": "Trong một đợt Điều phối – Thợ, hàng khai «sau» trỏ tới một hàng không thuộc đợt được bộ phát lịch giao ngay khi hàng kia đã vào nhánh chính của kho, không cần giám sát thêm tay; «sau» trỏ tới mã không có ở đâu thì vẫn chờ kèm cờ vàng như trước",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "vi_sao": "Gốc: onehub-inventory/_acceptance/gui-link/ — hàng 16 của đợt MacBook chỉ được thêm vào đợt khi hàng 15 của Mac Studio đã gộp (luật 22, docs/plan/dot-macbook/LUAT-rieng.md của Inventory). Đợt MacBook 06–10/12: 14 lần giám sát thêm hàng tay trong ba ngày; bảy hàng của luật 22 chỉ sống bằng lời dặn, vì hôm nay «sau» trỏ ra ngoài đợt là chờ mãi kèm cờ vàng. Người chịu: phiên giám sát của máy đứng dưới, và chủ kho khi hàng dưới đứng vì không ai thêm.",
+      "bat_khi": "Thư mục đợt mẫu do mã sinh: hàng khai «sau» trỏ một hàng ngoài đợt mà hàng ấy đã vào nhánh chính → được giao ở nhịp kế; hàng ngoài đợt chưa vào nhánh chính → chưa giao (đối chứng); «sau» trỏ mã không có ở đâu → vẫn chờ kèm cờ vàng như bản trước; đợt không khai «sau» ra ngoài đợt → lịch không đổi byte so với bản trước (đối chứng); thư mục đợt mở bằng bản gói cũ vẫn đọc được",
+      "dot": "nhieu-may-gop-chung-1012",
+      "phu": [
+        "PT1"
+      ],
+      "ghi_chu": "Chủ kho 10/12 ở phiên thảo luận nhiều máy: đồng ý thứ tự năm bước và nhận câu 7 (docs/plans/pham-vi-nhieu-may-gop-chung-1012.md, mục 6); 11/12: «mở bước 2». Bước 2 là một đợt vá của gói Điều phối, năm hàng chạy song song được. Chưa gắn mốc và chưa có chữ `build` — của chủ kho ở Cổng Đáng. Số đo ở bản phạm vi lấy trên main b80a7fe3c (gói 3.7.0); từ đó tới 5220769cb thư mục plugins không đổi. Sửa nhỏ, không khoá cấu hình mới: chỉ đổi một trạng thái hôm nay là ngõ cụt. Kho một máy và kho không khai «sau» ra ngoài đợt không đổi byte. Đường đảo: bỏ «sau» khỏi hàng, thêm tay như hôm nay. Thước sau: 0 lần thêm tay cho hàng chỉ chờ một hàng của máy kia; phút từ lúc hàng đứng trên gộp tới lúc hàng dưới được giao (hôm nay chưa đo). Việc của S1: tra «đã vào nhánh chính» của hàng ngoài đợt bằng cùng phép đọc đang dùng cho hàng trong đợt. Vùng mã dự kiến: plugins/dispatch/scripts/lich.mjs (duPhuThuoc), plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/**."
+    },
+    {
+      "ma": "NM3",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "khoa-cham-cap-may-co-hang-cho",
+      "ten_ngan": "Khoá chấm cấp máy có hàng chờ",
+      "cau_giao": "Trên một máy chạy nhiều đợt Điều phối – Thợ, đợt xin khoá chấm cấp máy mà chưa được thì để lại dấu chờ mang giờ xin, và đợt vừa nhả chỉ lấy lại khoá khi đơn kế của nó xin sớm hơn mọi dấu chờ — không đợt nào chờ quá một lượt của đợt kia",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "vi_sao": "Gốc: kit/_acceptance/lenh-gop-di-tron-duong/ — lượt chấm 3 của hồ sơ chờ khoá cấp máy 344 phút cho một lượt 12 phút, trong lúc đợt kia nhả rồi lấy lại bảy lần (docs/plans/2026-12-09-hat-giong-khe-kit-tu-dot-va-dieu-phoi-0712.md, mục A). Cả đợt: bốn quãng chờ 48–344 phút, 11 lần «nhả rồi lấy lại» khi đợt kia đang chờ, bốn tin xin nhường mà ba tin không có dấu nhận. Người chịu: đợt đứng chờ, và chủ kho là người duy nhất thấy nó đứng.",
+      "bat_khi": "Hai thư mục đợt mẫu do mã sinh, chung một khoá cấp máy: đợt B xin khi đợt A đang giữ → B để lại dấu chờ mang giờ xin; A nhả mà đơn kế của A xin MUỘN hơn dấu chờ của B → A không lấy lại, B được khoá; đơn kế của A xin SỚM hơn → A lấy lại (đối chứng); máy chỉ có một đợt → không dấu chờ nào, hành vi không đổi byte so với bản trước (đối chứng); đợt chạy bản gói cũ trên cùng máy, không ghi dấu chờ → vẫn lấy và nhả khoá được như trước",
+      "dot": "nhieu-may-gop-chung-1012",
+      "phu": [
+        "KC1"
+      ],
+      "ghi_chu": "Chủ kho 10/12 ở phiên thảo luận nhiều máy: đồng ý thứ tự năm bước và nhận câu 7 (docs/plans/pham-vi-nhieu-may-gop-chung-1012.md, mục 6); 11/12: «mở bước 2». Bước 2 là một đợt vá của gói Điều phối, năm hàng chạy song song được. Chưa gắn mốc và chưa có chữ `build` — của chủ kho ở Cổng Đáng. Số đo ở bản phạm vi lấy trên main b80a7fe3c (gói 3.7.0); từ đó tới 5220769cb thư mục plugins không đổi. Không khoá cấu hình, không dữ liệu đổi dạng; đường đảo là quay lại bản gói trước. Giá: đợt đang được lợi vì giữ khoá liên tục mất phần lợi ấy; đợt chạy bản gói cũ không ghi dấu chờ nên vẫn chịu như hôm nay. Đã gạt ở bản phạm vi: «đợt vừa nhả bỏ một nhịp» (công bằng theo lượt chứ không theo giờ xin, cùng cơ chế nên không rẻ hơn) và «đơn ngắn đi trước» (cần ước lượng đáng tin, có thể bỏ đói lượt dài). Việc của S1: dấu chờ của một đợt đã chết không được giữ khoá mãi. Neo ở chính kho kit vì đợt chịu chờ chạy ở đây, đợt giữ khoá là của một kho tiêu thụ trên cùng máy; chiều ngược lại chưa đo — việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Vùng mã dự kiến: plugins/dispatch/scripts/may.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/**."
+    },
+    {
+      "ma": "NM7",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "lenh-gop-khong-chan-vi-do-san",
+      "ten_ngan": "Lệnh gộp không chặn vì đỏ sẵn trên nhánh chính",
+      "cau_giao": "Ở kho bật khoá, lệnh gộp của đợt không trả «chờ CI» chỉ vì một ô không bắt buộc đang đỏ cùng tên ở đỉnh nhánh chính, và lối gộp nhanh chỉ dừng vì những luồng kho đã khai là lưới của nó; mỗi lần tha để lại một dòng sự kiện nêu tên ô hay luồng, và kho không bật thì không đổi gì",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "vi_sao": "Gốc: onehub-inventory/_acceptance/axe-cho-dung-yen/ — PR #252: sáu ô bắt buộc xanh, sáu ô e2e-db đỏ cùng tên với nhánh chính; lệnh gộp trả «chờ CI», chủ kho gõ hai câu rồi dãy gộp bằng tay dưới khoá gộp (issue 114 của kho kit, khe 1). Ngày 09–10/12: ba PR đã ký đều bị lệnh gộp trả «chờ CI», 0 lần gộp qua lệnh, ba lượt gọi chủ kho chỉ để nói «gộp» — một trạm thu phí; 13 / 212 PR của tháng gộp khi chỉ ô không bắt buộc đỏ. Vế hai (bước 1 ở Inventory, 10/12): luồng phát hành không đọc mã mà đỏ ở 29 / 45 đỉnh nhánh chính, nên lối gộp nhanh đứng. Người chịu: chủ kho, bị gọi sau chữ ký cho một câu chỉ có một lối trả lời.",
+      "bat_khi": "Thư mục đợt mẫu do mã sinh, lệnh gh giả. Khoá bật: ô không bắt buộc đỏ ở PR và ô cùng tên đỏ ở đỉnh nhánh chính → gộp được, sự kiện gộp nêu tên ô được tha; ô bắt buộc đỏ → vẫn chặn (đối chứng); ô không bắt buộc đỏ ở PR mà nhánh chính không đỏ ô ấy → vẫn chặn (đối chứng); khoá tắt → như bản trước (đối chứng). Kho khai danh sách luồng làm lưới của lối nhanh: luồng ngoài danh sách đỏ ở đỉnh nhánh chính → lối nhanh vẫn đi, sự kiện nêu tên luồng bị bỏ qua; luồng trong danh sách đỏ → về lối cũ (đối chứng); không khai danh sách → mọi luồng đều tính như bản trước (đối chứng); lối chuyến gộp cho cùng kết quả; thư mục đợt mang cấu hình cũ vẫn đọc được",
+      "dot": "nhieu-may-gop-chung-1012",
+      "phu": [
+        "GD1",
+        "GD2"
+      ],
+      "ghi_chu": "Chủ kho 10/12 ở phiên thảo luận nhiều máy: đồng ý thứ tự năm bước và nhận câu 7 (docs/plans/pham-vi-nhieu-may-gop-chung-1012.md, mục 6); 11/12: «mở bước 2». Bước 2 là một đợt vá của gói Điều phối, năm hàng chạy song song được. Chưa gắn mốc và chưa có chữ `build` — của chủ kho ở Cổng Đáng. Số đo ở bản phạm vi lấy trên main b80a7fe3c (gói 3.7.0); từ đó tới 5220769cb thư mục plugins không đổi. CỘNG nhỏ — hai khoá bật thêm, cùng họ với khoá «đỏ sẵn trên nền» của làn ghim lại. Chủ kho nhận HƯỚNG 10/12, CHƯA phê CỘNG: phải phê đích danh ở Cổng Phạm vi của vòng (ADR 0018). Nghiệm đúng tầng đứng trước là kho làm xanh ô đang đỏ: ở Inventory họ ô e2e-db xanh lại qua PR #266 và luồng phát hành xanh lại 10/12 qua PR #279; ô chỉ chạy trên nhánh chính chưa xác nhận. Hàng này là lưới cho lúc nợ đỏ còn hoặc quay lại. Giá: phép so theo TÊN ô, không theo từng bài thử — PR làm gãy thêm bài trong một ô vốn đỏ sẽ lọt; kho khai thiếu một luồng có đọc mã thì lối nhanh gộp chồng lên nhánh chính đỏ thật. Việc của Cổng Phạm vi: có đặt trần tuổi cho nợ đỏ không (ô đỏ sẵn quá N ngày thì khoá hết tác dụng). Đã gạt: đổi mặc định cho mọi kho thành «xanh là các ô bắt buộc xanh»; chỉ tính các ô luật nhánh chính đòi. Đường đảo: tắt khoá, xoá danh sách. Hạng thật đặt ở S0: hàng chạm lối gộp vào nhánh chính, xếp T3 thì có Gate 1.5. Vùng mã dự kiến: plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/chuyen-gop.mjs, plugins/dispatch/scripts/hinh-dang.mjs, plugins/dispatch/scripts/mau/dieu-phoi.config.json, tests/dieu-phoi/**."
+    },
+    {
+      "ma": "NM8",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh",
+      "ten_ngan": "PR chờ người bấm gộp tự vào hộp quyết định",
+      "cau_giao": "Trong một đợt Điều phối – Thợ, PR đã ký mà chỉ người được bấm gộp (chạm tệp CI, thư mục quyền, luật sản phẩm) sinh đúng một mục chờ người trên bảng của đợt, kèm tệp chạm vùng cấm và lệnh bấm gộp soạn sẵn, và mục ấy tự gỡ khi PR đã vào nhánh chính",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "vi_sao": "Gốc: onehub-inventory/_acceptance/nang-kit-3-7-0/ — PR #265 ký 09/12 22:32 UTC, vào nhánh chính 10/12 03:48 UTC: ký → gộp 5 giờ 16 phút, hai lượt gọi chủ kho, 0 mục chờ người; nó chạm tệp CI nên chỉ người được bấm gộp, và chỉ được xếp sau khi chủ kho tự hỏi (issue 114 của kho kit, khe 2). Cả tháng: 31 / 210 lần gộp chạm vùng cấm, 24 lần mang hồ sơ của một hàng. Người chịu: chủ kho — nút vốn của mình mà không ai đưa tới đúng lúc.",
+      "bat_khi": "Thư mục đợt mẫu do mã sinh, lệnh gh giả: lối gộp trả câu «bấm gộp là của người» cho một PR đã ký → sổ đợt có đúng MỘT mục chờ người mang số PR, tệp chạm vùng cấm và lệnh bấm gộp; gọi lại lệnh gộp → không thêm mục thứ hai; một hàng của đợt sang gộp mà PR chạm vùng cấm → bộ phát lịch ghi cùng mục ấy; PR đã vào nhánh chính → mục tự gỡ; PR không chạm vùng cấm → không sinh mục (đối chứng); PR chưa ký → không sinh mục (đối chứng); vòng chạy lẻ ngoài đợt → không đổi byte",
+      "dot": "nhieu-may-gop-chung-1012",
+      "phu": [
+        "GN1"
+      ],
+      "ghi_chu": "Chủ kho 10/12 ở phiên thảo luận nhiều máy: đồng ý thứ tự năm bước và nhận câu 7 (docs/plans/pham-vi-nhieu-may-gop-chung-1012.md, mục 6); 11/12: «mở bước 2». Bước 2 là một đợt vá của gói Điều phối, năm hàng chạy song song được. Chưa gắn mốc và chưa có chữ `build` — của chủ kho ở Cổng Đáng. Số đo ở bản phạm vi lấy trên main b80a7fe3c (gói 3.7.0); từ đó tới 5220769cb thư mục plugins không đổi. CỘNG nhỏ, không khoá cấu hình mới. Chủ kho nhận HƯỚNG 10/12, CHƯA phê CỘNG: phải phê đích danh ở Cổng Phạm vi của vòng (ADR 0018). Không thêm lượt gọi người mới: nút ấy vốn của người, mục chỉ đưa nó tới đúng lúc; ở Inventory là khoảng một trong bảy PR. Thước sau: mỗi PR loại này có đúng một mục, chậm nhất một nhịp sau lần lệnh gộp chặn; số lần chủ kho phải tự hỏi «PR này ai gộp»: 0. Giới hạn đã khai: PR ngoài hàng mà không ai gọi lệnh gộp lên thì vẫn không sinh mục; «vị trí trong hàng gộp» chưa có vì gói chưa có một hàng gộp chung (nối NM2). Đường đảo: gỡ phép ghi mục, lệnh gộp vẫn trả câu chặn như hôm nay. Vùng mã dự kiến: plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/phat-lich.mjs, plugins/dispatch/scripts/yeu-cau.mjs, plugins/dispatch/scripts/bang.mjs, tests/dieu-phoi/**."
+    },
+    {
+      "ma": "NM9",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "khuon-luat-dot-khop-goi",
+      "ten_ngan": "Khuôn luật đợt khớp điều gói chạy được",
+      "cau_giao": "Khuôn luật đợt của gói Điều phối nói đúng điều gói chạy được: mỗi lối gộp có đúng một chỗ nhắc, kho chưa có bản uỷ quyền biết ai gộp gì, không câu nào trỏ tới mục trống, và có một đoạn dặn nâng lõi trước rồi mới thêm khoá của bản mới vào cấu hình đang chạy",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "vi_sao": "Gốc: onehub-inventory/_acceptance/nang-kit-3-7-0/ — hai giám sát cùng viết trên phiếu #243 rằng PR #265 «không nằm trong thứ tự», và sổ đợt studio có 0 dòng dùng quyền (issue 114 của kho kit, khe 5): câu luật cấm đúng việc chủ kho đã giao bằng lời. Khuôn luật ghi giám sát không gộp «bằng cách nào khác hai lệnh trên» trong khi gói có lối thứ ba; không nói giám sát làm gì ở kho chưa có bản uỷ quyền; trỏ mã thoát 4 tới mục «Thứ tự gộp» đang trống. Chỗ thứ tư (bước 1 ở Inventory, 10/12): không tài liệu nào dặn nâng lõi trước rồi mới thêm khoá, làm ngược thì bộ phát lịch dừng ở nhịp kế. Người chịu: phiên giám sát đọc luật mà không làm được việc được giao, và chủ kho bị hỏi lại.",
+      "bat_khi": "Khuôn luật do gói phát ra: mỗi lối gộp của gói có đúng một chỗ nhắc; câu trỏ mã thoát 4 dẫn tới một mục có nội dung; có đoạn nói giám sát làm gì ở kho chưa có bản uỷ quyền; có đoạn dặn nâng lõi rồi mới thêm khoá, ở cả khuôn luật và sách hướng dẫn của gói; bộ thử của gói Điều phối xanh như bản trước — không lệnh nào đổi hành vi",
+      "dot": "nhieu-may-gop-chung-1012",
+      "phu": [
+        "KL1",
+        "NL1"
+      ],
+      "ghi_chu": "Chủ kho 10/12 ở phiên thảo luận nhiều máy: đồng ý thứ tự năm bước và nhận câu 7 (docs/plans/pham-vi-nhieu-may-gop-chung-1012.md, mục 6); 11/12: «mở bước 2». Bước 2 là một đợt vá của gói Điều phối, năm hàng chạy song song được. Chưa gắn mốc và chưa có chữ `build` — của chủ kho ở Cổng Đáng. Số đo ở bản phạm vi lấy trên main b80a7fe3c (gói 3.7.0); từ đó tới 5220769cb thư mục plugins không đổi. Sửa chữ, không mã, không khoá; chủ kho nhận 10/12. Chỉ đợt mở sau bản vá nhận khuôn mới, đợt đang chạy giữ bản luật đã chép. Kho đã có bản uỷ quyền: chữ dài thêm vài dòng, quyền không đổi. Bộ đọc cấu hình vẫn dừng to khi gặp khoá lạ — hành vi đúng, không đổi. Đường đảo: hoàn commit sửa khuôn. Dưới mục tiêu cỡ 8–10 và giữ hàng riêng: bốn hàng kia đổi hành vi, hai trong đó còn chờ phê CỘNG, gộp vào thì chỗ sửa chữ phải chờ theo. Hạng thật đặt ở S0. Vùng mã dự kiến: plugins/dispatch/scripts/mau/LUAT.md (dòng 86–90, 165–173) và sách hướng dẫn của gói (S1 xác định tệp)."
     }
   ],
   "chan_troi": [
@@ -1958,6 +2045,117 @@
       "cau_giao": "Dòng giờ máy của một hồ sơ chỉ đếm nhật ký của vòng ấy, kể cả khi nhiều dãy của một đợt chạy cùng lúc",
       "ly_do": "Dòng `gio-may` cuối sổ lượt chấm của AN1 gom 89 tệp nhật ký, 59 tệp là của dãy D2, nên 4,98 giờ máy là số của hai dãy (docs/plans/2026-11-30-hat-giong-s4-xac-nhan-khong-kham-pha.md, mục 9, B6). Không mất thời gian; sai ở dòng 4–5 của hồ sơ mốc. Mới thấy kết quả, chưa đọc cách `do-vong` chọn nguồn.",
       "mo_lai_khi": "Hồ sơ mốc kế tiếp có ít nhất một hồ sơ chạy trong đợt nhiều dãy và cần đọc dòng 4–5 theo từng hồ sơ"
+    },
+    {
+      "ma": "NM2",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Các PR đụng nhau giữa các máy có thứ tự gộp do máy giữ, chốt từ Cổng Phạm vi; PR không đụng nhau gộp ngay, không chờ ai",
+      "ly_do": "Bước 3 của thứ tự chủ kho đồng ý 10/12; CỘNG vừa (một khoá cấu hình của gói đợt), chưa phê. Câu 6 thu hẹp về hàng ĐỔI một thứ nhiều hàng đã cắm vào. Thước trước của nó — số lượt ghim đầu hàng bị máy kia làm cũ — chưa có: lấy từ bước 1 ở Inventory. Nối H14 và H10. Gốc dự kiến: onehub-inventory/_acceptance/lich-su-muc-thue-phi (PR #208 có mặt ở 5 trong 6 phiếu thương lượng thứ tự gộp). Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "HG1",
+        "CL2"
+      ],
+      "mo_lai_khi": "Inventory đã chạy một đợt đủ ba khoá của 3.7.0 và có số đo (lượt ghim sau ký mỗi hàng, lượt ghim đầu hàng bị máy kia làm cũ), và nhánh chính của Inventory có máy đọc"
+    },
+    {
+      "ma": "NM6",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Lượt cắt in tệp nào bị nhiều hàng cùng sửa, cắt phần nền chung thành hàng đứng trước có giao chỗ cắm, và tách hàng ĐỔI nền chung thành hàng riêng có in giá",
+      "ly_do": "Bước 3, đứng cùng NM2; CỘNG vào luật cắt, chủ kho nhận hướng 10/12, chưa phê. Điều chưa chắc lớn nhất: chạm chung giảm có kéo thời gian mở → gộp xuống không. Thử trước khi dựng không tốn mã: cắt một hàng nền chung cho cụm màn lưới kho ở Inventory rồi đo lại ở đợt kế. Gốc dự kiến: onehub-inventory/_acceptance/app-shell-khuon-dau-trang. Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "CL3"
+      ],
+      "mo_lai_khi": "Có số đo của bước 1 ở Inventory, và Inventory đã thử một hàng nền chung có chỗ cắm rồi đo lại bảng ba cửa sổ ở đợt kế"
+    },
+    {
+      "ma": "NM4",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Lượt nặng tự biết bản gói đang chạy lệch thẻ kho ghim: bốn điểm dùng (mở đợt, nối lại đợt, đầu lượt chấm, lệnh máy phụ) so bản đang cài với thẻ, lệch thì một dòng cờ vàng và một dòng sổ đo, không chặn",
+      "ly_do": "Bước 5. Không mở hàng mới: là một tiêu chí thêm vào hàng KM1 (khám kho một lệnh), hàng ấy đã có dòng «bản cài khớp thẻ» trong câu giao và đang quá ngày mốc 12/11. Gốc dự kiến: onehub-inventory/_acceptance/them-can (máy chấm phụ cài gói bằng tay ở phạm vi người dùng). Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "BK1"
+      ],
+      "mo_lai_khi": "Hàng KM1 mở vòng — tiêu chí này vào hợp đồng của vòng ấy ở Cổng Phạm vi"
+    },
+    {
+      "ma": "NM-C1",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Hàng gộp chung MỘT làn cho mọi máy, giữ bằng một ref có điều kiện trên kho của sản phẩm",
+      "ly_do": "Bước 4, gác. Bắt cả PR không đụng nhau chờ nhau suốt lượt ghim (30–90 phút mỗi lượt), tức có thể kéo dài chính quãng ký → gộp; thêm câu hỏi «máy giữ đầu hàng chết thì ai phá». Cùng việc với H14 và H10; hai lối có sẵn (hàng chờ gộp của GitHub, Claude Ship) đều đòi kho thuộc một tổ chức. Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "HG2"
+      ],
+      "mo_lai_khi": "Sau NM2: ≥ 1 lần hai PR đụng nhau cùng lọt vào nhánh chính làm đỏ ô bắt buộc, hoặc ≥ 1 lượt ghim đầu hàng bị máy kia làm cũ dù thứ tự đã chốt"
+    },
+    {
+      "ma": "NM-C2",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Lượt ghim lại trên máy chấm phụ so với đúng đỉnh nhánh chính mà máy chính đang thấy",
+      "ly_do": "Chưa tái hiện; một chỗ của làn ghim dùng mã commit làm mốc, chưa đọc hết. Nằm trên đường bình thường, vì ghim lại xảy ra đúng lúc nhánh chính vừa dời (mục Ngoài-7 của hạt giống 09/12 về máy chấm phụ). Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "MP7"
+      ],
+      "mo_lai_khi": "Một lượt ghim thử trên Mac mini ngay sau khi Inventory bật máy chấm phụ: ra khác máy chính trên cùng commit"
+    },
+    {
+      "ma": "NM-C3",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Lúc mở đợt, máy so vùng và phụ thuộc giữa các đợt của cùng một kho",
+      "ly_do": "Vùng ghi lúc cắt phủ 7–26 % tệp thật của hàng và đoán trúng 0 / 13 cặp của hai máy; phần phụ thuộc bắc qua hai đợt (6 hàng) đã nằm ở NM1. Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "CL1"
+      ],
+      "mo_lai_khi": "Một đợt đo lại mà vùng ghi lúc cắt phủ từ một nửa tệp thật của hàng"
+    },
+    {
+      "ma": "NM-C4",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Hàng đã ký có đường gộp khi phiên của dãy chết, ở kho chưa có bản uỷ quyền",
+      "ly_do": "Lối giám sát gộp thay dãy đã có và đòi bản uỷ quyền; viết bản ấy là quyết định của chủ kho ở Inventory. Gói không tìm lối vòng qua phép kiểm quyền của một phiên. Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "PD1"
+      ],
+      "mo_lai_khi": "Sau khi Inventory có bản uỷ quyền nhận quyền gộp: ≥ 1 hàng đã ký đứng quá 60 phút vì phiên của dãy không còn sống"
+    },
+    {
+      "ma": "NM-C5",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Hồ sơ có phép đo phủ cả kho có chỗ trong thứ tự gộp",
+      "ly_do": "Khoá «chỉ ghim khi đứng đầu hàng gộp» của 3.7.0 đưa số lượt ghim của một hàng về một bất kể nó đứng đâu trong đợt; phần còn lại là máy kia gộp giữa lượt ghim, đã ở NM-C1. Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "PK1"
+      ],
+      "mo_lai_khi": "Sau một đợt có khoá ấy: một hồ sơ phủ cả kho vẫn ghim lại từ hai lần sau chữ ký"
+    },
+    {
+      "ma": "NM-C6",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Một lệnh so gói đợt trong kho với bản sống của đợt đang chạy",
+      "ly_do": "Lệch hôm nay là có chủ đích (đợt studio của Inventory đổi hạn mức ở bản sống theo luật riêng) và chưa gây hại. Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "GS1"
+      ],
+      "mo_lai_khi": "≥ 1 lần một đợt mở lại từ gói cũ làm mất một thay đổi của bản sống, hoặc một giám sát áp nhầm vì đọc gói thay cho bản sống"
+    },
+    {
+      "ma": "NM-C7",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Đường dẫn kho trên máy chấm phụ nhận dạng viết tắt thư mục nhà",
+      "ly_do": "Ở Inventory tên tài khoản của máy ấy đã có sẵn trong kho, nên khai đường đầy đủ không lộ thêm gì. Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "MP8"
+      ],
+      "mo_lai_khi": "Một kho công khai bật máy chấm phụ mà tên tài khoản của máy ấy chưa có trong kho"
+    },
+    {
+      "ma": "NM-C8",
+      "dot": "nhieu-may-gop-chung-1012",
+      "cau_giao": "Lượt chạy tay trên máy chấm phụ và lượt bộ phát lịch giao cho máy ấy thấy nhau",
+      "ly_do": "Chưa tái hiện; cách chữa gần nhất là luật đợt của kho (luật 34 của đợt studio ở Inventory), không phải mã gói. Bản phạm vi docs/plans/pham-vi-nhieu-may-gop-chung-1012.md.",
+      "phu": [
+        "MP9"
+      ],
+      "mo_lai_khi": "≥ 1 lượt trên máy chấm phụ hỏng hoặc chậm vì hai đường chạy chồng"
     }
   ],
   "da_bac": [
