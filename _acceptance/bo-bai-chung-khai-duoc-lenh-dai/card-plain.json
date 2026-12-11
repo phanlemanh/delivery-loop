@@ -1,0 +1,20 @@
+{
+ "feature_plain": "Kho có bộ bài chung chạy lâu (ví dụ bộ e2e 24 phút) khai một lần số phút cho bộ ấy trong cấu hình, và lượt chấm chạy bộ ấy theo đường lệnh dài đã có thay vì bị công cụ cắt ở 10 phút; kho không khai thì lượt chấm y như hôm nay.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ đưa số phút khai cho bộ bài vào đề bài của lượt chấm, giữ nguyên lệnh của bộ bài; kho không khai thì đề bài giống hệt bản trước."},
+  {"id":"AC-2","p":"Sẽ từ chối số phút sai (0, 241, số lẻ, chữ, số âm, thiếu hay thừa) với thông điệp nêu tên khoá và nguyên văn dòng."},
+  {"id":"AC-3","p":"Sẽ cảnh báo rồi bỏ qua dòng khai cho bộ bài không có trong danh sách hay bộ bài đọc từ CI, và dừng khi một bộ bài khai hai lần."},
+  {"id":"AC-4","p":"Sẽ chạy bộ bài đã khai theo đường lệnh dài, đúng hạn khai (kể cả trên 30 phút), vẫn một lần và đúng thứ tự giữa các bộ bài."},
+  {"id":"AC-5","p":"Sẽ lấy hạn dài hơn khi cùng một lệnh vừa là bộ bài khai dài vừa là lệnh của tiêu chí khai dài."},
+  {"id":"AC-6","p":"Sẽ dừng lượt chấm có tên, không gọi tác tử nào, khi đề bài mang khai báo thời lượng hỏng."},
+  {"id":"AC-8","p":"Sẽ chạy đúng từ cấu hình thật tới lượt chấm thật, kể cả khi phối với bộ bài mang sang, bộ bài đọc từ CI và hai khoá chung một lệnh."},
+  {"id":"AC-9","p":"Sẽ có khoá trong sổ khoá và một mục hướng dẫn đủ để người viết cấu hình ở kho khác tự khai."}
+ ],
+ "wont_do": [
+  {"id":"AC-7","p":"Sẽ KHÔNG đổi gì ở kho không khai khoá: lời gọi máy, nhóm lệnh và phán quyết bằng hệt bản ở gốc vòng."},
+  {"id":"OOS-1","p":"Không đổi làn ghim lại — nó chạy bộ bài không qua công cụ có trần 10 phút."},
+  {"id":"OOS-2","p":"Không sửa cấu hình hay hồ sơ của kho tiêu thụ nào, kể cả cấu hình của chính kho kit."},
+  {"id":"OOS-3","p":"Không sửa tệp luật cắt lệnh và lane đối chứng; giới hạn ghi ở bản thiết kế."},
+  {"id":"OOS-4","p":"Không viết mục nhật ký thay đổi; vòng cắt mốc viết từ hồ sơ đã ký."}
+ ]
+}
