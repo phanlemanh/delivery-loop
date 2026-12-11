@@ -5,7 +5,7 @@ slug: khoa-cham-cap-may-co-hang-cho
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/may.mjs · phat-lich.mjs · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-11-khoa-cham-cap-may-co-hang-cho-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
@@ -115,3 +115,5 @@ Ngưỡng của ô cơ hội đọc từ sổ sự kiện của đợt (`su-kien
 - Tệp thiết kế và kế hoạch ở `docs/superpowers/` đã khai thêm vào vùng của hàng bằng `hang vung` (luật riêng mục 14).
 - Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Nếu bộ phát lịch của một đợt đang chờ bị dừng hoặc chết rồi chạy lại, quãng chờ mới có thể không có dòng báo bắt đầu chờ. Số đo thời gian chờ khi đó bị tính dài hơn thực tế, gồm cả lúc bộ phát lịch nằm chết. Việc nhường khoá vẫn đúng, chỉ có con số chờ bị lệch. — `plugins/dispatch/scripts/may.mjs`
 - Ngoài-2 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Bài kiểm tự động mới chỉ chắc là dòng báo chờ có ghi tên đợt và tên kho, chưa chắc là đúng đơn đang nhường. Nếu sau này có lỗi ghi nhầm đơn thì bài kiểm vẫn báo xanh, và người xem sổ có thể đọc sai đơn nào đang chờ. — `tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs`
+- Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Một số bài kiểm tự động kiểu «cố tình phá thử» có thể báo xanh dù bản bị phá hỏng vì lý do khác chứ không đúng lỗi định bắt. Tính năng khoá chấm cho người dùng vẫn chạy đúng, chỉ là lưới an toàn của chúng ta kém chắc hơn mức đã nghĩ. — `tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Khi hai đợt xin cùng một giờ, bài kiểm tự động đôi khi không thử đúng cả hai thứ tự chạy, nên một lỗi kiểu «ai chạy trước thì thắng» có thể lọt qua mà không bị báo. Trên thực tế, tính năng vẫn hoạt động đúng ở các ca đã thử. — `tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs`
