@@ -55,6 +55,9 @@ chữ, như hai bản tiền lệ (`pham-vi-va-dieu-phoi-0712.md`, `pham-vi-moc-
 mục tiêu cỡ 8–10 (`NM1` 6, `NM3` 7, `NM8` 7, `NM9` 4) và răng gợi ý gộp `NM9` vào một trong ba hàng kia. Giữ năm hàng
 riêng: mỗi hàng là một kết quả có neo riêng, và `NM9` chỉ sửa chữ nên không nên chờ theo một hàng đổi hành vi.
 
+Cùng ngày, sau khi điều thứ sáu vào mục 2d, câu giao và điều kiện bắt của hàng `NM9` ở lộ trình được sửa cho khớp
+đoạn dặn ba bước. Số tiêu chí dự kiến giữ 4.
+
 ## 1. Một gốc cho cả ba nhu cầu
 
 Bên trong một đợt, kit đã giữ tài nguyên dùng chung bằng máy: khoá chấm, khoá gộp, thứ tự gộp giám sát xếp, yêu cầu có
