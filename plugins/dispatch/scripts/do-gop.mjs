@@ -2,7 +2,11 @@
 // — không từ giờ bộ phát lịch thấy, vì bộ phát lịch có thể nghỉ giữa lúc ký và lúc gộp.
 // · ký = commit ĐẦU TIÊN trên nhánh chính đưa dòng `status:` của hợp đồng sang một trạng thái đã thông;
 // · gộp = commit đầu tiên trên lối cha-đầu của nhánh chính có commit ký là tổ tiên (commit gộp mang chữ ký vào) — không
-//   phải commit đầu chạm hợp đồng: hồ sơ có thể đã lên nhánh chính từ trước giờ ký (ô chờ Cổng Đáng, lượt park);
+//   phải commit đầu chạm hợp đồng: hồ sơ có thể đã lên nhánh chính từ trước giờ ký (ô chờ Cổng Đáng, lượt park). Hậu duệ của
+//   commit ký tìm trên CẢ đồ thị rồi mới lọc theo lối cha-đầu: duyệt `--first-parent` không qua cha thứ hai của commit gộp,
+//   nên nhánh có commit sau chữ ký (ghim lại, kéo nhánh chính vào) từng ra rỗng (hồ sơ
+//   thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky, issue 128). `--topo-order` đặt cha trước con: chọn theo đồ thị, không
+//   theo giờ commit — một commit sau commit gộp mà mang giờ sớm hơn không được chọn;
 // · gộp nhánh chính vào nhánh = số commit gộp bên trong PR có một cha nằm trên nhánh chính.
 // Commit ký nằm ngay trên lối cha-đầu (gộp squash, commit thẳng vào nhánh chính) → không có lúc ký riêng: `ky_luc` null,
 // số gộp-vào-nhánh null; giờ gộp vẫn là commit ấy.
@@ -25,7 +29,7 @@ export function soDoGop(io, cfg, slug, daThong) {
   if (!shaKy) return rong;
   const chaDau = new Set((chay(['rev-list', '--first-parent', nhanh]) ?? '').split('\n').filter(Boolean));
   const thang = chaDau.has(shaKy);
-  const shaGop = thang ? shaKy : (chay(['rev-list', '--first-parent', '--reverse', '--ancestry-path', `${shaKy}..${nhanh}`]) ?? '').split('\n').filter(Boolean).find((x) => chaDau.has(x));
+  const shaGop = thang ? shaKy : (chay(['rev-list', '--topo-order', '--reverse', '--ancestry-path', `${shaKy}..${nhanh}`]) ?? '').split('\n').filter(Boolean).find((x) => chaDau.has(x));
   if (!shaGop) return rong;
   const [, lucGop, ...cha] = dong1(chay(['log', '-1', '--format=%H %cI %P', shaGop]) ?? '').split(' ');
   const kyThat = thang ? null : lucKy;
