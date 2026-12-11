@@ -245,7 +245,7 @@ async function chayMotDot(goi) {
   const A = dotMoi(goi, 'A');
   const may = mayMoi();
   const nguonGoi = docTho(path.join(A.dot, 'dieu-khien.json')).nguon_goi;
-  const nhan = [[A.dot, '<DOT>'], [A.w1, '<KHO1>'], [A.w2, '<KHO2>'], [may, '<MAY>'], [nguonGoi, '<NGUON>'], [goi, '<GOI>'], [A.dinh[0], '<SHA1>'], [A.dinh[1], '<SHA2>']];
+  const nhan = [[A.dot, '<DOT>'], [A.w1, '<KHO1>'], [A.w2, '<KHO2>'], [may, '<MAY>'], [nguonGoi, '<NGUON>'], [goi, '<GOI>'], [A.dinh[0], '<SHA>'], [A.dinh[1], '<SHA>']]; // hai kho mẫu tạo cùng giây thì trùng mã commit — một nhãn chung
   const thay = (s) => nhan.reduce((x, [cu, moi]) => x.split(cu).join(moi), s);
   const doc = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '(vắng)');
   const anh = [];
@@ -271,7 +271,10 @@ async function kiemAC4(goi) {
   if (moi.coChoS4) loi.push('máy một đợt mà thư mục khoá máy có mục cho-s4');
   if (moi.choMay) loi.push('máy một đợt mà sổ có dòng cho-may');
   moi.anh.forEach((a, i) => {
-    if (a !== cu.anh[i]) loi.push(`nhịp ${i + 1}: sổ, trạng thái hay cây khoá máy khác bản gốc vòng`);
+    if (a === cu.anh[i]) return;
+    const [dm, dc] = [a.split('\n'), cu.anh[i].split('\n')];
+    const k = dm.findIndex((x, j) => x !== dc[j]);
+    loi.push(`nhịp ${i + 1}: sổ, trạng thái hay cây khoá máy khác bản gốc vòng — dòng đầu khác: «${dm[k]?.slice(0, 400)}» ≠ «${dc[k]?.slice(0, 400)}»`);
   });
   return loi;
 }
