@@ -5,7 +5,7 @@ slug: pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/{gop,phat-lich}.mjs · plugins/dispatch/README.md · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-11-pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
@@ -94,6 +94,17 @@ Quét theo bốn trục (bỏ quét hình thái đầy đủ — xem sổ quyế
 
 ## Notes
 
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-12:
+  - Ngoài-1: Ở kho bật phép tha ô đỏ sẵn, PR chạm vùng cấm chỉ đỏ ở ô được tha không có mục nhắc nếu chưa ai gọi lệnh gộp.
+  - Ngoài-2: README nói bộ phát lịch xét CI giống lệnh gộp, nhưng nó không đi qua phép tha ô đỏ sẵn.
+  - Ngoài-3: PR đang xung đột với nhánh chính vẫn có thể nhận mục mời bấm một lệnh gộp mà GitHub sẽ từ chối.
+  - Ngoài-4: Đợt tắt tự gộp có thể có mục bấm gộp thừa (đã sửa ở lượt 5, giữ dòng cho tới khi lượt sau xác nhận).
+  - Ngoài-6: Đợt tắt tự gộp có thể tính mục bấm gộp thành một lượt gọi người (cùng gốc Ngoài-4).
+  - Ngoài-7: Bộ nhớ hãm nhịp nằm ở mức module, ca kiểm thử dựng lại đợt cùng chỗ có thể bỏ qua một lời gọi.
+  - Ngoài-8: Phép hãm lời hỏi trạng thái PR của mục chưa có ca đo riêng.
+  - Ngoài-9: Bộ phát lịch có thể hỏi GitHub dày hơn cần cho các hàng đã ký (đã hãm 60″ ở lượt 2).
+  - Ngoài-11: Nhiều PR đã ký chờ cùng lúc có thể ăn vào hạn mức gọi GitHub của đợt.
+  - Ngoài-12: Hai hàng «CI đỏ» và «khoá bận» của ca AC-6 phía lệnh gộp từng không ghim lý do chặn.
 - Đường đảo: gỡ ba lời gọi `ghiMucBamGop`; lệnh gộp vẫn trả câu chặn như hôm nay.
 - Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Ở kho bật phép tha ô đỏ sẵn, một PR chạm vùng cấm mà chỉ đỏ ở ô được tha sẽ không hiện trong hộp quyết định nếu chưa ai gọi lệnh gộp. Chủ kho phải tự nhớ bấm gộp như trước đây. — `plugins/dispatch/scripts/phat-lich.mjs`
 - Ngoài-2 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Tài liệu hướng dẫn nói bộ nhắc xét CI giống lệnh gộp, nhưng ở kho bật phép tha ô đỏ sẵn thì không giống. Chủ kho có thể tin rằng mọi PR gộp được đều sẽ được nhắc. — `plugins/dispatch/README.md`
