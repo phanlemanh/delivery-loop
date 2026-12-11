@@ -92,6 +92,7 @@ const SO_KHOA = [
   // ── feature_loop ─────────────────────────────────────────────────────────────────────────────────────────────
   kb('feature_loop.suite_keys', 'Danh sách khoá executors chạy ở mỗi lượt chấm và mỗi lượt ghim lại.', { khuon: '#   suite_keys: [<khoá executors>]   # S4 thêm bằng scripts/config-patch.mjs' }),
   kb('feature_loop.suite_paths', 'Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có --carry-anchor mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại.'),
+  kb('feature_loop.suite_long_running', 'Thời lượng tối đa (phút, 1..240) của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, số phút: lượt chấm chạy lệnh của khoá ấy theo đường lệnh dài (chạy nền, chờ bằng lệnh máy sinh, hạn = số phút) thay vì để công cụ cắt ở trần 600 giây; vắng = bộ test đi đường thường.'),
   {
     khoa: 'feature_loop.suites_after_evals', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'phút máy/lượt chấm',
     giai_thich: 'Chuỗi lệnh bộ test chỉ mở sau nhánh eval, và không mở khi một lệnh eval đỏ (lượt REJECT, dòng suite-bo-qua); vắng = hai nhánh chạy đồng thời.',

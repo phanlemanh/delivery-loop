@@ -269,6 +269,29 @@ const suiteCommands = suiteKeys.map(k => resolveConfigKey(configText, k) || die(
 const suitesFromCi = khaiCi.bat
   ? [...tuCi].map(key => ({ key, cmd: resolveConfigKey(configText, key) || die(`suites_from_ci trỏ key không giải được: ${key}`), jobs: khaiCi.dong.filter(d => d.key === key).map(d => d.mau) }))
   : null;
+// ── bo-bai-chung-khai-duoc-lenh-dai: `feature_loop.suite_long_running` = danh sách chuỗi "<khoá bộ test> <phút>" (cùng
+// khuôn và cùng bộ đọc với suite_paths — tên khoá bộ test có dấu chấm nên không làm khoá con được). Khoảng phút là khối
+// LONG-RUNNING-RANGE của bên đọc (LONG_RUNNING ở trên). Dòng sai khuôn/khoảng hay khoá khai hai lần → dừng có tên; khoá
+// không có trong suite_keys → cảnh báo rồi bỏ qua (lệ suite_paths); khoá đọc từ CI → một dòng rồi bỏ qua (không chạy
+// trong lượt). `cmd` lấy từ CHÍNH suiteCommands cùng chỉ số, nên bên đọc kiểm «cmd thuộc suiteCommands» không chặn oan.
+// Khoá vắng hay không còn phần tử → không trường: args như bản trước từng byte.
+const suitesLongRunning = (() => {
+  const dong = resolveConfigList(configText, 'feature_loop.suite_long_running');
+  if (!dong.length) return null;
+  const phutCua = new Map();
+  for (const raw of dong) {
+    const m = String(raw).trim().match(/^(\S+)\s+(\S+)$/);
+    if (!m || !/^\d+$/.test(m[2]) || Number(m[2]) < LONG_RUNNING.min || Number(m[2]) > LONG_RUNNING.max) die(`feature_loop.suite_long_running có dòng sai «${raw}» — khuôn đúng là "<khoá bộ test> <phút>", phút nguyên ${LONG_RUNNING.min}..${LONG_RUNNING.max}, KHÔNG sinh tệp`);
+    if (phutCua.has(m[1])) die(`feature_loop.suite_long_running khai ${m[1]} hai lần — một bộ bài một số phút, KHÔNG sinh tệp`);
+    phutCua.set(m[1], Number(m[2]));
+  }
+  for (const k of phutCua.keys()) {
+    if (tuCi.has(k)) console.error(`s4-args: feature_loop.suite_long_running khai ${k} — khoá đọc từ CI (feature_loop.suites_from_ci), không chạy trong lượt chấm, bỏ qua`);
+    else if (!suiteKeys.includes(k)) console.error(`s4-args: cảnh báo: feature_loop.suite_long_running khai ${k} — khoá không có trong feature_loop.suite_keys, bỏ qua`);
+  }
+  const ra = suiteKeys.map((key, i) => ({ key, cmd: suiteCommands[i], phut: phutCua.get(key) })).filter(x => x.phut !== undefined);
+  return ra.length ? ra : null;
+})();
 // ── H2b (luot-cham-khong-chay-lai-dieu-da-biet): `feature_loop.suites_after_evals: true` — chuỗi lệnh bộ test chỉ mở
 // sau nhánh eval, và không mở khi một lệnh eval đỏ. Khoá vắng (hay `false`) → args không có trường, lượt như bản trước.
 // Giá trị khác true/false → dừng có tên: đoán một nghĩa là đổi thời lượng hay độ phủ lượt chấm mà không ai khai.
@@ -902,6 +925,7 @@ const args = {
   ...(evalsChayRieng.length ? { evalsChayRieng } : {}),
   ...(typeof devServerUrl === 'string' && devServerUrl.trim() ? { devServerUrl: devServerUrl.trim() } : {}),
   suiteCommands,
+  ...(suitesLongRunning ? { suitesLongRunning } : {}),
   ...(suitesAfterEvals ? { suitesAfterEvals: true } : {}),
   ...(suitesFromCi ? { suitesFromCi } : {}),
   ...(suitesFromCi && khaiCi.workflow ? { suitesFromCiWorkflow: khaiCi.workflow } : {}),
