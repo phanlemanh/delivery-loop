@@ -7,13 +7,13 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>3 việc"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>3 việc"]
+  GD --> B["Sắp mở vòng<br/>chưa có"]
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>180 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>90 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>93 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
 
@@ -28,18 +28,13 @@ flowchart TD
 - Phép kiểm xanh-sạch đo theo vùng có cấu trúc, không quét trọn file (`phep-kiem-sach-do-theo-vung`)
 - Răng của hồ sơ mốc phát hành neo theo lúc hồ sơ ra đời, không theo số phiên bản ở cây — để hồ sơ mốc đã ký không đỏ giả ở mốc kế (`rang-moc-neo-theo-ho-so`)
 
-## Sắp mở vòng
-
-- Kho khai một lần thời lượng của từng bộ bài chung theo tên trong danh sách bộ bài của vòng, và lượt chấm chạy bộ bài ấy theo đường lệnh dài đã có; kho không khai thì lượt chấm không đổi gì (`bo-bai-chung-khai-duoc-lenh-dai`)
-- Lúc mở đợt và lúc nối lại đợt, gói Điều phối soát máy chấm phụ đã khai bằng một lệnh ngắn — vào được kho ở đường dẫn đã khai, có node, cùng bản gói — và báo chỗ thiếu ngay trên thẻ khởi tạo, không chặn; kho không khai máy phụ thì không đổi gì (`soat-may-phu-luc-mo-dot`)
-- Thước «ký → gộp» của gói Điều phối trả đủ giờ ký, giờ gộp và số phút cho hồ sơ có commit nằm sau chữ ký trên nhánh (ghim lại, kéo nhánh chính vào, cập nhật bằng chứng), không chỉ cho hồ sơ gộp ngay sau chữ ký; hồ sơ thước đang đọc đúng thì ra đúng số cũ (`thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky`)
-
 ## Đã giao — chờ phiên nghiệm thu
 
 - Người ký Cổng Bằng chứng mở thẻ hay trang bằng chứng của một hồ sơ có ui-check và thấy ngay ảnh từng frame kèm tên tệp, đúng thứ tự bước, kể cả khi trang được gửi sang máy khác (`anh-ui-check-tren-the-ky`)
 - Chủ kho khai chính sách một lần khi mở chiến dịch; máy tự dời hàng khớp chính sách — báo trước một nhịp, ghi sổ — và chủ kho trả lại hay ghim một hàng bằng một lệnh, còn tệp lộ trình giữ nguyên định dạng, thứ tự và mọi khoá lạ (`ap-chinh-sach-lo-trinh`)
 - Bước chấm khuôn hiểu mục ngoai_le không có khoi là tệp rời nhóm — tệp ấy không thuộc nhóm, nên không bị chấm lệch hay nợ cũ theo nhóm ấy (`ban-do-khuon-roi-nhom`)
 - Mỗi kho khai các luật sản phẩm của mình trong một tệp; luật được nạp lúc viết đặc tả, và vòng nào phạm luật thì thẻ cổng nêu tên luật đó (`bat-bien-san-pham`)
+- Kho khai một lần thời lượng của từng bộ bài chung theo tên trong danh sách bộ bài của vòng (khoá feature_loop.suite_long_running), và lượt chấm chạy bộ bài ấy theo đường lệnh dài đã có; kho không khai thì lượt chấm không đổi gì (`bo-bai-chung-khai-duoc-lenh-dai`)
 - Bộ test đọc từ CI — kho khai khoá thì lượt chấm S4 không chạy các khoá bộ test đã khai tại máy, một bước sau lượt chấm đọc kết quả từng job CI trên đúng commit; thẻ Cổng Bằng chứng chỉ dựng khi đã đọc; kho không khai chạy như bản trước từng byte (`bo-test-doc-tu-ci`)
 - Bộ test mà lượt chấm S4 chạy không đổi kết quả khi chỉ hồ sơ của vòng đang chấm đổi — bài quét hồ sơ thật bỏ qua báo cáo cũ của hồ sơ chưa chấm xong, và vẫn quét hồ sơ ấy ngay khi nó mang báo cáo hiện hành (`bo-test-im-truoc-ho-so-cua-vong`)
 - Bước lên thiết kế không dừng hỏi người — lựa chọn có căn cứ máy tự quyết và ghi sổ kèm căn cứ, câu chỉ người biết hoặc khó-đảo lên thẻ Cổng Phạm vi thành câu hỏi, và máy tự quyết một câu chỉ-người-biết thì đỏ (`buoc-len-thiet-ke-khong-hoi`)
@@ -109,11 +104,13 @@ flowchart TD
 - Chủ kho mở thẻ khởi động và thấy ngay hàng nào của lộ trình cần rà soát — dời mốc, chờ điều kiện hay bác — kèm căn cứ máy đọc, mà máy không sửa tệp lộ trình và không thêm lượt gọi người (`ra-soat-lo-trinh`)
 - DL5 — sổ giới hạn có ngưỡng — lượt chấm tự ghi hàng sổ theo mã mục cho mục known-limits của nó, P179 so theo từng hồ sơ và gọi tên mục thiếu, mỗi hàng mới có hạn, mỗi lớp có ngưỡng, một giới hạn quay lại được đếm, và thẻ Cổng Bằng chứng in hàng quá hạn cùng lớp vượt ngưỡng; hàng cũ của sổ giữ từng byte (`so-gioi-han-co-nguong`)
 - V2a — sổ khoá một nguồn — mọi khoá cấu hình kit đọc có một dòng trong một sổ (tên tiếng Anh, tên cũ, giải thích tiếng Việt, làn, lợi ích, đánh đổi, cách đảo) và một lệnh chỉ đọc in trạng thái từng khoá của kho; tên cũ đọc được kèm cờ vàng, khoá vắng vẫn là hành vi cũ; kho khai được quy trình soát của mình và lượt chấm thiếu nó không ghi PASS (`so-khoa-mot-nguon`)
+- Lúc mở đợt và lúc nối lại đợt, gói Điều phối soát máy chấm phụ đã khai bằng một lệnh SSH ngắn — vào được kho ở đường đã khai, kho là bản clone git, có node, cùng bản gói — và báo chỗ thiếu bằng một dòng cờ vàng trên thẻ khởi tạo và trong chẩn đoán, không chặn; kho không khai máy phụ thì không đổi gì (`soat-may-phu-luc-mo-dot`)
 - Bộ phát lịch chỉ giảm tải khi máy đang nghẹt thật hoặc thiếu chỗ cho làn sắp cấp — không vì swap cũ hay một tiến trình lớn hợp lệ; lượt chạy dưới tải được gắn nhãn và thử lại một lần thay vì tính là lỗi vật; ngưỡng hiệu chuẩn từ các lượt bị hạ tầng đốt (`suc-khoe-cho-trong-va-toc-do`)
 - tác tử chấm không cầm bút — ba loại tác tử của gói feature-loop bỏ công cụ sửa tệp khỏi mọi vai chấm, và bước sau-lượt quy trách nhiệm cây đổi cho tác tử chấm và ghi dòng đếm, không tự đổi cây (`tac-tu-cham-chi-cham-khong`)
 - Một luật tên máy cho kênh liên máy — tin gửi tới một tên máy không nhận vai được thì bị từ chối ngay lúc gửi, không nằm chết trên kênh (`ten-may-mot-luat`)
 - Gộp nhánh chính vào nhánh PR không dừng ở PRODUCT-MAP.md hay LO-TRINH.html ở kho đã bật, và bản vẽ sai sau gộp vẫn bị --check bắt (`tep-sinh-khong-chan-gop`)
 - Bước thiết kế của mọi vòng ở kho đã khai tri thức ghi dòng «đã tra tri thức», và thẻ Cổng Phạm vi không mời duyệt khi thiếu dòng ấy (`thiet-ke-nap-tri-thuc`)
+- Thước «ký → gộp» của gói Điều phối trả đủ giờ ký, giờ gộp và số phút cho hồ sơ có commit nằm sau chữ ký trên nhánh (ghim lại, kéo nhánh chính vào, cập nhật bằng chứng), không chỉ cho hồ sơ gộp ngay sau chữ ký; hồ sơ thước đang đọc đúng thì ra đúng số cũ (`thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky`)
 - Mỗi việc đã giao có một trang hồ sơ đọc trong một phút — vì sao làm, hứa gì, quyết gì, tốn gì, giao gì, có ăn thua không — vẽ từ vật của hồ sơ, và bản chiếu lộ trình nhận cùng dải tóm tắt qua khối dữ liệu bản 2 (`trang-ho-so-mot-viec`)
 - «Trạng thái đợt Điều phối – Thợ hiện ngay trong app, không phải mở trang hay dò nhật ký» (`trang-thai-dot-dieu-phoi-tho`)
 - Vá design-floor — bậc đúng ở kho có danh sách tệp git trên 1 MiB, git hỏng nói lỗi thật, S3/S4 tìm được nhánh chính tên khác main/master qua origin/HEAD; kho nhỏ dùng main y như 2.36.0 (`va-design-floor-kho-lon-nhanh-chinh`)

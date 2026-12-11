@@ -1,0 +1,18 @@
+{
+  "feature_plain": "Lúc mở đợt và lúc nối lại đợt, máy tự thử máy chấm phụ đã khai (vào được kho, kho là bản clone, có node, cùng bản gói) rồi nói chỗ thiếu bằng một dòng cờ vàng — đợt vẫn mở, không ai bị hỏi thêm.",
+  "will_do": [
+    {"id":"AC-1","p":"Sẽ báo đúng một dòng vàng khi đường kho máy phụ sai và máy phụ thiếu node, nêu cả hai điều; đợt vẫn mở, không thêm câu hỏi nào."},
+    {"id":"AC-2","p":"Sẽ im hoàn toàn khi máy phụ đủ điều kiện, kể cả đường kho có dấu cách hay dấu nháy; chẩn đoán ghi máy phụ «đủ»."},
+    {"id":"AC-4","p":"Sẽ nói rõ khi thư mục kho có trên máy phụ nhưng không phải bản clone git."},
+    {"id":"AC-5","p":"Sẽ nói rõ khi máy phụ chưa cài đúng bản gói Điều phối mà máy chính đang dùng, kèm đường gói còn thiếu."},
+    {"id":"AC-6","p":"Sẽ báo một dòng vàng kèm lỗi kết nối khi không SSH được tới máy phụ; thẻ và chẩn đoán vẫn đủ các phần như thường."}
+  ],
+  "wont_do": [
+    {"id":"AC-3","p":"Sẽ KHÔNG đổi gì ở kho không khai máy phụ: thẻ và chẩn đoán giống bản trước từng byte, không gọi SSH lần nào."},
+    {"id":"AC-7","p":"Sẽ KHÔNG treo khi máy phụ im: chẩn đoán dừng theo trần đã đặt, thẻ khởi tạo dừng sau 30 giây, rồi báo một dòng vàng."},
+    {"id":"OOS-1","p":"KHÔNG đánh dấu máy phụ chết khi soát hỏng; lượt đầu vẫn tự chuyển về máy chính như hôm nay."},
+    {"id":"OOS-2","p":"KHÔNG soát lúc bộ phát lịch chạy nền nạp máy phụ — chỗ ấy không có ai đọc."},
+    {"id":"OOS-3","p":"KHÔNG chạy lệnh chuẩn bị của máy phụ và không soát thư mục worktree khi soát."},
+    {"id":"OOS-4","p":"KHÔNG thêm khoá cấu hình hay cờ lệnh nào; hình dạng khai máy phụ giữ nguyên."}
+  ]
+}

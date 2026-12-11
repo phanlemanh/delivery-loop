@@ -5,6 +5,8 @@ import path from 'node:path';
 import { gocKhoChinh, timThuMucDot } from './dot.mjs';
 import { docCauHinh, docHangViec } from './hinh-dang.mjs';
 import { docUyQuyen, nghiaCua } from './uy-quyen.mjs';
+import { cauSoat, soatMayPhu } from './may-phu.mjs';
+import { TRAN_MAC_DINH_MS } from './moi-truong.mjs';
 
 // Một trường frontmatter, đọc theo ĐÚNG nghĩa `frontmatterField` của kit (lib/evidence-core.cjs): trong
 // một dòng (`[ \t]*`, không `\s*` — khoá để trống không được nuốt dòng kế), bỏ chú thích `#`, bóc nháy
@@ -58,7 +60,7 @@ const canDot = (cwd) => {
   return thuMuc;
 };
 
-export function theKhoiTao(cwd) {
+export function theKhoiTao(cwd, { tranMs = TRAN_MAC_DINH_MS } = {}) {
   const thuMuc = canDot(cwd);
   const gocKho = gocKhoChinh(cwd);
   const hv = docHangViec(thuMuc);
@@ -78,6 +80,10 @@ export function theKhoiTao(cwd) {
   } catch {
     hanMuc = null;
   }
+  // Máy chấm phụ (hồ sơ soat-may-phu-luc-mo-dot): đợt khai `may_phu` → soát một lần; thiếu điều gì thì MỘT phần tử
+  // cảnh báo, không vào `hoi`. Không khai → không gọi ssh, thẻ từng byte như trước.
+  const kqMay = cfg ? soatMayPhu(cfg, { tranMs }) : null;
+  if (kqMay?.thieu.length) canhBao.push({ may_phu: kqMay.may, thieu: kqMay.thieu, ly_do: cauSoat(kqMay) });
   const may = ['uu-tien', 'lan-v'];
   const ketQua = {
     dot: hv.dot,

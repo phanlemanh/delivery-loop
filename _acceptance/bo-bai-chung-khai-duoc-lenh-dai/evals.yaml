@@ -1,0 +1,124 @@
+schema_version: 1
+feature_slug: bo-bai-chung-khai-duoc-lenh-dai
+# Một tệp ca mới (tests/workflows/bo-bai-chung-khai-duoc-lenh-dai.test.mjs), tên phép kiểm mở đầu bằng mã tiêu chí
+# («AC-1 …» đo AC-1). Bên viết là `s4-args.mjs` THẬT chạy trên kho git mẫu do mã dựng trong lượt; bên đọc là
+# `acceptance-verify.js` THẬT chạy qua harness với tác tử giả (tests/workflows/harness.mjs). `rang/chay.sh AC-n` chạy đúng
+# phần ca của tiêu chí (biến môi trường BBC_AC) và ĐÒI từng tên phép kiểm có dòng «PASS: <tên>», không dòng «FAIL» nào —
+# tên thiếu thì thoát 1, không xanh suông. Mỗi ca «-do» chạy CHÍNH phép kiểm trên bản sao TRỌN `plugins/feature-loop`
+# (hay nguồn workflow) bị tiêm, sau khi bản lành xanh; kim tiêm phải khớp đúng một lần trong nguồn thật; ghim thông điệp
+# của đúng lỗi được tiêm. Bản ở gốc vòng lấy bằng `git archive 65b4ce4a1 plugins` (trọn thư mục) / `git show` —
+# không lấy được commit ấy thì ca ĐỎ với tên hạ tầng, không xanh suông.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/chay.sh AC-1
+    paths: [plugins/feature-loop/scripts/**, plugins/acceptance-gate/lib/**, plugins/acceptance-gate/scripts/**, tests/workflows/bo-bai-chung-khai-duoc-lenh-dai.test.mjs, _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/**]
+    expected: >
+      exit 0; có dòng «PASS» cho "AC-1 ghi-khoa" (args có suitesLongRunning đúng một phần tử {key, cmd đã giải, phut 25};
+      suiteCommands bằng suiteCommands của tệp sinh khi không khai), "AC-1 vang-bang-goc" (khoá vắng: không trường
+      suitesLongRunning, và tệp args trừ invokedAt bằng hệt tệp do s4-args ở gốc vòng 65b4ce4a1 sinh trên cùng kho; nguồn gốc
+      vòng khác nguồn cây) và "AC-1-do vang-ma-doi" (bản sao luôn ghi suitesLongRunning: [] → thông điệp «khoá vắng mà args
+      đổi»). Không dòng «FAIL».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/chay.sh AC-2
+    paths: [plugins/feature-loop/scripts/**, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/bo-bai-chung-khai-duoc-lenh-dai.test.mjs, _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/**]
+    expected: >
+      exit 0; "AC-2 gia-tri-sai" PASS với 7/7 ca viết trước ({e2e 0, e2e 241, e2e 2.5, e2e abc, e2e -3, e2e, e2e 25 30}) thoát
+      2, stderr nêu feature_loop.suite_long_running và nguyên văn dòng, không sinh tệp; "AC-2 bien-hop-le" PASS (e2e 1 và
+      e2e 240 sinh tệp với phut 1 và 240); "AC-2-do bo-kiem-khoang" PASS (bản sao bỏ kiểm khoảng → ca e2e 0 sinh tệp, thông
+      điệp «giá trị sai lọt»). Không dòng «FAIL».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/chay.sh AC-3
+    paths: [plugins/feature-loop/scripts/**, plugins/acceptance-gate/scripts/doc-ci-trang-thai.cjs, tests/workflows/bo-bai-chung-khai-duoc-lenh-dai.test.mjs, _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/**]
+    expected: >
+      exit 0; mỗi ca so stderr với CHÍNH cấu hình ấy khi bỏ dòng suite_long_running (đối chứng). "AC-3 khoa-la" PASS (khoá
+      không có trong suite_keys → tệp sinh, khoá không có trong suitesLongRunning, stderr thêm đúng một dòng nêu
+      feature_loop.suite_long_running, tên khoá và feature_loop.suite_keys); "AC-3 khoa-doc-tu-ci" PASS (khoá thuộc
+      feature_loop.suites_from_ci → tệp sinh, không có trong suitesLongRunning, stderr thêm đúng một dòng nêu
+      feature_loop.suite_long_running, tên khoá và «CI»); "AC-3 khoa-hai-lan" PASS (thoát 2, stderr nêu «hai lần», không sinh
+      tệp); "AC-3-do bo-canh-bao" PASS (bản sao bỏ dòng cảnh báo khoá lạ → thông điệp «bỏ qua im lặng»). Không dòng «FAIL».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/chay.sh AC-4
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/acceptance-gate/skills/acceptance/references/tool-kill-rule.md, tests/workflows/harness.mjs, tests/workflows/bo-bai-chung-khai-duoc-lenh-dai.test.mjs, _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/**]
+    expected: >
+      exit 0; "AC-4 bo-bai-dai" PASS (đúng một lời gọi máy cho e2e khai 40 phút; prompt có «40 phut», đường nhật ký
+      /repo/.acceptance-runs/demo/s4-lenh-dai/, HAN_PHUT=40, TRAN_LAN trong 1..110, mọi dòng luật TOOL-KILL, không «mktemp»;
+      s-a và s-c có «mktemp», không HAN_PHUT); "AC-4 thu-tu" PASS (e2e bắt đầu sau khi s-a kết thúc, s-c bắt đầu sau khi e2e
+      kết thúc); "AC-4 dry-run" PASS (commandGroups.tuanTu = [s-a, e2e, s-c], longRunningPerCommand = {e2e: 40}); "AC-4-do
+      bo-qua-khoa" PASS (bản sao bỏ qua suitesLongRunning → thông điệp «bộ bài dài đi đường thường»). Không dòng «FAIL».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/chay.sh AC-5
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/bo-bai-chung-khai-duoc-lenh-dai.test.mjs, _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/**]
+    expected: >
+      exit 0; "AC-5 lay-lon-nhat" PASS (eval 40 + bộ bài 25 → HAN_PHUT=40; eval 10 + bộ bài 25 → HAN_PHUT=25); "AC-5-do lay-nho-nhat"
+      PASS (bản sao lấy số nhỏ nhất → thông điệp «HAN_PHUT lệch»). Không dòng «FAIL».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/chay.sh AC-6
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/bo-bai-chung-khai-duoc-lenh-dai.test.mjs, _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/**]
+    expected: >
+      exit 0; "AC-6 args-hong" PASS với 7/7 ca viết trước (phut 0, phut 300, phut "30", phut 2.5, cmd không có trong
+      suiteCommands, phần tử không phải object, suitesLongRunning không phải mảng) → verdict BLOCKED, blocked[0].cmd = "(args)",
+      lý do chứa «suitesLongRunning», 0 lời gọi tác tử; "AC-6-do bo-kiem-nguyen" PASS (bản sao bỏ kiểm số nguyên → «args hỏng
+      lọt: phut 2.5») và "AC-6-do bo-kiem-mang" PASS (bản sao bỏ kiểm mảng → «args hỏng lọt: không phải mảng»). Không dòng «FAIL».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/chay.sh AC-7
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/harness.mjs, tests/workflows/bo-bai-chung-khai-duoc-lenh-dai.test.mjs, _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/**]
+    expected: >
+      exit 0; "AC-7 vi-phan-goc-vong" PASS (nguồn gốc vòng 65b4ce4a1 khác nguồn cây; cả hai verdict PASS với đúng 4 lời gọi
+      machine:; lời gọi máy theo thứ tự + prompt, nhóm lệnh dry-run, verdict/failedEvals/blocked bằng hệt); "AC-7-do moi-bo-bai-dai"
+      PASS (bản sao coi mọi bộ bài là dài 30 phút → thông điệp «lời gọi máy khác base»). Không dòng «FAIL».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/chay.sh AC-8
+    paths: [plugins/feature-loop/scripts/**, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/harness.mjs, tests/workflows/bo-bai-chung-khai-duoc-lenh-dai.test.mjs, _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/**]
+    expected: >
+      exit 0; "AC-8 vong-tron" PASS với 4/4 hàng viết trước, tệp args do s4-args thật sinh trên kho mẫu, workflow thật đọc,
+      không hàng nào BLOCKED (args): (i) "executors.script.e2e 35" → prompt máy của e2e có HAN_PHUT=35; (ii) thêm suite_paths
+      cho e2e, lượt 2 mang e2e sang → 0 lời gọi máy cho e2e; (iii) một khoá khai dài thuộc suites_from_ci → không HAN_PHUT cho
+      lệnh của nó; (iv) hai khoá cùng lệnh khai 20 và 50 → một lời gọi máy, HAN_PHUT=50. "AC-8-do doi-ten-truong" PASS (bản sao
+      đổi tên trường ở bên viết → «bên viết bên đọc trôi»); "AC-8-do bo-loc-ci" PASS (bản sao bỏ lọc khoá đọc từ CI ở bên viết
+      → hàng (iii) «lệnh dài không có trong đề bài»). Không dòng «FAIL».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/chay.sh AC-9
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, GUIDE.md, tests/scripts/so-khoa.test.mjs, tests/workflows/bo-bai-chung-khai-duoc-lenh-dai.test.mjs, _acceptance/bo-bai-chung-khai-duoc-lenh-dai/rang/**]
+    expected: >
+      exit 0; "AC-9 so-khoa-mot-dong" PASS (sổ khoá có đúng một dòng feature_loop.suite_long_running; dòng bảng GUIDE của khoá
+      có mặt); tệp ca tests/scripts/so-khoa.test.mjs thoát 0 (bảng GUIDE và khuôn init khớp sổ từng byte, mọi khoá kit đọc có
+      dòng sổ). Không dòng «FAIL».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: judgment
+    inputs: [GUIDE.md]
+    question: >
+      Người viết cấu hình ở một kho tiêu thụ đọc mục hướng dẫn khoá feature_loop.suite_long_running trong GUIDE.md có biết
+      đủ: khuôn dòng "<khoá bộ test> <phút>", khoảng 1–240, khi nào cần (bộ bài chạy quá khoảng 9 phút), khoá vắng thì lượt
+      chấm như cũ, khoá thuộc suites_from_ci hay khoá không có trong suite_keys bị bỏ qua kèm cảnh báo, giá trị sai hay khoá khai hai lần
+      làm lượt chấm dừng có tên, và làn ghim lại
+      không đổi — không?
+    expected: Mục nói đủ bảy điều trên bằng lời người đọc hiểu được, không mâu thuẫn với bảng khoá cùng tệp.
+    evidence_required: [verdict, rationale]
