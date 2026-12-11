@@ -5,10 +5,10 @@ slug: lenh-gop-khong-chan-vi-do-san
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/** · plugins/acceptance-gate/scripts/so-khoa.cjs · scripts/hop-thu/hinh-dang.mjs · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-11-lenh-gop-khong-chan-vi-do-san-design.md
-approved_by:
-approved_at:
+approved_by: Manh Phan
+approved_at: 2026-12-11
 ---
 
 # Acceptance Contract: lenh-gop-khong-chan-vi-do-san
