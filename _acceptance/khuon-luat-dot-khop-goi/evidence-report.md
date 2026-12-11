@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: be51b9fd1f51989c9c8dcfa3d9b24d0731baa1ea
-human_signoff:
+human_signoff: Manh Phan 2026-12-11
 ci_run: 48710839994 be51b9fd1f51989c9c8dcfa3d9b24d0731baa1ea
 ---
 

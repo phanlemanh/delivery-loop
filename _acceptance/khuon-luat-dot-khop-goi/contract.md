@@ -5,7 +5,7 @@ slug: khuon-luat-dot-khop-goi
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/mau/LUAT.md · plugins/dispatch/README.md · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-11-khuon-luat-dot-khop-goi-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
@@ -70,3 +70,6 @@ dòng sổ «bỏ coverage-scan» trong `decisions.jsonl`. Đổi lại không c
 - **Ngoại lệ của luật chiều rộng (b).** Vòng sửa kit `khuon-luat-dot-khop-goi` là một trong năm vòng của bước 2 sau Mốc
   E; chủ kho xác nhận ngoại lệ trong câu duyệt Cổng Phạm vi (luật đợt mục 6).
 - Đường đảo: hoàn commit sửa khuôn.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-11:
+  - Ngoài-3: phép đo chỉ thấy bản luật có nhắc lệnh xếp thứ tự ở đoạn kho chưa có bản uỷ quyền, chưa kiểm câu ấy nói đúng là chặn.
+  - Ngoài-4: phép đo so bảng lối gộp với mã theo hai nhãn «chạy»/«chặn»; ô mang nhãn khác hai nhãn ấy thì phép đo không bắt.
