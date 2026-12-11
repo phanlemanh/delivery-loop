@@ -5,7 +5,7 @@ slug: khoa-cham-cap-may-co-hang-cho
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/may.mjs · phat-lich.mjs · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-11-khoa-cham-cap-may-co-hang-cho-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
@@ -113,3 +113,5 @@ Ngưỡng của ô cơ hội đọc từ sổ sự kiện của đợt (`su-kien
 - Ngoại lệ luật chiều rộng (b): vòng NM3 là một trong năm vòng sửa kit sau Mốc E mà chủ kho gọi tên ở đợt
   `nhieu-may-buoc-2-1112` (luật riêng của đợt, mục 6) — chờ chủ kho xác nhận trong câu duyệt Cổng Phạm vi.
 - Tệp thiết kế và kế hoạch ở `docs/superpowers/` đã khai thêm vào vùng của hàng bằng `hang vung` (luật riêng mục 14).
+- Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Nếu bộ phát lịch của một đợt đang chờ bị dừng hoặc chết rồi chạy lại, quãng chờ mới có thể không có dòng báo bắt đầu chờ. Số đo thời gian chờ khi đó bị tính dài hơn thực tế, gồm cả lúc bộ phát lịch nằm chết. Việc nhường khoá vẫn đúng, chỉ có con số chờ bị lệch. — `plugins/dispatch/scripts/may.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Bài kiểm tự động mới chỉ chắc là dòng báo chờ có ghi tên đợt và tên kho, chưa chắc là đúng đơn đang nhường. Nếu sau này có lỗi ghi nhầm đơn thì bài kiểm vẫn báo xanh, và người xem sổ có thể đọc sai đơn nào đang chờ. — `tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs`
