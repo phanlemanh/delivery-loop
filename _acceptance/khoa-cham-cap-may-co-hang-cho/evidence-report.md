@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 feature_slug: khoa-cham-cap-may-co-hang-cho
-verdict: PASS
+verdict: REJECT
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
@@ -9,6 +9,7 @@ enforcement_mode: strict
 bypass_used: false
 verified_commit: 37471d2b1fb1a6b2fefe6a975450137343806de0
 human_signoff:
+ci_run: 48710978835 37471d2b1fb1a6b2fefe6a975450137343806de0
 ---
 
 # Evidence Report: khoa-cham-cap-may-co-hang-cho
@@ -94,6 +95,27 @@ human_signoff:
   run_id: minted-khoa-cham-cap-may-co-hang-cho-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r1
   exit_code: 0
   verified_at: 2026-12-11T04:16:14Z
+
+### Bộ test đọc từ CI
+
+Lượt CI 48710978835 trên 37471d2b1fb1a6b2fefe6a975450137343806de0 — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
+
+- cmd: ci:executors.test.scripts_bash (tests · scripts bash)
+  run_id: ci-48710978835-executors.test.scripts_bash
+  exit_code: 0
+  verified_at: 2026-12-11T04:26:46.381Z
+- khoá executors.test.scripts_mjs_1: đỏ — «tests · scripts mjs 7/7» failure
+- khoá executors.test.scripts_mjs_2: đỏ — «tests · scripts mjs 7/7» failure
+- khoá executors.test.scripts_mjs_3: đỏ — «tests · scripts mjs 7/7» failure
+- khoá executors.test.hooks: đỏ — «tests · hooks + workflows + ban do» failure
+- khoá executors.test.plugins_vung_1: đỏ — «tests · plugins vung 1» failure
+- khoá executors.test.plugins_vung_2: đỏ — «tests · plugins vung 2» failure
+- cmd: ci:executors.test.plugins_vung_3 (tests · plugins vung 3)
+  run_id: ci-48710978835-executors.test.plugins_vung_3
+  exit_code: 0
+  verified_at: 2026-12-11T04:26:46.381Z
+- khoá executors.test.workflows: đỏ — «tests · hooks + workflows + ban do» failure
+- khoá executors.script.product_map: đỏ — «tests · hooks + workflows + ban do» failure
 
 ## Known limits
 
