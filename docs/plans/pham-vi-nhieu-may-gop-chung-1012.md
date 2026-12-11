@@ -10,9 +10,9 @@ Inventory ngày 10/12;** năm điều nó thấy về kit nằm ở mục 2d, ch
 trên nhiều máy · trao đổi giữa các máy theo hai mô hình đang dùng thật («máy độc lập»: hai máy, hai tài khoản, mỗi máy
 một đợt; «máy mở rộng»: một máy chính, một máy chỉ chạy lượt nặng qua SSH) · máy giữ thứ tự gộp vào nhánh chính.
 
-Bản này chỉ đo và soạn. Chưa ô Cổng Đáng nào được tạo, chưa dòng mã nào của gói được sửa; hàng của bước 2 vào lộ trình
-ngày 11/12 (đoạn «Cắt lượt 11/12» dưới khối mã).
-Mọi hàng dưới đây chỉ mở sau khi chủ kho duyệt ở Cổng Đáng; hàng nào là CỘNG ghi rõ (ADR 0018).
+Bản này chỉ đo và soạn; chưa dòng mã nào của gói được sửa. Hàng của bước 2 vào lộ trình ngày 11/12 và năm ô Cổng Đáng
+của chúng mở cùng ngày, chủ kho quyết `build` (đoạn «Cắt lượt 11/12» dưới khối mã).
+Mọi hàng còn lại chỉ mở sau khi chủ kho duyệt ở Cổng Đáng; hàng nào là CỘNG ghi rõ (ADR 0018).
 
 Đo ngày 10/12 trên `main` của kho kit ở `b80a7fe3c` (gói 3.7.0) và `origin/main` của Inventory ở `f95ee7c0`. Mọi lệnh
 đo chỉ đọc.
@@ -48,15 +48,19 @@ nguon: chủ kho gọi tên ba nhu cầu 10/12 · hạt giống docs/plans/2026-
 **Cắt lượt 11/12 — chủ kho bảo «mở bước 2».** Năm hàng của bước 2 đã vào lộ trình kit: `NM1`, `NM3`, `NM7`, `NM8`,
 `NM9`. Mười một mục còn lại vào phần chờ điều kiện, mỗi mục kèm ngưỡng mở lại: `NM2`, `NM6` (bước 3), `NM4` (bước 5,
 thành tiêu chí của hàng `KM1`), và `NM-C1`–`NM-C8` cho tám mã gác ở mục 4. `NM0` là việc của Inventory nên không có
-hàng ở kit. Chưa ô Cổng Đáng nào được tạo và chưa hàng nào gắn mốc: chữ `build` cho từng hàng là của chủ kho.
+hàng ở kit. Lúc cắt chưa ô Cổng Đáng nào được tạo và chưa hàng nào gắn mốc.
 
 Răng phủ `cat-luot.mjs` in bảng phủ đủ 19 / 19 mã và thoát 1 vì cờ `[nguon-khong-phai-trang]`: nguồn của bản này bằng
 chữ, như hai bản tiền lệ (`pham-vi-va-dieu-phoi-0712.md`, `pham-vi-moc-c-0212.md`) cũng đỏ đúng cờ ấy. Bốn hàng dưới
 mục tiêu cỡ 8–10 (`NM1` 6, `NM3` 7, `NM8` 7, `NM9` 4) và răng gợi ý gộp `NM9` vào một trong ba hàng kia. Giữ năm hàng
 riêng: mỗi hàng là một kết quả có neo riêng, và `NM9` chỉ sửa chữ nên không nên chờ theo một hàng đổi hành vi.
 
-Cùng ngày, sau khi điều thứ sáu vào mục 2d, câu giao và điều kiện bắt của hàng `NM9` ở lộ trình được sửa cho khớp
-đoạn dặn ba bước. Số tiêu chí dự kiến giữ 4.
+Cùng ngày chủ kho gõ «build cả năm» ở thẻ Cổng Đáng: năm ô `_acceptance/` của năm hàng ấy đã mở với quyết định
+`build`, và năm hàng thuộc «Mốc F» của lộ trình (ngày của mốc do máy đề xuất lúc mở ô).
+
+Cũng ngày ấy, sau khi điều thứ sáu vào mục 2d, câu giao và điều kiện bắt của hàng `NM9` ở lộ trình được sửa cho khớp
+đoạn dặn ba bước, và phần chữ máy đã chép từ hàng vào ô của `NM9` sửa theo (chủ kho: «Sửa ô, gộp khi xanh»). Chữ
+quyết của chủ kho trong ô không đổi. Số tiêu chí dự kiến giữ 4.
 
 ## 1. Một gốc cho cả ba nhu cầu
 
