@@ -8,7 +8,7 @@ import { docCauHinh, docHangViec, kiemCoBan, kiemDon, kiemTraLoi, kiemYeuCau } f
 import { GIAY_MS, NHIP, PHUT_MS } from './cau-hinh.mjs';
 import { docJson, ghiJsonNguyenTu, ghiSuKien } from './dot.mjs';
 import { docPha } from './pha.mjs';
-import { docChuMay, giuMay, khoaMayPhu, nhaMay, thuHoiMayChet } from './may.mjs';
+import { dauXinTruoc, docChuMay, ghiDauCho, giuMay, goDauCho, khoaMayPhu, nhaMay, thuHoiMayChet } from './may.mjs';
 import { docMayPhu, songMayPhu, tenMayChinh } from './may-phu.mjs';
 import { xetHanMucNhip } from './han-muc.mjs';
 import { buocBanGiao } from './ban-giao.mjs';
@@ -178,9 +178,17 @@ function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-cha
     if (taiNguyen === 's4' && may.ap) {
       const thuHoi = thuHoiMayChet(nowMs);
       if (thuHoi) ghiSuKien(thuMuc, { loai: 'thu-hoi-may', kho: thuHoi.kho, dot: thuHoi.dot, ly_do: thuHoi.ly_do, can_phan: true });
+      // Hàng chờ cấp máy: dấu chờ sống của đợt khác xin trước đơn này → nhường, khoá máy để trống cho đợt ấy.
+      const truoc = dauXinTruoc(thuMuc, don.luc, nowMs);
+      if (truoc) {
+        may.cho = truoc.kho ?? '(không rõ)';
+        may.don ??= { phien: don.phien, slug: don.slug, xin_luc: don.luc, vi: 'xin-truoc', kho: truoc.kho ?? null };
+        continue;
+      }
       const giu = giuMay(thuMuc, { kho: cfg.goc_kho ?? null, phien: don.phien });
       if (!giu.duoc) {
         may.cho = giu.chu?.kho ?? '(không rõ)';
+        may.don ??= { phien: don.phien, slug: don.slug, xin_luc: don.luc, vi: 'dang-giu', kho: giu.chu?.kho ?? null };
         continue;
       }
     }
@@ -205,6 +213,14 @@ function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-cha
     if (taiNguyen === KHE_PHU) batDauLuot(thuMuc, taiNguyen, chu, { sk: {}, nguon: null, commit: commitCua(io, chu.worktree), nowMs });
     fs.rmSync(don._tep, { force: true });
     ghiSuKien(thuMuc, { loai: 'cap', tai_nguyen: taiNguyen, phien: don.phien, slug: don.slug, don: don.loai, ...(taiNguyen === KHE_PHU ? { may: mayPhu.ten } : {}) });
+  }
+  // Dấu chờ ghi SAU lần thử không được (máy một đợt không đổi byte nào); nhịp không phải chờ khoá máy → gỡ dấu của đợt.
+  // Dòng sổ `cho-may` chỉ ghi lúc dấu được TẠO: một dòng một quãng chờ.
+  if (may.ap) {
+    if (may.don) {
+      const { moi } = ghiDauCho(thuMuc, { kho: cfg.goc_kho ?? null, xin_luc: may.don.xin_luc }, nowMs);
+      if (moi) ghiSuKien(thuMuc, { loai: 'cho-may', ...may.don, can_phan: false });
+    } else goDauCho(thuMuc);
   }
   // Lý do chờ đọc lại khoá merge SAU khi cấp: dãy vừa nhận merge ở nhịp này đã là đầu hàng, `dangGiu` đầu nhịp chưa biết.
   const conLai = docThuMucJson(thuMuc, 'xin', kiemDon);

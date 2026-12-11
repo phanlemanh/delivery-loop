@@ -1,0 +1,102 @@
+schema_version: 1
+feature_slug: khoa-cham-cap-may-co-hang-cho
+# Một tệp ca mới (tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs), tên ca mở đầu bằng mã tiêu chí («AC-1 …» đo AC-1).
+# Mọi đợt mẫu do mã sinh trong lượt: hai kho git tạm, mỗi kho một thư mục đợt mở từ gói có liên kết «đợt hiện tại», chung một
+# thư mục khoá máy tạm (DIEU_PHOI_MAY_DIR); nhịp chạy bằng chính taoVong của bộ phát lịch với đồng hồ giả. Dấu chờ trong ca
+# luôn do bộ phát lịch THẬT ghi ra (không viết tay tệp dấu) — ca chỉ đổi đồng hồ, gỡ thư mục đợt hay đổi liên kết.
+# rang/chay.sh AC-n chạy đúng các ca của tiêu chí và ĐÒI từng tên ca có dòng «ok» — mẫu lọc không khớp ca nào thì thoát 1.
+# Mỗi ca «-do» chạy CHÍNH hàm kiểm trên bản sao TRỌN plugins/dispatch bị tiêm đúng một chỗ, sau khi bản lành xanh trên cùng
+# loại đợt mẫu, kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm. Bản gói cũ (AC-4, AC-5) dựng bằng
+# git archive 907c91df4 plugins/dispatch (trọn thư mục) — sha GHIM trong tệp ca (đỉnh nhánh chính lúc mở vòng), không suy từ
+# merge-base: sau khi vòng gộp, merge-base đã chứa vật và phép so thành bản mới với bản mới. Chân vi phân của AC-4, AC-5:
+# tệp khoá máy của bản gốc phải KHÁC bản cây và không mang chữ «cho-s4», không thì ca đỏ «bản gốc vòng trùng bản cây».
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/khoa-cham-cap-may-co-hang-cho/rang/chay.sh AC-1
+    paths: [plugins/dispatch/scripts/may.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs, _acceptance/khoa-cham-cap-may-co-hang-cho/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-1 dau-cho" (A giữ khoá máy, B chạy ba nhịp: cho-s4 có đúng một tệp, dot = thư mục đợt
+      B, kho = kho B, xin_luc = giờ xin của đơn, ghi_luc = giờ nhịp cuối; sổ B đúng một dòng cho-may với vi dang-giu, kho = kho
+      A; trang-thai B cho_may = kho A; chủ khoá máy vẫn là A) và "AC-1-do bo-ghi-dau"; «# fail 0». Chiều đỏ: bản sao gói bỏ
+      bước ghi dấu sau cấp phát → ca đỏ với thông điệp «B chờ khoá máy mà không để lại dấu chờ».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/khoa-cham-cap-may-co-hang-cho/rang/chay.sh AC-2
+    paths: [plugins/dispatch/scripts/may.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs, _acceptance/khoa-cham-cap-may-co-hang-cho/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-2 nhuong" (B có dấu chờ; A nhả và đơn kế của A xin muộn hơn: sau nhịp A số dòng cap
+      khoá chấm của A không tăng, khoá máy trống, A có dấu chờ và dòng cho-may vi xin-truoc kho = kho B, cho_may của A = kho
+      B; nhịp B: B được cấp, dấu B mất; B nhả, nhịp A: A được cấp, dấu A mất) và "AC-2-do bo-xet-dau"; «# fail 0». Chiều đỏ:
+      bản sao gói bỏ phép xét dấu chờ trước khi lấy khoá → ca đỏ «A lấy lại khoá máy khi đơn của B xin trước đang chờ».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/khoa-cham-cap-may-co-hang-cho/rang/chay.sh AC-3
+    paths: [plugins/dispatch/scripts/may.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs, _acceptance/khoa-cham-cap-may-co-hang-cho/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-3 xin-som-hon" (đơn kế của A xin sớm hơn dấu chờ B: A được cấp ngay nhịp ấy, dấu B
+      còn), "AC-3 cung-gio" (hai đơn cùng giờ xin, cả hai có dấu, khoá trống: chạy A-rồi-B và B-rồi-A trên hai bộ đợt mẫu,
+      mỗi thứ tự đúng một đợt được cấp và là đợt có đường thư mục đứng trước), "AC-3-do dao-chieu-so" và "AC-3-do
+      bo-pha-hoa"; «# fail 0». Chiều đỏ: bản sao gói đảo chiều phép so giờ xin → «A nhường dù đơn của nó xin sớm hơn»; bản
+      sao gói coi cùng giờ là «xin trước» ở cả hai phía → «cùng giờ xin mà không đợt nào được cấp».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/khoa-cham-cap-may-co-hang-cho/rang/chay.sh AC-4
+    paths: [plugins/dispatch/scripts/may.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs, _acceptance/khoa-cham-cap-may-co-hang-cho/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-4 mot-dot-bang-byte" (một đợt, kịch bản cố định năm bước, đồng hồ giả: sau TỪNG nhịp
+      sổ sự kiện, trang-thai.json và bảng kê cây thư mục khoá máy của bản gói cây bằng từng byte với bản gói gốc vòng sau khi
+      thay đường tạm bằng nhãn; kịch bản phải có ít nhất hai dòng cap khoá chấm ở cả hai bản — không thì ca đỏ vì kịch bản
+      không chạy; bản gốc vòng khác bản cây ở tệp khoá máy và không mang chữ cho-s4 — không thì đỏ «bản gốc vòng trùng bản
+      cây»; không mục cho-s4, không dòng cho-may) và "AC-4-do ghi-dau-truoc"; «# fail 0». Chiều đỏ: bản sao gói ghi
+      dấu chờ ở mọi nhịp có đơn chấm → ca đỏ «máy một đợt mà thư mục khoá máy có mục cho-s4».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/khoa-cham-cap-may-co-hang-cho/rang/chay.sh AC-5
+    paths: [plugins/dispatch/scripts/may.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs, _acceptance/khoa-cham-cap-may-co-hang-cho/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-5 goi-cu-cung-may" (đợt C chạy bản gói gốc vòng, đợt A bản gói cây, chung thư mục
+      khoá máy: C giữ → A có dấu chờ; C nhả rồi xin tiếp → C lấy lại ngay dù A có dấu (hành vi cũ, ghi nhận); C nhả hẳn → A
+      được cấp; A giữ → C không được cấp; A nhả → C được cấp nhịp kế; mọi nhịp của C không ném lỗi khi cho-s4 có mặt) và
+      "AC-5-do dau-trong-thu-muc-khoa"; «# fail 0». Chiều đỏ: bản sao gói đặt tệp dấu chờ vào trong thư mục khoá s4 → ca đỏ
+      «đợt bản cũ không lấy được khoá máy khi không đợt nào giữ».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/khoa-cham-cap-may-co-hang-cho/rang/chay.sh AC-6
+    paths: [plugins/dispatch/scripts/may.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs, _acceptance/khoa-cham-cap-may-co-hang-cho/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-6 dau-chet" (bảy hàng viết trước, số assert = số hàng, ca in bảng hàng · kỳ vọng ·
+      thực tế: đợt vắng → A được cấp, tệp dấu mất · liên kết đợt hiện tại đổi → A được cấp, tệp dấu mất · ghi_luc cũ 61
+      giây → A được cấp, tệp dấu còn · dấu sống (ghi_luc cũ 59 giây) → A nhường · tệp dấu thật bị cắt còn 0 byte → A được
+      cấp, nhịp không ném lỗi, tệp còn · tệp dấu thật bị cắt giữa chừng → như trên · xin_luc bị đổi thành chữ không phải
+      giờ → như trên), "AC-6 tu-go-dau" (bốn hàng, số assert = số hàng: đơn bị rút · đợt tạm dừng · đợt giảm tải · đợt chờ
+      hạn mức đặt lại → nhịp kế dấu của chính đợt mất VÀ nhịp kế của đợt kia được cấp khoá máy; đối chứng: còn chờ thì dấu
+      còn), "AC-6-do bo-kiem-song", "AC-6-do bo-tu-go" và "AC-6-do bo-nhanh-dau-hong"; «# fail 0». Chiều đỏ: bản sao gói coi
+      mọi dấu chờ là sống → «dấu chờ của đợt đã vắng mà A vẫn nhường»; bản sao gói không gỡ dấu khi hết chờ → «đợt không
+      còn đơn chờ khoá máy mà dấu chờ của nó còn»; bản sao gói bỏ nhánh bỏ qua tệp dấu hỏng → «dấu chờ đọc dở mà nhịp ném
+      lỗi».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/khoa-cham-cap-may-co-hang-cho/rang/chay.sh AC-7
+    paths: [plugins/dispatch/scripts/may.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/khoa-cham-cap-may-co-hang-cho.test.mjs, _acceptance/khoa-cham-cap-may-co-hang-cho/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-7 duong-do" (kịch bản AC-2 kéo thành HAI quãng chờ của đợt B, đồng hồ giả đi 7 phút ở
+      quãng một và 3 phút ở quãng hai: sổ B có đúng hai dòng cho-may, giờ dòng cap kế tiếp trừ giờ dòng cho-may = 7 phút rồi
+      3 phút; sổ A có số dòng cho-may vi xin-truoc bằng số lần A nhường trong kịch bản; mọi dòng cho-may mang can_phan false,
+      phien và slug của đơn), "AC-7-do ghi-moi-nhip" và "AC-7-do chi-ghi-lan-dau"; «# fail 0». Chiều đỏ: bản sao gói ghi dòng
+      cho-may ở mỗi nhịp → «một quãng chờ mà sổ có nhiều dòng cho-may»; bản sao gói chỉ ghi dòng ở lần tạo dấu đầu tiên của
+      đợt → «quãng chờ thứ hai không có dòng cho-may».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
