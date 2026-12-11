@@ -1,0 +1,137 @@
+schema_version: 1
+feature_slug: pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh
+# Một tệp ca mới (tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs), tên ca mở đầu bằng mã tiêu chí.
+# Kho thử do mã sinh trong lượt: origin trần + bản clone (git thật, nhánh PR có commit đổi tệp vùng cấm hay tệp thường),
+# đợt dựng trong kho thử (hang-viec.json, dieu-phoi.config.json, pha bật tự gộp, vai giám sát), chỉ `gh` là giả — nó ghi
+# mọi lời gọi và trả trạng thái PR, bảng kiểm, danh sách PR theo nhánh, trạng thái gộp theo từng hàng của ca. Bộ lọc vùng
+# cấm là `tepChamVungCam` của gói. `rang/chay.sh AC-n` chạy đúng các ca của tiêu chí và ĐÒI từng tên ca có dòng «ok».
+# Mỗi ca «-do» chạy CHÍNH hàm kiểm trên bản sao TRỌN `plugins/dispatch` bị tiêm, sau khi bản lành xanh trên cùng loại
+# kho thử, kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm. Ca AC-7 dựng bản gói cũ bằng
+# `git archive <gốc vòng> plugins/dispatch` (trọn thư mục). Mọi đường dẫn suy từ vị trí tệp ca.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/chay.sh AC-1
+    paths: [plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs, _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-1 theo-quyen" (lối gộp theo quyền, hồ sơ đã ký, CI xanh, PR đổi
+      `.github/workflows/gate.yml` và `governance/delegation.yaml`: kết quả `chan` với câu «bấm gộp là của người»; đúng
+      một tệp `cho-nguoi/gop-<n>.json`; `loai` bam-gop, `pr`, `sha` bằng đầu PR, `tep_cam` bằng đúng hai tệp xếp theo
+      chữ, `lenh` bằng «gh pr merge <n> --merge --match-head-commit <sha>», `hang` bằng slug, `nguon` gop-theo-quyen,
+      `phien` «PR #<n>»; `tin` chứa số PR, hai tệp và nguyên lệnh; 0 lời gọi `gh pr merge`), "AC-1 ngoai-hang" (cùng
+      kiểm trên lối ngoài hàng: `hang` null, `nguon` gop-ngoai-hang) và "AC-1-do khong-ghi-muc"; «# fail 0». Chiều đỏ:
+      bản sao gói bỏ lời gọi ghi mục ở hai lối → ca đỏ «lệnh gộp trả bấm gộp là của người mà hộp quyết định không có mục».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/chay.sh AC-2
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs, _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-2 ghi-lai" (lệnh gộp chạy lần hai cùng đầu: vẫn đúng một tệp `gop-*`, tệp bằng
+      lần đầu từng byte), "AC-2 dau-moi" (đầu PR mới: một tệp, `sha` và `lenh` theo đầu mới, `luc` bằng lần ghi đầu),
+      "AC-2 mot-su-kien" (sau ba lần ghi, bộ phát lịch chạy hai nhịp: `su-kien.jsonl` có đúng một dòng `cho-nguoi` với
+      `phien` «PR #<n>»), "AC-2 dau-moi-phat-lich" (mục do bộ phát lịch ghi ở đầu X; nhánh nhận một commit gộp nhánh
+      chính → đầu Y vẫn chạm vùng cấm: sau một nhịp `sha` = Y, `lenh` mang Y, `tin` chứa «đầu PR đổi từ <X 7 ký tự>»,
+      `luc` bằng trước, đúng một dòng `cho-nguoi`; ca đầu Y hết chạm: tệp mục không còn), "AC-2-do doi-luc" và "AC-2-do
+      bo-qua-hang-co-muc"; «# fail 0». Chiều đỏ: bản sao gói ghi `luc` mới mỗi lần → ca đỏ «ghi lại mục mà sự kiện chờ người
+      bắn lần hai»; bản sao gói không rà đầu PR của mục đã có → ca đỏ «đầu PR đã đổi mà lệnh bấm gộp còn trỏ đầu cũ».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/chay.sh AC-3
+    paths: [plugins/dispatch/scripts/phat-lich.mjs, plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs, _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-3 phat-lich" (hàng ở tiến độ đã ký — hợp đồng `signed-off` ở worktree của dãy —
+      nhánh có PR mở đổi `PRODUCT-INVARIANTS.md`, không ai gọi lệnh gộp: sau một nhịp có đúng một tệp mục với `nguon`
+      phat-lich, `hang` bằng slug, `tep_cam` bằng ["PRODUCT-INVARIANTS.md"], `sha` bằng đầu nhánh; `trang-thai.json`
+      có mục trong `cho_nguoi` với `loai` bam-gop), "AC-3 cung-danh-sach" (nhánh chính có commit đổi
+      `.github/workflows/ci.yml` đã gộp sang nhánh PR, ref `origin/<nhánh chính>` ở bản sao của bộ phát lịch để cũ: danh sách
+      vùng cấm bộ phát lịch tính BẰNG danh sách lối gộp theo quyền trả cho cùng PR, cả hai rỗng, không có tệp mục; đối chứng
+      dương: PR tự đổi `governance/x.yaml` thì hai danh sách bằng nhau và bằng ["governance/x.yaml"]), "AC-3-do
+      bo-qua-hang-ky" và "AC-3-do khong-fetch"; «# fail 0». Chiều đỏ: bản sao gói không xét hàng đã ký → ca đỏ «hàng đã ký
+      chạm vùng cấm mà bộ phát lịch không ghi mục»; bản sao gói bỏ bước lấy nhánh chính mới trong hàm chung → ca đỏ «tệp
+      CI của nhánh chính bị kể là PR chạm vùng cấm».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/chay.sh AC-4
+    paths: [plugins/dispatch/scripts/phat-lich.mjs, plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs, _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-4 go" (hai hàng viết trước, số hàng kiểm = 2: `gh pr view` trả MERGED · CLOSED →
+      sau một nhịp tệp mục không còn và `cho_nguoi` của `trang-thai.json` không có mục mang số PR), "AC-4 giu" (ba hàng
+      viết trước, số hàng kiểm = 3: OPEN · lời gọi thoát khác 0 · chuỗi không phải JSON → tệp mục bằng trước từng byte,
+      `cho_nguoi` còn mục), "AC-4-do go-khi-doc-loi" và "AC-4-do khong-go"; «# fail 0». Chiều đỏ: bản sao gói gỡ mục
+      khi không đọc được trạng thái → ca đỏ «không đọc được trạng thái PR mà mục bị gỡ»; bản sao gói không gỡ → ca đỏ «PR
+      đã gộp mà mục còn trên hộp quyết định».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/chay.sh AC-5
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs, _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-5 khong-vung-cam" (cùng kho thử, PR chỉ đổi `src/a.js`: lối gộp theo quyền gộp
+      — mã 0, đúng một lời gọi `gh pr merge`; bộ phát lịch một nhịp với hàng đã ký; thư mục `cho-nguoi/` không có tệp
+      `gop-*` — đối chứng dương: cùng ca, PR đổi tệp vùng cấm thì có tệp) và "AC-5-do ghi-moi-pr"; «# fail 0». Chiều đỏ:
+      bản sao gói ghi mục cho mọi PR đã ký → ca đỏ «PR không chạm vùng cấm mà hộp quyết định có mục».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/chay.sh AC-6
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs, _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-6 chua-toi-buoc-gop" (ba hàng viết trước, số hàng kiểm = 3, PR đều chạm vùng cấm:
+      hồ sơ chưa ký · CI đỏ · khoá merge đang do phiên khác giữ — mỗi hàng: kết quả không phải gộp, không có tệp `gop-*`,
+      0 lời gọi `gh pr merge`), "AC-6 hang-dang-lam" (hàng ở tiến độ đang làm, nhánh có PR chạm vùng cấm: sau một nhịp
+      không có tệp `gop-*` và 0 lời gọi `gh pr list`), "AC-6 doc-loi" (ba hàng viết trước, số hàng kiểm = 3, hàng đã ký: `gh pr list` thoát khác
+      0 · trả chuỗi không phải JSON · nhánh không có merge-base — mỗi hàng: nhịp thoát 0, không có tệp `gop-*`,
+      `trang-thai.json` bằng bản của `git archive <gốc vòng> plugins/dispatch` trên bản sao cùng đợt sau khi bỏ dấu giờ;
+      đối chứng dương: cùng kho thử, `gh` trả đúng thì có mục), "AC-6-do ghi-truoc-xet" và "AC-6-do nem-loi"; «# fail 0».
+      Chiều đỏ: bản sao gói ghi mục trước khi xét hồ sơ → ca đỏ «hồ sơ chưa ký mà hộp quyết định có mục»; bản sao gói để lỗi
+      đọc ném lên → ca đỏ «đọc lỗi ở một hàng mà nhịp của bộ phát lịch không xong».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/chay.sh AC-7
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs, _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-7 ngoai-dot" (kho thử không có thư mục đợt, lối `--theo-loi` với PR chạm vùng
+      cấm: danh sách đường + băm mọi tệp của cây kho thử bằng nhau trước và sau), "AC-7 khong-doi-byte" (một đợt không có
+      PR chạm vùng cấm, có một hàng đã ký với PR mở chỉ đổi `src/a.js`; sổ lời gọi của `gh` giả cho thấy bản đang kiểm đã
+      gọi `gh pr list` cho hàng ấy ít nhất một lần — đường mới có chạy; hai bản sao của cùng đợt: bộ phát lịch của cây đang kiểm và của bản `git archive <gốc vòng>
+      plugins/dispatch` chạy cùng ba nhịp với cùng `gh` giả; `trang-thai.json` và `su-kien.jsonl` bằng nhau sau khi bỏ
+      dấu giờ; đối chứng dương: bước so phát hiện được một khoá thêm tiêm vào một bên) và "AC-7-do ghi-ngoai-dot";
+      «# fail 0». Chiều đỏ: bản sao gói ghi mục cả khi không có đợt (vào thư mục tạm của kho thử) → ca đỏ «ngoài đợt mà
+      cây kho đổi».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/chay.sh AC-8
+    paths: [plugins/dispatch/scripts/bang.mjs, plugins/dispatch/scripts/mo-hinh.mjs, plugins/dispatch/scripts/phat-lich.mjs, plugins/dispatch/README.md, tests/dieu-phoi/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh.test.mjs, _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-8 bang" (đợt có mục của AC-1, bộ phát lịch một nhịp: `bang.html` trong khối «Hộp
+      quyết định» có số PR, hai tệp vùng cấm và nguyên lệnh bấm gộp đã thoát HTML), "AC-8 xem" (đầu ra lệnh `xem` có một dòng
+      chờ người chứa số PR, cả hai tệp vùng cấm và nguyên lệnh; đối chứng: đợt không có mục thì không dòng nào mang «PR #») và "AC-8 readme" (`plugins/dispatch/README.md` chứa «cho-nguoi/gop-», ba tên
+      nguồn gop-theo-quyen · gop-ngoai-hang · phat-lich, «MERGED», «CLOSED» và câu cách tắt — mỗi chuỗi KHÔNG có ở README
+      của bản `git archive <gốc vòng>`); «# fail 0».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/doc-ci-dieu-phoi.sh
+    long_running: 35
+    paths: [plugins/dispatch/**, tests/dieu-phoi/**, _acceptance/pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh/rang/doc-ci-dieu-phoi.sh]
+    expected: >
+      exit 0; dòng «ci lượt <id> ô <id> (tests · dieu-phoi) trên <sha đang kiểm>: kết luận success · # pass <n>|# fail 0|#
+      skipped 0|# todo 0 · not ok: 0» với n lớn hơn 0 — mọi ca điều phối sẵn có của kho vẫn xanh sau khi thêm phép ghi mục,
+      đọc từ ô CI chạy đúng bộ ca ấy trên đúng commit (cách đọc chủ kho chọn ở hồ sơ lenh-gop-khong-chan-vi-do-san, 11/12).
+      Chiều đỏ: cùng lệnh với sha c320035c45a4f4801b5cd6effab906376ba4f725 (ô dieu-phoi đỏ, «# fail 2») thoát 1; với
+      7c67cf182c359c229f422d4674bdc995b5bd2dc2 thoát 0 — đối chứng dương.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -1,0 +1,95 @@
+---
+schema_version: 1
+feature: Trong một đợt Điều phối – Thợ, PR đã ký mà chỉ người được bấm gộp (chạm tệp CI, thư mục quyền, luật sản phẩm) sinh đúng một mục chờ người trên bảng của đợt, kèm tệp chạm vùng cấm và lệnh bấm gộp soạn sẵn, và mục ấy tự gỡ khi PR đã vào nhánh chính
+slug: pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh
+owner: phanlemanh@gmail.com
+risk_tier: T2               # vật chạm: plugins/dispatch/scripts/{gop,phat-lich}.mjs · plugins/dispatch/README.md · tests/dieu-phoi/** — KHÔNG khớp t3_paths
+surfaces: [cli]
+status: draft
+design_doc: docs/superpowers/specs/2026-12-11-pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh-design.md
+---
+
+# Acceptance Contract: pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh
+
+## Context
+
+Gốc: `onehub-inventory/_acceptance/nang-kit-3-7-0/` (issue 114 của kho kit, khe 2) · hàng NM8 của
+`docs/plans/lo-trinh-kit.json` · bản phạm vi `docs/plans/pham-vi-nhieu-may-gop-chung-1012.md` (mã `GN1`) · ô Cổng Đáng
+đã quyết `build` (chủ kho, 11/12).
+
+**Cơn đau:** PR #265 ở Inventory ký 22:32 UTC, vào nhánh chính sau 5 giờ 16 phút, hai lượt gọi chủ kho, 0 mục chờ người:
+nó chạm tệp CI nên chỉ người được bấm gộp, và chỉ được xếp sau khi chủ kho tự hỏi. Cả tháng 31 / 210 lần gộp chạm vùng
+cấm. **Người hưởng:** chủ kho — nút vốn của mình được đưa tới hộp quyết định đúng lúc, kèm lệnh bấm sẵn.
+
+**Kho không có sự cố này được gì, mất gì:** kho không có PR chạm vùng cấm và vòng chạy lẻ ngoài đợt không đổi byte nào;
+không khoá cấu hình mới. Kho có thì hộp quyết định thêm một mục cho mỗi PR loại ấy, và bộ phát lịch thêm vài lời gọi
+`gh` mỗi nhịp khi có hàng đã ký.
+
+Thư mục đợt mẫu và lệnh `gh` giả trong mọi ca do mã của tệp ca sinh trong chính lần chạy; bộ lọc vùng cấm là
+`tepChamVungCam` của gói (không chép danh sách tay).
+
+## Criteria
+
+- **AC-1** — Given một đợt cho tự gộp, giám sát gọi lối gộp theo quyền (hay lối gộp ngoài hàng) cho một PR đã ký, CI xanh,
+  mà đổi `.github/workflows/gate.yml` và `governance/delegation.yaml`; When lệnh trả câu «bấm gộp là của người»; Then thư
+  mục đợt có đúng một tệp `cho-nguoi/gop-<n>.json` mang `loai: bam-gop`, `pr`, `sha` bằng đầu PR, `tep_cam` bằng đúng hai
+  tệp xếp theo chữ, `lenh` bằng `gh pr merge <n> --merge --match-head-commit <sha>`, `hang` (lối ngoài hàng: `null`) và
+  `nguon`; `tin` chứa số PR, hai tệp và nguyên lệnh; 0 lời gọi `gh pr merge`.
+- **AC-2** — Given mục của AC-1 đã có; When lệnh gộp chạy lại cho cùng PR, cùng đầu (rồi một lần với đầu mới); Then vẫn
+  đúng một tệp mục, `luc` giữ giá trị lần ghi đầu; lần đầu mới thì `sha` và `lenh` theo đầu mới; bộ phát lịch chạy hai
+  nhịp sau đó ghi đúng một sự kiện `cho-nguoi` mang `PR #<n>`. Given mục do bộ phát lịch ghi ở đầu X, nhánh nhận thêm một
+  commit gộp nhánh chính (đầu Y), PR vẫn chạm vùng cấm; When bộ phát lịch chạy một nhịp; Then `sha`, `lenh` theo Y, `tin`
+  nêu «đầu PR đổi từ X», `luc` giữ nguyên, vẫn một sự kiện `cho-nguoi`; ca đầu Y hết chạm vùng cấm thì tệp mục bị xoá.
+- **AC-3** — Given một hàng của đợt ở tiến độ đã ký, nhánh của dãy có PR mở mà đổi một tệp vùng cấm, không ai gọi lệnh
+  gộp; When bộ phát lịch chạy một nhịp; Then có đúng mục như AC-1 với `nguon: phat-lich`, `hang` bằng slug hàng, và
+  `trang-thai.json` mang mục ấy trong `cho_nguoi`. Given nhánh chính có một commit đổi `.github/workflows/ci.yml` đã được
+  gộp sang nhánh PR, PR không tự đổi tệp vùng cấm nào, ref nhánh chính ở bản sao của bộ phát lịch để cũ; When bộ phát lịch
+  chạy một nhịp và lối gộp theo quyền xét cùng PR; Then hai bên kể cùng một danh sách tệp vùng cấm, danh sách ấy rỗng, và
+  không có tệp mục.
+- **AC-4** — Given một mục đang có; When bộ phát lịch chạy một nhịp và `gh pr view` trả `MERGED` (ca khác: `CLOSED`);
+  Then tệp mục bị xoá và `cho_nguoi` không còn nó. Đối chứng cùng kho thử: trả `OPEN`, lời gọi thoát khác 0, hay chuỗi
+  không phải JSON → mục giữ nguyên từng byte.
+- **AC-5** — Given cùng kho thử nhưng PR chỉ đổi tệp ngoài vùng cấm; When lối gộp theo quyền chạy và bộ phát lịch chạy
+  một nhịp với hàng đã ký; Then lệnh gộp như bản trước (gộp, mã 0) và thư mục `cho-nguoi/` không có tệp `gop-*`.
+- **AC-6** — Given PR chạm vùng cấm mà chưa tới bước được gộp — hồ sơ chưa ký, CI đỏ, khoá merge đang bận — hoặc hàng ở
+  tiến độ đang làm; When lệnh gộp hay bộ phát lịch chạy; Then không có tệp `gop-*`, và bộ phát lịch không gọi
+  `gh pr list` cho hàng chưa ký. Given hàng đã ký mà đọc lỗi — `gh pr list` thoát khác 0 · trả chuỗi không phải JSON ·
+  nhánh không có merge-base với nhánh chính; When bộ phát lịch chạy một nhịp; Then nhịp thoát 0, không có tệp `gop-*`,
+  và `trang-thai.json` bằng bản của gói gốc vòng trên cùng đợt sau khi bỏ dấu giờ.
+- **AC-7** — Given vòng chạy lẻ ngoài đợt (lối `--theo-loi`, không có thư mục đợt) với PR chạm vùng cấm; When lệnh gộp
+  chạy; Then cây kho thử bằng nhau từng byte trước và sau. Given một đợt không có PR nào chạm vùng cấm, có một hàng đã ký
+  với PR mở chỉ đổi tệp thường; When bộ phát lịch
+  của cây đang kiểm và của bản gói gốc vòng chạy cùng chuỗi nhịp trên hai bản sao của cùng đợt; Then `trang-thai.json`
+  và `su-kien.jsonl` bằng nhau sau khi bỏ dấu giờ.
+- **AC-8** — Given mục của AC-1; When bảng đợt (`bang.html`) và lệnh `xem` được dựng; Then khối «Hộp quyết định» và dòng
+  chờ người của mục chứa số PR, CẢ HAI tệp chạm vùng cấm và nguyên lệnh bấm gộp; đợt không có mục thì không dòng nào
+  mang «PR #»; README của gói nêu tên tệp mục, ba bên viết, luật gỡ
+  và cách tắt (gỡ phép ghi).
+
+## Coverage
+
+Quét theo bốn trục (bỏ quét hình thái đầy đủ — xem sổ quyết định):
+
+| Trục | Giá trị | AC |
+|---|---|---|
+| Bên viết | lối theo quyền · lối ngoài hàng · bộ phát lịch | AC-1, AC-3 |
+| Vòng đời mục | ghi · ghi lại cùng đầu · ghi lại đầu mới (lối gộp · bộ phát lịch) · đầu mới hết chạm · gỡ khi gộp · gỡ khi đóng · giữ khi đọc lỗi | AC-1, AC-2, AC-4 |
+| Đối chứng không ghi | không vùng cấm · tệp CI chỉ đến từ nhánh chính · chưa ký · CI đỏ · khoá bận · hàng đang làm · đọc lỗi khi ghi · ngoài đợt | AC-3, AC-5, AC-6, AC-7 |
+| Hiện cho người | bảng · `xem` · README | AC-8 |
+
+## Đường đo
+
+- Mỗi PR loại này có đúng một mục, chậm nhất một nhịp sau lần lệnh gộp chặn — đọc từ sự kiện `cho-nguoi` mang `PR #<n>` và
+  sự kiện `gop` chặn cùng số PR trong `su-kien.jsonl`; AC-1, AC-2, AC-3 bảo đảm.
+- Số lần chủ kho tự hỏi «PR này ai gộp»: đếm tay ở báo cáo đợt kế; không có vật máy đọc — khai giới hạn.
+
+## Out of scope
+
+- Thêm phép kiểm vùng cấm vào lối gộp của dãy (`gop <n>` của thợ) — đổi hành vi gộp, không thuộc hàng này.
+- «Vị trí trong hàng gộp» trên mục — gói chưa có hàng gộp chung (nối `NM2`).
+- PR ngoài hàng mà không ai gọi lệnh gộp lên — đợt không biết nó tồn tại.
+- Đợt tắt tự gộp: không sinh mục cho từng PR.
+
+## Notes
+
+- Đường đảo: gỡ ba lời gọi `ghiMucBamGop`; lệnh gộp vẫn trả câu chặn như hôm nay.
