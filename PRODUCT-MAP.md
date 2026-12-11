@@ -7,13 +7,13 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>3 việc"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>2 việc"]
+  GD --> B["Sắp mở vòng<br/>1 việc"]
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>180 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>87 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>89 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
 
@@ -30,12 +30,7 @@ flowchart TD
 
 ## Sắp mở vòng
 
-- Trong một đợt Điều phối – Thợ, hàng khai «sau» trỏ tới một hàng không thuộc đợt được bộ phát lịch giao ngay khi hàng kia đã vào nhánh chính của kho, không cần giám sát thêm tay; «sau» trỏ tới mã không có ở đâu thì vẫn chờ kèm cờ vàng như trước (`hang-cho-hang-may-kia-tu-vao`)
 - Trong một đợt Điều phối – Thợ, PR đã ký mà chỉ người được bấm gộp (chạm tệp CI, thư mục quyền, luật sản phẩm) sinh đúng một mục chờ người trên bảng của đợt, kèm tệp chạm vùng cấm và lệnh bấm gộp soạn sẵn, và mục ấy tự gỡ khi PR đã vào nhánh chính (`pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh`)
-
-## Đang làm
-
-- Ở kho bật khoá, lệnh gộp của đợt không trả «chờ CI» chỉ vì một ô không bắt buộc đang đỏ cùng tên ở đỉnh nhánh chính, và lối gộp nhanh chỉ dừng vì những luồng kho đã khai là lưới của nó; mỗi lần tha để lại một dòng sự kiện nêu tên ô hay luồng, và kho không bật thì không đổi gì (`lenh-gop-khong-chan-vi-do-san`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -74,6 +69,7 @@ flowchart TD
 - Chủ kho ghi nghiên cứu và thảo luận của một phiên vào tri thức bằng một lệnh, và nguồn thô nhạy cảm của kho công khai không bao giờ vào kho công khai (`ghi-tri-thuc`)
 - Lõi và feature-loop thôi bám bố cục và tên plugin cũ — chạy đúng ở cả bố cục hôm nay lẫn plugins/<tên>/ với tên mới (`goi-cheo-loi-dieu-phoi`)
 - Hạ tầng thôi đốt lượt chấm và lượt gọi người — suite scripts chạy dưới trần công cụ, lượt BLOCKED vì hạ tầng thử lại cùng round, khuôn /goal thôi coi BLOCKED là xong, thẻ Cổng 1 của hồ sơ đã khép thôi hỏi (`ha-tang-khong-dot-luot`)
+- Trong một đợt Điều phối – Thợ, hàng khai «sau» trỏ tới một hàng không thuộc đợt được bộ phát lịch giao ngay khi hàng kia đã vào nhánh chính của kho, không cần giám sát thêm tay; «sau» trỏ tới mã không có ở đâu thì vẫn chờ kèm cờ vàng như trước (`hang-cho-hang-may-kia-tu-vao`)
 - Hồ sơ đã ký luôn tươi — lệnh giữ tươi theo khoảng gộp, quy đỏ về PR gây ra, nhãn «đỏ sẵn trên nền» cho vòng khác đi tiếp; mặc định tắt (`ho-so-da-ky-giu-tuoi`)
 - Hồ sơ nghỉ — một dòng sổ có người và lý do làm hồ sơ đã ký rời khỏi luật cũ hoá, luật làn ghim lại và luật làn eval mà không sửa một byte chữ ký; cổng, kiểm lại bằng chứng, bộ quét và thẻ cùng hỏi một hàm; văn xuôi và dòng thiếu vế không tính là nghỉ; kiểu thư mục sử liệu cũ đọc được bằng cờ vàng (`ho-so-nghi`)
 - Kho cam kết có lộ trình thì vòng không thuộc hàng nào bị chặn mở, theo lựa chọn từng kho (`kho-cam-ket-co-lo-trinh`)
@@ -90,6 +86,7 @@ flowchart TD
 - làn máy sống qua bộ phân loại — lệnh kiểm cố định của kho thôi phải xin phép từng lần (A) + nghi thức biết đường thoái hoá tuần tự khi fan-out nghẽn (B) (`lan-may-song-qua-bo-phan-loai`)
 - Đơn xin s4 không cờ mang slug của hàng đang chấm, hang them nhận mã hay slug của lộ trình và thêm hàng mang đúng slug và mã, và một dãy đã nghỉ chạy lại được bằng hang chay-lai — không còn sửa tay hang-viec.json (`lenh-dot-ghi-dung-hang`)
 - Lệnh gộp của gói Điều phối đi trọn đường — lối gộp PR ngoài hàng đọc bản uỷ quyền và ghi dòng dùng quyền kèm đường đảo trước khi gộp; lệnh gộp theo lời gặp hồ sơ máy đã thông thì gọi đúng lệnh kế; PR nháp do máy mở mà hồ sơ đã ký hay máy đã thông được chuyển sang sẵn sàng rồi gộp, còn PR người chuyển về nháp thì lệnh giữ nguyên (`lenh-gop-di-tron-duong`)
+- Ở kho bật khoá, lệnh gộp của đợt không trả «chờ CI» chỉ vì một ô không bắt buộc đang đỏ cùng tên ở đỉnh nhánh chính, và lối gộp nhanh chỉ dừng vì những luồng kho đã khai là lưới của nó; mỗi lần tha để lại một dòng sự kiện nêu tên ô hay luồng, và kho không bật thì không đổi gì (`lenh-gop-khong-chan-vi-do-san`)
 - Lộ trình vào kit, lát 2 — skill cắt lượt biến một bản phạm vi (tệp trong git, theo khuôn kit) thành hàng + chân trời của lộ trình, kèm răng phủ tất định «mỗi mã ở đúng một chỗ», luật ngày theo thứ tự và mốc, nhịp đo từ hồ sơ; trang lộ trình in «bước kế» suy từ hồ sơ; kit không ghi trạng thái vào tệp ý định (`lo-trinh-cat-luot`)
 - Lộ trình chỉ chứa việc phát triển — răng cắt lượt đặt việc vận hành của người vào mốc ngoài (chỗ thứ ba của bảng phủ), đỏ khi hàng đứng chờ mốc vận hành hay đo trên dữ liệu giả mà không có hàng sinh dữ liệu giả đứng trước, nhắc tự phục vụ cho vận hành lặp lại; SKILL tách vận hành trước sáu luật và sửa Ngoài-1/2 của S3 (`lo-trinh-chi-viec-phat-trien`)
 - Kho tiêu thụ đọc khối dữ liệu trang lộ trình và có giờ máy của từng hàng, giờ máy cùng ngày dự kiến của từng mốc — kèm cờ khi số đo chưa đủ; trang đọc bản cũ vẫn chạy y như trước (`lo-trinh-du-lieu-ngay-du-kien`)

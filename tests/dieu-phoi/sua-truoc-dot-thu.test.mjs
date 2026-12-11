@@ -406,8 +406,9 @@ test('SDT-04 the-va-tiep', async () => {
 const b1TrenBanSao = (tep, cu, moi) => doHaiBan(async (g) => (await kiemMaTranB1(g)).loi, tep, cu, moi);
 
 test('SDT-04-do khong-bang-quyet', async () => {
-  // Hồ sơ ky-den-gop: lời gọi mang thêm hàm trùng tệp (đối số thứ năm) — nhát tiêm chỉ bỏ bảng quyết, giữ hàm ấy.
-  const loi = await b1TrenBanSao('phat-lich.mjs', 'chonHangKe(hangViec, day.id, tienDo, quyet, trung)', 'chonHangKe(hangViec, day.id, tienDo, null, trung)');
+  // Hồ sơ ky-den-gop: lời gọi mang thêm hàm trùng tệp (đối số thứ năm); hồ sơ hang-cho-hang-may-kia-tu-vao thêm bảng
+  // ngoài đợt (đối số thứ sáu) — nhát tiêm chỉ bỏ bảng quyết, giữ hai đối số ấy.
+  const loi = await b1TrenBanSao('phat-lich.mjs', 'chonHangKe(hangViec, day.id, tienDo, quyet, trung, ngoai)', 'chonHangKe(hangViec, day.id, tienDo, null, trung, ngoai)');
   assert.ok(loi.includes('park được giao'), `phải nêu park được giao: ${loi.join(' | ')}`);
 });
 

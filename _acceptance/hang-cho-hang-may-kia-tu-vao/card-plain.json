@@ -1,0 +1,23 @@
+{
+  "feature_plain": "Một việc trong đợt khai «làm sau việc X» mà X thuộc đợt của máy kia: đợt tự giao việc ấy ngay khi X đã vào nhánh chính, giám sát không phải thêm tay nữa.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ giao việc đứng sau ở nhịp kế khi việc đứng trên (ngoài đợt) đã vào nhánh chính — gọi việc ấy bằng tên hồ sơ hay bằng mã hàng đều được, kể cả mã ở lộ trình của máy kia."},
+    {"id": "AC-2", "p": "Sẽ giữ việc đứng sau chờ, không cờ vàng, khi việc đứng trên có thật mà chưa vào nhánh chính; nhánh chính vừa nhận nó thì nhịp kế giao ngay."},
+    {"id": "AC-4", "p": "Sẽ giữ nguyên từng byte lịch của mọi đợt không khai «làm sau» ra ngoài đợt — không lệnh nào chạy thêm."},
+    {"id": "AC-5", "p": "Sẽ đọc được thư mục đợt đang chạy bằng bản gói cũ: nhịp đầu trên bản mới giao luôn việc đang kẹt."},
+    {"id": "AC-6", "p": "Sẽ chỉ giao khi MỌI việc đứng trên đã gộp, trong đợt lẫn ngoài đợt; tên trùng thì việc trong đợt thắng."}
+  ],
+  "wont_do": [
+    {"id": "AC-3", "p": "Sẽ KHÔNG bỏ cờ vàng khi việc đứng trên không có ở đâu hay đã bị đóng (quyết bỏ, lưu kho) — đợt chờ và báo như bản trước."},
+    {"id": "OOS-1", "p": "Không tra việc đứng trên ở một KHO khác."},
+    {"id": "OOS-2", "p": "Không thêm chữ «đang chờ việc ngoài đợt» trên bảng đợt — bảng thuộc hàng NM8."},
+    {"id": "OOS-3", "p": "Không thêm lệnh đếm phút từ lúc gộp tới lúc giao — số đọc tay từ sổ đợt."},
+    {"id": "OOS-4", "p": "Không lưu kết quả tra giữa các nhịp — mỗi nhịp đọc lại nhánh chính."},
+    {"id": "OOS-5", "p": "Không đổi số phiên bản, không ghim lại hồ sơ cũ trong đợt."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Bản đầu chỉ tìm mã trong lộ trình của chính đợt, nên ca gốc (việc của đợt máy kia ở lộ trình khác) có thể vẫn kẹt. Đã sửa: tìm mã qua hồ sơ trên nhánh chính, phủ mọi lộ trình; thêm một ca đúng dạng ca gốc."},
+    {"i": 1, "p": "Việc đứng trên đã bị quyết bỏ hay lưu kho thì việc đứng sau sẽ chờ im lặng mãi. Đã sửa: coi như không có ở đâu, giữ cờ vàng cho giám sát thấy; thêm hai ca."},
+    {"i": 2, "p": "Hai ca chưa ghim số dòng phải đạt, nên quên một dòng vẫn xanh. Đã sửa: ghim số dòng cho cả ba ca bảng."}
+  ]
+}

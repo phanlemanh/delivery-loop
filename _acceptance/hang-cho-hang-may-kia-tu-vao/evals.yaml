@@ -1,0 +1,86 @@
+schema_version: 1
+feature_slug: hang-cho-hang-may-kia-tu-vao
+# Một tệp ca mới (tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs), tên ca mở đầu bằng mã tiêu chí («AC-1 …» đo AC-1).
+# Mọi đợt mẫu do mã sinh trong lượt: một kho git tạm làm gốc kho, nhánh `origin/main` là một ref thật của kho ấy; mỗi trạng
+# thái hồ sơ ngoài đợt là một COMMIT thật đặt `_acceptance/<slug>/contract.md` (hay `opportunity.md`) lên ref đó, và lộ trình
+# nguồn hàng là một tệp JSON trong cây của kho. Nhịp là motNhip thật của bộ phát lịch với đồng hồ giả; `io.chay` chạy git THẬT
+# trên kho của ca cho mọi lệnh `git show`, và ghi lại từng lệnh git để AC-3, AC-4 so.
+# rang/chay.sh AC-n chạy đúng các ca của tiêu chí và ĐÒI từng tên ca có dòng «ok» — mẫu lọc không khớp ca nào thì thoát 1.
+# Mỗi ca «-do» chạy CHÍNH hàm kiểm trên bản sao TRỌN plugins/dispatch bị tiêm đúng một chỗ, sau khi bản lành xanh trên cùng
+# loại đợt mẫu, kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm. Bản gói cũ (AC-3, AC-4, AC-5) dựng bằng
+# git archive 7a55b5921 plugins/dispatch (trọn thư mục) — sha GHIM trong tệp ca (đỉnh nhánh chính lúc mở vòng), không suy từ
+# merge-base. Chân vi phân: lich.mjs của bản gốc phải KHÁC bản cây và không mang chữ «ngoai», không thì ca đỏ «bản gốc vòng
+# trùng bản cây».
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/hang-cho-hang-may-kia-tu-vao/rang/chay.sh AC-1
+    paths: [plugins/dispatch/scripts/lich.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs, _acceptance/hang-cho-hang-may-kia-tu-vao/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-1 ngoai-da-thong" (ma trận năm hàng a–e in «hàng · kỳ vọng · thực tế», số hàng thực chạy
+      bằng danh sách viết trước và số hàng đạt = 5: tiep/P2.json hang b, moi true, không sau_khong_co; sổ đúng một dòng hang-ke của P2 mang hang b), "AC-1-do
+      bo-tra-ngoai" và "AC-1-do bo-lo-trinh"; «# fail 0». Chiều đỏ: bản sao gói mà bộ chọn hàng bỏ nhánh tra bảng ngoài đợt
+      → ca đỏ «hàng sau trỏ hàng ngoài đợt đã thông mà không được giao» ở cả bốn hàng; bản sao bỏ bước tra lộ trình → chỉ
+      hàng (d) đỏ, cùng thông điệp; bản sao bỏ bước tra mã qua ô trên nhánh chính → chỉ hàng (e) đỏ (ca "AC-1-do bo-tra-o").
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/hang-cho-hang-may-kia-tu-vao/rang/chay.sh AC-2
+    paths: [plugins/dispatch/scripts/lich.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs, _acceptance/hang-cho-hang-may-kia-tu-vao/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-2 ngoai-chua-gop" (ma trận bốn hàng a–d in «hàng · kỳ vọng · thực tế», số hàng thực chạy
+      bằng danh sách viết trước và số hàng đạt = 4; mỗi hàng hai nhịp: nhịp 1 P2 cho phu-thuoc,
+      hang null, không sau_khong_co; commit thật đưa hợp đồng sang machine-cleared lên origin/main; nhịp 2 giao b, dòng
+      hang-ke giao b mang giờ nhịp 2 của đồng hồ giả, không dòng hang-ke nào giao b ở nhịp 1), "AC-2-do chua-thanh-gop" và
+      "AC-2-do chua-thanh-khong-co"; «# fail 0». Chiều đỏ: bản sao coi mọi hồ sơ có thật là đã gộp → ca đỏ «giao khi hàng
+      ngoài đợt chưa gộp»; bản sao bỏ hàng có thật mà chưa gộp khỏi bảng → ca đỏ «cờ vàng cho hàng ngoài đợt có thật».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/hang-cho-hang-may-kia-tu-vao/rang/chay.sh AC-3
+    paths: [plugins/dispatch/scripts/lich.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs, _acceptance/hang-cho-hang-may-kia-tu-vao/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-3 khong-co-o-dau" (ma trận tám hàng a–h in «hàng · kỳ vọng · thực tế», số hàng thực chạy
+      bằng danh sách viết trước và số hàng đạt = 8; mỗi hàng chạy bản gốc vòng 7a55b5921 và bản cây
+      trên hai đợt mẫu giống nhau: tiep/P2.json và dòng hang-ke bằng nhau từng byte, cho phu-thuoc, sau_khong_co ["b→REF"];
+      hangKeTuTiep của bản cây trả lý do chứa «sau trỏ hàng không có: b→REF»; hàng (c)(d) không lệnh git nào của bản cây mang REF
+      trong đối số; chân vi phân lich.mjs gốc ≠ cây) và "AC-3-do khong-co-thanh-chua", "AC-3-do bo-mau-ma" và "AC-3-do bo-xet-o-dong"; «# fail 0».
+      Chiều đỏ: bản sao coi mọi tham chiếu ngoài đợt là có thật → ca đỏ «mất cờ vàng của tham chiếu không có ở đâu»; bản sao bỏ
+      phép thử mẫu mã/slug → ca đỏ «chuỗi không phải mã hay slug đi vào lệnh git»; bản sao bỏ bước xét ô đã đóng → ca đỏ «mất cờ
+      vàng của hàng ngoài đợt đã đóng» ở hàng (g)(h).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/hang-cho-hang-may-kia-tu-vao/rang/chay.sh AC-4
+    paths: [plugins/dispatch/scripts/lich.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs, _acceptance/hang-cho-hang-may-kia-tu-vao/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-4 khong-ngoai-bang-byte" (kịch bản ba nhịp, sau từng nhịp su-kien.jsonl, trang-thai.json
+      và mọi tiep/*.json bằng nhau từng byte giữa bản gốc vòng và bản cây sau khi thay đường tạm bằng nhãn; danh sách lệnh git
+      hai bản gọi bằng nhau; chân vi phân) và "AC-4-do goi-git-thua"; «# fail 0». Chiều đỏ: bản sao tra «sau» của mọi hàng kể
+      cả tham chiếu trong đợt → ca đỏ «bản cây gọi git khác bản gốc».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/hang-cho-hang-may-kia-tu-vao/rang/chay.sh AC-5
+    paths: [plugins/dispatch/scripts/lich.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs, _acceptance/hang-cho-hang-may-kia-tu-vao/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-5 dot-goi-cu" (hai hàng a, b: thư mục đợt do bản gốc vòng dựng và chạy một nhịp —
+      tiep/P2.json mang sau_khong_co, đối chứng cho thấy bản cũ chờ thật; bản cây chạy nhịp kế trên chính thư mục ấy: không
+      ném lỗi, giao b, tiep/P2.json thôi mang sau_khong_co) và "AC-5-do doi-nguon-hang"; «# fail 0». Chiều đỏ: bản sao đọc
+      nguon_hang mà không xét vắng → ca đỏ «nhịp ném lỗi trên thư mục đợt của bản gói cũ» ở hàng (b).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/hang-cho-hang-may-kia-tu-vao/rang/chay.sh AC-6
+    paths: [plugins/dispatch/scripts/lich.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs, _acceptance/hang-cho-hang-may-kia-tu-vao/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-6 sau-tron" (ma trận năm hàng a–e, số hàng đạt = 5) và "AC-6-do ngoai-thang-trong-dot";
+      «# fail 0». Chiều đỏ: bản sao tra bảng ngoài đợt TRƯỚC hàng trong đợt → ca đỏ «tham chiếu trùng tên lấy hồ sơ ngoài đợt
+      thay vì hàng trong đợt» ở hàng (e).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

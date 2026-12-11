@@ -337,6 +337,9 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   (gói 3.6.0): khoá chấm cấp máy không có hàng chờ giữa hai đợt (một đơn 12 phút chờ 344 phút) · lệnh nối lại và chẩn
   đoán báo oan 16 nhịp · dãy ở đoạn ký → gộp không còn ai canh, thước ký → gộp bắt đầu ở commit chữ ký · hai hàng cùng
   gói trong một đợt · hai khe lúc mở đợt · hai khe do đợt khác báo, chưa tái hiện.
+- `docs/plans/2026-12-11-hat-giong-nang-loi-chay-tu-goi-dang-cai.md` — 11/12 Cổng Bằng chứng NM9, mục Ngoài-1 và Ngoài-2
+  «mở hợp đồng mới»: bước 1 của khối ba bước bật khoá không nói chạy `chay` từ gói đang cài; chạy từ `loi/` của đợt thì
+  lõi không được nâng mà vẫn báo đã chạy, rồi đợt kẹt khi thêm khoá. Đọc mã, chưa tái hiện; nghiệm chưa chọn.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
