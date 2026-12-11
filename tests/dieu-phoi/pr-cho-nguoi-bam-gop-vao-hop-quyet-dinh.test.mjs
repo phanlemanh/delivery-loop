@@ -649,13 +649,15 @@ async function kiemDocLoi(goi) {
     ['gh pr list không phải JSON', () => '<html>502</html>'],
     ['nhánh không có merge-base', () => JSON.stringify([{ number: 7, headRefOid: mo }])],
   ];
-  for (const [h, list] of ROWS) {
+  // Mọi hàng dựng lại đợt ở CÙNG đường thư mục (cùng kho thử), mà bộ phát lịch hãm `gh pr list --head` theo thư mục đợt
+  // tối đa một lần mỗi 60″ (bộ nhớ trong tiến trình): mỗi hàng — và đối chứng — chạy ở một phút đồng hồ giả riêng.
+  for (const [i, [h, list]] of ROWS.entries()) {
     const dot = dungDot(k);
     const dotGoc = path.join(tamD('nm8-dotgoc-'), 'dot');
     fs.cpSync(dot, dotGoc, { recursive: true });
     const g = ghGia({ sha: x, list });
-    const e = await nhip(goi, dot, k, g, T);
-    const eGoc = await nhip(goc, dotGoc, k, ghGia({ sha: x, list }), T);
+    const e = await nhip(goi, dot, k, g, T + i * P);
+    const eGoc = await nhip(goc, dotGoc, k, ghGia({ sha: x, list }), T + i * P);
     if (eGoc) throw new Error(`bản gốc vòng ném trên kho thử (hạ tầng ca): ${eGoc.message}`);
     const bang = e ? 'không có' : chuanHoa(ttTho(dot), dot) === chuanHoa(ttTho(dotGoc), dotGoc) ? 'bằng' : 'khác';
     hang.push(
@@ -669,7 +671,7 @@ async function kiemDocLoi(goi) {
   {
     // Đối chứng dương: cùng kho thử, gh trả đúng → có mục.
     const dot = dungDot(k);
-    const e = await nhip(goi, dot, k, ghGia({ sha: x }), T);
+    const e = await nhip(goi, dot, k, ghGia({ sha: x }), T + ROWS.length * P);
     hang.push(hangMoi('đối chứng · gh trả đúng · tệp gop-*', 1, e ? `ném (${e.message})` : mucCua(dot).length));
   }
   loi.push(...inMaTran('AC-6 doc-loi', hang));

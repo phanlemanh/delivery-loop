@@ -212,9 +212,11 @@ trước được báo là vẫn chạy bộ chặn của gói cũ (giám sát m
   một hàm tính tệp vùng cấm (lấy nhánh chính mới trước khi so, nên tệp CI đến từ nhánh chính không bị kể):
   `gop-theo-quyen` và `gop-ngoai-hang` — lệnh gộp của giám sát, đúng lúc trả câu chặn (sau khi CI xanh, hồ sơ đã ký);
   `phat-lich` — mỗi nhịp, hàng đã ký có PR mở chạm vùng cấm mà chưa ai gọi lệnh gộp. Lần ghi sau giữ `luc` của lần đầu,
-  nên sự kiện `cho-nguoi` bắn một lần. Mỗi nhịp bộ phát lịch rà mục bằng `gh pr view`: `MERGED` hay `CLOSED` → gỡ; đầu
-  PR đổi mà còn chạm → lệnh theo đầu mới (tin nêu «đầu PR đổi từ <sha cũ>»), hết chạm → gỡ; đọc lỗi hay câu trả lời lạ
-  → giữ nguyên. Khoá `s4` đang giữ thì nhịp không lấy nhánh chính, chỉ gỡ mục của PR đã gộp hay đã đóng. Lối
+  nên sự kiện `cho-nguoi` bắn một lần. Nhịp hãm: mỗi mục, và mỗi hàng đã ký chưa có mục, được hỏi `gh` tối đa một lần
+  mỗi phút; tệp vùng cấm chỉ tính lại (lấy nhánh chính) khi đầu PR đổi — bộ nhớ trong tiến trình, không ghi vào thư mục
+  đợt, nên bộ phát lịch khởi động lại thì nhịp đầu xét đủ. Bộ phát lịch rà mục bằng `gh pr view`: `MERGED` hay
+  `CLOSED` → gỡ; đầu PR đổi mà còn chạm → lệnh theo đầu mới (tin nêu «đầu PR đổi từ <sha cũ>»), hết chạm → gỡ; đọc lỗi
+  hay câu trả lời lạ → giữ nguyên. Khoá `s4` đang giữ thì nhịp không lấy nhánh chính, chỉ gỡ mục của PR đã gộp hay đã đóng. Lối
   `--theo-loi` và lệnh gộp của dãy không ghi mục; đợt tắt tự gộp không sinh mục cho từng PR. Không khoá cấu hình —
   **tắt** là gỡ phép ghi mục: bỏ các lời gọi `ghiMucBamGop` (bước vùng cấm của lệnh gộp, bộ phát lịch); lệnh gộp vẫn
   trả câu chặn như trước.
