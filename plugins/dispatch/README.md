@@ -211,7 +211,8 @@ trước được báo là vẫn chạy bộ chặn của gói cũ (giám sát m
   chối lệnh cũ. Mục hiện ở «Hộp quyết định» của `bang.html` và dòng `chờ người` của `xem`. Ba bên viết (`nguon`), cùng
   một hàm tính tệp vùng cấm (lấy nhánh chính mới trước khi so, nên tệp CI đến từ nhánh chính không bị kể):
   `gop-theo-quyen` và `gop-ngoai-hang` — lệnh gộp của giám sát, đúng lúc trả câu chặn (sau khi CI xanh, hồ sơ đã ký);
-  `phat-lich` — mỗi nhịp, hàng đã ký có PR mở chạm vùng cấm mà chưa ai gọi lệnh gộp. Lần ghi sau giữ `luc` của lần đầu,
+  `phat-lich` — mỗi nhịp, hàng đã ký có PR mở chạm vùng cấm mà chưa ai gọi lệnh gộp, khi PR đã tới bước được gộp: CI
+  xanh trên đầu PR (cùng bộ xét CI của lệnh gộp) và khoá merge không ai giữ. Lần ghi sau giữ `luc` của lần đầu,
   nên sự kiện `cho-nguoi` bắn một lần. Nhịp hãm: mỗi mục, và mỗi hàng đã ký chưa có mục, được hỏi `gh` tối đa một lần
   mỗi phút; tệp vùng cấm chỉ tính lại (lấy nhánh chính) khi đầu PR đổi — bộ nhớ trong tiến trình, không ghi vào thư mục
   đợt, nên bộ phát lịch khởi động lại thì nhịp đầu xét đủ. Bộ phát lịch rà mục bằng `gh pr view`: `MERGED` hay
