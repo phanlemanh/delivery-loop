@@ -11,6 +11,7 @@ import { docPha } from './pha.mjs';
 import { docNhipSong, nhipCuaPhien } from './song.mjs';
 import { docVai } from './vai.mjs';
 import { kiemMoiTruong } from './moi-truong.mjs';
+import { cauSoat, soatMayPhu } from './may-phu.mjs';
 import { keHoachDay, TRANG_THAI_HANH_DONG } from './tiep-tuc.mjs';
 import { viecCho } from './viec-cho.mjs';
 
@@ -116,6 +117,10 @@ export function chanDoan(cwd, { mo = null, goi = null, phien = null, chiTiet = f
       ? `${lan.nguon} lúc ${lan.luc}: ${Object.entries(lan.cua_so).map(([k, v]) => `${k} ${v.pct}%`).join(' · ')}`
       : 'không có lần đọc hạn mức còn hiệu lực — gọi `get_usage` rồi `han-muc --nguon get-usage --phien <mã phiên> --doc <kết quả>`');
   }
+  // Máy chấm phụ (hồ sơ soat-may-phu-luc-mo-dot): chỉ `du` hay `vang` — máy phụ hỏng không phải việc phiên làm được,
+  // và đợt vẫn chạy ở máy chính, nên không bao giờ `thieu`.
+  const kqMay = cfg ? soatMayPhu(cfg, { tranMs }) : null;
+  if (kqMay) them('may-phu', kqMay.thieu.length ? 'vang' : 'du', kqMay.thieu.length ? cauSoat(kqMay) : `máy phụ «${kqMay.may}» đủ điều kiện`);
   them('viec-cho', ds.length ? 'thieu' : 'du', ds.length ? `${ds.length} việc chờ — cũ nhất: ${ds[0].mo_ta}` : 'không có việc chờ', { ds });
   return ra;
 }

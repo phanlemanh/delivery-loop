@@ -12,7 +12,7 @@
 //
 // Vì sao `ssh` trần mà không mở một phiên Claude trên kết nối SSH: phiên chỉ mở được ở lượt người gõ, nên mỗi lượt ghim
 // sẽ thành một lượt gọi người; còn ghim lại và đường nền là script máy, không cần mô hình.
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -22,6 +22,7 @@ import { docCauHinh, docHangViec } from './hinh-dang.mjs';
 import { giaiTaiNguyen, KHE_PHU } from './lich.mjs';
 import { ghiChang, ghiKetQuaNha } from './do-lan.mjs';
 import { AN_HAN_MS, chayLuot, docBao, docLan, KIEM_MS, LAN_TRAN_MS, MA_DUNG, MA_LAN_HONG } from './dung-cay.mjs';
+import { TRAN_MAC_DINH_MS } from './moi-truong.mjs';
 
 export const TEP_MAY_PHU = 'may-phu.json';
 const CHET_PHUT_MAC_DINH = 15;
@@ -194,6 +195,72 @@ const dongHong = (stderr) => String(stderr ?? '').split('\n').filter((l) => l.st
 function duongDungCay() {
   const i = DUNG_CAY.indexOf('/.claude/plugins/');
   return i === -1 ? nhayCung(DUNG_CAY) : `"$HOME"${nhayCung(DUNG_CAY.slice(i))}`;
+}
+
+// ── Soát máy phụ lúc mở và nối lại đợt (hồ sơ soat-may-phu-luc-mo-dot) ─────────────────────────────────────────────────
+// Một lệnh ssh ngắn hỏi đúng các điều lượt thật cần, rút từ CÙNG các mảnh của lượt thật (bọc đường kho, đường gói trên máy
+// phụ, cờ ssh, `zsh -lc`) để soát và lượt không trôi khỏi nhau. Chỉ báo — không đánh dấu máy phụ chết, không chặn đợt.
+const MUC_SOAT = ['kho', 'git', 'node', 'ban-goi'];
+
+export function kichBanSoat(may) {
+  return [
+    `if cd ${nhayCung(may.kho)} 2>/dev/null; then echo soat-may-phu:kho:co;`,
+    '  if git rev-parse --git-dir >/dev/null 2>&1; then echo soat-may-phu:git:co; else echo soat-may-phu:git:thieu; fi',
+    'else echo soat-may-phu:kho:thieu; fi',
+    'if command -v node >/dev/null 2>&1; then echo soat-may-phu:node:co; else echo soat-may-phu:node:thieu; fi',
+    `if [ -e ${duongDungCay()} ]; then echo soat-may-phu:ban-goi:co; else echo soat-may-phu:ban-goi:thieu; fi`,
+  ].join('\n');
+}
+
+// Chỉ nhận dòng mở đầu đúng tiền tố — dòng rác của tệp khởi động shell trên máy phụ bị bỏ qua.
+export function docKetQuaSoat(stdout) {
+  const kq = {};
+  for (const l of String(stdout ?? '').split('\n')) {
+    const m = l.trim().match(/^soat-may-phu:([a-z-]+):(co|thieu)$/);
+    if (m && MUC_SOAT.includes(m[1])) kq[m[1]] = m[2];
+  }
+  return Object.keys(kq).length ? kq : null;
+}
+
+const banGoiNay = () => docJson(path.join(path.dirname(DUNG_CAY), '..', '.claude-plugin', 'plugin.json'), {})?.version ?? '?';
+const duongGoiChu = () => {
+  const i = DUNG_CAY.indexOf('/.claude/plugins/');
+  return i === -1 ? DUNG_CAY : `~${DUNG_CAY.slice(i)}`;
+};
+
+// null = đợt không khai máy phụ (không gọi ssh). Ngược lại {may, thieu[, ket_noi]}: thieu rỗng = đủ điều kiện.
+export function soatMayPhu(cfg, { tranMs = TRAN_MAC_DINH_MS, chay = spawnSync } = {}) {
+  const may = docMayPhu(cfg);
+  if (!may) return null;
+  const r = chay('ssh', [...SSH_CO, '--', may.ssh, `zsh -lc ${nhayCung(kichBanSoat(may))}`], {
+    timeout: tranMs,
+    killSignal: 'SIGKILL',
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const ketNoi = (cau) => ({ may: may.ten, ssh: may.ssh, kho: may.kho, thieu: ['ket-noi'], ket_noi: cau });
+  if (r.error?.code === 'ETIMEDOUT' || (r.signal && r.status === null)) return ketNoi(`ssh «${may.ssh}» không trả lời trong ${Math.round(tranMs / 1000)}″`);
+  if (r.error) return ketNoi(`không chạy được ssh: ${r.error.code ?? r.error.message}`);
+  if (r.status === MA_SSH_HONG) {
+    const cuoi = String(r.stderr ?? '').trim().split('\n').at(-1) || 'thoát 255';
+    return ketNoi(`không nối được qua ssh «${may.ssh}»: ${cuoi}`);
+  }
+  const kq = docKetQuaSoat(r.stdout);
+  if (!kq) return ketNoi(`máy phụ không trả kết quả soát qua ssh «${may.ssh}» (thoát ${r.status})`);
+  const thieu = MUC_SOAT.filter((m) => kq[m] === 'thieu');
+  return { may: may.ten, ssh: may.ssh, kho: may.kho, thieu };
+}
+
+// Một câu cho người: điều thiếu nối bằng «; », kết bằng lời «đợt vẫn mở». Chỉ gọi khi thieu không rỗng.
+export function cauSoat(kq) {
+  const manh = {
+    kho: `không vào được kho «${kq.kho}» — khai đường tuyệt đối tới bản clone của kho TRÊN máy phụ`,
+    git: `«${kq.kho}» không phải bản clone git`,
+    node: 'không có node trong zsh -l',
+    'ban-goi': `thiếu bản gói dieu-phoi ${banGoiNay()} ở ${duongGoiChu()}`,
+    'ket-noi': kq.ket_noi,
+  };
+  return `máy phụ «${kq.may}» chưa dùng được: ${kq.thieu.map((m) => manh[m]).join('; ')} — đợt vẫn mở; lượt ghim lại và đường nền chạy ở máy chính khi máy phụ hỏng`;
 }
 
 async function chayTuXa({ may, chu, wt, lenh, io, nowMs, lan = null, lanCfg = null, signal = null }) {
