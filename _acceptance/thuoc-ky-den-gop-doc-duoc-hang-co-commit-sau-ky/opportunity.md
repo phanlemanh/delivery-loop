@@ -17,7 +17,7 @@ lo_trinh_tep: docs/plans/lo-trinh-kit.json
 ## Vấn đề & ai gặp
 
 Mở từ hàng NM10 của «Lộ trình kit nghiệm thu — từ 2.24.0» (`docs/plans/lo-trinh-kit.json`).
-Mốc: chưa gắn — việc này chưa thuộc mốc nào của kế hoạch; gắn nó vào một mốc, hoặc ghi vì sao chưa.
+Mốc: Mốc F — hàng gắn vào mốc ở commit 8699b1525 (PR #132), sau khi ô này mở; dòng trước đó ghi «chưa gắn».
 
 Thước «ký → gộp» của gói Điều phối trả đủ giờ ký, giờ gộp và số phút cho hồ sơ có commit nằm sau chữ ký trên nhánh (ghim lại, kéo nhánh chính vào, cập nhật bằng chứng), không chỉ cho hồ sơ gộp ngay sau chữ ký; hồ sơ thước đang đọc đúng thì ra đúng số cũ
 

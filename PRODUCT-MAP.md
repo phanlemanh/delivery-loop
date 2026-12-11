@@ -7,13 +7,13 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>3 việc"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>3 việc"]
+  GD --> B["Sắp mở vòng<br/>2 việc"]
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>180 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>90 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>91 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
 
@@ -32,7 +32,6 @@ flowchart TD
 
 - Trong một đợt Điều phối – Thợ, PR đã ký mà chỉ người được bấm gộp (chạm tệp CI, thư mục quyền, luật sản phẩm) sinh đúng một mục chờ người trên bảng của đợt, kèm tệp chạm vùng cấm và lệnh bấm gộp soạn sẵn, và mục ấy tự gỡ khi PR đã vào nhánh chính (`pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh`)
 - Lúc mở đợt và lúc nối lại đợt, gói Điều phối soát máy chấm phụ đã khai bằng một lệnh ngắn — vào được kho ở đường dẫn đã khai, có node, cùng bản gói — và báo chỗ thiếu ngay trên thẻ khởi tạo, không chặn; kho không khai máy phụ thì không đổi gì (`soat-may-phu-luc-mo-dot`)
-- Thước «ký → gộp» của gói Điều phối trả đủ giờ ký, giờ gộp và số phút cho hồ sơ có commit nằm sau chữ ký trên nhánh (ghim lại, kéo nhánh chính vào, cập nhật bằng chứng), không chỉ cho hồ sơ gộp ngay sau chữ ký; hồ sơ thước đang đọc đúng thì ra đúng số cũ (`thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -114,6 +113,7 @@ flowchart TD
 - Một luật tên máy cho kênh liên máy — tin gửi tới một tên máy không nhận vai được thì bị từ chối ngay lúc gửi, không nằm chết trên kênh (`ten-may-mot-luat`)
 - Gộp nhánh chính vào nhánh PR không dừng ở PRODUCT-MAP.md hay LO-TRINH.html ở kho đã bật, và bản vẽ sai sau gộp vẫn bị --check bắt (`tep-sinh-khong-chan-gop`)
 - Bước thiết kế của mọi vòng ở kho đã khai tri thức ghi dòng «đã tra tri thức», và thẻ Cổng Phạm vi không mời duyệt khi thiếu dòng ấy (`thiet-ke-nap-tri-thuc`)
+- Thước «ký → gộp» của gói Điều phối trả đủ giờ ký, giờ gộp và số phút cho hồ sơ có commit nằm sau chữ ký trên nhánh (ghim lại, kéo nhánh chính vào, cập nhật bằng chứng), không chỉ cho hồ sơ gộp ngay sau chữ ký; hồ sơ thước đang đọc đúng thì ra đúng số cũ (`thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky`)
 - Mỗi việc đã giao có một trang hồ sơ đọc trong một phút — vì sao làm, hứa gì, quyết gì, tốn gì, giao gì, có ăn thua không — vẽ từ vật của hồ sơ, và bản chiếu lộ trình nhận cùng dải tóm tắt qua khối dữ liệu bản 2 (`trang-ho-so-mot-viec`)
 - «Trạng thái đợt Điều phối – Thợ hiện ngay trong app, không phải mở trang hay dò nhật ký» (`trang-thai-dot-dieu-phoi-tho`)
 - Vá design-floor — bậc đúng ở kho có danh sách tệp git trên 1 MiB, git hỏng nói lỗi thật, S3/S4 tìm được nhánh chính tên khác main/master qua origin/HEAD; kho nhỏ dùng main y như 2.36.0 (`va-design-floor-kho-lon-nhanh-chinh`)
