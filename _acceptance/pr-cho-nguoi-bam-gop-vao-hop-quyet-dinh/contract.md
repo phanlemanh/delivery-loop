@@ -5,7 +5,7 @@ slug: pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/{gop,phat-lich}.mjs · plugins/dispatch/README.md · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-11-pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
