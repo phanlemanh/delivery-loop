@@ -5,7 +5,7 @@ slug: khuon-luat-dot-khop-goi
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/mau/LUAT.md · plugins/dispatch/README.md · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: approved
+status: verified
 design_doc: docs/superpowers/specs/2026-12-11-khuon-luat-dot-khop-goi-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
