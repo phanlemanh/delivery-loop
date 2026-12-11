@@ -280,7 +280,31 @@ nhánh, hồ sơ trên đầu nhánh đã ký hay đã thông, và (a) nhánh đ
 các commit vào nhánh chính kể từ merge-base. Chủ kho chấp nhận rủi ro của (b) ngày 23/10/2026: lỗi lọt qua thì CI trên
 nhánh chính sau gộp bắt. Thoát 0 = đã gộp · 4 = trùng tệp, khoá tắt hay CI chưa xanh — gộp nhánh chính vào nhánh, chờ
 CI theo lệ của kho, chạy lại · 1 = chặn (PR nháp, hồ sơ chưa ký, không giữ khoá, đợt không cho tự gộp). `gop <n> --xet
---slug <s>` chỉ in quyết định, không gộp, không đòi khoá — cho giám sát và người. Mỗi lần chạy ghi một sự kiện `gop`. Mọi lần thợ ghi vào thư mục đợt (xin lượt, nhả lượt, yêu cầu `can-nguoi`,
+--slug <s>` chỉ in quyết định, không gộp, không đòi khoá — cho giám sát và người. Mỗi lần chạy ghi một sự kiện `gop`.
+
+**Ô đỏ sẵn ở nhánh chính và lưới của lối gộp nhanh** (hồ sơ `lenh-gop-khong-chan-vi-do-san`): hai khoá bật thêm trong
+`dieu-phoi.config.json`, vắng = tắt (khuôn mẫu không mang khoá nào). Kho không bật thì lệnh gộp, chuyến gộp và dòng sự
+kiện giống bản trước từng byte, không có lời gọi `gh api graphql` nào.
+
+- `"gop_tha_o_do_san": true` — bảng kiểm của đầu PR chưa xanh mà mọi ô chưa xanh đều đã xong và đỏ thật (`FAILURE`): lệnh
+  đọc bằng MỘT lời gọi `gh api graphql` cờ «bắt buộc» của từng ô trên đầu PR và bảng kiểm của commit ở đỉnh nhánh chính.
+  Một ô đỏ được tha khi nó không bắt buộc VÀ mọi ô cùng tên ở đỉnh nhánh chính đã xong và đỏ thật. Mọi ô đỏ đều được tha
+  thì lệnh đi tiếp như khi CI xanh (vẫn đòi hồ sơ đã ký, cửa proof, nhánh chứa đỉnh hay lối nhanh). Còn ô không được tha →
+  thoát 4 («chờ CI») như cũ, câu lý do nêu tên ô và vì sao: «bắt buộc» · «không đỏ ở đỉnh nhánh chính» · «ô cùng tên ở
+  đỉnh nhánh chính chưa xong». Ô đang chạy, ô bị huỷ hay hết giờ, hoặc không đọc được bảng kiểm → «chờ CI», không tha.
+  **Chỗ không chặn được:** PR làm gãy thêm một bài trong một ô vốn đã đỏ ở nhánh chính sẽ lọt — phép so theo TÊN ô, và CI
+  nhánh chính sau gộp cũng không bắt vì ô ấy đang đỏ. Lần lọt chỉ lộ khi kho trả xong nợ đỏ mà ô vẫn đỏ; lúc ấy đối chiếu
+  ngược bằng dòng sự kiện. Nợ đỏ càng lâu, vùng mù càng rộng.
+- `"luoi_gop_nhanh": ["<tên luồng>", …]` — lối gộp nhanh (`gop_khong_chay_lai_ci`) chỉ về lối cũ khi một luồng trong danh
+  sách đỏ ở đỉnh nhánh chính; luồng ngoài danh sách đỏ bị bỏ qua và được nêu tên. Luồng trong danh sách không có lượt nào
+  ở đỉnh (tên gõ sai, luồng lọc theo đường dẫn) → lối cũ. Danh sách rỗng bị từ chối. Khai thiếu một luồng có đọc mã thì lối
+  nhanh gộp chồng lên nhánh chính đỏ thật.
+
+Dấu vết: dòng `gop` trong `su-kien.jsonl` của đợt mang `tha_o` (tên các ô), `tha_dinh` (sha đỉnh đã so) và
+`luong_bo_qua` — mỗi khoá chỉ có khi lần xét có tha hay có bỏ qua; dòng `chuyen` mang `tha_o: [{pr, o}]`. Đếm số lần
+tha: số dòng `gop` mang `tha_o`. Tắt: xoá khoá hay đổi `gop_tha_o_do_san` thành `false`; xoá `luoi_gop_nhanh`. Lối gộp
+theo lời ký ngoài đợt (`--theo-loi`) không có cấu hình đợt nên không tha. Thư mục đợt chạy lõi cũ gặp hai khoá này thì
+ném «khoá lạ» — nâng lõi đợt trước khi khai. Mọi lần thợ ghi vào thư mục đợt (xin lượt, nhả lượt, yêu cầu `can-nguoi`,
 `hang-moi`) theo mục «Cách xin tài nguyên» của `LUAT.md` của đợt. Yêu cầu `can-nguoi` chưa trả lời hiện ở danh
 sách chờ người của bảng đợt và được lệnh đếm tính một lần.
 

@@ -1,0 +1,154 @@
+schema_version: 1
+feature_slug: lenh-gop-khong-chan-vi-do-san
+# Một tệp ca mới (tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs), tên ca mở đầu bằng mã tiêu chí («AC-1 …» đo AC-1).
+# Kho thử do mã sinh trong lượt: origin trần + bản clone (git thật), đợt dựng trong kho thử, chỉ `gh` là giả — nó ghi mọi
+# lời gọi và trả bảng kiểm, cờ bắt buộc, bảng kiểm đỉnh nhánh chính, lượt chạy theo từng hàng của ca. Nó chỉ trả bảng
+# «đỏ sẵn» khi biến của câu hỏi graphql mang đúng số PR và đúng sha origin/<nhánh chính> của kho thử; hỏi commit khác thì
+# trả bảng xanh. Khuôn câu trả lời giả rút từ mẫu THẬT chụp một lần (hằng trong tệp ca, kèm lệnh chụp và ngày). `rang/chay.sh AC-n`
+# chạy đúng các ca của tiêu chí và ĐÒI từng tên ca có dòng «ok» — mẫu lọc không khớp ca nào thì thoát 1. Mỗi ca «-do» chạy
+# CHÍNH hàm kiểm trên bản sao TRỌN `plugins/dispatch` bị tiêm, sau khi bản lành xanh trên cùng loại kho thử, kiểm bước tiêm
+# đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm. Ca AC-7 dựng bản gói cũ bằng `git archive <gốc vòng>
+# plugins/dispatch` (trọn thư mục). Mọi đường dẫn suy từ vị trí tệp ca.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-1
+    paths: [plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs, _acceptance/lenh-gop-khong-chan-vi-do-san/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-1 tha" (khoá bật; đầu PR có ô bắt buộc xanh, một ô CheckRun và một ô StatusContext
+      không bắt buộc đỏ, hai ô cùng tên đã xong và đỏ ở đỉnh nhánh chính: mã thoát 0, đúng một lời gọi `gh pr merge 7 --merge
+      --match-head-commit <sha>`, đúng một lời gọi `gh api graphql`, kết quả `tha_o` bằng đúng hai tên xếp theo chữ, `ly_do`
+      chứa hai tên và bảy ký tự đầu của rev-parse origin/main kho thử; biến `dinh` của lời gọi graphql bằng đúng sha 40 ký tự
+      ấy), "AC-1 khuon-that" (bộ đọc của lệnh đọc mẫu câu trả lời THẬT chụp từ GitHub: số ô, cờ bắt buộc và kết cục từng ô
+      bằng đúng giá trị ghim trong ca; tệp ca ghi lệnh chụp và ngày) và "AC-1-do bo-nhanh-tha"; «# fail 0». Chiều đỏ: bản
+      sao gói cho hàm xét tha luôn trả «không tha» → ca đỏ với thông điệp «khoá bật, ô không bắt buộc đỏ sẵn ở đỉnh nhánh
+      chính mà lệnh vẫn chờ CI».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-2
+    paths: [plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs, _acceptance/lenh-gop-khong-chan-vi-do-san/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-2 doi-chung" (CÙNG kho thử, bảng kiểm tha được: gộp — chạy trước các hàng chặn để
+      chứng kho thử lành), "AC-2 khong-tha" (ma trận mười hai hàng (a)–(l) của AC-2 viết trước trong ca, số hàng kiểm = 12 —
+      mỗi hàng: mã thoát 4, 0 lời gọi `gh pr merge`, kết quả không có khoá `tha_o`; `ly_do` chứa tên ô không được tha và
+      đúng lý do ghim cho hàng: «bắt buộc» ở (a), «ô cùng tên ở đỉnh nhánh chính chưa xong» ở (d), «không đỏ ở đỉnh nhánh
+      chính» ở (b), (c), (e), (h)–(k); hàng (g) không chứa tên ô tha được; hàng (f) và (l) 0 lời gọi `gh api graphql`),
+      "AC-2-do tha-o-bat-buoc", "AC-2-do
+      tha-khi-dinh-khong-do" và "AC-2-do moi-ket-cuc-la-do"; «# fail 0». Chiều đỏ: bản sao gói bỏ phép kiểm cờ bắt buộc → ca
+      đỏ «ô bắt buộc đỏ mà lệnh vẫn gộp»; bản sao gói bỏ phép so với đỉnh nhánh chính → ca đỏ «đỉnh nhánh chính không đỏ ô ấy
+      mà lệnh vẫn tha»; bản sao gói coi mọi kết cục xong mà khác xanh ở đỉnh là đỏ → ca đỏ «ô ở đỉnh bị huỷ hay hết giờ mà
+      lệnh vẫn tha».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-3
+    paths: [plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs, _acceptance/lenh-gop-khong-chan-vi-do-san/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-3 doi-chung" (cùng kho thử, `gh api graphql` trả đúng khuôn: gộp), "AC-3 doc-loi"
+      (ma trận bảy hàng viết trước, số hàng kiểm = 7: lời gọi thoát khác 0 · trả chuỗi không phải JSON · JSON đúng mà thiếu
+      bảng kiểm của đỉnh · đầu PR trong câu trả lời khác sha đang xét · commit đỉnh trong câu trả lời khác sha đã gửi · bảng
+      kiểm của PR còn trang sau · bảng kiểm của đỉnh còn trang sau — mỗi hàng: mã thoát 4, 0 lời gọi `gh pr merge`,
+      không có `tha_o`, `ly_do` chứa «không đọc được bảng kiểm để xét tha» và nguyên nhân ghim riêng cho hàng) và "AC-3-do
+      tha-khi-doc-loi"; «# fail 0». Chiều đỏ: bản sao gói coi lần đọc lỗi là «mọi ô được tha» → ca đỏ «không đọc được bảng
+      kiểm mà lệnh vẫn gộp».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-4
+    paths: [plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs, _acceptance/lenh-gop-khong-chan-vi-do-san/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-4 luoi" (đợt bật `gop_khong_chay_lai_ci`, khai `luoi_gop_nhanh: ["ci"]`, nhánh chính
+      đã tiến bằng tệp không trùng; năm hàng viết trước: `release` đỏ → `khong-trung`, mã 0,
+      `luong_bo_qua` bằng ["release"], `ly_do` chứa «release» · `ci` đỏ → `cu`, mã 4, `ly_do` chứa «ci», không có
+      `luong_bo_qua` · cả hai đỏ → `cu`, câu lý do về lối cũ chứa «ci» mà không chứa «release» · đỉnh không có lượt `ci` →
+      `cu`, mã 4, `ly_do` chứa «luồng lưới» và «ci» · lượt `ci` ở đỉnh đang chạy → `khong-trung`, mã 0 — số hàng kiểm = 5;
+      mọi hàng: đối số của lời gọi `gh run list` bằng đúng đối số bản gói gốc vòng
+      gọi trên cùng kho thử), "AC-4 khong-khai" (đợt không khai lưới, `release` đỏ → `cu`, `ly_do` bằng nguyên câu của bản
+      gói gốc vòng, kết quả không có khoá mới nào), "AC-4-do bo-qua-ca-luoi" và "AC-4-do khong-doc-khoa"; «# fail 0». Chiều
+      đỏ: bản sao gói bỏ qua cả luồng trong lưới → ca đỏ «luồng lưới đỏ ở đỉnh nhánh chính mà lối nhanh vẫn đi»; bản sao gói
+      không đọc khoá → ca đỏ «luồng ngoài lưới đỏ mà lối nhanh vẫn dừng»; bản sao gói cho luồng lưới vắng ở đỉnh đi tiếp → ca
+      đỏ «luồng lưới không có lượt ở đỉnh mà lối nhanh vẫn đi» (ca "AC-4-do luoi-vang-van-di").
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-5
+    paths: [plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs, _acceptance/lenh-gop-khong-chan-vi-do-san/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-5 dong-gop" (bốn lối viết trước, số lối kiểm = 4: lệnh của dãy · `--theo-quyen` ·
+      `--ngoai-hang` · `--xet` — mỗi lối chạy một lần có tha trên kho thử riêng: dòng `gop` cuối của `su-kien.jsonl` mang
+      `tha_o` bằng đúng `tha_o` của kết quả, `tha_dinh` bằng rev-parse origin/main của kho thử, `pr` bằng số PR và `sha`
+      bằng đầu PR; lối có lối nhanh mang thêm `luong_bo_qua` bằng kết quả; đếm dòng `gop` mang
+      `tha_o` trong sổ bằng số lần chạy có tha), "AC-5 khong-tha" (cùng bốn lối, bảng kiểm xanh trọn: tập khoá của dòng
+      `gop` bằng đúng tập khoá dòng `gop` bản gói gốc vòng ghi trên cùng kho thử — không khoá nào trong `tha_o`,
+      `tha_dinh`, `luong_bo_qua`), "AC-5 tha-ma-khong-gop" (vòng 4: lệnh của dãy và `--xet` tha ở bước CI mà về lối cũ
+      mã 4 — dòng `gop` và kết quả không có khoá nào trong `tha_o`, `tha_dinh`, `luong_bo_qua`; ca kiểm bước CI đã xét tha
+      bằng đúng một lời gọi graphql), "AC-5-do ghi-tha-khi-khong-gop" và "AC-5-do bo-ghi-tha"; «# fail 0». Chiều đỏ: bản sao
+      gói bỏ ba trường khỏi dòng sự kiện → ca đỏ «lệnh tha ô mà dòng sự kiện gộp không nêu tên ô»; bản sao gói gắn dấu tha
+      vào mọi kết quả → ca đỏ «không gộp mà dòng gop mang dấu tha».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-6
+    paths: [plugins/dispatch/scripts/chuyen-gop.mjs, plugins/dispatch/scripts/gop.mjs, tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs, _acceptance/lenh-gop-khong-chan-vi-do-san/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-6 chuyen-tha" (đợt bật chuyến gộp và khoá tha; hai PR đủ điều kiện, PR thứ nhất có ô
+      không bắt buộc đỏ sẵn ở đỉnh: cả hai nằm trong chuyến, lệnh kiểm của chuyến được gọi đúng một lần trên ngọn, chuyến
+      gộp cả hai, dòng `chuyen` mang `tha_o` bằng [{pr: <n1>, o: [<tên ô>]}]), "AC-6 doi-chung" (cùng kho thử: PR có ô BẮT
+      BUỘC đỏ nằm ở `ngoai` với câu lý do chứa tên ô; khoá tắt thì PR thứ nhất nằm ở `ngoai` với nguyên câu lý do của bản
+      gói gốc vòng và dòng `chuyen` không có khoá `tha_o`), "AC-6 tha-ma-ngoai-chuyen" (vòng 4: PR tha được ở bước CI mà
+      hồ sơ chưa ký nằm ở `ngoai` — dòng `chuyen` và kết quả không nêu nó trong `tha_o`), "AC-6-do ghi-tha-khi-ngoai" và
+      "AC-6-do chuyen-khong-tha"; «# fail 0». Chiều đỏ: bản sao gói cho chuyến gộp xét bảng kiểm không qua hàm tha → ca đỏ
+      «khoá bật mà chuyến gộp vẫn đẩy PR có ô đỏ sẵn ra ngoài»; bản sao gói ghi dấu tha ngay ở bước CI → ca đỏ «PR bị gạt ra
+      ngoài mà dòng chuyen vẫn nêu nó trong tha_o».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-7
+    paths: [plugins/dispatch/scripts/gop.mjs, plugins/dispatch/scripts/chuyen-gop.mjs, plugins/dispatch/scripts/hinh-dang.mjs, tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs, _acceptance/lenh-gop-khong-chan-vi-do-san/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-7 khoa-tat" (ma trận viết trước của AC-7: ba bảng kiểm × bốn lối vào + lối nhanh +
+      chuyến gộp, mỗi hàng ở hai biến thể khoá — số hàng kiểm = 28, ca in đúng số ấy; cây đang kiểm chạy cả hai biến thể,
+      bản gói `git archive <gốc vòng> plugins/dispatch` luôn chạy với khoá vắng; với mỗi hàng: chuỗi lời gọi `gh` và `git`,
+      `duong`, `ly_do`, mã thoát và dòng sự kiện bỏ dấu giờ bằng nhau từng phần tử; 0 lời gọi `gh api graphql` ở cả hai bản;
+      khẳng định dương: bản gói gốc vòng đọc cấu hình mang `gop_tha_o_do_san: false` thì ném với thông điệp chứa «khoá lạ»), "AC-7 theo-loi" (lối `--theo-loi` với ô không bắt buộc
+      đỏ sẵn: thoát 1, `ly_do` chứa «CI đỏ trên đầu nhánh», 0 lời gọi `gh pr merge`, 0 lời gọi `gh api graphql`) và "AC-7-do
+      tha-khi-khoa-tat"; «# fail 0». Chiều đỏ: bản sao gói coi khoá vắng là bật → ca đỏ «khoá tắt mà lệnh gộp khác bản
+      trước».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-8
+    paths: [plugins/dispatch/scripts/hinh-dang.mjs, plugins/acceptance-gate/scripts/hop-thu/hinh-dang.mjs, plugins/acceptance-gate/scripts/so-khoa.cjs, GUIDE.md, plugins/dispatch/README.md, plugins/dispatch/scripts/mau/dieu-phoi.config.json, tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs, _acceptance/lenh-gop-khong-chan-vi-do-san/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-8 bo-doc" (bộ đọc nhận `gop_tha_o_do_san: true`, `false` và `luoi_gop_nhanh: ["ci"]`;
+      sáu giá trị sai viết trước, số hàng kiểm = 6 — "true", 1, [], "ci", [1], [""] — mỗi hàng bị ném với thông điệp chứa
+      đúng tên khoá; cấu hình khuôn của gói không hai khoá đọc được), "AC-8 hop-thu" (hai tệp `hinh-dang.mjs` bằng nhau từng
+      byte và cùng chứa hai tên khoá), "AC-8 so-khoa" (bảng `SO_KHOA` của mô-đun sổ khoá có đúng một dòng cho mỗi khoá, làn
+      `chinh-sach`, đủ `loi_ich`, `danh_doi`, `cach_dao` không rỗng; khối bảng khoá của `GUIDE.md` bằng đầu ra `so-khoa.cjs
+      --bang` chạy trong ca), "AC-8 readme" (`plugins/dispatch/README.md` chứa hai tên khoá, «không đỏ ở đỉnh nhánh chính»,
+      «tha_o» và câu cách tắt), "AC-8 khuon-mau" (`mau/dieu-phoi.config.json` phân tích được và không có khoá nào trong hai
+      khoá) và "AC-8-do nhan-gia-tri-sai"; «# fail 0». Chiều đỏ: bản sao gói bỏ phép kiểm kiểu của hai khoá → ca đỏ «giá trị
+      sai mà bộ đọc cấu hình vẫn nhận».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh
+    long_running: 35
+    paths: [plugins/dispatch/**, tests/dieu-phoi/**, _acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh]
+    expected: >
+      exit 0; dòng «ci lượt <id> ô <id> (tests · dieu-phoi) trên <sha đang kiểm>: kết luận success · # pass <n>|# fail 0|#
+      skipped 0|# todo 0 · not ok: 0» với n lớn hơn 0 — mọi ca điều phối sẵn có của kho vẫn xanh sau khi thêm hai khoá,
+      đọc từ ô CI chạy đúng bộ ca ấy trên đúng commit (chủ kho chọn ở vòng 4, 11/12: chạy ở máy chấm đang tải 20–48 thì ba
+      ca nhạy tải đỏ ngoài phần việc của vòng). Chiều đỏ: cùng lệnh với sha c320035c45a4f4801b5cd6effab906376ba4f725 (ô
+      dieu-phoi đỏ, «# fail 2») thoát 1; với 7c67cf182c359c229f422d4674bdc995b5bd2dc2 thoát 0 — đối chứng dương.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -21,7 +21,7 @@ import { docJson, ghiSuKien, phienCuaCwd, timThuMucDot } from './dot.mjs';
 import { docCauHinh, docHangViec } from './hinh-dang.mjs';
 import { docPha } from './pha.mjs';
 import { DA_THONG, trangThaiHopDong } from './phat-lich.mjs';
-import { ciXanh } from './gop.mjs';
+import { ciXanh, xetThaO } from './gop.mjs';
 import { xetCuaProof } from './cua-proof.mjs';
 
 const PHUT = 60_000;
@@ -101,14 +101,22 @@ export function chayChuyen({ io, cfg, prs, now = new Date().toISOString(), xet =
   const nhanh = cfg.nhanh_chinh;
   git(['fetch', '-q', 'origin', nhanh]);
   const dinh = git(['rev-parse', `origin/${nhanh}`]).trim();
-  const ngoai = []; const ungVien = []; const sha = {};
+  const ngoai = []; const ungVien = []; const sha = {}; const thaO = [];
+  // Hồ sơ lenh-gop-khong-chan-vi-do-san (GD1): cùng hàm xét tha của lệnh gộp, so với đúng đỉnh chuyến sẽ dựng trên.
+  const tha = cfg.gop_tha_o_do_san === true;
   for (const pr of prs) {
+    let oTha = null; // ô đã tha ở bước CI — chỉ ghi vào dấu vết khi PR thật sự thành ứng viên của chuyến
     const v = JSON.parse(io.chay('gh', ['pr', 'view', String(pr), '--json', 'number,state,isDraft,mergeable,headRefOid,headRefName,baseRefName,statusCheckRollup']));
     if (v.state !== 'OPEN') { ngoai.push({ pr, ly_do: `PR không mở (${v.state})` }); continue; }
     if (v.isDraft) { ngoai.push({ pr, ly_do: 'PR còn nháp' }); continue; }
     if (v.baseRefName !== nhanh) { ngoai.push({ pr, ly_do: `PR nhắm nhánh ${v.baseRefName}, không phải ${nhanh}` }); continue; }
     const ci = ciXanh(v.statusCheckRollup);
-    if (!ci.xanh) { ngoai.push({ pr, ly_do: ci.ly_do }); continue; }
+    if (!ci.xanh) {
+      if (!tha) { ngoai.push({ pr, ly_do: ci.ly_do }); continue; }
+      const x = xetThaO({ io, pr, sha: v.headRefOid, rollup: v.statusCheckRollup, nhanh, dinh, lyDoCi: ci.ly_do });
+      if (!x.tha) { ngoai.push({ pr, ly_do: x.ly_do }); continue; }
+      oTha = x.tha_o;
+    }
     git(['fetch', '-q', 'origin', v.headRefName]);
     const s = v.headRefOid; const mb = git(['merge-base', s, dinh]).trim();
     const hoSo = [...new Set(dong(git(['diff', '--name-only', '--no-renames', mb, s])).map((t) => (/^_acceptance\/([^/]+)\/contract\.md$/.exec(t) || [])[1]).filter(Boolean))];
@@ -119,10 +127,12 @@ export function chayChuyen({ io, cfg, prs, now = new Date().toISOString(), xet =
     const cp = xetCuaProof({ io, sha: s, dinh, mb, slug, rollup: v.statusCheckRollup });
     if (!cp.qua) { ngoai.push({ pr, ly_do: cp.ly_do }); continue; }
     sha[pr] = s;
+    if (oTha) thaO.push({ pr, o: oTha });
     ungVien.push({ pr, slug, dat_luc: git(['log', '-1', '--format=%aI', s, '--', `_acceptance/${slug}/contract.md`]).trim() });
   }
   const g = gom(ungVien, { now, cuaSoPhut: c.cua_so_phut ?? 60 });
-  const co = { thanh_vien: g.thanh_vien, cho: g.cho, ngoai, gio_khoi_hanh: g.gio_khoi_hanh };
+  const thaVao = thaO.filter((t) => g.thanh_vien.includes(t.pr));
+  const co = { thanh_vien: g.thanh_vien, cho: g.cho, ngoai, gio_khoi_hanh: g.gio_khoi_hanh, ...(thaVao.length ? { tha_o: thaVao } : {}) };
   if (!g.thanh_vien.length) return { duong: 'khong-co', ...co, xanh: [], rot: [], so_lan_kiem: 0, ly_do: 'không PR nào đủ điều kiện vào chuyến' };
   if (!g.khoi_hanh && !ngay) return { duong: 'cho', ...co, xanh: [], rot: [], so_lan_kiem: 0, ly_do: `chuyến khởi hành lúc ${g.gio_khoi_hanh}` };
   const dung = dungChuyen(io, dinh, g.thanh_vien, sha);
@@ -173,7 +183,7 @@ export function chuyen(cwd, danhSach, { xet = false, ngay = false, io = IO_THAT(
   const kq = chayChuyen({ io, cfg, prs: prs.map(Number), xet, ngay, ...(now ? { now } : {}) });
   const nhaMerge = (kq.da_gop ?? []).length > 0 && chu?.phien === day;
   if (nhaMerge) fs.rmSync(path.join(thuMuc, 'khoa', 'merge'), { recursive: true, force: true });
-  ghiSuKien(thuMuc, { loai: 'chuyen', phien: day, duong: kq.duong, thanh_vien: kq.thanh_vien, xanh: kq.xanh, rot: kq.rot, ngoai: kq.ngoai, so_lan_kiem: kq.so_lan_kiem, ly_do: kq.ly_do });
+  ghiSuKien(thuMuc, { loai: 'chuyen', phien: day, duong: kq.duong, thanh_vien: kq.thanh_vien, xanh: kq.xanh, rot: kq.rot, ngoai: kq.ngoai, so_lan_kiem: kq.so_lan_kiem, ly_do: kq.ly_do, ...(kq.tha_o ? { tha_o: kq.tha_o } : {}) });
   return { ...kq, nha_merge: nhaMerge };
 }
 

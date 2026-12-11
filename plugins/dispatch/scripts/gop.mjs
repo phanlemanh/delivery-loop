@@ -49,6 +49,97 @@ export function ciXanh(rollup) {
   return chua.length ? { xanh: false, ly_do: `check chưa xanh — ${chua.join(', ')}` } : { xanh: true };
 }
 
+// ── Tha ô đỏ sẵn (hồ sơ lenh-gop-khong-chan-vi-do-san, GD1 — khoá `gop_tha_o_do_san`) ──────────────────────────────────
+// Kết cục của một ô: CheckRun {status, conclusion} · StatusContext {state}. CHỈ thất bại thật (`FAILURE`) là đỏ: ô bị huỷ,
+// hết giờ, lỗi khởi động, chờ người, cũ hay StatusContext `ERROR` là «khác» — ở nhánh chính chúng không chứng gì về ô của PR.
+export function ketCucO(c) {
+  if (c.state !== undefined) {
+    if (c.state === 'SUCCESS') return 'xanh';
+    if (c.state === 'FAILURE') return 'do';
+    return c.state === 'PENDING' || c.state === 'EXPECTED' ? 'chua-xong' : 'khac';
+  }
+  if (c.status !== 'COMPLETED') return 'chua-xong';
+  if (KET_LUAN_XANH.has(c.conclusion)) return 'xanh';
+  return c.conclusion === 'FAILURE' ? 'do' : 'khac';
+}
+const tenO = (c) => c.name ?? c.context ?? '?';
+
+// MỘT câu hỏi graphql: cờ «bắt buộc» của từng ô trên đầu PR (`isRequired(pullRequestNumber:)` — phủ cả bộ luật nhánh lẫn
+// luật bảo vệ nhánh kiểu cũ) và bảng kiểm của commit đỉnh nhánh chính. Gửi số PR và sha 40 ký tự (không gửi tên ref).
+// Ca AC-1 khuon-that ghim câu này bằng đúng câu đã dùng để chụp một câu trả lời THẬT của GitHub.
+export const CAU_HOI_THA = 'query($owner:String!,$repo:String!,$pr:Int!,$dinh:GitObjectID!){repository(owner:$owner,name:$repo){pullRequest(number:$pr){commits(last:1){nodes{commit{oid statusCheckRollup{contexts(first:100){pageInfo{hasNextPage} nodes{__typename ... on CheckRun{name status conclusion isRequired(pullRequestNumber:$pr)} ... on StatusContext{context state isRequired(pullRequestNumber:$pr)}}}}}}}} object(oid:$dinh){... on Commit{oid statusCheckRollup{contexts(first:100){pageInfo{hasNextPage} nodes{__typename ... on CheckRun{name status conclusion} ... on StatusContext{context state}}}}}}}}';
+
+// Đọc câu trả lời: {ok: true, pr: [{ten, bat_buoc, ket_cuc}], dinh: [{ten, ket_cuc}]} hay {ok: false, nguyen_nhan}. Mọi chỗ
+// lệch khuôn là «không đọc được» — chiều an toàn: không tha ô nào.
+export function docBangKiemTha(raw, { sha, dinh }) {
+  const khong = (nguyen_nhan) => ({ ok: false, nguyen_nhan });
+  let j;
+  try {
+    j = JSON.parse(raw);
+  } catch {
+    return khong('câu trả lời không phải JSON');
+  }
+  const repo = j?.data?.repository;
+  const prc = repo?.pullRequest?.commits?.nodes?.[0]?.commit;
+  const bangPr = prc?.statusCheckRollup?.contexts;
+  if (!prc || !Array.isArray(bangPr?.nodes)) return khong('thiếu bảng kiểm của đầu PR');
+  if (prc.oid !== sha) return khong(`đầu PR trong câu trả lời (${String(prc.oid).slice(0, 7)}) khác commit đang xét (${sha.slice(0, 7)})`);
+  if (bangPr.pageInfo?.hasNextPage !== false) return khong('bảng kiểm của PR còn trang sau (quá 100 ô)');
+  const dc = repo?.object;
+  const bangDinh = dc?.statusCheckRollup?.contexts;
+  if (!dc || !Array.isArray(bangDinh?.nodes)) return khong('thiếu bảng kiểm của đỉnh nhánh chính');
+  if (dc.oid !== dinh) return khong(`commit đỉnh trong câu trả lời (${String(dc.oid).slice(0, 7)}) khác sha đã gửi (${dinh.slice(0, 7)})`);
+  if (bangDinh.pageInfo?.hasNextPage !== false) return khong('bảng kiểm của đỉnh nhánh chính còn trang sau (quá 100 ô)');
+  return {
+    ok: true,
+    pr: bangPr.nodes.map((c) => ({ ten: tenO(c), bat_buoc: c.isRequired === true, ket_cuc: ketCucO(c) })),
+    dinh: bangDinh.nodes.map((c) => ({ ten: tenO(c), ket_cuc: ketCucO(c) })),
+  };
+}
+
+// Xét tha khi bảng kiểm của đầu PR chưa xanh. Trả {tha: true, tha_o, tha_dinh, cau} hay {tha: false, ly_do}. Chỉ đọc
+// GitHub khi MỌI ô chưa xanh đã xong và đỏ thật; ô đang chạy hay xong với kết cục khác → «chờ CI» như bản trước (`lyDoCi`).
+// `dinh` vắng → lấy `origin/<nhanh>` rồi `rev-parse` (chuyến gộp truyền đỉnh nó đã lấy).
+export function xetThaO({ io, pr, sha, rollup, nhanh, dinh = null, lyDoCi }) {
+  const doTen = new Set();
+  for (const c of Array.isArray(rollup) ? rollup : []) {
+    const kc = ketCucO(c);
+    if (kc === 'xanh') continue;
+    if (kc !== 'do') return { tha: false, ly_do: lyDoCi };
+    doTen.add(tenO(c));
+  }
+  if (!doTen.size) return { tha: false, ly_do: lyDoCi };
+  const khongDoc = (nn) => ({ tha: false, ly_do: `${lyDoCi} · không đọc được bảng kiểm để xét tha: ${nn}` });
+  let d = dinh;
+  if (!d) {
+    io.chay('git', ['fetch', '-q', 'origin', nhanh]);
+    d = io.chay('git', ['rev-parse', `origin/${nhanh}`]).trim();
+  }
+  let raw;
+  try {
+    raw = io.chay('gh', ['api', 'graphql', '-F', 'owner={owner}', '-F', 'repo={repo}', '-F', `pr=${pr}`, '-f', `dinh=${d}`, '-f', `query=${CAU_HOI_THA}`]);
+  } catch (e) {
+    return khongDoc(`lệnh gh lỗi (${dongDauLoi(e)})`);
+  }
+  const doc = docBangKiemTha(raw, { sha, dinh: d });
+  if (!doc.ok) return khongDoc(doc.nguyen_nhan);
+  const batBuoc = new Set(doc.pr.filter((x) => x.bat_buoc).map((x) => x.ten));
+  const tha = [];
+  const khong = [];
+  for (const ten of [...doTen].sort()) {
+    if (batBuoc.has(ten)) { khong.push({ ten, vi: 'bắt buộc' }); continue; }
+    const oDinh = doc.dinh.filter((x) => x.ten === ten).map((x) => x.ket_cuc);
+    if (!oDinh.length || oDinh.some((kc) => kc === 'xanh' || kc === 'khac')) {
+      khong.push({ ten, vi: 'không đỏ ở đỉnh nhánh chính' });
+      continue;
+    }
+    if (oDinh.some((kc) => kc === 'chua-xong')) { khong.push({ ten, vi: 'ô cùng tên ở đỉnh nhánh chính chưa xong' }); continue; }
+    tha.push(ten);
+  }
+  if (khong.length) return { tha: false, ly_do: `check chưa xanh — không tha ô đỏ: ${khong.map((x) => `${x.ten} (${x.vi})`).join(', ')}` };
+  return { tha: true, tha_o: tha, tha_dinh: d, cau: `tha ô không bắt buộc đỏ sẵn ở đỉnh nhánh chính ${d.slice(0, 7)}: ${tha.join(', ')}` };
+}
+
 // Dòng thời gian của PR (hồ sơ lenh-gop-di-tron-duong, Hỏi-2): có sự kiện `convert_to_draft` → người đã chuyển PR về nháp
 // sau khi mở, cái giữ của người; trả câu chặn. Không có → máy mở nháp, trả null. Đọc lỗi → chặn nêu dòng lỗi, không đoán.
 function nguoiGiuNhap(io, pr) {
@@ -90,8 +181,21 @@ export function xetGop({ io, cfg, pr, slug, boHoSo = false }) {
   }
   const gopDuoc = (kq) => (nhap ? { ...kq, chuyen_san_sang: true } : kq);
   if (v.mergeable === 'CONFLICTING') return { duong: 'cu', sha, ly_do: 'PR xung đột với nhánh chính — gộp nhánh chính vào nhánh, gỡ xung đột' };
-  const ci = ciXanh(v.statusCheckRollup);
+  const ciPr = ciXanh(v.statusCheckRollup);
+  // GD1 (khoá `gop_tha_o_do_san`): bảng kiểm chưa xanh thì xét tha; khoá tắt thì không đọc gì thêm, y như bản trước.
+  const tha = ciPr.xanh || cfg.gop_tha_o_do_san !== true ? null : xetThaO({ io, pr, sha, rollup: v.statusCheckRollup, nhanh: v.baseRefName, lyDoCi: ciPr.ly_do });
+  const ci = tha ? { xanh: tha.tha, ly_do: tha.ly_do } : ciPr;
   if (!ci.xanh) return { duong: 'cho-ci', sha, ly_do: ci.ly_do };
+  const kq = sauCi({ io, cfg, v, sha, slug, boHoSo, gopDuoc, docTrangThai });
+  // Dấu tha chỉ đi theo kết quả gộp được: lần đã tha ở bước CI mà rốt cuộc chặn hay về lối cũ không phải một lần tha,
+  // để «số dòng gop mang tha_o» bằng đúng số lần lệnh đi lối tha (AC-5).
+  return tha && GOP_DUOC.includes(kq.duong) ? { ...kq, tha_o: tha.tha_o, tha_dinh: tha.tha_dinh, ly_do: `${kq.ly_do} · ${tha.cau}` } : kq;
+}
+
+// Phần sau bước xét CI của `xetGop` — hồ sơ, cửa proof, nhánh đã chứa đỉnh, lối nhanh — tách ra để kết quả gộp được của
+// mọi lối mang dấu tha (GD1) khi bước xét CI đã tha.
+function sauCi({ io, cfg, v, sha, slug, boHoSo, gopDuoc, docTrangThai }) {
+  const git = (args) => io.chay('git', args);
   git(['fetch', '-q', 'origin', v.baseRefName, v.headRefName]);
   const st = boHoSo ? null : docTrangThai();
   if (!boHoSo && !DA_THONG.includes(st)) return { duong: 'chan', sha, ly_do: `hồ sơ ${slug} trên đầu PR ở «${st ?? 'không có'}» — chưa ký, chưa thông` };
@@ -115,9 +219,20 @@ export function xetGop({ io, cfg, pr, slug, boHoSo = false }) {
   } catch {
     return { duong: 'cu', sha, ly_do: `không đọc được CI nhánh chính ở đỉnh ${dinh.slice(0, 7)} — gộp nhánh chính vào nhánh, chờ CI` };
   }
-  const doChinh = ciChinh.filter((r) => r.status === 'completed' && CI_DO.has(r.conclusion)).map((r) => r.name);
+  let doChinh = ciChinh.filter((r) => r.status === 'completed' && CI_DO.has(r.conclusion)).map((r) => r.name);
+  // Lưới khai (GD2 — khoá `luoi_gop_nhanh`): chỉ luồng trong danh sách đỏ mới đưa về lối cũ; luồng lưới không có lượt nào ở
+  // đỉnh thì không đọc được lưới → lối cũ (tên gõ sai không thành lối nhanh không lưới). Vắng khoá = mọi luồng đều tính.
+  const luoi = cfg.luoi_gop_nhanh;
+  let boQua = [];
+  if (Array.isArray(luoi)) {
+    const vang = luoi.filter((t) => !ciChinh.some((r) => r.name === t));
+    if (vang.length) return { duong: 'cu', sha, ly_do: `luồng lưới ${vang.join(', ')} không có lượt ở đỉnh nhánh chính ${dinh.slice(0, 7)} — không đọc được lưới; gộp nhánh chính vào nhánh, chờ CI` };
+    boQua = [...new Set(doChinh.filter((t) => !luoi.includes(t)))].sort();
+    doChinh = doChinh.filter((t) => luoi.includes(t));
+  }
   if (doChinh.length) return { duong: 'cu', sha, ly_do: `CI nhánh chính đỏ ở đỉnh ${dinh.slice(0, 7)} (${doChinh.join(', ')}) — không gộp nhanh chồng lên nhánh đỏ; gộp nhánh chính vào nhánh, chờ CI` };
-  return gopDuoc({ duong: 'khong-trung', sha, tep_pr: tepPr.length, tep_chinh: tepChinh.size, ly_do: `không tệp nào trùng (${tepPr.length} tệp của PR · ${tepChinh.size} tệp vào nhánh chính qua ${tien} commit) — gộp ngay, không chạy lại CI; lưới: CI trên nhánh chính sau gộp` });
+  const kqNhanh = gopDuoc({ duong: 'khong-trung', sha, tep_pr: tepPr.length, tep_chinh: tepChinh.size, ly_do: `không tệp nào trùng (${tepPr.length} tệp của PR · ${tepChinh.size} tệp vào nhánh chính qua ${tien} commit) — gộp ngay, không chạy lại CI; lưới: CI trên nhánh chính sau gộp` });
+  return boQua.length ? { ...kqNhanh, luong_bo_qua: boQua, ly_do: `${kqNhanh.ly_do} · bỏ qua luồng ngoài lưới đỏ ở đỉnh: ${boQua.join(', ')}` } : kqNhanh;
 }
 
 // ── Lời gộp trong câu ký (hồ sơ loi-gop-trong-cau-ky) ───────────────────────────────────────────────────────────
@@ -388,6 +503,9 @@ function lenhKeMayThong(cwd, pr, slug, sha, nhap) {
 }
 
 const IO_THAT = (cwd) => ({ chay: (cmd, args) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }) });
+// Dấu vết tha (GD1) và luồng bỏ qua (GD2) cho dòng `gop` — mỗi khoá CHỈ có mặt khi lần xét có tha hay có bỏ qua; lần xét
+// không tha gì ghi đúng tập khoá của bản trước.
+const vetTha = (kq) => ({ ...(kq.tha_o ? { tha_o: kq.tha_o, tha_dinh: kq.tha_dinh } : {}), ...(kq.luong_bo_qua ? { luong_bo_qua: kq.luong_bo_qua } : {}) });
 
 // ── Gộp theo quyền của giám sát (ADR 0030, hồ sơ giam-sat-doc-ban-uy-quyen) ─────────────────────────────────────────
 // Lối thứ ba của CHÍNH lệnh này — `gop <số PR> --slug <slug> --theo-quyen --phien <mã giám sát>`: giám sát thành người
@@ -431,7 +549,7 @@ function gopTheoQuyen(cwd, pr, { slug, phien, io }) {
       kq = voiNhap(kq, pr, false);
       daGop = bamGop(io, pr, kq, false);
     }
-    ghiSuKien(thuMuc, { loai: 'gop', pr: Number(pr), hang: slug, phien, duong: kq.duong, sha: kq.sha ?? null, da_gop: daGop, nha_merge: true, ly_do: kq.ly_do, theo_quyen: true });
+    ghiSuKien(thuMuc, { loai: 'gop', pr: Number(pr), hang: slug, phien, duong: kq.duong, sha: kq.sha ?? null, da_gop: daGop, nha_merge: true, ly_do: kq.ly_do, ...vetTha(kq), theo_quyen: true });
     return { ...kq, da_gop: daGop, nha_merge: true };
   } finally {
     if (chuGiu()) fs.rmSync(dKhoa, { recursive: true, force: true });
@@ -479,7 +597,7 @@ function gopNgoaiHang(cwd, pr, { phien, io }) {
       ghiDungQuyen(thuMuc, { quyen: 'merge', viec: `gộp PR ngoài hàng #${pr} ở ${kq.sha.slice(0, 7)}`, duong_dao: `hoàn lại commit gộp của PR #${pr}: git revert -m 1 <commit gộp>`, sha_uy_quyen: uq.co ? uq.sha : null, can_cu: uq.co ? 'ban-uy-quyen' : 'o-tu-gop' });
     }
     const daGop = bamGop(io, pr, kq, false);
-    ghiSuKien(thuMuc, { loai: 'gop', pr: Number(pr), hang: null, phien, duong: kq.duong, sha: kq.sha ?? null, da_gop: daGop, nha_merge: true, ly_do: kq.ly_do, ngoai_hang: true });
+    ghiSuKien(thuMuc, { loai: 'gop', pr: Number(pr), hang: null, phien, duong: kq.duong, sha: kq.sha ?? null, da_gop: daGop, nha_merge: true, ly_do: kq.ly_do, ...vetTha(kq), ngoai_hang: true });
     return { ...kq, da_gop: daGop, nha_merge: true };
   } finally {
     if (chuGiu()) fs.rmSync(dKhoa, { recursive: true, force: true });
@@ -531,7 +649,7 @@ export function gop(cwd, pr, { slug = null, xet = false, io = IO_THAT(cwd), theo
   // dãy — lối không gộp đã đòi chu.phien === day ở trên.
   const nhaMerge = gopNgay && chu?.phien === day;
   if (nhaMerge) fs.rmSync(path.join(thuMuc, 'khoa', 'merge'), { recursive: true, force: true });
-  ghiSuKien(thuMuc, { loai: 'gop', pr: Number(pr), hang: s, phien: day, duong: kq.duong, sha: kq.sha ?? null, da_gop: gopNgay, nha_merge: nhaMerge, ly_do: kq.ly_do, ...(kq.trung ? { trung: kq.trung.slice(0, 20) } : {}) });
+  ghiSuKien(thuMuc, { loai: 'gop', pr: Number(pr), hang: s, phien: day, duong: kq.duong, sha: kq.sha ?? null, da_gop: gopNgay, nha_merge: nhaMerge, ly_do: kq.ly_do, ...vetTha(kq), ...(kq.trung ? { trung: kq.trung.slice(0, 20) } : {}) });
   return { ...kq, da_gop: gopNgay, nha_merge: nhaMerge };
 }
 

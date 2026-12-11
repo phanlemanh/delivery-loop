@@ -244,6 +244,16 @@ const SO_KHOA = [
     danh_doi: 'lưới là CI trên nhánh chính sau gộp — đỏ thì báo giám sát ngay', cach_dao: 'xoá khoá hay đổi thành false',
   },
   {
+    ...dp('gop_tha_o_do_san', 'Lệnh gộp tha ô kiểm KHÔNG bắt buộc đã đỏ thật cùng tên ở đỉnh nhánh chính; mỗi lần tha ghi tên ô vào dòng sự kiện.'),
+    lan: 'chinh-sach', thuoc: 'lượt gọi người/vòng', loi_ich: 'PR đã ký không còn bị «chờ CI» vì nợ đỏ sẵn của nhánh chính',
+    danh_doi: 'PR làm gãy thêm một bài trong ô vốn đã đỏ sẽ lọt — so theo tên ô, chỉ lộ khi nợ đỏ được trả', cach_dao: 'xoá khoá hay đổi thành false',
+  },
+  {
+    ...dp('luoi_gop_nhanh', 'Tên các luồng CI của nhánh chính là lưới của lối gộp nhanh: chỉ luồng này đỏ mới đưa về lối cũ; luồng lưới vắng ở đỉnh cũng về lối cũ.'),
+    lan: 'chinh-sach', thuoc: 'giờ máy ký→gộp', loi_ich: 'luồng đỏ không đọc mã (phát hành, triển khai) thôi chặn lối gộp nhanh',
+    danh_doi: 'khai thiếu một luồng có đọc mã thì lối nhanh gộp chồng lên nhánh chính đỏ thật', cach_dao: 'xoá khoá — mọi luồng lại tính như cũ',
+  },
+  {
     ...dp('chuyen_gop', 'Chuyến gộp: gom PR đã đạt bằng chứng trong một cửa sổ, kiểm một lần trên ngọn.'),
     lan: 'chinh-sach', thuoc: 'giờ máy làm-xong→gộp', loi_ich: 'nhiều PR gộp qua một lượt CI', danh_doi: 'một PR đỏ trên ngọn giữ cả chuyến',
     cach_dao: 'xoá khoá hay đặt bat: false',

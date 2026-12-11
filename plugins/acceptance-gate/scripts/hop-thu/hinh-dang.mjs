@@ -45,7 +45,7 @@ function kiemKhoaLa(du, cho, tep, tienTo) {
   if (la.length > 0) throw new Error(`${tep}: khoá lạ ${la.map((k) => `${tienTo}${k}`).join(', ')}`);
 }
 
-export const KHOA_CAU_HINH = ['nhanh_chinh', 'tick_giay', 'han_thue_phut', 'nhip_cu_phut', 'suc_khoe', 's4_tran_gom_phut', 'bao_ve', 'goc_kho', 'nguon_hang', 'kiem_moi_truong', 'han_muc', 'gop_khong_chay_lai_ci', 'chuyen_gop', 'ghim_lai_chi_dau_hang_gop', 'may_phu', 'lan_db'];
+export const KHOA_CAU_HINH = ['nhanh_chinh', 'tick_giay', 'han_thue_phut', 'nhip_cu_phut', 'suc_khoe', 's4_tran_gom_phut', 'bao_ve', 'goc_kho', 'nguon_hang', 'kiem_moi_truong', 'han_muc', 'gop_khong_chay_lai_ci', 'gop_tha_o_do_san', 'luoi_gop_nhanh', 'chuyen_gop', 'ghim_lai_chi_dau_hang_gop', 'may_phu', 'lan_db'];
 const KHOA_LAN_DB = ['len', 'xuong'];
 const KHOA_MAY_PHU = ['ten', 'ssh', 'kho', 'thu_muc_worktree', 'lenh_chuan_bi', 'chet_phut'];
 const KHOA_CHUYEN_GOP = ['bat', 'cua_so_phut', 'lenh_kiem'];
@@ -98,6 +98,11 @@ export function kiemCauHinh(du, { canGocKho = false } = {}) {
   }
   // Hồ sơ ky-den-gop (hạng I): kho bật gộp không chạy lại CI khi PR không trùng tệp với nhánh chính. Vắng = tắt.
   if (du.gop_khong_chay_lai_ci !== undefined && typeof du.gop_khong_chay_lai_ci !== 'boolean') sai('gop_khong_chay_lai_ci phải là true/false');
+  // Hồ sơ lenh-gop-khong-chan-vi-do-san (GD1): lệnh gộp tha ô KHÔNG bắt buộc đã đỏ cùng tên ở đỉnh nhánh chính. Vắng = tắt.
+  if (du.gop_tha_o_do_san !== undefined && typeof du.gop_tha_o_do_san !== 'boolean') sai('gop_tha_o_do_san phải là true/false');
+  // (GD2): tên các luồng CI của nhánh chính là lưới của lối gộp nhanh — chỉ luồng này đỏ mới đưa về lối cũ. Vắng = mọi luồng
+  // đều tính. Danh sách rỗng bị từ chối: lối nhanh dựa trên lưới, kho không có lưới thì không bật lối nhanh.
+  if (du.luoi_gop_nhanh !== undefined && !(laDanhSachChuoi(du.luoi_gop_nhanh) && du.luoi_gop_nhanh.length > 0 && du.luoi_gop_nhanh.every(laChuoi))) sai('luoi_gop_nhanh phải là danh sách tên luồng CI không rỗng');
   // Hạt giống ghim-ngay-truoc-gop: đơn ghim-lai chỉ cấp cho dãy đứng đầu hàng gộp. Vắng = tắt.
   if (du.ghim_lai_chi_dau_hang_gop !== undefined && typeof du.ghim_lai_chi_dau_hang_gop !== 'boolean') sai('ghim_lai_chi_dau_hang_gop phải là true/false');
   // Hạt giống may-cham-phu: máy chấm phụ qua SSH (khe nặng thứ hai cho ghim lại và đường nền). Vắng = tắt.
