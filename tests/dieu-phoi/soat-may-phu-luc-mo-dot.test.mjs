@@ -98,14 +98,14 @@ function mayPhu({ kho = 'git', node = true, goi = null } = {}) {
   return { mp, home, bin, kho: duongKho };
 }
 
-// `ssh` giả của máy chính: ghi nhật ký rồi theo chế độ: that (chạy kịch bản trên máy phụ giả) · chet (255) · treo.
+// `ssh` giả của máy chính: ghi nhật ký (kịch bản nhiều dòng gộp thành một dòng mỗi lần gọi) rồi theo chế độ: that (chạy kịch bản trên máy phụ giả) · chet (255) · treo.
 function sshGia() {
   const d = tam('smp-ssh-');
   ghiTep(
     path.join(d, 'ssh'),
     [
       '#!/bin/bash',
-      'printf \'%s\\n\' "$*" >> "$NHAT_KY_SSH"',
+      'printf \'%s\\n\' "$(printf \'%s\' "$*" | tr \'\\n\' \' \')" >> "$NHAT_KY_SSH"', // một lần gọi = một dòng
       'case "$CHE_DO_SSH" in',
       "  chet) echo 'ssh: connect to host mini port 22: Connection refused' >&2; exit 255 ;;",
       '  treo) exec sleep 45 ;;',
