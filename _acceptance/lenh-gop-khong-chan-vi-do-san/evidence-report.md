@@ -2,165 +2,166 @@
 schema_version: 2
 feature_slug: lenh-gop-khong-chan-vi-do-san
 verdict: REJECT
-failed_evals: []
+failed_evals: ["E9"]
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b0174f05cb6ac6118e5c03e3c314a1bfa179a5e2
+verified_commit: 7c67cf182c359c229f422d4674bdc995b5bd2dc2
 human_signoff:
-ci_run: 48718319850 b0174f05cb6ac6118e5c03e3c314a1bfa179a5e2
+ci_run: 48722038897 7c67cf182c359c229f422d4674bdc995b5bd2dc2
 ---
 
 # Evidence Report: lenh-gop-khong-chan-vi-do-san
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | test | PASS |
-| E2 | AC-2 | test | PASS |
-| E3 | AC-3 | test | PASS |
-| E4 | AC-4 | test | PASS |
-| E5 | AC-5 | test | PASS |
-| E6 | AC-6 | test | PASS |
-| E7 | AC-7 | test | PASS |
-| E8 | AC-8 | test | PASS |
-| E9 | AC-7 | test | PASS |
+| E1 | AC-1 | test | PASS (mang từ vòng 1) |
+| E2 | AC-2 | test | PASS (mang từ vòng 1) |
+| E3 | AC-3 | test | PASS (mang từ vòng 1) |
+| E4 | AC-4 | test | PASS (mang từ vòng 1) |
+| E5 | AC-5 | test | PASS (mang từ vòng 1) |
+| E6 | AC-6 | test | PASS (mang từ vòng 1) |
+| E7 | AC-7 | test | PASS (mang từ vòng 1) |
+| E8 | AC-8 | test | PASS (mang từ vòng 1) |
+| E9 | AC-7 | test | FAIL |
 
 ## Evidence
 
 - eval: E1
   run_id: minted-lenh-gop-khong-chan-vi-do-san-E1-r1
   exit_code: 0
-  baseline: n-a
+  carried_from_round: 1
   verifier: _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh
   verified_at: 2026-12-11T05:10:47Z
   output: |
-    chay.sh AC-1: đạt (3 ca)
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E2
   run_id: minted-lenh-gop-khong-chan-vi-do-san-E2-r1
   exit_code: 0
-  baseline: n-a
+  carried_from_round: 1
   verifier: _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh
   verified_at: 2026-12-11T05:10:47Z
   output: |
-    chay.sh AC-2: đạt (5 ca)
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E3
   run_id: minted-lenh-gop-khong-chan-vi-do-san-E3-r1
   exit_code: 0
-  baseline: n-a
+  carried_from_round: 1
   verifier: _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh
   verified_at: 2026-12-11T05:10:47Z
   output: |
-    chay.sh AC-3: đạt (3 ca)
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E4
   run_id: minted-lenh-gop-khong-chan-vi-do-san-E4-r1
   exit_code: 0
-  baseline: n-a
+  carried_from_round: 1
   verifier: _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh
   verified_at: 2026-12-11T05:10:47Z
   output: |
-    chay.sh AC-4: đạt (5 ca)
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E5
   run_id: minted-lenh-gop-khong-chan-vi-do-san-E5-r1
   exit_code: 0
-  baseline: n-a
+  carried_from_round: 1
   verifier: _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh
   verified_at: 2026-12-11T05:10:47Z
   output: |
-    chay.sh AC-5: đạt (3 ca)
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E6
   run_id: minted-lenh-gop-khong-chan-vi-do-san-E6-r1
   exit_code: 0
-  baseline: n-a
+  carried_from_round: 1
   verifier: _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh
   verified_at: 2026-12-11T05:10:47Z
   output: |
-    chay.sh AC-6: đạt (3 ca)
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E7
   run_id: minted-lenh-gop-khong-chan-vi-do-san-E7-r1
   exit_code: 0
-  baseline: n-a
+  carried_from_round: 1
   verifier: _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh
   verified_at: 2026-12-11T05:10:47Z
   output: |
-    chay.sh AC-7: đạt (3 ca)
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E8
   run_id: minted-lenh-gop-khong-chan-vi-do-san-E8-r1
   exit_code: 0
-  baseline: n-a
+  carried_from_round: 1
   verifier: _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh
   verified_at: 2026-12-11T05:10:47Z
   output: |
-    chay.sh AC-8: đạt (6 ca)
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E9
-  run_id: minted-lenh-gop-khong-chan-vi-do-san-E9-r1
-  exit_code: 0
+  run_id: minted-lenh-gop-khong-chan-vi-do-san-E9-r2
+  exit_code: 1
   baseline: n-a
   verifier: config:executors.test.dieu_phoi
-  verified_at: 2026-12-11T05:10:47Z
   output: |
-    ok 112 - DP1-01 cai-la-du
-    ok 113 - DP1-01-do doi-ten-tep
-    ok 114 - DP1-01-do dao-lenh
-    ok 115 - DP1-02 chieu-im
-    ok 116 - DP1-02 ngoai-git
+    ok 112 - DP1-01 cai-la-du|ok 113 - DP1-01-do doi-ten-tep|ok 114 - DP1-01-do dao-lenh|ok 115 - DP1-02 chieu-im|ok 116 - DP1-02 ngoai-git|    ok 1 - DP1-02-duong chan-s4|    ok 2 - DP1-02-duong nhip|    ok 3 - DP1-02-duong cho-nguoi|    ok 4
+    (đuôi đầu ra bị cắt; lệnh thoát khác 0 — chưa đạt điều kiện «# fail 0», «# skipped 0», «# todo 0»)
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node tests/scripts/kiem-ban-cai.ca.mjs --chi-luot-moc
-  run_id: minted-lenh-gop-khong-chan-vi-do-san-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r1
+  run_id: minted-lenh-gop-khong-chan-vi-do-san-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r2
   exit_code: 0
-  verified_at: 2026-12-11T05:10:47Z
+  verified_at: 2026-12-11T05:37:14Z
+
+Lệnh fail không gắn eval: không có. Lệnh dãy ca điều phối của E9 (`tests/dieu-phoi/**/*.test.mjs` qua TAP) thoát khác 0 và đã gắn vào E9.
 
 ### Bộ test đọc từ CI
 
-Lượt CI 48718319850 trên b0174f05cb6ac6118e5c03e3c314a1bfa179a5e2 — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
+Lượt CI 48722038897 trên 7c67cf182c359c229f422d4674bdc995b5bd2dc2 — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
 
 - cmd: ci:executors.test.scripts_bash (tests · scripts bash)
-  run_id: ci-48718319850-executors.test.scripts_bash
+  run_id: ci-48722038897-executors.test.scripts_bash
   exit_code: 0
-  verified_at: 2026-12-11T05:21:54.947Z
-- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 6/7, tests · scripts mjs 1/7, tests · scripts mjs 5/7, tests · scripts mjs 7/7, tests · scripts mjs 4/7, tests · scripts mjs 3/7, tests · scripts mjs 2/7)
-  run_id: ci-48718319850-executors.test.scripts_mjs_1
+  verified_at: 2026-12-11T05:57:22.290Z
+- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 7/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 2/7, tests · scripts mjs 5/7)
+  run_id: ci-48722038897-executors.test.scripts_mjs_1
   exit_code: 0
-  verified_at: 2026-12-11T05:21:54.947Z
-- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 6/7, tests · scripts mjs 1/7, tests · scripts mjs 5/7, tests · scripts mjs 7/7, tests · scripts mjs 4/7, tests · scripts mjs 3/7, tests · scripts mjs 2/7)
-  run_id: ci-48718319850-executors.test.scripts_mjs_2
+  verified_at: 2026-12-11T05:57:22.290Z
+- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 7/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 2/7, tests · scripts mjs 5/7)
+  run_id: ci-48722038897-executors.test.scripts_mjs_2
   exit_code: 0
-  verified_at: 2026-12-11T05:21:54.947Z
-- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 6/7, tests · scripts mjs 1/7, tests · scripts mjs 5/7, tests · scripts mjs 7/7, tests · scripts mjs 4/7, tests · scripts mjs 3/7, tests · scripts mjs 2/7)
-  run_id: ci-48718319850-executors.test.scripts_mjs_3
+  verified_at: 2026-12-11T05:57:22.290Z
+- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 7/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 2/7, tests · scripts mjs 5/7)
+  run_id: ci-48722038897-executors.test.scripts_mjs_3
   exit_code: 0
-  verified_at: 2026-12-11T05:21:54.947Z
+  verified_at: 2026-12-11T05:57:22.290Z
 - cmd: ci:executors.test.hooks (tests · hooks + workflows + ban do)
-  run_id: ci-48718319850-executors.test.hooks
+  run_id: ci-48722038897-executors.test.hooks
   exit_code: 0
-  verified_at: 2026-12-11T05:21:54.947Z
+  verified_at: 2026-12-11T05:57:22.290Z
 - cmd: ci:executors.test.plugins_vung_1 (tests · plugins vung 1)
-  run_id: ci-48718319850-executors.test.plugins_vung_1
+  run_id: ci-48722038897-executors.test.plugins_vung_1
   exit_code: 0
-  verified_at: 2026-12-11T05:21:54.947Z
-- khoá executors.test.plugins_vung_2: đỏ — «tests · plugins vung 2» failure
+  verified_at: 2026-12-11T05:57:22.290Z
+- cmd: ci:executors.test.plugins_vung_2 (tests · plugins vung 2)
+  run_id: ci-48722038897-executors.test.plugins_vung_2
+  exit_code: 0
+  verified_at: 2026-12-11T05:57:22.290Z
 - cmd: ci:executors.test.plugins_vung_3 (tests · plugins vung 3)
-  run_id: ci-48718319850-executors.test.plugins_vung_3
+  run_id: ci-48722038897-executors.test.plugins_vung_3
   exit_code: 0
-  verified_at: 2026-12-11T05:21:54.947Z
+  verified_at: 2026-12-11T05:57:22.290Z
 - cmd: ci:executors.test.workflows (tests · hooks + workflows + ban do)
-  run_id: ci-48718319850-executors.test.workflows
+  run_id: ci-48722038897-executors.test.workflows
   exit_code: 0
-  verified_at: 2026-12-11T05:21:54.947Z
+  verified_at: 2026-12-11T05:57:22.290Z
 - cmd: ci:executors.script.product_map (tests · hooks + workflows + ban do)
-  run_id: ci-48718319850-executors.script.product_map
+  run_id: ci-48722038897-executors.script.product_map
   exit_code: 0
-  verified_at: 2026-12-11T05:21:54.947Z
+  verified_at: 2026-12-11T05:57:22.290Z
 
 ## Known limits
 
@@ -168,26 +169,19 @@ Lượt CI 48718319850 trên b0174f05cb6ac6118e5c03e3c314a1bfa179a5e2 — đọc
 
 ## Analyst
 
-none — moi eval feature deu red tren baseline (co phan biet)
+none — mọi eval feature đều red trên baseline (có phân biệt)
 
-Lưu ý: không eval nào được đo baseline (cả chín đều n-a), nên dòng «none» trên đây chỉ nghĩa là không có eval nào bị phát hiện là xanh cả hai phía, chưa phải bằng chứng đỏ trên baseline. Lý do từng lệnh ở mục dưới.
+Ghi chú: baseline chỉ chạy cho lệnh của E9 và không đo được; E1–E8 mang từ round 1, không đo lại ở round này.
 
 ### Baseline khong do
 
-- bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-1: bo qua baseline: tep _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh co o cay dang kiem nhung chua co o merge-base d5654aebd13c5b407a6b233318e4b5c13854470e — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-2: bo qua baseline: tep _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh co o cay dang kiem nhung chua co o merge-base d5654aebd13c5b407a6b233318e4b5c13854470e — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-3: bo qua baseline: tep _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh co o cay dang kiem nhung chua co o merge-base d5654aebd13c5b407a6b233318e4b5c13854470e — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-4: bo qua baseline: tep _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh co o cay dang kiem nhung chua co o merge-base d5654aebd13c5b407a6b233318e4b5c13854470e — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-5: bo qua baseline: tep _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh co o cay dang kiem nhung chua co o merge-base d5654aebd13c5b407a6b233318e4b5c13854470e — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-6: bo qua baseline: tep _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh co o cay dang kiem nhung chua co o merge-base d5654aebd13c5b407a6b233318e4b5c13854470e — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-7: bo qua baseline: tep _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh co o cay dang kiem nhung chua co o merge-base d5654aebd13c5b407a6b233318e4b5c13854470e — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh AC-8: bo qua baseline: tep _acceptance/lenh-gop-khong-chan-vi-do-san/rang/chay.sh co o cay dang kiem nhung chua co o merge-base d5654aebd13c5b407a6b233318e4b5c13854470e — eval moi, chay tren code cu khong phan biet gi
 - bash -c 'set -o pipefail; node --test --test-reporter=tap "tests/dieu-phoi/**/*.test.mjs" 2>&1 | grep -E "^ *(not )?ok [0-9]+ - DP1-|^ *not ok|^# (pass|fail|skipped|todo) " | paste -sd"|" -': baseline vuot tran 180 giay/lenh — da dung ca cay tien trinh; BLOCKED ha tang, khong phai ket qua cua code cu
 
 ## Variance
 
-none — every multi-run eval is uniform
+none — mọi eval nhiều lần chạy đều đồng nhất
 
 ## Iterations
 
-Round 1: E1–E9 đều xanh, không eval nào hỏng. Không có judgment item, không có bảng hội đồng. Verdict PASS.
+Round 1: E1–E8 đạt; CI đỏ ở ca quét thẻ vì hồ sơ đang giữa chừng. Chuyển chấm vòng 2.
+Round 2: E9 thất bại — lệnh dãy ca điều phối sẵn có của kho thoát khác 0 (đầu ra chỉ còn đuôi bị cắt, chưa thấy dòng «not ok» cụ thể); E1–E8 mang từ round 1 vì delta không chạm paths. Trả về triển khai để xem ca đỏ trong dãy `tests/dieu-phoi`.
