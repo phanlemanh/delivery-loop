@@ -527,10 +527,15 @@ export const tepMucBamGop = (thuMuc, pr) => path.join(thuMuc, 'cho-nguoi', `gop-
 
 // Tệp vùng cấm của một PR — MỘT hàm cho ba bên viết, nên bộ phát lịch và lệnh gộp kể cùng một danh sách. Lấy nhánh chính
 // mới trước khi so: tệp CI đã vào nhánh chính rồi được gộp sang nhánh PR không bị kể là PR chạm vùng cấm. Xếp theo chữ.
-export function tepCamCuaPr(io, { sha, nhanh }) {
-  io.chay('git', ['fetch', '-q', 'origin', nhanh]); // lấy nhánh chính mới trước khi so
+// `daLay`: bên gọi vừa lấy nhánh chính trong CHÍNH lần chạy này (hai lối gộp — `xetGop` lấy nhánh chính và nhánh PR ngay
+// trước bước vùng cấm), nên không lấy lần hai: chuỗi lời gọi git của lệnh gộp giữ như trước vòng.
+export function tepCamCuaPr(io, { sha, nhanh, daLay = false }) {
+  if (!daLay) {
+    io.chay('git', ['fetch', '-q', 'origin', nhanh]); // lấy nhánh chính mới trước khi so
+  }
   const mb = io.chay('git', ['merge-base', sha, `origin/${nhanh}`]).trim();
-  return tepChamVungCam(dong2(io.chay('git', ['diff', '--name-only', '--no-renames', mb, sha]))).sort();
+  const cham = tepChamVungCam(dong2(io.chay('git', ['diff', '--name-only', '--no-renames', mb, sha])));
+  return cham.sort();
 }
 
 // Ghi (hay đè) mục của PR. Tệp đã có → giữ `luc` của lần ghi ĐẦU, để sự kiện `cho-nguoi` (khoá `phien|luc`) chỉ bắn một
@@ -557,7 +562,7 @@ export const goMucBamGop = (thuMuc, pr) => fs.rmSync(tepMucBamGop(thuMuc, pr), {
 
 // Bước vùng cấm của hai lối gộp của giám sát, ngay sau khi `xetGop` đã cho gộp: chạm → ghi mục rồi trả câu chặn.
 function chanVungCam(thuMuc, io, { pr, kq, nhanh, hang, nguon }) {
-  const tepCam = tepCamCuaPr(io, { sha: kq.sha, nhanh });
+  const tepCam = tepCamCuaPr(io, { sha: kq.sha, nhanh, daLay: true });
   if (!tepCam.length) return kq;
   ghiMucBamGop(thuMuc, { pr, sha: kq.sha, tepCam, hang, nguon });
   return { duong: 'chan', sha: kq.sha, ly_do: `PR chạm vùng cấm: ${tepCam.join(', ')} — bấm gộp là của người` };
