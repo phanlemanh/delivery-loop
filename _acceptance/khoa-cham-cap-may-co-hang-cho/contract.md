@@ -5,10 +5,10 @@ slug: khoa-cham-cap-may-co-hang-cho
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/may.mjs · phat-lich.mjs · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-11-khoa-cham-cap-may-co-hang-cho-design.md
-approved_by:
-approved_at:
+approved_by: Manh Phan
+approved_at: 2026-12-11
 ---
 
 # Acceptance Contract: khoa-cham-cap-may-co-hang-cho
