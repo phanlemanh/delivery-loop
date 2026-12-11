@@ -5,7 +5,7 @@ slug: soat-may-phu-luc-mo-dot
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/{may-phu,the,chan-doan}.mjs · hai tệp lệnh của gói — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: approved
+status: machine-cleared
 design_doc: docs/superpowers/specs/2026-12-11-soat-may-phu-luc-mo-dot-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
@@ -129,3 +129,5 @@ không treo».
   không đổi `hinh-dang.mjs`.
 - Dạng `--nhe` của lệnh nối lại vẫn chạy chẩn đoán, nên mỗi lần thức tốn một lệnh SSH soát (thường dưới 1 giây; máy phụ
   không tới thì tới 10 giây theo `ConnectTimeout`; trần 30 giây). Phiên không nói lại câu máy phụ ở dạng ấy.
+- Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Nếu thư mục kho khai cho máy phụ chỉ là một thư mục thường nhưng nằm trong một kho git khác trên máy đó, lúc mở đợt sẽ không có cờ vàng nào. Lỗi chỉ lộ ở lượt nặng đầu tiên. — `plugins/dispatch/scripts/may-phu.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Trong lời dặn cho phiên giám sát ở dạng nối lại nhẹ, một câu «Nhờ vậy» đọc như hệ quả của việc không nhắc câu máy phụ. Hành vi vẫn đúng, chỉ lời giải thích hơi lệch. — `plugins/dispatch/commands/resume.md`
