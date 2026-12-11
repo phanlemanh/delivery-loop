@@ -5,7 +5,8 @@
 ở Cổng Phạm vi của vòng dựng nó. **Bổ sung cùng ngày, sau khi bản này đã gộp:** chủ kho bảo đối chiếu issue 114 của kho
 kit; mục 2c và ba hàng `NM7`–`NM9` là phần thêm ấy, chủ kho nhận ở câu 7 cùng ngày. Nhận vẫn là nhận phạm vi và thứ
 tự: hai CỘNG nhỏ `NM7`, `NM8` còn phải được phê đích danh ở Cổng Phạm vi của vòng dựng chúng. **Bước 1 đã mở ở
-Inventory ngày 10/12;** năm điều nó thấy về kit nằm ở mục 2d, chủ kho bảo ghi vào cùng ngày. Chủ kho gọi tên ba nhu cầu ngày 10/12/2026: kit chạy
+Inventory ngày 10/12;** năm điều nó thấy về kit nằm ở mục 2d, chủ kho bảo ghi vào cùng ngày. **Điều thứ sáu, từ giám sát Mac Studio, thêm
+11/12** cũng ở mục 2d: nó làm chỗ sửa chữ thứ tư của `NM9` dài thêm một bước, không thêm hàng. Chủ kho gọi tên ba nhu cầu ngày 10/12/2026: kit chạy
 trên nhiều máy · trao đổi giữa các máy theo hai mô hình đang dùng thật («máy độc lập»: hai máy, hai tài khoản, mỗi máy
 một đợt; «máy mở rộng»: một máy chính, một máy chỉ chạy lượt nặng qua SSH) · máy giữ thứ tự gộp vào nhánh chính.
 
@@ -36,7 +37,7 @@ nguon: chủ kho gọi tên ba nhu cầu 10/12 · hạt giống docs/plans/2026-
 - `PD1` — ở kho chưa có bản uỷ quyền, hàng đã ký chỉ gộp được từ phiên của dãy: phiên ấy chết thì hàng đứng
 - `PK1` — hồ sơ có phép đo phủ cả kho bị mọi lần gộp làm cũ, và không gì xếp chỗ cho nó trong thứ tự gộp
 - `GD2` — lối gộp nhanh coi mọi luồng CI đỏ ở đỉnh nhánh chính là «nhánh chính đỏ», kể cả luồng không đọc mã: khoá «không trùng tệp thì gộp ngay» bật lên cũng không đi lối nhanh
-- `NL1` — thêm khoá mới vào cấu hình sống của một đợt chạy lõi cũ làm bộ phát lịch dừng, và không tài liệu nào dặn «nâng lõi trước, thêm khoá sau»
+- `NL1` — thêm khoá mới vào cấu hình sống của một đợt chạy lõi cũ làm bộ phát lịch dừng, và phiên dãy mở trên gói cũ bị chặn lệnh chấm, lệnh ghim lại; không tài liệu nào dặn «nâng lõi, mở lại phiên dãy và lịch, rồi mới thêm khoá»
 - `GS1` — gói đợt trong kho và bản sống của đợt lệch nhau mà không lệnh nào so
 - `MP8` — đường dẫn kho trên máy phụ phải khai đầy đủ, nên tên tài khoản của máy ấy đi vào kho sản phẩm
 - `MP9` — lượt tay trên máy phụ theo luật đợt và lượt bộ phát lịch giao cho máy phụ không thấy nhau
@@ -280,12 +281,18 @@ bước 1 thì ghi rõ.
 | 3 | Gói đợt trong kho và bản sống của đợt lệch mà không ai thấy | Phép so đang có (`moi-truong.mjs`, mục «bản gói») so bản gói đang cài với bản lõi đợt đã chép, không so cấu hình trong kho với cấu hình đợt đang chạy. Chưa thấy lệnh nào khác làm việc ấy | Mục 4 (`GS1`) |
 | 4 | Đường dẫn kho trên máy phụ phải là đường đầy đủ | Đúng (`hinh-dang.mjs` dòng 111); thư mục cây làm việc thì nhận cả dạng viết tắt thư mục nhà | Mục 4 (`MP8`) |
 | 5 | Hai đường dùng máy phụ chạy chồng: lượt tay theo luật 34 của đợt studio và lượt bộ phát lịch giao | Gói có một khoá riêng cho khe máy phụ và nó thuộc đợt; lượt chạy tay ngoài gói thì khoá ấy không thấy. Chưa tái hiện | Mục 5 (luật đợt của Inventory) và mục 4 (`MP9`) |
+| 6 | Thêm 11/12. Nâng lõi đợt chưa đủ: phiên dãy mở từ trước vẫn chạy bộ chặn của gói cũ, gặp khoá mới trong cấu hình sống thì chặn lệnh chấm và lệnh ghim lại; lịch 30 phút của đợt cũng gọi lệnh theo đường dẫn gói cũ | Đúng phần đọc được trên mã: bộ chặn đọc cấu hình sống ở mỗi lệnh giữ tài nguyên, bằng bộ đọc của chính gói chứa nó (`plugins/dispatch/scripts/hook-chan-s4.mjs` dòng 94), và mọi lỗi đọc đều thành «chặn để an toàn» (dòng 141–145); khuôn lịch 30 phút ghi đường dẫn gói lúc tạo lịch (`plugins/dispatch/commands/open.md`, khối `LICH-30`); phép kiểm «bản gói» chỉ so gói đang cài với lõi đợt, không thấy gói mà một phiên đang mở đã nạp. Vế «phiên giữ gói cũ cho tới khi mở lại» là lời của giám sát Mac Studio, chưa kiểm trên máy | `NL1` rộng thêm: chỗ sửa chữ thứ tư của `NM9` thêm một bước |
+
+Điều 6 không do phiên bước 1 tìm. Giám sát đợt studio nêu nó trên phiếu #243 của Inventory ngày 10/12 sau khi đọc mã
+gói 3.6.0; Inventory sửa quy trình bật khoá theo nó ở PR #282 (gộp 10/12). Chủ kho bảo «Ghi vào» ngày 11/12. Chỗ sửa
+ở `NM9` là lời dặn, chưa phải máy tự thấy: gói chưa có phép kiểm nào nói «phiên này đang nạp gói cũ hơn lõi của đợt».
+Phép kiểm ấy cùng họ với `NM4`; bản này chưa thêm nó vào `NM4`, để cân khi hàng ấy mở.
 
 **Ba điều bước 1 làm đổi trong bản này.**
 
 1. **«Một PR cấu hình» chưa bật khoá nào.** Gói đợt trong kho chỉ có hiệu lực khi mở đợt; đợt đang chạy đọc bản sống
    trên máy của nó. Hai đợt của Inventory đang chạy lõi cũ hơn 3.7.0, nên giám sát của từng đợt phải nâng lõi trước rồi
-   mới thêm khoá, trên máy của đợt ấy. Dòng «một PR cấu hình ở Inventory» ở `NM0` và mục 5 đọc theo nghĩa này.
+   mới thêm khoá, trên máy của đợt ấy; theo điều 6, giữa hai việc ấy còn phải mở lại các phiên dãy và dựng lại lịch. Dòng «một PR cấu hình ở Inventory» ở `NM0` và mục 5 đọc theo nghĩa này.
 2. **Khoá «không trùng tệp thì gộp ngay» chưa đo được ở Inventory** chừng nào luồng phát hành và ô chỉ chạy trên nhánh
    chính còn đỏ: lệnh gộp sẽ ghi lý do và đi lối cũ. Thước «số lần gộp đi lối không trùng tệp» của `NM0` vì thế sẽ đọc
    gần 0, và số 0 ấy không nói gì về giá trị của khoá. Hai khoá còn lại không vướng điều này.
@@ -531,6 +538,12 @@ Chỗ thứ tư, thêm 10/12 từ bước 1 (`NL1`): khuôn luật và sách hư
 lõi trước rồi mới thêm khoá của bản mới vào cấu hình sống; làm ngược thì bộ phát lịch dừng ở nhịp kế. Sửa: thêm đúng
 một đoạn dặn thứ tự ấy. Bộ đọc cấu hình vẫn dừng to khi gặp khoá lạ; đó là hành vi đúng, không đổi.
 
+Thêm 11/12 (điều 6 của mục 2d): thứ tự ấy thiếu một bước. Nâng lõi xong, phiên dãy nào mở từ trước vẫn chạy bộ chặn
+của gói cũ và lịch 30 phút vẫn gọi lệnh theo đường dẫn gói cũ; cả hai đọc cấu hình sống bằng bộ đọc cũ, gặp khoá mới
+thì chặn lệnh chấm và lệnh ghim lại. Đoạn dặn vì thế ghi đủ ba bước: nâng lõi · mở lại mọi phiên dãy và dựng lại lịch
+trên gói mới, dãy đang dở lượt chấm thì chờ nó xong · rồi mới thêm khoá. Khoá nào bản cũ đã biết thì thêm lúc nào cũng
+được. Bộ chặn vẫn chặn khi đọc cấu hình lỗi; đó cũng là hành vi đúng, không đổi.
+
 Đề xuất: sửa ba chỗ ấy thành chữ khớp với mã. Kho chưa có bản uỷ quyền: nêu rõ hàng do dãy gộp, PR ngoài hàng do giám
 sát gộp bằng lối thứ ba khi ô tự gộp bật, thứ tự theo giờ máy cấp khoá gộp, và chủ kho muốn giao thêm thì viết bản uỷ
 quyền. Mục «Thứ tự gộp» có một câu mặc định thay vì để trống.
@@ -597,7 +610,8 @@ Máy mở rộng không cần kênh: máy phụ là tài nguyên, không là tá
   nghiệm thu. Cả hai còn đỏ thì khoá gộp nhanh không đo được.
 - Luật 34 của đợt studio cho dãy tự chạy việc nặng trên máy phụ bằng tay; bật máy phụ ở cấu hình thì cần sửa luật ấy để
   hai đường không chồng (`MP9`).
-- Áp khoá là việc của giám sát từng đợt trên máy của đợt ấy: nâng lõi lên 3.7.0, rồi thêm khoá vào bản sống.
+- Áp khoá là việc của giám sát từng đợt trên máy của đợt ấy: nâng lõi lên 3.7.0, mở lại các phiên dãy và dựng lại
+  lịch trên gói mới, rồi thêm khoá vào bản sống. Inventory đã ghi thứ tự này ở tài liệu ba khoá của nó (PR #282, 10/12).
 
 ## 6. Câu hỏi cho chủ kho
 
@@ -605,7 +619,7 @@ Chủ kho trả lời ngày 10/12 cho thứ tự năm bước ở đầu mục 3
 Sau khi đọc bốn nguyên tắc và mô phỏng ở mục 2b, chủ kho trả lời câu 6 cùng ngày: «Nhận câu 6». Câu 7 thêm sau khi
 chủ kho bảo đối chiếu issue 114 («Bổ sung»); lời ấy là bảo ghi vào bản này. Sau khi đọc phần đối chiếu, chủ kho trả lời
 câu 7 cùng ngày: «Nhận câu 7». Cùng ngày chủ kho bảo «Mở bước 1 ở Inventory», rồi «Ghi vào» cho năm điều bước ấy thấy
-về kit (mục 2d). Mục 2d không mở câu mới.
+về kit (mục 2d). Ngày 11/12 chủ kho bảo «Ghi vào» cho điều thứ sáu, cũng ở mục 2d. Mục 2d không mở câu mới.
 
 | # | Câu | Khuyến nghị | Chủ kho |
 |---|---|---|---|
@@ -645,3 +659,6 @@ về kit (mục 2d). Mục 2d không mở câu mới.
 - Mục 2d: 29 / 45, 17 / 19, «187 lần», số của đợt macbook (6 lượt, 332 phút, 1 lượt) và nguyên nhân từng luồng đỏ là số
   và lời của phiên bước 1, phiên này chưa đếm lại. Điều 5 chưa tái hiện. Điều 3 kiểm bằng cách đọc phép so đang có,
   chưa dò hết mọi lệnh của gói.
+- Điều 6 của mục 2d kiểm bằng cách đọc mã gói 3.7.0 ở `main` của kho kit, không đọc gói 3.6.0 và không tái hiện trên
+  một đợt. Phiên đang mở nạp gói nào, và lịch đã tạo giữ đường dẫn nào, là hành vi của ứng dụng chạy phiên: phiên này
+  chưa kiểm. Thân phiếu #243 chưa đọc; lời của giám sát Mac Studio lấy qua PR #282 của Inventory.
