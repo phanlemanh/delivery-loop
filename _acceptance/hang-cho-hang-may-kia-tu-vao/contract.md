@@ -5,7 +5,7 @@ slug: hang-cho-hang-may-kia-tu-vao
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/lich.mjs · phat-lich.mjs · một tệp ca — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-11-hang-cho-hang-may-kia-tu-vao-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
@@ -104,3 +104,4 @@ Ngưỡng của ô cơ hội đọc từ thư mục đợt (sổ sự kiện, `t
 - Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Nếu một ô đã dừng hoặc tạm gác được ghi theo kiểu khác thường (có nháy, viết hoa), hệ thống vẫn coi hàng đó là còn sống. Hàng đứng sau sẽ chờ im lặng, không có cờ vàng báo. Hôm nay các ô do kit tạo chưa ghi theo kiểu đó nên chưa ai gặp. — `plugins/dispatch/scripts/phat-lich.mjs`
 - Ngoài-2 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Phần kiểm tra tự động chỉ thử với ô viết giản lược, chưa thử với ô đúng dạng kit sinh ra có kèm chú thích. Nếu sau này ai đó sửa nhầm cách đọc ô, kiểm tra vẫn báo xanh trong khi hàng đã dừng có thể mất cờ báo. — `tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs`
 - Ngoài-3 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Trường hợp hàng đứng sau khai bằng mã mà chỉ có ô cơ hội của hàng kia trên nhánh chính, chưa gộp, chưa có ca kiểm tra riêng. Nếu có lỗi, hàng đứng sau có thể bị cờ vàng sai hoặc được giao sớm hơn lúc hàng kia gộp. — `tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs`
+- Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Phần kiểm tra tự động cho trường hợp hợp đồng đã ký đang lấy trạng thái từ chính nơi nó đang kiểm. Nếu sau này ai đó đổi thứ tự trong danh sách trạng thái, ca này có thể âm thầm thành bản sao của ca khác mà vẫn báo xanh. Hiện tại hàng đứng sau vẫn được giao đúng. — `tests/dieu-phoi/hang-cho-hang-may-kia-tu-vao.test.mjs`
