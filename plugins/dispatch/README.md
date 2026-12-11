@@ -204,6 +204,20 @@ trước được báo là vẫn chạy bộ chặn của gói cũ (giám sát m
   lượt hay chờ trả lời. Thông báo «đang rảnh» thì vẫn im khi dãy đang chờ.
 - **Giám sát thức ngay khi thợ chờ người**: sự kiện `cho-nguoi` mang `can_phan`, `loai_cho` và `tin` (≤ 200 ký
   tự), nên Monitor của giám sát (lọc `"can_phan":true`) thức trong một nhịp của bộ phát lịch.
+- **PR chỉ người được bấm gộp tự vào hộp quyết định** (hồ sơ `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh`). PR chạm vùng
+  cấm (`.github/workflows/`, `governance/`, `PRODUCT-INVARIANTS.md`) thì bấm gộp là của người; đợt ghi cho mỗi PR ấy
+  đúng một mục `cho-nguoi/gop-<số PR>.json` (`phien` «PR #<số>», `loai` `bam-gop`), mang tệp chạm vùng cấm và lệnh bấm
+  gộp soạn sẵn, ghim đầu PR: `gh pr merge <số> --merge --match-head-commit <sha>` — PR đẩy thêm commit thì GitHub từ
+  chối lệnh cũ. Mục hiện ở «Hộp quyết định» của `bang.html` và dòng `chờ người` của `xem`. Ba bên viết (`nguon`), cùng
+  một hàm tính tệp vùng cấm (lấy nhánh chính mới trước khi so, nên tệp CI đến từ nhánh chính không bị kể):
+  `gop-theo-quyen` và `gop-ngoai-hang` — lệnh gộp của giám sát, đúng lúc trả câu chặn (sau khi CI xanh, hồ sơ đã ký);
+  `phat-lich` — mỗi nhịp, hàng đã ký có PR mở chạm vùng cấm mà chưa ai gọi lệnh gộp. Lần ghi sau giữ `luc` của lần đầu,
+  nên sự kiện `cho-nguoi` bắn một lần. Mỗi nhịp bộ phát lịch rà mục bằng `gh pr view`: `MERGED` hay `CLOSED` → gỡ; đầu
+  PR đổi mà còn chạm → lệnh theo đầu mới (tin nêu «đầu PR đổi từ <sha cũ>»), hết chạm → gỡ; đọc lỗi hay câu trả lời lạ
+  → giữ nguyên. Khoá `s4` đang giữ thì nhịp không lấy nhánh chính, chỉ gỡ mục của PR đã gộp hay đã đóng. Lối
+  `--theo-loi` và lệnh gộp của dãy không ghi mục; đợt tắt tự gộp không sinh mục cho từng PR. Không khoá cấu hình —
+  **tắt** là gỡ phép ghi mục: bỏ các lời gọi `ghiMucBamGop` (bước vùng cấm của lệnh gộp, bộ phát lịch); lệnh gộp vẫn
+  trả câu chặn như trước.
 
 Giới hạn đã khai, kèm ngưỡng mở lại:
 

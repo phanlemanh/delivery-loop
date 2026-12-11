@@ -511,10 +511,58 @@ const vetTha = (kq) => ({ ...(kq.tha_o ? { tha_o: kq.tha_o, tha_dinh: kq.tha_din
 // Lối thứ ba của CHÍNH lệnh này — `gop <số PR> --slug <slug> --theo-quyen --phien <mã giám sát>`: giám sát thành người
 // gọi hợp lệ khi ô `tu_merge` của đợt bật (Hỏi-2 lối A của ADR) VÀ bản uỷ quyền ở đỉnh nhánh chính nhận `merge`. Lệnh giữ
 // khoá `merge` bằng `mkdir` (nguyên tử, cùng cách bộ phát lịch cấp) để không gộp chồng lên một dãy; `xetGop` quyết KHÔNG
-// ĐỔI; PR chạm vùng cấm thì bấm gộp là của người; dòng `dung-quyen` ghi TRƯỚC lời gọi gộp. Mọi lối sau lúc giữ khoá — chặn,
+// ĐỔI; PR chạm vùng cấm thì bấm gộp là của người (và hộp quyết định của đợt nhận một mục — `chanVungCam`); dòng
+// `dung-quyen` ghi TRƯỚC lời gọi gộp. Mọi lối sau lúc giữ khoá — chặn,
 // sổ hỏng, `gh` lỗi — nhả khoá của chính giám sát trong MỘT khối `finally`.
 const chanQuyen = (ly_do, sha = null) => ({ duong: 'chan', sha, ly_do, da_gop: false, nha_merge: false });
 const dong2 = (s) => String(s ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
+
+// ── Mục chờ người bấm gộp (hồ sơ pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh, NM8) ─────────────────────────────────────────
+// PR chạm vùng cấm thì bấm gộp là của người. Câu chặn về tay phiên gọi lệnh; hộp quyết định của đợt nhận MỘT mục cho mỗi
+// PR: tệp `cho-nguoi/gop-<số PR>.json` — thư mục `cho-nguoi/` đã là nguồn của hộp quyết định (bảng, `xem`, lệnh đếm), nên
+// không cần đường hiển thị mới. `phien` là «PR #<n>», không phải mã dãy: dãy đã sang hàng kế thì bảng không báo nó «chờ
+// anh». Ba bên viết qua một hàm — lối gộp theo quyền, lối gộp ngoài hàng, bộ phát lịch (nạp từ đây). Lối `--theo-loi` và
+// lệnh gộp của dãy không ghi mục. Đường đảo: bỏ các lời gọi `ghiMucBamGop` — lệnh gộp vẫn trả câu chặn như trước.
+export const tepMucBamGop = (thuMuc, pr) => path.join(thuMuc, 'cho-nguoi', `gop-${pr}.json`);
+
+// Tệp vùng cấm của một PR — MỘT hàm cho ba bên viết, nên bộ phát lịch và lệnh gộp kể cùng một danh sách. Lấy nhánh chính
+// mới trước khi so: tệp CI đã vào nhánh chính rồi được gộp sang nhánh PR không bị kể là PR chạm vùng cấm. Xếp theo chữ.
+export function tepCamCuaPr(io, { sha, nhanh }) {
+  io.chay('git', ['fetch', '-q', 'origin', nhanh]); // lấy nhánh chính mới trước khi so
+  const mb = io.chay('git', ['merge-base', sha, `origin/${nhanh}`]).trim();
+  return tepChamVungCam(dong2(io.chay('git', ['diff', '--name-only', '--no-renames', mb, sha]))).sort();
+}
+
+// Ghi (hay đè) mục của PR. Tệp đã có → giữ `luc` của lần ghi ĐẦU, để sự kiện `cho-nguoi` (khoá `phien|luc`) chỉ bắn một
+// lần; đè phần còn lại. Đầu PR khác lần ghi trước → `tin` nêu đầu cũ. Lệnh bấm gộp ghim `--match-head-commit`: PR đẩy thêm
+// commit thì GitHub từ chối lệnh cũ, không gộp nhầm bản chưa xét. Ghi nguyên tử.
+export function ghiMucBamGop(thuMuc, { pr, sha, tepCam, hang = null, nguon }) {
+  const p = tepMucBamGop(thuMuc, pr);
+  let cu = null;
+  try {
+    cu = docJson(p, null);
+  } catch {
+    cu = null; // tệp hỏng: ghi lại như lần đầu
+  }
+  const lenh = `gh pr merge ${pr} --merge --match-head-commit ${sha}`;
+  const goc = `PR #${pr} chạm vùng cấm: ${tepCam.join(', ')} — bấm gộp là của người: «${lenh}»`;
+  const doiDau = typeof cu?.sha === 'string' && cu.sha !== sha;
+  const giuTin = !doiDau && typeof cu?.tin === 'string' && cu.tin.startsWith(goc);
+  const tin = doiDau ? `${goc} · đầu PR đổi từ ${cu.sha.slice(0, 7)}` : giuTin ? cu.tin : goc;
+  const luc = typeof cu?.luc === 'string' ? cu.luc : new Date().toISOString();
+  ghiJsonNguyenTu(p, { phien: `PR #${pr}`, loai: 'bam-gop', tin, luc, pr: Number(pr), sha, tep_cam: tepCam, lenh, hang, nguon });
+}
+
+export const goMucBamGop = (thuMuc, pr) => fs.rmSync(tepMucBamGop(thuMuc, pr), { force: true });
+
+// Bước vùng cấm của hai lối gộp của giám sát, ngay sau khi `xetGop` đã cho gộp: chạm → ghi mục rồi trả câu chặn.
+function chanVungCam(thuMuc, io, { pr, kq, nhanh, hang, nguon }) {
+  const tepCam = tepCamCuaPr(io, { sha: kq.sha, nhanh });
+  if (!tepCam.length) return kq;
+  ghiMucBamGop(thuMuc, { pr, sha: kq.sha, tepCam, hang, nguon });
+  return { duong: 'chan', sha: kq.sha, ly_do: `PR chạm vùng cấm: ${tepCam.join(', ')} — bấm gộp là của người` };
+}
+
 function gopTheoQuyen(cwd, pr, { slug, phien, io }) {
   if (!slug || !phien) throw new Error('gop: --theo-quyen đòi --slug <slug> và --phien <mã giám sát>');
   const thuMuc = timThuMucDot(cwd);
@@ -539,11 +587,7 @@ function gopTheoQuyen(cwd, pr, { slug, phien, io }) {
   let daGop = false;
   try {
     let kq = xetGop({ io, cfg, pr, slug });
-    if (GOP_DUOC.includes(kq.duong)) {
-      const mb = io.chay('git', ['merge-base', kq.sha, `origin/${nhanh}`]).trim();
-      const cham = tepChamVungCam(dong2(io.chay('git', ['diff', '--name-only', '--no-renames', mb, kq.sha])));
-      if (cham.length) kq = { duong: 'chan', sha: kq.sha, ly_do: `PR chạm vùng cấm: ${cham.join(', ')} — bấm gộp là của người` };
-    }
+    if (GOP_DUOC.includes(kq.duong)) kq = chanVungCam(thuMuc, io, { pr, kq, nhanh, hang: slug, nguon: 'gop-theo-quyen' });
     if (GOP_DUOC.includes(kq.duong)) {
       ghiDungQuyen(thuMuc, { quyen: 'merge', viec: `gộp PR #${pr} (hồ sơ ${slug}) ở ${kq.sha.slice(0, 7)}`, duong_dao: `hoàn lại commit gộp của PR #${pr}: git revert -m 1 <commit gộp>`, sha_uy_quyen: uq.sha });
       kq = voiNhap(kq, pr, false);
@@ -559,8 +603,8 @@ function gopTheoQuyen(cwd, pr, { slug, phien, io }) {
 // Lối gộp PR ngoài hàng của giám sát (hồ sơ va-dieu-phoi-sau-dot-nen, #4-6): PR việc chung (ô Cổng Đáng lên nhánh
 // chính, hạt giống) không có hồ sơ để xét. Chỉ giám sát của đợt (`--phien` khớp vai); đợt cho tự gộp; giữ khoá `merge`
 // bằng `mkdir` như lối theo quyền; `xetGop` bỏ đúng bước xét hồ sơ — CI xanh trên đầu nhánh và luật nhánh chính giữ nguyên;
-// PR chạm vùng cấm → bấm gộp là của người. Lưới cho phần còn lại là CI của kho (kho kit: `pre-merge-check.sh` trong
-// `gate.yml`). Khoá `ngoai_hang_merge` của `hang-viec.json` không được đọc — giới hạn đã khai. Khoá nhả trong `finally`.
+// PR chạm vùng cấm → bấm gộp là của người, kèm một mục chờ người (`chanVungCam`). Lưới cho phần còn lại là CI của kho
+// (kho kit: `pre-merge-check.sh` trong `gate.yml`). Khoá `ngoai_hang_merge` của `hang-viec.json` không được đọc — giới hạn đã khai. Khoá nhả trong `finally`.
 // Bản uỷ quyền (hồ sơ lenh-gop-di-tron-duong, GO1 — Hỏi-1 «đòi khi kho có tệp, ghi khi chưa có»): đọc bằng CHÍNH bộ đọc
 // của lối theo quyền, ở đỉnh nhánh chính. Kho có tệp thì tệp phải nhận `merge` — không nhận, đọc lỗi, lấy về hỏng mà ref cũ
 // có tệp → chặn trước khi giữ khoá; kho chưa có tệp → ô tự gộp của thẻ khởi tạo là lời cho phép. Lối nào gộp cũng ghi một
@@ -588,11 +632,7 @@ function gopNgoaiHang(cwd, pr, { phien, io }) {
   const chuGiu = () => docJson(pChu, null)?.phien === phien;
   try {
     let kq = xetGop({ io, cfg, pr, slug: null, boHoSo: true });
-    if (GOP_DUOC.includes(kq.duong)) {
-      const mb = io.chay('git', ['merge-base', kq.sha, `origin/${nhanh}`]).trim();
-      const cham = tepChamVungCam(dong2(io.chay('git', ['diff', '--name-only', '--no-renames', mb, kq.sha])));
-      if (cham.length) kq = { duong: 'chan', sha: kq.sha, ly_do: `PR chạm vùng cấm: ${cham.join(', ')} — bấm gộp là của người` };
-    }
+    if (GOP_DUOC.includes(kq.duong)) kq = chanVungCam(thuMuc, io, { pr, kq, nhanh, hang: null, nguon: 'gop-ngoai-hang' });
     if (GOP_DUOC.includes(kq.duong)) {
       ghiDungQuyen(thuMuc, { quyen: 'merge', viec: `gộp PR ngoài hàng #${pr} ở ${kq.sha.slice(0, 7)}`, duong_dao: `hoàn lại commit gộp của PR #${pr}: git revert -m 1 <commit gộp>`, sha_uy_quyen: uq.co ? uq.sha : null, can_cu: uq.co ? 'ban-uy-quyen' : 'o-tu-gop' });
     }

@@ -494,6 +494,67 @@ export function tienDoNgoai(hangViec, cfg, io, tienDo) {
   return ra;
 }
 
+// Hồ sơ pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh (NM8): mục chờ người bấm gộp `cho-nguoi/gop-<số PR>.json` (khuôn và hàm
+// ghi ở gop.mjs, nạp lười — gop.mjs nạp tĩnh bộ phát lịch). Mỗi nhịp, trước khi đọc `cho-nguoi/`:
+// 1. rà mục đang có bằng `gh pr view`: MERGED/CLOSED → gỡ; OPEN mà đầu PR khác `sha` của mục → tính lại vùng cấm trên đầu
+//    mới: còn chạm thì đè (giữ `luc`, tin nêu đầu cũ), hết chạm thì gỡ; đọc lỗi hay câu trả lời lạ → giữ nguyên byte;
+// 2. hàng ở tiến độ `ky` chưa có mục: nhánh của worktree dãy → PR mở của nhánh → vùng cấm → chạm thì ghi `nguon: phat-lich`.
+// Lỗi ở một hàng hay một mục chỉ bỏ nó ở nhịp này. Không hàng `ky` và không mục → không lời gọi nào. Khoá s4 đang giữ thì
+// không lấy nhánh chính (cùng luật với vòng fetch của `taoVong`): chỉ gỡ mục của PR đã gộp/đóng, phần còn lại chờ nhịp sau.
+const MUC_BAM_GOP = /^gop-(\d+)\.json$/;
+async function xetMucBamGop(thuMuc, cfg, hangViec, tienDo, io) {
+  const dCho = path.join(thuMuc, 'cho-nguoi');
+  const tenMuc = fs.existsSync(dCho) ? fs.readdirSync(dCho).filter((f) => MUC_BAM_GOP.test(f)).sort() : [];
+  const hangKy = hangViec.hang.filter((h) => tienDo.get(h.slug) === 'ky');
+  if (!tenMuc.length && !hangKy.length) return;
+  const { ghiMucBamGop, goMucBamGop, tepCamCuaPr } = await import('./gop.mjs');
+  const nhanh = cfg.nhanh_chinh;
+  const duocLay = !fs.existsSync(path.join(thuMuc, 'khoa', 's4', 'chu.json'));
+  const hangCoMuc = new Set();
+  for (const f of tenMuc) {
+    const pr = Number(MUC_BAM_GOP.exec(f)[1]);
+    let muc;
+    try {
+      muc = docJson(path.join(dCho, f));
+    } catch {
+      continue;
+    }
+    if (typeof muc?.hang === 'string') hangCoMuc.add(muc.hang);
+    try {
+      const v = JSON.parse(io.chay('gh', ['pr', 'view', String(pr), '--json', 'state,headRefOid']));
+      if (v?.state === 'MERGED' || v?.state === 'CLOSED') {
+        goMucBamGop(thuMuc, pr); // PR đã vào nhánh chính hay đã đóng
+        continue;
+      }
+      if (v?.state !== 'OPEN' || typeof v.headRefOid !== 'string' || v.headRefOid === muc.sha || !duocLay) continue;
+      const tepCam = tepCamCuaPr(io, { sha: v.headRefOid, nhanh });
+      if (tepCam.length) ghiMucBamGop(thuMuc, { pr, sha: v.headRefOid, tepCam, hang: muc.hang ?? null, nguon: muc.nguon ?? 'phat-lich' });
+      else goMucBamGop(thuMuc, pr);
+    } catch {
+      // đọc lỗi hay câu trả lời lạ: giữ mục nguyên byte
+    }
+  }
+  if (!duocLay) return;
+  for (const h of hangKy) {
+    if (hangCoMuc.has(h.slug)) continue;
+    const day = hangViec.day.find((d) => d.id === h.day);
+    if (!day?.worktree) continue;
+    try {
+      const nhanhDay = io.chay('git', ['-C', day.worktree, 'rev-parse', '--abbrev-ref', 'HEAD']).trim();
+      if (!nhanhDay || nhanhDay === 'HEAD') continue;
+      const ds = JSON.parse(io.chay('gh', ['pr', 'list', '--head', nhanhDay, '--state', 'open', '--json', 'number,headRefOid']));
+      if (!Array.isArray(ds)) continue;
+      for (const p of ds) {
+        if (!Number.isInteger(p?.number) || typeof p.headRefOid !== 'string') continue;
+        const tepCam = tepCamCuaPr(io, { sha: p.headRefOid, nhanh });
+        if (tepCam.length) ghiMucBamGop(thuMuc, { pr: p.number, sha: p.headRefOid, tepCam, hang: h.slug, nguon: 'phat-lich' });
+      }
+    } catch {
+      // đọc lỗi ở một hàng: bỏ hàng ở nhịp này — không ghi, không ném
+    }
+  }
+}
+
 // Sự kiện cho lệnh đếm (T14): một `hang-gop` khi một hàng lần đầu sang gộp, một `cho-nguoi` khi một tệp
 // chờ người mới xuất hiện. Sổ đánh dấu nằm trong trang-thai.json; đợt nâng từ bộ phát lịch cũ (đã có
 // trang-thai mà chưa có sổ) nạp im lặng những gì đang có, để lần nâng không đếm vống.
@@ -682,6 +743,7 @@ export async function motNhip(thuMuc, io) {
   }
   const chuaHieuChuan = LOAI_NANG.filter((loai) => nhuCau({ kho, loai, cfg, so: soDo }).nguon === 'chua');
   const { day, so: soTrung } = capNhatHangKe(thuMuc, hangViec, tienDo, dk.nguon_goi ? cfg.goc_kho : null, bo, cu, ngoai);
+  await xetMucBamGop(thuMuc, cfg, hangViec, tienDo, io);
   const lienKetCua = new Map(hangViec.day.map((d) => [d.id, d.link]));
   const choNguoi = [
     ...docThuMucJson(thuMuc, 'cho-nguoi').map(({ phien, loai, tin, luc }) => ({ phien, loai, tin, luc, link: lienKetCua.get(phien) })),
