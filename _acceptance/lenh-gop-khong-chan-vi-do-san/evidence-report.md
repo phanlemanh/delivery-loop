@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9cf6b0559adacda2628adfe402b90ce0f1551efe
+verified_commit: 8f8d61678250ee5f34431932161fffc8f53b89a4
 human_signoff:
 ci_run: 48736104512 9cf6b0559adacda2628adfe402b90ce0f1551efe
 ---
@@ -192,3 +192,7 @@ Khong co judge panel nao trong round nay — khong co judgment item cho nguoi qu
 Round 4: E9 failed — E9 doc nhat ky CI luc luot chua xong; lenh E9 doc theo tung o CI, cham lai.
 Round 5: E1-E9 deu xanh, E9 doc o CI dieu-phoi xanh tren 695359d.
 Round 6: chi chay lai lenh suite; E1-E9 carry-forward tu round 5 — delta khong cham paths cua eval.
+
+### Re-pin lần 1 — 2026-12-11, do gộp nhánh chính mới nhất trước khi gộp PR 125
+run_id: repin-20261211T081600Z-14290
+sha: 8f8d61678250ee5f34431932161fffc8f53b89a4 · suites: 11 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
