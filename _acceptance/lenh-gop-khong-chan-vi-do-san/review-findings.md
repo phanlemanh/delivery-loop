@@ -1,28 +1,83 @@
-# Review findings — lenh-gop-khong-chan-vi-do-san (round 5)
-
 ## Trong hợp đồng
 
-Không có finding nào map được vào AC.
+- **Hình dạng 5 (tuyên cả lớp nhưng chỉ đo một điểm) + hình dạng 4: «AC-5 khong-tha» chỉ chạy một lối, bảng kiểm không xanh trọn, và không kiểm dòng gop có tồn tại** — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs:455` · medium · AC: AC-5
+  evals.yaml E5 (dòng 87–89) hứa: «cùng bốn lối, bảng kiểm xanh trọn: tập khoá của dòng gop bằng đúng tập khoá dòng gop bản gói gốc vòng ghi trên cùng kho thử». Hàm kiemKhongThaKhoa (dòng 455–470) chỉ gọi `theoHang` (lối của dãy) qua `tapKhoa`. Không lối nào trong `--xet`, `--theo-quyen`, `--ngoai-hang` được chạy, nên các lối gộp theo quyền và gộp ngoài hàng (gop.mjs dòng 552 và 600, đều trải `...vetTha(kq)`) không có phép so với bản trước khi không tha. Bảng kiểm cũng không «xanh trọn»: `pr = [GATE, o('lint','do')]` và `dinhO` có lint xanh, tức đây là ca bị chặn ở bước CI, không phải ca gộp được. Thêm nữa, `Object.keys(dongCuoi(d,'gop') ?? {})` biến «không có dòng gop» thành mảng rỗng. Lần chạy ném lỗi cũng bị nuốt, vì kết quả của `theoHang` bị bỏ đi. Nếu cả bản gốc lẫn bản mới đều không ghi dòng nào thì `[] === []` và `MOI.some(...)` trên mảng rỗng đều xanh. Ca không có đối chứng dương nào kiểm rằng dòng gop thật sự được ghi.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **E9 tự viết lại cơ chế «đọc bộ test từ CI» của kit và bỏ mất ba chốt của nó: chờ CI ngay trong lượt chấm, tin bộ lọc sha của gh, không thoát sớm khi sha chưa lên PR**
+- **Cách đếm số lần tha trong README đếm thừa: lần xét bằng --xet cũng mang tha_o dù không gộp**
+  Người dùng thấy gì: Số lần tha ghi trong sổ có thể cao hơn số lần PR thật sự được gộp, vì những lần chỉ xét thử cũng được đếm. Chủ kho có thể đọc con số này lớn hơn thực tế khi đối chiếu lỗi lọt.
+  Căn cứ: Chỉ làm con số đếm dư chứ không gộp sai PR nào; người đọc sổ tự lọc được và sửa sau rẻ.
+  file: `plugins/dispatch/scripts/gop.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Chuyến gộp ghi tha_o cho PR không được gộp (cho / chan / rot / nhanh-chinh-doi / gop-do-dang)**
+  Người dùng thấy gì: Sổ có thể ghi một PR là đã được tha dù chuyến chưa gộp nó, nên ai lần ngược có thể nghi oan một PR chưa từng vào nhánh chính.
+  Căn cứ: Không làm gộp sai và không mất dữ liệu, chỉ khiến sổ đếm dư; người đọc sổ phân biệt được qua các trường khác, sửa sau không gấp.
+  file: `plugins/dispatch/scripts/chuyen-gop.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Lệnh gộp xác định đỉnh nhánh chính hai lần: phép tha so một đỉnh, quyết định gộp dùng một đỉnh mới hơn**
+  Người dùng thấy gì: Hiếm khi nhánh chính vừa tiến đúng lúc lệnh gộp đang chạy, một PR có thể được tha theo tình trạng cũ và đưa lại ô đỏ vào nhánh chính. Dòng ghi lại cũng sẽ chỉ về mốc cũ.
+  Căn cứ: Chỉ xảy ra khi trùng khít thời điểm, ô đỏ ấy vốn là nợ đã chấp nhận, và gộp lại hay sửa tiếp được dễ dàng.
+  file: `plugins/dispatch/scripts/gop.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 2 (giá trị mong đợi viết tay thay cho round-trip): «AC-4 luoi» so đối số `gh run list` với một danh sách gõ tay, không so với bản gói gốc vòng**
+  Người dùng thấy gì: Bài thử không so trực tiếp với bản trước nên nếu cách gọi CI đổi ngầm thì có thể không bị phát hiện ngay. Người dùng chưa gặp hậu quả cụ thể.
+  Căn cứ: Chỉ là bài thử lỏng hơn lời hứa, không gây sai hành vi cho người dùng; bổ sung sau rẻ.
+  file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 5 (ma trận khai trước mà không có phép đếm khớp): «AC-4 luoi» khai 5 hàng nhưng chạy 6, không đếm số hàng, và hàng (b) thiếu một khẳng định đã khai**
+  Người dùng thấy gì: Bài thử của lối gộp nhanh có sáu hàng thay vì năm và thiếu một khẳng định nhỏ ở một hàng. Người dùng không bị ảnh hưởng.
+  Căn cứ: Sai lệch nhẹ ở bài thử, không đụng hành vi sản phẩm; sửa sau rất rẻ.
+  file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 3 (chỉ kiểm chuỗi có mặt): «AC-8 readme» kiểm từ lẻ đã có sẵn trong README từ trước vòng, thay cho câu cách tắt mà ca hứa**
+  Người dùng thấy gì: Bài thử kiểm tài liệu có thể xanh dù câu hướng dẫn cách tắt bị xoá. Người dùng chỉ gặp hậu quả nếu tài liệu sau này mất đoạn ấy.
+  Căn cứ: Chỉ ảnh hưởng tài liệu hướng dẫn, không mất dữ liệu, người đọc tự phát hiện và sửa chữ dễ.
+  file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 3 (khẳng định yếu hơn lời hứa): «AC-6 chuyen-tha» kiểm `so_lan_kiem < 1` trong khi lời hứa là «đúng một lần»**
+  Người dùng thấy gì: Bài thử chấp nhận chuyến kiểm nhiều lần, nên nếu chuyến kiểm lặp thừa sẽ không bị báo. Chỉ tốn thêm thời gian máy nếu có.
+  Căn cứ: Hậu quả tối đa là chạy kiểm thừa, không gộp sai; thử lại và sửa sau đều rẻ.
+  file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 2 (bộ dữ liệu giả viết tay đúng khuôn bên đọc): node StatusContext và kết cục đỏ của bảng kiểm chỉ được đo trên câu trả lời giả gõ tay, mẫu thật không có**
+  Người dùng thấy gì: Phần đọc ô trạng thái kiểu cũ và ô đỏ chưa từng được thử trên câu trả lời thật của GitHub. Nếu GitHub trả khác dự kiến, lệnh sẽ thôi tha và chờ CI thay vì gộp sai.
+  Căn cứ: Nếu sai thì chỉ làm lệnh chặn thận trọng hơn chứ không gộp nhầm; người dùng thử lại hoặc gộp tay được.
+  file: `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **E9 tự viết lại cơ chế «đọc bộ test từ CI» của kit và bỏ mất ba chốt của nó: chờ CI ngay trong lượt chấm, tin bộ lọc sha của gh, không thoát sớm khi sha chưa lên PR (r5)**
   Người dùng thấy gì: Bước kiểm bộ ca điều phối trong lúc chấm tự chờ kết quả CI theo cách riêng. Khi vòng chạy cùng đợt, nó có thể giữ hàng chờ lâu hơn cần thiết, hoặc chờ đủ 30 phút khi commit chưa được đẩy lên, nên người dùng chờ lâu hơn mà không có lý do.
   Căn cứ: Hậu quả chỉ là chậm hơn và tốn thời gian chờ ở khâu chấm, không làm sai kết quả gộp và không mất dữ liệu; chạy lại được, và sửa sau không đắt.
   file: `_acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh`
   severity: medium
   Đề xuất: known-limits
 
-- **E9 reads the CI result for the PR merge commit, not for the commit it names**
+- **E9 reads the CI result for the PR merge commit, not for the commit it names (r5)**
   Người dùng thấy gì: Kết quả kiểm bộ ca điều phối thực ra là của bản gộp thử với nhánh chính, nhưng được in như thể của đúng commit đang chấm. Nếu nhánh chính vừa đổi, màu xanh có thể không phản ánh chính xác commit được giao.
   Căn cứ: Sai lệch chỉ xảy ra khi nhánh chính đổi giữa lúc chạy CI và lúc chấm, và kết quả vẫn đỏ rõ khi CI đỏ; người dùng không mất gì và chấm lại được.
   file: `_acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 6 (đo một cây khác cây đang kiểm): E9 đọc ô «tests · dieu-phoi» của sự kiện pull_request, mà ô ấy chạy trên commit gộp thử với nhánh chính, không phải trên sha đang kiểm**
+- **Hình dạng 6 (đo một cây khác cây đang kiểm): E9 đọc ô «tests · dieu-phoi» của sự kiện pull_request, mà ô ấy chạy trên commit gộp thử với nhánh chính, không phải trên sha đang kiểm (r5)**
   Người dùng thấy gì: Màu xanh của bước kiểm bộ ca điều phối là màu của cây đã gộp thử với nhánh chính, không đúng là cây đang được giao. Khi nhánh chính tiến lên giữa chừng, người đọc có thể tin một kết quả hơi khác vật thật.
   Căn cứ: Rủi ro hẹp, chỉ khi nhánh chính đổi trong khoảng ngắn, và kết quả đỏ vẫn hiện đỏ; không mất dữ liệu, người dùng chạy lại được, và đây chỉ là ghi nhận một giới hạn của phép đo.
   file: `_acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh`
@@ -50,7 +105,7 @@ Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm v
   severity: low
   Đề xuất: known-limits
 
-- **doc-ci-dieu-phoi.sh nuốt lỗi gh, chờ 30 phút rồi báo sai nguyên nhân (r4 · tệp đã đổi)**
+- **doc-ci-dieu-phoi.sh nuốt lỗi gh, chờ 30 phút rồi báo sai nguyên nhân (r4)**
   Người dùng thấy gì: Khi công cụ GitHub bị lỗi lúc chấm nghiệm thu, phiên chấm chờ tới 30 phút rồi mới báo, và báo sai nguyên nhân, tốn thời gian máy.
   Căn cứ: Chỉ tốn thời gian chờ ở khâu chấm nội bộ, không ảnh hưởng người dùng cuối; thử lại được và chi phí sửa không đáng so với hậu quả.
   file: `_acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh`

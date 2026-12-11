@@ -5,7 +5,7 @@ slug: lenh-gop-khong-chan-vi-do-san
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: plugins/dispatch/scripts/** · plugins/acceptance-gate/scripts/so-khoa.cjs · scripts/hop-thu/hinh-dang.mjs · tests/dieu-phoi/** — KHÔNG khớp t3_paths
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-11-lenh-gop-khong-chan-vi-do-san-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-11
@@ -107,3 +107,22 @@ thì khoá không tha gì, hành vi như bản trước.
 - **Known limit — đỉnh nhánh chính vừa dời.** Ngay sau một lần gộp, CI của đỉnh mới chưa xong thì ô cùng tên «đang
   chạy»: lệnh trả «chờ CI» tới khi lượt ấy đỏ lại. Chiều an toàn, tốn một quãng chờ.
 - Hai khoá chỉ có hiệu lực ở đợt chạy lõi đã mang chúng; lõi cũ gặp khoá mới ném «khoá lạ» (lời dặn là việc của NM9).
+- Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Số lần tha ghi trong sổ có thể cao hơn số lần PR thật sự được gộp, vì những lần chỉ xét thử cũng được đếm. Chủ kho có thể đọc con số này lớn hơn thực tế khi đối chiếu lỗi lọt. — `plugins/dispatch/scripts/gop.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Sổ có thể ghi một PR là đã được tha dù chuyến chưa gộp nó, nên ai lần ngược có thể nghi oan một PR chưa từng vào nhánh chính. — `plugins/dispatch/scripts/chuyen-gop.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Hiếm khi nhánh chính vừa tiến đúng lúc lệnh gộp đang chạy, một PR có thể được tha theo tình trạng cũ và đưa lại ô đỏ vào nhánh chính. Dòng ghi lại cũng sẽ chỉ về mốc cũ. — `plugins/dispatch/scripts/gop.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Bài thử không so trực tiếp với bản trước nên nếu cách gọi CI đổi ngầm thì có thể không bị phát hiện ngay. Người dùng chưa gặp hậu quả cụ thể. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Bài thử của lối gộp nhanh có sáu hàng thay vì năm và thiếu một khẳng định nhỏ ở một hàng. Người dùng không bị ảnh hưởng. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Bài thử kiểm tài liệu có thể xanh dù câu hướng dẫn cách tắt bị xoá. Người dùng chỉ gặp hậu quả nếu tài liệu sau này mất đoạn ấy. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Bài thử chấp nhận chuyến kiểm nhiều lần, nên nếu chuyến kiểm lặp thừa sẽ không bị báo. Chỉ tốn thêm thời gian máy nếu có. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Phần đọc ô trạng thái kiểu cũ và ô đỏ chưa từng được thử trên câu trả lời thật của GitHub. Nếu GitHub trả khác dự kiến, lệnh sẽ thôi tha và chờ CI thay vì gộp sai. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+- Ngoài-9 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Bước kiểm bộ ca điều phối trong lúc chấm tự chờ kết quả CI theo cách riêng. Khi vòng chạy cùng đợt, nó có thể giữ hàng chờ lâu hơn cần thiết, hoặc chờ đủ 30 phút khi commit chưa được đẩy lên, nên người dùng chờ lâu hơn mà không có lý do. — `_acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh`
+- Ngoài-10 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Kết quả kiểm bộ ca điều phối thực ra là của bản gộp thử với nhánh chính, nhưng được in như thể của đúng commit đang chấm. Nếu nhánh chính vừa đổi, màu xanh có thể không phản ánh chính xác commit được giao. — `_acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh`
+- Ngoài-11 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Màu xanh của bước kiểm bộ ca điều phối là màu của cây đã gộp thử với nhánh chính, không đúng là cây đang được giao. Khi nhánh chính tiến lên giữa chừng, người đọc có thể tin một kết quả hơi khác vật thật. — `_acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh`
+- Ngoài-12 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Nếu ai đó xoá câu hướng dẫn cách tắt tính năng hay câu nêu điều kiện tha khỏi tài liệu, bài kiểm vẫn báo xanh nên không ai hay biết. Tính năng vẫn chạy đúng. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+- Ngoài-13 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Nếu nhánh chính vừa đổi đúng trong khoảng một giây lúc lệnh gộp đang xét, PR có thể được tha theo thông tin đã cũ và gộp dù ô đỏ do chính PR gây ra. — `plugins/dispatch/scripts/gop.mjs`
+- Ngoài-14 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Sổ sự kiện của chuyến gộp có thể ghi một PR là đã được tha dù chuyến đó không gộp PR ấy, nên người đối chiếu về sau thấy vài lần tha không có thật. — `plugins/dispatch/scripts/chuyen-gop.mjs`
+- Ngoài-16 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Việc lần không tha thì sổ sự kiện không mang trường mới chỉ được kiểm ở một trong ba đường gộp, hai đường còn lại không có bài kiểm canh giữ nếu sau này bị sửa hỏng. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+- Ngoài-17 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Nếu ai đó lỡ xoá bớt một tình huống khỏi các bảng kiểm, bài kiểm vẫn xanh nên sự thiếu hụt không bị phát hiện. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+- Ngoài-18 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Tài liệu hướng dẫn tắt và đếm lần tha có thể bị xoá mà bài kiểm vẫn báo xanh, nên người dùng có thể mất hướng dẫn mà không ai hay. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+- Ngoài-19 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Lối gộp nhanh có thể lặng lẽ đổi cách hỏi GitHub so với bản trước mà bài kiểm không báo, nếu người sửa cập nhật luôn giá trị so sánh. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
+- Ngoài-20 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Nếu tệp khuôn cấu hình mẫu bị hỏng hoặc rỗng, bài kiểm vẫn xanh, nên kho mới có thể nhận một khuôn hỏng mà không được cảnh báo. — `tests/dieu-phoi/lenh-gop-khong-chan-vi-do-san.test.mjs`
