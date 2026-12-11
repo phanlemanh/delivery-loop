@@ -181,14 +181,11 @@ export function xetGop({ io, cfg, pr, slug, boHoSo = false }) {
   }
   const gopDuoc = (kq) => (nhap ? { ...kq, chuyen_san_sang: true } : kq);
   if (v.mergeable === 'CONFLICTING') return { duong: 'cu', sha, ly_do: 'PR xung đột với nhánh chính — gộp nhánh chính vào nhánh, gỡ xung đột' };
-  const ci = ciXanh(v.statusCheckRollup);
-  let tha = null;
-  if (!ci.xanh) {
-    if (cfg.gop_tha_o_do_san !== true) return { duong: 'cho-ci', sha, ly_do: ci.ly_do };
-    const x = xetThaO({ io, pr, sha, rollup: v.statusCheckRollup, nhanh: v.baseRefName, lyDoCi: ci.ly_do });
-    if (!x.tha) return { duong: 'cho-ci', sha, ly_do: x.ly_do };
-    tha = x;
-  }
+  const ciPr = ciXanh(v.statusCheckRollup);
+  // GD1 (khoá `gop_tha_o_do_san`): bảng kiểm chưa xanh thì xét tha; khoá tắt thì không đọc gì thêm, y như bản trước.
+  const tha = ciPr.xanh || cfg.gop_tha_o_do_san !== true ? null : xetThaO({ io, pr, sha, rollup: v.statusCheckRollup, nhanh: v.baseRefName, lyDoCi: ciPr.ly_do });
+  const ci = tha ? { xanh: tha.tha, ly_do: tha.ly_do } : ciPr;
+  if (!ci.xanh) return { duong: 'cho-ci', sha, ly_do: ci.ly_do };
   const kq = sauCi({ io, cfg, v, sha, slug, boHoSo, gopDuoc, docTrangThai });
   return tha ? { ...kq, tha_o: tha.tha_o, tha_dinh: tha.tha_dinh, ly_do: `${kq.ly_do} · ${tha.cau}` } : kq;
 }

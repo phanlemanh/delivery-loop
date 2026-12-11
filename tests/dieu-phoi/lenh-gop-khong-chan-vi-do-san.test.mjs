@@ -222,7 +222,7 @@ test('AC-1 tha', async () => {
 
 test('AC-1-do bo-nhanh-tha', async () => {
   assert.deepEqual(await kiemTha(GOI), [], 'đối chứng dương');
-  const sao = banSao(['scripts/gop.mjs', 'if (cfg.gop_tha_o_do_san !== true) return { duong: \'cho-ci\', sha, ly_do: ci.ly_do };', 'return { duong: \'cho-ci\', sha, ly_do: ci.ly_do };']);
+  const sao = banSao(['scripts/gop.mjs', 'cfg.gop_tha_o_do_san !== true ? null', 'true ? null']);
   const loi = await kiemTha(sao);
   assert.ok(loi.some((l) => l.startsWith('không gộp (mã 4)')), `AC-1-do: ${loi.join(' | ')}`);
   console.log('  AC-1-do: không gộp (mã 4)');
@@ -605,7 +605,7 @@ test('AC-7 theo-loi', async () => {
 test('AC-7-do tha-khi-khoa-tat', async () => {
   const dau = await kiemKhoaTat(GOI);
   assert.deepEqual(dau.loi, [], 'đối chứng dương');
-  const sao = banSao(['scripts/gop.mjs', 'if (cfg.gop_tha_o_do_san !== true) return', 'if (cfg.gop_tha_o_do_san === false) return']);
+  const sao = banSao(['scripts/gop.mjs', 'cfg.gop_tha_o_do_san !== true ? null', 'cfg.gop_tha_o_do_san === false ? null']);
   const { loi } = await kiemKhoaTat(sao);
   assert.ok(loi.some((l) => l.startsWith('do-san|day · vắng: có lời gọi graphql')), `AC-7-do: ${loi.join(' | ')}`);
   console.log('  AC-7-do: do-san|day · vắng: có lời gọi graphql');
