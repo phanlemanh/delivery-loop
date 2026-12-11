@@ -9,7 +9,8 @@ Inventory ngày 10/12;** năm điều nó thấy về kit nằm ở mục 2d, ch
 trên nhiều máy · trao đổi giữa các máy theo hai mô hình đang dùng thật («máy độc lập»: hai máy, hai tài khoản, mỗi máy
 một đợt; «máy mở rộng»: một máy chính, một máy chỉ chạy lượt nặng qua SSH) · máy giữ thứ tự gộp vào nhánh chính.
 
-Bản này chỉ đo và soạn. Chưa ô Cổng Đáng nào được tạo, chưa hàng nào vào lộ trình, chưa dòng mã nào của gói được sửa.
+Bản này chỉ đo và soạn. Chưa ô Cổng Đáng nào được tạo, chưa dòng mã nào của gói được sửa; hàng của bước 2 vào lộ trình
+ngày 11/12 (đoạn «Cắt lượt 11/12» dưới khối mã).
 Mọi hàng dưới đây chỉ mở sau khi chủ kho duyệt ở Cổng Đáng; hàng nào là CỘNG ghi rõ (ADR 0018).
 
 Đo ngày 10/12 trên `main` của kho kit ở `b80a7fe3c` (gói 3.7.0) và `origin/main` của Inventory ở `f95ee7c0`. Mọi lệnh
@@ -43,9 +44,15 @@ nguon: chủ kho gọi tên ba nhu cầu 10/12 · hạt giống docs/plans/2026-
 ```
 <!-- PHAM-VI-MA>>> -->
 
-Khối mã trên chưa chạy qua `cat-luot.mjs`: chưa hàng nào được cắt vào lộ trình. Hai bản tiền lệ
-(`pham-vi-va-dieu-phoi-0712.md`, `pham-vi-moc-c-0212.md`) đỏ cờ `[nguon-khong-phai-trang]` vì nguồn bằng chữ; bản này
-cũng sẽ đỏ đúng cờ ấy khi cắt.
+**Cắt lượt 11/12 — chủ kho bảo «mở bước 2».** Năm hàng của bước 2 đã vào lộ trình kit: `NM1`, `NM3`, `NM7`, `NM8`,
+`NM9`. Mười một mục còn lại vào phần chờ điều kiện, mỗi mục kèm ngưỡng mở lại: `NM2`, `NM6` (bước 3), `NM4` (bước 5,
+thành tiêu chí của hàng `KM1`), và `NM-C1`–`NM-C8` cho tám mã gác ở mục 4. `NM0` là việc của Inventory nên không có
+hàng ở kit. Chưa ô Cổng Đáng nào được tạo và chưa hàng nào gắn mốc: chữ `build` cho từng hàng là của chủ kho.
+
+Răng phủ `cat-luot.mjs` in bảng phủ đủ 19 / 19 mã và thoát 1 vì cờ `[nguon-khong-phai-trang]`: nguồn của bản này bằng
+chữ, như hai bản tiền lệ (`pham-vi-va-dieu-phoi-0712.md`, `pham-vi-moc-c-0212.md`) cũng đỏ đúng cờ ấy. Bốn hàng dưới
+mục tiêu cỡ 8–10 (`NM1` 6, `NM3` 7, `NM8` 7, `NM9` 4) và răng gợi ý gộp `NM9` vào một trong ba hàng kia. Giữ năm hàng
+riêng: mỗi hàng là một kết quả có neo riêng, và `NM9` chỉ sửa chữ nên không nên chờ theo một hàng đổi hành vi.
 
 ## 1. Một gốc cho cả ba nhu cầu
 
