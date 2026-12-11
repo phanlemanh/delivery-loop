@@ -187,11 +187,13 @@ export function xetGop({ io, cfg, pr, slug, boHoSo = false }) {
   const ci = tha ? { xanh: tha.tha, ly_do: tha.ly_do } : ciPr;
   if (!ci.xanh) return { duong: 'cho-ci', sha, ly_do: ci.ly_do };
   const kq = sauCi({ io, cfg, v, sha, slug, boHoSo, gopDuoc, docTrangThai });
-  return tha ? { ...kq, tha_o: tha.tha_o, tha_dinh: tha.tha_dinh, ly_do: `${kq.ly_do} · ${tha.cau}` } : kq;
+  // Dấu tha chỉ đi theo kết quả gộp được: lần đã tha ở bước CI mà rốt cuộc chặn hay về lối cũ không phải một lần tha,
+  // để «số dòng gop mang tha_o» bằng đúng số lần lệnh đi lối tha (AC-5).
+  return tha && GOP_DUOC.includes(kq.duong) ? { ...kq, tha_o: tha.tha_o, tha_dinh: tha.tha_dinh, ly_do: `${kq.ly_do} · ${tha.cau}` } : kq;
 }
 
-// Phần sau bước xét CI của `xetGop` — hồ sơ, cửa proof, nhánh đã chứa đỉnh, lối nhanh — tách ra để kết quả của mọi lối
-// đều mang dấu tha (GD1) khi bước xét CI đã tha.
+// Phần sau bước xét CI của `xetGop` — hồ sơ, cửa proof, nhánh đã chứa đỉnh, lối nhanh — tách ra để kết quả gộp được của
+// mọi lối mang dấu tha (GD1) khi bước xét CI đã tha.
 function sauCi({ io, cfg, v, sha, slug, boHoSo, gopDuoc, docTrangThai }) {
   const git = (args) => io.chay('git', args);
   git(['fetch', '-q', 'origin', v.baseRefName, v.headRefName]);

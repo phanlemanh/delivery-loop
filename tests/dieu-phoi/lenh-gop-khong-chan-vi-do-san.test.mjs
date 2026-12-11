@@ -495,6 +495,13 @@ async function kiemThaMaKhongGop(gocGoi) {
 test('AC-5 tha-ma-khong-gop', async () => {
   assert.deepEqual(await kiemThaMaKhongGop(GOI), []);
 });
+test('AC-5-do ghi-tha-khi-khong-gop', async () => {
+  assert.deepEqual(await kiemThaMaKhongGop(GOI), [], 'đối chứng dương');
+  const sao = banSao(['scripts/gop.mjs', 'return tha && GOP_DUOC.includes(kq.duong) ? {', 'return tha ? {']);
+  const loi = await kiemThaMaKhongGop(sao);
+  assert.ok(loi.some((l) => l.startsWith('[day] không gộp mà dòng gop mang dấu tha')), `AC-5-do: ${loi.join(' | ')}`);
+  console.log('  AC-5-do: [day] không gộp mà dòng gop mang dấu tha');
+});
 test('AC-5-do bo-ghi-tha', async () => {
   assert.deepEqual(await kiemDongGop(GOI), [], 'đối chứng dương');
   const sao = banSao(['scripts/gop.mjs', "ly_do: kq.ly_do, ...vetTha(kq), ...(kq.trung ? { trung: kq.trung.slice(0, 20) } : {}) });", "ly_do: kq.ly_do, ...(kq.trung ? { trung: kq.trung.slice(0, 20) } : {}) });"]);
@@ -558,6 +565,13 @@ async function kiemChuyenThaMaNgoai(gocGoi) {
 }
 test('AC-6 tha-ma-ngoai-chuyen', async () => {
   assert.deepEqual(await kiemChuyenThaMaNgoai(GOI), []);
+});
+test('AC-6-do ghi-tha-khi-ngoai', async () => {
+  assert.deepEqual(await kiemChuyenThaMaNgoai(GOI), [], 'đối chứng dương');
+  const sao = banSao(['scripts/chuyen-gop.mjs', 'const thaVao = thaO.filter((t) => g.thanh_vien.includes(t.pr));', 'const thaVao = thaO;'], ['scripts/chuyen-gop.mjs', '      oTha = x.tha_o;\n', '      oTha = x.tha_o; thaO.push({ pr, o: x.tha_o });\n']);
+  const loi = await kiemChuyenThaMaNgoai(sao);
+  assert.ok(loi.some((l) => l.startsWith('PR bị gạt ra ngoài mà dòng chuyen vẫn nêu nó trong tha_o')), `AC-6-do: ${loi.join(' | ')}`);
+  console.log('  AC-6-do: PR bị gạt ra ngoài mà dòng chuyen vẫn nêu nó trong tha_o');
 });
 test('AC-6 chuyen-tha', async () => {
   assert.deepEqual(await kiemChuyen(GOI), []);

@@ -86,8 +86,11 @@ evals:
       bằng đầu PR; lối có lối nhanh mang thêm `luong_bo_qua` bằng kết quả; đếm dòng `gop` mang
       `tha_o` trong sổ bằng số lần chạy có tha), "AC-5 khong-tha" (cùng bốn lối, bảng kiểm xanh trọn: tập khoá của dòng
       `gop` bằng đúng tập khoá dòng `gop` bản gói gốc vòng ghi trên cùng kho thử — không khoá nào trong `tha_o`,
-      `tha_dinh`, `luong_bo_qua`) và "AC-5-do bo-ghi-tha"; «# fail 0». Chiều đỏ: bản sao gói bỏ ba trường khỏi dòng sự kiện
-      → ca đỏ «lệnh tha ô mà dòng sự kiện gộp không nêu tên ô».
+      `tha_dinh`, `luong_bo_qua`), "AC-5 tha-ma-khong-gop" (vòng 4: lệnh của dãy và `--xet` tha ở bước CI mà về lối cũ
+      mã 4 — dòng `gop` và kết quả không có khoá nào trong `tha_o`, `tha_dinh`, `luong_bo_qua`; ca kiểm bước CI đã xét tha
+      bằng đúng một lời gọi graphql), "AC-5-do ghi-tha-khi-khong-gop" và "AC-5-do bo-ghi-tha"; «# fail 0». Chiều đỏ: bản sao
+      gói bỏ ba trường khỏi dòng sự kiện → ca đỏ «lệnh tha ô mà dòng sự kiện gộp không nêu tên ô»; bản sao gói gắn dấu tha
+      vào mọi kết quả → ca đỏ «không gộp mà dòng gop mang dấu tha».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -99,8 +102,11 @@ evals:
       không bắt buộc đỏ sẵn ở đỉnh: cả hai nằm trong chuyến, lệnh kiểm của chuyến được gọi đúng một lần trên ngọn, chuyến
       gộp cả hai, dòng `chuyen` mang `tha_o` bằng [{pr: <n1>, o: [<tên ô>]}]), "AC-6 doi-chung" (cùng kho thử: PR có ô BẮT
       BUỘC đỏ nằm ở `ngoai` với câu lý do chứa tên ô; khoá tắt thì PR thứ nhất nằm ở `ngoai` với nguyên câu lý do của bản
-      gói gốc vòng và dòng `chuyen` không có khoá `tha_o`) và "AC-6-do chuyen-khong-tha"; «# fail 0». Chiều đỏ: bản sao gói
-      cho chuyến gộp xét bảng kiểm không qua hàm tha → ca đỏ «khoá bật mà chuyến gộp vẫn đẩy PR có ô đỏ sẵn ra ngoài».
+      gói gốc vòng và dòng `chuyen` không có khoá `tha_o`), "AC-6 tha-ma-ngoai-chuyen" (vòng 4: PR tha được ở bước CI mà
+      hồ sơ chưa ký nằm ở `ngoai` — dòng `chuyen` và kết quả không nêu nó trong `tha_o`), "AC-6-do ghi-tha-khi-ngoai" và
+      "AC-6-do chuyen-khong-tha"; «# fail 0». Chiều đỏ: bản sao gói cho chuyến gộp xét bảng kiểm không qua hàm tha → ca đỏ
+      «khoá bật mà chuyến gộp vẫn đẩy PR có ô đỏ sẵn ra ngoài»; bản sao gói ghi dấu tha ngay ở bước CI → ca đỏ «PR bị gạt ra
+      ngoài mà dòng chuyen vẫn nêu nó trong tha_o».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -135,12 +141,14 @@ evals:
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-7
-    executor: test
-    cmd: config:executors.test.dieu_phoi
-    long_running: 20
-    paths: [plugins/dispatch/**, tests/dieu-phoi/**]
+    executor: script
+    cmd: bash _acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh
+    long_running: 35
+    paths: [plugins/dispatch/**, tests/dieu-phoi/**, _acceptance/lenh-gop-khong-chan-vi-do-san/rang/doc-ci-dieu-phoi.sh]
     expected: >
-      exit 0; đầu ra có «# fail 0», «# skipped 0», «# todo 0», không dòng «not ok» nào, và «# pass <n>» với n lớn hơn 0 —
-      mọi ca điều phối sẵn có của kho (lệnh gộp, chuyến gộp, bộ đọc cấu hình, mở đợt) vẫn xanh sau khi thêm hai khoá. Chiều
-      đỏ sống trong lịch sử: ca "AC-7-do tha-khi-khoa-tat" của E7 chứng bản gói lệch bản trước thì đỏ.
+      exit 0; dòng «ci lượt <id> ô <id> (tests · dieu-phoi) trên <sha đang kiểm>: kết luận success · # pass <n>|# fail 0|#
+      skipped 0|# todo 0 · not ok: 0» với n lớn hơn 0 — mọi ca điều phối sẵn có của kho vẫn xanh sau khi thêm hai khoá,
+      đọc từ ô CI chạy đúng bộ ca ấy trên đúng commit (chủ kho chọn ở vòng 4, 11/12: chạy ở máy chấm đang tải 20–48 thì ba
+      ca nhạy tải đỏ ngoài phần việc của vòng). Chiều đỏ: cùng lệnh với sha c320035c45a4f4801b5cd6effab906376ba4f725 (ô
+      dieu-phoi đỏ, «# fail 2») thoát 1; với 7c67cf182c359c229f422d4674bdc995b5bd2dc2 thoát 0 — đối chứng dương.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

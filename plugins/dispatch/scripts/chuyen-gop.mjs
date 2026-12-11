@@ -105,6 +105,7 @@ export function chayChuyen({ io, cfg, prs, now = new Date().toISOString(), xet =
   // Hồ sơ lenh-gop-khong-chan-vi-do-san (GD1): cùng hàm xét tha của lệnh gộp, so với đúng đỉnh chuyến sẽ dựng trên.
   const tha = cfg.gop_tha_o_do_san === true;
   for (const pr of prs) {
+    let oTha = null; // ô đã tha ở bước CI — chỉ ghi vào dấu vết khi PR thật sự thành ứng viên của chuyến
     const v = JSON.parse(io.chay('gh', ['pr', 'view', String(pr), '--json', 'number,state,isDraft,mergeable,headRefOid,headRefName,baseRefName,statusCheckRollup']));
     if (v.state !== 'OPEN') { ngoai.push({ pr, ly_do: `PR không mở (${v.state})` }); continue; }
     if (v.isDraft) { ngoai.push({ pr, ly_do: 'PR còn nháp' }); continue; }
@@ -114,7 +115,7 @@ export function chayChuyen({ io, cfg, prs, now = new Date().toISOString(), xet =
       if (!tha) { ngoai.push({ pr, ly_do: ci.ly_do }); continue; }
       const x = xetThaO({ io, pr, sha: v.headRefOid, rollup: v.statusCheckRollup, nhanh, dinh, lyDoCi: ci.ly_do });
       if (!x.tha) { ngoai.push({ pr, ly_do: x.ly_do }); continue; }
-      thaO.push({ pr, o: x.tha_o });
+      oTha = x.tha_o;
     }
     git(['fetch', '-q', 'origin', v.headRefName]);
     const s = v.headRefOid; const mb = git(['merge-base', s, dinh]).trim();
@@ -126,10 +127,12 @@ export function chayChuyen({ io, cfg, prs, now = new Date().toISOString(), xet =
     const cp = xetCuaProof({ io, sha: s, dinh, mb, slug, rollup: v.statusCheckRollup });
     if (!cp.qua) { ngoai.push({ pr, ly_do: cp.ly_do }); continue; }
     sha[pr] = s;
+    if (oTha) thaO.push({ pr, o: oTha });
     ungVien.push({ pr, slug, dat_luc: git(['log', '-1', '--format=%aI', s, '--', `_acceptance/${slug}/contract.md`]).trim() });
   }
   const g = gom(ungVien, { now, cuaSoPhut: c.cua_so_phut ?? 60 });
-  const co = { thanh_vien: g.thanh_vien, cho: g.cho, ngoai, gio_khoi_hanh: g.gio_khoi_hanh, ...(thaO.length ? { tha_o: thaO } : {}) };
+  const thaVao = thaO.filter((t) => g.thanh_vien.includes(t.pr));
+  const co = { thanh_vien: g.thanh_vien, cho: g.cho, ngoai, gio_khoi_hanh: g.gio_khoi_hanh, ...(thaVao.length ? { tha_o: thaVao } : {}) };
   if (!g.thanh_vien.length) return { duong: 'khong-co', ...co, xanh: [], rot: [], so_lan_kiem: 0, ly_do: 'không PR nào đủ điều kiện vào chuyến' };
   if (!g.khoi_hanh && !ngay) return { duong: 'cho', ...co, xanh: [], rot: [], so_lan_kiem: 0, ly_do: `chuyến khởi hành lúc ${g.gio_khoi_hanh}` };
   const dung = dungChuyen(io, dinh, g.thanh_vien, sha);
