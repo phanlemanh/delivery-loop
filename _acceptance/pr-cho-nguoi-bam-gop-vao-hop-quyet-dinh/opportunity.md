@@ -3,10 +3,10 @@ schema_version: 1
 slug: pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh
 feature: Trong một đợt Điều phối – Thợ, PR đã ký mà chỉ người được bấm gộp (chạm tệp CI, thư mục quyền, luật sản phẩm) sinh đúng một mục chờ người trên bảng của đợt, kèm tệp chạm vùng cấm và lệnh bấm gộp soạn sẵn, và mục ấy tự gỡ khi PR đã vào nhánh chính
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-11T01:56:42Z     # ISO UTC   — chủ kho gõ «build cả năm» ở thẻ Cổng Đáng của phiên 11/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive

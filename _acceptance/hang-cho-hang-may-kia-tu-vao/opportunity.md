@@ -3,10 +3,10 @@ schema_version: 1
 slug: hang-cho-hang-may-kia-tu-vao
 feature: Trong một đợt Điều phối – Thợ, hàng khai «sau» trỏ tới một hàng không thuộc đợt được bộ phát lịch giao ngay khi hàng kia đã vào nhánh chính của kho, không cần giám sát thêm tay; «sau» trỏ tới mã không có ở đâu thì vẫn chờ kèm cờ vàng như trước
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-11T01:56:42Z     # ISO UTC   — chủ kho gõ «build cả năm» ở thẻ Cổng Đáng của phiên 11/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive

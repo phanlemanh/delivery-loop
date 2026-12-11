@@ -3,10 +3,10 @@ schema_version: 1
 slug: khuon-luat-dot-khop-goi
 feature: "Khuôn luật đợt của gói Điều phối nói đúng điều gói chạy được: mỗi lối gộp có đúng một chỗ nhắc, kho chưa có bản uỷ quyền biết ai gộp gì, không câu nào trỏ tới mục trống, và có một đoạn dặn nâng lõi trước rồi mới thêm khoá của bản mới vào cấu hình đang chạy"
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-11T01:56:42Z     # ISO UTC   — chủ kho gõ «build cả năm» ở thẻ Cổng Đáng của phiên 11/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive

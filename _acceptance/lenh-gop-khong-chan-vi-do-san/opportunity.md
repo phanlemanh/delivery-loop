@@ -3,10 +3,10 @@ schema_version: 1
 slug: lenh-gop-khong-chan-vi-do-san
 feature: Ở kho bật khoá, lệnh gộp của đợt không trả «chờ CI» chỉ vì một ô không bắt buộc đang đỏ cùng tên ở đỉnh nhánh chính, và lối gộp nhanh chỉ dừng vì những luồng kho đã khai là lưới của nó; mỗi lần tha để lại một dòng sự kiện nêu tên ô hay luồng, và kho không bật thì không đổi gì
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-11T01:56:42Z     # ISO UTC   — chủ kho gõ «build cả năm» ở thẻ Cổng Đáng của phiên 11/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive

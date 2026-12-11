@@ -3,10 +3,10 @@ schema_version: 1
 slug: khoa-cham-cap-may-co-hang-cho
 feature: Trên một máy chạy nhiều đợt Điều phối – Thợ, đợt xin khoá chấm cấp máy mà chưa được thì để lại dấu chờ mang giờ xin, và đợt vừa nhả chỉ lấy lại khoá khi đơn kế của nó xin sớm hơn mọi dấu chờ — không đợt nào chờ quá một lượt của đợt kia
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-11T01:56:42Z     # ISO UTC   — chủ kho gõ «build cả năm» ở thẻ Cổng Đáng của phiên 11/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
