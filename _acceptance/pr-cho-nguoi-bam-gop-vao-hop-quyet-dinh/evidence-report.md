@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 86739f2855e15b5b84fc99c6caf089d417842d75
+verified_commit: 3bf9977956126888fa1a9d1181b51637150a4f43
 human_signoff: Manh Phan 2026-12-12
 ci_run: 48804183565 86739f2855e15b5b84fc99c6caf089d417842d75
 ---
@@ -180,3 +180,7 @@ none — every multi-run eval is uniform (mọi eval chạy một lần, tất �
 ## Iterations
 
 Round 5: cả chín eval và lệnh suite đều đạt trên commit 86739f2855e15b5b84fc99c6caf089d417842d75, sau nhát sửa AC-6 (bộ phát lịch chỉ ghi mục bấm gộp khi PR tới bước được gộp). Ba mục ngoài hợp đồng mới nằm ở review-findings.md để người quyết ở Cổng Bằng chứng. Lịch sử các round trước xem hồ sơ trong git.
+
+### Re-pin lần 1 — 2026-12-12, do hoá cũ do gộp nhánh chính vào nhánh
+run_id: repin-20261212T042104Z-12394
+sha: 3bf9977956126888fa1a9d1181b51637150a4f43 · suites: 11 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng

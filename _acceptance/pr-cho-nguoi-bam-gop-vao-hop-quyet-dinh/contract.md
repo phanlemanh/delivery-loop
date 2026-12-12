@@ -105,6 +105,7 @@ Quét theo bốn trục (bỏ quét hình thái đầy đủ — xem sổ quyế
   - Ngoài-9: Bộ phát lịch có thể hỏi GitHub dày hơn cần cho các hàng đã ký (đã hãm 60″ ở lượt 2).
   - Ngoài-11: Nhiều PR đã ký chờ cùng lúc có thể ăn vào hạn mức gọi GitHub của đợt.
   - Ngoài-12: Hai hàng «CI đỏ» và «khoá bận» của ca AC-6 phía lệnh gộp từng không ghim lý do chặn.
+- Ngoài-10 — chọn «mở hợp đồng mới» ở Cổng Bằng chứng 2026-12-12, ghi thành hạt giống `docs/plans/2026-12-12-hat-giong-muc-bam-gop-khong-danh-thuc-giam-sat.md`.
 - Đường đảo: gỡ ba lời gọi `ghiMucBamGop`; lệnh gộp vẫn trả câu chặn như hôm nay.
 - Ngoài-1 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Ở kho bật phép tha ô đỏ sẵn, một PR chạm vùng cấm mà chỉ đỏ ở ô được tha sẽ không hiện trong hộp quyết định nếu chưa ai gọi lệnh gộp. Chủ kho phải tự nhớ bấm gộp như trước đây. — `plugins/dispatch/scripts/phat-lich.mjs`
 - Ngoài-2 (máy định tuyến 2026-12-11, đề xuất S4 known-limits): Tài liệu hướng dẫn nói bộ nhắc xét CI giống lệnh gộp, nhưng ở kho bật phép tha ô đỏ sẵn thì không giống. Chủ kho có thể tin rằng mọi PR gộp được đều sẽ được nhắc. — `plugins/dispatch/README.md`
