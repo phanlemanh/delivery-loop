@@ -494,6 +494,111 @@ export function tienDoNgoai(hangViec, cfg, io, tienDo) {
   return ra;
 }
 
+// Hồ sơ pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh (NM8): mục chờ người bấm gộp `cho-nguoi/gop-<số PR>.json` (khuôn và hàm
+// ghi ở gop.mjs, nạp lười — gop.mjs nạp tĩnh bộ phát lịch). Mỗi nhịp, trước khi đọc `cho-nguoi/`:
+// 1. rà mục đang có bằng `gh pr view`: MERGED/CLOSED → gỡ; OPEN mà đầu PR khác `sha` của mục → tính lại vùng cấm trên đầu
+//    mới: còn chạm thì đè (giữ `luc`, tin nêu đầu cũ), hết chạm thì gỡ; đọc lỗi hay câu trả lời lạ → giữ nguyên byte;
+// 2. hàng ở tiến độ `ky` chưa có mục: nhánh của worktree dãy → PR mở của nhánh → vùng cấm → chạm thì ghi `nguon: phat-lich`.
+//    Chỉ ghi MỚI khi PR đã tới bước được gộp (AC-6): đợt bật tự gộp (`auto_merge`, như hai lối gộp của giám sát — đợt tắt
+//    không sinh mục cho PR nào), khoá merge không ai giữ (thư mục khoá có mặt là bận — cùng phép `mkdir` của hai lối gộp ấy;
+//    bận thì không hỏi gh), và CI trên đầu PR xanh theo `ciXanh` — bộ xét CI của `xetGop`, đọc `statusCheckRollup` trong
+//    CHÍNH lời gọi `gh pr list --head`. Không đủ → bỏ hàng ở nhịp này. Mục đã có thì chỉ rà theo bước 1.
+// Lỗi ở một hàng hay một mục chỉ bỏ nó ở nhịp này. Không hàng `ky` và không mục → không lời gọi nào. Khoá s4 đang giữ thì
+// không lấy nhánh chính (cùng luật với vòng fetch của `taoVong`): chỉ gỡ mục của PR đã gộp/đóng, phần còn lại chờ nhịp sau.
+// Nhịp hãm (lượt chấm 1 đo: hàng đã ký chờ gộp nhiều giờ tốn ≈720 lời gọi gh và 720 lần fetch mỗi giờ): bộ nhớ trong tiến
+// trình, khoá theo thư mục đợt — không ghi gì vào thư mục đợt. Mỗi mục: `gh pr view` tối đa một lần mỗi `HAM_BAM_GOP_MS`;
+// mỗi hàng `ky` chưa có mục: `gh pr list --head` cũng vậy; tệp vùng cấm nhớ theo (hàng, đầu PR) — cùng đầu không lấy nhánh
+// chính lại, đầu đổi thì tính lại. Mốc hãm đặt lúc GỌI (cả khi lời gọi lỗi: gh lỗi mỗi 5″ cũng ăn hạn mức). Nhịp đầu của
+// tiến trình (bộ nhớ rỗng) chạy đủ.
+const MUC_BAM_GOP = /^gop-(\d+)\.json$/;
+const HAM_BAM_GOP_MS = PHUT_MS;
+const BO_NHO_BAM_GOP = new Map();
+function boNhoBamGop(thuMuc) {
+  if (!BO_NHO_BAM_GOP.has(thuMuc)) BO_NHO_BAM_GOP.set(thuMuc, { view: new Map(), list: new Map(), cam: new Map() });
+  return BO_NHO_BAM_GOP.get(thuMuc);
+}
+// Đến lượt gọi `khoa` trong `moc` chưa: chưa gọi bao giờ, hay lần trước đã quá `HAM_BAM_GOP_MS` → đặt mốc, trả true.
+function denLuot(moc, khoa, nowMs) {
+  const truoc = moc.get(khoa);
+  if (truoc !== undefined && nowMs - truoc < HAM_BAM_GOP_MS) return false;
+  moc.set(khoa, nowMs);
+  return true;
+}
+async function xetMucBamGop(thuMuc, cfg, hangViec, tienDo, io, nowMs) {
+  const dCho = path.join(thuMuc, 'cho-nguoi');
+  const tenMuc = fs.existsSync(dCho) ? fs.readdirSync(dCho).filter((f) => MUC_BAM_GOP.test(f)).sort() : [];
+  const hangKy = hangViec.hang.filter((h) => tienDo.get(h.slug) === 'ky');
+  const ghiMoi = docPha(thuMuc).auto_merge === true;
+  if (!tenMuc.length && !(ghiMoi && hangKy.length)) return;
+  const { ciXanh, ghiMucBamGop, goMucBamGop, tepCamCuaPr } = await import('./gop.mjs');
+  const nhanh = cfg.nhanh_chinh;
+  const duocLay = !fs.existsSync(path.join(thuMuc, 'khoa', 's4', 'chu.json'));
+  const nho = boNhoBamGop(thuMuc);
+  // Tệp vùng cấm của đầu `sha` thuộc hàng `slug`: nhớ một bản cho mỗi đầu đang thấy; hàng null (lối ngoài hàng) không nhớ.
+  const camCua = (slug, sha) => {
+    const cu = slug === null ? undefined : nho.cam.get(slug)?.get(sha);
+    if (cu) return cu;
+    const tepCam = tepCamCuaPr(io, { sha, nhanh });
+    if (slug !== null) nho.cam.set(slug, new Map([...(nho.cam.get(slug) ?? []), [sha, tepCam]]));
+    return tepCam;
+  };
+  const prCon = new Set(tenMuc.map((f) => Number(MUC_BAM_GOP.exec(f)[1])));
+  for (const pr of nho.view.keys()) if (!prCon.has(pr)) nho.view.delete(pr);
+  const hangCoMuc = new Set();
+  for (const f of tenMuc) {
+    const pr = Number(MUC_BAM_GOP.exec(f)[1]);
+    let muc;
+    try {
+      muc = docJson(path.join(dCho, f));
+    } catch {
+      continue;
+    }
+    if (typeof muc?.hang === 'string') hangCoMuc.add(muc.hang);
+    if (!denLuot(nho.view, pr, nowMs)) continue;
+    try {
+      const v = JSON.parse(io.chay('gh', ['pr', 'view', String(pr), '--json', 'state,headRefOid']));
+      if (v?.state === 'MERGED' || v?.state === 'CLOSED') {
+        goMucBamGop(thuMuc, pr); // PR đã vào nhánh chính hay đã đóng
+        continue;
+      }
+      if (v?.state !== 'OPEN' || typeof v.headRefOid !== 'string' || v.headRefOid === muc.sha || !duocLay) continue;
+      const tepCam = camCua(typeof muc.hang === 'string' ? muc.hang : null, v.headRefOid);
+      if (tepCam.length) ghiMucBamGop(thuMuc, { pr, sha: v.headRefOid, tepCam, hang: muc.hang ?? null, nguon: muc.nguon ?? 'phat-lich' });
+      else goMucBamGop(thuMuc, pr);
+    } catch {
+      // đọc lỗi hay câu trả lời lạ: giữ mục nguyên byte
+    }
+  }
+  if (!duocLay || !ghiMoi) return;
+  const slugKy = new Set(hangKy.map((h) => h.slug));
+  for (const m of [nho.list, nho.cam]) for (const slug of m.keys()) if (!slugKy.has(slug)) m.delete(slug);
+  for (const h of hangKy) {
+    if (hangCoMuc.has(h.slug)) continue;
+    const day = hangViec.day.find((d) => d.id === h.day);
+    if (!day?.worktree) continue;
+    if (fs.existsSync(path.join(thuMuc, 'khoa', 'merge'))) continue; // khoá merge đang có người giữ
+    if (!denLuot(nho.list, h.slug, nowMs)) continue;
+    try {
+      const nhanhDay = io.chay('git', ['-C', day.worktree, 'rev-parse', '--abbrev-ref', 'HEAD']).trim();
+      if (!nhanhDay || nhanhDay === 'HEAD') continue;
+      const ds = JSON.parse(io.chay('gh', ['pr', 'list', '--head', nhanhDay, '--state', 'open', '--json', 'number,headRefOid,statusCheckRollup']));
+      if (!Array.isArray(ds)) continue;
+      // Chỉ giữ bản nhớ của các đầu PR mở đang thấy: đầu cũ của hàng rơi khỏi bộ nhớ.
+      const dauMo = new Set(ds.map((p) => p?.headRefOid));
+      const camHang = nho.cam.get(h.slug);
+      if (camHang) for (const sha of camHang.keys()) if (!dauMo.has(sha)) camHang.delete(sha);
+      for (const p of ds) {
+        if (!Number.isInteger(p?.number) || typeof p.headRefOid !== 'string') continue;
+        if (!ciXanh(p.statusCheckRollup).xanh) continue;
+        const tepCam = camCua(h.slug, p.headRefOid);
+        if (tepCam.length) ghiMucBamGop(thuMuc, { pr: p.number, sha: p.headRefOid, tepCam, hang: h.slug, nguon: 'phat-lich' });
+      }
+    } catch {
+      // đọc lỗi ở một hàng: bỏ hàng ở nhịp này — không ghi, không ném
+    }
+  }
+}
+
 // Sự kiện cho lệnh đếm (T14): một `hang-gop` khi một hàng lần đầu sang gộp, một `cho-nguoi` khi một tệp
 // chờ người mới xuất hiện. Sổ đánh dấu nằm trong trang-thai.json; đợt nâng từ bộ phát lịch cũ (đã có
 // trang-thai mà chưa có sổ) nạp im lặng những gì đang có, để lần nâng không đếm vống.
@@ -682,6 +787,7 @@ export async function motNhip(thuMuc, io) {
   }
   const chuaHieuChuan = LOAI_NANG.filter((loai) => nhuCau({ kho, loai, cfg, so: soDo }).nguon === 'chua');
   const { day, so: soTrung } = capNhatHangKe(thuMuc, hangViec, tienDo, dk.nguon_goi ? cfg.goc_kho : null, bo, cu, ngoai);
+  await xetMucBamGop(thuMuc, cfg, hangViec, tienDo, io, nowMs);
   const lienKetCua = new Map(hangViec.day.map((d) => [d.id, d.link]));
   const choNguoi = [
     ...docThuMucJson(thuMuc, 'cho-nguoi').map(({ phien, loai, tin, luc }) => ({ phien, loai, tin, luc, link: lienKetCua.get(phien) })),

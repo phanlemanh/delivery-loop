@@ -1,0 +1,32 @@
+{
+ "feature_plain": "Khi một PR đã ký mà chỉ anh được bấm gộp (nó chạm tệp CI, thư mục quyền hay luật sản phẩm), bảng của đợt tự hiện đúng một mục cho nó, kèm các tệp gây chặn và lệnh bấm gộp soạn sẵn; mục tự biến mất khi PR đã vào nhánh chính.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ ghi đúng một mục chờ anh khi lệnh gộp của giám sát dừng ở câu «bấm gộp là của người», kèm số PR, các tệp vùng cấm và lệnh bấm gộp ghim đúng phiên bản đã xét."},
+  {"id":"AC-2","p":"Sẽ không nhân đôi mục khi lệnh gộp chạy lại, và báo anh chỉ một lần; PR đẩy thêm commit thì lệnh trên mục theo phiên bản mới, hết chạm vùng cấm thì mục tự gỡ."},
+  {"id":"AC-3","p":"Sẽ tự ghi cùng mục ấy cho hàng của đợt đã ký mà PR chạm vùng cấm, dù không ai gọi lệnh gộp; tệp CI chỉ đến từ nhánh chính không bị tính là PR chạm."},
+  {"id":"AC-4","p":"Sẽ gỡ mục khi PR đã gộp hoặc đã đóng; không đọc được trạng thái PR thì giữ mục nguyên."},
+  {"id":"AC-5","p":"Sẽ KHÔNG sinh mục cho PR không chạm vùng cấm — máy vẫn tự gộp như hôm nay."},
+  {"id":"AC-6","p":"Sẽ KHÔNG sinh mục cho PR chưa ký, CI đỏ, đang chờ khoá gộp hay hàng còn đang làm; lỗi đọc ở một hàng không làm đứng bảng cả đợt."},
+  {"id":"AC-7","p":"Sẽ KHÔNG đổi byte nào ở vòng chạy lẻ ngoài đợt, và ở đợt không có PR chạm vùng cấm thì bảng giống hệt bản trước."},
+  {"id":"AC-8","p":"Sẽ hiện mục trên bảng đợt và lệnh xem với số PR, các tệp gây chặn và nguyên lệnh bấm; tài liệu gói nói rõ cách tắt."}
+ ],
+ "wont_do": [
+  {"id":"OOS-1","p":"Không thêm phép kiểm vùng cấm vào lối gộp của dãy — đó là đổi luật gộp, việc riêng."},
+  {"id":"OOS-2","p":"Không có «vị trí trong hàng gộp» trên mục — gói chưa có hàng gộp chung (chờ NM2)."},
+  {"id":"OOS-3","p":"PR ngoài hàng mà không ai gọi lệnh gộp thì vẫn không có mục — đợt không biết nó tồn tại."},
+  {"id":"OOS-4","p":"Đợt tắt tự gộp thì không sinh mục cho từng PR — mọi PR ở đó vốn đã của anh."}
+ ],
+ "coverage_plain": [
+  {"i":0,"p":"Ba bên ghi mục — lối gộp theo quyền, lối gộp ngoài hàng, bộ phát lịch — mỗi bên có ca riêng (AC-1, AC-3)."},
+  {"i":1,"p":"Cả vòng đời mục: ghi, ghi lại, phiên bản PR đổi, hết chạm, gỡ khi gộp hay đóng, giữ khi đọc lỗi (AC-1, AC-2, AC-4)."},
+  {"i":2,"p":"Mọi ca không được sinh mục có đối chứng: không vùng cấm, tệp CI từ nhánh chính, chưa ký, CI đỏ, khoá bận, hàng đang làm, đọc lỗi, ngoài đợt (AC-3, AC-5, AC-6, AC-7)."},
+  {"i":3,"p":"Chỗ anh nhìn thấy mục: bảng đợt, lệnh xem, tài liệu gói (AC-8)."}
+ ],
+ "gap_probe_plain": [
+  {"i":0,"p":"Thiếu cách xử khi PR đẩy thêm commit sau khi đã có mục — lệnh soạn sẵn sẽ hỏng. Đã chốt: làm mới lệnh theo phiên bản mới, hết chạm thì gỡ; thêm ca đo."},
+  {"i":1,"p":"Thiếu ca cho lỗi đọc khi bộ phát lịch ghi mục — có thể làm đứng bảng cả đợt. Đã chốt: bỏ hàng ấy ở nhịp đó; thêm ma trận ba lỗi."},
+  {"i":2,"p":"Bộ phát lịch và lệnh gộp có thể kể hai danh sách tệp khác nhau. Đã chốt: một hàm chung, lấy nhánh chính mới trước khi so; thêm ca so hai bên."},
+  {"i":3,"p":"Ca lệnh xem bỏ sót phần tệp vùng cấm. Đã sửa: đòi cả hai tệp trên cùng dòng."},
+  {"i":4,"p":"Ca «không đổi byte» có thể xanh suông vì đợt mẫu không có hàng đã ký. Đã sửa: ghim hàng đã ký và đòi chứng đường mới có chạy."}
+ ]
+}
