@@ -11,6 +11,260 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## 3.8.0 — 12/12/2026
+
+Mốc F: đợt vá nhiều máy của gói Điều phối — tám hàng của đợt `dieu-phoi-nhieu-may-buoc-2-1112` (11–12/12), đã gộp vào nhánh
+chính sau thẻ `v3.7.0`. Có **tám hồ sơ được ký** trong cửa sổ — tập đối chiếu bằng `_acceptance/release-3-8-0/chay.sh
+cua-so` (AC-3 của hồ sơ mốc): `khuon-luat-dot-khop-goi` (#124, NM9) · `khoa-cham-cap-may-co-hang-cho` (#123, NM3) ·
+`hang-cho-hang-may-kia-tu-vao` (#127, NM1) · `lenh-gop-khong-chan-vi-do-san` (#125, NM7) ·
+`thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky` (#134, NM10) · `soat-may-phu-luc-mo-dot` (#135, NM12) ·
+`bo-bai-chung-khai-duoc-lenh-dai` (#133, NM11) · `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh` (#131, NM8). Ba hồ sơ chủ kho
+ký (NM9, NM11, NM8); năm hồ sơ máy thông (`machine-cleared`). **Không PR nào đổi vật mà không kèm hồ sơ.** Mười một PR
+còn lại của cửa sổ chỉ là tài liệu, ô và hạt giống: #115, #116, #117, #118, #119, #120, #121, #122, #126, #132, #136 — cửa
+sổ thêm ba hạt giống (`2026-12-11-hat-giong-nang-loi-chay-tu-goi-dang-cai`,
+`2026-12-12-hat-giong-khe-kit-tu-dot-nhieu-may-buoc-2-1112`, `2026-12-12-hat-giong-muc-bam-gop-khong-danh-thuc-giam-sat`;
+sổ, chưa là ô). Năm gói `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` cùng lên `3.8.0`
+(`acceptance-gate`, `feature-loop`, `dispatch` đổi vật; `roadmap`, `knowledge` chỉ đổi số — AC-5); `diagram-design` giữ
+`3.0.0` vì thư mục của nó không đổi từ thẻ trước (AC-4). Thẻ `v3.8.0` gắn vào commit gộp của PR mốc.
+
+**Vì sao 3.8.0** (minor, chủ kho chọn ở Cổng Phạm vi 12/12): theo nếp «minor cho bề mặt mới», cửa sổ thêm ba khoá bật theo
+lựa chọn — `gop_tha_o_do_san` và `luoi_gop_nhanh` trong gói đợt (NM7), `feature_loop.suite_long_running` trong `config.yaml`
+(NM11). Kho không khai chúng chạy như bản trước, TRỪ các đổi hành vi không qua khoá khai ở «Kho tiêu thụ làm gì khi nhận» —
+trong đó một đổi hành vi mặc định không có khoá tắt (mục bấm gộp của NM8). Không gỡ bề mặt nào; không đổi khuôn hồ sơ.
+
+### Luật đợt nói đúng điều gói chạy được (hồ sơ `khuon-luat-dot-khop-goi`, T2 — NM9)
+
+- **Đổi gì:** khuôn luật đợt (`LUAT.md` mẫu) và README của gói Điều phối, không đổi lệnh nào. Mục «Quyền của giám sát» có
+  một bảng lối gộp — mỗi cờ chế độ mà lệnh gộp nhận (`--theo-quyen`, `--ngoai-hang`, `--theo-loi`, `--xet`) và lối không
+  cờ của dãy, mỗi lối một chỗ nhắc. Kho chưa có bản uỷ quyền ở nhánh chính biết lối nào bị chặn, ai gộp gì. Câu về mã thoát
+  4 của lệnh gộp trỏ đúng mục «Thứ tự gộp khi tranh chấp», mục ấy có nội dung. Khuôn luật và README có cùng một đoạn dặn ba
+  bước khi thêm khoá của bản gói mới vào đợt đang chạy: nâng lõi của đợt · mở lại mọi phiên dãy và lịch 30 phút · rồi mới
+  thêm khoá.
+- **Ai bị ảnh hưởng:** đợt mở bằng bản này nhận khuôn mới. Thư mục đợt mở bằng bản cũ vẫn chạy — khuôn chỉ chép lúc mở đợt.
+  Không lệnh nào đổi mã thoát hay lý do (AC-5).
+- **Làm gì khi update:** không gì.
+- **Giới hạn đã khai** (Cổng Bằng chứng 11/12): phép đo chỉ thấy bản luật có nhắc lệnh xếp thứ tự ở đoạn kho chưa có bản uỷ
+  quyền, chưa kiểm câu ấy nói đúng là chặn (Ngoài-3); bảng lối gộp so với mã theo hai nhãn «chạy»/«chặn» — ô mang nhãn
+  khác không bị bắt (Ngoài-4). Ngoài-1 và Ngoài-2 — bước «nâng lõi» không nói chạy `chay` từ đâu, nên chạy từ `loi/` của
+  đợt vẫn là lõi cũ — chủ kho chọn «mở hợp đồng mới»; hạt giống `2026-12-11-hat-giong-nang-loi-chay-tu-goi-dang-cai`, sổ,
+  chưa là ô.
+
+### Hàng chờ khoá chấm cấp máy (hồ sơ `khoa-cham-cap-may-co-hang-cho`, T2 — NM3)
+
+- **Đổi gì:** trên một máy chạy nhiều đợt Điều phối, đợt xin khoá chấm cấp máy mà chưa được để lại một dấu chờ mang giờ xin
+  ở `<thư mục khoá máy>/cho-s4/`; đợt vừa nhả khoá chỉ lấy lại khi đơn kế của nó xin SỚM hơn mọi dấu chờ còn sống. Dấu chờ
+  của đợt đã đóng, đợt không còn là «đợt hiện tại» của kho, hay ghi quá 60 giây thì bị bỏ qua. Sổ sự kiện ghi mỗi quãng chờ.
+- **Ai bị ảnh hưởng:** máy chạy hai đợt trở lên dùng chung thư mục khoá máy. Máy chỉ một đợt: kịch bản cố định cho kết quả
+  bằng bản gốc vòng (AC-4).
+- **Làm gì khi update:** nâng mọi đợt trên máy lên bản này. Đợt chạy bản cũ vẫn chạy không lỗi cạnh đợt bản mới, nhưng vẫn
+  lấy lại khoá ngay cả khi đợt bản mới đang chờ (AC-5).
+- **Giới hạn đã khai** (Notes của hợp đồng): «không chờ quá một lượt» chỉ đúng khi đợt kia không còn đơn xin trước — đợt kia
+  có k đơn xin trước thì đợt này chờ k lượt (k ≤ 2 × số dãy của đợt kia); hai đợt cùng xin lần đầu trong một nhịp lúc khoá
+  trống thì bên tạo thư mục khoá trước được, lệch tối đa một lượt. Bốn mục máy định tuyến «ghi Known limits»: bộ phát lịch
+  chết rồi chạy lại thì quãng chờ có thể tính dài hơn thực tế; bài kiểm dòng báo chờ chưa chắc đúng đơn đang nhường; vài
+  bài «phá thử» có thể xanh vì lý do khác; ca hai đợt cùng giờ xin chưa thử đủ hai thứ tự chạy.
+
+### Hàng của máy kia tự vào đợt khi hàng trước đã gộp (hồ sơ `hang-cho-hang-may-kia-tu-vao`, T2 — NM1)
+
+- **Đổi gì:** hàng khai «sau» trỏ tới một hàng KHÔNG thuộc đợt (mã hay slug của đợt khác, máy khác) nay được bộ phát lịch
+  giao ngay khi hàng kia đã vào nhánh chính của kho — hồ sơ trên nhánh chính `signed-off`, `machine-cleared` hay hồ sơ hạng T1 — không
+  cần giám sát giao tay. Hàng kia có thật mà chưa gộp thì vẫn chờ; «sau» trỏ tới thứ không có ở đâu hay hàng đã đóng thì vẫn
+  chờ kèm cờ vàng như trước.
+- **Ai bị ảnh hưởng:** đợt có hàng khai «sau» ra ngoài đợt. Đợt không có «sau» nào trỏ ra ngoài: kịch bản cố định cho kết
+  quả bằng bản gốc vòng (AC-4).
+- **Làm gì khi update:** không gì. Thư mục đợt dựng bằng bản cũ đọc được ở bản mới (AC-5).
+- **Giới hạn đã khai** (Notes của hợp đồng): «nhịp kế» tính từ bản kéo của bộ phát lịch (5 phút, bỏ lượt kéo khi khoá chấm
+  đang giữ), nên hàng sau có thể được giao muộn hơn lúc gộp thật một chu kỳ kéo hay một lượt chấm; mã chưa có ô trên nhánh
+  chính hay trùng hai ô thì chờ kèm cờ vàng như «không có ở đâu» — khai «sau» bằng slug thì tránh được (ngưỡng mở lại: ≥1
+  lần giám sát phải đổi mã thành slug). Bốn mục máy định tuyến «ghi Known limits»: ô đã dừng viết khác thường (có nháy,
+  viết hoa) vẫn bị coi là còn sống nên hàng sau chờ; bài kiểm chỉ thử ô viết giản lược; ca hàng sau khai bằng mã mà nhánh
+  chính chỉ có ô cơ hội chưa có ca riêng; ca hợp đồng đã ký lấy trạng thái từ chính nơi nó kiểm.
+
+### Lệnh gộp không chặn vì ô đỏ sẵn ở nhánh chính (hồ sơ `lenh-gop-khong-chan-vi-do-san`, T2 — NM7)
+
+- **Đổi gì:** hai khoá mới trong `dieu-phoi.config.json` của gói đợt, vắng = tắt. `gop_tha_o_do_san: true` — lệnh gộp của
+  đợt không trả «chờ CI» chỉ vì một ô KHÔNG bắt buộc đang đỏ cùng tên ở đỉnh nhánh chính; ô bắt buộc đỏ, ô đỏ ở PR mà xanh ở
+  nhánh chính, hay không đọc được căn cứ (lời gọi `gh` lỗi, câu trả lời sai khuôn) thì vẫn chặn — không tha khi ngờ.
+  `luoi_gop_nhanh: ["<tên luồng CI>", …]` — ở đợt bật `gop_khong_chay_lai_ci`, lối gộp nhanh chỉ dừng vì những luồng CI của
+  nhánh chính kho đã khai là lưới của nó (vắng = mọi luồng đều tính, như cũ; danh sách rỗng bị từ chối). Mỗi lần tha để lại
+  dòng sự kiện `gop` mang tên ô hay luồng (`tha_o`, `tha_dinh`, `luong_bo_qua`).
+- **Ai bị ảnh hưởng:** chỉ đợt khai khoá. Đợt không khai hai khoá: ma trận viết trước cho kết quả như bản trước (AC-7).
+- **Làm gì khi update:** nâng dispatch lên `3.8.0` TRƯỚC rồi mới thêm khoá vào gói đợt — dispatch `3.7.0` báo cả hai là
+  «khoá lạ» lúc mở đợt. Đợt đang chạy: làm theo đoạn dặn ba bước của NM9.
+- **Giới hạn đã khai** (Notes của hợp đồng): so theo TÊN ô — PR làm gãy thêm một bài trong ô vốn đã đỏ sẽ lọt, chỉ lộ khi
+  kho trả xong nợ đỏ (người đối chiếu ngược bằng dòng sự kiện); khai thiếu một luồng có đọc mã trong `luoi_gop_nhanh` thì
+  lối nhanh gộp chồng lên nhánh chính đỏ thật (gõ sai tên luồng thì không lọt); GitHub đổi khuôn câu trả lời sau ngày chụp
+  mẫu thì lệnh thôi tha, không tha sai; đỉnh nhánh chính vừa dời thì lệnh trả «chờ CI» tới khi lượt CI mới đỏ lại; thước «0
+  PR gộp vòng» chỉ đọc được ở kho bật khoá. Mười chín mục Known limits chọn ở Cổng Bằng chứng (Ngoài-1…14, 16…20) — đáng
+  nhớ: số lần tha trong sổ có thể cao hơn số PR thật sự gộp vì lần xét thử cũng đếm, và sổ có thể ghi một PR đã được tha dù
+  chuyến không gộp nó (Ngoài-1, 2, 14); nhánh chính tiến đúng lúc lệnh gộp đang xét thì PR có thể được tha theo tình trạng
+  cũ (Ngoài-3, 13). Ngoài-15 chủ kho chọn «chấp nhận, không sửa».
+
+### Thước ký → gộp đọc được hàng có commit sau chữ ký (hồ sơ `thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky`, T2 — NM10)
+
+- **Đổi gì:** `do-gop.mjs` của gói Điều phối — thước «ký → gộp» mà lệnh `dieu-phoi.mjs dem` in — trả đủ giờ ký, giờ gộp và
+  số phút cho hồ sơ có commit nằm sau chữ ký trên nhánh (ghim lại, gộp nhánh chính vào, cập nhật bằng chứng), không chỉ cho
+  hồ sơ gộp ngay sau chữ ký. Hồ sơ thước đang đọc đúng ra đúng số cũ (AC-3).
+- **Ai bị ảnh hưởng:** người đọc dòng 1 của luật (c) và lệnh đếm đợt. Hàng trước đây nằm ở `chua_do` vì có commit sau chữ ký
+  nay có số — chính các hàng dài nhất (mốc này đo lại NM11 và NM8 bằng nó).
+- **Làm gì khi update:** không gì.
+- **Giới hạn đã khai** (Known limits ở Cổng Bằng chứng): phép so số cũ với số mới có thể đỏ nhầm khi kho lớn thêm và hai mã
+  trùng đầu (Ngoài-1); bước phá thử chỉ xác nhận tệp đã đổi, không xác nhận chuỗi gốc đã biến mất (Ngoài-2). Vòng gộp
+  squash không tách được giờ ký — vẫn ở `chua_do`, như đã khai từ hồ sơ `ky-den-gop`.
+
+### Soát máy phụ lúc mở đợt (hồ sơ `soat-may-phu-luc-mo-dot`, T2 — NM12)
+
+- **Đổi gì:** lúc mở đợt (thẻ khởi tạo) và lúc nối lại đợt (chẩn đoán), đợt khai `may_phu` được soát bằng một lệnh SSH
+  ngắn: vào được kho ở đường đã khai · kho là bản clone git · có `node` trong `zsh -l` · cùng bản gói. Chỗ thiếu thành MỘT
+  dòng cờ vàng trên thẻ khởi tạo và một mục `may-phu` trạng thái vàng trong chẩn đoán, không chặn, không thêm câu hỏi. Máy
+  phụ không nối được hay không trả lời trong trần (mặc định 30 giây) cũng thành cờ vàng.
+- **Ai bị ảnh hưởng:** chỉ đợt khai `may_phu` (khoá của 3.7.0). Đợt không khai: thẻ và chẩn đoán bằng bản gốc vòng (AC-3).
+- **Làm gì khi update:** không gì. Đợt khai máy phụ: mỗi lần thức `--nhe` của lệnh nối lại chạy chẩn đoán, nên tốn một lệnh
+  SSH soát (thường dưới 1 giây; máy phụ không tới thì tới 10 giây; trần 30 giây).
+- **Giới hạn đã khai** (Known limits ở Cổng Bằng chứng): thư mục kho khai cho máy phụ là thư mục thường nằm trong một kho git
+  khác thì không có cờ vàng — lỗi chỉ lộ ở lượt nặng đầu tiên (Ngoài-1); một câu trong lời dặn dạng nối lại nhẹ đọc lệch
+  nghĩa, hành vi vẫn đúng (Ngoài-2).
+
+### Bộ bài chung khai được lệnh dài (hồ sơ `bo-bai-chung-khai-duoc-lenh-dai`, T2 — NM11)
+
+- **Đổi gì:** khoá mới `feature_loop.suite_long_running` trong `_acceptance/config.yaml` — danh sách dòng `"<khoá bộ bài>
+  <số phút>"`, phút nguyên 1..240 — khai một lần thời lượng của từng bộ bài chung. Lượt chấm chạy bộ bài ấy theo đường lệnh
+  dài đã có (như eval khai `long_running`), vẫn giữ chỗ trong chuỗi tuần tự; lệnh vừa là bộ bài khai vừa là lệnh của eval
+  dài thì lấy số phút lớn hơn. Giá trị sai bị `s4-args.mjs` từ chối kèm tên dòng; đối số hỏng đến tay lượt chấm thì lượt
+  chấm dừng BLOCKED trước khi tung tác tử nào.
+- **Ai bị ảnh hưởng:** chỉ kho khai khoá. Kho không khai: đối số của lượt chấm giữ nguyên từng byte (AC-3, AC-7).
+- **Làm gì khi update:** nâng kit lên `3.8.0` TRƯỚC, rồi mới thêm khoá dưới `feature_loop:` — bản cũ bỏ qua khoá, bộ bài dài
+  vẫn bị cắt như trước.
+- **Giới hạn đã khai** (Known limits ở Cổng Bằng chứng): khai theo dạng «tên: số phút» thay vì dạng danh sách thì bị bỏ qua
+  im lặng — bộ bài dài vẫn bị cắt, không có lời nhắc (Ngoài-1); bài kiểm hai bộ bài chung một lệnh chưa phân biệt «lấy số
+  phút lớn nhất» với «lấy dòng khai sau cùng» — chức năng đúng, phép kiểm còn yếu (Ngoài-2).
+
+### PR chỉ người được bấm gộp vào hộp quyết định (hồ sơ `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh`, T2 — NM8)
+
+- **Đổi gì:** trong một đợt Điều phối cho tự gộp, PR đã ký mà chỉ người được bấm gộp — chạm tệp CI, thư mục quyền, luật sản
+  phẩm (vùng cấm) — sinh đúng MỘT mục chờ người `cho-nguoi/gop-<n>.json` (`loai: bam-gop`) trên bảng của đợt, kèm danh sách
+  tệp chạm vùng cấm và lệnh bấm gộp soạn sẵn `gh pr merge <n> --merge --match-head-commit <sha>`. Mục sinh từ hai chỗ: lệnh
+  gộp trả câu «bấm gộp là của người», hoặc bộ phát lịch thấy hàng đã ký có PR mở chạm vùng cấm mà chưa ai gọi lệnh gộp. Mục
+  tự gỡ khi PR đã `MERGED` hay `CLOSED`; trả lời khác giữ mục nguyên. Hộp quyết định của bảng đợt và lệnh `xem` hiện mục ấy.
+  Máy không bấm gộp: 0 lời gọi `gh pr merge`.
+- **Ai bị ảnh hưởng:** mọi đợt cho tự gộp có PR đã ký chạm vùng cấm — **chạy mặc định, KHÔNG có khoá tắt** (đổi hành vi mặc
+  định). Bộ phát lịch hỏi trạng thái PR của các hàng đã ký (một lời gọi `gh` cho mỗi PR, hãm 60 giây). Đợt không có PR nào
+  chạm vùng cấm: trạng thái và sổ sự kiện bằng bản gốc vòng (AC-7). Vòng chạy lẻ ngoài đợt: không ghi gì (AC-7).
+- **Làm gì khi update:** không gì. Chủ kho đọc mục trên hộp quyết định rồi chạy đúng lệnh soạn sẵn; đường đảo là gỡ ba lời
+  gọi ghi mục, lệnh gộp vẫn trả câu chặn như trước.
+- **Giới hạn đã khai** (Known limits chọn ở Cổng Bằng chứng 12/12): ở kho bật `gop_tha_o_do_san`, PR chạm vùng cấm chỉ đỏ ở
+  ô được tha không có mục nhắc nếu chưa ai gọi lệnh gộp, và README nói bộ phát lịch xét CI giống lệnh gộp mà nó không đi
+  qua phép tha (Ngoài-1, 2); PR đang xung đột với nhánh chính vẫn nhận mục mời bấm một lệnh GitHub sẽ từ chối (Ngoài-3); đợt
+  tắt tự gộp có thể có mục thừa và tính nó thành một lượt gọi người (Ngoài-4, 6); nhiều PR đã ký chờ cùng lúc có thể ăn vào
+  hạn mức gọi GitHub của đợt (Ngoài-9, 11); bốn mục về độ chắc của bài kiểm (Ngoài-7, 8, 12). Ngoài-5 và Ngoài-13 chủ kho
+  chọn «chấp nhận, không sửa». Ngoài-10 — mục bấm gộp làm lịch 30 phút đánh thức giám sát về một việc giám sát không làm
+  được — chủ kho chọn «mở hợp đồng mới»; hạt giống `2026-12-12-hat-giong-muc-bam-gop-khong-danh-thuc-giam-sat`, sổ, chưa
+  là ô.
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.8.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ
+  `v3.8.0` rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.8.0 --root <bản clone kit đã git
+  fetch --tags>` — `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI; đợt Điều phối đang chạy thì làm đoạn dặn ba bước (nâng lõi · mở lại phiên
+  dãy và lịch 30 phút · rồi mới thêm khoá), chạy `chay` từ gói đang cài chứ không từ `loi/` của đợt. Kho đang ở 3.6.0 trở
+  về trước làm thêm phần «Kho tiêu thụ làm gì khi nhận» của từng mục ở giữa.
+- **Thứ tự: nâng kit TRƯỚC, bật khoá SAU.** Dispatch `3.7.0` từ chối `gop_tha_o_do_san` và `luoi_gop_nhanh` là «khoá lạ»,
+  nên bộ phát lịch của đợt không khởi động nếu gói đợt khai chúng trước khi cài `3.8.0`. Kit cũ bỏ qua
+  `suite_long_running` — khai sớm không hỏng gì mà cũng không được gì.
+- **Lớp chép CI: chép lại hai tệp** — `scripts/so-khoa.cjs` và `scripts/hop-thu/hinh-dang.mjs`; 39 tệp còn lại của khối
+  INIT-CI-COPY-LIST (41 tệp) không đổi từ `v3.7.0`, không có tệp mới. `so-khoa.cjs` thêm dòng sổ khoá cho ba khoá mới (lệnh
+  kiểm khoá liệt thêm chúng, trạng thái «vắng — hành vi cũ»); `hop-thu/hinh-dang.mjs` nhận thêm hai khoá gói đợt
+  `gop_tha_o_do_san`, `luoi_gop_nhanh` và kiểm kiểu giá trị của chúng. Hai tệp không nạp tệp nào mới — chép riêng từng tệp
+  vẫn chạy.
+- **Đổi hành vi không qua khoá:** (1) **mục bấm gộp của NM8 — đổi hành vi MẶC ĐỊNH, không có khoá tắt:** mọi đợt cho tự gộp
+  có PR đã ký chạm vùng cấm nhận một mục chờ người trên hộp quyết định, và bộ phát lịch thêm lời gọi `gh` hỏi trạng thái PR
+  (hãm 60 giây mỗi PR); kho không có PR nào chạm vùng cấm không thấy gì khác; (2) máy chạy từ hai đợt trở lên: đợt xếp hàng
+  theo giờ xin khoá chấm cấp máy thay vì đợt vừa nhả lấy lại ngay (NM3) — mọi đợt trên máy nên cùng bản; (3) đợt có hàng
+  khai «sau» ra ngoài đợt: hàng sau tự được giao khi hàng kia đã vào nhánh chính (NM1); (4) đợt khai `may_phu`: thẻ khởi tạo
+  và chẩn đoán có thêm cờ vàng soát máy phụ, mỗi lần thức `--nhe` tốn một lệnh SSH (NM12); (5) lệnh đếm đợt: hàng có commit
+  sau chữ ký nay có số ký → gộp thay vì nằm ở `chua_do` (NM10); (6) đợt mở bằng bản này nhận khuôn luật đợt mới (NM9).
+- **Ba khoá bật theo lựa chọn và cái giá khi bật:** `gop_tha_o_do_san` — PR làm gãy thêm một bài trong ô vốn đã đỏ ở nhánh
+  chính sẽ lọt (so theo tên ô), chỉ lộ khi kho trả xong nợ đỏ; `luoi_gop_nhanh` — khai thiếu một luồng có đọc mã thì lối
+  gộp nhanh gộp chồng lên nhánh chính đỏ thật; `feature_loop.suite_long_running` — bộ bài khai dài giữ lượt chấm lâu tới số
+  phút đã khai (tối đa 240), và khai sai dạng «tên: số phút» thì bị bỏ qua im lặng.
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.8.0` (KC1).
+Đối chiếu tập hồ sơ của mốc sau bằng `_acceptance/release-3-8-0/chay.sh cua-so <mốc-trước>`; hai gói chỉ đổi số so bằng
+`_acceptance/release-3-8-0/chay.sh goi-doi`.
+
+**Kho nhận** (chủ kho chọn ở Cổng Phạm vi 12/12): `onehub-inventory` (đang ghim `v3.7.0` từ 09/12 — Mốc E đã được kho này
+nhận); Inventory đã bật năm khoá của 3.7.0 và chạy hai đợt Điều phối trên hai máy — đúng hình dạng tám hàng của mốc này
+nhắm tới. `crm` (đang ghim `v3.3.0`) và `onehub-quy-hang` (`v3.0.0`) chờ vòng nâng riêng. Mốc chỉ tính là «được kho nhận»
+khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.8.0`.
+
+<!-- CHIEN-DICH-GHIM-LAI -->
+
+**Năm dòng số của luật (c)**: TÁM vòng trong mẫu số (giờ VN). Định nghĩa giữ như mốc 3.7.0, đo bằng
+`_acceptance/release-3-1-1/do-dong-1.sh` (bảng ở `_acceptance/release-3-8-0/do-dong-1.md`); nguồn từng ô và cách đếm:
+`_acceptance/release-3-8-0/so-lieu.md`. Dòng 2 lấy từ lệnh đếm của gói đợt (`demDot` trên thư mục đợt đã đóng) và phần tổng
+kết của báo cáo đợt. Dòng 4–5 lấy từ bảng vai trò của `usage-report.md`: vật = baseline + machine + judge + ui · tìm-lỗi =
+review + refute · tổng hợp = triage + capture + synthesize.
+
+| Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người — lệnh đếm đợt (trần) | 3 · lượt bị hạ tầng đốt (đếm tay) | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
+|---|---|---|---|---|---|
+| `khuon-luat-dot-khop-goi` (#124, NM9) | máy không đo được · 0 g 13 · 1 | 2 (3) | 0 | 48 677 · 34,6 / 47,8 / 17,6 | 2,9 |
+| `khoa-cham-cap-may-co-hang-cho` (#123, NM3) | 1 g 09 · 0 g 13 · 3 | 1 (3) | 1 | 130 688 · 11,3 / 76,3 / 12,4 | 3,5 · 3,8 · 3,1 |
+| `hang-cho-hang-may-kia-tu-vao` (#127, NM1) | 0 g 36 · 0 g 13 · 3 | 1 (3) | 1 | 86 761 · 25,8 / 56,3 / 17,9 | 4,9 · 0,8 · 2,4 |
+| `lenh-gop-khong-chan-vi-do-san` (#125, NM7) | máy không đo được · đếm tay 1 g 55 · 6 | 2 (3) | 4 | máy không đo được — không có `usage-report.md` | máy không đo được |
+| `thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky` (#134, NM10) | 0 g 41 · 0 g 11 · 2 | 1 (3) | 1 | 61 879 · 30,6 / 50,8 / 18,6 | 3,6 · 2,0 |
+| `soat-may-phu-luc-mo-dot` (#135, NM12) | máy không đo được · 0 g 12 · 1 | 1 (3) | 0 | 57 883 · 31,8 / 56,1 / 12,1 | 4,7 |
+| `bo-bai-chung-khai-duoc-lenh-dai` (#133, NM11) | 5 g 34 · 3 g 14 · 2 | 2 (3) | 0 | 64 436 · 34,6 / 44,6 / 20,7 | 4,9 · 6,1 |
+| `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh` (#131, NM8) | 12 g 16 · 6 g 39 · 5 | 1 (3) | 1 | máy không đo được — không có `usage-report.md` | máy không đo được |
+
+- **Nửa làm-xong → ký rỗng ở bộ đo cho ba hồ sơ** (NM9, NM7, NM12) — khuyết đã khai ở mốc 3.6.0 và 3.7.0: kho kit bật
+  `suites_from_ci`, hợp đồng không qua commit `implemented`.
+- **Ký → gộp:** lệnh đếm đợt đo được năm hàng (trung vị 13 phút, lớn nhất 14) và để ba hàng ở `chua_do` (NM7, NM11, NM8).
+  `do-gop.mjs` của kit trên nhánh chính sau khi đợt khép đo thêm NM11 (195 phút) và NM8 (399 phút) — chính nhờ NM10. **NM7
+  đếm tay** từ `git log` (commit ghi `machine-cleared` `8f8d6167` là một commit gộp nhánh chính vào nhánh, nên thước không
+  thấy nó). Trung vị cả tám hàng 13 phút; lớn nhất **6 g 39** (NM8). Hai số lớn đều có gộp nhánh chính vào nhánh và ghim lại
+  sau chữ ký; NM8 còn một lượt ghim bị ngắt. **Ký chưa gộp: 0.** Báo cáo đợt ghi NM11 «khoảng 8 giờ» — đó là làm-xong →
+  gộp (8 g 49); ký → gộp đo từ git là 3 g 14.
+- **Gọi người: 11 lượt trên tám hàng** theo lệnh đếm đợt (trần 24), không hàng nào vượt trần T2 = 3. **Ngoài thiết kế: ít
+  nhất 3, đếm tay**, đều ở NM8 — hai lần chủ kho cho thêm vòng chấm và một lần chủ kho đẩy nhánh bằng tay; ba lượt này
+  nằm ngoài con số 11, nên NM8 tính cả phần đếm tay là 4. Lệnh đếm còn ghi 4 lần dùng quyền gộp, báo cáo đợt ghi 3 — chưa
+  đối chiếu.
+- **Lượt bị hạ tầng đốt: ít nhất 8 / 23, đếm tay** (Mốc E: 0 / 8). Lớp chính là ca soát chung P161 (năm lượt trên bốn hàng) —
+  mục E của hạt giống khe kit; phân loại chưa đối chiếu với báo cáo phiên từng hàng.
+- **Token và phút gộp sáu hồ sơ đo được: 450 324 out-token, 25,2 / 58,7 / 16,0 %, 2 561 giây ≈ 43 phút qua 12 lượt.** Hai
+  hàng nhiều lượt chấm nhất (NM7 sáu, NM8 năm) không có `usage-report.md`, nên con số gộp thấp hơn chi phí thật của cửa sổ;
+  không ước bù.
+
+**Khoá đã phát hành: k/N kho bật** (N = 3 kho tiêu thụ trên máy, nhánh chính 12/12; bảng đủ ở `so-lieu.md`): ba khoá mới của
+cửa sổ 0/3 · khoá của 3.7.0 `pre_push_premerge`, `repin_scope`, `ghim_lai_chi_dau_hang_gop`, `may_phu`, `lan_db` 1/3
+(Inventory) · `suites_after_evals` (3.5.0) 1/3 (Inventory) · `suites_from_ci`, `duong_nen_doc_lai`, `suite_paths` 0/3.
+Thẻ kit đang ghim: Inventory `v3.7.0` · crm `v3.3.0` · Quỹ hàng `v3.0.0`.
+
+**Đọc số:**
+- **Ký → gộp là đoạn đắt của cửa sổ, và nó dồn vào đúng ba hàng thước cũ không thấy.** Năm hàng đi thẳng tốn 11–14 phút;
+  ba hàng còn lại tốn 1 g 55, 3 g 14 và 6 g 39. Đây là lớp chi phí đích «gộp được» nhắm tới.
+- **Lượt bị hạ tầng đốt tăng từ 0 / 8 lên ít nhất 8 / 23** — gần hết là một ca soát chung (P161) đỏ oan; đây là ứng viên chi
+  phí rõ nhất cho cửa sổ kế, đã ghi ở hạt giống khe kit.
+- **Tỉ lệ tìm-lỗi 58,7 %** (Mốc E: 62 %; Mốc D: 66 %).
+
+**Điều kiện tin cậy:**
+- **(i)** Đường phán quyết ĐỔI ở làn máy: `git diff --stat v3.7.0 HEAD -- plugins/feature-loop/workflows/
+  plugins/feature-loop/agents/` không rỗng — `acceptance-verify.js` cho lệnh bộ bài khai trong `suite_long_running` đi đường
+  lệnh dài, và dừng BLOCKED khi đối số ấy hỏng (NM11); phần tìm-lỗi (soát → phản bác → REJECT) không đổi. Răng: chiều đỏ —
+  đối số hỏng theo bảng viết trước thì lượt chấm BLOCKED trước khi tung tác tử (AC-6 của NM11); chiều im — cùng bộ đối số
+  không có `suitesLongRunning` cho kết quả như bản gốc vòng (AC-7 của NM11).
+- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được. Tám lượt bị hạ tầng đốt ở dòng 3 là đỏ oan đã
+  được chấm lại, không phải phán quyết sai được ký.
+
+**Dự báo năm dòng cho thay đổi của mốc này:** dòng 1 — nửa ký → gộp ↓ ở kho bật `gop_tha_o_do_san` và `luoi_gop_nhanh` (PR
+không còn chờ CI vì nợ đỏ sẵn) và ở đợt có PR chạm vùng cấm (mục bấm gộp hiện việc của người ngay khi ký) · nửa làm-xong →
+ký = · dòng 2 = (mục bấm gộp đưa một việc vốn của người lên hộp quyết định, không thêm việc; Ngoài-6 của NM8 khai ca đợt tắt
+tự gộp tính thừa một lượt) · dòng 3 ↓ ở kho khai `suite_long_running` (bộ bài dài thôi bị cắt giữa lượt) · dòng 4 = · dòng 5
+↑ ở kho khai `suite_long_running` (lượt chạy hết bộ bài dài thay vì bị cắt). Máy chạy nhiều đợt: thời gian chờ khoá chấm
+cấp máy chia đều hơn giữa các đợt (NM3). Kho không khai gì: dòng 1 và 2 có thể đổi vì mục bấm gộp, các dòng khác =.
+
+**Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`, đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
+--root .` (12/12). N không tăng so mốc 3.7.0 — dòng vô hiệu cho cửa sổ này, cấm đọc thành «0 sự cố».
+
 ## 3.7.0 — 09/12/2026
 
 Mốc E: mang tới kho tiêu thụ lưới chạy trước mỗi lần đẩy (C2), lệnh gộp đi trọn đường (DP10), chẩn đoán và giảm tải không
