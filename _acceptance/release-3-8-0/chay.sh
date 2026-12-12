@@ -21,12 +21,16 @@ CHI_SO="plugins/knowledge plugins/roadmap"
 DA_KY='signed-off|machine-cleared|da-cham-boi-thuc-te'
 case "$NHOM" in
   cua-so)
+    # Đỉnh cửa sổ: thẻ của chính mốc khi HEAD đã chứa nó, không thì HEAD. Thiếu dòng này thì sau khi thẻ gắn, mọi hồ sơ
+    # ký ở cửa sổ SAU cũng bị rút vào và nhóm đỏ mãi — lượt ghim lại của mốc kế không ghim được hồ sơ này (release-3-8-0).
+    DINH=HEAD
+    git merge-base --is-ancestor v3.8.0 HEAD 2>/dev/null && DINH=$(git rev-parse v3.8.0^{commit})
     rut() {
-      for f in $(GIT_GLOB_PATHSPECS=1 git log --format= --name-only "$MOC"..HEAD -- '_acceptance/*/contract.md' | sort -u); do
-        [ -f "$f" ] || continue
+      for f in $(GIT_GLOB_PATHSPECS=1 git log --format= --name-only "$MOC".."$DINH" -- '_acceptance/*/contract.md' | sort -u); do
+        git cat-file -e "$DINH:$f" 2>/dev/null || continue
         s=$(basename "$(dirname "$f")")
         case "$s" in release-*) continue ;; esac
-        grep -m1 '^status:' "$f" | awk '{print $2}' | grep -qxE "$DA_KY" || continue
+        git show "$DINH:$f" | grep -m1 '^status:' | awk '{print $2}' | grep -qxE "$DA_KY" || continue
         git show "$MOC:$f" 2>/dev/null | grep -m1 '^status:' | awk '{print $2}' | grep -qxE "$DA_KY" && continue
         echo "$s"
       done | sort -u
