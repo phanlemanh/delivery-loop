@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 326269982292c3521430334c49978e8912b8261e
+verified_commit: 6b0c7701f8bbfb65c8b994745a2a5b3c65f16ae0
 human_signoff:
 ci_run: 48811602465 326269982292c3521430334c49978e8912b8261e
 ---
@@ -181,3 +181,7 @@ none — mọi eval nhiều lần chạy đều đồng nhất
 ## Iterations
 
 Round 1: E1-E7 đạt, E8 do hội đồng chấm đề xuất PASS; không eval nào hỏng.
+
+### Re-pin lần 1 — 2026-12-12, do chiến dịch ghim lại của Mốc F (3.8.0)
+run_id: repin-20261212T062707Z-42975
+sha: 6b0c7701f8bbfb65c8b994745a2a5b3c65f16ae0 · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 · AC không có chốt máy: AC-8

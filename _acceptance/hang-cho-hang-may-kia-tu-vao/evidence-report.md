@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 0ea77372f3fe584bdc16001b9ac1248d8e6802b8
+verified_commit: 6b0c7701f8bbfb65c8b994745a2a5b3c65f16ae0
 human_signoff:
 ci_run: 48734342930 0ea77372f3fe584bdc16001b9ac1248d8e6802b8
 ---
@@ -153,3 +153,7 @@ Round 1: baseline đã đo; hợp đồng đi tiếp sang thi công.
 Round 2: các eval PASS sau nhát sửa ca; CI đỏ ở ca RT13 (trạng thái ký lấy từ danh sách đã-thông của bộ phát lịch), trả về thi công.
 Round 3: E1–E6 PASS trên cây 0ea77372f; lệnh suite kiem-ban-cai xanh (bỏ qua vì không phải lượt cắt mốc).
 
+
+### Re-pin lần 1 — 2026-12-12, do chiến dịch ghim lại của Mốc F (3.8.0)
+run_id: repin-20261212T062707Z-42975
+sha: 6b0c7701f8bbfb65c8b994745a2a5b3c65f16ae0 · suites: 11 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
