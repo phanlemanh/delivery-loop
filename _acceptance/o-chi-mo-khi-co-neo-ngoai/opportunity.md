@@ -340,6 +340,12 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-11-hat-giong-nang-loi-chay-tu-goi-dang-cai.md` — 11/12 Cổng Bằng chứng NM9, mục Ngoài-1 và Ngoài-2
   «mở hợp đồng mới»: bước 1 của khối ba bước bật khoá không nói chạy `chay` từ gói đang cài; chạy từ `loi/` của đợt thì
   lõi không được nâng mà vẫn báo đã chạy, rồi đợt kẹt khi thêm khoá. Đọc mã, chưa tái hiện; nghiệm chưa chọn.
+- `docs/plans/2026-12-12-hat-giong-khe-kit-tu-dot-nhieu-may-buoc-2-1112.md` — 12/12, tám nhóm khe đo ở đợt
+  `nhieu-may-buoc-2-1112` (tám hàng đã gộp): ba hàng «chưa đo» của thước ký → gộp là ba hàng dài nhất (~2, ~8 và 6 giờ
+  39 phút) · mỗi PR vào nhánh chính làm hỏng bằng chứng đã ký của PR khác qua hai trang bản đồ · vòng khoá chết ba cạnh
+  ở hồ sơ đã ký (một lượt gọi người ngoài thiết kế) · khoá chấm cấp máy giữa hai đợt lần đo thứ hai, bản sửa NM3 chưa
+  tới nơi chạy · lượt chấm đầu đỏ vì ca soát chung · ca chập chờn khi máy tải cao · năm khe lẻ của gói điều phối và của
+  thẻ · lời chủ kho trong hàng lộ trình do máy viết.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
