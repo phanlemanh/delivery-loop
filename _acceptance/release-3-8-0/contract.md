@@ -129,7 +129,11 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
 - **Lượt chấm của mốc đọc bộ test từ CI** (khoá kho kit bật ở TC10): cuối S3 đẩy nhánh (`pr-san-sang.mjs --cuoi-s3`); sau lượt
   chấm chạy `doc-ci.mjs --write --cho 30`; sau mỗi lần đẩy, chờ lượt CI mới của đúng đầu nhánh trước khi đọc. Sau lượt chấm
   ghi sổ giới hạn (`so-gioi-han.cjs --write`) trước khi đẩy — mốc 3.7.0 mất một lượt vì bỏ sót bước này.
-- **Chiến dịch ghim lại** — danh sách chốt ở S3 (Context, mục 3).
+- **Chiến dịch ghim lại** — danh sách chốt ở S3 (Context, mục 3): vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`)
+  đo trên mọi hồ sơ đã ký ở thẻ `v3.7.0` (272 hồ sơ, 20 còn mới) và ở nhánh mốc sau commit nâng số `e07a4268` (280 hồ sơ,
+  0 còn mới). **Hai mươi hồ sơ còn mới ở thẻ đều hoá cũ trong cửa sổ** (gồm `release-3-7-0`); 252 hồ sơ đã cũ từ trước thẻ
+  giữ lý do của các mốc trước. Danh sách gồm **hai mươi tám hồ sơ**: tám hồ sơ của cửa sổ + hai mươi hồ sơ ấy — đúng tập
+  `GHIM` của `chay.sh`. Một làn máy `--tung-ho-so --write` tại đỉnh nhánh mốc.
 - **Đường nền đầu vòng không chạy** (tiền lệ release-3-1-1 → release-3-7-0): nền đối chiếu bằng CI push trên nhánh chính.
 - **Luật chiều rộng (b):** Mốc E đã được một kho nhận (Inventory ghim `v3.7.0`, `8c6d51a2`, 09/12). Giữa Mốc E và mốc này có
   tám vòng sửa kit — tám hàng của một đợt Điều phối mà lộ trình đã gom vào Mốc F.
