@@ -93,18 +93,22 @@ export async function chayGiuNhip({ lenh, db = null, cwd = process.cwd(), moiMs 
   };
   cham();
   const docThuHoi = theoThuHoi(thuMuc, cwd);
-  const luot = chayLuot({ lenh, cwd, lan: gl.lan, lanCfg: gl.lanCfg, anHanMs, ghiRa: (s) => process.stderr.write(`${s}\n`) });
+  // Bộ nghe tín hiệu gắn TRƯỚC khi khởi lệnh con: khởi lượt còn chụp bảng tiến trình (đồng bộ, cỡ trăm mili giây khi
+  // máy tải cao), và tín hiệu tới trong khoảng ấy mà chưa có bộ nghe thì lệnh bọc chết thẳng, bỏ lệnh con mồ côi.
+  let luot = null;
   let tinNhan = null;
   const nghe = Object.fromEntries(
     TIN_HIEU_CHUYEN.map((ten) => [
       ten,
       () => {
         tinNhan ??= ten;
-        luot.dung(`giu-nhip nhận ${ten}`);
+        luot?.dung(`giu-nhip nhận ${ten}`);
       },
     ]),
   );
   for (const [ten, f] of Object.entries(nghe)) process.on(ten, f);
+  luot = chayLuot({ lenh, cwd, lan: gl.lan, lanCfg: gl.lanCfg, anHanMs, ghiRa: (s) => process.stderr.write(`${s}\n`) });
+  if (tinNhan) luot.dung(`giu-nhip nhận ${tinNhan}`);
   const hen = setInterval(() => {
     cham();
     const lyDo = docThuHoi?.();
