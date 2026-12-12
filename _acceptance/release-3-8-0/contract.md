@@ -141,3 +141,10 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
   cho MỘT vòng duy nhất sau đó — chỉ là ứng viên, chủ kho gọi tên: issue 43 (lượt chấm ghi PASS khi còn mục trong hợp đồng mức
   vừa hoặc thấp) và issue 44 (lượt chấm ghi PASS khi kho thiếu quy trình soát `reviewSkillPath`). Các khe khác của đợt nằm ở hạt giống
   `docs/plans/2026-12-12-hat-giong-khe-kit-tu-dot-nhieu-may-buoc-2-1112.md`, không thành ô.
+- **Khe tìm thấy khi ghim lại (12/12), ghi lại chứ không sửa trong mốc:** lệnh bọc `giu-nhip` của gói Điều phối có một
+  khoảng hở giữa lúc khởi lệnh con và lúc gắn bộ nghe tín hiệu dừng — trong khoảng ấy nó còn đang chụp bảng tiến trình,
+  việc mất cỡ trăm mili giây khi máy tải cao. Tín hiệu dừng tới đúng lúc đó thì lệnh bọc chết thẳng (mã rỗng thay vì 143)
+  và lệnh con bị bỏ lại, mồ côi. Dựng lại được 6/12 lần khi chạy song song mười hai lượt; chạy một mình thì xanh. Nó làm
+  ca `lệnh bọc: mã thoát, SIGTERM, ngoài đợt` đỏ, kéo theo DP1-03 và eval E10 của `va-dieu-phoi-sau-dot-nen` đỏ ba lần
+  liền ở làn ghim trên máy này. Hướng sửa: gắn bộ nghe tín hiệu trước khi khởi lệnh con. Ứng viên cho vòng của cửa sổ kế
+  cùng issue 43, 44; chủ kho gọi tên.
