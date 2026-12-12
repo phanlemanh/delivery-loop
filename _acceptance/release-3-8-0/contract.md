@@ -5,9 +5,9 @@ slug: release-3-8-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Manh Phan
+approved_at: 2026-12-12
 ---
 
 # Acceptance Contract: release-3-8-0
