@@ -19,7 +19,9 @@ cua-so` (AC-3 của hồ sơ mốc): `khuon-luat-dot-khop-goi` (#124, NM9) · `k
 `hang-cho-hang-may-kia-tu-vao` (#127, NM1) · `lenh-gop-khong-chan-vi-do-san` (#125, NM7) ·
 `thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky` (#134, NM10) · `soat-may-phu-luc-mo-dot` (#135, NM12) ·
 `bo-bai-chung-khai-duoc-lenh-dai` (#133, NM11) · `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh` (#131, NM8). Ba hồ sơ chủ kho
-ký (NM9, NM11, NM8); năm hồ sơ máy thông (`machine-cleared`). **Không PR nào đổi vật mà không kèm hồ sơ.** Mười một PR
+ký (NM9, NM11, NM8); năm hồ sơ máy thông (`machine-cleared`). **Không PR nào đổi vật mà không kèm hồ sơ;
+riêng PR mốc mang một bản sửa của gói Điều phối không có hồ sơ chấm** (mục «Lệnh bọc giữ nhịp không chết khi tín hiệu
+dừng tới sớm» — chủ kho chọn sửa trong mốc 13/12). Mười một PR
 còn lại của cửa sổ chỉ là tài liệu, ô và hạt giống: #115, #116, #117, #118, #119, #120, #121, #122, #126, #132, #136 — cửa
 sổ thêm ba hạt giống (`2026-12-11-hat-giong-nang-loi-chay-tu-goi-dang-cai`,
 `2026-12-12-hat-giong-khe-kit-tu-dot-nhieu-may-buoc-2-1112`, `2026-12-12-hat-giong-muc-bam-gop-khong-danh-thuc-giam-sat`;
@@ -160,6 +162,19 @@ trong đó một đổi hành vi mặc định không có khoá tắt (mục b�
   chọn «chấp nhận, không sửa». Ngoài-10 — mục bấm gộp làm lịch 30 phút đánh thức giám sát về một việc giám sát không làm
   được — chủ kho chọn «mở hợp đồng mới»; hạt giống `2026-12-12-hat-giong-muc-bam-gop-khong-danh-thuc-giam-sat`, sổ, chưa
   là ô.
+
+### Lệnh bọc giữ nhịp không chết khi tín hiệu dừng tới sớm (sửa trong PR mốc — không có hồ sơ chấm)
+
+- **Đổi gì:** lệnh bọc `giu-nhip` của gói Điều phối gắn bộ nghe tín hiệu dừng TRƯỚC khi khởi lệnh con. Bản trước khởi lệnh
+  con, chụp bảng tiến trình (cỡ trăm mili giây khi máy tải cao), rồi mới gắn bộ nghe; tín hiệu dừng tới trong khoảng ấy làm
+  lệnh bọc chết thẳng — không trả mã 143, không dừng cây, lệnh con bị bỏ lại mồ côi. Lỗi có từ bản «dừng lượt nặng là dừng
+  cả cây» (#111, 3.7.0).
+- **Ai bị ảnh hưởng:** mọi đợt dùng `giu-nhip` cho lượt nặng. Lượt bị dừng ngay sau khi bắt đầu nay dừng đúng cả cây.
+- **Làm gì khi update:** không gì.
+- **Vì sao có trong mốc:** tìm thấy khi ghim lại 12/12 — ca `lệnh bọc: mã thoát, SIGTERM, ngoài đợt` đỏ bốn lần liền trên
+  máy cắt mốc, chặn ghim lại `va-dieu-phoi-sau-dot-nen` và lần đẩy nhánh mốc. Dựng lại 12 lượt song song: bản cũ đỏ 12/12,
+  bản sửa xanh 12/12. Chiều đỏ là ca có sẵn của gói; không thêm ca mới. Chủ kho chọn sửa trong mốc thay vì tách một vòng
+  riêng (13/12) — giá: mốc mang một đổi vật không có hồ sơ chấm, và cả chiến dịch ghim lại chạy lại một lần.
 
 **Kho tiêu thụ làm gì khi nhận:**
 
