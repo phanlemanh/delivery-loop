@@ -97,10 +97,11 @@ trong đó một đổi hành vi mặc định không có khoá tắt (mục b�
   kho trả xong nợ đỏ (người đối chiếu ngược bằng dòng sự kiện); khai thiếu một luồng có đọc mã trong `luoi_gop_nhanh` thì
   lối nhanh gộp chồng lên nhánh chính đỏ thật (gõ sai tên luồng thì không lọt); GitHub đổi khuôn câu trả lời sau ngày chụp
   mẫu thì lệnh thôi tha, không tha sai; đỉnh nhánh chính vừa dời thì lệnh trả «chờ CI» tới khi lượt CI mới đỏ lại; thước «0
-  PR gộp vòng» chỉ đọc được ở kho bật khoá. Mười chín mục Known limits chọn ở Cổng Bằng chứng (Ngoài-1…14, 16…20) — đáng
+  PR gộp vòng» chỉ đọc được ở kho bật khoá. Hồ sơ máy tự thông qua, không có chữ ký người: máy định tuyến mười chín mục vào
+  Known limits theo đề xuất của lượt chấm (Ngoài-1…14, 16…20) — đáng
   nhớ: số lần tha trong sổ có thể cao hơn số PR thật sự gộp vì lần xét thử cũng đếm, và sổ có thể ghi một PR đã được tha dù
   chuyến không gộp nó (Ngoài-1, 2, 14); nhánh chính tiến đúng lúc lệnh gộp đang xét thì PR có thể được tha theo tình trạng
-  cũ (Ngoài-3, 13). Ngoài-15 chủ kho chọn «chấp nhận, không sửa».
+  cũ (Ngoài-3, 13). Ngoài-15 máy định tuyến «chấp nhận, không sửa» theo đề xuất của lượt chấm.
 
 ### Thước ký → gộp đọc được hàng có commit sau chữ ký (hồ sơ `thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky`, T2 — NM10)
 
@@ -146,10 +147,11 @@ trong đó một đổi hành vi mặc định không có khoá tắt (mục b�
 - **Đổi gì:** trong một đợt Điều phối cho tự gộp, PR đã ký mà chỉ người được bấm gộp — chạm tệp CI, thư mục quyền, luật sản
   phẩm (vùng cấm) — sinh đúng MỘT mục chờ người `cho-nguoi/gop-<n>.json` (`loai: bam-gop`) trên bảng của đợt, kèm danh sách
   tệp chạm vùng cấm và lệnh bấm gộp soạn sẵn `gh pr merge <n> --merge --match-head-commit <sha>`. Mục sinh từ hai chỗ: lệnh
-  gộp trả câu «bấm gộp là của người», hoặc bộ phát lịch thấy hàng đã ký có PR mở chạm vùng cấm mà chưa ai gọi lệnh gộp. Mục
+  gộp trả câu «bấm gộp là của người», hoặc bộ phát lịch thấy hàng đã ký có PR mở chạm vùng cấm mà chưa ai gọi lệnh gộp — chỉ
+  khi đợt bật tự gộp, CI trên đầu PR xanh và khoá gộp trống; PR chưa ký, CI đỏ hay khoá bận không sinh mục (AC-6). Mục
   tự gỡ khi PR đã `MERGED` hay `CLOSED`; trả lời khác giữ mục nguyên. Hộp quyết định của bảng đợt và lệnh `xem` hiện mục ấy.
   Máy không bấm gộp: 0 lời gọi `gh pr merge`.
-- **Ai bị ảnh hưởng:** mọi đợt cho tự gộp có PR đã ký chạm vùng cấm — **chạy mặc định, KHÔNG có khoá tắt** (đổi hành vi mặc
+- **Ai bị ảnh hưởng:** mọi đợt cho tự gộp có PR đã ký chạm vùng cấm, CI đầu PR xanh, khoá gộp trống — **chạy mặc định, KHÔNG có khoá tắt** (đổi hành vi mặc
   định). Bộ phát lịch hỏi trạng thái PR của các hàng đã ký (một lời gọi `gh` cho mỗi PR, hãm 60 giây). Đợt không có PR nào
   chạm vùng cấm: trạng thái và sổ sự kiện bằng bản gốc vòng (AC-7). Vòng chạy lẻ ngoài đợt: không ghi gì (AC-7).
 - **Làm gì khi update:** không gì. Chủ kho đọc mục trên hộp quyết định rồi chạy đúng lệnh soạn sẵn; đường đảo là gỡ ba lời
@@ -157,8 +159,9 @@ trong đó một đổi hành vi mặc định không có khoá tắt (mục b�
 - **Giới hạn đã khai** (Known limits chọn ở Cổng Bằng chứng 12/12): ở kho bật `gop_tha_o_do_san`, PR chạm vùng cấm chỉ đỏ ở
   ô được tha không có mục nhắc nếu chưa ai gọi lệnh gộp, và README nói bộ phát lịch xét CI giống lệnh gộp mà nó không đi
   qua phép tha (Ngoài-1, 2); PR đang xung đột với nhánh chính vẫn nhận mục mời bấm một lệnh GitHub sẽ từ chối (Ngoài-3); đợt
-  tắt tự gộp có thể có mục thừa và tính nó thành một lượt gọi người (Ngoài-4, 6); nhiều PR đã ký chờ cùng lúc có thể ăn vào
-  hạn mức gọi GitHub của đợt (Ngoài-9, 11); bốn mục về độ chắc của bài kiểm (Ngoài-7, 8, 12). Ngoài-5 và Ngoài-13 chủ kho
+  tắt tự gộp có thể tính mục bấm gộp thành một lượt gọi người (Ngoài-6; mục thừa cùng gốc, Ngoài-4, đã sửa ở lượt 5 và giữ dòng
+  tới khi lượt sau xác nhận); nhiều PR đã ký chờ cùng lúc có thể ăn vào
+  hạn mức gọi GitHub của đợt (Ngoài-9, 11); ba mục về độ chắc của bài kiểm (Ngoài-7, 8, 12). Ngoài-5 và Ngoài-13 chủ kho
   chọn «chấp nhận, không sửa». Ngoài-10 — mục bấm gộp làm lịch 30 phút đánh thức giám sát về một việc giám sát không làm
   được — chủ kho chọn «mở hợp đồng mới»; hạt giống `2026-12-12-hat-giong-muc-bam-gop-khong-danh-thuc-giam-sat`, sổ, chưa
   là ô.
@@ -248,8 +251,9 @@ review + refute · tổng hợp = triage + capture + synthesize.
 | `bo-bai-chung-khai-duoc-lenh-dai` (#133, NM11) | 5 g 34 · 3 g 14 · 2 | 2 (3) | 0 | 64 436 · 34,6 / 44,6 / 20,7 | 4,9 · 6,1 |
 | `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh` (#131, NM8) | 12 g 16 · 6 g 39 · 5 | 1 (3) | 1 | máy không đo được — không có `usage-report.md` | máy không đo được |
 
-- **Nửa làm-xong → ký rỗng ở bộ đo cho ba hồ sơ** (NM9, NM7, NM12) — khuyết đã khai ở mốc 3.6.0 và 3.7.0: kho kit bật
-  `suites_from_ci`, hợp đồng không qua commit `implemented`.
+- **Nửa làm-xong → ký rỗng ở bộ đo cho ba hồ sơ, hai lý do.** NM9 và NM12 — khuyết đã khai ở mốc 3.6.0 và 3.7.0: kho kit
+  bật `suites_from_ci`, hợp đồng không qua commit `implemented`. NM7 — mốc làm-xong không tách được vì hợp đồng đi
+  `implemented` ↔ lượt chấm sáu lần (`do-dong-1.md`).
 - **Ký → gộp:** lệnh đếm đợt đo được năm hàng (trung vị 13 phút, lớn nhất 14) và để ba hàng ở `chua_do` (NM7, NM11, NM8).
   `do-gop.mjs` của kit trên nhánh chính sau khi đợt khép đo thêm NM11 (195 phút) và NM8 (399 phút) — chính nhờ NM10. **NM7
   đếm tay** từ `git log` (commit ghi `machine-cleared` `8f8d6167` là một commit gộp nhánh chính vào nhánh, nên thước không
