@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8f8d61678250ee5f34431932161fffc8f53b89a4
+verified_commit: 32dc7c0973e5b328d77444dde0e9759f54c45f89
 human_signoff:
 ci_run: 48736104512 9cf6b0559adacda2628adfe402b90ce0f1551efe
 ---
@@ -196,3 +196,7 @@ Round 6: chi chay lai lenh suite; E1-E9 carry-forward tu round 5 — delta khong
 ### Re-pin lần 1 — 2026-12-11, do gộp nhánh chính mới nhất trước khi gộp PR 125
 run_id: repin-20261211T081600Z-14290
 sha: 8f8d61678250ee5f34431932161fffc8f53b89a4 · suites: 11 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-13, do chiến dịch ghim lại của Mốc F (3.8.0) — NM7, NM8 sau khi CI chạy trên đúng commit
+run_id: repin-20261213T025346Z-48119
+sha: 32dc7c0973e5b328d77444dde0e9759f54c45f89 · suites: 11 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
