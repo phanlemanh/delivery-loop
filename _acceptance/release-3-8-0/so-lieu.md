@@ -65,6 +65,11 @@ Nguồn: `goi_chu_kho` của lệnh đếm đợt (máy đếm theo hàng) và p
   một lần chủ kho đẩy nhánh NM8 bằng tay (vòng khoá chết ba cạnh, mục C của hạt giống). Lệnh đếm đợt ghi NM8 một lượt, nên
   ba lượt này nằm ngoài con số 11. Không hàng nào vượt trần T2 = 3 theo lệnh đếm; NM8 tính cả phần đếm tay là 4.
 - Cổng Đáng của các hàng gom về phiên giám sát của đợt, không đếm theo hàng ở đây.
+- **Vòng mốc tự nó** (không vào mẫu số tám hàng): một lượt trong thiết kế (Cổng Phạm vi, làn V, 12/12) và **hai lượt
+  ngoài thiết kế**, đếm tay: (1) chủ kho chọn «sửa trong mốc» cho khe chạy đua của lệnh bọc `giu-nhip` (13/12 — câu
+  thật, đổi phạm vi đã duyệt); (2) chủ kho đẩy nhánh mốc bằng tay một lần — cùng hình dạng vòng khoá chết của mục C hạt
+  giống: E9 của NM7, NM8 đọc CI của chính commit mà lưới trước khi đẩy chặn vì hai hồ sơ ấy còn cũ. Cổng Bằng chứng còn
+  phía trước.
 - Lệnh đếm đợt còn ghi `dung_quyen` = 4 (lần dùng quyền gộp); báo cáo đợt ghi 3. Chưa đối chiếu lệch này.
 
 ## Dòng 3 — lượt chấm bị hạ tầng đốt

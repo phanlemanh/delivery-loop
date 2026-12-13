@@ -212,7 +212,24 @@ nhận); Inventory đã bật năm khoá của 3.7.0 và chạy hai đợt Đi�
 nhắm tới. `crm` (đang ghim `v3.3.0`) và `onehub-quy-hang` (`v3.0.0`) chờ vòng nâng riêng. Mốc chỉ tính là «được kho nhận»
 khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.8.0`.
 
-<!-- CHIEN-DICH-GHIM-LAI -->
+**Chiến dịch ghim lại của mốc** (GUIDE §7.1): danh sách rút bằng quan hệ, không chọn tay — vòng đo vị từ «bằng chứng còn
+mới» (`pr-san-sang.mjs --chi-xet`) trên mọi hồ sơ đã ký ở hai điểm, thẻ `v3.7.0` (272 hồ sơ, 20 còn mới) và nhánh mốc sau
+commit nâng số `e07a4268` (280 hồ sơ, 0 còn mới): **hai mươi hồ sơ còn mới ở thẻ đều hoá cũ trong cửa sổ**, trong đó có
+`release-3-7-0`; 252 hồ sơ đã cũ từ trước thẻ giữ lý do của các mốc trước. Danh sách gồm **hai mươi tám hồ sơ** — tám hồ sơ
+của cửa sổ và hai mươi hồ sơ còn mới ở thẻ (`_acceptance/release-3-8-0/chay.sh`, biến `GHIM`). **Làn chung thứ nhất** tại
+`6b0c7701` (`repin-20261212T062707Z-42975`, «một phần», 24/28, 243,3 phút) bị thay bằng làn thứ hai sau khi mốc sửa lệnh bọc
+`giu-nhip`: đổi một tệp gói Điều phối là cả danh sách phải ghim lại. **Làn chung thứ hai** tại `5d241c1a`
+(`repin-20261212T220855Z-23515`), kết cục **«một phần»**: 11 lệnh bộ test xanh, 25/28 hồ sơ ghim, 235 lệnh khác nhau,
+213,3 phút, 0 lệnh chập chờn, 0 eval gọi model. Ba hồ sơ còn lại, mỗi hồ sơ một lý do, đều KHÔNG vì vật:
+`release-3-7-0` E7 đọc độ mới của các hồ sơ khác trước khi chính làn ấy ghi pin cho chúng — ghim riêng tại `8811c5c4`
+(`repin-20261213T014231Z-22003`, **xanh**, 67,3 phút); `lenh-gop-khong-chan-vi-do-san` và
+`pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh` E9 đọc ô CI «tests · dieu-phoi» của chính commit được ghim, nên chỉ ghim được sau
+khi commit ấy lên GitHub — lưới trước khi đẩy chặn lần đẩy vì chính hai hồ sơ này còn cũ, chủ kho đẩy tay một lần, rồi ghim
+tại `32dc7c09` (`repin-20261213T025346Z-48119`, **xanh**, 70,2 phút). Cả hai mươi tám hồ sơ còn mới ở HEAD (`chay.sh
+ghim-lai`). **Mốc sửa một thước** trên đường đi: nhóm `cua-so` của `release-3-7-0` (E3) đo tới HEAD nên đỏ mãi sau thẻ —
+neo đỉnh cửa sổ vào thẻ của chính mốc (dòng `fix` ở sổ quyết định của hồ sơ mốc, hiện ở Cổng Bằng chứng). Chín eval ngoài
+làn máy của các hồ sơ đã ghim (ui-check, judgment) không được chứng lại; **không eval nào trong số đó có vật đo bị diff
+chạm** (`evals_not_machine_touched` rỗng ở mọi dòng pin).
 
 **Năm dòng số của luật (c)**: TÁM vòng trong mẫu số (giờ VN). Định nghĩa giữ như mốc 3.7.0, đo bằng
 `_acceptance/release-3-1-1/do-dong-1.sh` (bảng ở `_acceptance/release-3-8-0/do-dong-1.md`); nguồn từng ô và cách đếm:
