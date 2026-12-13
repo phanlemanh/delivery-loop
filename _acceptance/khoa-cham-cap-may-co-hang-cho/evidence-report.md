@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 6b0c7701f8bbfb65c8b994745a2a5b3c65f16ae0
+verified_commit: 5d241c1ae396466ca7d1692253d285aab6958a19
 human_signoff:
 ci_run: 48717546817 1f21b945144d8989d6e94ff9d142b1359c3cd6fe
 ---
@@ -165,3 +165,7 @@ Round 3: PASS tren 1f21b94 — E1–E7 carry-forward tu round 1 (delta khong cha
 ### Re-pin lần 1 — 2026-12-12, do chiến dịch ghim lại của Mốc F (3.8.0)
 run_id: repin-20261212T062707Z-42975
 sha: 6b0c7701f8bbfb65c8b994745a2a5b3c65f16ae0 · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-13, do chiến dịch ghim lại của Mốc F (3.8.0) — lần hai, sau bản sửa lệnh bọc giu-nhip
+run_id: repin-20261212T220855Z-23515
+sha: 5d241c1ae396466ca7d1692253d285aab6958a19 · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng
