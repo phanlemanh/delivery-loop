@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 5e71d9d4822a9ab0c5dc1e4c8b5be3dbe76ae6be
+verified_commit: 5d241c1ae396466ca7d1692253d285aab6958a19
 human_signoff:
 ---
 
@@ -180,3 +180,11 @@ sha: ca4e353cb2d6bd4d2d711ecc1621301a57d48253 · suites: 11 lệnh exit 0 · eva
 ### Re-pin lần 8 — 2026-12-09, do chiến dịch ghim lại của mốc 3.7.0 (Mốc E) tại commit nâng số
 run_id: repin-20261209T015704Z-58984
 sha: 5e71d9d4822a9ab0c5dc1e4c8b5be3dbe76ae6be · suites: 11 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
+
+### Re-pin lần 9 — 2026-12-12, do chiến dịch ghim lại của Mốc F (3.8.0)
+run_id: repin-20261212T062707Z-42975
+sha: 6b0c7701f8bbfb65c8b994745a2a5b3c65f16ae0 · suites: 11 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng
+
+### Re-pin lần 10 — 2026-12-13, do chiến dịch ghim lại của Mốc F (3.8.0) — lần hai, sau bản sửa lệnh bọc giu-nhip
+run_id: repin-20261212T220855Z-23515
+sha: 5d241c1ae396466ca7d1692253d285aab6958a19 · suites: 11 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng

@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 5dd676ad61b190a7fd4e6177678e6cf1c8b32bc1
+verified_commit: 8811c5c4dcdf0f7cab44aef17593e33ada1bc2c0
 human_signoff: Phan Le Manh 2026-12-09 — ký lượt chấm 4; Ngoài-1 tới Ngoài-7 ghi Known limits; cắt/hoãn đồng ý cắt; Treo phê hết; gộp khi CI xanh
 ci_run: 48284065848 5dd676ad61b190a7fd4e6177678e6cf1c8b32bc1
 ---
@@ -297,3 +297,7 @@ none — every multi-run eval is uniform
 
 Round 1 và Round 2: lịch sử nằm ở run-log.jsonl cùng s4-args-r1.json, s4-args-r2.json (các round này đã được thay bằng nội dung round 3).
 Round 3: toàn bộ eval máy (E1, E2a–E2j, E3–E7, E9, E10) đạt kỳ vọng ở commit 5dd676ad6; E8 do panel đề xuất PASS, chờ người ở Cổng Bằng chứng.
+
+### Re-pin lần 1 — 2026-12-13, do chiến dịch ghim lại của Mốc F (3.8.0) — ghim riêng release-3-7-0 sau làn chung
+run_id: repin-20261213T014231Z-22003
+sha: 8811c5c4dcdf0f7cab44aef17593e33ada1bc2c0 · suites: 11 lệnh exit 0 · evals: 18/18 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
