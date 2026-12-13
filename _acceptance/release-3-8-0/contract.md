@@ -5,7 +5,7 @@ slug: release-3-8-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Manh Phan
 approved_at: 2026-12-12
 ---
@@ -149,3 +149,9 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD: thẻ `v<số>` gắn vào commit g
   liền ở làn ghim trên máy này. Đã sửa: gắn bộ nghe tín hiệu trước khi khởi lệnh con (bản cũ đỏ 12/12, bản sửa xanh 12/12
   ở 12 lượt song song). Giá: mốc mang một đổi vật không có hồ sơ chấm (CHANGELOG ghi riêng), và chiến dịch ghim lại chạy
   lại trọn 28 hồ sơ.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-13:
+  - Ngoài-1: Sau khi bản phát hành này ra, nếu bản phát hành kế chạm vào vài gói nhất định thì phép kiểm của bản này sẽ báo đỏ dù không có gì hỏng. Người làm kit sẽ mất thời gian tra ra là báo động giả.
+  - Ngoài-2: Bản sửa lỗi lệnh dừng giữa chừng không có phép kiểm riêng canh giữ. Sau này nếu ai vô tình đổi lại thứ tự, lỗi cũ có thể quay lại mà không ai biết ngay.
+  - Ngoài-5: Phép kiểm chỉ xác nhận 28 hồ sơ đã liệt kê đều còn mới. Nếu có hồ sơ đã ký nào bị sót khỏi danh sách thì nó vẫn có thể cũ mà báo cáo vẫn hiện xanh.
+  - Ngoài-6: Ở mốc phát hành kế tiếp, vài phép kiểm của hồ sơ này có thể báo đỏ dù bản phát hành này không có lỗi. Người làm mốc đó sẽ phải ghim lại các hồ sơ theo đúng thứ tự mới hết đỏ.
+  - Ngoài-8: Nếu có một hồ sơ cũ bị bỏ sót khi lập danh sách ghim lại, phép kiểm vẫn báo xanh. Người dùng có thể tưởng mọi bằng chứng đã được làm mới trong khi vẫn còn sót một hồ sơ.
