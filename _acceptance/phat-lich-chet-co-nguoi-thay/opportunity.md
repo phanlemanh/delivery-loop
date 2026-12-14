@@ -3,10 +3,10 @@ schema_version: 1
 slug: phat-lich-chet-co-nguoi-thay
 feature: Bộ phát lịch chết giữa hai lần thức thì máy tự thấy và dựng lại một lần — không chờ giám sát tình cờ chạy tiep-tuc, không để luật bằng lời trong sổ của giám sát làm răng
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by:
-decided_at:     # ISO UTC
+stage: decided                # discovery | decided | archived
+decision: park         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-14T07:35:05Z     # ISO UTC — chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng năm ô ở phiên mở ô 14/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -55,10 +55,10 @@ một lần đọc `pidSong` ở lệnh đánh thức.
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] khi bộ phát lịch chết giữa hai lần thức mà còn đơn chờ cấp, máy có tự thấy và dựng lại một lần trong một chu kỳ đánh thức, không cần giám sát hay người gõ gì không?
-- Kết quả nào là SỐNG: [đề xuất] ca dựng lại 12/12 (giết bộ phát lịch, một đơn `s4` chờ) → lần đánh thức kế dựng lại và đơn được cấp; ca đối chứng bộ phát lịch còn sống → lệnh đánh thức im như hôm nay; luật bằng lời ở sổ giám sát gỡ được
-- Kết quả nào là CHẾT: [đề xuất] giả định 3 đếm ra 0 ca nữa trên các đợt đã đóng — park về hạt giống; hoặc giả định 1 sai và nghiệm buộc kit chạy dịch vụ nền ngoài app
-- Timebox: …
+- Câu hỏi phép đo trả lời: khi bộ phát lịch chết giữa hai lần thức mà còn đơn chờ cấp, máy có tự thấy và dựng lại một lần trong một chu kỳ đánh thức, không cần giám sát hay người gõ gì không?
+- Kết quả nào là SỐNG: ca dựng lại 12/12 (giết bộ phát lịch, một đơn `s4` chờ) → lần đánh thức kế dựng lại và đơn được cấp; ca đối chứng bộ phát lịch còn sống → lệnh đánh thức im như hôm nay; luật bằng lời ở sổ giám sát gỡ được
+- Kết quả nào là CHẾT: giả định 3 đếm ra 0 ca nữa trên các đợt đã đóng — park về hạt giống; hoặc giả định 1 sai và nghiệm buộc kit chạy dịch vụ nền ngoài app
+- Timebox: 2026-12-21 — một tuần cho phép đếm giả định 3 trước; đếm ra 0 ca nữa thì park về hạt giống
 
 ## Kết quả prototype
 
@@ -74,11 +74,11 @@ Chưa dựng.
 
 ## Cổng 0
 
-- **decision = …** Một ca, giá đo được ~3′ trên đường găng; giá thật là một bất biến đang sống bằng lời trong sổ giám sát
+- **decision = park** Căn cứ: chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng năm ô ở phiên mở ô 14/12, máy chép — mới một ca, giá đo được ~3′. Ý sống tiếp ở hạt giống `docs/plans/2026-12-14-hat-giong-phat-lich-chet-co-nguoi-thay.md`, ngưỡng mở lại: ≥1 ca nữa trên sổ sự kiện của bất kỳ đợt nào.
   và K8 thiếu răng cho «hệ thống chết». Lối park: chuyển thành hạt giống với ngưỡng «≥1 ca nữa trên sổ sự kiện của bất kỳ
   đợt nào» (giả định 3 là phép đếm).
-- **disposition = …**
-- **Ngưỡng UAT chốt cùng lúc ký:** chép từ bullet `[đề xuất]` sau khi người gỡ tiền tố.
+- **disposition** — không áp: chưa dựng prototype.
+- **Ngưỡng chốt cùng lúc ký:** đã gỡ tiền tố `[đề xuất]`, giữ nguyên chữ và số ở section Ngưỡng.
 
 ## Thước đo thành công → ứng viên criterion
 

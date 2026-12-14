@@ -3,10 +3,10 @@ schema_version: 1
 slug: luoi-sau-chu-ky-chan-oan
 feature: Lưới chạy sau chữ ký không chặn oan hồ sơ đã ký — chỉ đỏ khi vật hay thước của hồ sơ thật sự lệch, và khi chặn thì lời chặn chỉ đúng lối ra máy tự đi được
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by:
-decided_at:     # ISO UTC
+stage: decided                # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-14T07:35:05Z     # ISO UTC — chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng năm ô ở phiên mở ô 14/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -57,10 +57,10 @@ Hai ngả sau là thước của kit đọc lệch dạng khai (sửa vài dòng
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] sau chữ ký, khi vật và thước của hồ sơ không đổi, lưới của kit còn chặn hồ sơ hay đẻ ra lượt gọi người, lượt chấm hoặc vòng CI ngoài kế hoạch nào không?
-- Kết quả nào là SỐNG: [đề xuất] dựng lại sáu ca thật (NM8, NM7, hàng 1h, PR #219, PR #217 E6, 14a E1K) → ca chặn oan qua, ca khai sai lên cờ ngay ở lượt chấm; mỗi ca có đối chứng đỏ (vật đổi thật sau ký vẫn bị chặn) xanh nguyên như bản trước vòng; 0 lượt gọi người thêm
-- Kết quả nào là CHẾT: [đề xuất] một ca đối chứng đỏ thành xanh (bằng chứng cũ lọt), hoặc phải đổi mặc định trên mọi kho ngay mới qua được các ca thật
-- Timebox: …
+- Câu hỏi phép đo trả lời: sau chữ ký, khi vật và thước của hồ sơ không đổi, lưới của kit còn chặn hồ sơ hay đẻ ra lượt gọi người, lượt chấm hoặc vòng CI ngoài kế hoạch nào không?
+- Kết quả nào là SỐNG: dựng lại sáu ca thật (NM8, NM7, hàng 1h, PR #219, PR #217 E6, 14a E1K) → ca chặn oan qua, ca khai sai lên cờ ngay ở lượt chấm; mỗi ca có đối chứng đỏ (vật đổi thật sau ký vẫn bị chặn) xanh nguyên như bản trước vòng; 0 lượt gọi người thêm
+- Kết quả nào là CHẾT: một ca đối chứng đỏ thành xanh (bằng chứng cũ lọt), hoặc phải đổi mặc định trên mọi kho ngay mới qua được các ca thật
+- Timebox: 2026-12-28 — sáu ca thật đã có sẵn để dựng ma trận, hai tuần
 
 ## Kết quả prototype
 
@@ -79,9 +79,9 @@ Chưa dựng.
 
 ## Cổng 0
 
-- **decision = …** Bốn ngả đều là thước lệch trên lưới đã có, cùng đánh vào đoạn ký → gộp; hai ngả sau nhỏ (vài dòng mỗi ngả), hai ngả đầu chạm lưới dùng chung nên phải cân trên mọi kho.
-- **disposition = …**
-- **Ngưỡng UAT chốt cùng lúc ký:** chép từ bullet `[đề xuất]` sau khi người gỡ tiền tố.
+- **decision = build** Căn cứ: chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng năm ô ở phiên mở ô 14/12, máy chép — khuyến nghị «làm»: đánh thẳng vào đoạn ký→gộp, sáu ca thật.
+- **disposition** — không áp: chưa dựng prototype.
+- **Ngưỡng chốt cùng lúc ký:** đã gỡ tiền tố `[đề xuất]`, giữ nguyên chữ và số ở section Ngưỡng.
 
 ## Thước đo thành công → ứng viên criterion
 

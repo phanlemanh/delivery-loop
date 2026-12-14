@@ -3,10 +3,10 @@ schema_version: 1
 slug: muc-trong-hop-dong-chan-pass
 feature: Mục trong hợp đồng chưa định đoạt, ở mọi mức, không để lượt chấm ghi PASS sạch và không để lối máy thông đi qua — kể cả mục của lần chạy bị chặn và lượt chấm chạy thiếu quy trình soát của kho
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by:
-decided_at:     # ISO UTC
+stage: decided                # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-14T07:35:05Z     # ISO UTC — chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng năm ô ở phiên mở ô 14/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -56,10 +56,10 @@ hay tách là việc của Cổng Đáng khi một trong hai được gọi tên
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] một lượt chấm còn mục trong hợp đồng chưa định đoạt, ở bất kỳ mức nào và ở bất kỳ lần chạy nào của lượt, có còn ra PASS sạch hoặc đi qua lối máy thông không?
-- Kết quả nào là SỐNG: [đề xuất] dựng lại ba ca thật (`nhap-excel` vòng 3 và 11, `e2e-main-het-gio` lượt 1, hàng 14a lượt 2) → không ca nào ra PASS sạch hay `machine-cleared`, và mọi mục trong hợp đồng hiện trên thẻ; ca đối chứng không có mục trong hợp đồng → phán quyết giống từng byte bản trước vòng; 0 lượt gọi người thêm
-- Kết quả nào là CHẾT: [đề xuất] phải đổi mặc định trên mọi kho ngay mới đóng được lỗ, hoặc một ca đối chứng sạch đổi phán quyết
-- Timebox: …
+- Câu hỏi phép đo trả lời: một lượt chấm còn mục trong hợp đồng chưa định đoạt, ở bất kỳ mức nào và ở bất kỳ lần chạy nào của lượt, có còn ra PASS sạch hoặc đi qua lối máy thông không?
+- Kết quả nào là SỐNG: dựng lại ba ca thật (`nhap-excel` vòng 3 và 11, `e2e-main-het-gio` lượt 1, hàng 14a lượt 2) → không ca nào ra PASS sạch hay `machine-cleared`, và mọi mục trong hợp đồng hiện trên thẻ; ca đối chứng không có mục trong hợp đồng → phán quyết giống từng byte bản trước vòng; 0 lượt gọi người thêm
+- Kết quả nào là CHẾT: phải đổi mặc định trên mọi kho ngay mới đóng được lỗ, hoặc một ca đối chứng sạch đổi phán quyết
+- Timebox: 2026-12-28 — ba ngả cùng một khối phán quyết, hai tuần; quá hạn thì xếp lại phần chưa xong vào hạt giống
 
 ## Kết quả prototype
 
@@ -76,9 +76,9 @@ Chưa dựng.
 
 ## Cổng 0
 
-- **decision = …** Ba ngả đều đóng một lỗ của nguyên tố 2 (bằng chứng không tự dối) trên mã đã có; ngả #44 có thể chỉ là cờ vàng.
-- **disposition = …**
-- **Ngưỡng UAT chốt cùng lúc ký:** chép từ bullet `[đề xuất]` sau khi người gỡ tiền tố.
+- **decision = build** Căn cứ: chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng năm ô ở phiên mở ô 14/12, máy chép — khuyến nghị «làm»: ba ngả đều đóng một lỗ của nguyên tố 2 trên mã đã có, ba ca thật.
+- **disposition** — không áp: chưa dựng prototype.
+- **Ngưỡng chốt cùng lúc ký:** đã gỡ tiền tố `[đề xuất]`, giữ nguyên chữ và số ở section Ngưỡng.
 
 ## Thước đo thành công → ứng viên criterion
 
