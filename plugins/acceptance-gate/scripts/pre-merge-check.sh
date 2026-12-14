@@ -828,6 +828,24 @@ SLUGDIFF
 # chữ (khối TEP-CHU-HO-SO của lib/evidence-core.cjs — một nguồn) mà `paths` của eval không phủ thì không
 # kéo hồ sơ vào xét; mọi tệp khác là vật. Không phân được (thiếu node/lib, đầu ra không đọc được) → coi là
 # vật: lùi về luật trước vòng, không có đường im lặng nào bớt xét. Trả 1 do tệp chữ thì đặt SLUG_TEP_CHU.
+# Tệp chữ kho khai (khoá `tep_chu_ho_so`, hồ sơ luoi-sau-chu-ky-chan-oan): đọc MỘT lần ở NHÁNH CHÍNH — PR không tự miễn
+# mình bằng cách thêm khoá cùng lúc; không đọc được → khoá coi như vắng. Mục sai dạng bị bỏ, một dòng NOTE gọi tên.
+TEP_CHU_KHO=""
+if [ "$DIFF_READY" -eq 1 ] && command -v node >/dev/null 2>&1 && [ -f "$CHU_KY_LIB" ]; then
+  _tck_cfg="$(git -C "$ROOT" show "$BASE_SHA:./_acceptance/config.yaml" 2>/dev/null || true)"
+  if printf '%s\n' "$_tck_cfg" | grep -q '^tep_chu_ho_so[[:space:]]*:'; then
+    # Dòng 1 = mục bị bỏ (nối «, »), các dòng sau = mục có hiệu lực, mỗi dòng một tên.
+    _tck="$(printf '%s\n' "$_tck_cfg" | node -e '
+      const r=require(process.argv[1]).tepChuKhoKhai(require("fs").readFileSync(0,"utf8"));
+      process.stdout.write([r.bo.join(", "),...r.ten].join("\n")+"\n");' "$CHU_KY_LIB" 2>/dev/null || true)"
+    _tck_bo="$(printf '%s\n' "$_tck" | sed -n 1p)"
+    TEP_CHU_KHO="$(printf '%s\n' "$_tck" | sed -n '2,$p')"
+    if [ -n "$_tck_bo" ]; then
+      echo "NOTE: tep_chu_ho_so bỏ mục sai dạng — $_tck_bo (mục phải là một tên tệp trơn ở gốc hồ sơ: không /, không glob, không trùng tệp khuôn vật của kit); tệp mang tên ấy vẫn là vật"
+    fi
+  fi
+fi
+
 slug_vat_in_diff() { # <slug> <evals.yaml>
   SLUG_TEP_CHU=""
   slug_in_diff "$1" || return 1
@@ -837,8 +855,8 @@ slug_vat_in_diff() { # <slug> <evals.yaml>
     const l=require(process.argv[1]),fs=require("fs");
     const files=fs.readFileSync(0,"utf8").split("\n").filter(Boolean);
     let ev=null; try{ev=fs.readFileSync(process.argv[3],"utf8")}catch(_){}
-    const r=l.phanTepHoSo(files,process.argv[2],ev,{prefix:process.argv[4]});
-    process.stdout.write(r.vat.length||!r.chu.length?"VAT":"CHU="+r.chu.join(", "));' "$CHU_KY_LIB" "$1" "$2" "$_tv_pre" 2>/dev/null)" || return 0
+    const r=l.phanTepHoSo(files,process.argv[2],ev,{prefix:process.argv[4],tepChuKho:process.argv[5].split("\n").filter(Boolean)});
+    process.stdout.write(r.vat.length||!r.chu.length?"VAT":"CHU="+r.chu.join(", "));' "$CHU_KY_LIB" "$1" "$2" "$_tv_pre" "$TEP_CHU_KHO" 2>/dev/null)" || return 0
   case "$_tv" in
     CHU=?*) SLUG_TEP_CHU="${_tv#CHU=}"; return 1 ;;
   esac
@@ -1277,7 +1295,7 @@ for dir in "$ACC"/*/; do
       # VIOLATION), còn một dòng prose "layer: backend-effect" trong thân từng
       # pair hộ eval UI-only (false-green — đúng thứ răng này chặn).
       xl_paired="$(awk '
-        function flush() { if (lay=="backend-effect" && crit!="") print crit }
+        function flush(   c, n, i, m) { if (lay!="backend-effect" || crit=="") return; c=crit; gsub(/[\[\]]/, "", c); n=split(c, m, ","); for (i=1; i<=n; i++) { sub(/^[[:space:]]+/, "", m[i]); sub(/[[:space:]]+$/, "", m[i]); if (m[i]!="") print m[i] } }
         { if (inblk) { if ($0 ~ /^[[:space:]]*$/) next; if (match($0, /[^[:space:]]/) - 1 > blkind) next; inblk = 0 } }
         tolower($0) ~ /^[[:space:]]*-[[:space:]]*[a-z_]+:([[:space:]]|$)/ { flush(); crit=""; lay="" }
         /^[[:space:]]*(-[[:space:]]*)?[A-Za-z_][A-Za-z0-9_-]*:[[:space:]]*[>|][+0-9-]*[[:space:]]*(#.*)?$/ { inblk = 1; blkind = match($0, /[^[:space:]]/) - 1; next }
@@ -1293,6 +1311,8 @@ for dir in "$ACC"/*/; do
         # đó → luật bắn dương-tính-giả cho MỌI tiêu chí có nhãn (cross-layer).
         # Neo ĐẦU CHUỖI + biên không-phải-số: thiếu biên thì "AC-1" khớp nhầm
         # "AC-16 (...)" và luật tự tạo xanh-giả — đúng thứ nó sinh ra để chặn. (P183)
+        # Giá trị là DANH SÁCH (`AC-1, AC-2, AC-3`, `[AC-1, AC-3]`) thì bộ awk đã tách theo dấu phẩy, mỗi mảnh một dòng —
+        # neo đầu dòng áp cho từng mã, không chỉ mã đứng đầu (hồ sơ luoi-sau-chu-ky-chan-oan, ca PR #219).
         if ! printf '%s\n' "$xl_paired" | grep -qE "^${xac}([^0-9]|$)"; then
           echo "VIOLATION [$slug]: $xac is tagged (cross-layer) but no eval of it declares layer: backend-effect — a cross-layer criterion would merge on UI-only evidence; add the paired test/script eval, or untag it with the human's signoff at Gate 1"
           violations=$((violations+1))

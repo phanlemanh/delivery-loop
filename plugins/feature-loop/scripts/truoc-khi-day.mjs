@@ -25,10 +25,13 @@ const LUOI_MS = 840_000; // móc khai timeout 900 giây; chừa một phút đ�
 const FETCH_MS = 30_000;
 const SO = 'truoc-khi-day.jsonl';
 const DONG_KHONG_CHAY = 'lưới trước khi đẩy không chạy:';
+// Móc là PreToolUse: chạy TRƯỚC lệnh, nên `git commit … && git push` bị xét trên cây chưa có commit sắp tạo (ca NM7).
+const DONG_TACH_LENH = 'lệnh này commit rồi mới đẩy trong cùng một lần gọi — móc xét cây TRƯỚC commit; tách thành hai lệnh (commit, rồi đẩy) để móc xét đúng cây sẽ đẩy';
 
 // Bảng đóng DUY NHẤT của lớp dở theo thiết kế (design §Lớp). Một khối VIOLATION khớp một hàng → in ra mà đi; mọi khối
 // khác — kể cả lớp chưa ai kê — là tránh được và chặn. `mau` là chuỗi có NGUYÊN VĂN trong pre-merge-check.sh (ca TK4
 // kiểm), `status`/`verdict` đọc trên cây gộp. Hàng t3 thêm `ly_do`: mọi hồ sơ lưới kê dưới khối phải mang đúng lý do ấy.
+// Hàng có `dieu_kien` chỉ giữ lớp khi điều kiện xét bằng git trên cây gộp đúng (`dieuKienDung`); không đọc được → tránh được.
 // <<<LOP-DO-THEO-THIET-KE
 export const LOP_DO_THEO_THIET_KE = [
   { lop: 'vong-chua-cham', status: ['approved', 'implemented'], verdict: null, mau: ['but no evidence-report.md', '(must be PASS to merge)', 'but human_signoff is empty (Gate 2 pending)', 'evidence is stale — code changed after verify'] },
@@ -36,6 +39,7 @@ export const LOP_DO_THEO_THIET_KE = [
   { lop: 'cho-ky', status: ['verified'], verdict: ['PASS', 'PENDING-JUDGMENT'], mau: ['but human_signoff is empty (Gate 2 pending)'] },
   { lop: 'cho-ky', status: ['verified'], verdict: ['PENDING-JUDGMENT'], mau: ['(must be PASS to merge)'] },
   { lop: 'cho-ky-t3', status: ['implemented', 'verified', 'machine-cleared'], verdict: null, mau: ['no record in it is judged by the gate'], ly_do: 'chưa có chữ ký người — code t3_paths phải có người ký' },
+  { lop: 'da-ky-cho-ghim-lai', status: ['signed-off', 'machine-cleared'], verdict: null, mau: ['evidence is stale — code changed after verify'], dieu_kien: 'tep-cu-tu-nhanh-chinh' },
 ];
 // LOP-DO-THEO-THIET-KE>>>
 
@@ -177,6 +181,36 @@ function soiTruocChuKy(cay, slug, agDir) {
   return ra;
 }
 
+// Hồ sơ đã ký vừa gộp nhánh chính (hồ sơ luoi-sau-chu-ky-chan-oan, ca NM8): lưới đỏ «bằng chứng cũ» vì tệp nhánh chính
+// mang vào, mà lối ra duy nhất — ghim lại — cần CI chạy trên chính commit bị chặn. Lớp này chỉ giữ khi MỌI tệp cũ (dòng
+// lưới in ∪ danh sách bộ xét của móc) có nội dung ở cây gộp trùng đỉnh nhánh chính: nhánh không tự đổi vật nào sau ký.
+// Một tệp nhánh tự đổi, hay không đọc được danh sách → false → khối là «tránh được», chặn như trước. CI vẫn đỏ tới khi ghim lại.
+function tepCuTuNhanhChinh(cay, khoi, base, agDir) {
+  const slug = tenKhoi(khoi.dau);
+  const tep = new Set(khoi.than.map((d) => d.trim()).filter((d) => d && !/\s/.test(d)));
+  const chay = (cmd, args) => {
+    const r = spawnSync(cmd, args, { cwd: cay, encoding: 'utf8', maxBuffer: 64 << 20 });
+    if (r.status !== 0) throw Object.assign(new Error(dongDau(r.stderr) || `${cmd} thoát ${r.status}`), { stderr: r.stderr });
+    return r.stdout;
+  };
+  try {
+    prSanSang({ root: cay, slug, chay, agRoot: path.dirname(agDir), chiXet: true, bao: () => {} });
+    return false; // bộ xét không thấy bằng chứng cũ mà lưới thấy — hai bên lệch, không đoán
+  } catch (e) {
+    const ds = e instanceof Loi && e.ma === 2 ? /bằng chứng cũ: (.+)$/.exec(e.message)?.[1]?.split(', ') : null;
+    if (!ds) return false;
+    for (const f of ds) tep.add(f);
+  }
+  if (!tep.size) return false;
+  for (const f of tep) {
+    const r = spawnSync('git', ['-c', 'core.hooksPath=/dev/null', 'diff', '--quiet', base, 'HEAD', '--', f], { cwd: cay, encoding: 'utf8' });
+    if (r.status !== 0) return false;
+  }
+  return true;
+}
+const DIEU_KIEN = { 'tep-cu-tu-nhanh-chinh': tepCuTuNhanhChinh };
+const LOI_RA = { 'da-ky-cho-ghim-lai': 'đã ký, vừa gộp nhánh chính — ghim lại hồ sơ (CI chạy trên commit này) rồi đẩy commit ghim lại; CI chặn gộp tới khi đó' };
+
 function timLuoi(cay, agRoot) {
   const tuHost = path.join(cay, LUOI_TU_HOST);
   if (fs.existsSync(tuHost)) return tuHost;
@@ -205,7 +239,7 @@ function timNhanhChinh(git) {
 const goiTen = (k) => (tenKhoi(k.dau) === 'PR' && hoSoT3(k.than).length ? ` · hồ sơ ${hoSoT3(k.than).map((x) => `[${x.slug}]`).join(' ')}` : '');
 function inNhom(tieuDe, ds, nhan) {
   if (!ds.length) return [];
-  return [tieuDe, ...ds.flatMap((k) => [`  ${nhan(k)}${k.dau}${goiTen(k)}`, ...k.than.map((d) => `  ${d}`)])];
+  return [tieuDe, ...ds.flatMap((k) => [`  ${nhan(k)}${k.dau}${goiTen(k)}`, ...k.than.map((d) => `  ${d}`), ...(LOI_RA[k.lop] ? [`    lối ra: ${LOI_RA[k.lop]}`] : [])])];
 }
 
 // Lõi. Không in gì — trả { ket_qua, ma, chu, khoi, so } cho hai đường vào (móc phiên, pr-san-sang) tự in.
@@ -254,6 +288,10 @@ export function truocKhiDay({ root, agRoot = process.env.TRUOC_KHI_DAY_AG_ROOT |
     const khoi = tachKhoi(`${r.stdout}\n${r.stderr}`);
     const doc = (slug) => docHoSo(wt, slug);
     for (const k of khoi) k.lop = phanLop(k, doc);
+    for (const k of khoi) {
+      const dk = LOP_DO_THEO_THIET_KE.find((h) => h.lop === k.lop && h.dieu_kien)?.dieu_kien;
+      if (dk && !DIEU_KIEN[dk](wt, k, so.base_sha, path.dirname(luoi))) k.lop = null;
+    }
     if (r.status === 0) {
       const canh = khoi.length ? [`lưới trước khi đẩy: lưới thoát 0 mà đầu ra có ${khoi.length} dòng VIOLATION — mã thoát của lưới là phán quyết, cho đi`, ...khoi.map((k) => `  ${k.dau}`)] : [];
       kq = { ket_qua: 'di', ma: 0, chu: canh.join('\n'), khoi };
@@ -299,6 +337,7 @@ export function truocKhiDay({ root, agRoot = process.env.TRUOC_KHI_DAY_AG_ROOT |
 // null khi không. Theo `cd <dir> &&` và `git -C <dir>` để xét đúng kho được đẩy.
 export function laGitPush(command, cwd) {
   let noi = cwd || process.cwd();
+  let commitTruoc = false;
   for (const doan of String(command ?? '').split(/&&|\|\||;|\||\n/)) {
     const tu = (doan.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((t) => t.replace(/^["']|["']$/g, ''));
     if (tu[0] === 'cd' && tu[1]) {
@@ -316,10 +355,11 @@ export function laGitPush(command, cwd) {
       } else if (tu[i] === '-c') i += 2;
       else i += 1;
     }
+    if (tu[i] === 'commit') commitTruoc = true;
     if (tu[i] !== 'push') continue;
     const thamSo = tu.slice(i + 1);
     if (thamSo.some((t) => ['--delete', '-d', '--tags', '--dry-run', '-n'].includes(t) || t.startsWith(':'))) continue;
-    return { dir };
+    return { dir, commitTruoc };
   }
   return null;
 }
@@ -340,6 +380,7 @@ function chayMoc() {
   const kq = truocKhiDay({ root });
   if (kq.ma === 2) {
     process.stderr.write(`${kq.chu}\n`);
+    if (day.commitTruoc) process.stderr.write(`${DONG_TACH_LENH}\n`);
     return 2;
   }
   if (kq.chu) process.stdout.write(`${JSON.stringify({ systemMessage: kq.chu })}\n`);

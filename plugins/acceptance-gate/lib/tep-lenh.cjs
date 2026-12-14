@@ -89,6 +89,29 @@ function pathsVang(evalsText, slug, files) {
   return out;
 }
 
+// Khai báo làm bộ lọc bằng chứng cũ theo `paths` (`staleByPaths`) lùi về luật «mọi vật đổi là cũ» (hồ sơ
+// luoi-sau-chu-ky-chan-oan, ca 14a và PR #217 E6): mục `paths` sai dạng (`dang-khai-la`, cùng bộ phân loại bộ lọc dùng)
+// và eval ngoài làn máy không khai `paths` mà không tự khai not-run (`thieu-paths`). Lúc chấm vẫn xanh, CI sau ký đỏ —
+// nên phải nói ra ở lượt chấm. → [{ id, muc, ma }] theo thứ tự khai; `muc` rỗng khi ma = thieu-paths.
+function pathsSaiDang(evalsText, files) {
+  const text = String(evalsText || '');
+  const cay = EC.dungCayPaths(files || []);
+  let evs = [];
+  try { evs = parseEvals(text, ['executor', 'status']); } catch (_) { return []; }
+  const out = [];
+  for (const e of evs) {
+    if (!e || !e.id) continue;
+    const p = EC.evalPathsOf(text, e.id);
+    if (!p) {
+      if (!EC.isRepinMachineEval(e) && EC.normaliseEvalStatus(e.status) !== 'not-run'
+        && ['ui-check', 'judgment'].includes(String(e.executor || '').trim())) out.push({ id: e.id, muc: '', ma: 'thieu-paths' });
+      continue;
+    }
+    for (const muc of p) if (EC.phanLoaiMucPaths(muc, cay).ma === 'dang-khai-la') out.push({ id: e.id, muc: String(muc), ma: 'dang-khai-la' });
+  }
+  return out;
+}
+
 // Gom hai cờ vàng của một hồ sơ: { pathsVang: [{id,muc}], mergeBase: [{id,tep}], khongDoc? } — git không đọc được thì
 // `khongDoc` mang lý do và `pathsVang` rỗng (không kiểm được, KHÔNG phải «mọi mục vắng»).
 function coVangEval({ root, slug, evalsText, configText, files }) {
@@ -112,5 +135,14 @@ function coVangEval({ root, slug, evalsText, configText, files }) {
   if (!g.ds) return { pathsVang: [], mergeBase, khongDoc: g.loi };
   return { pathsVang: pathsVang(evalsText, slug, ds), mergeBase };
 }
+// Lớp bọc thêm cờ thứ ba `pathsSaiDang` (hồ sơ luoi-sau-chu-ky-chan-oan); được XUẤT dưới tên `coVangEval`, nên mọi bên
+// gọi nhận ba cờ mà thân hàm hai cờ ở trên giữ nguyên văn (ca đột biến XC-03 tiêm vào chính nó). Cây tệp chỉ cần khi có
+// eval khai `paths` (bước «glob khớp thư mục»); git không đọc được → cây rỗng, các dạng khác vẫn bắt.
+function coVangEvalBaCo(o) {
+  const r = coVangEval(o);
+  const coPaths = [...EC.evalListsOf(String(o.evalsText || ''), ['paths']).byId.values()].some(f => Array.isArray(f.paths) && f.paths.length);
+  const files = o.files || (coPaths && !r.khongDoc ? lsTepGit(o.root).ds || [] : []);
+  return { ...r, pathsSaiDang: pathsSaiDang(o.evalsText, files) };
+}
 
-module.exports = { tokenCua, tepLenhCua, moiTepLenh, tuTinhMergeBase, pathsVang, coVangEval, dsTepGit };
+module.exports = { tokenCua, tepLenhCua, moiTepLenh, tuTinhMergeBase, pathsVang, pathsSaiDang, coVangEval: coVangEvalBaCo, dsTepGit };

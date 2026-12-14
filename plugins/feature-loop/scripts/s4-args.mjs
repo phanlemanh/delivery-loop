@@ -439,6 +439,12 @@ if (tepLenh) {
   if (cv.khongDoc) console.error(`s4-args: cảnh báo: không kiểm được paths — ${cv.khongDoc}`);
   for (const v of cv.pathsVang) console.error(`s4-args: cảnh báo: eval ${v.id} khai paths «${v.muc}» không khớp tệp nào`);
   for (const m of cv.mergeBase) console.error(`s4-args: cảnh báo: eval ${m.id} — tệp lệnh ${m.tep} tự tính điểm rẽ nhánh (merge-base); sau khi gộp phép đo có thể xanh rỗng — đưa mốc so vào lệnh`);
+  // Hồ sơ luoi-sau-chu-ky-chan-oan: khai báo làm bộ lọc theo paths lùi về luật cũ — không chặn, không đổi tệp args.
+  for (const v of cv.pathsSaiDang || []) {
+    console.error(v.ma === 'thieu-paths'
+      ? `s4-args: cảnh báo: eval ${v.id} ngoài làn máy không khai paths và không tự khai status: not-run — CI sau ký sẽ coi mọi vật đổi là cũ; khai paths cho eval này`
+      : `s4-args: cảnh báo: eval ${v.id} khai paths «${v.muc}» sai dạng (gạch chéo cuối, ./, khoảng trắng hay glob khớp thư mục) — CI sau ký sẽ coi mọi vật đổi là cũ; viết đường tệp hay glob tương đối gốc kho`);
+  }
 }
 // ── Vùng phủ cả kho trên eval MỚI (hạt giống ghim-lai-theo-phan-doi): kho khai `risk_tiers.stale_scope: paths` hay
 // `feature_loop.repin_scope: diff` thì eval mới mang mục `paths` phủ cả kho vô hiệu đúng bộ lọc kho đã bật — dừng, không
