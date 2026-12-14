@@ -251,8 +251,16 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   // `noCarry` nói về SHA của dòng eval, còn dòng `finding` không dùng sha.
   // Trong hợp đồng thì KHÔNG carry: chúng kéo REJECT và máy sửa chúng trong lượt này.
   // Sổ đời cũ không có dòng `finding` → mảng rỗng, không lỗi (đường đọc-cũ).
+  // Nguồn mục là LẦN CHẤM, không phải số lượt (hồ sơ muc-trong-hop-dong-chan-pass AC-5/AC-6): lần chấm gần nhất (thứ
+  // tự dòng trong sổ, lượt ≤ lượt này) đã tới bước phân loại — dòng `round-tally` có dòng `bang-dieu-kien` cùng `ts`.
+  // Lần chạy lại cùng lượt sau BLOCKED thấy mục của lần BLOCKED; lượt có hai lần chấm chỉ góp lần cuối; lần chết sớm
+  // (không có bảng) bị bỏ qua. Sổ không có lần nào như thế (đời cũ) → đọc theo `round − 1` như trước vòng.
+  const tsCoBang = new Set(lines.filter(l => l.kind === 'bang-dieu-kien' && l.ts).map(l => l.ts));
+  const lanCham = lines.filter(l => l.kind === 'round-tally' && typeof l.round === 'number' && l.round <= round && tsCoBang.has(l.ts));
+  const nguonTs = lanCham.length ? lanCham[lanCham.length - 1].ts : null;
+  const thuocNguon = l => (nguonTs ? l.ts === nguonTs : l.round === prevRound);
   const carriedFindings = lines
-    .filter(l => l.kind === 'finding' && l.round === prevRound && l.inContract === false
+    .filter(l => l.kind === 'finding' && thuocNguon(l) && l.inContract === false
       && !l.unclassified && l.file)
     .map(l => ({ file: l.file, title: l.title, severity: l.severity || '', plain: l.plain || '',
       can_cu: l.can_cu || '', proposal: l.proposal || '', fromRound: typeof l.carried_from_round === 'number' ? l.carried_from_round : l.round,

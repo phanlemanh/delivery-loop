@@ -365,7 +365,8 @@ async function hoSoCoMuc(status = 'verified') {
 async function kiemCoMuc(goi = GOI_LANH) {
   const { kho, r } = await hoSoCoMuc();
   const loi = [];
-  if (r.verdict !== 'PASS') loi.push(`phán quyết đổi: ${r.verdict}`);
+  // Từ muc-trong-hop-dong-chan-pass: mục trong hợp đồng mức vừa/thấp → chờ người quyết, không PASS.
+  if (r.verdict !== 'PENDING-JUDGMENT') loi.push(`phán quyết đổi: ${r.verdict}`);
   if (!r.findings.includes('- **so chuoi tho** — `src/a.js:3` · medium · AC: AC-1')) loi.push('review-findings không có mục theo khuôn');
   const html = theHtml(kho.d, kho.slug, goi);
   const k = html.match(KHOI_RE);
@@ -412,7 +413,8 @@ test('VN-09 ho-so-da-ky', () => {
     if (!DA_THONG_CONG_2.includes(st)) continue;
     n += 1;
     const x = theTrich(KIT, slug);
-    for (const k of KHOA_MOI) if (k in x) loi.push(`${slug} mang ${k}`);
+    // Hồ sơ máy đã thông in khối «Trong hợp đồng» (hồ sơ muc-trong-hop-dong-chan-pass AC-4): chỉ hồ sơ có chữ ký người giữ thẻ cũ.
+    for (const k of KHOA_MOI) if (k in x && !(k === 'trong_hop_dong_vua' && st === 'machine-cleared')) loi.push(`${slug} mang ${k}`);
     const coMangSang = /^\|\s*E\w+\s*\|[^|]*\|[^|]*\|\s*PASS\s*\((mang từ vòng \d+|carry-forward r\d+)\)\s*\|/im.test(readFileSync(path.join(A, slug, 'evidence-report.md'), 'utf8'));
     if (('mang_sang' in x) !== coMangSang) loi.push(`${slug} mang_sang lệch hàng bảng`);
   }
@@ -430,7 +432,7 @@ async function hoSoDaKyCoDieuKien(goi) {
 }
 test('VN-09-do c3-moi-trang-thai', async () => {
   assert.deepEqual(await hoSoDaKyCoDieuKien(), [], 'bản lành phải xanh trước');
-  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const trongHopDongVua = dangTrinhKy ?', 'const trongHopDongVua = true ?');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', 'const trongHopDongVua = hienMucMo ?', 'const trongHopDongVua = true ?');
   assert.ok((await hoSoDaKyCoDieuKien(goi)).includes('một hồ sơ đã ký mang trong_hop_dong_vua'));
 });
 test('VN-09-do c6-moi-trang-thai', async () => {

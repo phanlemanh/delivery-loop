@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { globToRe, planSuites, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
+import { plan as lapKeHoachMang, globToRe, planSuites, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
 import { TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
 import { DO_GLOBS, HO_SO_VAN_BAN_GLOBS } from './lib/phan-loai.mjs';
 import { demThuocVat } from './thuoc-vat.mjs';
@@ -570,8 +570,9 @@ else {
   // <<<THU-LAI-CUNG-ROUND — ha-tang-khong-dot-luot AC-4 · khối ĐỊNH VỊ K8 («hệ thống chết → thử
   // lại MỘT lần») · luật S4 «BLOCKED → chạy lại CÙNG round». Lượt BLOCKED mà mọi mục chặn mang
   // nhãn hạ tầng (`chet`/`mu`, phân bởi canhGay — không chép luật), chưa thử lại, và không có
-  // finding TRONG hợp đồng ở cùng lượt → thử lại CÙNG round, không đếm vào trần. Còn finding
-  // trong hợp đồng → REJECT về bản chất: máy sửa vật, round kế đếm. Base đọc cả Iterations lẫn
+  // finding TRONG hợp đồng mức nặng ở cùng lượt → thử lại CÙNG round, không đếm vào trần. Còn finding
+  // trong hợp đồng mức nặng → REJECT về bản chất: máy sửa vật, round kế đếm. Mục mức vừa/thấp không
+  // kéo REJECT (hồ sơ muc-trong-hop-dong-chan-pass) nên không chặn lần thử lại — người quyết chúng ở Cổng Bằng chứng. Base đọc cả Iterations lẫn
   // dòng round-tally: lượt BLOCKED sớm không soạn báo cáo nên Iterations có thể thiếu round cuối.
   {
     const rlPath = path.join(ws, 'run-log.jsonl');
@@ -594,12 +595,12 @@ else {
       const expMap = Object.fromEntries([...expById].filter(([, v]) => Number.isInteger(v)));   // mã đạt đã khai (ADR 0016)
       const cg = nhanCanhGay.canhGay({ runLogText: rl, verdict: 'BLOCKED', expectedExit: expMap, nguon: nhanCanhGay.NGUON });
       const haTang = cg.trangThai === 'chet-lan-dau' || cg.trangThai === 'mo';
-      // Finding «sửa-được» = ĐÚNG tập bộ chấm dùng để REJECT (acceptance-verify.js: triageFailed ? [] :
-      // inContract ∧ ¬unverified). Triage không đủ để lại ≥ 1 dòng `unclassified` trong lượt; bộ bác bỏ
+      // Finding «sửa-được» = ĐÚNG tập bộ chấm dùng để REJECT (acceptance-verify.js triageHighInContract:
+      // triageFailed ? [] : inContract ∧ severity high ∧ ¬unverified). Triage không đủ để lại ≥ 1 dòng `unclassified` trong lượt; bộ bác bỏ
       // chết để lại `unverified` — cả hai là hạ tầng hỏng, không phải việc sửa vật (AC-11).
       const findingLuot = dong.filter(o => o.kind === 'finding' && o.round === base && o.ts === cuoi.ts);
       const trieuHong = findingLuot.some(o => o.unclassified === true);
-      const findingTrong = !trieuHong && findingLuot.some(o => o.inContract === true && o.unverified !== true);
+      const findingTrong = !trieuHong && findingLuot.some(o => o.inContract === true && o.severity === 'high' && o.unverified !== true);
       if (haTang && !findingTrong && !cg.daThuLai) {
         round = base;
         console.error(`s4-args: round ${base} BLOCKED vì hạ tầng (${cg.muc.map(m => m.nhan).join(', ')}) — thử lại CÙNG round, không đếm vào trần`);
@@ -698,6 +699,17 @@ if (flags['carry-anchor']) {
       console.error(`s4-args: carry-plan exit 3 — run-log cũ chưa có sha, EVAL chạy lại toàn bộ (mặc định an toàn); carry finding vẫn giữ: ${nFinding}`);
     }
     else die(`carry-plan.mjs lỗi (exit ${code}): ${String(e.stderr || e.message || '').split('\n')[0]}`);
+  }
+}
+// Lượt 1 chạy lại (sau BLOCKED, hay cây đổi trong lượt chấm) — hồ sơ muc-trong-hop-dong-chan-pass AC-5. Lượt 1 không có
+// --carry-anchor nên khối trên không chạy, và lệnh carry-plan chỉ nhận round ≥ 2 vì mang EVAL cần sha lượt trước. Mang MỤC
+// ngoài hợp đồng không cần sha: gọi thẳng plan() và CHỈ lấy carriedFindings. Sổ chưa có lần chấm nào tới bước phân loại
+// (không dòng bang-dieu-kien) → không làm gì, args y như trước.
+if (round === 1 && !flags['no-carry'] && !carriedFindings && runLogLines.some(o => o.kind === 'bang-dieu-kien')) {
+  const k1 = lapKeHoachMang({ runLogText: fs.readFileSync(runLogPath, 'utf8'), evalsText, contractText, deltaFiles: [], round: 1, agRoot });
+  if (Array.isArray(k1.carriedFindings) && k1.carriedFindings.length) {
+    carriedFindings = k1.carriedFindings;
+    console.error(`s4-args: lượt 1 chạy lại — mang ${carriedFindings.length} mục ngoài hợp đồng của lần chấm trước`);
   }
 }
 // ── H2a (luot-cham-khong-chay-lai-dieu-da-biet): khoá bộ test mang sang theo `paths` của chính nó ──────────────

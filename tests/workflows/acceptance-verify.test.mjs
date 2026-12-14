@@ -467,10 +467,10 @@ console.log('WT-T1 high + in-contract, evals xanh -> REJECT + vao rejectFindings
   check('WT-T1 finding nam trong rejectFindings', (result.rejectFindings || []).some(f => f.title === F_HIGH.title));
 }
 
-console.log('WT-T1b (doi chung duong) cung cau hinh, severity medium -> PASS');
+console.log('WT-T1b (doi chung duong) cung cau hinh, severity medium -> PENDING-JUDGMENT, khong REJECT (muc-trong-hop-dong-chan-pass)');
 {
   const { result } = await runWorkflow(WF, triArgs(), triResp({ findings: [F_MED], triage: tri1(F_MED) }));
-  check('WT-T1b medium in-contract KHONG keo REJECT', result.verdict === 'PASS', result.verdict);
+  check('WT-T1b medium in-contract KHONG keo REJECT, cho nguoi quyet', result.verdict === 'PENDING-JUDGMENT', result.verdict);
 }
 
 console.log('WT-T2 high + out-of-contract -> PASS, khong vao fix-list');
@@ -929,7 +929,9 @@ console.log('WT-T18a triage hong -> verdict PENDING-JUDGMENT, khong phai PASS sa
 
 console.log('WT-T18b (doi chung duong) triage song -> verdict KHONG bi keo ve PENDING');
 {
-  const { result } = await runWorkflow(WF, triArgs(), triResp({ findings: [F_MED], triage: tri1(F_MED) }));
+  // Mục NGOÀI hợp đồng: từ muc-trong-hop-dong-chan-pass, mục trong hợp đồng mức vừa tự ra PENDING-JUDGMENT — ca này đo
+  // riêng «triage lành không kéo về PENDING», nên fixture không được mang lý do PENDING khác.
+  const { result } = await runWorkflow(WF, triArgs(), triResp({ findings: [F_MED], triage: triOut(F_MED) }));
   check('WT-T18b verdict PASS khi triage lanh', result.verdict === 'PASS', result.verdict);
 }
 

@@ -1,0 +1,96 @@
+schema_version: 1
+feature_slug: muc-trong-hop-dong-chan-pass
+# Ca đo sống ở tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs (tên ca bắt đầu «MT-<n> »). Lượt chấm chạy acceptance-verify.js THẬT qua tests/workflows/harness.mjs
+# với tác tử đóng hộp; carry-plan chạy plan() thật; thẻ chạy gate-card.js thật trên hồ sơ mã sinh trong thư mục tạm.
+# Mỗi ma trận viết trước (số ô = số assert), mỗi ca có đối chứng trên CÙNG fixture và ghim thông điệp. Chiều đỏ nằm
+# trong lịch sử: commit ca đứng trước commit vật. rang/chay.sh ghim dòng TAP «ok … - MT-<n> »; tên không khớp ca nào là ĐỎ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh MT-1
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - MT-1 …»: ma trận ba hàng viết trước (một mục vừa · một mục thấp · hai mục vừa+thấp, đã bác
+      bỏ, mọi lệnh xanh) → verdict PENDING-JUDGMENT; findings có mục dưới «## Trong hợp đồng» kèm «AC: AC-1»; result.report
+      (tác tử tổng hợp đóng hộp KHÔNG viết dòng ấy) có đúng một dòng khớp «còn N mục trong hợp đồng chưa định đoạt» với
+      N = 1, 1, 2. Đối chứng cùng fixture không mục → 0 dòng. Ca in «3/3 hàng». Chiều đỏ: trên gốc vòng ba hàng ra PASS.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh MT-2
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - MT-2 …»: ma trận bảy hàng viết trước (a không mục · b chỉ ngoài hợp đồng · c mục trong hợp
+      đồng mà refuter chết · d mục nặng · e lệnh đỏ + mục vừa · f mục chặn + mục vừa · g phân loại hỏng + mục vừa) →
+      PASS, PASS, PASS, REJECT, REJECT, BLOCKED, PENDING-JUDGMENT; verdict và mảng runLog của mỗi hàng trùng từng byte
+      với lần chạy cùng tác tử đóng hộp trên acceptance-verify.js lấy bằng git show <gốc vòng>. Ca in «7/7 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh MT-3
+    paths: [plugins/acceptance-gate/scripts/khong-can-nguoi.mjs, plugins/acceptance-gate/scripts/pre-merge-check.sh, tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - MT-3 …»: hồ sơ mã sinh (verified, T2, cửa veto đúng vết, báo cáo do bước tổng hợp đóng hộp
+      viết theo verdict MT-1) → khong-can-nguoi.mjs --write thoát 2, stderr chứa «verdict=PENDING-JUDGMENT», contract
+      vẫn verified; đối chứng cùng hồ sơ với verdict PASS → thoát 0. Ca chạy thêm tests/plugins/lan-v.test.mjs, mã 0.
+      git diff <gốc vòng> -- khong-can-nguoi.mjs pre-merge-check.sh rỗng.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh MT-4
+    paths: [plugins/acceptance-gate/scripts/gate-card.js, tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - MT-4 …»: ma trận ba hàng trạng thái (verified · machine-cleared · signed-off) trên cùng hồ sơ
+      mã sinh có hai mục «Trong hợp đồng»: hai hàng đầu, gate-card --extract có trong_hop_dong_vua dài 2 và HTML có
+      data-khoi="trong-hop-dong" với chuỗi ghim «trả lại để máy sửa» và «ghi giới hạn rồi ký», không chứa «chỉ lỗi mức
+      nặng»; hàng signed-off không có khối. Chiều đỏ: trên gốc vòng hàng machine-cleared không có khối.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh MT-5
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - MT-5 …»: run-log mã sinh (lượt 1 REJECT hai mục ngoài; lượt 2 BLOCKED có bang-dieu-kien, một
+      mục mới + hai mục mang từ lượt 1) → plan(round 2) mang đúng ba mục, mỗi tiêu đề một lần, fromRound {1,1,2}. Chiều
+      đỏ: trên gốc vòng plan(round 2) mang hai mục (bỏ mục mới).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh MT-6
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - MT-6 …»: ma trận ba hàng viết trước — (a) lượt 2 có BLOCKED rồi chạy lại, plan(round 3)
+      chỉ mang mục của lần cuối, không tiêu đề nào lặp; (b) lần cuối không bang-dieu-kien → mang của lần trước nó; (c)
+      sổ không dòng bang-dieu-kien → carriedFindings trùng từng phần tử với plan() của carry-plan.mjs ở gốc vòng. Ca in
+      «3/3 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh MT-7
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/feature-loop/scripts/carry-plan.mjs, plugins/acceptance-gate/scripts/khong-can-nguoi.mjs, tests/fixtures/muc-trong-hop-dong-chan-pass/**, tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - MT-7 …»: bốn ca thật từ tests/fixtures/muc-trong-hop-dong-chan-pass/ (chép nguyên văn dòng
+      finding/round-tally/bang-dieu-kien của onehub-inventory, mỗi tệp ghi nguồn + sha ở dòng đầu): nhap-excel v3, v11,
+      e2e-main-het-gio l1 → PENDING-JUDGMENT, và với mỗi ca, hồ sơ dựng trong thư mục tạm (verified, T2, cửa veto đúng
+      vết) mang result.report của chính lần dựng lại làm evidence-report.md → khong-can-nguoi.mjs --write thoát 2, stderr
+      chứa «verdict=PENDING-JUDGMENT»; ghi-cuoc-goi l2 → 15 mục mang sang. Cùng bốn ca trên mã ở gốc vòng → PASS, bộ
+      thông máy thoát 0 (ba lần), và 10 mục. Ca in «4/4 ca».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: judgment
+    inputs: [CHANGELOG.md, plugins/feature-loop/skills/feature-loop/SKILL.md, _acceptance/muc-trong-hop-dong-chan-pass/contract.md]
+    question: >
+      Đọc mục chưa phát hành của CHANGELOG.md và hai mục S4, GATE 2 của SKILL.md, đối chiếu AC-8 của contract.md: chữ
+      có nói đúng (1) mục trong hợp đồng mức vừa/thấp làm lượt chấm chờ người quyết thay vì PASS, (2) hai lối của người
+      ở Cổng Bằng chứng, (3) lần chạy lại cùng lượt mang mục của lần BLOCKED, (4) việc của kho tiêu thụ ở #44 — và không
+      còn câu nào nói mục vừa/thấp để PASS đi qua không?
+    expected: PASS khi đủ bốn ý và không câu nào trái; nêu câu trái nếu có.
+    evidence_required: [panel, rationale]

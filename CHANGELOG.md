@@ -11,6 +11,30 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## Chưa phát hành
+
+### Mục trong hợp đồng chưa định đoạt không còn để PASS đi qua (hồ sơ `muc-trong-hop-dong-chan-pass`, T2)
+
+- **Đổi gì:** lượt chấm còn **mục trong hợp đồng mức vừa hoặc thấp** (lỗi thật trên một tiêu chí đã duyệt, đã qua bác
+  bỏ) nay ra **`PENDING-JUDGMENT`** — chờ người quyết — thay vì `PASS`. Mục mức nặng vẫn `REJECT` như cũ; mọi lối phán
+  quyết khác (lệnh đỏ, mục chặn, phân loại hỏng, không mục) giữ nguyên từng byte. Báo cáo mang một dòng do máy chèn:
+  «còn N mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng». Vì bộ thông máy chỉ nhận `PASS`, hồ sơ như
+  thế không còn tự sang `machine-cleared`.
+- **Ở Cổng Bằng chứng:** thẻ in khối «Trong hợp đồng» (tên · tệp · AC) ở hồ sơ `verified` và cả `machine-cleared`, tiêu
+  đề nêu hai lối của người — **trả lại để máy sửa** · **ghi giới hạn rồi ký**. Câu cũ «chỉ lỗi mức nặng mới kéo phán quyết
+  về trả lại» đã bỏ. Hồ sơ có chữ ký người giữ thẻ như trước.
+- **Lần chạy lại không làm rơi mục:** lần chấm lại — cùng lượt sau `BLOCKED` hay lượt kế — mang mọi mục ngoài hợp đồng
+  của lần chấm gần nhất đã tới bước phân loại, kể cả mục mới của lần `BLOCKED`; lượt có hai lần chấm chỉ góp lần cuối;
+  lần chết sớm bị bỏ qua — cả ở lượt 1. Sổ đời cũ (không có dòng `bang-dieu-kien`) đọc theo lượt trước như cũ. Lượt bị chặn
+  vì hạ tầng mà chỉ còn mục trong hợp đồng mức vừa/thấp được thử lại cùng lượt, không đếm vào trần; máy không tự sửa
+  các mục ấy.
+- **Ai bị ảnh hưởng:** mọi kho. Đếm 14/12 trên nhánh chính: hồ sơ `PASS` còn mục trong hợp đồng — onehub-inventory 13/170,
+  crm 42/375, kho kit 53/281 — các vòng như thế từ nay dừng ở Cổng Bằng chứng; vòng đang chạy được ghim lại sau khi nâng có
+  thể đổi phán quyết dù vật không đổi. Hồ sơ đã ký không bị đánh giá lại.
+- **Kho tiêu thụ làm gì khi nhận:** không cần sửa hồ sơ. Kho có quy trình soát riêng mà chưa khai thì khai
+  `feature_loop.review_skill` trong `_acceptance/config.yaml` (ngả #44 ra khỏi kit theo quyết định của chủ kho 14/12;
+  onehub-inventory cần một dòng cấu hình).
+
 ## 3.8.0 — 12/12/2026
 
 Mốc F: đợt vá nhiều máy của gói Điều phối — tám hàng của đợt `dieu-phoi-nhieu-may-buoc-2-1112` (11–12/12), đã gộp vào nhánh
