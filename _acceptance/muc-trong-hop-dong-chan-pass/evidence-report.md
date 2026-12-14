@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 1b0d873ec66d678f9603abddcd7c9b2404b8a050
+verified_commit: a9573c6ad58d90fb5a1dd4c0f997f979c52e51e9
 human_signoff: Manh Phan 2026-12-14
 ci_run: 49290599865 2f3f1ed2087493ab764984391c44486a25b8e167
 ---
@@ -180,3 +180,7 @@ sha: 8887b5587c2923a6d4cf3821a832c0ae20482da6 · suites: 11 lệnh exit 0 · eva
 ### Re-pin lần 2 — 2026-12-14, do vòng luoi-sau-chu-ky-chan-oan sửa sau lượt chấm 1: cờ paths theo stale_scope, MT-3 neo lượt chấm cuối
 run_id: repin-20261214T190113Z-50939
 sha: 1b0d873ec66d678f9603abddcd7c9b2404b8a050 · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
+
+### Re-pin lần 3 — 2026-12-14, do vòng luoi-sau-chu-ky-chan-oan sửa sau Cổng Bằng chứng trả lại (LS-7)
+run_id: repin-20261214T214726Z-44019
+sha: a9573c6ad58d90fb5a1dd4c0f997f979c52e51e9 · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
