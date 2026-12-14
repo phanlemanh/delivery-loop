@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-  A["Đang cân nhắc cơ hội<br/>7 việc"] --> GD{"Cổng Đáng"}
+  A["Đang cân nhắc cơ hội<br/>8 việc"] --> GD{"Cổng Đáng"}
   GD --> B["Sắp mở vòng<br/>chưa có"]
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
@@ -29,6 +29,7 @@ flowchart TD
 - Lưới chạy sau chữ ký không chặn oan hồ sơ đã ký — chỉ đỏ khi vật hay thước của hồ sơ thật sự lệch, và khi chặn thì lời chặn chỉ đúng lối ra máy tự đi được (`luoi-sau-chu-ky-chan-oan`)
 - Mục trong hợp đồng chưa định đoạt, ở mọi mức, không để lượt chấm ghi PASS sạch và không để lối máy thông đi qua — kể cả mục của lần chạy bị chặn và lượt chấm chạy thiếu quy trình soát của kho (`muc-trong-hop-dong-chan-pass`)
 - Phát hiện của làn rà soát đến được người ký — thẻ Cổng 2 và luật xanh-sạch đọc cùng một nguồn, và đọc được đúng chữ in trên nút (`phat-hien-den-duoc-nguoi-ky`)
+- Bộ phát lịch chết giữa hai lần thức thì máy tự thấy và dựng lại một lần — không chờ giám sát tình cờ chạy tiep-tuc, không để luật bằng lời trong sổ của giám sát làm răng (`phat-lich-chet-co-nguoi-thay`)
 - Phép kiểm xanh-sạch đo theo vùng có cấu trúc, không quét trọn file (`phep-kiem-sach-do-theo-vung`)
 - Răng của hồ sơ mốc phát hành neo theo lúc hồ sơ ra đời, không theo số phiên bản ở cây — để hồ sơ mốc đã ký không đỏ giả ở mốc kế (`rang-moc-neo-theo-ho-so`)
 
