@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2e74c45d5882eddd27ae00b51c630f437555ea2e
+verified_commit: 53d4f5378f47afca5def38f53cbc1a86d15a0778
 human_signoff: Manh 2026-08-25
 ---
 
@@ -454,3 +454,7 @@ sha: d2e95357a2414e6c1873d23e755155042ff05425 · suites: 11 lệnh exit 0 · eva
 ### Re-pin lần 50 — 2026-11-14, do PR #502 khai mc11-ten-kho ở KHAC-BIET-DOC-CU (RT13); tệp ca moc-chien-dich đổi sau lần ghim
 run_id: repin-20261114T014916Z-72359
 sha: 2e74c45d5882eddd27ae00b51c630f437555ea2e · suites: 11 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng
+
+### Re-pin lần 51 — 2026-12-14, do khai miễn móc trước khi đẩy ở BO-DOC-KHAI-GACH (RT13, vòng luoi-sau-chu-ky-chan-oan)
+run_id: repin-20261214T154351Z-81839
+sha: 53d4f5378f47afca5def38f53cbc1a86d15a0778 · suites: 11 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng
