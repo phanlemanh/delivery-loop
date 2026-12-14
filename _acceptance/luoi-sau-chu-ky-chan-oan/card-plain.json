@@ -1,19 +1,62 @@
 {
   "feature_plain": "Sau khi anh đã ký, lưới của kit thôi chặn oan một hồ sơ mà sản phẩm không đổi — và khi buộc phải chặn, lời chặn chỉ đúng lối máy tự đi được.",
   "will_do": [
-    {"id": "AC-1", "p": "Sẽ cho đẩy hồ sơ đã ký vừa gộp nhánh chính, khi mọi thay đổi sau ký đến từ nhánh chính — gắn nhãn «chờ ghim lại»; CI vẫn chặn gộp tới khi ghim lại xong (ca NM8)."},
-    {"id": "AC-2", "p": "Sẽ giữ nguyên lời chặn như trước khi nhánh tự đổi sản phẩm sau ký, hay hồ sơ chưa ký."},
-    {"id": "AC-3", "p": "Sẽ thêm một dòng bảo tách «commit» và «đẩy» thành hai lệnh khi lệnh gộp hai việc bị chặn (ca NM7); lệnh đẩy đơn giữ chữ cũ."},
-    {"id": "AC-4", "p": "Sẽ để kho khai tên tệp ghi chép riêng của hồ sơ (ví dụ tệp đo vòng) — sửa tệp ấy không kéo hồ sơ đã ký vào chấm lại (ca hàng 1h); kho không khai thì không đổi gì."},
-    {"id": "AC-5", "p": "Sẽ vẫn chấm lại khi tệp ghi chép đi cùng một thay đổi sản phẩm, khi một phép đo đọc tệp ấy, khi PR tự thêm khoá — và bỏ có báo mọi tên khai sai dạng hay trùng tệp khuôn của kit."},
-    {"id": "AC-6", "p": "Sẽ đọc mọi mã tiêu chí trong một phép đo khai nhiều mã, nên tiêu chí xuyên lớp không bị báo thiếu oan (ca PR #219); «AC-1» vẫn không khớp «AC-16»."},
-    {"id": "AC-7", "p": "Sẽ cảnh báo ngay lúc chấm khi cách khai «tệp mà phép đo kiểm» sẽ làm CI coi mọi thay đổi là cũ sau khi ký (ca PR #217, hàng 14a)."},
-    {"id": "AC-8", "p": "Sẽ viết đúng bốn điều trên vào nhật ký thay đổi và hướng dẫn, không câu nào nói hồ sơ đã ký gộp được khi bằng chứng còn cũ."}
+    {
+      "id": "AC-1",
+      "p": "Sẽ cho đẩy hồ sơ đã ký vừa gộp nhánh chính, khi mọi thay đổi sau ký đến từ nhánh chính — gắn nhãn «chờ ghim lại»; CI vẫn chặn gộp tới khi ghim lại xong (ca NM8)."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ giữ nguyên lời chặn như trước khi nhánh tự đổi sản phẩm sau ký, hay hồ sơ chưa ký."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ thêm một dòng bảo tách «commit» và «đẩy» thành hai lệnh khi lệnh gộp hai việc bị chặn (ca NM7); lệnh đẩy đơn giữ chữ cũ."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ để kho khai tên tệp ghi chép riêng của hồ sơ (ví dụ tệp đo vòng) — sửa tệp ấy không kéo hồ sơ đã ký vào chấm lại (ca hàng 1h); kho không khai thì không đổi gì."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ vẫn chấm lại khi tệp ghi chép đi cùng một thay đổi sản phẩm, khi một phép đo đọc tệp ấy, khi PR tự thêm khoá — và bỏ có báo mọi tên khai sai dạng hay trùng tệp khuôn của kit."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ đọc mọi mã tiêu chí trong một phép đo khai nhiều mã, nên tiêu chí xuyên lớp không bị báo thiếu oan (ca PR #219); «AC-1» vẫn không khớp «AC-16»."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ cảnh báo ngay lúc chấm khi cách khai «tệp mà phép đo kiểm» sẽ làm CI coi mọi thay đổi là cũ sau khi ký (ca PR #217, hàng 14a)."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ viết đúng bốn điều trên vào nhật ký thay đổi và hướng dẫn, không câu nào nói hồ sơ đã ký gộp được khi bằng chứng còn cũ."
+    }
   ],
   "wont_do": [
-    {"id": "OOS-1", "p": "Sẽ KHÔNG nới chốt CI: hồ sơ đã ký mang bằng chứng cũ vẫn không gộp được tới khi ghim lại."},
-    {"id": "OOS-2", "p": "Sẽ KHÔNG làm hai nghiệm khác của ca NM8 (phép đo đọc CI thoát sớm; đổi nghi thức ghim lại)."},
-    {"id": "OOS-3", "p": "Sẽ KHÔNG sửa phép soát vùng của kho tiêu thụ, hàng đợi gộp, hay nghi thức ký kéo vòng CI."},
-    {"id": "OOS-4", "p": "Sẽ KHÔNG chặn lượt chấm khi khai sai dạng — chỉ cảnh báo."}
+    {
+      "id": "OOS-1",
+      "p": "Sẽ KHÔNG nới chốt CI: hồ sơ đã ký mang bằng chứng cũ vẫn không gộp được tới khi ghim lại."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Sẽ KHÔNG làm hai nghiệm khác của ca NM8 (phép đo đọc CI thoát sớm; đổi nghi thức ghim lại)."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Sẽ KHÔNG sửa phép soát vùng của kho tiêu thụ, hàng đợi gộp, hay nghi thức ký kéo vòng CI."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Sẽ KHÔNG chặn lượt chấm khi khai sai dạng — chỉ cảnh báo."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "E8",
+      "q": "Tài liệu phát hành có nói đúng bốn thay đổi, không hứa gộp khi bằng chứng cũ?",
+      "why": "Hội đồng đọc mục chưa phát hành và hướng dẫn, đề xuất ĐẠT: đủ bốn ý, không câu nào nói hồ sơ đã ký gộp được khi bằng chứng còn cũ."
+    }
   ]
 }
