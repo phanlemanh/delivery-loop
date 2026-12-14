@@ -706,7 +706,10 @@ async function hoSoBon(goi = GOI_LANH) {
 const bonCo = html => ({ c3: html.includes('data-khoi="trong-hop-dong"'), c2: html.includes(CO_C2), c6: html.includes(CO_C6), c7: html.includes(CO_C7) });
 async function kiemMotLan(goi = GOI_LANH) {
   const { kho, r } = await hoSoBon(goi);
-  const co = bonCo(chayThe(theTuLuot(kho, r), { gate: 2, goi }));
+  const html = chayThe(theTuLuot(kho, r), { gate: 2, goi });
+  // C3: khối «Trong hợp đồng» in cả khi có bảng (hồ sơ muc-trong-hop-dong-chan-pass AC-4) — «in hai lần» là cùng mục
+  // vừa ở hàng của bảng vừa ở khối.
+  const co = { ...bonCo(html), c3: bonCo(html).c3 && khoiBang(html).includes('lỗi v') };
   return Object.entries(co).filter(([, v]) => v).map(([k]) => `cờ ${k.toUpperCase()} in hai lần`);
 }
 test('XC-07 mot-lan', async () => { assert.deepEqual(await kiemMotLan(), []); });
@@ -746,7 +749,12 @@ async function khoiCuaO(ten, argsVa) { const r = await luotO(ten, { argsVa }); r
 test('XC-08 i43', async () => {
   const { r, k } = await khoiCuaO('muc-trong-vua-thap');
   assert.equal(r.verdict, 'PENDING-JUDGMENT');   // muc-trong-hop-dong-chan-pass: mục vừa/thấp trong hợp đồng chờ người quyết
-  assert.ok(k.includes('trong hợp đồng, mức vừa') && k.includes('trong hợp đồng, mức thấp'), k);
+  // muc-trong-hop-dong-chan-pass AC-4: mục trong hợp đồng mức vừa/thấp lên khối «Trong hợp đồng» (tên · tệp · AC · hai lối),
+  // hàng của bảng nhường chỗ để mục không in hai lần.
+  const html = chayThe(theTuLuot(khoS4(), r), { gate: 2 });
+  const c3 = (html.match(/<div data-khoi="trong-hop-dong">[\s\S]*?<!--\/trong-hop-dong-->/) || [''])[0];
+  assert.ok(c3.includes('ghi giới hạn rồi ký') && c3.includes('lỗi v') && c3.includes('lỗi t'), c3 || 'thẻ không có khối «Trong hợp đồng»');
+  assert.ok(!k.includes('trong hợp đồng, mức vừa') && !k.includes('trong hợp đồng, mức thấp'), k);
   assert.ok(!(await khoiCuaO('goc')).k.includes('trong hợp đồng'), 'không mục thì không hàng');
 });
 test('XC-08 i44', async () => {

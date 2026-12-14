@@ -79,6 +79,9 @@ function hoSo(result, status = 'verified') {
   const d = path.join(TMP, `ho-so-${dem}`), w = path.join(d, '_acceptance', 'demo');
   mkdirSync(w, { recursive: true });
   writeFileSync(path.join(w, 'contract.md'), `---\nschema_version: 1\nslug: demo\nrisk_tier: T2\nstatus: ${status}\nveto_state: mo\nveto_opened_at: 2026-12-14T09:00:00Z\n---\n\n## Criteria\n\n- **AC-1:** Given x, When y, Then z.\n`);
+  // Khứ hồi với bên viết: vòng chính append result.runLog vào run-log.jsonl TRƯỚC khi ghi báo cáo (SKILL «Mọi verdict»),
+  // nên hồ sơ dựng ở đây mang đúng sổ ấy — kể cả dòng `bang-dieu-kien` mọi lượt chấm mới đều ghi (lượt chấm 1).
+  writeFileSync(path.join(w, 'run-log.jsonl'), (result.runLog || []).map(l => (typeof l === 'string' ? l : JSON.stringify(l))).join('\n') + '\n');
   writeFileSync(path.join(w, 'evidence-report.md'), result.report);
   writeFileSync(path.join(w, 'review-findings.md'), result.findings);
   return d;
@@ -157,6 +160,7 @@ const KHOI_RE = /<div data-khoi="trong-hop-dong">[\s\S]*?<\/div><!--\/trong-hop-
 const { DA_THONG_CONG_2 } = require_(path.join(KIT, 'plugins/acceptance-gate/lib/workspace-record.cjs'));
 test('MT-4 the-in-muc', async () => {
   const kq = (await cham('moi', MT1[2].ds)).result;
+  assert.ok(kq.runLog.some(l => JSON.parse(l).kind === 'bang-dieu-kien'), 'lượt chấm mã sinh phải mang dòng bang-dieu-kien — ca đo đường hồ sơ thật');
   const MT4 = [
     { status: 'verified', co: true },
     { status: 'machine-cleared', co: true },
@@ -170,6 +174,8 @@ test('MT-4 the-in-muc', async () => {
       assert.equal((the(GOI.moi, d, true).trong_hop_dong_vua || []).length, 2, `${h.status}: --extract trong_hop_dong_vua`);
       assert.ok(k[0].includes('trả lại để máy sửa') && k[0].includes('ghi giới hạn rồi ký'), `${h.status}: tiêu đề không nêu hai lối`);
       assert.ok(!html.includes('chỉ lỗi mức nặng'), `${h.status}: còn câu «chỉ lỗi mức nặng»`);
+      for (const f of MT1[2].ds) assert.ok(k[0].includes(f.title) && k[0].includes(f.file) && k[0].includes('AC-1'), `${h.status}: khối thiếu tên · tệp · AC của «${f.title}»`);
+      assert.equal((html.match(/so chuoi tho/g) || []).length, 1, `${h.status}: mục in hai lần (bảng và khối)`);
     } else assert.ok(!k, `${h.status}: hồ sơ đã ký không được có khối`);
   }
   assert.ok(!the(GOI.goc, hoSo(kq, 'machine-cleared')).match(KHOI_RE), 'gốc vòng: machine-cleared đã có khối — ca không phân biệt');
@@ -200,6 +206,54 @@ test('MT-5 chay-lai-mang-muc-blocked', async () => {
   );
   assert.deepEqual(tom(await mang('moi', log, 2)), ['A@1', 'B@1', 'C@2']);
   assert.deepEqual(tom(await mang('goc', log, 2)), ['A@1', 'B@1'], 'gốc vòng phải bỏ mục mới C (chiều đỏ)');
+});
+
+// ── MT-5 (đường thật) ── s4-args sau một lượt 1 BLOCKED vì hạ tầng: lượt đánh số và mục ngoài hợp đồng mang sang ──
+// Lượt chấm 1 của hồ sơ này: carry-plan chỉ chạy khi có --carry-anchor (round ≥ 2), nên lần chạy lại lượt 1 bỏ mục; và
+// s4-args coi MỌI mục trong hợp đồng là «REJECT về bản chất», nên mục vừa/thấp đẩy sang lượt 2 và bị máy tự sửa.
+// Ma trận viết trước, chạy s4-args THẬT của cả hai bản trên một kho git mã sinh; mỗi hàng: [tên, sổ, cờ, kỳ vọng mới, kỳ vọng gốc].
+const NHAN_GOC = require_(path.join(GOI.moi, 'acceptance-gate', 'lib', 'nhan-canh-gay.cjs'));
+const TB = '2026-12-14T01:00:00Z';
+const tallyB = () => JSON.stringify({ ts: TB, round: 1, kind: 'round-tally', verdict: 'BLOCKED', expected: 1, returned: 0, blocked: 1 });
+const chetB = () => JSON.stringify({ ts: TB, round: 1, evalId: 'E1', kind: 'vang-mat', reason: `${NHAN_GOC.NGUON.deadReason} — khong co ket qua, khong duoc tinh la pass` });
+const bdkB = () => JSON.stringify({ ts: TB, round: 1, kind: 'bang-dieu-kien', hang: [] });
+const fB = (title, severity, inContract) => JSON.stringify({ ts: TB, round: 1, kind: 'finding', file: 'src/x.js', title, severity, source: 'review', inContract, acRef: inContract ? 'AC-1' : '', plain: 'p', proposal: inContract ? '' : 'known-limits', khongBacBo: !inContract });
+function khoS4(runLog) {
+  dem += 1;
+  const d = path.join(TMP, `kho-s4-${dem}`), w = path.join(d, '_acceptance', 'demo');
+  mkdirSync(w, { recursive: true });
+  const g = (...a) => execFileSync('git', ['-C', d, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  execFileSync('git', ['init', '-q', '-b', 'main', d]); g('config', 'user.email', 't@t.t'); g('config', 'user.name', 'T');
+  writeFileSync(path.join(d, '_acceptance', 'config.yaml'), 'schema_version: 1\nexecutors:\n  script:\n    cli: "echo x"\nfeature_loop:\n  suite_keys:\n    - executors.script.cli\n');
+  writeFileSync(path.join(w, 'contract.md'), '---\nschema_version: 1\nslug: demo\nrisk_tier: T2\nstatus: implemented\n---\n\n## Criteria\n\n- **AC-1:** Given a, When b, Then c.\n');
+  writeFileSync(path.join(w, 'evals.yaml'), 'schema_version: 1\nfeature_slug: demo\nevals:\n  - id: E1\n    criterion: AC-1\n    executor: script\n    cmd: config:executors.script.cli\n    expected: thuong\n');
+  writeFileSync(path.join(d, 'README.md'), 'demo\n');
+  g('add', '-A'); g('commit', '-qm', 'goc'); g('checkout', '-qb', 'vong');
+  writeFileSync(path.join(d, 'src-demo.js'), 'x\n');
+  writeFileSync(path.join(w, 'run-log.jsonl'), runLog.join('\n') + '\n');
+  g('add', '-A'); g('commit', '-qm', 'vat');
+  return d;
+}
+function s4(phia, d, co) {
+  const out = path.join(d, `args-${phia}.json`);
+  const r = spawnSync(process.execPath, [path.join(GOI[phia], 'feature-loop', 'scripts', 's4-args.mjs'), '--slug', 'demo', '--root', d,
+    '--ag-root', path.join(GOI[phia], 'acceptance-gate'), '--out', out, '--diff-base', 'main', ...co], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`s4-args ${phia} thoát ${r.status}: ${r.stderr.split('\n').filter(Boolean).slice(-2).join(' | ')}`);
+  const a = JSON.parse(readFileSync(out, 'utf8'));
+  return `lượt ${a.round} · mang ${(a.carriedFindings || []).map(f => f.title).join(',') || '—'}`;
+}
+const MT5S = [
+  ['chặn + mục trong hợp đồng mức vừa', [chetB(), fB('so chuoi tho', 'medium', true), tallyB(), bdkB()], ['--no-carry'], 'lượt 1 · mang —', 'lượt 2 · mang —'],
+  ['chặn + mục trong hợp đồng mức nặng (đối chứng)', [chetB(), fB('xoa truoc khi clone', 'high', true), tallyB(), bdkB()], ['--no-carry'], 'lượt 2 · mang —', 'lượt 2 · mang —'],
+  ['chặn có bảng + mục ngoài hợp đồng', [chetB(), fB('tai lieu lech', 'low', false), tallyB(), bdkB()], [], 'lượt 1 · mang tai lieu lech', 'lượt 1 · mang —'],
+  ['chặn sớm không bảng + mục ngoài (đối chứng)', [chetB(), fB('tai lieu lech', 'low', false), tallyB()], [], 'lượt 1 · mang —', 'lượt 1 · mang —'],
+];
+test('MT-5 s4-args-chay-lai-luot-1', () => {
+  for (const [ten, runLog, co, mongMoi, mongGoc] of MT5S) {
+    assert.equal(s4('moi', khoS4(runLog), co), mongMoi, `${ten}: bản mới`);
+    assert.equal(s4('goc', khoS4(runLog), co), mongGoc, `${ten}: gốc vòng`);
+  }
+  console.log(`# MT-5 s4-args ${MT5S.length}/${MT5S.length} hàng`);
 });
 
 // ── MT-6 ── chọn lần chấm: hai lần cùng lượt · lần chết sớm · sổ đời cũ ────────────────────────────────────────

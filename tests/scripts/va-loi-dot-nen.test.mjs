@@ -413,7 +413,8 @@ test('VN-09 ho-so-da-ky', () => {
     if (!DA_THONG_CONG_2.includes(st)) continue;
     n += 1;
     const x = theTrich(KIT, slug);
-    for (const k of KHOA_MOI) if (k in x) loi.push(`${slug} mang ${k}`);
+    // Hồ sơ máy đã thông in khối «Trong hợp đồng» (hồ sơ muc-trong-hop-dong-chan-pass AC-4): chỉ hồ sơ có chữ ký người giữ thẻ cũ.
+    for (const k of KHOA_MOI) if (k in x && !(k === 'trong_hop_dong_vua' && st === 'machine-cleared')) loi.push(`${slug} mang ${k}`);
     const coMangSang = /^\|\s*E\w+\s*\|[^|]*\|[^|]*\|\s*PASS\s*\((mang từ vòng \d+|carry-forward r\d+)\)\s*\|/im.test(readFileSync(path.join(A, slug, 'evidence-report.md'), 'utf8'));
     if (('mang_sang' in x) !== coMangSang) loi.push(`${slug} mang_sang lệch hàng bảng`);
   }
