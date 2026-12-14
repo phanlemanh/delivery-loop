@@ -2,7 +2,7 @@ schema_version: 1
 feature_slug: luoi-sau-chu-ky-chan-oan
 # Ca đo sống ở tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs (tên ca bắt đầu «LS-<n> »). Kho mẫu do mã sinh trong thư
 # mục tạm (remote trần làm origin); móc, lưới, s4-args và thẻ là bản THẬT của cây. «Trước vòng» = cùng tệp lấy bằng
-# `git archive 62dc825b18abccd31e7b75bf1995524ba54c5bae plugins/feature-loop/scripts plugins/acceptance-gate` (trọn thư
+# `git archive 62dc825b18abccd31e7b75bf1995524ba54c5bae plugins/feature-loop plugins/acceptance-gate` (trọn thư
 # mục, không danh sách tay). Mỗi ma trận viết trước (số ô = số assert), mỗi ca có đối chứng trên CÙNG kho mẫu và ghim
 # thông điệp. Chiều đỏ nằm trong lịch sử: commit ca đứng trước commit vật. rang/chay.sh ghim dòng TAP «ok … - LS-<n> ».
 evals:

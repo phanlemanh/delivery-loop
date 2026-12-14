@@ -151,7 +151,11 @@ test('MT-3 thong-may-tu-choi', async () => {
   assert.equal(statusCua(sach), 'machine-cleared');
   const lv = spawnSync(process.execPath, [path.join(KIT, 'tests', 'plugins', 'lan-v.test.mjs')], { encoding: 'utf8', cwd: KIT });
   assert.equal(lv.status, 0, `lan-v.test.mjs đỏ: ${lv.stdout.split('\n').filter(l => /FAIL/.test(l)).slice(0, 3).join(' | ')}`);
-  const diff = execFileSync('git', ['-C', KIT, 'diff', GOC, '--', 'plugins/acceptance-gate/scripts/khong-can-nguoi.mjs', 'plugins/acceptance-gate/scripts/pre-merge-check.sh'], { encoding: 'utf8' });
+  // «Không bản nào bị sửa» là lời của VÒNG này: so gốc vòng với commit lượt chấm của nó (`verified_commit`), không với
+  // cây đang chạy — vòng sau đổi lưới theo thiết kế của chính nó (hồ sơ luoi-sau-chu-ky-chan-oan) thì ca này không đỏ.
+  const vc = (readFileSync(path.join(KIT, '_acceptance', SLUG, 'evidence-report.md'), 'utf8').match(/^verified_commit:\s*([0-9a-f]{40})\s*$/m) || [])[1];
+  assert.ok(vc, 'không đọc được verified_commit của hồ sơ');
+  const diff = execFileSync('git', ['-C', KIT, 'diff', GOC, vc, '--', 'plugins/acceptance-gate/scripts/khong-can-nguoi.mjs', 'plugins/acceptance-gate/scripts/pre-merge-check.sh'], { encoding: 'utf8' });
   assert.equal(diff, '', 'bộ thông máy hay lưới trước-gộp đã bị sửa');
 });
 

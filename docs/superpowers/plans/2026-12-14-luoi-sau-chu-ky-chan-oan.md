@@ -4,7 +4,7 @@ Hồ sơ: `_acceptance/luoi-sau-chu-ky-chan-oan/` (Cổng Phạm vi duyệt 14/1
 Thứ tự TDD: task 1 commit các ca trước (đỏ trên mã gốc vòng `62dc825b`), rồi từng task vật làm xanh ca của nó. Chạy
 tuần tự trong phiên chính: task 3 và 4 cùng sửa `pre-merge-check.sh`, nên không task nào `independent: true`.
 
-| Người dùng thấy gì khác | Đụng đâu | Phục vụ tiêu chí |
+| Điều người dùng thấy mới | Đụng đâu | Phục vụ tiêu chí |
 |---|---|---|
 | Có ca đo đỏ cho sáu ca thật trước khi sửa (chiều đỏ trong lịch sử) | `tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs` | AC-1…AC-7 (ca LS-1…LS-7) |
 | Hồ sơ đã ký vừa gộp nhánh chính đẩy được, kèm nhãn «chờ ghim lại»; lệnh commit-và-đẩy bị chặn có thêm dòng bảo tách lệnh | `truoc-khi-day.mjs` | AC-1, AC-2 (móc, đối chứng), AC-3 (tách lệnh) |

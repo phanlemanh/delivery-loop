@@ -181,6 +181,7 @@ dieu-phoi/scripts/phat-lich.mjs lõi-dieu-phoi-chuyển-nguyên-từ-crm-đọc-
 tests/dieu-phoi/loi/phat-lich.test.mjs fixture-ca-lõi-dieu-phoi-mang-status-không-rẽ-nhánh-theo-status-của-hồ-sơ-này
 tests/dieu-phoi/mo-dot.test.mjs io-giả-của-bộ-phát-lịch-dieu-phoi-trả-status-hồ-sơ-trên-nhánh-chính-không-rẽ-nhánh-theo-status-của-hồ-sơ-này
 tests/scripts/chi-tep-vat-keo-xet-lai.test.mjs fixture-code-sinh-mang-status-hồ-sơ-cũ-để-luật-bằng-chứng-cũ-xét-ca-không-rẽ-nhánh-theo-status
+plugins/feature-loop/scripts/truoc-khi-day.mjs bảng-lớp-của-móc-trước-khi-đẩy-tha-lần-đẩy-của-hồ-sơ-đã-ký-chờ-ghim-lại-không-xếp-ô-bảng-trạng-thái-ca-LS-1-của-luoi-sau-chu-ky-chan-oan
 BO-DOC-KHAI-GACH>>> -->
 
 
