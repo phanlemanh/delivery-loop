@@ -1,0 +1,102 @@
+schema_version: 1
+feature_slug: luoi-sau-chu-ky-chan-oan
+# Ca đo sống ở tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs (tên ca bắt đầu «LS-<n> »). Kho mẫu do mã sinh trong thư
+# mục tạm (remote trần làm origin); móc, lưới, s4-args và thẻ là bản THẬT của cây. «Trước vòng» = cùng tệp lấy bằng
+# `git archive 62dc825b18abccd31e7b75bf1995524ba54c5bae plugins/feature-loop/scripts plugins/acceptance-gate` (trọn thư
+# mục, không danh sách tay). Mỗi ma trận viết trước (số ô = số assert), mỗi ca có đối chứng trên CÙNG kho mẫu và ghim
+# thông điệp. Chiều đỏ nằm trong lịch sử: commit ca đứng trước commit vật. rang/chay.sh ghim dòng TAP «ok … - LS-<n> ».
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/luoi-sau-chu-ky-chan-oan/rang/chay.sh LS-1
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, plugins/feature-loop/scripts/pr-san-sang.mjs, plugins/acceptance-gate/scripts/pre-merge-check.sh, plugins/acceptance-gate/lib/**, tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - LS-1 …»: kho mẫu ca NM8 (hồ sơ đã ký, nhánh gộp main sau verified_commit, main đổi src/a.ts) →
+      móc mới thoát 0, chữ chứa «[da-ky-cho-ghim-lai]» và «ghim lại»; móc trước vòng trên CÙNG kho thoát 2 (chiều đỏ); lưới
+      trên cây gộp CI dựng thoát ≠ 0 với dòng «VIOLATION [<hồ sơ>]: evidence is stale».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/luoi-sau-chu-ky-chan-oan/rang/chay.sh LS-2
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, plugins/feature-loop/scripts/pr-san-sang.mjs, plugins/acceptance-gate/scripts/pre-merge-check.sh, plugins/acceptance-gate/lib/**, tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - LS-2 …»: ma trận ba hàng viết trước — (a) như LS-1 cộng nhánh tự đổi src/b.ts sau ký, (b) hồ sơ
+      verified chưa ký cùng gộp main, (c) không gộp main, nhánh tự đổi vật sau ký — móc mới và móc trước vòng cho cùng mã
+      thoát và cùng đầu ra từng byte (sau khi gỡ đường thư mục tạm); (a)(c) mã 2. Ca in «3/3 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/luoi-sau-chu-ky-chan-oan/rang/chay.sh LS-3
+    paths: [plugins/feature-loop/scripts/truoc-khi-day.mjs, plugins/feature-loop/scripts/pr-san-sang.mjs, plugins/acceptance-gate/scripts/pre-merge-check.sh, plugins/acceptance-gate/lib/**, tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - LS-3 …»: kho mẫu có một vi phạm tránh được; lệnh «git commit -m x && git push origin HEAD» →
+      móc mới thoát 2, stderr = stderr móc trước vòng + đúng một dòng cuối chứa «tách» và «hai lệnh»; lệnh «git push origin
+      HEAD» → stderr trùng từng byte móc trước vòng; kho sạch với lệnh commit-và-đẩy → móc thoát 0, không dòng «tách».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/luoi-sau-chu-ky-chan-oan/rang/chay.sh LS-4
+    paths: [plugins/acceptance-gate/lib/**, plugins/acceptance-gate/scripts/pre-merge-check.sh, tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - LS-4 …»: kho mẫu ca 1h (hồ sơ đã ký, PR chỉ đổi _acceptance/<hồ sơ>/so-do-vong.json, main đổi vật
+      sau verified_commit) — khai khoá → lưới mới không dòng «evidence is stale» của hồ sơ, có NOTE «sửa tệp chữ» chứa
+      «so-do-vong.json»; lưới trước vòng trên cùng kho khai khoá → có «evidence is stale» (chiều đỏ); không khai khoá → lưới
+      mới và lưới trước vòng cùng mã thoát, cùng đầu ra từng byte. Khoá khai dạng danh sách khối («- so-do-vong.json») cho
+      cùng kết quả như dạng «[so-do-vong.json]».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/luoi-sau-chu-ky-chan-oan/rang/chay.sh LS-5
+    paths: [plugins/acceptance-gate/lib/**, plugins/acceptance-gate/scripts/pre-merge-check.sh, tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - LS-5 …»: ma trận viết trước — (a) PR đổi so-do-vong.json + src/a.ts, (b) paths của E1 phủ
+      so-do-vong.json, (d) PR vừa THÊM khoá vào config.yaml vừa đổi so-do-vong.json (khoá đọc ở nhánh chính, không ở đỉnh
+      PR) → lưới có «evidence is stale» như kho không khai; (c) mỗi tên của khối marker TEP-KHUON-VAT (rút bằng mã từ
+      evidence-core.cjs, không chép tay) cộng «rang/x.json» và «*.json» khai vào khoá, PR chỉ đổi đúng tệp ấy → có
+      «evidence is stale» và một dòng NOTE gọi đúng tên mục bị bỏ; cùng khoá với PR chỉ đổi so-do-vong.json → không
+      «evidence is stale». Mutant: bản sao evidence-core.cjs gỡ «run-log.jsonl» khỏi khối → ô (c) của tên ấy đỏ. Ca in
+      «N/N hàng» với N = 4 + số tên của khối.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/luoi-sau-chu-ky-chan-oan/rang/chay.sh LS-6
+    paths: [plugins/acceptance-gate/scripts/pre-merge-check.sh, plugins/acceptance-gate/lib/**, tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - LS-6 …»: ma trận sáu ô viết trước (AC-1, AC-2, AC-3 → phủ AC-3 · [AC-1, AC-3] → phủ AC-3 · AC-7
+      (ghi sổ phía sau) → phủ AC-7 · AC-16 → không phủ AC-1 · AC-2, AC-16 → không phủ AC-1 · AC-1, AC-16 → phủ AC-1 và
+      AC-16), mỗi ô một hồ sơ mã sinh chạy lưới thật: ô phủ 0 dòng «is tagged (cross-layer) but no eval», ô không phủ đúng
+      một dòng ấy cho đúng mã. Lưới trước vòng ở ô đầu có dòng ấy (chiều đỏ). Ca in «6/6 ô».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/luoi-sau-chu-ky-chan-oan/rang/chay.sh LS-7
+    paths: [plugins/acceptance-gate/lib/**, plugins/feature-loop/scripts/s4-args.mjs, plugins/acceptance-gate/scripts/gate-card.js, tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - LS-7 …»: ma trận sinh bằng mã, một hồ sơ một ô — mục paths gạch chéo cuối ("src/x/", ca 14a),
+      «./src/a.ts», mục có khoảng trắng, glob khớp thư mục («src/*»), eval judgment không paths (ca #217 E6), eval
+      ui-check không paths, eval judgment không paths mà tự khai not-run, và ô lành. Với MỖI ô gọi staleByPaths thật (cây
+      git của hồ sơ) rồi assert: s4-args in dòng cảnh báo gọi tên eval + mục KHI VÀ CHỈ KHI staleByPaths trả apply:false
+      với lý do bắt đầu «dang-khai-la» hoặc «eval-ngoai-may-thieu-paths»; thẻ Cổng Bằng chứng (gate-card.js) có cờ vàng
+      đúng các ô ấy. Số ô = số assert. s4-args trước vòng không dòng nào ở ô gạch chéo cuối (chiều đỏ). Ô lành: tệp args
+      mới và trước vòng trùng từng byte sau khi gỡ invokedAt/đường tạm.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: judgment
+    inputs: [CHANGELOG.md, GUIDE.md, _acceptance/luoi-sau-chu-ky-chan-oan/contract.md]
+    paths: [CHANGELOG.md, GUIDE.md]
+    question: >
+      Đọc mục chưa phát hành của CHANGELOG.md và các mục của GUIDE.md nói về móc trước khi đẩy, tệp chữ của hồ sơ và luật
+      cross-layer, đối chiếu AC-8 của contract.md: chữ có nói đúng (1) lớp «đã ký, chờ ghim lại» của móc với điều kiện mọi
+      tệp cũ đến từ nhánh chính, và CI vẫn chặn tới khi ghim lại, (2) dòng gợi ý tách commit và đẩy, (3) khoá tep_chu_ho_so
+      — dạng mục, mục bị bỏ có NOTE, kho không khai thì không đổi, (4) luật cross-layer đọc mọi mã trong criterion — và
+      không câu nào nói hồ sơ đã ký gộp được khi bằng chứng còn cũ không?
+    expected: PASS khi đủ bốn ý và không câu nào trái; nêu câu trái nếu có.
+    evidence_required: [panel, rationale]
