@@ -13,6 +13,31 @@
 
 ## Chưa phát hành
 
+### Lưới sau chữ ký không chặn oan (hồ sơ `luoi-sau-chu-ky-chan-oan`, T3)
+
+- **Đổi gì:** bốn chỗ sau chữ ký mà một lưới của kit chặn hay để lọt một thứ khi vật của hồ sơ không đổi.
+  - **Móc trước khi đẩy nhận lớp «đã ký, chờ ghim lại».** Hồ sơ đã ký vừa gộp nhánh chính không còn bị chặn đẩy — với điều
+    kiện mọi tệp bằng chứng cũ có nội dung ở cây gộp trùng đỉnh nhánh chính (nhánh không tự đổi vật nào sau ký). Móc in
+    khối dưới «dở theo thiết kế» với nhãn `[da-ky-cho-ghim-lai]` và lối ra: ghim lại hồ sơ rồi đẩy commit ghim lại. **CI
+    vẫn chặn gộp** với cùng dòng bằng chứng cũ tới khi ghim lại xong. Nhánh tự đổi vật sau ký, hay hồ sơ chưa ký: như trước.
+  - **Lệnh commit và đẩy viết một dòng** bị móc chặn thì lời chặn thêm một dòng bảo tách thành hai lệnh (móc xét cây
+    TRƯỚC commit). Lệnh đẩy đơn: chữ như trước từng byte.
+  - **Khoá mới `tep_chu_ho_so`** (cấp gốc `_acceptance/config.yaml`): tên tệp chữ riêng của kho ở gốc thư mục hồ sơ —
+    PR chỉ đổi chúng không kéo hồ sơ đã ký vào xét bằng chứng cũ. Mục phải là tên tệp trơn, không trùng tệp khuôn vật của
+    kit; mục sai bị bỏ kèm một dòng NOTE gọi tên. Lưới đọc khoá ở nhánh chính; eval có `paths` phủ tệp thì tệp vẫn là vật.
+    **Kho không khai: không đổi byte nào.**
+  - **Luật cross-layer đọc mọi mã** trong `criterion` dạng danh sách, không chỉ mã đứng đầu (ca PR #219); `AC-1` vẫn
+    không khớp `AC-16`.
+  - Ở kho khai `risk_tiers.stale_scope: paths`, lượt chấm (`s4-args`) và thẻ Cổng Bằng chứng **cảnh báo** khai `paths`
+    làm CI sau ký coi mọi vật đổi là cũ — mục sai dạng, hay eval `judgment`/`ui-check` thiếu `paths` mà không tự khai
+    `not-run` (ca 14a, PR #217). Không chặn. Kho để mặc định không chạy bộ lọc này nên không thấy cảnh báo.
+- **Ai bị ảnh hưởng:** kho bật `feature_loop.pre_push_premerge` (móc). Kho có eval `backend-effect` khai `criterion` dạng
+  danh sách: một dòng VIOLATION giả có thể biến mất; không hồ sơ nào thêm dòng đỏ. Khoá `tep_chu_ho_so` chỉ đổi hành vi ở
+  kho khai nó. Kho khai `stale_scope: paths` mà có eval thiếu `paths` hay mục sai dạng: thêm một dòng cảnh báo ở lượt
+  chấm và một cờ vàng trên thẻ.
+- **Kho tiêu thụ làm gì khi nhận:** không cần làm gì. Kho ghi tệp đo riêng vào hồ sơ đã ký (onehub-inventory:
+  `so-do-vong.json`) thêm một dòng `tep_chu_ho_so: [so-do-vong.json]`.
+
 ### Mục trong hợp đồng chưa định đoạt không còn để PASS đi qua (hồ sơ `muc-trong-hop-dong-chan-pass`, T2)
 
 - **Đổi gì:** lượt chấm còn **mục trong hợp đồng mức vừa hoặc thấp** (lỗi thật trên một tiêu chí đã duyệt, đã qua bác

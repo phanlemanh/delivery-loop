@@ -91,3 +91,13 @@ Chưa dựng.
 - Không đổi cách xếp mức nặng/vừa/thấp của làn tìm lỗi — ô này chỉ đổi việc mục đã xếp có chặn PASS hay không.
 - Không bật `feature_loop.review_skill` thay kho — khai hay không là quyết định của từng kho tiêu thụ.
 - Không sửa bên đọc của thẻ ngoài khối trong hợp đồng — phần còn lại thuộc ô `phat-hien-den-duoc-nguoi-ky`.
+
+## Hạt giống ghi sau vòng
+
+Ghi 14/12, ngoài phạm vi vòng — bài học tổng kết; trích ở đây chứ không ở hợp đồng đã ký, để PR ghi chúng không kéo
+hồ sơ vào xét bằng chứng cũ:
+
+- đường nền gọi đỏ của vòng là đỏ sẵn → `docs/plans/2026-12-14-hat-giong-duong-nen-goi-do-cua-vong-la-do-san.md`
+- một mảnh CI đỏ làm đỏ cả ba khoá mjs → `docs/plans/2026-12-14-hat-giong-doc-ci-mot-manh-do-ca-ba-khoa.md`
+- tệp args lượt chấm tính là vật (Ngoài-1) → `docs/plans/2026-12-14-hat-giong-tep-args-luot-cham-tinh-la-vat.md`
+- lệnh ký không nhắc hợp đồng trích hạt giống → `docs/plans/2026-12-14-hat-giong-lenh-ky-nhac-hop-dong-trich-hat-giong.md`

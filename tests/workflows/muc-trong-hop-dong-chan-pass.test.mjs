@@ -151,7 +151,14 @@ test('MT-3 thong-may-tu-choi', async () => {
   assert.equal(statusCua(sach), 'machine-cleared');
   const lv = spawnSync(process.execPath, [path.join(KIT, 'tests', 'plugins', 'lan-v.test.mjs')], { encoding: 'utf8', cwd: KIT });
   assert.equal(lv.status, 0, `lan-v.test.mjs đỏ: ${lv.stdout.split('\n').filter(l => /FAIL/.test(l)).slice(0, 3).join(' | ')}`);
-  const diff = execFileSync('git', ['-C', KIT, 'diff', GOC, '--', 'plugins/acceptance-gate/scripts/khong-can-nguoi.mjs', 'plugins/acceptance-gate/scripts/pre-merge-check.sh'], { encoding: 'utf8' });
+  // «Không bản nào bị sửa» là lời của VÒNG này: so gốc vòng với commit lượt chấm CUỐI của nó — sha của dòng
+  // `round-tally` cuối trong run-log — không với cây đang chạy (vòng sau đổi lưới theo thiết kế của chính nó, hồ sơ
+  // luoi-sau-chu-ky-chan-oan) và không với `verified_commit` (lượt ghim lại dời nó lên commit của vòng sau).
+  const vc = readFileSync(path.join(KIT, '_acceptance', SLUG, 'run-log.jsonl'), 'utf8').split('\n')
+    .map(l => { try { return JSON.parse(l); } catch { return null; } })
+    .filter(j => j && j.kind === 'round-tally' && /^[0-9a-f]{40}$/.test(j.sha || '')).map(j => j.sha).pop();
+  assert.ok(vc, 'không đọc được sha lượt chấm cuối (dòng round-tally) của hồ sơ');
+  const diff = execFileSync('git', ['-C', KIT, 'diff', GOC, vc, '--', 'plugins/acceptance-gate/scripts/khong-can-nguoi.mjs', 'plugins/acceptance-gate/scripts/pre-merge-check.sh'], { encoding: 'utf8' });
   assert.equal(diff, '', 'bộ thông máy hay lưới trước-gộp đã bị sửa');
 });
 

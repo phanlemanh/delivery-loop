@@ -371,7 +371,9 @@ ca('TK5', (ok) => {
   git(k, 'push', '-q', 'origin', 'main');
   git(k, 'checkout', '-q', 'viec');
   const m = moc(k);
-  const tuMoc = new Set(dauViolation(m.err));
+  // Hồ sơ luoi-sau-chu-ky-chan-oan: ca này là NM8 — móc nay cho đi với nhãn [da-ky-cho-ghim-lai], dòng nằm ở thông điệp đi.
+  // Gỡ nhãn lớp rồi so: ý đo (tập dòng của móc = tập dòng CI) không đổi.
+  const tuMoc = new Set(dauViolation(m.chu.replace(/^(\s*)\[[\w-]+\] (?=VIOLATION \[)/gm, '$1')));
   git(k, 'fetch', '-q', 'origin');
   const { d, base } = cayGop(k);
   const ci = new Set([...dauViolation(chayLuoi(d, base).stdout), ...dauViolation(chayLuoi(d, base, ['--base', base], {}).stdout)]);

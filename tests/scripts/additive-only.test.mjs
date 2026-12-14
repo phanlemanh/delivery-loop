@@ -255,7 +255,15 @@ const ALLOWED_REMOVALS = [
   // tệp git của bản đang kiểm (`cay`) — bộ lọc đóng mặc định chỉ lọc khi chứng được mọi mục trên
   // cây. SỬA MỘT LỜI GỌI HÀM thêm đối số (tiền lệ checkRepinEvals ở trên), không nới luật nào: thiếu
   // cây thì lib trả thieu-cay và lưới giữ luật cũ. Miễn trừ ĐÍCH DANH dòng gọi cũ.
-  `          process.stdout.write(JSON.stringify(l.staleByPaths(files,ev,{prefix:process.argv[3]})));' "$CHU_KY_LIB" "$dir/evals.yaml" "$_sbp_pre" 2>"$_sbp_ef")"; then`,
+  `          process.stdout.write(JSON.stringify(l.staleByPaths(files,ev,{prefix:process.argv[3]})));' "$CHU_KY_LIB" "$dir/evals.yaml" "$_sbp_pre" 2>"$_sbp_ef")"; then`,  // Hồ sơ luoi-sau-chu-ky-chan-oan (14/12/2026), hai chỗ không có đường «chỉ thêm»:
+  // (1) lời gọi phanTepHoSo nhận thêm danh sách tệp chữ kho khai (`tep_chu_ho_so`, đọc ở nhánh chính) — SỬA MỘT LỜI
+  // GỌI HÀM thêm đối số (tiền lệ checkRepinEvals, staleByPaths ở trên); kho không khai thì đối số rỗng và kết cục như
+  // trước từng byte (ca LS-4 hàng «không khai»). Hai dòng vì lời gọi cũ trải hai dòng.
+  // (2) hàm flush của luật cross-layer in MỌI mã trong `criterion` dạng danh sách thay vì nguyên chuỗi — luật không nới:
+  // một mã khớp vẫn ghép đôi như trước, biên không-số giữ nguyên (ca LS-6, sáu ô + chiều đỏ trên bản trước vòng).
+  `    const r=l.phanTepHoSo(files,process.argv[2],ev,{prefix:process.argv[4]});`,
+  `    process.stdout.write(r.vat.length||!r.chu.length?"VAT":"CHU="+r.chu.join(", "));' "$CHU_KY_LIB" "$1" "$2" "$_tv_pre" 2>/dev/null)" || return 0`,
+  `        function flush() { if (lay=="backend-effect" && crit!="") print crit }`,
 ];
 // Hai dòng mà lần dọn nhà tự đổi chữ (hồ sơ phan-du-bo-cuc-moi-vong-bon, AC-2; chủ kho chọn ở Hỏi-2) — NGUYÊN VĂN ở bản
 // gốc phẳng. Chỉ được tha khi so QUA lần dọn nhà (bản gốc phẳng, cây đang đứng ở bố cục mới); ở cây phẳng, và ở kho mới khi

@@ -591,12 +591,35 @@ function staleByPaths(staleFiles, evalsText, opts = {}) {
 // <<<TEP-CHU-HO-SO
 const TEP_CHU_HO_SO = ['opportunity.md', 'decisions.jsonl'];
 // TEP-CHU-HO-SO>>>
+// Kho được khai thêm tệp chữ của riêng nó (khoá cấp gốc `tep_chu_ho_so`, hồ sơ luoi-sau-chu-ky-chan-oan): tệp đo, tệp ghi
+// chép mà kho tự ghi vào hồ sơ đã ký. Mỗi mục là MỘT tên tệp trơn ở gốc thư mục hồ sơ — không `/`, không glob — và không
+// được là tệp khuôn vật của kit (danh sách dưới, nguồn duy nhất; ca LS-5 rút tên từ khối này). Mục sai bị bỏ: tệp mang
+// tên ấy vẫn là vật, và lưới in một dòng NOTE gọi tên nó. Kho không khai → không đổi gì.
+// <<<TEP-KHUON-VAT
+const TEP_KHUON_VAT = ['contract.md', 'evals.yaml', 'evidence-report.md', 'run-log.jsonl', 'review-findings.md', 'design.md', 'gap-probe.md'];
+// TEP-KHUON-VAT>>>
+const laTepChuKho = (v) => /^[\w.-]+$/.test(v) && !/^\.+$/.test(v) && !TEP_KHUON_VAT.includes(v);
+// → { ten: [mục có hiệu lực], bo: [mục bị bỏ] } theo thứ tự khai. Bên gọi truyền config.yaml ở NHÁNH CHÍNH: một PR không
+// tự miễn mình bằng cách thêm khoá cùng lúc.
+function tepChuKhoKhai(configText) {
+  const ten = [], bo = [];
+  if (configText == null) return { ten, bo };
+  let ds;
+  try { ds = resolveConfigList(String(configText), 'tep_chu_ho_so'); } catch (_) { return { ten, bo }; }
+  for (const m of ds) {
+    const v = String(m == null ? '' : m).trim();
+    if (!v) continue;
+    (laTepChuKho(v) ? ten : bo).push(v);
+  }
+  return { ten, bo };
+}
 // Phân các tệp PR đổi của MỘT hồ sơ thành vật / chữ. Tệp chữ mà `paths` của một eval trong evals.yaml phủ
 // (glob, đúng tên, hay thư mục) là vật — eval đó đo nó. Trường `paths` của eval nào không đọc được (cờ của
 // evalListsOf) → không chứng được tệp chữ nằm ngoài thước → mọi tệp là vật. Tệp không thuộc hồ sơ bị bỏ.
 // `files` là đường git in (tương đối gốc git, có thể trong ngoặc); `prefix` = rev-parse --show-prefix.
 function phanTepHoSo(files, slug, evalsText, opts = {}) {
   const pre = opts.prefix || '';
+  const tepChu = TEP_CHU_HO_SO.concat((Array.isArray(opts.tepChuKho) ? opts.tepChuKho : []).filter(laTepChuKho));
   const goc = `_acceptance/${slug}/`;
   const globs = [];
   let docDuoc = true;
@@ -640,7 +663,7 @@ function phanTepHoSo(files, slug, evalsText, opts = {}) {
     if (ngoaiHoSo && phu(rel)) { vat.push(rel); continue; }
     if (i < 0) continue;
     const trong = rel.slice(i + goc.length);
-    if (docDuoc && TEP_CHU_HO_SO.includes(trong) && !phu(rel.slice(i))) chu.push(trong);
+    if (docDuoc && tepChu.includes(trong) && !phu(rel.slice(i))) chu.push(trong);
     else vat.push(trong);
   }
   return { vat, chu };
@@ -1585,6 +1608,8 @@ module.exports = {
   staleByPaths,
   phanTepHoSo,
   TEP_CHU_HO_SO,
+  TEP_KHUON_VAT,
+  tepChuKhoKhai,
   dungCayPaths,
   phanLoaiMucPaths,
   PATHS_LY_DO,

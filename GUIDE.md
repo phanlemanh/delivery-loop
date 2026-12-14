@@ -1748,6 +1748,36 @@ flowchart LR
 | Backstop T1 (`--base`): đổi `t3_paths`/file non-T1 mà PR không có `_acceptance/` | |
 | config.yaml có tab / indent lẻ | |
 
+**Sau chữ ký — lưới không chặn oan** (hồ sơ `luoi-sau-chu-ky-chan-oan`). Bốn luật, mỗi luật kèm đối chứng: vật đổi thật
+sau chữ ký thì vẫn chặn như trước.
+
+- **Móc trước khi đẩy — lớp «đã ký, chờ ghim lại»** (`[da-ky-cho-ghim-lai]`). Hồ sơ đã ký (`signed-off` hay
+  `machine-cleared`) vừa gộp nhánh chính thì lưới in «bằng chứng cũ» vì tệp nhánh chính mang vào. Móc cho lần đẩy này đi,
+  in khối dưới «dở theo thiết kế» kèm dòng lối ra, **chỉ khi** mọi tệp cũ (dòng lưới in và danh sách bộ xét của móc) có
+  nội dung ở cây gộp trùng đỉnh nhánh chính — nhánh không tự đổi vật nào sau ký. Một tệp nhánh tự đổi, hay không đọc được
+  danh sách → chặn như trước. **CI vẫn chặn gộp** với cùng dòng «bằng chứng cũ» tới khi ghim lại xong: móc chỉ thôi chặn
+  lần đẩy mà lối ra (ghim lại, cần CI chạy trên chính commit ấy) cần tới.
+- **Lệnh commit và đẩy một dòng.** Móc chạy TRƯỚC lệnh, nên `git commit … && git push` bị xét trên cây chưa có commit sắp
+  tạo. Khi móc chặn một lệnh như thế, lời chặn thêm đúng một dòng cuối: tách thành hai lệnh (commit, rồi đẩy). Lệnh đẩy đơn
+  và lần đi: chữ như trước từng byte.
+- **Tệp chữ do kho khai — khoá `tep_chu_ho_so`.** Ngoài `opportunity.md` và `decisions.jsonl`, kho khai được tệp chữ riêng
+  của mình ở gốc thư mục hồ sơ (tệp đo, tệp ghi chép): `tep_chu_ho_so: [so-do-vong.json]` (hay danh sách khối `- tên`).
+  PR chỉ đổi những tệp ấy thì hồ sơ không bị xét bằng chứng cũ — lưới in `NOTE [<hồ sơ>]: sửa tệp chữ …`. Mỗi mục phải là
+  một tên tệp trơn — không `/`, không glob — và không trùng tệp khuôn vật của kit (khối `TEP-KHUON-VAT` của
+  `lib/evidence-core.cjs`: `contract.md`, `evals.yaml`, `evidence-report.md`, `run-log.jsonl`, …). Mục sai bị bỏ — tệp
+  mang tên ấy vẫn là vật — và lưới in một dòng `NOTE: tep_chu_ho_so bỏ mục sai dạng — …` gọi tên nó. Lưới đọc khoá ở
+  **nhánh chính**, không ở đỉnh PR: PR vừa thêm khoá vừa đổi tệp vẫn bị xét. Eval có `paths` phủ tệp thì tệp là vật. PR
+  đổi tệp chữ cùng một tệp vật vẫn bị xét. Kho không khai khoá: lưới chạy như trước từng byte.
+- **Luật cross-layer đọc mọi mã trong `criterion`.** Eval `layer: backend-effect` khai `criterion` là danh sách
+  (`AC-1, AC-2, AC-3` hay `[AC-1, AC-3]`) nay phủ mọi mã trong danh sách, không chỉ mã đứng đầu. Biên không-số giữ
+  nguyên: `AC-1` không khớp `AC-16`, `AC-7 (ghi sổ phía sau)` vẫn khớp `AC-7`.
+
+Cùng hồ sơ, ở lượt chấm, chỉ ở kho khai `risk_tiers.stale_scope: paths` (kho mặc định không chạy bộ lọc nên không có gì
+để cảnh báo): khai báo làm bộ lọc bằng chứng cũ theo `paths` lùi về luật «mọi vật đổi là cũ» — mục `paths` sai dạng (gạch
+chéo cuối, `./`, khoảng trắng, glob khớp thư mục) hay eval `judgment`/`ui-check` không khai `paths` mà không tự khai
+`status: not-run` — nay có một dòng cảnh báo của `s4-args` mỗi mục và một cờ vàng trên thẻ Cổng Bằng chứng. Không chặn,
+tệp args không đổi.
+
 **Các lối thoát đều CÓ dấu vết** — dùng được, nhưng không tàng hình:
 
 | Lối thoát | Dấu vết để lại |
@@ -2165,6 +2195,7 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `enforcement` (config.yaml) | — | Chính sách rủi ro | Mức chặn của móc ghi tệp và sổ luật trước-gộp: strict chặn, warn chỉ cảnh báo, off tắt cả hai. |
 | `gap_probe` (config.yaml) | — | Chính sách rủi ro | Luật phản biện context sạch ở lưới trước-gộp: required chặn, advisory chỉ ghi chú, off tắt (vắng = advisory). |
 | `recheck` (config.yaml) | — | Chính sách rủi ro | Mức kiểm lại bằng chứng đã commit ở CI: strict, warn hay off. |
+| `tep_chu_ho_so` (config.yaml) | — | Chính sách rủi ro | Tên tệp chữ riêng của kho ở gốc thư mục hồ sơ (tệp đo, tệp ghi chép) — PR chỉ đổi chúng không kéo hồ sơ vào xét bằng chứng cũ, như opportunity.md và decisions.jsonl. Lưới đọc khoá ở nhánh chính; mục phải là tên tệp trơn (không /, không glob) và không trùng tệp khuôn vật của kit, mục sai bị bỏ kèm một dòng NOTE; eval có paths phủ tệp thì tệp vẫn là vật; vắng = như trước từng byte. |
 | `executors.*` (config.yaml) | — | Khai báo của kho | Lệnh chạy được của kho, theo loại và tên (executors.<loại>.<tên>); eval trỏ tới bằng cmd: config:<khoá>. |
 | `risk_tiers.t1_skip_globs` (config.yaml) | — | Khai báo của kho | Mẫu tệp thuộc hạng T1 (tài liệu, cấu hình thuần) — vòng chỉ chạm chúng thì thoát vòng lặp. |
 | `risk_tiers.t3_paths` (config.yaml) | — | Khai báo của kho | Mẫu tệp nhạy cảm — chạm một tệp khớp là hạng T3 (thêm Gate 1.5). |
