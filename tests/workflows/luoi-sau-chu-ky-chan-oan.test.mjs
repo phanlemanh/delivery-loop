@@ -435,7 +435,13 @@ test('LS-7 co-paths-sai-dang', () => {
   const kho14a = khoCham(O[0][1]);
   assert.equal(dongSaiDang(chayS4(kho14a, TRUOC()).stderr).length, 0, 's4-args trước vòng phải im (chiều đỏ)');
   // Ô lành: tệp args mới và trước vòng trùng từng byte (gỡ dấu giờ).
-  const lanh = khoCham(O[O.length - 1][1]);
+  // Chọn theo nhãn, không theo vị trí: lượt chấm 2 bắt đúng lỗi thêm hàng làm phép so trượt sang ô khác.
+  const oLanh = O.find((o) => o[0] === 'lành');
+  assert.ok(oLanh, 'ma trận LS-7 thiếu ô «lành»');
+  const lanh = khoCham(oLanh[1], oLanh[4]);
+  assert.match(fs.readFileSync(path.join(lanh.d, '_acceptance', 'config.yaml'), 'utf8'), /^[ \t]*stale_scope:[ \t]*paths\b/m,
+    'ô lành phải là kho bật bộ lọc paths — chỗ cờ có thể bật nhầm');
+  assert.equal(dongSaiDang(chayS4(lanh).stderr).length, 0, 'ô lành: lượt chấm mới không được nổi cờ');
   // Gỡ dấu giờ sinh và đường tới gói (gói trước vòng nằm ở thư mục tạm) — không phải nội dung args.
   const go = (s, bm) => s.replace(/"(invokedAt|generated_at)":\s*"[^"]*"/g, '"$1":"-"').split(bm.goi).join('<goi>');
   assert.equal(go(chayS4(lanh).args, MOI), go(chayS4(lanh, TRUOC()).args, TRUOC()), 'ô lành: tệp args phải trùng từng byte với trước vòng');
