@@ -66,7 +66,7 @@ rẽ làm chiều đỏ — đúng loại cờ nhắm tới. Vậy «oan» ở v
 - Câu hỏi phép đo trả lời: [đề xuất] cờ «tự tính điểm rẽ nhánh» có lên đúng và chỉ đúng ở eval mà điểm rẽ tính lúc chạy là mốc của chiều đỏ không?
 - Kết quả nào là SỐNG: [đề xuất] ma trận ca rút từ hai hồ sơ thật (`e2e-main-het-gio` d-16 và d-17; `nang-kit-3-8-0` E6, E7, E10, E14) cộng năm dòng chạy thử ở trên → ca d-16 và E10 vẫn cờ, ca d-17, E6, E7, E14 im, ca gọi hàm nhập lên cờ; trên bộ hồ sơ đã ký của các kho số cờ mới đọc được từng ca
 - Kết quả nào là CHẾT: [đề xuất] ngả 3 chỉ sửa được bằng một khoá khai tay mới mỗi eval — khi ấy làm ngả 1, 2, 4 và để ngả 3 cho hạt giống «đưa mốc so cho lệnh»
-- Timebox: …
+- Timebox: [đề xuất] 2026-12-21 — một hàm và bộ đọc tệp lệnh, một tuần; quá hạn mà ngả 3 chưa xong thì để ngả 3 cho hạt giống «đưa mốc so cho lệnh»
 
 ## Kết quả prototype
 

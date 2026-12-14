@@ -59,7 +59,7 @@ hay tách là việc của Cổng Đáng khi một trong hai được gọi tên
 - Câu hỏi phép đo trả lời: [đề xuất] một lượt chấm còn mục trong hợp đồng chưa định đoạt, ở bất kỳ mức nào và ở bất kỳ lần chạy nào của lượt, có còn ra PASS sạch hoặc đi qua lối máy thông không?
 - Kết quả nào là SỐNG: [đề xuất] dựng lại ba ca thật (`nhap-excel` vòng 3 và 11, `e2e-main-het-gio` lượt 1, hàng 14a lượt 2) → không ca nào ra PASS sạch hay `machine-cleared`, và mọi mục trong hợp đồng hiện trên thẻ; ca đối chứng không có mục trong hợp đồng → phán quyết giống từng byte bản trước vòng; 0 lượt gọi người thêm
 - Kết quả nào là CHẾT: [đề xuất] phải đổi mặc định trên mọi kho ngay mới đóng được lỗ, hoặc một ca đối chứng sạch đổi phán quyết
-- Timebox: …
+- Timebox: [đề xuất] 2026-12-28 — ba ngả cùng một khối phán quyết, hai tuần; quá hạn thì xếp lại phần chưa xong vào hạt giống
 
 ## Kết quả prototype
 

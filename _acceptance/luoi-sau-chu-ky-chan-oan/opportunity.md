@@ -60,7 +60,7 @@ Hai ngả sau là thước của kit đọc lệch dạng khai (sửa vài dòng
 - Câu hỏi phép đo trả lời: [đề xuất] sau chữ ký, khi vật và thước của hồ sơ không đổi, lưới của kit còn chặn hồ sơ hay đẻ ra lượt gọi người, lượt chấm hoặc vòng CI ngoài kế hoạch nào không?
 - Kết quả nào là SỐNG: [đề xuất] dựng lại sáu ca thật (NM8, NM7, hàng 1h, PR #219, PR #217 E6, 14a E1K) → ca chặn oan qua, ca khai sai lên cờ ngay ở lượt chấm; mỗi ca có đối chứng đỏ (vật đổi thật sau ký vẫn bị chặn) xanh nguyên như bản trước vòng; 0 lượt gọi người thêm
 - Kết quả nào là CHẾT: [đề xuất] một ca đối chứng đỏ thành xanh (bằng chứng cũ lọt), hoặc phải đổi mặc định trên mọi kho ngay mới qua được các ca thật
-- Timebox: …
+- Timebox: [đề xuất] 2026-12-28 — sáu ca thật đã có sẵn để dựng ma trận, hai tuần
 
 ## Kết quả prototype
 

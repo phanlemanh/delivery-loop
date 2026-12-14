@@ -58,7 +58,7 @@ một lần đọc `pidSong` ở lệnh đánh thức.
 - Câu hỏi phép đo trả lời: [đề xuất] khi bộ phát lịch chết giữa hai lần thức mà còn đơn chờ cấp, máy có tự thấy và dựng lại một lần trong một chu kỳ đánh thức, không cần giám sát hay người gõ gì không?
 - Kết quả nào là SỐNG: [đề xuất] ca dựng lại 12/12 (giết bộ phát lịch, một đơn `s4` chờ) → lần đánh thức kế dựng lại và đơn được cấp; ca đối chứng bộ phát lịch còn sống → lệnh đánh thức im như hôm nay; luật bằng lời ở sổ giám sát gỡ được
 - Kết quả nào là CHẾT: [đề xuất] giả định 3 đếm ra 0 ca nữa trên các đợt đã đóng — park về hạt giống; hoặc giả định 1 sai và nghiệm buộc kit chạy dịch vụ nền ngoài app
-- Timebox: …
+- Timebox: [đề xuất] 2026-12-21 — một tuần cho phép đếm giả định 3 trước; đếm ra 0 ca nữa thì park về hạt giống
 
 ## Kết quả prototype
 
