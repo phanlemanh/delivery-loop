@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-  A["Đang cân nhắc cơ hội<br/>5 việc"] --> GD{"Cổng Đáng"}
+  A["Đang cân nhắc cơ hội<br/>6 việc"] --> GD{"Cổng Đáng"}
   GD --> B["Sắp mở vòng<br/>chưa có"]
   GD --> XL["Xếp lại sau<br/>31 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
@@ -24,6 +24,7 @@ flowchart TD
 
 ## Đang cân nhắc cơ hội
 
+- Lượt chấm chạy mỗi eval trong đúng môi trường kho đã khai — lệnh máy không nhận biến lọt từ phiên chấm, eval cơ sở dữ liệu không giẫm nhau, tác tử chấm giao diện biết lối đăng nhập thử — để lượt đỏ chỉ khi vật đỏ (`eval-chay-dung-moi-truong`)
 - Lưới chạy sau chữ ký không chặn oan hồ sơ đã ký — chỉ đỏ khi vật hay thước của hồ sơ thật sự lệch, và khi chặn thì lời chặn chỉ đúng lối ra máy tự đi được (`luoi-sau-chu-ky-chan-oan`)
 - Mục trong hợp đồng chưa định đoạt, ở mọi mức, không để lượt chấm ghi PASS sạch và không để lối máy thông đi qua — kể cả mục của lần chạy bị chặn và lượt chấm chạy thiếu quy trình soát của kho (`muc-trong-hop-dong-chan-pass`)
 - Phát hiện của làn rà soát đến được người ký — thẻ Cổng 2 và luật xanh-sạch đọc cùng một nguồn, và đọc được đúng chữ in trên nút (`phat-hien-den-duoc-nguoi-ky`)
