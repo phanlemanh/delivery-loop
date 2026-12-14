@@ -5,7 +5,7 @@ slug: muc-trong-hop-dong-chan-pass
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: approved
+status: implemented
 design_doc: _acceptance/muc-trong-hop-dong-chan-pass/design.md
 approved_by: Manh Phan
 approved_at: 2026-12-14T09:55:11Z
