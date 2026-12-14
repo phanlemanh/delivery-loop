@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 53d4f5378f47afca5def38f53cbc1a86d15a0778
+verified_commit: 1b0d873ec66d678f9603abddcd7c9b2404b8a050
 human_signoff: Manh 2026-08-25
 ---
 
@@ -458,3 +458,7 @@ sha: 2e74c45d5882eddd27ae00b51c630f437555ea2e · suites: 11 lệnh exit 0 · eva
 ### Re-pin lần 51 — 2026-12-14, do khai miễn móc trước khi đẩy ở BO-DOC-KHAI-GACH (RT13, vòng luoi-sau-chu-ky-chan-oan)
 run_id: repin-20261214T154351Z-81839
 sha: 53d4f5378f47afca5def38f53cbc1a86d15a0778 · suites: 11 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng
+
+### Re-pin lần 52 — 2026-12-14, do vòng luoi-sau-chu-ky-chan-oan sửa sau lượt chấm 1: cờ paths theo stale_scope, MT-3 neo lượt chấm cuối
+run_id: repin-20261214T190113Z-50939
+sha: 1b0d873ec66d678f9603abddcd7c9b2404b8a050 · suites: 11 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng

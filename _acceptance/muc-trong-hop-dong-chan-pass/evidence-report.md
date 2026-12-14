@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8887b5587c2923a6d4cf3821a832c0ae20482da6
+verified_commit: 1b0d873ec66d678f9603abddcd7c9b2404b8a050
 human_signoff: Manh Phan 2026-12-14
 ci_run: 49290599865 2f3f1ed2087493ab764984391c44486a25b8e167
 ---
@@ -176,3 +176,7 @@ Round 3: chạy lại lệnh suite kiem-ban-cai (xanh); E1-E7 mang từ round 2 
 ### Re-pin lần 1 — 2026-12-14, do vòng luoi-sau-chu-ky-chan-oan đổi lưới, thẻ và ca MT-3 mà phép đo của hồ sơ trỏ tới; trích hạt giống ở opportunity.md
 run_id: repin-20261214T164825Z-90167
 sha: 8887b5587c2923a6d4cf3821a832c0ae20482da6 · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
+
+### Re-pin lần 2 — 2026-12-14, do vòng luoi-sau-chu-ky-chan-oan sửa sau lượt chấm 1: cờ paths theo stale_scope, MT-3 neo lượt chấm cuối
+run_id: repin-20261214T190113Z-50939
+sha: 1b0d873ec66d678f9603abddcd7c9b2404b8a050 · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
