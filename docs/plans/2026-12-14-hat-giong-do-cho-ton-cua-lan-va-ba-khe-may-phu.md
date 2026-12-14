@@ -31,6 +31,7 @@ cho dấu lượt đỏ. Không chỗ nào ghi giây của từng lệnh, hay t�
 | Bộ bài đơn vị dùng lại tiến trình | 128 s so với 123 s, thêm 22 bài đỏ | Lời gợi ý của chính công cụ không đúng với kho này. Loại. |
 | Đường cong tải của một bộ bài trình duyệt chạy một mình (26,4 phút, mẫu mỗi 5 s) | phút 0–16: tải 9–15 · phút 18–26: tải 2–3,6 | **Một phần ba đồng hồ, máy 12 nhân ngồi chờ một tệp bài chạy nối đuôi 577 s.** Đây là chỗ tốn thật. |
 | Chia đôi bộ bài theo số bài cho hai máy | 7,8 phút và 21,9 phút | Chỉ rút 17 %, vì phần nặng là cái đuôi ấy. Loại cách chia theo số bài. |
+| Cắt tệp bài nối đuôi ấy ra bốn tệp theo nhóm màn (bản vá thử, cùng commit, cùng 6 tiến trình, một lượt) | 20,4 phút so với 26,4 phút, cùng 2320 bài đạt và 0 bài đỏ · tải 13–17 suốt lượt · phần đồng hồ mà các tiến trình có bài để chạy: 89 % so với 61 % | Rút 23 % đồng hồ mà không đổi máy, không đổi công cụ. Cái giá: máy bận hơn nên tổng giây của các bài tăng 12 %. Đường cong tải chỉ đúng chỗ. |
 
 Ba hướng tối ưu nghe hợp lý bị loại bằng số trước khi sửa dòng mã nào, và chỗ tốn thật hiện ra từ một đường cong tải.
 Buổi đo làm bằng hai kịch bản viết tay và khoảng bốn giờ máy.
@@ -80,4 +81,5 @@ chính có toàn quyền trên máy phụ.
 ## Giới hạn của số đo
 
 Một kho, một máy (12 nhân, 16 GB), một buổi, một commit. Mỗi phép đo chạy một lần. Nguyên nhân của cái đuôi đọc từ nhật
-ký và đường cong tải; chưa có lượt chạy nào sau khi sửa để xác nhận con số chờ đợi.
+ký và đường cong tải. Lượt xác nhận là một bản vá thử chạy một lần, chưa phải bản sửa của kho ấy: nó rút 23 %, dưới
+ngưỡng một phần tư của mục A, và nhóm bài nhạy thời gian chưa được chạy lặp để loại chập chờn.
