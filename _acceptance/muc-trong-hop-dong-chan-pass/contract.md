@@ -5,7 +5,7 @@ slug: muc-trong-hop-dong-chan-pass
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: verified
 design_doc: _acceptance/muc-trong-hop-dong-chan-pass/design.md
 approved_by: Manh Phan
 approved_at: 2026-12-14T09:55:11Z
@@ -109,3 +109,4 @@ hỏng × mục vừa» — đã có nhánh riêng (`PENDING-JUDGMENT`) trước
 - Ngoài-8 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Về sau, khi ai đó sửa hợp lệ hai công cụ thông máy, bộ kiểm tra thường trực sẽ báo đỏ dù sản phẩm đúng, làm đội mất thời gian tìm lỗi không có thật. — `tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs`
 - Ngoài-12 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Bộ kiểm tra có thể không phát hiện nếu một mục bị mất mã tiêu chí hoặc nằm sai chỗ trong báo cáo lỗi. — `tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs`
 - Ngoài-13 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Dòng báo «đủ N/N hàng» của bộ kiểm tra luôn hiện đủ dù có hàng không được kiểm thật, nên người đọc có thể tin quá mức. — `tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs`
+- Ngoài-1 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Lượt chấm kế tiếp có thể đọc một tệp ghi chép do máy sinh như thể đó là phần sản phẩm vừa đổi, nên tốn công đọc thừa và không thấy rõ là lượt đó thực ra không đổi gì ở sản phẩm. Kết quả chấm vẫn đúng, chỉ chậm và nhiễu hơn. — `_acceptance/muc-trong-hop-dong-chan-pass/s4-args-r2.json`

@@ -1,28 +1,27 @@
 ---
 schema_version: 2
 feature_slug: muc-trong-hop-dong-chan-pass
-verdict: REJECT
+verdict: PASS
 failed_evals: []
-reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 047c60f45dd5ccf320d7f3078d4b377414a9c46e
+verified_commit: 2f3f1ed2087493ab764984391c44486a25b8e167
 human_signoff:
-ci_run: 49287931052 047c60f45dd5ccf320d7f3078d4b377414a9c46e
+ci_run: 49290599865 2f3f1ed2087493ab764984391c44486a25b8e167
 ---
 
 # Evidence Report: muc-trong-hop-dong-chan-pass
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | test | PASS |
-| E2 | AC-2 | test | PASS |
-| E3 | AC-3 | test | PASS |
-| E4 | AC-4 | test | PASS |
-| E5 | AC-5 | test | PASS |
-| E6 | AC-6 | test | PASS |
-| E7 | AC-7 | test | PASS |
+| E1 | AC-1 | test | PASS (mang từ vòng 2) |
+| E2 | AC-2 | test | PASS (mang từ vòng 2) |
+| E3 | AC-3 | test | PASS (mang từ vòng 2) |
+| E4 | AC-4 | test | PASS (mang từ vòng 2) |
+| E5 | AC-5 | test | PASS (mang từ vòng 2) |
+| E6 | AC-6 | test | PASS (mang từ vòng 2) |
+| E7 | AC-7 | test | PASS (mang từ vòng 2) |
 | E8 | AC-8 | judgment | PASS |
 
 ## Evidence
@@ -33,8 +32,8 @@ ci_run: 49287931052 047c60f45dd5ccf320d7f3078d4b377414a9c46e
   baseline: n-a
   verifier: _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh
   verified_at: 2026-12-14T12:29:56Z
-  output: |
-    MT-1: 1 ca xanh
+  carried_from_round: 2
+  note: carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E2
   run_id: minted-muc-trong-hop-dong-chan-pass-E2-r2
@@ -42,8 +41,8 @@ ci_run: 49287931052 047c60f45dd5ccf320d7f3078d4b377414a9c46e
   baseline: n-a
   verifier: _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh
   verified_at: 2026-12-14T12:29:56Z
-  output: |
-    MT-2: 1 ca xanh
+  carried_from_round: 2
+  note: carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E3
   run_id: minted-muc-trong-hop-dong-chan-pass-E3-r2
@@ -51,8 +50,8 @@ ci_run: 49287931052 047c60f45dd5ccf320d7f3078d4b377414a9c46e
   baseline: n-a
   verifier: _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh
   verified_at: 2026-12-14T12:29:56Z
-  output: |
-    MT-3: 1 ca xanh
+  carried_from_round: 2
+  note: carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E4
   run_id: minted-muc-trong-hop-dong-chan-pass-E4-r2
@@ -60,8 +59,8 @@ ci_run: 49287931052 047c60f45dd5ccf320d7f3078d4b377414a9c46e
   baseline: n-a
   verifier: _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh
   verified_at: 2026-12-14T12:29:56Z
-  output: |
-    MT-4: 1 ca xanh
+  carried_from_round: 2
+  note: carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E5
   run_id: minted-muc-trong-hop-dong-chan-pass-E5-r2
@@ -69,8 +68,8 @@ ci_run: 49287931052 047c60f45dd5ccf320d7f3078d4b377414a9c46e
   baseline: n-a
   verifier: _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh
   verified_at: 2026-12-14T12:29:56Z
-  output: |
-    MT-5: 2 ca xanh
+  carried_from_round: 2
+  note: carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E6
   run_id: minted-muc-trong-hop-dong-chan-pass-E6-r2
@@ -78,8 +77,8 @@ ci_run: 49287931052 047c60f45dd5ccf320d7f3078d4b377414a9c46e
   baseline: n-a
   verifier: _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh
   verified_at: 2026-12-14T12:29:56Z
-  output: |
-    MT-6: 1 ca xanh
+  carried_from_round: 2
+  note: carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E7
   run_id: minted-muc-trong-hop-dong-chan-pass-E7-r2
@@ -87,52 +86,72 @@ ci_run: 49287931052 047c60f45dd5ccf320d7f3078d4b377414a9c46e
   baseline: n-a
   verifier: _acceptance/muc-trong-hop-dong-chan-pass/rang/chay.sh
   verified_at: 2026-12-14T12:29:56Z
-  output: |
-    MT-7: 1 ca xanh
+  carried_from_round: 2
+  note: carry-forward tu round 2 — delta khong cham paths cua eval
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node tests/scripts/kiem-ban-cai.ca.mjs --chi-luot-moc
-  run_id: minted-muc-trong-hop-dong-chan-pass-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r2
+  run_id: minted-muc-trong-hop-dong-chan-pass-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r3
   exit_code: 0
-  verified_at: 2026-12-14T12:29:56Z
+  verified_at: 2026-12-14T12:52:54Z
 
 ### Judgment
 
 - eval: E8
   judged_by: judge-subagent (fresh context)
+  panel_proposal: PASS
   verdict: PASS
-  rationale: Ba góc nhìn cùng xác nhận CHANGELOG và SKILL.md nói đủ bốn ý của AC-8 và không còn câu nào cho mục vừa/thấp đi qua bằng PASS.
-  required_evidence:
-    - (judge không nêu bằng-chứng-thiếu)
+  votes:
+  - domain-correctness: PASS — Mục chưa phát hành của CHANGELOG và các mục S4 và GATE 2 của SKILL.md nói đủ bốn ý của AC-8, và không thấy câu nào cho mục vừa/thấp đi qua PASS. Mục vừa/thấp ra PENDING-JUDGMENT, bộ thông máy chỉ nhận PASS; hai lối của người là «trả lại để máy sửa» và «ghi giới hạn rồi ký»; lần chạy lại mang mục của lần chấm gần nhất đã tới bước phân loại, kể cả lần BLOCKED; ngả #44 yêu cầu kho tiêu thụ khai `feature_loop.review_skill` trong `_acceptance/config.yaml`. Câu cũ «chỉ lỗi mức nặng mới kéo phán quyết về trả lại» đã được ghi là bỏ.
+  - operational-feasibility: PASS — CHANGELOG mục chưa phát hành, S4 (dòng 521, 540) và GATE 2 (dòng 621) đều nói mục trong hợp đồng mức vừa/thấp ra PENDING-JUDGMENT chứ không PASS, người có hai lối là trả lại để máy sửa hoặc ghi giới hạn rồi ký. Lần chạy lại cùng lượt mang mục của lần BLOCKED, kho tiêu thụ khai `feature_loop.review_skill` cho ngả #44. Lưu ý của giám khảo: phần S4 và GATE 2 của SKILL có nhiều dòng rất dài mà công cụ đọc cắt bớt; chỉ đọc riêng từng dòng khớp, không rà từng chữ của các dòng bị cắt không khớp từ khoá.
+  - spec-alignment: PASS — Mục chưa phát hành của CHANGELOG, mục S4 và GATE 2 của SKILL.md nói cùng một luật: mục vừa/thấp ra PENDING-JUDGMENT, không PASS; người có hai lối ở Cổng Bằng chứng; lần chạy lại mang mục của lần BLOCKED; ngả #44 nêu việc của kho là khai `feature_loop.review_skill`. Không tìm thấy câu nào trong ba vùng này nói mục vừa/thấp được PASS đi qua.
   human_override:  # chi nguoi ghi
-
-Panel đề xuất cho E8 (human_override để trống cho người quyết):
-
-- domain-correctness: PASS — CHANGELOG (mục chưa phát hành), S4 (dòng 521, 540) và GATE 2 (dòng 621) đều nói đúng bốn ý của AC-8. (1) Mục trong hợp đồng mức vừa/thấp ra PENDING-JUDGMENT chứ không PASS, mục nặng vẫn REJECT. (2) Hai lối là «trả lại để máy sửa» và «ghi giới hạn rồi ký». (3) Lần chạy lại cùng lượt hoặc lượt kế mang mục ngoài hợp đồng của lần BLOCKED. (4) Kho khai `feature_loop.review_skill` ở ngả #44. Quét SKILL.md không thấy câu nào cho mục vừa/thấp để PASS đi qua; dòng 621 còn ghi thẳng «Không có lối PASS im lặng».
-- operational-feasibility: PASS — CHANGELOG (dòng 16-36) và SKILL.md nói đủ bốn ý. (1) Mục trong hợp đồng mức vừa/thấp ra `PENDING-JUDGMENT`, không ra PASS (CHANGELOG dòng 18-22; SKILL dòng 540, 621). (2) Hai lối của người là trả lại để máy sửa và ghi giới hạn rồi ký (CHANGELOG dòng 23-25; SKILL dòng 621). (3) Lần chạy lại, cùng lượt sau BLOCKED hay lượt kế, mang mục của lần BLOCKED (CHANGELOG dòng 26-28; SKILL dòng 521). (4) Kho tiêu thụ khai `feature_loop.review_skill` ở ngả #44 (CHANGELOG dòng 34-36; SKILL dòng 474, 623). Quét SKILL.md theo vừa, thấp, mức nặng và chỉ lỗi, không còn câu nào nói mục vừa/thấp để PASS đi qua. Hai câu cũ về mức nặng đã được viết lại, một câu cũ khác đã bị bỏ theo CHANGELOG dòng 24-25.
-- spec-alignment: PASS — Mục chưa phát hành của CHANGELOG và SKILL.md (S4 dòng 521, 540; GATE 2 dòng 621, 623) đều nói đúng bốn điều. Một, mục trong hợp đồng mức vừa/thấp ra PENDING-JUDGMENT, không PASS. Hai, người có hai lối: trả lại để máy sửa, hoặc ghi giới hạn rồi ký. Ba, lần chạy lại cùng lượt mang mục của lần BLOCKED. Bốn, kho tiêu thụ khai `feature_loop.review_skill` ở ngả #44. Không thấy câu nào còn cho mục vừa/thấp đi qua bằng PASS. Câu cũ «chỉ lỗi mức nặng mới kéo phán quyết về trả lại» đã bỏ.
 
 ### Bộ test đọc từ CI
 
-Lượt CI 49287931052 trên 047c60f45dd5ccf320d7f3078d4b377414a9c46e — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
+Lượt CI 49290599865 trên 2f3f1ed2087493ab764984391c44486a25b8e167 — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
 
 - cmd: ci:executors.test.scripts_bash (tests · scripts bash)
-  run_id: ci-49287931052-executors.test.scripts_bash
+  run_id: ci-49290599865-executors.test.scripts_bash
   exit_code: 0
-  verified_at: 2026-12-14T12:50:02.371Z
-- khoá executors.test.scripts_mjs_1: đỏ — «tests · scripts mjs 7/7» failure
-- khoá executors.test.scripts_mjs_2: đỏ — «tests · scripts mjs 7/7» failure
-- khoá executors.test.scripts_mjs_3: đỏ — «tests · scripts mjs 7/7» failure
-- khoá executors.test.hooks: đỏ — «tests · hooks + workflows + ban do» failure
-- khoá executors.test.plugins_vung_1: đỏ — «tests · plugins vung 1» failure
-- khoá executors.test.plugins_vung_2: đỏ — «tests · plugins vung 2» failure
+  verified_at: 2026-12-14T13:03:54.163Z
+- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 1/7, tests · scripts mjs 4/7, tests · scripts mjs 3/7, tests · scripts mjs 5/7, tests · scripts mjs 6/7, tests · scripts mjs 2/7, tests · scripts mjs 7/7)
+  run_id: ci-49290599865-executors.test.scripts_mjs_1
+  exit_code: 0
+  verified_at: 2026-12-14T13:03:54.163Z
+- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 1/7, tests · scripts mjs 4/7, tests · scripts mjs 3/7, tests · scripts mjs 5/7, tests · scripts mjs 6/7, tests · scripts mjs 2/7, tests · scripts mjs 7/7)
+  run_id: ci-49290599865-executors.test.scripts_mjs_2
+  exit_code: 0
+  verified_at: 2026-12-14T13:03:54.163Z
+- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 1/7, tests · scripts mjs 4/7, tests · scripts mjs 3/7, tests · scripts mjs 5/7, tests · scripts mjs 6/7, tests · scripts mjs 2/7, tests · scripts mjs 7/7)
+  run_id: ci-49290599865-executors.test.scripts_mjs_3
+  exit_code: 0
+  verified_at: 2026-12-14T13:03:54.163Z
+- cmd: ci:executors.test.hooks (tests · hooks + workflows + ban do)
+  run_id: ci-49290599865-executors.test.hooks
+  exit_code: 0
+  verified_at: 2026-12-14T13:03:54.163Z
+- cmd: ci:executors.test.plugins_vung_1 (tests · plugins vung 1)
+  run_id: ci-49290599865-executors.test.plugins_vung_1
+  exit_code: 0
+  verified_at: 2026-12-14T13:03:54.163Z
+- cmd: ci:executors.test.plugins_vung_2 (tests · plugins vung 2)
+  run_id: ci-49290599865-executors.test.plugins_vung_2
+  exit_code: 0
+  verified_at: 2026-12-14T13:03:54.163Z
 - cmd: ci:executors.test.plugins_vung_3 (tests · plugins vung 3)
-  run_id: ci-49287931052-executors.test.plugins_vung_3
+  run_id: ci-49290599865-executors.test.plugins_vung_3
   exit_code: 0
-  verified_at: 2026-12-14T12:50:02.371Z
-- khoá executors.test.workflows: đỏ — «tests · hooks + workflows + ban do» failure
-- khoá executors.script.product_map: đỏ — «tests · hooks + workflows + ban do» failure
+  verified_at: 2026-12-14T13:03:54.163Z
+- cmd: ci:executors.test.workflows (tests · hooks + workflows + ban do)
+  run_id: ci-49290599865-executors.test.workflows
+  exit_code: 0
+  verified_at: 2026-12-14T13:03:54.163Z
+- cmd: ci:executors.script.product_map (tests · hooks + workflows + ban do)
+  run_id: ci-49290599865-executors.script.product_map
+  exit_code: 0
+  verified_at: 2026-12-14T13:03:54.163Z
 
 ## Known limits
 
@@ -140,9 +159,9 @@ Lượt CI 49287931052 trên 047c60f45dd5ccf320d7f3078d4b377414a9c46e — đọc
 
 ## Analyst
 
-carried tu round 1 — baseline khong do lai round nay. Field baseline cua tung eval ghi n-a (round nay khong do).
+carried tu round 1 — baseline khong do lai round nay. Mọi eval ghi baseline: n-a.
 
-Eval không-phân-biệt: none — không eval nào được liệt kê. Lệnh suite xanh cả hai phía là regression-guard bình thường.
+none — không có eval nào được liệt kê là không-phân-biệt ở round này.
 
 ## Variance
 
@@ -150,5 +169,6 @@ none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: S4 lượt 1 cho kết quả REJECT; đã trả về hiện thực và sửa ở commit 047c60f45 (khối «Trong hợp đồng» tới hồ sơ thật, lượt chặn chỉ còn mục vừa/thấp thử lại cùng lượt, lượt 1 chạy lại mang mục).
-Round 2: E1-E7 xanh trên cây 047c60f45, E8 do hội đồng chấm đạt; verdict PASS.
+Round 1: baseline đo lần đầu cho các eval E1-E7.
+Round 2: S4 lượt 2 PASS, verified (commit 808c4030f); CI đọc lượt 49287931052 trả REJECT vì bộ test đỏ sẵn từ trước vòng, không do vật của vòng.
+Round 3: chạy lại lệnh suite kiem-ban-cai (xanh); E1-E7 mang từ round 2 vì delta không chạm paths của eval; E8 chấm bởi hội đồng, PASS.

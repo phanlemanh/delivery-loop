@@ -81,3 +81,34 @@ wall: 238s
 - **claude-sonnet-5-5**: 6 agent · 25 calls · out 18,809 · in 50 · cache_read 744,486 · cache_create 269,617
 - **claude-haiku-5-5**: 8 agent · 16 calls · out 4,584 · in 32 · cache_read 209,166 · cache_create 190,001
 
+### S4 round 3 — wf_b2d7a5f6-cf6 (10 agent, 20,912 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 8 | 5,332 | 16 | 289,723 | 54 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 4,579 | 4 | 34,904 | 26 |
+| judge:E8:operational-feasibility | claude-sonnet-5-5 | 5 | 2,691 | 10 | 146,064 | 22 |
+| judge:E8:domain-correctness | claude-sonnet-5-5 | 5 | 2,058 | 10 | 158,947 | 20 |
+| judge:E8:spec-alignment | claude-sonnet-5-5 | 6 | 1,937 | 12 | 218,216 | 21 |
+| review:conventions | claude-opus-5-5 | 4 | 1,315 | 8 | 79,875 | 15 |
+| review:measurement | claude-opus-5-5 | 4 | 1,302 | 8 | 87,437 | 16 |
+| triage | claude-sonnet-5-5 | 2 | 833 | 4 | 24,240 | 8 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 571 | 4 | 26,200 | 6 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 294 | 4 | 21,384 | 4 |
+
+
+wall: 95s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 7,949 | 457,035 | 56 | 12:54:47 | 12:55:43 |
+| judge | 3 | 6,686 | 523,227 | 25 | 12:54:47 | 12:55:12 |
+| machine | 1 | 571 | 26,200 | 6 | 12:54:47 | 12:54:53 |
+| triage | 1 | 833 | 24,240 | 8 | 12:55:43 | 12:55:51 |
+| capture | 1 | 294 | 21,384 | 4 | 12:55:51 | 12:55:55 |
+| synthesize | 1 | 4,579 | 34,904 | 26 | 12:55:56 | 12:56:22 |
+
+- **claude-opus-5-5**: 3 agent · 16 calls · out 7,949 · in 32 · cache_read 457,035 · cache_create 116,446
+- **claude-sonnet-5-5**: 6 agent · 22 calls · out 12,392 · in 44 · cache_read 603,755 · cache_create 259,035
+- **claude-haiku-5-5**: 1 agent · 2 calls · out 571 · in 4 · cache_read 26,200 · cache_create 23,694
+
