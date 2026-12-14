@@ -1,7 +1,7 @@
 ---
 schema_version: 2
 feature_slug: muc-trong-hop-dong-chan-pass
-verdict: PASS
+verdict: REJECT
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
@@ -9,6 +9,7 @@ enforcement_mode: strict
 bypass_used: false
 verified_commit: 047c60f45dd5ccf320d7f3078d4b377414a9c46e
 human_signoff:
+ci_run: 49287931052 047c60f45dd5ccf320d7f3078d4b377414a9c46e
 ---
 
 # Evidence Report: muc-trong-hop-dong-chan-pass
@@ -111,6 +112,27 @@ Panel đề xuất cho E8 (human_override để trống cho người quyết):
 - domain-correctness: PASS — CHANGELOG (mục chưa phát hành), S4 (dòng 521, 540) và GATE 2 (dòng 621) đều nói đúng bốn ý của AC-8. (1) Mục trong hợp đồng mức vừa/thấp ra PENDING-JUDGMENT chứ không PASS, mục nặng vẫn REJECT. (2) Hai lối là «trả lại để máy sửa» và «ghi giới hạn rồi ký». (3) Lần chạy lại cùng lượt hoặc lượt kế mang mục ngoài hợp đồng của lần BLOCKED. (4) Kho khai `feature_loop.review_skill` ở ngả #44. Quét SKILL.md không thấy câu nào cho mục vừa/thấp để PASS đi qua; dòng 621 còn ghi thẳng «Không có lối PASS im lặng».
 - operational-feasibility: PASS — CHANGELOG (dòng 16-36) và SKILL.md nói đủ bốn ý. (1) Mục trong hợp đồng mức vừa/thấp ra `PENDING-JUDGMENT`, không ra PASS (CHANGELOG dòng 18-22; SKILL dòng 540, 621). (2) Hai lối của người là trả lại để máy sửa và ghi giới hạn rồi ký (CHANGELOG dòng 23-25; SKILL dòng 621). (3) Lần chạy lại, cùng lượt sau BLOCKED hay lượt kế, mang mục của lần BLOCKED (CHANGELOG dòng 26-28; SKILL dòng 521). (4) Kho tiêu thụ khai `feature_loop.review_skill` ở ngả #44 (CHANGELOG dòng 34-36; SKILL dòng 474, 623). Quét SKILL.md theo vừa, thấp, mức nặng và chỉ lỗi, không còn câu nào nói mục vừa/thấp để PASS đi qua. Hai câu cũ về mức nặng đã được viết lại, một câu cũ khác đã bị bỏ theo CHANGELOG dòng 24-25.
 - spec-alignment: PASS — Mục chưa phát hành của CHANGELOG và SKILL.md (S4 dòng 521, 540; GATE 2 dòng 621, 623) đều nói đúng bốn điều. Một, mục trong hợp đồng mức vừa/thấp ra PENDING-JUDGMENT, không PASS. Hai, người có hai lối: trả lại để máy sửa, hoặc ghi giới hạn rồi ký. Ba, lần chạy lại cùng lượt mang mục của lần BLOCKED. Bốn, kho tiêu thụ khai `feature_loop.review_skill` ở ngả #44. Không thấy câu nào còn cho mục vừa/thấp đi qua bằng PASS. Câu cũ «chỉ lỗi mức nặng mới kéo phán quyết về trả lại» đã bỏ.
+
+### Bộ test đọc từ CI
+
+Lượt CI 49287931052 trên 047c60f45dd5ccf320d7f3078d4b377414a9c46e — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
+
+- cmd: ci:executors.test.scripts_bash (tests · scripts bash)
+  run_id: ci-49287931052-executors.test.scripts_bash
+  exit_code: 0
+  verified_at: 2026-12-14T12:50:02.371Z
+- khoá executors.test.scripts_mjs_1: đỏ — «tests · scripts mjs 7/7» failure
+- khoá executors.test.scripts_mjs_2: đỏ — «tests · scripts mjs 7/7» failure
+- khoá executors.test.scripts_mjs_3: đỏ — «tests · scripts mjs 7/7» failure
+- khoá executors.test.hooks: đỏ — «tests · hooks + workflows + ban do» failure
+- khoá executors.test.plugins_vung_1: đỏ — «tests · plugins vung 1» failure
+- khoá executors.test.plugins_vung_2: đỏ — «tests · plugins vung 2» failure
+- cmd: ci:executors.test.plugins_vung_3 (tests · plugins vung 3)
+  run_id: ci-49287931052-executors.test.plugins_vung_3
+  exit_code: 0
+  verified_at: 2026-12-14T12:50:02.371Z
+- khoá executors.test.workflows: đỏ — «tests · hooks + workflows + ban do» failure
+- khoá executors.script.product_map: đỏ — «tests · hooks + workflows + ban do» failure
 
 ## Known limits
 
