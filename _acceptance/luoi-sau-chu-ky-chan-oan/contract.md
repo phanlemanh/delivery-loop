@@ -5,7 +5,7 @@ slug: luoi-sau-chu-ky-chan-oan
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 design_doc: _acceptance/luoi-sau-chu-ky-chan-oan/design.md
 approved_by: Manh Phan
 approved_at: 2026-12-14T13:58:58Z
@@ -97,3 +97,14 @@ chứng]` ở ô «tệp chữ × hồ sơ chưa ký» — luật tệp chữ á
 
 - Hỏi-1 (sổ S1): khoá `tep_chu_ho_so` là CỘNG — khuyến nghị thêm (kho không khai thì không đổi); lối khác bỏ ngả 2 khỏi kit,
   kho tiêu thụ ghi tệp đo ra ngoài hồ sơ. Người chọn lối khác thì AC-4, AC-5 rời vòng (dời ra hạt giống) và AC-8 bỏ vế khoá.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-15:
+  - Ngoài-1: Bài kiểm chiều đỏ của cảnh báo khai sai dạng vẫn chọn ca thử theo vị trí, nên có thể âm thầm hết giá trị nếu sau này ai chèn ca mới lên đầu bảng.
+  - Ngoài-2: Bài kiểm cảnh báo khai sai dạng chỉ thử cách khai bộ lọc ở dạng trần, chưa thử dạng có nháy hay chú thích.
+  - Ngoài-3: Bài kiểm «không bản nào bị sửa» của hồ sơ muc-trong-hop-dong-chan-pass chỉ so hai mốc lịch sử cố định, không bắt được việc sửa về sau.
+  - Ngoài-5: Luật cross-layer tách mã theo mọi dấu phẩy, nên chú thích có dấu phẩy nhắc tên tiêu chí khác có thể làm tiêu chí ấy được coi là đã đo.
+  - Ngoài-6: Khoá tệp chữ khai thành một giá trị đơn thay vì danh sách bị bỏ qua mà không có dòng nhắc.
+  - Ngoài-7: Bài kiểm đột biến của tệp chữ không có đối chứng trên bản sao nguyên vẹn và không ghim thông điệp.
+  - Ngoài-8: Không bài kiểm nào đo cờ vàng khai sai dạng thật sự hiện trên thẻ Cổng Bằng chứng; chỉ đo dữ liệu thẻ đọc ra.
+  - Ngoài-9: Bài kiểm không buộc bản mới phải cảnh báo đúng ca đường dẫn có gạch chéo cuối.
+- Mở hợp đồng mới — chọn ở Cổng Bằng chứng 2026-12-15: Ngoài-4 (ghim lại dời mốc của ca kiểm neo vào verified_commit) ghi
+  hạt giống `docs/plans/2026-12-15-hat-giong-ghim-lai-doi-moc-cua-ca-kiem-neo-verified-commit.md`, không tạo ô.
