@@ -125,3 +125,8 @@ hỏng × mục vừa» — đã có nhánh riêng (`PENDING-JUDGMENT`) trước
 - Mở hợp đồng mới — chọn ở Cổng Bằng chứng 2026-12-14, ghi thành hạt giống (không tạo ô): Ngoài-10 →
   `docs/plans/2026-12-14-hat-giong-lenh-ky-ghi-lua-chon-gioi-han.md` · Ngoài-11 →
   `docs/plans/2026-12-14-hat-giong-an-danh-du-lieu-mau-kho-tieu-thu.md`
+- Hạt giống ghi sau vòng (14/12, ngoài phạm vi vòng — bài học tổng kết): đường nền gọi đỏ của vòng là đỏ sẵn →
+  `docs/plans/2026-12-14-hat-giong-duong-nen-goi-do-cua-vong-la-do-san.md` · một mảnh CI đỏ làm đỏ cả ba khoá mjs →
+  `docs/plans/2026-12-14-hat-giong-doc-ci-mot-manh-do-ca-ba-khoa.md` · tệp args lượt chấm tính là vật (Ngoài-1) →
+  `docs/plans/2026-12-14-hat-giong-tep-args-luot-cham-tinh-la-vat.md` · lệnh ký không nhắc hợp đồng trích hạt giống →
+  `docs/plans/2026-12-14-hat-giong-lenh-ky-nhac-hop-dong-trich-hat-giong.md`
