@@ -72,14 +72,15 @@ hỏng × mục vừa» — đã có nhánh riêng (`PENDING-JUDGMENT`) trước
 
 ## Đường đo
 
-| Thước của ô | Số từ đâu | AC bảo đảm |
-|---|---|---|
-| Ba ca thật không ra PASS sạch hay máy thông | dựng lại trên fixture chép từ onehub-inventory | AC-7, AC-3 |
-| Mọi mục trong hợp đồng hiện trên thẻ | thẻ dựng trên hồ sơ `verified`/`machine-cleared` | AC-4 |
-| Ca đối chứng không mục trong hợp đồng → phán quyết giống từng byte | ma trận đối chứng | AC-2 |
-| Giả định 1 — số hồ sơ sẽ đổi phán quyết (giới hạn, không phải ngưỡng: Hỏi-1 chọn đổi ngay) | đếm 14/12 trên nhánh chính: hồ sơ PASS còn mục trong hợp đồng — onehub-inventory 13/170, crm 42/375, kho này 53/281; không lưới nào đọc lại hồ sơ đã ký | không AC — đo một lần |
-| «0 lượt gọi người thêm» (giới hạn có số) | đếm 14/12: hồ sơ đã đi lối máy thông mà còn mục trong hợp đồng — onehub-inventory 3, crm 0, kho này 1; đó là số lượt gọi người sẽ thêm theo nhịp cũ | không AC — đo một lần; đếm lại ở mốc phát hành kế |
-| Giả định 2 — người quyết «sửa» hay «chấp nhận» | sổ quyết định gate2 của ba kho (tiền lệ trong design) | không AC — căn cứ của Hỏi-1 |
+- Ba ca thật không ra PASS sạch hay máy thông — số từ: dựng lại trên fixture chép từ onehub-inventory · AC-7, AC-3.
+- Mọi mục trong hợp đồng hiện trên thẻ — số từ: thẻ dựng trên hồ sơ `verified`/`machine-cleared` · AC-4.
+- Ca đối chứng không mục trong hợp đồng → phán quyết giống từng byte — số từ: ma trận đối chứng · AC-2.
+- Giả định 1, số hồ sơ sẽ đổi phán quyết (giới hạn, không phải ngưỡng — Hỏi-1 chọn đổi ngay) — số từ: đếm 14/12 trên
+  nhánh chính, hồ sơ PASS còn mục trong hợp đồng: onehub-inventory 13/170, crm 42/375, kho này 53/281; không lưới nào đọc
+  lại hồ sơ đã ký · không AC, đo một lần.
+- «0 lượt gọi người thêm» (giới hạn có số) — số từ: đếm 14/12, hồ sơ đã đi lối máy thông mà còn mục trong hợp đồng:
+  onehub-inventory 3, crm 0, kho này 1 — đó là số lượt gọi người sẽ thêm theo nhịp cũ · không AC, đếm lại ở mốc phát
+  hành kế.
 
 ## Out of scope
 
