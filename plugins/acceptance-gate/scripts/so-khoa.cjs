@@ -49,6 +49,12 @@ const SO_KHOA = [
     loi_ich: 'bằng chứng đã ký không bị sửa lặng sau chữ ký', danh_doi: 'strict đỏ với báo cáo đời cũ của kho mới nhận kit',
     cach_dao: 'đổi giá trị thành warn hay off', so_do: null,
   },
+  {
+    khoa: 'tep_chu_ho_so', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'lượt đỏ tránh được ở CI',
+    giai_thich: 'Tên tệp chữ riêng của kho ở gốc thư mục hồ sơ (tệp đo, tệp ghi chép) — PR chỉ đổi chúng không kéo hồ sơ vào xét bằng chứng cũ, như opportunity.md và decisions.jsonl. Lưới đọc khoá ở nhánh chính; mục phải là tên tệp trơn (không /, không glob) và không trùng tệp khuôn vật của kit, mục sai bị bỏ kèm một dòng NOTE; eval có paths phủ tệp thì tệp vẫn là vật; vắng = như trước từng byte.',
+    loi_ich: 'ghi tệp đo vào hồ sơ đã ký không còn đòi một lượt chấm ngoài kế hoạch (đo 14/12: hàng 1h của onehub-inventory, hai lượt)', danh_doi: 'tệp khai tên ở đây mà thật ra là thứ phép đo đọc thì sửa nó không kéo xét lại — trừ khi paths của eval phủ nó',
+    cach_dao: 'xoá dòng khoá hay bớt mục', so_do: null,
+  },
   // ── executors ────────────────────────────────────────────────────────────────────────────────────────────────
   kb('executors.*', 'Lệnh chạy được của kho, theo loại và tên (executors.<loại>.<tên>); eval trỏ tới bằng cmd: config:<khoá>.'),
   // ── risk_tiers ───────────────────────────────────────────────────────────────────────────────────────────────
