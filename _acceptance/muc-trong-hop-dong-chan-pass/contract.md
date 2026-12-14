@@ -1,0 +1,98 @@
+---
+schema_version: 1
+feature: Mục trong hợp đồng chưa định đoạt, ở mọi mức, không để lượt chấm ghi PASS sạch và không để lối máy thông đi qua — kể cả mục của lần chạy bị chặn
+slug: muc-trong-hop-dong-chan-pass
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [cli, docs]
+status: draft
+design_doc: _acceptance/muc-trong-hop-dong-chan-pass/design.md
+---
+
+# Acceptance Contract: muc-trong-hop-dong-chan-pass
+
+## Context
+
+Gốc: ô `_acceptance/muc-trong-hop-dong-chan-pass/opportunity.md` (Cổng Đáng `build`, chủ kho 14/12; issue #43, #138 mục
+5). Ca thật: `onehub-inventory/_acceptance/nhap-excel/` (vòng 3, 11), `onehub-inventory/_acceptance/e2e-main-het-gio/`
+(lượt 1), `onehub-inventory/_acceptance/ghi-cuoc-goi/` (lượt 2). Thiết kế và căn cứ từng lựa chọn: design doc ở
+frontmatter; ngả «thiếu quy trình soát của kho» (#44) đã ra khỏi vòng — dòng `descope` trong sổ.
+
+«Mục trong hợp đồng» = finding bộ phân loại phạm vi gắn vào một AC và đã qua bác bỏ đối kháng (không mang dấu «chưa
+adversarial-verify»). «Lần chấm» = một lần chạy của lượt chấm, nhận bằng `ts` của dòng `round-tally`.
+
+## Criteria
+
+- **AC-1:** Given một lần chấm không lệnh nào đỏ, không mục chặn, phân loại chạy được, và có ≥ 1 mục trong hợp đồng mức
+  vừa hoặc thấp (không mục mức nặng), When lượt chấm tính phán quyết, Then phán quyết là `PENDING-JUDGMENT` (không phải
+  `PASS`), `review-findings.md` liệt từng mục dưới «Trong hợp đồng» kèm AC của nó, và báo cáo mang đúng một dòng do máy
+  chèn (không do tác tử tổng hợp soạn) «còn N mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng» với N
+  bằng số mục; lần chấm không mục nào thì báo cáo không có dòng ấy.
+- **AC-2:** Given cùng lần chấm của AC-1 nhưng (a) không có mục trong hợp đồng nào, (b) chỉ có mục ngoài hợp đồng, (c)
+  mục trong hợp đồng duy nhất mang dấu chưa bác bỏ (refuter chết), (d) có mục trong hợp đồng mức nặng, (e) có lệnh đỏ
+  cùng một mục vừa, (f) có mục chặn cùng một mục vừa, hay (g) phân loại hỏng cùng một mục vừa, When lượt chấm tính phán
+  quyết, Then phán quyết trùng bản trước vòng — (a)(b)(c) `PASS`, (d)(e) `REJECT`, (f) `BLOCKED`, (g) `PENDING-JUDGMENT`
+  — và các dòng run-log trùng từng byte với bản trước vòng.
+- **AC-3:** Given hồ sơ `verified`, T2, báo cáo `PENDING-JUDGMENT` vì mục trong hợp đồng (AC-1), When chạy
+  `khong-can-nguoi.mjs --write`, Then lệnh thoát 2, lý do nêu verdict, hợp đồng không sang `machine-cleared`; và phép so
+  hai bản đọc (LV5) vẫn xanh — không bản nào của bộ thông máy bị sửa trong vòng.
+- **AC-4:** Given hồ sơ `machine-cleared` hoặc `verified` mà `review-findings.md` có ≥ 1 mục «Trong hợp đồng», When dựng
+  thẻ Cổng Bằng chứng, Then thẻ in khối «Trong hợp đồng» liệt từng mục (tên · tệp · AC) với tiêu đề nêu hai lối của người
+  — trả lại để máy sửa · ghi giới hạn rồi ký — và không còn câu «chỉ lỗi mức nặng mới kéo phán quyết về trả lại»; hồ sơ
+  `signed-off` giữ thẻ như trước vòng.
+- **AC-5:** Given run-log có lần chấm lượt N mang verdict `BLOCKED` đã tới bước phân loại (có dòng `bang-dieu-kien` cùng
+  `ts`) với mục ngoài hợp đồng mới, và lần chạy lại được đánh CÙNG lượt N, When `carry-plan` lập kế hoạch cho lần chạy
+  lại, Then mọi mục ngoài hợp đồng của lần BLOCKED — mục mới của nó lẫn mục nó đã mang từ lượt trước — được mang sang,
+  mỗi mục đúng một lần, giữ lượt gốc (`fromRound`).
+- **AC-6:** Given (a) lượt N−1 có hai lần chấm (BLOCKED rồi chạy lại), (b) lần chấm gần nhất chết sớm, không có dòng
+  `bang-dieu-kien`, hay (c) run-log đời cũ không có dòng `bang-dieu-kien` nào, When `carry-plan` lập kế hoạch cho lượt
+  kế, Then (a) chỉ mang mục của lần chấm cuối của lượt N−1, không nhân đôi; (b) bỏ lần chết sớm, mang từ lần chấm trước
+  nó; (c) kết quả trùng bản trước vòng (đọc theo `round − 1`).
+- **AC-7:** Given dòng run-log và `review-findings.md` thật của bốn ca — `nhap-excel` vòng 3 và 11, `e2e-main-het-gio`
+  lượt 1, `ghi-cuoc-goi` lượt 2 — chép nguyên văn vào fixture của kho này, When dựng lại phán quyết (ba ca đầu) và kế
+  hoạch carry (ca thứ tư) bằng mã sau vòng, Then ba ca đầu ra `PENDING-JUDGMENT`, và hồ sơ dựng từ báo cáo của chính lần dựng lại làm bộ thông máy
+  (`khong-can-nguoi.mjs --write`) thoát 2; ca thứ tư mang
+  đủ 15 mục ngoài hợp đồng (5 mới của lần BLOCKED + 10 từ lượt 1); trên mã trước vòng ba ca đầu ra `PASS`, bộ thông máy thoát 0, và
+  ca thứ tư mang 10 — chiều đỏ nằm trong lịch sử.
+- **AC-8 (judgment):** Given chữ người đọc của vòng — `CHANGELOG.md` (mục chưa phát hành), mục S4 và GATE 2 của skill
+  feature-loop, When đọc cùng hợp đồng này, Then chúng nói đúng luật mới (mục trong hợp đồng mức vừa/thấp → chờ người
+  quyết; hai lối của người; lần chạy lại mang mục của lần BLOCKED), không còn câu nào nói mục vừa/thấp để PASS đi qua,
+  và nêu việc của kho tiêu thụ ở ngả #44 (khai `feature_loop.review_skill`).
+
+## Coverage
+
+Trục quét (preset risk-premortem rút gọn, quét tay trong design): **lối phán quyết** {lệnh đỏ · BLOCKED · triage hỏng ·
+mục nặng · mục vừa/thấp · không mục} × **trạng thái mục** {đã bác bỏ · refuter chết · ngoài hợp đồng} × **bên đọc**
+{bộ thông máy JS · lưới bash · thẻ} × **lần chấm** {lượt thường · chạy lại cùng lượt · chết sớm · sổ đời cũ}.
+Thước CE: ma trận AC-1/AC-2 phủ mọi lối phán quyết có thể đè nhau với nhánh mới — mục vừa/thấp một mình, cùng lệnh
+  đỏ, cùng mục chặn, cùng phân loại hỏng, cùng mục nặng — và ba trạng thái mục; ô trùng kết cục (ví dụ lệnh đỏ × refuter
+  chết) không viết hàng riêng; «bên đọc» → AC-3 (hai bản bộ
+thông máy, không sửa) và AC-4 (thẻ); «lần chấm» → AC-5/AC-6; dữ liệu thật → AC-7. `[CE chưa kiểm chứng]` ở ô «triage
+hỏng × mục vừa» — đã có nhánh riêng (`PENDING-JUDGMENT`) trước vòng, hàng (g) của AC-2 ghim nó không đổi.
+
+## Đường đo
+
+| Thước của ô | Số từ đâu | AC bảo đảm |
+|---|---|---|
+| Ba ca thật không ra PASS sạch hay máy thông | dựng lại trên fixture chép từ onehub-inventory | AC-7, AC-3 |
+| Mọi mục trong hợp đồng hiện trên thẻ | thẻ dựng trên hồ sơ `verified`/`machine-cleared` | AC-4 |
+| Ca đối chứng không mục trong hợp đồng → phán quyết giống từng byte | ma trận đối chứng | AC-2 |
+| Giả định 1 — số hồ sơ sẽ đổi phán quyết (giới hạn, không phải ngưỡng: Hỏi-1 chọn đổi ngay) | đếm 14/12 trên nhánh chính: hồ sơ PASS còn mục trong hợp đồng — onehub-inventory 13/170, crm 42/375, kho này 53/281; không lưới nào đọc lại hồ sơ đã ký | không AC — đo một lần |
+| «0 lượt gọi người thêm» (giới hạn có số) | đếm 14/12: hồ sơ đã đi lối máy thông mà còn mục trong hợp đồng — onehub-inventory 3, crm 0, kho này 1; đó là số lượt gọi người sẽ thêm theo nhịp cũ | không AC — đo một lần; đếm lại ở mốc phát hành kế |
+| Giả định 2 — người quyết «sửa» hay «chấp nhận» | sổ quyết định gate2 của ba kho (tiền lệ trong design) | không AC — căn cứ của Hỏi-1 |
+
+## Out of scope
+
+- Ngả «lượt chấm thiếu quy trình soát của kho» (#44) — chờ Hỏi-2: khuyến nghị ra khỏi kit, kho tiêu thụ khai
+  `feature_loop.review_skill`.
+- Sửa bộ thông máy (`khong-can-nguoi.mjs`) hay lưới trước-gộp (`pre-merge-check.sh`) để đọc mục «Trong hợp đồng» — vế
+  verdict PASS đã chặn; hồ sơ `machine-cleared` đời cũ không bị đánh giá lại.
+- Đổi cách xếp mức nặng/vừa/thấp của làn tìm lỗi, hay đổi luật «mục chưa bác bỏ không kéo phán quyết».
+- Phần còn lại của thẻ ngoài khối «Trong hợp đồng» — thuộc ô `phat-hien-den-duoc-nguoi-ky`.
+
+## Notes
+
+- Hỏi-1 (sổ S1): phán quyết cho mục vừa/thấp — khuyến nghị `PENDING-JUDGMENT`; lối khác REJECT mọi mức. Lối (b) «cờ vàng trước» cũng
+  có giá trên thẻ. AC-1, AC-7 viết theo khuyến nghị; người chọn (a) thì AC-1 đổi «PENDING-JUDGMENT» thành «REJECT» và AC-4
+  bỏ lối «ghi giới hạn rồi ký»; chọn (b) thì vòng lên T3.
+- Hỏi-2 (sổ S1): ngả #44 — khuyến nghị ra khỏi kit; lối khác thêm một AC cờ vàng trên thẻ khi kho không khai.
