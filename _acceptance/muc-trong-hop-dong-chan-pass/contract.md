@@ -122,3 +122,6 @@ hỏng × mục vừa» — đã có nhánh riêng (`PENDING-JUDGMENT`) trước
   - Ngoài-9: Lần sửa hợp lệ kế tiếp của hai công cụ thông máy sẽ làm bộ kiểm tra thường trực báo đỏ dù sản phẩm đúng.
   - Ngoài-13: Bộ kiểm tra có thể không phát hiện khi một mục mất mã tiêu chí hoặc nằm sai chỗ trong báo cáo lỗi.
   - Ngoài-14: Dòng «đủ N/N hàng» của bộ kiểm tra luôn hiện đủ dù có hàng không được kiểm thật.
+- Mở hợp đồng mới — chọn ở Cổng Bằng chứng 2026-12-14, ghi thành hạt giống (không tạo ô): Ngoài-10 →
+  `docs/plans/2026-12-14-hat-giong-lenh-ky-ghi-lua-chon-gioi-han.md` · Ngoài-11 →
+  `docs/plans/2026-12-14-hat-giong-an-danh-du-lieu-mau-kho-tieu-thu.md`
