@@ -9,6 +9,7 @@ enforcement_mode: strict
 bypass_used: false
 verified_commit: 91ccd38fe244d4d201051d2485c8d9a80c6ac5c8
 human_signoff:
+ci_run: 49351506521 91ccd38fe244d4d201051d2485c8d9a80c6ac5c8
 ---
 
 # Evidence Report: luoi-sau-chu-ky-chan-oan
@@ -108,6 +109,42 @@ Tổng hợp: bảy eval máy đều xanh, nhưng vòng bị REJECT vì hai phá
   - operational-feasibility: PASS — CHANGELOG (dòng 19-32) và GUIDE (dòng 1754-1773) nói đúng cả bốn điều. Lớp `[da-ky-cho-ghim-lai]` chỉ áp dụng khi mọi tệp cũ trùng đỉnh nhánh chính và CI vẫn chặn tới khi ghim lại. Có dòng gợi ý tách commit và đẩy. Khoá `tep_chu_ho_so` nêu đủ dạng mục, NOTE cho mục bị bỏ, và kho không khai thì không đổi byte. Luật cross-layer đọc mọi mã. Không câu nào nói hồ sơ đã ký gộp được khi bằng chứng còn cũ.
   - spec-alignment: PASS — CHANGELOG (mục «Chưa phát hành», dòng 16-37) và GUIDE.md (dòng 1751-1778) nói đúng cả bốn điều AC-8 đòi. (1) Lớp `[da-ky-cho-ghim-lai]` chỉ áp khi mọi tệp cũ có nội dung ở cây gộp trùng đỉnh nhánh chính, và «CI vẫn chặn gộp» tới khi ghim lại. (2) Lệnh commit và đẩy một dòng bị chặn thì thêm một dòng dặn tách thành hai lệnh. (3) `tep_chu_ho_so` nêu đủ dạng mục (tên tệp trơn, không trùng tệp khuôn vật), mục sai bị bỏ kèm NOTE, kho không khai thì không đổi byte nào. (4) Luật cross-layer phủ mọi mã trong danh sách, `AC-1` không khớp `AC-16`. Không câu nào nói hồ sơ đã ký được gộp khi bằng chứng còn cũ: móc chỉ thôi chặn lần đẩy.
   human_override:  # chi nguoi ghi
+
+### Bộ test đọc từ CI
+
+Lượt CI 49351506521 trên 91ccd38fe244d4d201051d2485c8d9a80c6ac5c8 — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
+
+- cmd: ci:executors.test.scripts_bash (tests · scripts bash)
+  run_id: ci-49351506521-executors.test.scripts_bash
+  exit_code: 0
+  verified_at: 2026-12-14T18:59:00.242Z
+- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 2/7, tests · scripts mjs 5/7, tests · scripts mjs 1/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 7/7, tests · scripts mjs 4/7)
+  run_id: ci-49351506521-executors.test.scripts_mjs_1
+  exit_code: 0
+  verified_at: 2026-12-14T18:59:00.242Z
+- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 2/7, tests · scripts mjs 5/7, tests · scripts mjs 1/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 7/7, tests · scripts mjs 4/7)
+  run_id: ci-49351506521-executors.test.scripts_mjs_2
+  exit_code: 0
+  verified_at: 2026-12-14T18:59:00.242Z
+- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 2/7, tests · scripts mjs 5/7, tests · scripts mjs 1/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 7/7, tests · scripts mjs 4/7)
+  run_id: ci-49351506521-executors.test.scripts_mjs_3
+  exit_code: 0
+  verified_at: 2026-12-14T18:59:00.242Z
+- khoá executors.test.hooks: đỏ — «tests · hooks + workflows + ban do» failure
+- cmd: ci:executors.test.plugins_vung_1 (tests · plugins vung 1)
+  run_id: ci-49351506521-executors.test.plugins_vung_1
+  exit_code: 0
+  verified_at: 2026-12-14T18:59:00.242Z
+- cmd: ci:executors.test.plugins_vung_2 (tests · plugins vung 2)
+  run_id: ci-49351506521-executors.test.plugins_vung_2
+  exit_code: 0
+  verified_at: 2026-12-14T18:59:00.242Z
+- cmd: ci:executors.test.plugins_vung_3 (tests · plugins vung 3)
+  run_id: ci-49351506521-executors.test.plugins_vung_3
+  exit_code: 0
+  verified_at: 2026-12-14T18:59:00.242Z
+- khoá executors.test.workflows: đỏ — «tests · hooks + workflows + ban do» failure
+- khoá executors.script.product_map: đỏ — «tests · hooks + workflows + ban do» failure
 
 ## Known limits
 
