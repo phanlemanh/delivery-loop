@@ -5,7 +5,7 @@ slug: muc-trong-hop-dong-chan-pass
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: verified
 design_doc: _acceptance/muc-trong-hop-dong-chan-pass/design.md
 approved_by: Manh Phan
 approved_at: 2026-12-14T09:55:11Z
@@ -99,3 +99,13 @@ hỏng × mục vừa» — đã có nhánh riêng (`PENDING-JUDGMENT`) trước
   có giá trên thẻ. AC-1, AC-7 viết theo khuyến nghị; người chọn (a) thì AC-1 đổi «PENDING-JUDGMENT» thành «REJECT» và AC-4
   bỏ lối «ghi giới hạn rồi ký»; chọn (b) thì vòng lên T3.
 - Hỏi-2 (sổ S1): ngả #44 — khuyến nghị ra khỏi kit; lối khác thêm một AC cờ vàng trên thẻ khi kho không khai.
+- Ngoài-1 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Ở điểm dừng khi lượt chấm đã hết lượt mà còn lỗi nặng, thẻ có thể liệt cùng một lỗi nặng hai lần và còn mời người «ghi giới hạn rồi ký» cho lỗi lẽ ra phải trả lại. Người ký có thể bị rối hoặc ký nhầm lối. — `plugins/acceptance-gate/scripts/gate-card.js`
+- Ngoài-2 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Thẻ có thể ghi «1 điều chưa đạt» mà ngay bên dưới không có dòng nào, vì dòng ấy đã chuyển sang khối «Trong hợp đồng». Người đọc thấy số không khớp với danh sách. — `plugins/acceptance-gate/scripts/gate-card.js`
+- Ngoài-3 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Khi một lượt chấm bị chặn vì hạ tầng rồi chạy lại, các lỗi vừa/thấp trong hợp đồng đã tìm ra có thể biến mất nếu lần chạy lại không tìm thấy chúng nữa, và hồ sơ ra kết quả đạt sạch. Người ký sẽ không được báo về những lỗi ấy. — `plugins/feature-loop/scripts/s4-args.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Ở lần chạy lại của lượt đầu, mục được mang sang không có nhãn báo tệp của nó đã được sửa, nên người phải tự xem mục nào đã hết. Chỉ mất một gợi ý, không mất mục. — `plugins/feature-loop/scripts/s4-args.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Thẻ có thể ghi «2 điều chưa đạt» rồi không liệt dòng nào, vì cả hai đã nằm ở khối «Trong hợp đồng». Người đọc thấy số mà không thấy danh sách. — `plugins/acceptance-gate/scripts/gate-card.js`
+- Ngoài-6 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Bài kiểm tra cho đường chạy lại dùng dữ liệu tự gõ nên có thể vẫn xanh dù dữ liệu thật do máy ghi có dạng khác. Một lỗi ở chỗ này có thể lọt qua mà không ai biết. — `tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Bài kiểm tra về việc bảng nhường chỗ cho khối mới có thể vẫn xanh kể cả khi bảng điều kiện biến mất hoàn toàn khỏi thẻ. Một hồi quy kiểu đó sẽ không bị bắt. — `tests/scripts/xanh-phai-duoc-chung.test.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Về sau, khi ai đó sửa hợp lệ hai công cụ thông máy, bộ kiểm tra thường trực sẽ báo đỏ dù sản phẩm đúng, làm đội mất thời gian tìm lỗi không có thật. — `tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs`
+- Ngoài-12 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Bộ kiểm tra có thể không phát hiện nếu một mục bị mất mã tiêu chí hoặc nằm sai chỗ trong báo cáo lỗi. — `tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs`
+- Ngoài-13 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Dòng báo «đủ N/N hàng» của bộ kiểm tra luôn hiện đủ dù có hàng không được kiểm thật, nên người đọc có thể tin quá mức. — `tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs`
