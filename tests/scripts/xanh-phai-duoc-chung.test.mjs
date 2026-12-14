@@ -458,7 +458,7 @@ const MA_TRAN = [
   { ten: 'soat-kho-vung-vat-rong', a: a => ({ ...a, vungVat: [], reviewSkillPath: '/kho/.claude/skills/soat/SKILL.md' }), mong: { 'tim-loi:conventions': null, 'tim-loi:invariants': 'khong-chay', 'tim-loi:bugs': 'khong-chay', 'soat-kho': 'khong-chay' } },
   { ten: 'phan-loai-hong', o: { findings: [FD('lỗi a', 'medium')], triage: null }, mong: { 'phan-loai': 'khong-doc', 'phan-bac': 'dat', 'muc:chua-phan-loai': 'do' }, verdict: 'PENDING-JUDGMENT' },
   { ten: 'refuter-chet', o: { findings: [FD('lỗi a', 'medium')], triage: [TR(FD('lỗi a', 'medium'), true)], refute: null }, mong: { 'phan-loai': 'dat', 'phan-bac': 'khong-doc', 'muc:chua-bac-bo': 'khong-doc' } },
-  { ten: 'muc-trong-vua-thap', o: { findings: [FD('lỗi v', 'medium'), FD('lỗi t', 'low')], triage: [TR(FD('lỗi v', 'medium'), true), TR(FD('lỗi t', 'low'), true)] }, mong: { 'phan-loai': 'dat', 'phan-bac': 'dat', 'muc:trong:medium': 'do', 'muc:trong:low': 'do' }, verdict: 'PASS' },
+  { ten: 'muc-trong-vua-thap', o: { findings: [FD('lỗi v', 'medium'), FD('lỗi t', 'low')], triage: [TR(FD('lỗi v', 'medium'), true), TR(FD('lỗi t', 'low'), true)] }, mong: { 'phan-loai': 'dat', 'phan-bac': 'dat', 'muc:trong:medium': 'do', 'muc:trong:low': 'do' }, verdict: 'PENDING-JUDGMENT' },
   { ten: 'muc-ngoai-nang-vua', o: { findings: [FD('lỗi n', 'high'), FD('lỗi v', 'medium')], triage: [TR(FD('lỗi n', 'high'), false), TR(FD('lỗi v', 'medium'), false)] }, mong: { 'phan-loai': 'dat', 'muc:ngoai:high': 'do', 'muc:ngoai:medium': 'do' }, verdict: 'PASS' },
   { ten: 'muc-mang-sang', a: a => ({ ...a, round: 2, carriedFindings: [{ file: 'src/a.js', title: 'lỗi cũ', severity: 'medium', fromRound: 1, plain: 'p', can_cu: 'c', proposal: 'known-limits' }] }), mong: { 'muc:ngoai:mang-sang': 'mang-sang' } },
   { ten: 'nen-do-tron', a: a => ({ ...a, runBaseline: true }), o: { baseline: { results: [{ cmd: 'bash scripts/a.sh', baselineExit: 1 }, { cmd: 'bash scripts/b.sh', baselineExit: 1 }] } }, mong: { 'duong-nen': 'dat' } },
@@ -643,7 +643,7 @@ test('XC-06-do hang-do-keo-reject', async () => {
     const b = await chayWf(argsO(o), o.o || {}, goiSo);
     if (a.verdict !== b.verdict) loi.push(`${o.ten}: verdict đổi ${b.verdict} → ${a.verdict}`);
   }
-  assert.deepEqual(loi, ['muc-trong-vua-thap: verdict đổi PASS → REJECT']);
+  assert.deepEqual(loi, ['muc-trong-vua-thap: verdict đổi PENDING-JUDGMENT → REJECT']);
 });
 
 // ══ AC-7 / AC-8 — khối «Điều kiện của PASS» trên thẻ; khứ hồi bên viết (workflow qua harness) → bên đọc (thẻ) ═══════
@@ -732,7 +732,7 @@ test('XC-07 bang-luot-cu', async () => {
 });
 test('XC-07-do khong-doc-bang', async () => {
   assert.deepEqual(await kiemKhoi(), [], 'bản lành phải xanh trước');
-  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', "const bangDK = dangTrinhKy && BDK ? BDK.docBang(read(path.join(dir, 'run-log.jsonl'))) : { hang: null, loi: null };", 'const bangDK = { hang: null, loi: null };');
+  const goi = banSaoTiem('acceptance-gate/scripts/gate-card.js', "const bangDK = hienMucMo && BDK ? BDK.docBang(read(path.join(dir, 'run-log.jsonl'))) : { hang: null, loi: null };", 'const bangDK = { hang: null, loi: null };');
   assert.ok((await kiemKhoi(goi)).includes('khối bang-dieu-kien vắng'));
 });
 test('XC-07-do in-hai-lan', async () => {
@@ -745,7 +745,7 @@ test('XC-07-do in-hai-lan', async () => {
 async function khoiCuaO(ten, argsVa) { const r = await luotO(ten, { argsVa }); return { r, k: khoiBang(chayThe(theTuLuot(khoS4(), r), { gate: 2 })) }; }
 test('XC-08 i43', async () => {
   const { r, k } = await khoiCuaO('muc-trong-vua-thap');
-  assert.equal(r.verdict, 'PASS');
+  assert.equal(r.verdict, 'PENDING-JUDGMENT');   // muc-trong-hop-dong-chan-pass: mục vừa/thấp trong hợp đồng chờ người quyết
   assert.ok(k.includes('trong hợp đồng, mức vừa') && k.includes('trong hợp đồng, mức thấp'), k);
   assert.ok(!(await khoiCuaO('goc')).k.includes('trong hợp đồng'), 'không mục thì không hàng');
 });
@@ -841,7 +841,10 @@ test('XC-10 ho-so-da-ky', async () => {
   for (let i = 0; i < daKy.length; i += 12) {
     for (const { s, ex } of await Promise.all(daKy.slice(i, i + 12).map(mot))) {
       if (!ex) { loi.push(`${s}: --extract không đọc được`); continue; }
-      for (const k of ['bang_dieu_kien', 'bi_thay', 'khong_doc']) if (k in ex) loi.push(`${s}: có khoá ${k}`);
+      // Hồ sơ máy đã thông in bảng điều kiện từ muc-trong-hop-dong-chan-pass (AC-4) — người còn ký sau được; chỉ hồ sơ có
+      // chữ ký người giữ thẻ như cũ.
+      const coChuKy = new RegExp(`^status:\\s*${DA_THONG_CONG_2[0]}\\s*$`, 'm').test(readFileSync(path.join(acc, s, 'contract.md'), 'utf8'));
+      for (const k of ['bang_dieu_kien', 'bi_thay', 'khong_doc']) if (k in ex && (k !== 'bang_dieu_kien' || coChuKy)) loi.push(`${s}: có khoá ${k}`);
     }
   }
   assert.deepEqual(loi, []);

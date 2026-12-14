@@ -1245,12 +1245,15 @@ const green = Object.values(evid).filter(e => e.baseline === 'green').length;
 const evComplete = machineRows.length > 0 && machineRows.every(r => { const e = evid[r.id] || {}; return e.run_id && e.run_id.length >= 4 && e.exit_code && maDat(r.id, e.exit_code) && e.verifier; });
 // ── Hồ sơ va-loi-dot-nen (C3, C6, C7): ba khối chỉ cho hồ sơ ĐANG TRÌNH KÝ — hồ sơ đã ký giữ thẻ như cũ.
 const dangTrinhKy = status === 'implemented' || status === 'verified';
+// Hồ sơ muc-trong-hop-dong-chan-pass (AC-4): khối «Trong hợp đồng» và bảng điều kiện in cả ở hồ sơ máy đã thông — người
+// vẫn ký sau được, và chỉ thẻ cho họ thấy mục còn mở. Hồ sơ đã có chữ ký người giữ thẻ như cũ.
+const hienMucMo = dangTrinhKy || status === 'machine-cleared';
 
 // ── Bảng điều kiện của PASS (hồ sơ xanh-phai-duoc-chung AC-7): dòng `bang-dieu-kien` của lượt chấm cuối, đọc bằng
 // lib/bang-dieu-kien.cjs. Chỉ hồ sơ đang trình ký. Bảng có mặt thì bốn cờ rời C2/C3/C6/C7 không in (cùng điều đã ở hàng
 // của bảng); bảng vắng hay hỏng thì bốn cờ in như cũ, và bảng hỏng vào khối «Thẻ không đọc được».
 const BDK = (() => { try { return require('../lib/bang-dieu-kien.cjs'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') ghiLoi('bang-dieu-kien', 'khối Điều kiện của PASS', e); return null; } })();
-const bangDK = dangTrinhKy && BDK ? BDK.docBang(read(path.join(dir, 'run-log.jsonl'))) : { hang: null, loi: null };
+const bangDK = hienMucMo && BDK ? BDK.docBang(read(path.join(dir, 'run-log.jsonl'))) : { hang: null, loi: null };
 if (bangDK.loi) ghiKhongDoc('run-log.jsonl: bảng điều kiện', bangDK.loi, 'khối Điều kiện của PASS — bốn cờ cũ in lại');
 const coBang = !!bangDK.hang;
 const nhomBang = coBang ? BDK.phanNhom(bangDK.hang) : null;
@@ -1260,7 +1263,7 @@ const khoiBangDK = () => `<div data-khoi="bang-dieu-kien"><div class="lab">${esc
   + nhomBang.chuaDat.map(h => `<div class="flag ${h.trang_thai === 'do' ? 'fred' : 'fwarn'}">${esc(dongBang(h))}</div>`).join('')
   + (nhomBang.daKhai.length ? `<div class="flag finfo">${esc(MSG_BANG_DA_KHAI)}: ${esc(nhomBang.daKhai.map(dongBang).join('; '))}</div>` : '')
   + `</div>`;
-const trongHopDongVua = dangTrinhKy ? (coBang ? [] : outOfContract.parseTrongHopDong(read(path.join(dir, 'review-findings.md')))) : [];   // bảng có mặt → khối C3 không in riêng
+const trongHopDongVua = hienMucMo ? (coBang ? [] : outOfContract.parseTrongHopDong(read(path.join(dir, 'review-findings.md')))) : [];   // bảng có mặt → khối C3 không in riêng
 const coVang = dangTrinhKy ? (() => {
   try {
     return require(path.join(__dirname, '..', 'lib', 'tep-lenh.cjs')).coVangEval({ root: path.resolve(root), slug, evalsText: read(path.join(dir, 'evals.yaml')), configText: read(path.join(root, '_acceptance', 'config.yaml')) });
@@ -1551,7 +1554,7 @@ if (ooc.unclassified) {
 }
 if (ttCi.bat) P.push(khoiDocCi());
 if (coKhoiBang) P.push(khoiBangDK());
-if (trongHopDongVua.length) P.push(`<div data-khoi="trong-hop-dong"><div class="lab">Trong hợp đồng — còn ${trongHopDongVua.length} lỗi máy không tự trả lại (chỉ lỗi mức nặng mới kéo phán quyết về trả lại)</div><div class="grp gnot">${trongHopDongVua.map(m => `<p class="li">${esc(m.title)}${m.file ? ` · <code>${esc(m.file)}</code>` : ''}${m.ac ? ` · ${esc(m.ac)}` : ''}</p>`).join('')}</div></div><!--/trong-hop-dong-->`);
+if (trongHopDongVua.length) P.push(`<div data-khoi="trong-hop-dong"><div class="lab">Trong hợp đồng — còn ${trongHopDongVua.length} lỗi chờ anh quyết: trả lại để máy sửa · ghi giới hạn rồi ký</div><div class="grp gnot">${trongHopDongVua.map(m => `<p class="li">${esc(m.title)}${m.file ? ` · <code>${esc(m.file)}</code>` : ''}${m.ac ? ` · ${esc(m.ac)}` : ''}</p>`).join('')}</div></div><!--/trong-hop-dong-->`);
 if (mangSangIds.length && !coBang) P.push(`<div class="flag fwarn">${mangSangIds.length} eval mang kết quả từ lượt trước — lượt này không chạy lại: ${esc(mangSangIds.join(', '))}</div>`);
 if (coVang.pathsVang.length && !coBang) P.push(`<div class="flag fwarn">Phép đo khai đo tệp không có trong kho: ${esc(coVang.pathsVang.map(v => `${v.id} → ${v.muc}`).join(', '))}</div>`);
 if (coVang.mergeBase.length && !coBang) P.push(`<div class="flag fwarn">Tệp lệnh tự tính điểm rẽ nhánh — sau khi gộp phép đo có thể xanh rỗng: ${esc(coVang.mergeBase.map(m => `${m.id} → ${m.tep}`).join(', '))}</div>`);

@@ -507,6 +507,22 @@ function chuanHoaOMangSang(report, carried) {
 }
 // C3 — dựng thân mục «## Trong hợp đồng» bằng mã từ các finding trong hợp đồng (đã qua bác bỏ). Không finding nào → tệp
 // giữ nguyên. Mục vắng → chèn trước «## Ngoài hợp đồng», hoặc cuối tệp.
+// Dòng máy chèn vào báo cáo khi còn mục trong hợp đồng chưa định đoạt (hồ sơ muc-trong-hop-dong-chan-pass AC-1): ĐÚNG
+// một dòng, N = số mục; dòng cùng dạng tác tử tự viết bị gỡ trước để không lặp. Đặt ngay dưới dòng tiêu đề «# …» đầu
+// tiên sau frontmatter; không có tiêu đề thì ngay sau frontmatter.
+const DONG_MUC_CHUA_DINH_DOAT = 'còn {n} mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng'
+const DONG_MUC_CHUA_DINH_DOAT_RE = /^còn \d+ mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng\s*$/
+function chenDongMucChuaDinhDoat(report, n) {
+  if (!report) return report
+  const dong = String(report).split('\n').filter(l => !DONG_MUC_CHUA_DINH_DOAT_RE.test(l))
+  if (!n) return dong.join('\n')
+  let batDau = 0
+  if (dong[0] === '---') { const het = dong.indexOf('---', 1); if (het > 0) batDau = het + 1 }
+  const tieuDe = dong.findIndex((l, i) => i >= batDau && /^# /.test(l))
+  const cho = tieuDe >= 0 ? tieuDe + 1 : batDau
+  dong.splice(cho, 0, '', DONG_MUC_CHUA_DINH_DOAT.replace('{n}', String(n)))
+  return dong.join('\n')
+}
 function dungMucTrongHopDong(findings, items) {
   const ds = Array.isArray(items) ? items : []
   if (!ds.length || !findings) return findings
@@ -2276,6 +2292,10 @@ else if (triageHighInContract.length) verdict = 'REJECT'
 // đúng nghĩa sẵn có: máy chạy xong, một người phải quyết. triageFailed chỉ bật
 // khi CÓ finding, nên round không finding không bị kéo vào đây.
 else if (triageFailed) verdict = 'PENDING-JUDGMENT'
+// Mục trong hợp đồng mức vừa/thấp đã qua bác bỏ (hồ sơ muc-trong-hop-dong-chan-pass): một tiêu chí người đã duyệt đang
+// có lỗi thật mà máy không tự trả lại — PASS sẽ nói sai, và mở lối máy thông. Chờ người quyết ở Cổng Bằng chứng: trả lại
+// để máy sửa, hay ghi giới hạn rồi ký. Đặt SAU mọi nhánh cũ để kết cục của chúng không đổi (AC-2).
+else if (rejectFindings.length) verdict = 'PENDING-JUDGMENT'
 else if (varianceCmds.length || (judgmentEvals.length && (args.riskTier === 'T3' || panels.some(p => p.proposal !== 'PASS')))) verdict = 'PENDING-JUDGMENT'
 else verdict = 'PASS'
 
@@ -2581,7 +2601,7 @@ return {
   // run_id trong report với log, nên log phải nằm trên đĩa trước report.
   runLog: (ghiLoaiVang(runLogLines), runLogLines),
   runLogWriteFailed,
-  report: chot.loi ? '' : chotVerifier(chuanHoaOMangSang(chot.text, carriedForReport), args.evals).text,
+  report: chot.loi ? '' : chenDongMucChuaDinhDoat(chotVerifier(chuanHoaOMangSang(chot.text, carriedForReport), args.evals).text, verdict === 'PENDING-JUDGMENT' ? rejectFindings.length : 0),
   // Mục carry do MÁY chèn (AC-3) — chỉ khi tác tử trả bản findings; rỗng = tác tử chết, lượt chạy lại.
   findings: chot.loi || !(report && report.findings) ? '' : dungMucTrongHopDong(chenMucCarry(report.findings, carriedFindings), rejectFindings),
   ...khoaLoaiVang(),
