@@ -81,3 +81,37 @@ wall: 173s
 - **claude-sonnet-5-5**: 7 agent · 20 calls · out 14,601 · in 40 · cache_read 363,304 · cache_create 244,559
 - **claude-haiku-5-5**: 8 agent · 16 calls · out 4,680 · in 32 · cache_read 209,786 · cache_create 191,174
 
+### S4 round 3 — wf_7ab5cba5-db6 (14 agent, 17,048 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| synthesize:report | claude-sonnet-5-5 | 2 | 3,487 | 4 | 31,928 | 20 |
+| review:conventions | claude-opus-5-5 | 6 | 3,039 | 12 | 158,493 | 31 |
+| review:measurement | claude-opus-5-5 | 7 | 2,699 | 14 | 194,148 | 29 |
+| review:bugs | claude-opus-5-5 | 6 | 1,908 | 12 | 174,037 | 25 |
+| triage | claude-sonnet-5-5 | 2 | 946 | 4 | 24,360 | 9 |
+| machine:bash _acceptance/luoi-sau-chu-ky-chan-oa | claude-haiku-5-5 | 2 | 661 | 4 | 26,636 | 7 |
+| machine:bash _acceptance/luoi-sau-chu-ky-chan-oa | claude-haiku-5-5 | 2 | 635 | 4 | 26,636 | 9 |
+| machine:bash _acceptance/luoi-sau-chu-ky-chan-oa | claude-haiku-5-5 | 2 | 628 | 4 | 26,636 | 10 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 609 | 4 | 26,629 | 4 |
+| machine:bash _acceptance/luoi-sau-chu-ky-chan-oa | claude-haiku-5-5 | 2 | 608 | 4 | 26,636 | 9 |
+| machine:bash _acceptance/luoi-sau-chu-ky-chan-oa | claude-haiku-5-5 | 2 | 504 | 4 | 26,636 | 19 |
+| machine:bash _acceptance/luoi-sau-chu-ky-chan-oa | claude-haiku-5-5 | 2 | 483 | 4 | 26,636 | 7 |
+| machine:bash _acceptance/luoi-sau-chu-ky-chan-oa | claude-haiku-5-5 | 2 | 477 | 4 | 26,636 | 10 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 364 | 4 | 21,847 | 4 |
+
+
+wall: 65s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 7,646 | 526,678 | 31 | 22:54:18 | 22:54:49 |
+| machine | 8 | 4,605 | 213,081 | 20 | 22:54:18 | 22:54:38 |
+| triage | 1 | 946 | 24,360 | 9 | 22:54:49 | 22:54:57 |
+| capture | 1 | 364 | 21,847 | 4 | 22:54:57 | 22:55:02 |
+| synthesize | 1 | 3,487 | 31,928 | 21 | 22:55:02 | 22:55:22 |
+
+- **claude-sonnet-5-5**: 3 agent · 6 calls · out 4,797 · in 12 · cache_read 78,135 · cache_create 101,724
+- **claude-opus-5-5**: 3 agent · 19 calls · out 7,646 · in 38 · cache_read 526,678 · cache_create 123,305
+- **claude-haiku-5-5**: 8 agent · 16 calls · out 4,605 · in 32 · cache_read 213,081 · cache_create 187,619
+
