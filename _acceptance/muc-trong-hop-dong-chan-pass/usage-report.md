@@ -1,0 +1,45 @@
+### S4 round 1 — wf_d61b8ed5-155 (22 agent, 91,827 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 31 | 20,553 | 62 | 2,603,945 | 238 |
+| review:conventions | claude-opus-5-5 | 25 | 17,065 | 50 | 1,732,023 | 165 |
+| review:measurement | claude-opus-5-5 | 19 | 15,618 | 38 | 1,158,021 | 153 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 10,012 | 4 | 39,625 | 52 |
+| baseline:diffBase | claude-sonnet-5-5 | 3 | 6,400 | 6 | 68,001 | 35 |
+| triage | claude-sonnet-5-5 | 2 | 4,179 | 4 | 29,146 | 29 |
+| judge:E8:domain-correctness | claude-sonnet-5-5 | 7 | 2,924 | 14 | 260,848 | 24 |
+| judge:E8:spec-alignment | claude-sonnet-5-5 | 5 | 2,166 | 10 | 168,826 | 19 |
+| refute:SKILL.md | claude-sonnet-5-5 | 6 | 2,132 | 12 | 168,035 | 23 |
+| refute:gate-card.js | claude-sonnet-5-5 | 6 | 1,887 | 12 | 148,551 | 23 |
+| refute:SKILL.md | claude-sonnet-5-5 | 5 | 1,711 | 10 | 121,599 | 21 |
+| judge:E8:operational-feasibility | claude-sonnet-5-5 | 4 | 1,518 | 8 | 119,909 | 13 |
+| refute:muc-trong-hop-dong-chan-pass.test.mjs | claude-sonnet-5-5 | 3 | 1,011 | 6 | 59,953 | 12 |
+| machine:bash _acceptance/muc-trong-hop-dong-chan | claude-haiku-5-5 | 2 | 628 | 4 | 26,121 | 5 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 611 | 4 | 22,592 | 5 |
+| machine:bash _acceptance/muc-trong-hop-dong-chan | claude-haiku-5-5 | 2 | 569 | 4 | 26,121 | 5 |
+| machine:bash _acceptance/muc-trong-hop-dong-chan | claude-haiku-5-5 | 2 | 569 | 4 | 26,121 | 5 |
+| machine:bash _acceptance/muc-trong-hop-dong-chan | claude-haiku-5-5 | 2 | 548 | 4 | 26,121 | 46 |
+| machine:bash _acceptance/muc-trong-hop-dong-chan | claude-haiku-5-5 | 2 | 494 | 4 | 26,121 | 5 |
+| machine:bash _acceptance/muc-trong-hop-dong-chan | claude-haiku-5-5 | 2 | 434 | 4 | 26,121 | 4 |
+| machine:bash _acceptance/muc-trong-hop-dong-chan | claude-haiku-5-5 | 2 | 428 | 4 | 26,121 | 5 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 370 | 4 | 21,303 | 4 |
+
+
+wall: 355s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| baseline | 1 | 6,400 | 68,001 | 35 | 11:12:12 | 11:12:47 |
+| judge | 3 | 6,608 | 549,583 | 24 | 11:12:12 | 11:12:36 |
+| machine | 8 | 4,281 | 205,439 | 47 | 11:12:12 | 11:12:59 |
+| review | 3 | 53,236 | 5,493,989 | 239 | 11:12:17 | 11:16:16 |
+| triage | 1 | 4,179 | 29,146 | 29 | 11:16:16 | 11:16:45 |
+| refute | 4 | 6,741 | 498,138 | 26 | 11:16:45 | 11:17:11 |
+| capture | 1 | 370 | 21,303 | 4 | 11:17:11 | 11:17:15 |
+| synthesize | 1 | 10,012 | 39,625 | 52 | 11:17:15 | 11:18:07 |
+
+- **claude-opus-5-5**: 3 agent · 75 calls · out 53,236 · in 150 · cache_read 5,493,989 · cache_create 311,152
+- **claude-sonnet-5-5**: 11 agent · 45 calls · out 34,310 · in 90 · cache_read 1,205,796 · cache_create 465,416
+- **claude-haiku-5-5**: 8 agent · 16 calls · out 4,281 · in 32 · cache_read 205,439 · cache_create 192,571
+
