@@ -346,6 +346,11 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   ở hồ sơ đã ký (một lượt gọi người ngoài thiết kế) · khoá chấm cấp máy giữa hai đợt lần đo thứ hai, bản sửa NM3 chưa
   tới nơi chạy · lượt chấm đầu đỏ vì ca soát chung · ca chập chờn khi máy tải cao · năm khe lẻ của gói điều phối và của
   thẻ · lời chủ kho trong hàng lộ trình do máy viết.
+- `docs/plans/2026-12-14-hat-giong-do-cho-ton-cua-lan-va-ba-khe-may-phu.md` — 14/12, từ đợt studio của kho
+  `onehub-inventory` và một buổi đo trên máy chấm phụ: kit ghi thời gian cả làn mà không ghi từng lệnh hay đường cong
+  tải (buổi đo tay loại ba hướng tối ưu và thấy một phần ba đồng hồ là máy chờ một tệp bài nối đuôi) · ba khe còn lại
+  của máy chấm phụ (đường ngoài worktree, `DATABASE_URL` thừa hưởng ở lượt có làn DB, thiếu cờ «chỉ máy phụ») · khoá vào
+  máy phụ chưa thu hẹp được. Đọc mã ở 3.8.0, chưa tái hiện ở kho kit.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
