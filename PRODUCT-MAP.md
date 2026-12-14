@@ -11,9 +11,9 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>32 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>181 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>93 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>94 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
 
@@ -33,10 +33,6 @@ flowchart TD
 - Cờ «tệp lệnh tự tính điểm rẽ nhánh» đọc VAI của điểm rẽ chứ không đọc CHỮ — không báo oan phép kiểm tổ tiên, chữ trong thông điệp hay ca so tương đối, và không bỏ lọt lệnh lấy điểm rẽ qua một hàm ở tệp khác (`co-diem-re-nhanh-doc-vai`)
 - Lượt chấm chạy mỗi eval trong đúng môi trường kho đã khai — lệnh máy không nhận biến lọt từ phiên chấm, eval cơ sở dữ liệu không giẫm nhau, tác tử chấm giao diện biết lối đăng nhập thử — để lượt đỏ chỉ khi vật đỏ (`eval-chay-dung-moi-truong`)
 - Lưới chạy sau chữ ký không chặn oan hồ sơ đã ký — chỉ đỏ khi vật hay thước của hồ sơ thật sự lệch, và khi chặn thì lời chặn chỉ đúng lối ra máy tự đi được (`luoi-sau-chu-ky-chan-oan`)
-
-## Đang làm
-
-- Mục trong hợp đồng chưa định đoạt, ở mọi mức, không để lượt chấm ghi PASS sạch và không để lối máy thông đi qua — kể cả mục của lần chạy bị chặn (`muc-trong-hop-dong-chan-pass`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -104,6 +100,7 @@ flowchart TD
 - Lượt chấm S4 không chạy lại điều đã biết — khoá bộ test mang sang theo paths của nó, eval đỏ thì bộ test không chạy, eval khai đầu vào mang sang theo băm; kho không khai gì chạy như bản trước từng byte (`luot-cham-khong-chay-lai-dieu-da-biet`)
 - Mỗi vòng thuộc một mốc — lộ trình cắm cờ vàng cho việc đang mở mà chưa thuộc mốc nào, và lúc mở vòng máy in tên phiên cùng nhóm thanh bên của mốc đó (`moc-la-chien-dich`)
 - Lời mời ở cổng chờ người kết lượt bằng chữ thường — dòng lệnh trong khối chữ, trang thẻ gửi bằng công cụ gửi tệp, không đặt dòng lệnh hay chữ quyết vào nút của hộp «bước kế» (`moi-cong-khong-qua-nut`)
+- Mục trong hợp đồng chưa định đoạt, ở mọi mức, không để lượt chấm ghi PASS sạch và không để lối máy thông đi qua — kể cả mục của lần chạy bị chặn (`muc-trong-hop-dong-chan-pass`)
 - Ô mở từ một hàng của lượt cắt mang dòng «Nguồn:» trỏ đúng trang tri thức của hàng, và nguồn của bản phạm vi là trang tri thức có đường trỏ băm (`o-mo-viec-mang-nguon`)
 - Bộ kiểm và phần sản phẩm còn bám bố cục phẳng chạy xanh ở cả bố cục hôm nay lẫn plugins/<tên>/ với tên plugin mới (`phan-du-bo-cuc-moi`)
 - Phần bộ kiểm còn bám bố cục phẳng (K4-LT, K4-TB, K4-MP, K4-RG) chạy được ở cả bố cục hôm nay lẫn plugins/<tên>/, và nhánh chính hết đỏ ở bang-ten-lo-trinh (`phan-du-bo-cuc-moi-vong-ba`)

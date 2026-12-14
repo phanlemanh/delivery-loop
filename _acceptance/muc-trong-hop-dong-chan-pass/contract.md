@@ -5,7 +5,7 @@ slug: muc-trong-hop-dong-chan-pass
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 design_doc: _acceptance/muc-trong-hop-dong-chan-pass/design.md
 approved_by: Manh Phan
 approved_at: 2026-12-14T09:55:11Z
@@ -110,3 +110,15 @@ hỏng × mục vừa» — đã có nhánh riêng (`PENDING-JUDGMENT`) trước
 - Ngoài-12 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Bộ kiểm tra có thể không phát hiện nếu một mục bị mất mã tiêu chí hoặc nằm sai chỗ trong báo cáo lỗi. — `tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs`
 - Ngoài-13 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Dòng báo «đủ N/N hàng» của bộ kiểm tra luôn hiện đủ dù có hàng không được kiểm thật, nên người đọc có thể tin quá mức. — `tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs`
 - Ngoài-1 (máy định tuyến 2026-12-14, đề xuất S4 known-limits): Lượt chấm kế tiếp có thể đọc một tệp ghi chép do máy sinh như thể đó là phần sản phẩm vừa đổi, nên tốn công đọc thừa và không thấy rõ là lượt đó thực ra không đổi gì ở sản phẩm. Kết quả chấm vẫn đúng, chỉ chậm và nhiễu hơn. — `_acceptance/muc-trong-hop-dong-chan-pass/s4-args-r2.json`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-14:
+  - Ngoài-1: Lượt chấm kế tiếp có thể đọc một tệp ghi chép do máy sinh như thể đó là phần sản phẩm vừa đổi — kết quả chấm vẫn đúng, chỉ chậm và nhiễu hơn.
+  - Ngoài-2: Khi hết lượt mà còn lỗi nặng, thẻ có thể liệt cùng một lỗi nặng hai lần và mời «ghi giới hạn rồi ký» cho lỗi lẽ ra phải trả lại.
+  - Ngoài-3: Thẻ có thể ghi «1 điều chưa đạt» mà ngay bên dưới không có dòng nào, vì dòng ấy đã sang khối «Trong hợp đồng».
+  - Ngoài-4: Lượt bị chặn vì hạ tầng rồi chạy lại có thể làm rơi lỗi vừa/thấp trong hợp đồng nếu lần chạy lại không tìm thấy chúng nữa.
+  - Ngoài-5: Ở lần chạy lại của lượt đầu, mục mang sang không có nhãn báo tệp của nó đã được sửa.
+  - Ngoài-6: Thẻ có thể ghi «2 điều chưa đạt» rồi không liệt dòng nào, vì cả hai đã nằm ở khối «Trong hợp đồng».
+  - Ngoài-7: Bài kiểm tra đường chạy lại dùng dữ liệu tự gõ, có thể vẫn xanh dù dữ liệu thật do máy ghi có dạng khác.
+  - Ngoài-8: Bài kiểm tra bảng nhường chỗ cho khối mới có thể vẫn xanh kể cả khi bảng điều kiện biến mất khỏi thẻ.
+  - Ngoài-9: Lần sửa hợp lệ kế tiếp của hai công cụ thông máy sẽ làm bộ kiểm tra thường trực báo đỏ dù sản phẩm đúng.
+  - Ngoài-13: Bộ kiểm tra có thể không phát hiện khi một mục mất mã tiêu chí hoặc nằm sai chỗ trong báo cáo lỗi.
+  - Ngoài-14: Dòng «đủ N/N hàng» của bộ kiểm tra luôn hiện đủ dù có hàng không được kiểm thật.
