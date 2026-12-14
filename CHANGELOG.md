@@ -25,7 +25,9 @@
   về trả lại» đã bỏ. Hồ sơ có chữ ký người giữ thẻ như trước.
 - **Lần chạy lại không làm rơi mục:** lần chấm lại — cùng lượt sau `BLOCKED` hay lượt kế — mang mọi mục ngoài hợp đồng
   của lần chấm gần nhất đã tới bước phân loại, kể cả mục mới của lần `BLOCKED`; lượt có hai lần chấm chỉ góp lần cuối;
-  lần chết sớm bị bỏ qua. Sổ đời cũ (không có dòng `bang-dieu-kien`) đọc theo lượt trước như cũ.
+  lần chết sớm bị bỏ qua — cả ở lượt 1. Sổ đời cũ (không có dòng `bang-dieu-kien`) đọc theo lượt trước như cũ. Lượt bị chặn
+  vì hạ tầng mà chỉ còn mục trong hợp đồng mức vừa/thấp được thử lại cùng lượt, không đếm vào trần; máy không tự sửa
+  các mục ấy.
 - **Ai bị ảnh hưởng:** mọi kho. Đếm 14/12 trên nhánh chính: hồ sơ `PASS` còn mục trong hợp đồng — onehub-inventory 13/170,
   crm 42/375, kho kit 53/281 — các vòng như thế từ nay dừng ở Cổng Bằng chứng; vòng đang chạy được ghim lại sau khi nâng có
   thể đổi phán quyết dù vật không đổi. Hồ sơ đã ký không bị đánh giá lại.

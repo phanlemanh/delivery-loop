@@ -1250,8 +1250,9 @@ const dangTrinhKy = status === 'implemented' || status === 'verified';
 const hienMucMo = dangTrinhKy || status === 'machine-cleared';
 
 // ── Bảng điều kiện của PASS (hồ sơ xanh-phai-duoc-chung AC-7): dòng `bang-dieu-kien` của lượt chấm cuối, đọc bằng
-// lib/bang-dieu-kien.cjs. Chỉ hồ sơ đang trình ký. Bảng có mặt thì bốn cờ rời C2/C3/C6/C7 không in (cùng điều đã ở hàng
-// của bảng); bảng vắng hay hỏng thì bốn cờ in như cũ, và bảng hỏng vào khối «Thẻ không đọc được».
+// lib/bang-dieu-kien.cjs. Hồ sơ đang trình ký hoặc máy đã thông. Bảng có mặt thì ba cờ rời C2/C6/C7 không in (cùng điều
+// đã ở hàng của bảng); khối C3 «Trong hợp đồng» vẫn in và hàng mục trong hợp đồng mức vừa/thấp của bảng nhường cho nó
+// (hồ sơ muc-trong-hop-dong-chan-pass). Bảng vắng hay hỏng thì các cờ in như cũ, và bảng hỏng vào khối «Thẻ không đọc được».
 const BDK = (() => { try { return require('../lib/bang-dieu-kien.cjs'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') ghiLoi('bang-dieu-kien', 'khối Điều kiện của PASS', e); return null; } })();
 const bangDK = hienMucMo && BDK ? BDK.docBang(read(path.join(dir, 'run-log.jsonl'))) : { hang: null, loi: null };
 if (bangDK.loi) ghiKhongDoc('run-log.jsonl: bảng điều kiện', bangDK.loi, 'khối Điều kiện của PASS — bốn cờ cũ in lại');
@@ -1259,11 +1260,17 @@ const coBang = !!bangDK.hang;
 const nhomBang = coBang ? BDK.phanNhom(bangDK.hang) : null;
 const coKhoiBang = !!nhomBang && (nhomBang.chuaDat.length > 0 || nhomBang.daKhai.length > 0);
 const dongBang = h => `${h.nhan} — ${BDK.nhanTrangThai(h)}${typeof h.so === 'number' ? ` (${h.so})` : ''}${h.ly_do ? ` · ${h.ly_do}` : ''}${Array.isArray(h.chi_tiet) && h.chi_tiet.length ? ` · ${h.chi_tiet.map(c => c.title).join('; ')}` : ''}`;
+// Hàng «Mục còn mở — trong hợp đồng, mức vừa/thấp» nhường chỗ cho khối «Trong hợp đồng» (hồ sơ muc-trong-hop-dong-chan-pass
+// AC-4): khối liệt tên · tệp · AC và hai lối của người, nên cùng mục không in hai lần. Bản trích máy đọc giữ nguyên bảng.
+const laTrongVuaThap = h => /^muc:trong:(medium|low)$/.test(String(h.ma));
+const chuaDatHtml = () => nhomBang.chuaDat.filter(h => !(trongHopDongVua.length && laTrongVuaThap(h)));
 const khoiBangDK = () => `<div data-khoi="bang-dieu-kien"><div class="lab">${esc(MSG_BANG_LAB)} — ${nhomBang.chuaDat.length ? `${nhomBang.chuaDat.length} điều chưa đạt` : 'không điều nào chưa đạt'}</div>`
-  + nhomBang.chuaDat.map(h => `<div class="flag ${h.trang_thai === 'do' ? 'fred' : 'fwarn'}">${esc(dongBang(h))}</div>`).join('')
+  + chuaDatHtml().map(h => `<div class="flag ${h.trang_thai === 'do' ? 'fred' : 'fwarn'}">${esc(dongBang(h))}</div>`).join('')
   + (nhomBang.daKhai.length ? `<div class="flag finfo">${esc(MSG_BANG_DA_KHAI)}: ${esc(nhomBang.daKhai.map(dongBang).join('; '))}</div>` : '')
   + `</div>`;
-const trongHopDongVua = hienMucMo ? (coBang ? [] : outOfContract.parseTrongHopDong(read(path.join(dir, 'review-findings.md')))) : [];   // bảng có mặt → khối C3 không in riêng
+// Khối «Trong hợp đồng» in cả khi có bảng: mọi lượt chấm mới đều ghi bảng, nên điều kiện «không bảng» cũ làm khối không
+// bao giờ tới hồ sơ thật (lượt chấm 1 của hồ sơ muc-trong-hop-dong-chan-pass).
+const trongHopDongVua = hienMucMo ? outOfContract.parseTrongHopDong(read(path.join(dir, 'review-findings.md'))) : [];
 const coVang = dangTrinhKy ? (() => {
   try {
     return require(path.join(__dirname, '..', 'lib', 'tep-lenh.cjs')).coVangEval({ root: path.resolve(root), slug, evalsText: read(path.join(dir, 'evals.yaml')), configText: read(path.join(root, '_acceptance', 'config.yaml')) });
