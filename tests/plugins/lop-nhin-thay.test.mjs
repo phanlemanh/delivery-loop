@@ -283,12 +283,6 @@ const ANH_DESIGN = path.join(ROOT, 'docs', 'superpowers', 'specs', '2026-10-22-a
 const SC_THAT = { gc: GATE_CARD, ep: path.join(ROOT, 'plugins/acceptance-gate/scripts', 'evidence-page.js'), lib: ANH_LIB };
 const escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const noAnsi = s => String(s || '').replace(/\x1b\[[0-9;]*m/g, '');
-// Thay đổi có chủ đích của hồ sơ luoi-sau-chu-ky-chan-oan (14/12): cờ vàng «Phép đo khai paths làm CI sau ký…» trên thẻ
-// và khoá `paths_sai_dang` của --extract khi eval ui-check/judgment không khai paths — ca LS-7 của
-// tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs đo nội dung và chiều đỏ của nó. Gỡ ĐÚNG dòng ấy và khoá ấy trước khi so
-// byte với bản trước vòng; phần còn lại của đường đọc-cũ vẫn phải giống từng byte.
-const boCoPaths = s => String(s).replace(/\n<div class="flag fwarn">Phép đo khai paths làm CI sau ký coi mọi vật đổi là cũ: [^<\n]*<\/div>/g, '');
-const boKhoaPaths = s => { if (!String(s).includes('"paths_sai_dang"')) return s; const j = JSON.parse(s); delete j.paths_sai_dang; return JSON.stringify(j, null, 2); };
 const chayGc = (SC, root, ...a) => spawnSync('node', [SC.gc, '--root', root, '--slug', 'x', ...a], { encoding: 'utf8' });
 const extractSC = (SC, root) => { const r = chayGc(SC, root, '--extract'); if (r.status !== 0) throw new Error('gate-card --extract exit ' + r.status + ': ' + r.stderr); return JSON.parse(r.stdout); };
 const trangSC = (SC, root) => { const r = spawnSync('node', [SC.ep, '--root', root, '--slug', 'x'], { encoding: 'utf8' }); if (r.status !== 0) throw new Error('evidence-page exit ' + r.status + ': ' + r.stderr); return readFileSync(path.join(root, '_acceptance', 'x', 'evidence-page.html'), 'utf8'); };
@@ -459,7 +453,7 @@ if (want('LNT8')) {
       for (const [ban, SC] of [['cu', CU], ['moi', SC_THAT]]) {
         const h = chayGc(SC, r); const x = chayGc(SC, r, '--extract');
         if (h.status !== 0 || !h.stdout.trim() || x.status !== 0 || !x.stdout.trim()) fail(id, `đối chứng gốc không chạy: ${ban} ${ten}`);
-        ra[ban] = { h: boCoPaths(h.stdout), x: boKhoaPaths(x.stdout), src: JSON.stringify(srcCua(trangSC(SC, r))) };
+        ra[ban] = { h: h.stdout, x: x.stdout, src: JSON.stringify(srcCua(trangSC(SC, r))) };
       }
       // Fixture `anh-that` CÓ khung thật: hồ sơ anh-ui-check-tren-the-ky đổi thẻ (dòng «Khung ảnh ui-check») và trang (ảnh
       // nhúng) của nó theo thiết kế — byte-giống giữ ở --extract; thẻ và trang của hồ sơ có khung đo ở LNT11/LNT12.
@@ -620,7 +614,7 @@ function doLNT13(SC, CU, inRa) {
   const lat = []; const inn = s => { if (inRa) console.log(s); };
   const chay = (S, r) => { const h = chayGc(S, r); const x = chayGc(S, r, '--extract'); const p = spawnSync('node', [S.ep, '--root', r, '--slug', 'x'], { encoding: 'utf8' });
     const trang = p.status === 0 ? readFileSync(path.join(hsDir(r), 'evidence-page.html'), 'utf8') : '';
-    return { ok: h.status === 0 && !!h.stdout.trim() && x.status === 0 && !!x.stdout.trim() && !!trang, h: boCoPaths(noAnsi(h.stdout)), x: boKhoaPaths(x.stdout), trang }; };
+    return { ok: h.status === 0 && !!h.stdout.trim() && x.status === 0 && !!x.stdout.trim() && !!trang, h: noAnsi(h.stdout), x: x.stdout, trang }; };
   let giong = 0; const fx = KHONG_KHUNG();
   for (const [ten, mk] of fx) { const r = mk(); const cu = chay(CU, r), moi = chay(SC, r);
     if (!cu.ok) { lat.push(`goc · bản gốc không chạy: ${ten}`); continue; }

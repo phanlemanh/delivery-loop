@@ -5,7 +5,7 @@ slug: luoi-sau-chu-ky-chan-oan
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, docs]
-status: approved
+status: implemented
 design_doc: _acceptance/luoi-sau-chu-ky-chan-oan/design.md
 approved_by: Manh Phan
 approved_at: 2026-12-14T13:58:58Z

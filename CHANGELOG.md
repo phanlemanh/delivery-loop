@@ -28,11 +28,13 @@
     **Kho không khai: không đổi byte nào.**
   - **Luật cross-layer đọc mọi mã** trong `criterion` dạng danh sách, không chỉ mã đứng đầu (ca PR #219); `AC-1` vẫn
     không khớp `AC-16`.
-  - Lượt chấm (`s4-args`) và thẻ Cổng Bằng chứng **cảnh báo** khai `paths` làm CI sau ký coi mọi vật đổi là cũ — mục sai
-    dạng, hay eval `judgment`/`ui-check` thiếu `paths` mà không tự khai `not-run` (ca 14a, PR #217). Không chặn.
+  - Ở kho khai `risk_tiers.stale_scope: paths`, lượt chấm (`s4-args`) và thẻ Cổng Bằng chứng **cảnh báo** khai `paths`
+    làm CI sau ký coi mọi vật đổi là cũ — mục sai dạng, hay eval `judgment`/`ui-check` thiếu `paths` mà không tự khai
+    `not-run` (ca 14a, PR #217). Không chặn. Kho để mặc định không chạy bộ lọc này nên không thấy cảnh báo.
 - **Ai bị ảnh hưởng:** kho bật `feature_loop.pre_push_premerge` (móc). Kho có eval `backend-effect` khai `criterion` dạng
   danh sách: một dòng VIOLATION giả có thể biến mất; không hồ sơ nào thêm dòng đỏ. Khoá `tep_chu_ho_so` chỉ đổi hành vi ở
-  kho khai nó.
+  kho khai nó. Kho khai `stale_scope: paths` mà có eval thiếu `paths` hay mục sai dạng: thêm một dòng cảnh báo ở lượt
+  chấm và một cờ vàng trên thẻ.
 - **Kho tiêu thụ làm gì khi nhận:** không cần làm gì. Kho ghi tệp đo riêng vào hồ sơ đã ký (onehub-inventory:
   `so-do-vong.json`) thêm một dòng `tep_chu_ho_so: [so-do-vong.json]`.
 

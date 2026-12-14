@@ -1772,10 +1772,11 @@ sau chữ ký thì vẫn chặn như trước.
   (`AC-1, AC-2, AC-3` hay `[AC-1, AC-3]`) nay phủ mọi mã trong danh sách, không chỉ mã đứng đầu. Biên không-số giữ
   nguyên: `AC-1` không khớp `AC-16`, `AC-7 (ghi sổ phía sau)` vẫn khớp `AC-7`.
 
-Cùng hồ sơ, ở lượt chấm: khai báo làm bộ lọc bằng chứng cũ theo `paths` lùi về luật «mọi vật đổi là cũ» — mục `paths` sai
-dạng (gạch chéo cuối, `./`, khoảng trắng, glob khớp thư mục) hay eval `judgment`/`ui-check` không khai `paths` mà không tự
-khai `status: not-run` — nay có một dòng cảnh báo của `s4-args` mỗi mục và một cờ vàng trên thẻ Cổng Bằng chứng. Không
-chặn, tệp args không đổi.
+Cùng hồ sơ, ở lượt chấm, chỉ ở kho khai `risk_tiers.stale_scope: paths` (kho mặc định không chạy bộ lọc nên không có gì
+để cảnh báo): khai báo làm bộ lọc bằng chứng cũ theo `paths` lùi về luật «mọi vật đổi là cũ» — mục `paths` sai dạng (gạch
+chéo cuối, `./`, khoảng trắng, glob khớp thư mục) hay eval `judgment`/`ui-check` không khai `paths` mà không tự khai
+`status: not-run` — nay có một dòng cảnh báo của `s4-args` mỗi mục và một cờ vàng trên thẻ Cổng Bằng chứng. Không chặn,
+tệp args không đổi.
 
 **Các lối thoát đều CÓ dấu vết** — dùng được, nhưng không tàng hình:
 

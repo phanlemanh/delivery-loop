@@ -138,8 +138,16 @@ function coVangEval({ root, slug, evalsText, configText, files }) {
 // Lớp bọc thêm cờ thứ ba `pathsSaiDang` (hồ sơ luoi-sau-chu-ky-chan-oan); được XUẤT dưới tên `coVangEval`, nên mọi bên
 // gọi nhận ba cờ mà thân hàm hai cờ ở trên giữ nguyên văn (ca đột biến XC-03 tiêm vào chính nó). Cây tệp chỉ cần khi có
 // eval khai `paths` (bước «glob khớp thư mục»); git không đọc được → cây rỗng, các dạng khác vẫn bắt.
+// Cờ chỉ bật ở kho khai `risk_tiers.stale_scope: paths` — kho mặc định (`all`) không chạy bộ lọc nên khai `paths` không
+// đổi được gì ở đó (lượt chấm 1, AC-7 vế «khi và chỉ khi»). Cùng luật đọc với lưới trước-gộp và `staleScopeOf`: dòng
+// `stale_scope:` đầu tiên, bỏ chú thích và nháy; vắng hay giá trị khác là `all`.
+function staleScopeLaPaths(configText) {
+  const m = String(configText || '').match(/^[ \t]*stale_scope:[ \t]*([^\s#]+)/m);
+  return String((m || [])[1] || '').replace(/^['"]|['"]$/g, '') === 'paths';
+}
 function coVangEvalBaCo(o) {
   const r = coVangEval(o);
+  if (!staleScopeLaPaths(o.configText)) return { ...r, pathsSaiDang: [] };
   const coPaths = [...EC.evalListsOf(String(o.evalsText || ''), ['paths']).byId.values()].some(f => Array.isArray(f.paths) && f.paths.length);
   const files = o.files || (coPaths && !r.khongDoc ? lsTepGit(o.root).ds || [] : []);
   return { ...r, pathsSaiDang: pathsSaiDang(o.evalsText, files) };

@@ -363,11 +363,13 @@ test('LS-6 cross-layer-doc-moi-ma', () => {
 
 // ── LS-7 — cờ paths sai dạng lúc chấm ───────────────────────────────────────────────────────────────────────────
 const CFG_CHAM = 'schema_version: 1\nexecutors:\n  test:\n    suite: "true"\nfeature_loop:\n  suite_keys:\n    - executors.test.suite\n';
+// Kho bật bộ lọc paths — chỉ ở đây cờ mới có nghĩa (lượt chấm 1: kho mặc định `all` không chạy bộ lọc).
+const CFG_CHAM_PATHS = CFG_CHAM + 'risk_tiers:\n  stale_scope: paths\n';
 const E1 = (paths) => `  - id: E1\n    criterion: AC-1\n    executor: test\n    cmd: bash scripts/chay.sh\n    paths: ${paths}\n    expected: thoat 0\n`;
 const E2 = (executor, them = '') => (executor === 'ui-check'
   ? `  - id: E2\n    criterion: AC-1\n    executor: ui-check\n    steps: [mở trang chủ]\n    expected: thấy chữ b\n${them}`
   : `  - id: E2\n    criterion: AC-1\n    executor: ${executor}\n    inputs: [src/a.js]\n    question: Tệp src/a.js có ghi chữ b không?\n    expected: PASS khi có chữ b\n${them}`);
-function khoCham(evalsBody) {
+function khoCham(evalsBody, cfg = CFG_CHAM_PATHS) {
   const d = tam('ls-cham-');
   execFileSync('git', ['init', '-q', '-b', 'main', d]);
   git(d, 'config', 'user.email', 't@t.t');
@@ -376,7 +378,7 @@ function khoCham(evalsBody) {
   ghi(d, 'src/a.js', 'a\n');
   ghi(d, 'src/x/y.js', 'y\n');
   ghi(d, 'src/a b.js', 'c\n');
-  ghi(d, '_acceptance/config.yaml', CFG_CHAM);
+  ghi(d, '_acceptance/config.yaml', cfg);
   ghi(d, '_acceptance/x/contract.md', '---\nschema_version: 1\nslug: x\nrisk_tier: T2\nstatus: implemented\n---\n\n## Criteria\n\n- **AC-1** — Given x, When y, Then z.\n');
   ghi(d, '_acceptance/x/evals.yaml', `schema_version: 1\nfeature_slug: x\nevals:\n${evalsBody}`);
   commit(d, 'goc');
@@ -399,7 +401,7 @@ function theTrich(kho, bm = MOI) {
 const dongSaiDang = (stderr) => stderr.split('\n').filter((d) => d.includes('CI sau ký sẽ coi mọi vật đổi là cũ'));
 test('LS-7 co-paths-sai-dang', () => {
   const EC = require_(path.join(MOI.ag, 'lib', 'evidence-core.cjs'));
-  // [nhãn, thân evals, id eval mang mục, mục]
+  // [nhãn, thân evals, id eval mang mục, mục, config] — config vắng = kho bật `stale_scope: paths`.
   const O = [
     ['gạch chéo cuối (ca 14a)', E1('["src/x/"]'), 'E1', 'src/x/'],
     ['./ ở đầu', E1('[./src/a.js]'), 'E1', './src/a.js'],
@@ -409,21 +411,25 @@ test('LS-7 co-paths-sai-dang', () => {
     ['ui-check không paths', E1('[src/a.js]') + E2('ui-check'), 'E2', null],
     ['judgment không paths, tự khai not-run', E1('[src/a.js]') + E2('judgment', '    status: not-run\n'), 'E2', null],
     ['lành', E1('[src/a.js]') + E2('judgment', '    paths: [src/a.js]\n'), 'E2', null],
+    ['kho mặc định, gạch chéo cuối', E1('["src/x/"]'), 'E1', 'src/x/', CFG_CHAM],
+    ['kho mặc định, judgment không paths', E1('[src/a.js]') + E2('judgment'), 'E2', null, CFG_CHAM],
   ];
   let dat = 0;
   const loi = [];
-  for (const [nhan, than, id, muc] of O) {
-    const kho = khoCham(than);
+  for (const [nhan, than, id, muc, cfg] of O) {
+    const kho = khoCham(than, cfg);
     const cay = EC.dungCayPaths(git(kho.d, 'ls-files').split('\n').filter(Boolean));
     const sb = EC.staleByPaths(['src/a.js'], kho.evals, { cay });
-    const lui = !sb.apply && /^(dang-khai-la|eval-ngoai-may-thieu-paths)/.test(String(sb.reason));
+    // Bộ lọc chỉ chạy khi kho bật `stale_scope: paths` (lưới trước-gộp và vị từ chung cùng kiểm công tắc này).
+    const batLoc = /^[ \t]*stale_scope:[ \t]*paths\b/m.test(fs.readFileSync(path.join(kho.d, '_acceptance', 'config.yaml'), 'utf8'));
+    const lui = batLoc && !sb.apply && /^(dang-khai-la|eval-ngoai-may-thieu-paths)/.test(String(sb.reason));
     const dong = dongSaiDang(chayS4(kho).stderr);
     const coDong = dong.length === 1 && dong[0].includes(`eval ${id}`) && (!muc || dong[0].includes(`«${muc}»`));
     const the = theTrich(kho);
     const coCo = Array.isArray(the.paths_sai_dang) && the.paths_sai_dang.length === 1 && the.paths_sai_dang[0].id === id;
     const dung = lui ? coDong && coCo : dong.length === 0 && !the.paths_sai_dang;
     if (dung) dat += 1;
-    else loi.push(`${nhan}: bộ lọc lùi=${lui} (${sb.reason}) · dòng ${dong.length} «${dong.join(' | ')}» · thẻ ${JSON.stringify(the.paths_sai_dang)}`);
+    else loi.push(`${nhan}: bật lọc=${batLoc} · bộ lọc lùi=${lui} (${sb.reason}) · dòng ${dong.length} «${dong.join(' | ')}» · thẻ ${JSON.stringify(the.paths_sai_dang)}`);
   }
   // Chiều đỏ: s4-args trước vòng im ở ô gạch chéo cuối.
   const kho14a = khoCham(O[0][1]);
