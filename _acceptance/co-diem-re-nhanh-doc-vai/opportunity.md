@@ -3,10 +3,10 @@ schema_version: 1
 slug: co-diem-re-nhanh-doc-vai
 feature: Cờ «tệp lệnh tự tính điểm rẽ nhánh» đọc VAI của điểm rẽ chứ không đọc CHỮ — không báo oan phép kiểm tổ tiên, chữ trong thông điệp hay ca so tương đối, và không bỏ lọt lệnh lấy điểm rẽ qua một hàm ở tệp khác
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by:
-decided_at:     # ISO UTC
+stage: decided                # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-14T07:35:05Z     # ISO UTC — chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng năm ô ở phiên mở ô 14/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -63,10 +63,10 @@ rẽ làm chiều đỏ — đúng loại cờ nhắm tới. Vậy «oan» ở v
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] cờ «tự tính điểm rẽ nhánh» có lên đúng và chỉ đúng ở eval mà điểm rẽ tính lúc chạy là mốc của chiều đỏ không?
-- Kết quả nào là SỐNG: [đề xuất] ma trận ca rút từ hai hồ sơ thật (`e2e-main-het-gio` d-16 và d-17; `nang-kit-3-8-0` E6, E7, E10, E14) cộng năm dòng chạy thử ở trên → ca d-16 và E10 vẫn cờ, ca d-17, E6, E7, E14 im, ca gọi hàm nhập lên cờ; trên bộ hồ sơ đã ký của các kho số cờ mới đọc được từng ca
-- Kết quả nào là CHẾT: [đề xuất] ngả 3 chỉ sửa được bằng một khoá khai tay mới mỗi eval — khi ấy làm ngả 1, 2, 4 và để ngả 3 cho hạt giống «đưa mốc so cho lệnh»
-- Timebox: [đề xuất] 2026-12-21 — một hàm và bộ đọc tệp lệnh, một tuần; quá hạn mà ngả 3 chưa xong thì để ngả 3 cho hạt giống «đưa mốc so cho lệnh»
+- Câu hỏi phép đo trả lời: cờ «tự tính điểm rẽ nhánh» có lên đúng và chỉ đúng ở eval mà điểm rẽ tính lúc chạy là mốc của chiều đỏ không?
+- Kết quả nào là SỐNG: ma trận ca rút từ hai hồ sơ thật (`e2e-main-het-gio` d-16 và d-17; `nang-kit-3-8-0` E6, E7, E10, E14) cộng năm dòng chạy thử ở trên → ca d-16 và E10 vẫn cờ, ca d-17, E6, E7, E14 im, ca gọi hàm nhập lên cờ; trên bộ hồ sơ đã ký của các kho số cờ mới đọc được từng ca
+- Kết quả nào là CHẾT: ngả 3 chỉ sửa được bằng một khoá khai tay mới mỗi eval — khi ấy làm ngả 1, 2, 4 và để ngả 3 cho hạt giống «đưa mốc so cho lệnh»
+- Timebox: 2026-12-21 — một hàm và bộ đọc tệp lệnh, một tuần; quá hạn mà ngả 3 chưa xong thì để ngả 3 cho hạt giống «đưa mốc so cho lệnh»
 
 ## Kết quả prototype
 
@@ -84,11 +84,11 @@ Chưa dựng.
 
 ## Cổng 0
 
-- **decision = …** Vật nhỏ (một hàm và bộ đọc tệp lệnh) nhưng chạm cả hai chiều của một cờ đã ship. Chồng lấn cần quyết:
+- **decision = build** — làm riêng, không gom vào `muc-trong-hop-dong-chan-pass`. Căn cứ: chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng năm ô ở phiên mở ô 14/12, máy chép. Quá Timebox mà ngả 3 chưa xong thì để ngả 3 cho hạt giống `docs/plans/2026-11-28-hat-giong-dua-moc-so-cho-lenh.md`.
   hạt giống `docs/plans/2026-11-28-hat-giong-dua-moc-so-cho-lenh.md` là nghiệm gốc (kit đưa mốc so thì kho khỏi tự tính);
   bản đối chiếu cũng gợi ý gom vào ô `muc-trong-hop-dong-chan-pass`. Cổng Đáng chọn: làm riêng, gom, hay park chờ hạt giống.
-- **disposition = …**
-- **Ngưỡng UAT chốt cùng lúc ký:** chép từ bullet `[đề xuất]` sau khi người gỡ tiền tố.
+- **disposition** — không áp: chưa dựng prototype.
+- **Ngưỡng chốt cùng lúc ký:** đã gỡ tiền tố `[đề xuất]`, giữ nguyên chữ và số ở section Ngưỡng.
 
 ## Thước đo thành công → ứng viên criterion
 

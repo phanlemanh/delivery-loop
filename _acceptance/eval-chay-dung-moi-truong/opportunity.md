@@ -3,10 +3,10 @@ schema_version: 1
 slug: eval-chay-dung-moi-truong
 feature: Lượt chấm chạy mỗi eval trong đúng môi trường kho đã khai — lệnh máy không nhận biến lọt từ phiên chấm, eval cơ sở dữ liệu không giẫm nhau, tác tử chấm giao diện biết lối đăng nhập thử — để lượt đỏ chỉ khi vật đỏ
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by:
-decided_at:     # ISO UTC
+stage: decided                # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-14T07:35:05Z     # ISO UTC — chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng năm ô ở phiên mở ô 14/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -57,10 +57,10 @@ lạc ~25′) — cùng khối mã với ngả 3, giá đo được thấp hơn;
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] trong một lượt chấm, eval có còn đỏ, BLOCKED hay xanh vì môi trường bên chấm khác môi trường kho khai — biến lọt từ phiên, cơ sở dữ liệu tạm đụng nhau, tác tử không đăng nhập được — không?
-- Kết quả nào là SỐNG: [đề xuất] dựng lại năm ca thật (14a lượt 1 và 2, 11a lượt 6, PR #204, PR #221) → không ca nào đỏ hay BLOCKED vì môi trường; một ca đối chứng mà vật đỏ thật vẫn đỏ; ở đợt kế của kho tiêu thụ, số lượt «đỏ không sửa mã sản phẩm» vì môi trường từ 6 xuống 0–1; 0 lượt gọi người thêm
-- Kết quả nào là CHẾT: [đề xuất] phép thử giả định 1 cho thấy môi trường sạch làm đỏ eval đang xanh đúng trên ≥1 kho mà không có đường đọc-cũ, hoặc ngả cơ sở dữ liệu chỉ sửa được bằng cách kit viết lệnh cơ sở dữ liệu thay kho
-- Timebox: [đề xuất] 2027-01-11 — rộng nhất trong năm ô (ba ngả, đổi mặc định phải đo trên mọi kho đang cài), bốn tuần
+- Câu hỏi phép đo trả lời: trong một lượt chấm, eval có còn đỏ, BLOCKED hay xanh vì môi trường bên chấm khác môi trường kho khai — biến lọt từ phiên, cơ sở dữ liệu tạm đụng nhau, tác tử không đăng nhập được — không?
+- Kết quả nào là SỐNG: dựng lại năm ca thật (14a lượt 1 và 2, 11a lượt 6, PR #204, PR #221) → không ca nào đỏ hay BLOCKED vì môi trường; một ca đối chứng mà vật đỏ thật vẫn đỏ; ở đợt kế của kho tiêu thụ, số lượt «đỏ không sửa mã sản phẩm» vì môi trường từ 6 xuống 0–1; 0 lượt gọi người thêm
+- Kết quả nào là CHẾT: phép thử giả định 1 cho thấy môi trường sạch làm đỏ eval đang xanh đúng trên ≥1 kho mà không có đường đọc-cũ, hoặc ngả cơ sở dữ liệu chỉ sửa được bằng cách kit viết lệnh cơ sở dữ liệu thay kho
+- Timebox: 2027-01-11 — rộng nhất trong năm ô (ba ngả, đổi mặc định phải đo trên mọi kho đang cài), bốn tuần
 
 ## Kết quả prototype
 
@@ -79,9 +79,9 @@ Chưa dựng.
 
 ## Cổng 0
 
-- **decision = …** Ba ngả cùng đánh vào lượt bị hạ tầng đốt (đoạn làm-xong→ký và giờ máy), không chạm ký→gộp; ngả 1 có thêm chiều xanh-giả nên chạm nguyên tố 2. Ngả 1 đổi hành vi mặc định trên mọi kho — phải đi đường đọc-cũ + cờ vàng trước.
-- **disposition = …**
-- **Ngưỡng UAT chốt cùng lúc ký:** chép từ bullet `[đề xuất]` sau khi người gỡ tiền tố.
+- **decision = build** Căn cứ: chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng năm ô ở phiên mở ô 14/12, máy chép — khuyến nghị «làm»; ngả 1 đổi mặc định trên mọi kho, nên đi đường đọc-cũ + cờ vàng và quyết lại ở Cổng Phạm vi.
+- **disposition** — không áp: chưa dựng prototype.
+- **Ngưỡng chốt cùng lúc ký:** đã gỡ tiền tố `[đề xuất]`, giữ nguyên chữ và số ở section Ngưỡng.
 
 ## Thước đo thành công → ứng viên criterion
 
