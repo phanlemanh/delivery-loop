@@ -145,7 +145,9 @@ check('LN5 khoá dòng repin của SCRIPT == khoá khuôn REPIN-TEMPLATE trong S
   // chap_chon / suites_env chỉ hiện khi kho bật khoá của làn (hồ sơ gia-lan-ghim-lai) — fixture này không bật.
   // evals_hash / evals_carry / carry_lech chỉ hiện khi bật feature_loop.model_carry_cmd (hồ sơ
   // eval-goi-model-that-khong-chay) — cũng không bật; ca khuôn của chúng là AC9-khuon-dung-lai.
-  const tKeys = Object.keys(JSON.parse(filled)).filter(k => !['chap_chon', 'suites_env', 'evals_hash', 'evals_carry', 'carry_lech'].includes(k));
+  // evals_env_trong chỉ hiện khi kho khai feature_loop.eval_blank_env (hồ sơ eval-chay-dung-moi-truong,
+  // ca EM-5) — fixture này không khai.
+  const tKeys = Object.keys(JSON.parse(filled)).filter(k => !['chap_chon', 'suites_env', 'evals_hash', 'evals_carry', 'carry_lech', 'evals_env_trong'].includes(k));
   assert.ok(tKeys.includes('evals_exit'), 'khuôn SKILL chưa có evals_exit');
   assert.ok(tKeys.includes('evals_not_run'), 'khuôn SKILL chưa có evals_not_run — khuôn trôi khỏi bên viết');
   // Hình dạng CÓ ô khai không-chạy: phải khớp TRỌN tập khoá của khuôn. Bản
