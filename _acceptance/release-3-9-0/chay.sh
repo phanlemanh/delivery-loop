@@ -5,8 +5,8 @@
 # Bản của release-3-8-0, đổi mốc, tập cửa sổ, tập ghim lại, gói chỉ đổi số và số. Một đổi logic: đỉnh cửa sổ (thẻ của
 # chính mốc khi HEAD đã chứa nó, không thì HEAD) nay dùng cho cả `dd-giu` và `goi-doi`, không chỉ `cua-so` — hai nhóm ấy
 # đo tới HEAD là lối hỏng release-3-8-0 khai ở Ngoài-1/Ngoài-6 (đỏ ở mốc kế dù mốc này không lỗi).
-# `lop-chep` cũng dùng đỉnh cửa sổ từ S3 (tham số thứ ba mới của `release-3-1-0/lop-chep-doi.sh`, dựng khi sửa nhóm cùng
-# tên của release-3-8-0 — sổ `fix` của S3); `ghim-lai` vẫn đo ở HEAD: nó hỏi vị từ «bằng chứng còn mới» của kit
+# `lop-chep` cũng dùng đỉnh cửa sổ từ S3: sau thẻ gọi bản sao `release-3-9-0/lop-chep-doi.sh` có tham số thứ ba (đỉnh),
+# dựng khi sửa nhóm cùng tên của release-3-8-0 — sổ `fix` của S3; trước thẻ gọi tệp chung như bản trước; `ghim-lai` vẫn đo ở HEAD: nó hỏi vị từ «bằng chứng còn mới» của kit
 # (`pr-san-sang.mjs --chi-xet`) — câu hỏi vốn của HEAD.
 # Nhóm `goi-doi` so ba gói chỉ đổi số của cửa sổ này (`dispatch`, `roadmap`, `knowledge`) ngay trong tệp này: tập tệp đổi
 # BẰNG đúng các tệp khai, mọi dòng đổi là dòng "version".
@@ -71,10 +71,10 @@ case "$NHOM" in
   # Ca VC8 (mọi hạt giống docs/plans/*-hat-giong-*.md được một hồ sơ trích tên) — đã đỏ SAU chữ ký ở hai vòng (release-3-5-0, bo-test-doc-tu-ci).
   vc8) VC_CASES=VC8 node tests/plugins/vao-co-o.test.mjs ;;
   lop-chep)
-    # Trước khi thẻ có: so tới HEAD, đọc khối ở cây đang mở (như bản trước). Sau thẻ: so tới thẻ (tham số đỉnh của
-    # lop-chep-doi.sh, thêm ở mốc này cho release-3-8-0).
+    # Trước khi thẻ có: so tới HEAD, đọc khối ở cây đang mở (như bản trước). Sau thẻ: so tới thẻ (bản sao có tham số
+    # đỉnh, `release-3-9-0/lop-chep-doi.sh`, dựng ở mốc này cho release-3-8-0).
     if [ "$DINH" = HEAD ]; then bash _acceptance/release-3-1-0/lop-chep-doi.sh "$MOC" 3.9.0
-    else bash _acceptance/release-3-1-0/lop-chep-doi.sh "$MOC" 3.9.0 "$DINH"; fi ;;
+    else bash _acceptance/release-3-9-0/lop-chep-doi.sh "$MOC" 3.9.0 "$DINH"; fi ;;
   ghim-lai)
     rc=0; n=0
     for s in $GHIM; do

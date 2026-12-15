@@ -196,8 +196,9 @@ commit nâng số `9bc72b0a` (285 hồ sơ, 0 còn mới): **hai mươi chín h�
 `release-3-7-0` và `release-3-8-0`; 252 hồ sơ đã cũ từ trước thẻ giữ lý do của các mốc trước. Danh sách gồm **ba mươi ba hồ
 sơ** — bốn hồ sơ của cửa sổ và hai mươi chín hồ sơ còn mới ở thẻ (`_acceptance/release-3-9-0/chay.sh`, biến `GHIM`).
 ‹S3: kết cục làn›. **Mốc sửa một thước** trên đường đi: nhóm `lop-chep` của `release-3-8-0` (E6) đo tới HEAD nên đỏ sau thẻ
-vì hai tệp lớp chép đổi ở cửa sổ này — neo đỉnh cửa sổ vào thẻ của chính mốc qua một tham số tuỳ chọn mới của lệnh dùng
-chung `release-3-1-0/lop-chep-doi.sh` (dòng `fix` ở sổ quyết định của hồ sơ mốc, hiện ở Cổng Bằng chứng).
+vì hai tệp lớp chép đổi ở cửa sổ này — neo đỉnh cửa sổ vào thẻ của chính mốc qua bản sao `release-3-9-0/lop-chep-doi.sh` của lệnh
+dùng chung, có thêm tham số đỉnh — tệp chung của `release-3-1-0` giữ nguyên để hồ sơ đã ký ấy không hoá cũ (dòng `fix` ở
+sổ quyết định của hồ sơ mốc, hiện ở Cổng Bằng chứng).
 
 **Năm dòng số của luật (c)**: BỐN vòng trong mẫu số (giờ VN). Định nghĩa giữ như mốc 3.8.0, đo bằng
 `_acceptance/release-3-1-1/do-dong-1.sh` (bảng ở `_acceptance/release-3-9-0/do-dong-1.md`); nguồn từng ô và cách đếm:

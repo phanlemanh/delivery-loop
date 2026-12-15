@@ -71,7 +71,7 @@ case "$NHOM" in
     # Đỉnh cửa sổ như nhóm cua-so (release-3-9-0): đo tới HEAD thì mọi tệp lớp chép đổi ở cửa sổ SAU thẻ cũng bị tính,
     # nên E6 đỏ mãi sau thẻ không vì vật (Ngoài-1 / Ngoài-6 của hồ sơ này). Trước khi thẻ có, chạy đúng như bản trước.
     if git merge-base --is-ancestor v3.8.0 HEAD 2>/dev/null; then
-      bash _acceptance/release-3-1-0/lop-chep-doi.sh "$MOC" 3.8.0 "$(git rev-parse v3.8.0^{commit})"
+      bash _acceptance/release-3-9-0/lop-chep-doi.sh "$MOC" 3.8.0 "$(git rev-parse v3.8.0^{commit})"
     else
       bash _acceptance/release-3-1-0/lop-chep-doi.sh "$MOC" 3.8.0
     fi ;;
