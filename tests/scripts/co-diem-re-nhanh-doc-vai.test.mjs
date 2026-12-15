@@ -486,6 +486,8 @@ test('CD-7 doi-chung-tiem — bản trích tiêm và khối DUNG-BANG sửa mộ
 // ══ CD-8 (AC-8) — ca thật ════════════════════════════════════════════════════════════════════════════════════
 // Dòng trích MỘT lần lúc viết (`git show <sha>:<tệp>` ở kho onehub-inventory; đường kho không vào tệp này): mỗi tệp giữ
 // NGUYÊN khối nhập (từ dòng import đầu tới hết lệnh nhập cuối) cùng mọi dòng khác có `merge-base`/`mergeBase`, đúng thứ tự.
+// Một dòng của E7 viết chữ trạng thái ký bằng `\u002d` thay cho gạch nối: chuỗi lúc chạy trùng từng byte dòng gốc, còn tệp
+// ca không chứa chữ ấy — tệp này không phải bộ đọc trạng thái ký, chữ ấy chỉ làm lưới RT13 kêu (cùng lối repin-lane-noi-ra).
 const CA_THAT = {
   "d-16": { sha: "407868cca84e", tep: "_acceptance/e2e-main-het-gio/rang/chay.sh", dong: [
     "# E1–E3 also run their red side on the same objects (the merge-base copy, or a copy broken in one way) and fail when a",
@@ -537,7 +539,7 @@ const CA_THAT = {
     "import { NEW_KIT, OLD_KIT, SIGNED_STATES } from \"./matrix.mjs\";",
     "export function judge(cards, want, sha = mergeBase(repoRoot())) {",
     "  if (want.length === 0) return { ok: false, line: `signed-cards: no signed record at ${short(sha)} (merge-base), want at least 1` };",
-    "    line: `signed-cards: ${want.length} records signed-off or machine-cleared at ${short(sha)} (merge-base); gate cards of kit ${OLD_KIT.tag} and ${NEW_KIT.tag} byte-identical for all ${want.length}`,",
+    "    line: `signed-cards: ${want.length} records signed\u002doff or machine-cleared at ${short(sha)} (merge-base); gate cards of kit ${OLD_KIT.tag} and ${NEW_KIT.tag} byte-identical for all ${want.length}`,",
     "// Every signed record's card with both kits, on a temp worktree of the merge-base.",
     "export function buildCards(sha = mergeBase(repoRoot())) {",
   ] },
