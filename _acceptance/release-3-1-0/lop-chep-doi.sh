@@ -5,22 +5,12 @@
 # Bản 2.29 thoát 2 khi gạch «- **Lớp chép CI:…» không kể tệp nào, nên không đo được mốc mà lớp chép đứng yên
 # (2.38.0: 0/36 tệp đổi từ v2.37.0). Bản này nhận tập mong đợi RỖNG chỉ khi gạch nói đúng chữ «không chép gì»,
 # và vẫn đỏ khi gạch nói thế mà có tệp đổi, hay gạch kể tệp mà nói thế.
-#   bash lop-chep-doi.sh <mốc-trước> <số-mục-CHANGELOG> [đỉnh]
-# Tham số thứ ba (release-3-9-0) tuỳ chọn: đỉnh cửa sổ — thường là thẻ của chính mốc. Có nó thì tập đổi so <mốc-trước>
-# tới <đỉnh> và khối INIT-CI-COPY-LIST đọc ở <đỉnh>, nên mốc đã gắn thẻ thôi đỏ vì tệp đổi ở cửa sổ SAU. Vắng nó thì
-# chạy đúng như bản trước: so tới HEAD, đọc khối ở cây đang mở.
+#   bash lop-chep-doi.sh <mốc-trước> <số-mục-CHANGELOG>
 #   exit 0 khớp · 1 lệch (in thừa/thiếu) · 2 không rút được danh sách chép (< 20 tệp) hay gạch ghi chú vắng
 set -o pipefail
-MOC="$1"; SO="$2"; DINH="${3:-HEAD}"
-[ -n "$MOC" ] && [ -n "$SO" ] || { echo "usage: lop-chep-doi.sh <mốc-trước> <số-mục-CHANGELOG> [đỉnh]" >&2; exit 2; }
-INIT=plugins/acceptance-gate/commands/acceptance-init.md
-if [ -n "$3" ]; then
-  git rev-parse -q --verify "$DINH^{commit}" >/dev/null || { echo "ĐỎ: đỉnh $DINH không phải commit"; exit 2; }
-  khoi() { git show "$DINH:$INIT"; }
-else
-  khoi() { cat "$INIT"; }
-fi
-ds=$(khoi | awk '/<<<INIT-CI-COPY-LIST/,/INIT-CI-COPY-LIST>>>/' \
+MOC="$1"; SO="$2"
+[ -n "$MOC" ] && [ -n "$SO" ] || { echo "usage: lop-chep-doi.sh <mốc-trước> <số-mục-CHANGELOG>" >&2; exit 2; }
+ds=$(awk '/<<<INIT-CI-COPY-LIST/,/INIT-CI-COPY-LIST>>>/' plugins/acceptance-gate/commands/acceptance-init.md \
   | grep -oE '\$\{CLAUDE_PLUGIN_ROOT\}/[^ `"]+' | sed 's#^\${CLAUDE_PLUGIN_ROOT}/##' | sort -u)
 n=$(printf '%s\n' "$ds" | grep -c .)
 [ "$n" -ge 20 ] || { echo "ĐỎ: chỉ rút được $n tệp từ INIT-CI-COPY-LIST — khối đổi khuôn?"; exit 2; }
@@ -31,8 +21,8 @@ gach=$(awk -v so="$SO" '
 [ -n "$gach" ] || { echo "ĐỎ: mục «## $SO» của CHANGELOG không có gạch «- **Lớp chép CI:…»"; exit 2; }
 mong=$(printf '%s\n' "$gach" | grep -oE '`[^`]+`' | tr -d '`' | sort -u | comm -12 - <(printf '%s\n' "$ds") | grep .)
 khong=0; printf '%s\n' "$gach" | grep -q 'không chép gì' && khong=1
-doi=$(for f in $ds; do git diff --quiet "$MOC" "$DINH" -- "plugins/acceptance-gate/$f" || echo "$f"; done | sort -u | grep .)
-echo "lớp chép: $n tệp · đổi từ $MOC$( [ -n "$3" ] && echo " tới $DINH"): $(echo $doi)"
+doi=$(for f in $ds; do git diff --quiet "$MOC" HEAD -- "plugins/acceptance-gate/$f" || echo "$f"; done | sort -u | grep .)
+echo "lớp chép: $n tệp · đổi từ $MOC: $(echo $doi)"
 echo "ghi chú $SO kể: $(echo $mong)$( [ $khong -eq 1 ] && echo '(không chép gì)')"
 rc=0
 if [ -z "$mong" ] && [ $khong -eq 0 ]; then
