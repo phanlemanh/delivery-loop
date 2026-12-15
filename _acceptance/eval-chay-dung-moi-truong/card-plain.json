@@ -1,0 +1,32 @@
+{
+  "feature_plain": "Lượt chấm chạy từng phép đo trong đúng môi trường kho đã khai, để một lượt chỉ đỏ khi sản phẩm đỏ — không đỏ vì biến cấu hình lọt từ phiên chấm, vì hai phép đo cơ sở dữ liệu giẫm nhau, hay vì người chấm giao diện không biết cách đăng nhập thử.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ chạy mọi lệnh đo của kho với các biến kho đã khai đặt rỗng — ở lượt thường, lệnh dài và lần chạy đối chiếu trên bản cũ — để giá trị lọt từ phiên chấm không lọt vào phép đo."},
+    {"id": "AC-2", "p": "Sẽ giữ lượt chấm y như cũ ở kho chưa khai, và nói một dòng trên báo cáo bằng chứng khi kho có tệp cấu hình môi trường riêng mà chưa khai."},
+    {"id": "AC-3", "p": "Sẽ dừng ngay trước lượt chấm, gọi tên đúng chỗ, khi kho khai sai tên biến."},
+    {"id": "AC-4", "p": "Sẽ ghi vào sổ lượt chấm những biến đã đặt rỗng cho từng phép đo, để người đọc sau biết phép đo chạy trong môi trường nào."},
+    {"id": "AC-5", "p": "Sẽ cho lần ghim lại bằng chứng chạy phép đo trong cùng môi trường như lượt chấm, để bản ghim không xanh nhờ biến lọt."},
+    {"id": "AC-6", "p": "Sẽ cho hồ sơ đánh dấu một phép đo «chạy riêng», và lượt chấm chạy các phép đo ấy lần lượt, sau mọi phép đo khác — không bao giờ cùng lúc."},
+    {"id": "AC-7", "p": "Sẽ chỉ cho người chấm giao diện tới tệp của kho mô tả lối đăng nhập thử, để họ đăng nhập được thay vì chặn lượt."},
+    {"id": "AC-8", "p": "Sẽ dựng lại hai ca thật đã đốt lượt chấm (biến lọt từ tệp cấu hình riêng; hai phép đo giẫm cùng chỗ tạm) và chứng rằng chúng đỏ trên bản cũ, đạt trên bản mới, còn phép đo có lỗi thật vẫn đỏ."},
+    {"id": "AC-9", "p": "Sẽ viết hướng dẫn cho kho dùng kit nói đúng ba khai báo mới, đều là tuỳ chọn, và không còn câu nào nói phép đo luôn chạy với môi trường đầy đủ."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "Không chạy thử từng lệnh đo trước lượt chấm (ca máy chủ cơ sở dữ liệu chưa dựng) — câu Hỏi-2."},
+    {"id": "OOS-2", "p": "Không đặt tên cơ sở dữ liệu tạm thay kho, không viết lệnh dựng hay hạ cơ sở dữ liệu — kit chỉ xếp thứ tự."},
+    {"id": "OOS-3", "p": "Không xử lý chuyện người chấm giao diện tự bật máy chủ rồi để lại tiến trình lạc — việc gần, để sau."},
+    {"id": "OOS-4", "p": "Không đổi môi trường của bộ kiểm chung, ở lượt chấm lẫn ở lần ghim lại."},
+    {"id": "OOS-5", "p": "Không sửa bộ đọc tệp tiêu chí dùng chung của kit."}
+  ],
+  "scope_plain": "Ba khai báo mới đều tuỳ chọn; những việc dưới đây cố ý để ngoài vòng:",
+  "coverage_plain": [
+    {"i": 0, "p": "Đã quét ba ngả (biến lọt · chạy cùng lúc · đăng nhập) qua mọi đường chạy lệnh (lượt thường, lệnh dài, bản đối chiếu, ghim lại, bộ kiểm chung) và ba trạng thái khai báo (khai đúng, khai sai, không khai); mỗi ô có tiêu chí AC-1 đến AC-9. Bỏ có tên: ca người chấm giao diện đăng nhập thật (đọc ở đợt kế của kho dùng kit) và bước chạy thử trước lượt (Hỏi-2)."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Lựa chọn «xếp thứ tự thay vì đặt tên cơ sở dữ liệu» bị ghi là máy tự quyết, trong khi nó tốn thêm phút cho mỗi lượt chấm — đã đổi thành câu hỏi cho anh (Hỏi-3)."},
+    {"i": 1, "p": "Phép đo «hai phép đo không chạy cùng lúc» lúc đầu có thể xanh dù vẫn chạy cùng lúc — đã sửa: mỗi lần gọi giữ một khoảng, có ca đối chứng phải chồng nhau, và ca dựng lại cho va chạm xảy ra thật."},
+    {"i": 2, "p": "Ca dựng lại «biến lọt» lúc đầu dùng lệnh viết tay — đã đổi sang bộ đọc tệp cấu hình thật của Node, và khai rõ rằng lệnh thật của kho dùng kit chỉ đọc được ở lượt chấm đầu sau khi kho cài bản mới."},
+    {"i": 3, "p": "Lời nhắc «kho chưa khai» lúc đầu chỉ in ở nơi không ai đọc — đã đưa lên báo cáo bằng chứng, đo đủ bốn tổ hợp tệp, và thêm hai dòng đo cho ngưỡng của ô (không thêm lượt gọi người; số lượt đỏ vì môi trường tính riêng cho kho đã khai)."},
+    {"i": 4, "p": "Phép đo lúc đầu không phân biệt «đặt rỗng» với «xoá biến» ở lần chạy đối chiếu — đã thêm tệp cấu hình thật vào mọi đường và một bản phá thử phải đỏ."}
+  ]
+}

@@ -7,11 +7,11 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>3 việc"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>2 việc"]
+  GD --> B["Sắp mở vòng<br/>1 việc"]
   GD --> XL["Xếp lại sau<br/>32 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>181 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>95 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
@@ -31,7 +31,10 @@ flowchart TD
 ## Sắp mở vòng
 
 - Cờ «tệp lệnh tự tính điểm rẽ nhánh» đọc VAI của điểm rẽ chứ không đọc CHỮ — không báo oan phép kiểm tổ tiên, chữ trong thông điệp hay ca so tương đối, và không bỏ lọt lệnh lấy điểm rẽ qua một hàm ở tệp khác (`co-diem-re-nhanh-doc-vai`)
-- Lượt chấm chạy mỗi eval trong đúng môi trường kho đã khai — lệnh máy không nhận biến lọt từ phiên chấm, eval cơ sở dữ liệu không giẫm nhau, tác tử chấm giao diện biết lối đăng nhập thử — để lượt đỏ chỉ khi vật đỏ (`eval-chay-dung-moi-truong`)
+
+## Đang làm
+
+- Lượt chấm chạy mỗi eval trong đúng môi trường kho đã khai — lệnh eval không nhận biến lọt từ phiên chấm, eval khai chạy riêng không chạy song song với eval khác, tác tử chấm giao diện được trỏ tới lối đăng nhập thử của kho (`eval-chay-dung-moi-truong`)
 
 ## Đã giao — chờ phiên nghiệm thu
 

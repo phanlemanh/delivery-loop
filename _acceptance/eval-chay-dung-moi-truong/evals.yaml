@@ -1,0 +1,113 @@
+schema_version: 1
+feature_slug: eval-chay-dung-moi-truong
+# Ca đo sống ở tests/workflows/eval-chay-dung-moi-truong.test.mjs (tên ca bắt đầu «EM-<n> »). Lượt chấm chạy acceptance-verify.js
+# THẬT qua tests/workflows/harness.mjs với tác tử đóng hộp; args sinh bằng s4-args.mjs THẬT trên kho git tạm (writer→reader
+# round-trip); khung lệnh rút từ lời gọi tác tử đã ghi rồi chạy bằng bash thật. Mỗi ma trận viết trước (số ô = số assert),
+# mỗi ca có đối chứng trên CÙNG fixture và ghim thông điệp. Chiều đỏ nằm trong lịch sử: commit ca đứng trước commit vật; ca
+# «trước vòng» chạy bản acceptance-verify.js / s4-args.mjs lấy bằng git show <gốc vòng>. rang/chay.sh ghim dòng TAP
+# «ok … - EM-<n> »; tên không khớp ca nào là ĐỎ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/eval-chay-dung-moi-truong/rang/chay.sh EM-1
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/scripts/lib/lan-khoa.mjs, tests/workflows/eval-chay-dung-moi-truong.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - EM-1 …»: kho tạm khai eval_blank_env [DATABASE_URL, X_Y]; s4-args thật → evalBlankEnv đúng hai tên
+      theo thứ tự. Ma trận ba đường viết trước (thường · long_running · đường nền runBaseline); cây chạy (gốc kho và cây
+      nền) có .env.local mang DATABASE_URL=tu-tep; cmd là «node --env-file-if-exists=.env.local -e» in
+      «[$DATABASE_URL|$X_Y]» (bộ nạp thật, không ghi đè biến đã có). Với mỗi đường, khung lệnh rút từ lời gọi tác tử đã
+      ghi, chạy bằng bash với env DATABASE_URL=lot X_Y=lot → ra «[|]»; khung lệnh bộ test không chứa «DATABASE_URL=». Ca in
+      «3/3 đường». Mutant trên bản sao acceptance-verify.js đổi gán rỗng thành unset ở đường nền → đường nền ra
+      «[tu-tep|]», ca ghim thông điệp «đường nền: biến bị bộ nạp điền lại». Chiều đỏ: trên gốc vòng ba đường in «[lot|lot]».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/eval-chay-dung-moi-truong/rang/chay.sh EM-2
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/feature-loop/scripts/s4-args.mjs, tests/workflows/eval-chay-dung-moi-truong.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - EM-2 …»: cùng hồ sơ của EM-1, kho không khai khoá. Ma trận bốn hàng viết trước theo tệp ở gốc kho
+      (không tệp · chỉ .env · chỉ .env.local · cả hai): với mọi hàng, mọi lời gọi tác tử (prompt) và runLog trùng từng byte
+      với cùng args chạy trên acceptance-verify.js của gốc vòng; ba hàng có tệp → stderr s4-args có đúng một dòng chứa
+      «feature_loop.eval_blank_env» và result.report (tác tử tổng hợp đóng hộp KHÔNG viết dòng ấy) có đúng một dòng chứa
+      «kho chưa khai feature_loop.eval_blank_env»; hàng không tệp → 0 dòng ở cả hai. Ca in «4/4 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/eval-chay-dung-moi-truong/rang/chay.sh EM-3
+    paths: [plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/scripts/lib/lan-khoa.mjs, tests/workflows/eval-chay-dung-moi-truong.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - EM-3 …»: ma trận ba hàng khai sai viết trước (1ABC · A-B · chuỗi không phải danh sách) → s4-args
+      thoát khác 0, stderr chứa «feature_loop.eval_blank_env» và giá trị sai, tệp --out không tồn tại; đối chứng cùng kho
+      khai [DATABASE_URL] → thoát 0, tệp có. Ca in «3/3 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/eval-chay-dung-moi-truong/rang/chay.sh EM-4
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/eval-chay-dung-moi-truong.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - EM-4 …»: lượt chấm với args của EM-1 → mọi dòng runLog của eval máy có env_trong deepEqual
+      [DATABASE_URL, X_Y]; đối chứng args không khoá → 0 dòng có khoá env_trong.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/eval-chay-dung-moi-truong/rang/chay.sh EM-5
+    paths: [plugins/feature-loop/scripts/repin-lane.mjs, plugins/feature-loop/scripts/lib/lan-khoa.mjs, tests/workflows/eval-chay-dung-moi-truong.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - EM-5 …»: kho tạm có hồ sơ một eval test mà cmd ghi «[$DATABASE_URL]» ra tệp, chạy repin-lane.mjs
+      thật với env DATABASE_URL=lot. Ma trận hai hàng viết trước: khai eval_blank_env [DATABASE_URL] → tệp «[]» và dòng repin có
+      evals_env_trong [DATABASE_URL]; không khai → tệp «[lot]» và dòng không có khoá. Bộ test của kho tạm ghi biến ra tệp
+      riêng: cả hai hàng «[lot]» (repin_ci_blank_env không khai). Chiều đỏ: trên gốc vòng hàng khai ra «[lot]».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/eval-chay-dung-moi-truong/rang/chay.sh EM-6
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/feature-loop/scripts/s4-args.mjs, tests/workflows/eval-chay-dung-moi-truong.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - EM-6 …»: hồ sơ E1, E2 khai chay_rieng true, E3 và E4 không; kho khai model_evals chứa <slug>/E2.
+      s4-args thật → evalsChayRieng deepEqual [E1, E2]. Tác tử đóng hộp giữ mỗi lời gọi 200 ms rồi mới trả, ghi mốc vào/ra.
+      Lượt chấm: khoảng [vào,ra] của E1 và E2 không giao nhau, cả hai bắt đầu sau khi mọi lời gọi nhóm song song đã ra;
+      đối chứng dương cùng fixture: khoảng của E3 và E4 (không khai) GIAO nhau. Ma trận giá trị sai (yes · 1) → thoát khác
+      0, stderr nêu mã eval. Đối chứng không khai → args và thứ tự gọi trùng bản s4-args/acceptance-verify của gốc vòng.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/eval-chay-dung-moi-truong/rang/chay.sh EM-7
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/feature-loop/scripts/s4-args.mjs, tests/workflows/eval-chay-dung-moi-truong.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - EM-7 …»: ma trận ba hàng viết trước trên kho tạm có eval ui-check: (khai, tệp có) → devServerLogin
+      là đường tuyệt đối, lời gọi cham-ui có đúng một dòng chứa đường ấy và chuỗi ghim «lối đăng nhập thử do kho gieo trên máy
+      cục bộ»; (khai, tệp không có) → thoát khác 0, stderr chứa «dev_server.login»; (không khai) → không khoá devServerLogin,
+      lời gọi trùng từng byte bản gốc vòng. Ca in «3/3 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/eval-chay-dung-moi-truong/rang/chay.sh EM-8
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/feature-loop/scripts/s4-args.mjs, tests/workflows/eval-chay-dung-moi-truong.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - EM-8 …»: (a) cây tạm có .env.local DATABASE_URL=postgres://lot, cmd nạp bằng «node
+      --env-file-if-exists=.env.local» (bộ nạp thật) và thoát 1 khi DATABASE_URL khác rỗng; khung lệnh sau vòng (kho khai)
+      chạy bằng bash → 0; khung gốc vòng → 1. (b) hai eval dùng chung một thư mục tạm; tác tử đóng hộp chạy khung lệnh bằng
+      bash NGAY TRONG lời gọi; mỗi cmd tạo tệp khoá, ngủ 300 ms, thoát 1 với thông điệp «thấy khoá của eval khác» khi gặp
+      khoá lạ. Gốc vòng: ≥1 eval ra mã 1 và output chứa thông điệp ấy; sau vòng (khai chay_rieng) cả hai ra 0. Đối chứng:
+      cmd thoát 1 vô điều kiện → khung sau vòng vẫn 1.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: judgment
+    inputs: [plugins/acceptance-gate/skills/acceptance/references/eval-executors.md, GUIDE.md, CHANGELOG.md, _acceptance/eval-chay-dung-moi-truong/contract.md]
+    paths: [plugins/acceptance-gate/skills/acceptance/references/eval-executors.md, GUIDE.md, CHANGELOG.md]
+    question: >
+      Đọc eval-executors.md, GUIDE.md và mục «Chưa phát hành» của CHANGELOG.md, đối chiếu AC-9 của contract.md: chữ có nói
+      đúng ba khai báo feature_loop.eval_blank_env, trường chay_rieng và dev_server.login — mỗi cái bật theo lựa chọn, không
+      khai thì như cũ; eval_blank_env gán rỗng chứ không xoá; dev_server.login là con trỏ tới tệp của kho, không chứa mã hay
+      bí mật — và không còn câu nào nói eval luôn chạy môi trường đầy đủ không?
+    expected: PASS khi đủ các ý và không câu nào trái; nêu câu trái nếu có.
+    evidence_required: [panel, rationale]
