@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 8066f74f2a0f56acf0d53756d7df04d08ac8a393
-human_signoff:
+human_signoff: Manh Phan 2026-12-15 — Ngoài-1,2,4,5,6 ghi Known limits; Ngoài-3 mở hợp đồng mới (hạt giống); cắt/hoãn đồng ý cắt; Treo phê hết; gộp khi CI xanh
 ci_run: 49446066719 8066f74f2a0f56acf0d53756d7df04d08ac8a393
 ---
 

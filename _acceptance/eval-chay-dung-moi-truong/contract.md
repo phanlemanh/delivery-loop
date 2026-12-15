@@ -5,7 +5,7 @@ slug: eval-chay-dung-moi-truong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 design_doc: _acceptance/eval-chay-dung-moi-truong/design.md
 approved_by: Manh Phan
 approved_at: 2026-12-15T01:20:06Z
@@ -119,3 +119,11 @@ eval mới trên nhánh; AC-1 dựng lượt có đường nền bằng args tư
 - Ngoài-4 (máy định tuyến 2026-12-15, đề xuất S4 known-limits): Vừa khai khoá xong, trong tối đa bảy ngày lần ghim lại có thể dùng lại kết quả cũ chạy khi biến còn lọt, mà vẫn ghi là đã chạy với biến rỗng. Người dùng có thể tin nhầm kết quả đó. — `plugins/feature-loop/scripts/repin-lane.mjs`
 - Ngoài-5 (máy định tuyến 2026-12-15, đề xuất S4 known-limits): Một hàng kiểm thử về khai báo sai dạng không thật sự chứng minh thông báo lỗi nêu đúng giá trị người dùng khai. Nếu sau này thông báo bớt chi tiết, bộ kiểm thử vẫn xanh. — `tests/workflows/eval-chay-dung-moi-truong.test.mjs`
 - Ngoài-6 (máy định tuyến 2026-12-15, đề xuất S4 known-limits): Không có phép kiểm nào bảo vệ cách xử lý eval trùng lệnh bộ test, nên sau này ai đổi cách xử lý ca ấy sẽ không bị báo đỏ. Người dùng có thể gặp kết quả đổi hành vi mà không ai hay. — `tests/workflows/eval-chay-dung-moi-truong.test.mjs`
+- Ngoài-3 (Cổng Bằng chứng 2026-12-15): mở hợp đồng mới — hạt giống
+  `docs/plans/2026-12-15-hat-giong-mang-sang-sau-khi-khai-bien-rong.md` (sổ, không ô).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-15:
+  - Ngoài-1: Eval có lệnh trùng lệnh bộ test chạy trong khung bộ test ở lượt chấm (biến không gán rỗng), còn làn ghim lại chạy nó với biến gán rỗng — hai lần chấm có thể lệch nhau.
+  - Ngoài-2: Dòng ghim lại đỏ không ghi rằng eval đỏ đã chạy với biến gán rỗng.
+  - Ngoài-4: Vừa khai khoá, làn ghim lại có thể dùng lại kết quả eval model cũ (tối đa bảy ngày) dù kết quả ấy chạy khi biến còn lọt.
+  - Ngoài-5: Hàng «không phải danh sách» của EM-3 không chứng được thông điệp lỗi nêu đúng giá trị người khai.
+  - Ngoài-6: Không phép kiểm nào giữ cách xử lý eval trùng lệnh bộ test.
