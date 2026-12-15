@@ -112,3 +112,5 @@ eval mới trên nhánh; AC-1 dựng lượt có đường nền bằng args tư
   riêng mỗi eval».
 - Hỏi-2 (sổ S1): bước chạy thử từng lệnh trước lượt — khuyến nghị ra khỏi vòng; lối khác thêm một AC và một bước máy ở
   `s4-args`.
+- Hạt giống của Hỏi-2: `docs/plans/2026-12-15-hat-giong-chay-thu-lenh-eval-truoc-luot.md` (sổ, không ô) — ca 11a, giá,
+  ngưỡng mở lại «một ca nữa BLOCKED vì lane chưa dựng sau khi vòng gộp».
