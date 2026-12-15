@@ -226,7 +226,8 @@ test('EM-3 khoá khai sai khuôn — s4-args dừng nêu khoá và giá trị, k
 
 // ═════ EM-4 (AC-4) ═══════════════════════════════════════════════════════════════════════════════════════════════════
 test('EM-4 run-log — mỗi dòng eval máy mang env_trong khi kho khai; không khai thì không dòng nào', async () => {
-  const dongEval = (runLog) => runLog.map(l => JSON.parse(l)).filter(o => typeof o.evalId === 'string' && !o.evalId.startsWith('SUITE-') && 'exit_code' in o && !o.kind);
+  // Mảng run-log sinh trong realm vm của harness — chép sang mảng của realm này trước khi so sâu (assert/strict so cả prototype).
+  const dongEval = (runLog) => [...runLog].map(l => JSON.parse(l)).filter(o => typeof o.evalId === 'string' && !o.evalId.startsWith('SUITE-') && 'exit_code' in o && !o.kind);
   const co = s4(kho({ ...HO_SO_1, fl: FL_KHAI }));
   assert.equal(co.status, 0, co.stderr);
   const dc = dongEval((await luot(co.args)).result.runLog);
