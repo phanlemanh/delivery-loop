@@ -199,6 +199,9 @@ const IM_2 = [
   { ten: 'url-mjs', tep: 'c2-url.mjs', noiDung: 'const u = "https://x//merge-base";\nconsole.log(u);\n' },
   { ten: 'grep-mjs', tep: 'c2-grep.mjs', noiDung: "const git = (...a) => a;\nconst GOC = '.', sha = 'HEAD';\ngit(GOC, 'grep', '-l', 'merge-base', sha);\n" },
   { ten: 'khoa-mjs', tep: 'c2-khoa.mjs', noiDung: "const sha = 'HEAD';\nconst o = { 'merge-base': sha };\nconsole.log(o);\n" },
+  // Thêm ở vòng vá S4 lượt 1 (review-findings «Trong hợp đồng», AC-2): chữ `git merge-base` NGUYÊN trong thông điệp.
+  { ten: 'echo-git-sh', tep: 'c2-echo-git.sh', noiDung: '#!/usr/bin/env bash\necho "lỗi: git merge-base thất bại" >&2\n' },
+  { ten: 'loi-git-mjs', tep: 'c2-loi-git.mjs', noiDung: "console.error('không chạy được git merge-base');\n" },
 ];
 const GOI_MJS = ['git(root, "merge-base", "HEAD", "origin/main");', "g('merge-base', 'HEAD', nhanh);", 'execSync("git merge-base HEAD main");'];
 let xoay = 0;
@@ -212,6 +215,12 @@ const MA_TRAN_2 = [
   { ten: 'thang-khong-chu-thich', tep: 'c2-thang.sh', noiDung: '#!/usr/bin/env bash\necho "${#arr[@]} # merge-base"; B=$(git merge-base HEAD main)\n', mongMoi: 'co', mongGoc: 'co' },
   { ten: 'thang-url', tep: 'c2-thang-url.sh', noiDung: '#!/usr/bin/env bash\nn=${#arr[@]}; curl -s http://x/#y; B=$(git merge-base HEAD main)\n', mongMoi: 'co', mongGoc: 'co' },
   { ten: 'mau-long-nhay', tep: 'c2-mau-long-nhay.mjs', noiDung: 'const a = 1, log = console.log;\nlog(`${a ? \'x\' : "y"} merge-base`);\n', mongMoi: 'im', mongGoc: 'co' },
+  // Vòng vá S4 lượt 1: lời gọi thật nằm TRONG nháy vẫn là lời gọi — `$(…)` giữa thông điệp nháy kép, `-C "$R"` trong `$(…)`,
+  // chuỗi lệnh có `git` sau `&&`, chuỗi mẫu bắt đầu bằng `git`.
+  { ten: 'thong-diep-co-goi', tep: 'c2-thong-diep-goi.sh', noiDung: '#!/usr/bin/env bash\necho "điểm rẽ: $(git merge-base HEAD origin/main) — xong"\n', mongMoi: 'co', mongGoc: 'co' },
+  { ten: 'goi-C-nhay', tep: 'c2-goi-c-nhay.sh', noiDung: '#!/usr/bin/env bash\nR="$1"\nB="$(git -C "$R" merge-base HEAD origin/main)"\n', mongMoi: 'co', mongGoc: 'co' },
+  { ten: 'chuoi-lenh-sau-va', tep: 'c2-chuoi-lenh-va.mjs', noiDung: "import { execSync } from 'node:child_process';\nconst d = '.';\nexecSync(`cd ${d} && git merge-base HEAD main`);\n", mongMoi: 'co', mongGoc: 'co' },
+  { ten: 'chuoi-mau-lenh', tep: 'c2-chuoi-mau-lenh.mjs', noiDung: "import { execSync } from 'node:child_process';\nconst b = 'main';\nexecSync(`git merge-base HEAD ${b}`);\n", mongMoi: 'co', mongGoc: 'co' },
 ];
 let KHO_2 = null;
 const kho2 = () => (KHO_2 ||= khoTam(tepCua(MA_TRAN_2), evalsCua(MA_TRAN_2)));
@@ -330,6 +339,42 @@ test(`CD-3 hang-them-goc-vong — ${GIAI_CO.length + 1}/${GIAI_CO.length + 1} h�
 // Hàng im của giải đường: đối chứng dương (`doi-chung`) nằm trong CÙNG bản trích, kiểm cùng lượt.
 test(`CD-4 giai-duong — ${GIAI_IM.length}/${GIAI_IM.length} hàng`, () => {
   assert.deepEqual([...kiemKhuc(GIAI_IM), ...kiemKhuc([DOI_CHUNG_4])], []);
+});
+
+// Vòng vá S4 lượt 1 (review-findings «Trong hợp đồng», AC-3): ngoặc nhọn trong regex literal và trong thân chuỗi mẫu
+// nhiều dòng không được đổi độ sâu — nếu đổi, hàm khai báo trước nuốt `mergeBase` khai báo sau. Ca riêng (E3 ghim «7/7
+// dạng»); đối chứng dương `doi-chung` (thư viện lành, tệp nhập không có hai bẫy) cùng kho, cùng bản trích.
+const REGEX_MJS = "import { execFileSync } from 'node:child_process';\n"
+  + 'export function laMo(l){ return /^\\s*\\{/.test(l); }\n'
+  + "export function mergeBase(root){ return execFileSync('git',['-C',root,'merge-base','HEAD','origin/main']) }\n";
+const MAU_MJS = "import { execFileSync } from 'node:child_process';\n"
+  + 'export function mau() {\n  return `\n{\n  "a": 1\n`;\n}\n'
+  + "export function mergeBase(root = '.') {\n  return execFileSync('git', ['-C', root, 'merge-base', 'HEAD', 'origin/main'], { encoding: 'utf8' });\n}\n";
+const HANG_RM = [
+  { ten: 'regex-nhap-mergeBase', tep: 'r-regex-merge.mjs', noiDung: "import { mergeBase } from './regex.mjs';\nconsole.log(mergeBase('.'));\n", mongMoi: 'co', quaMoi: `${RANG}regex.mjs#mergeBase` },
+  { ten: 'regex-nhap-laMo', tep: 'r-regex-lamo.mjs', noiDung: "import { laMo } from './regex.mjs';\nconsole.log(laMo('{'));\n", mongMoi: 'im' },
+  { ten: 'mau-nhap-mergeBase', tep: 'r-mau-merge.mjs', noiDung: "import { mergeBase } from './mau.mjs';\nconsole.log(mergeBase());\n", mongMoi: 'co', quaMoi: `${RANG}mau.mjs#mergeBase` },
+  { ten: 'mau-nhap-mau', tep: 'r-mau-mau.mjs', noiDung: "import { mau } from './mau.mjs';\nconsole.log(mau());\n", mongMoi: 'im' },
+  { ten: 'doi-chung', tep: 'r-doi-chung.mjs', noiDung: "import { mergeBase } from './kit.mjs';\nconsole.log(mergeBase());\n", mongMoi: 'co', quaMoi: QUA_MJS },
+];
+const TRICH_RM = new Map();
+let KHO_RM = null;
+const khoRm = () => (KHO_RM ||= khoTam({ [`${RANG}kit.mjs`]: KIT_MJS, [`${RANG}regex.mjs`]: REGEX_MJS, [`${RANG}mau.mjs`]: MAU_MJS, ...tepCua(HANG_RM) }, evalsCua(HANG_RM)));
+const kiemRm = (goi = GOI_LANH) => { if (!TRICH_RM.has(goi)) TRICH_RM.set(goi, theTrich(khoRm(), goi)); return chamTrich(HANG_RM, TRICH_RM.get(goi), 'mongMoi', 'quaMoi'); };
+test(`CD-3 regex-chuoi-mau — ${HANG_RM.length}/${HANG_RM.length} hàng`, () => {
+  for (const h of HANG_RM) assert.ok(!h.noiDung.includes('merge-base'), `tệp lệnh ${h.tep} có chữ merge-base`);
+  assert.deepEqual(kiemRm(), []);
+});
+// Chiều đỏ: bản sao mà độ sâu ngoặc đếm lại trên dòng mã thường (không bỏ regex, không bỏ thân chuỗi mẫu) — bỏ lọt hai
+// lần nhập `mergeBase`, báo oan hai hàm khai trước; đối chứng dương vẫn lên cờ.
+test('CD-3 regex-chuoi-mau-tiem — bỏ lọt 2, báo oan 2, đối chứng dương giữ', () => {
+  const goi = banSaoTiem(LIB_REL, 'const khung = khungMaJs(text);', 'const khung = ma;');
+  assert.deepEqual(kiemRm(goi), [
+    'regex-nhap-mergeBase: mong cờ, im',
+    'regex-nhap-laMo: mong im, thấy cờ',
+    'mau-nhap-mergeBase: mong cờ, im',
+    'mau-nhap-mau: mong im, thấy cờ',
+  ]);
 });
 
 // ══ CD-5 (AC-5) — ba bên đọc: s4-args · thẻ Cổng Bằng chứng · bảng điều kiện của lượt chấm ═════════════════════
