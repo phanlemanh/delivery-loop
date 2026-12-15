@@ -260,7 +260,27 @@ const HANG_4 = [
   { ten: '(e) chi-tai-xuat', tep: 'h-e.mjs', noiDung: "export { mergeBase } from './kit.mjs';\n" },
 ].map(h => ({ ...h, mongMoi: 'im', mongGoc: 'im' }));
 const DOI_CHUNG_4 = { ten: 'doi-chung', tep: 'h-doi-chung.mjs', noiDung: "import { mergeBase } from './kit.mjs';\nconsole.log(mergeBase());\n", mongMoi: 'co', mongGoc: 'im', quaMoi: QUA_MJS };
-const HANG_34 = [...MA_TRAN_3, ...HANG_4, DOI_CHUNG_4];
+// Review Focus 4–5 của kế hoạch (thêm ở việc 3): giải đường nhập và hàm mũi tên một dòng. Ca riêng — không đổi số ô của
+// hai ma trận trên (E3 «7/7 dạng», E4 «5/5 hàng»).
+const MUI_TEN_MJS = "import { execFileSync } from 'node:child_process';\n"
+  + "export function git(r, ...a) {\n  return execFileSync('git', ['-C', r, ...a], { encoding: 'utf8' });\n}\n"
+  + "export const mergeBase = (r) => git(r, 'merge-base', 'HEAD', 'origin/main');\n";
+TEP_NHAP[`${RANG}sub/kit.mjs`] = KIT_MJS;
+TEP_NHAP['_acceptance/x/x/kit.mjs'] = KIT_MJS;
+TEP_NHAP[`${RANG}muiten.mjs`] = MUI_TEN_MJS;
+const GIAI_CO = [
+  { ten: 'khong-duoi', tep: 'g-khong-duoi.cjs', noiDung: "const { mergeBase } = require('./kit');\nconsole.log(mergeBase());\n", quaMoi: QUA_CJS },
+  { ten: 'thu-muc-con', tep: 'g-thu-muc-con.mjs', noiDung: "import { mergeBase } from './sub/kit.mjs';\nconsole.log(mergeBase());\n", quaMoi: `${RANG}sub/kit.mjs#mergeBase` },
+].map(h => ({ ...h, mongMoi: 'co', mongGoc: 'im' }));
+const GIAI_IM = [
+  { ten: 'ra-ngoai', tep: 'g-ra-ngoai.mjs', noiDung: "import { mergeBase } from './../x/kit.mjs';\nconsole.log(mergeBase());\n" },
+  { ten: 'khong-co-tep', tep: 'g-khong-co-tep.mjs', noiDung: "import { mergeBase } from './khong-co.mjs';\nconsole.log(mergeBase());\n" },
+].map(h => ({ ...h, mongMoi: 'im', mongGoc: 'im' }));
+const MUI_TEN = [
+  { ten: 'nhap-git', tep: 'm-git.mjs', noiDung: "import { git } from './muiten.mjs';\nconsole.log(git('.', 'status'));\n", mongMoi: 'im', mongGoc: 'im' },
+  { ten: 'nhap-mergeBase', tep: 'm-merge.mjs', noiDung: "import { mergeBase } from './muiten.mjs';\nconsole.log(mergeBase('.'));\n", mongMoi: 'co', mongGoc: 'im', quaMoi: `${RANG}muiten.mjs#mergeBase` },
+];
+const HANG_34 = [...MA_TRAN_3, ...HANG_4, DOI_CHUNG_4, ...GIAI_CO, ...GIAI_IM, ...MUI_TEN];
 let KHO_34 = null;
 const kho34 = () => (KHO_34 ||= khoTam({ ...TEP_NHAP, ...tepCua(HANG_34) }, evalsCua(HANG_34)));
 const TRICH_34 = new Map();
@@ -296,6 +316,20 @@ test(`CD-4 hang-im — ${HANG_4.length}/${HANG_4.length} hàng`, () => {
 });
 test('CD-4 goc-vong — đối chứng dương im', () => {
   assert.deepEqual(kiemHangIm(goiGocVong()), ['đối chứng dương không lên cờ']);
+});
+const kiemKhuc = (mang, goi) => { const k = khuc(mang); return chamTrich(k.hang, trichKhuc(trich34(goi), k), 'mongMoi', 'quaMoi'); };
+test(`CD-3 giai-duong — ${GIAI_CO.length}/${GIAI_CO.length} hàng`, () => {
+  assert.deepEqual(kiemKhuc(GIAI_CO), []);
+});
+test(`CD-3 mui-ten — ${MUI_TEN.length}/${MUI_TEN.length} hàng`, () => {
+  assert.deepEqual(kiemKhuc(MUI_TEN), []);
+});
+test(`CD-3 hang-them-goc-vong — ${GIAI_CO.length + 1}/${GIAI_CO.length + 1} hàng lên cờ im`, () => {
+  assert.deepEqual([...kiemKhuc(GIAI_CO, goiGocVong()), ...kiemKhuc(MUI_TEN, goiGocVong())], [...GIAI_CO, MUI_TEN[1]].map(h => `${h.ten}: mong cờ, im`));
+});
+// Hàng im của giải đường: đối chứng dương (`doi-chung`) nằm trong CÙNG bản trích, kiểm cùng lượt.
+test(`CD-4 giai-duong — ${GIAI_IM.length}/${GIAI_IM.length} hàng`, () => {
+  assert.deepEqual([...kiemKhuc(GIAI_IM), ...kiemKhuc([DOI_CHUNG_4])], []);
 });
 
 // ══ CD-5 (AC-5) — ba bên đọc: s4-args · thẻ Cổng Bằng chứng · bảng điều kiện của lượt chấm ═════════════════════

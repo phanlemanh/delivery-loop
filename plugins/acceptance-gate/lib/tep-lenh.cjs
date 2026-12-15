@@ -212,6 +212,100 @@ function tuTinhMergeBase(text, duoi) {
   return !!dongGoiMergeBase(text, duoi);
 }
 
+// ── Ngả 4: theo hàm nhập MỘT tầng, tệp nhập cùng thư mục hay thư mục con (hồ sơ co-diem-re-nhanh-doc-vai) ──────────
+// Đếm `{`/`}` ngoài chuỗi trên một dòng mã đã bỏ chú thích.
+// → { d: số mở trừ số đóng, mo: dòng có `{` nào không }.
+function demNgoacNhon(ma) {
+  let d = 0, mo = false;
+  for (let k = 0; k < ma.length; k++) {
+    const c = ma[k];
+    if (c === "'" || c === '"' || c === '`') { k = docChuoi(ma, k) - 1; continue; }
+    if (c === '{') { d++; mo = true; } else if (c === '}') d--;
+  }
+  return { d, mo };
+}
+const KHAI_HAM = /^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*([\w$]+)/;
+const KHAI_BIEN_HAM = /^\s*(?:export\s+)?(?:const|let|var)\s+([\w$]+)\s*=\s*(?:async\s+)?(?:function\b|\(|[\w$]+\s*=>)/;
+// Dòng có lời gọi của một tệp JS, gom theo CHỦ: khai báo cấp 0 (`function N`, `const N = (…) =>`/`function`) sở hữu mọi
+// dòng tới khi độ sâu ngoặc nhọn về 0, kể cả chính dòng khai báo; dòng ngoài mọi hàm là cấp module.
+// → { ham: Map<tên, {so, dong}>, module: {so, dong} | null }.
+function loiGoiTheoChu(text, duoi) {
+  const goc = String(text || '').split('\n');
+  const ma = maKhongChuThich(text, duoi);
+  const ham = new Map();
+  let module_ = null, chu = null, cho = false, sau = 0;
+  for (let i = 0; i < ma.length; i++) {
+    const l = ma[i];
+    if (sau === 0) {
+      const m = l.match(KHAI_HAM) || (/=>|\bfunction\b/.test(l) ? l.match(KHAI_BIEN_HAM) : null);
+      if (m) { chu = m[1]; cho = true; }
+    }
+    if (laLoiGoiMergeBase(l)) {
+      const o = { so: i + 1, dong: goc[i].trim() };
+      if (chu) { if (!ham.has(chu)) ham.set(chu, o); } else if (!module_) module_ = o;
+    }
+    const truoc = sau, n = demNgoacNhon(l);
+    sau = Math.max(0, sau + n.d);
+    if (sau > 0) cho = false;
+    else if (chu && (truoc > 0 || n.mo || (cho && /;\s*$/.test(l)))) { chu = null; cho = false; }
+  }
+  return { ham, module: module_ };
+}
+// Lệnh nhập của một tệp JS (trên mã đã bỏ chú thích): → [{ duong, ten: [tên xuất được dùng] }]. Bốn dạng: `import { a, b
+// as c } from './x'` (kể cả nhiều dòng) · `import * as ns from './x'` + `ns.<tên>` · `const { a, b: c } = require('./x')` ·
+// `const ns = require('./x')` + `ns.<tên>`. `export … from` KHÔNG là nhập.
+function lenhNhap(ma) {
+  const out = [];
+  const tenNs = (ns) => [...new Set([...ma.matchAll(new RegExp(`(?<![\\w$.])${ns.replace(/\$/g, '\\$')}\\.([\\w$]+)`, 'g'))].map(m => m[1]))];
+  for (const m of ma.matchAll(/(?<![\w$.])import\s+(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*(['"])([^'"]+)\2/g))
+    out.push({ vt: m.index, duong: m[3], ten: m[1].split(',').map(x => x.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim()).filter(Boolean) });
+  for (const m of ma.matchAll(/(?<![\w$.])import\s+(?:[\w$]+\s*,\s*)?\*\s*as\s+([\w$]+)\s+from\s*(['"])([^'"]+)\2/g))
+    out.push({ vt: m.index, duong: m[3], ten: tenNs(m[1]) });
+  for (const m of ma.matchAll(/(?<![\w$.])(?:const|let|var)\s*\{([^}]*)\}\s*=\s*require\(\s*(['"])([^'"]+)\2\s*\)/g))
+    out.push({ vt: m.index, duong: m[3], ten: m[1].split(',').map(x => x.split(':')[0].trim()).filter(Boolean) });
+  for (const m of ma.matchAll(/(?<![\w$.])(?:const|let|var)\s+([\w$]+)\s*=\s*require\(\s*(['"])([^'"]+)\2\s*\)/g))
+    out.push({ vt: m.index, duong: m[3], ten: tenNs(m[1]) });
+  return out.sort((a, b) => a.vt - b.vt);
+}
+// Giải đường nhập: chỉ `./…`, sau chuẩn hoá vẫn trong thư mục của tệp lệnh; thử '', .js, .cjs, .mjs, .ts. → rel hay null.
+function giaiDuongNhap(root, rel, duong) {
+  if (!String(duong).startsWith('./')) return null;
+  const thuMuc = path.posix.dirname(rel);
+  const goc = path.posix.normalize(path.posix.join(thuMuc, duong));
+  if (thuMuc === '.' ? goc === '..' || goc.startsWith('../') : !goc.startsWith(`${thuMuc}/`)) return null;
+  for (const duoi of ['', '.js', '.cjs', '.mjs', '.ts']) if (laTep(path.join(root, goc + duoi))) return goc + duoi;
+  return null;
+}
+// → { qua: '<tệp nhập>#<tên>' ('<tệp nhập>#' ở cấp module), so, dong } của lần nhập đầu tiên đi tới lời gọi, hay null.
+function hamNhapTuTinh(root, rel, text) {
+  if (!laHoJs(path.extname(rel))) return null;
+  const ma = maKhongChuThich(text, path.extname(rel)).join('\n');
+  for (const n of lenhNhap(ma)) {
+    const tep = giaiDuongNhap(root, rel, n.duong);
+    if (!tep) continue;
+    let nd;
+    try { nd = fs.readFileSync(path.join(root, tep), 'utf8'); } catch (_) { continue; }
+    const g = loiGoiTheoChu(nd, path.extname(tep));
+    const ten = n.ten.find(t => g.ham.has(t));
+    if (ten) return { qua: `${tep}#${ten}`, ...g.ham.get(ten) };
+    if (g.module) return { qua: `${tep}#`, ...g.module };
+  }
+  return null;
+}
+// Dò một tệp lệnh: trực tiếp trước (không `qua`), rồi qua hàm nhập. → { qua?, so, dong } hay null.
+function doMergeBaseTep(root, rel) {
+  let text;
+  try { text = fs.readFileSync(path.join(root, rel), 'utf8'); } catch (_) { return null; }
+  return dongGoiMergeBase(text, path.extname(rel)) || hamNhapTuTinh(root, rel, text);
+}
+// Chữ nối vào dòng cờ của ba bên đọc: '' ở ca trực tiếp.
+function chuQua(m) {
+  if (!m || !m.qua) return '';
+  const i = String(m.qua).lastIndexOf('#');
+  const tep = m.qua.slice(0, i), ham = m.qua.slice(i + 1);
+  return ham ? ` qua hàm ${ham} của ${tep}` : ` qua cấp module của ${tep}`;
+}
+
 // Danh sách tệp git kèm lý do khi KHÔNG đọc được (hồ sơ xanh-phai-duoc-chung AC-3, vòng vá Ngoài-4/Ngoài-8): «không
 // đọc được git» phải nói ra, không được rơi thành danh sách rỗng rồi báo mọi mục `paths` là vắng.
 function lsTepGit(root) {
@@ -265,7 +359,8 @@ function pathsSaiDang(evalsText, files) {
   return out;
 }
 
-// Gom hai cờ vàng của một hồ sơ: { pathsVang: [{id,muc}], mergeBase: [{id,tep}], khongDoc? } — git không đọc được thì
+// Gom hai cờ vàng của một hồ sơ: { pathsVang: [{id,muc}], mergeBase: [{id,tep,qua?}], khongDoc? } — `qua` CHỈ ở ca đi
+// qua hàm nhập (hồ sơ co-diem-re-nhanh-doc-vai); ca trực tiếp giữ đúng { id, tep } — git không đọc được thì
 // `khongDoc` mang lý do và `pathsVang` rỗng (không kiểm được, KHÔNG phải «mọi mục vắng»).
 function coVangEval({ root, slug, evalsText, configText, files }) {
   // Git chỉ cần khi có eval khai `paths` — không có gì để kiểm thì không có gì «không kiểm được».
@@ -280,9 +375,8 @@ function coVangEval({ root, slug, evalsText, configText, files }) {
     if (!cmd) continue;
     if (cmd.startsWith('config:')) cmd = configText ? (EC.resolveConfigKey(configText, cmd.slice('config:'.length)) || '') : '';
     for (const rel of moiTepLenh(cmd, root)) {
-      let text = '';
-      try { text = fs.readFileSync(path.join(root, rel), 'utf8'); } catch (_) { continue; }
-      if (tuTinhMergeBase(text, path.extname(rel))) { mergeBase.push({ id: e.id, tep: rel }); break; }
+      const r = doMergeBaseTep(root, rel);
+      if (r) { mergeBase.push({ id: e.id, tep: rel, ...(r.qua ? { qua: r.qua } : {}) }); break; }
     }
   }
   if (!g.ds) return { pathsVang: [], mergeBase, khongDoc: g.loi };
@@ -306,4 +400,4 @@ function coVangEvalBaCo(o) {
   return { ...r, pathsSaiDang: pathsSaiDang(o.evalsText, files) };
 }
 
-module.exports = { tokenCua, tepLenhCua, moiTepLenh, tuTinhMergeBase, maKhongChuThich, laLoiGoiMergeBase, dongGoiMergeBase, pathsVang, pathsSaiDang, coVangEval: coVangEvalBaCo, dsTepGit };
+module.exports = { tokenCua, tepLenhCua, moiTepLenh, tuTinhMergeBase, maKhongChuThich, laLoiGoiMergeBase, dongGoiMergeBase, hamNhapTuTinh, doMergeBaseTep, chuQua, pathsVang, pathsSaiDang, coVangEval: coVangEvalBaCo, dsTepGit };
