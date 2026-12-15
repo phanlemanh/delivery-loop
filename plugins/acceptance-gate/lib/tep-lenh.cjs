@@ -6,8 +6,10 @@
 //   pathsVang    — mục `paths` của eval không khớp tệp nào trên cây git (C6), dùng lại `dungCayPaths` +
 //                  `phanLoaiMucPaths` của hồ sơ loc-paths-dong-mac-dinh; bỏ `_acceptance/<slug>/evidence/` của chính
 //                  hồ sơ (ui-check sinh trong lúc chấm).
-//   tuTinhMergeBase — tệp lệnh tự tính điểm rẽ nhánh (`merge-base`) ở một dòng không phải chú thích (C7): sau khi gộp
-//                  điểm rẽ trùng HEAD, phép đo «từ điểm rẽ» xanh rỗng.
+//   tuTinhMergeBase — tệp lệnh tự tính điểm rẽ nhánh (C7): sau khi gộp điểm rẽ trùng HEAD, phép đo «từ điểm rẽ» xanh
+//                  rỗng. Hồ sơ co-diem-re-nhanh-doc-vai: cờ nhận LỜI GỌI `merge-base` in ra một điểm rẽ (không phải
+//                  `--is-ancestor`/`--independent`) trên phần mã đã bỏ chú thích theo đuôi tệp — không nhận CHỮ trong
+//                  thông điệp, chú thích, chuỗi không đứng đầu lời gọi hay khoá đối tượng.
 // Ba hàm chỉ ĐỌC; `coVangEval` gom C6 + C7 cho một hồ sơ. Không hàm nào chặn — người gọi in cờ vàng.
 const fs = require('fs');
 const path = require('path');
@@ -51,12 +53,163 @@ function moiTepLenh(cmd, root) {
   return [...(r.tep ? [r.tep] : []), ...r.tepLa];
 }
 
-function tuTinhMergeBase(text) {
-  return String(text || '').split('\n').some(l => {
-    const s = l.trim();
-    if (!s || s.startsWith('#') || s.startsWith('//')) return false;
-    return /\bmerge-base\b/.test(s);
-  });
+// ── Luật dòng của C7 (hồ sơ co-diem-re-nhanh-doc-vai) ─────────────────────────────────────────────────────────
+const HO_JS = new Set(['.js', '.mjs', '.cjs', '.ts']);
+const laHoJs = (duoi) => HO_JS.has(String(duoi || '').toLowerCase());
+
+// Bỏ chú thích họ JS: `//…` và `/* … */` (nhiều dòng) ngoài nháy ' " và chuỗi mẫu (kể cả `${ … }` lồng nhau).
+function boChuThichJs(text) {
+  const s = String(text || '');
+  const out = [];
+  let cur = '';
+  let khoi = false; // đang trong /* … */
+  let q = null; // nháy ' hay " đang mở — hết dòng là đóng
+  const ngan = []; // 'tpl' | { sau: n } — chuỗi mẫu và biểu thức `${ … }` trong nó
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], n = s[i + 1];
+    if (c === '\n') { out.push(cur); cur = ''; q = null; continue; }
+    if (khoi) { if (c === '*' && n === '/') { khoi = false; i++; } continue; }
+    if (q) { cur += c; if (c === '\\' && n !== undefined && n !== '\n') { cur += n; i++; } else if (c === q) q = null; continue; }
+    const dinh = ngan[ngan.length - 1];
+    if (dinh === 'tpl') {
+      cur += c;
+      if (c === '\\' && n !== undefined && n !== '\n') { cur += n; i++; } else if (c === '`') ngan.pop();
+      else if (c === '$' && n === '{') { cur += n; i++; ngan.push({ sau: 0 }); }
+      continue;
+    }
+    if (c === '\\' && n !== undefined && n !== '\n') { cur += c + n; i++; continue; }
+    if (c === '/' && n === '/') { while (i + 1 < s.length && s[i + 1] !== '\n') i++; continue; }
+    if (c === '/' && n === '*') { khoi = true; i++; continue; }
+    if (c === "'" || c === '"') { q = c; cur += c; continue; }
+    if (c === '`') { ngan.push('tpl'); cur += c; continue; }
+    if (dinh && c === '{') dinh.sau++;
+    else if (dinh && c === '}') { if (dinh.sau === 0) ngan.pop(); else dinh.sau--; }
+    cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+// Bỏ chú thích `#`: đứng đầu dòng hay sau khoảng trắng, ngoài nháy ' " (từng dòng). `${#a[@]}`, `http://x/#y` không phải.
+function boChuThichThang(l) {
+  let q = null;
+  for (let i = 0; i < l.length; i++) {
+    const c = l[i];
+    if (q) { if (c === '\\' && q === '"') i++; else if (c === q) q = null; continue; }
+    if (c === '\\') { i++; continue; }
+    if (c === "'" || c === '"') { q = c; continue; }
+    if (c === '#' && (i === 0 || /\s/.test(l[i - 1]))) return l.slice(0, i);
+  }
+  return l;
+}
+// → mảng dòng mã, CÙNG số dòng với `text`; chú thích thay bằng rỗng. Không đuôi: luật cũ (dòng mà trim() bắt đầu # hay //).
+function maKhongChuThich(text, duoi) {
+  const s = String(text || '');
+  if (laHoJs(duoi)) return boChuThichJs(s);
+  if (!duoi) return s.split('\n').map(l => { const t = l.trim(); return t.startsWith('#') || t.startsWith('//') ? '' : l; });
+  return s.split('\n').map(boChuThichThang);
+}
+
+// Đọc một chuỗi bắt đầu ở `i` (nháy ' " hay `): → chỉ số NGAY SAU nháy đóng (hết dòng → độ dài dòng).
+function docChuoi(l, i) {
+  const q = l[i];
+  for (let k = i + 1; k < l.length; k++) {
+    const c = l[k];
+    if (c === '\\') { k++; continue; }
+    if (c === q) return k + 1;
+    if (q === '`' && c === '$' && l[k + 1] === '{') k = docBieuThuc(l, k + 2) - 1;
+  }
+  return l.length;
+}
+function docBieuThuc(l, i) {
+  let sau = 0;
+  for (let k = i; k < l.length; k++) {
+    const c = l[k];
+    if (c === "'" || c === '"' || c === '`') { k = docChuoi(l, k) - 1; continue; }
+    if (c === '{') sau++;
+    else if (c === '}') { if (sau === 0) return k + 1; sau--; }
+  }
+  return l.length;
+}
+// Nội dung của một đối số nếu nó là ĐÚNG một chuỗi trong nháy; không thì null.
+function chuoiCua(a) {
+  const t = a.trim();
+  if (!/^['"`]/.test(t) || docChuoi(t, 0) !== t.length || t.length < 2 || t[t.length - 1] !== t[0]) return null;
+  return t.slice(1, -1);
+}
+// Tách một đoạn đối số theo dấu phẩy cấp ngoài cùng (bỏ qua chuỗi và ngoặc lồng).
+function tachDoiSo(doan) {
+  const ds = [];
+  let cur = '', sau = 0;
+  for (let k = 0; k < doan.length; k++) {
+    const c = doan[k];
+    if (c === "'" || c === '"' || c === '`') { const e = docChuoi(doan, k); cur += doan.slice(k, e); k = e - 1; continue; }
+    if ('([{'.includes(c)) sau++;
+    else if (')]}'.includes(c)) sau--;
+    if (c === ',' && sau === 0) { ds.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  ds.push(cur);
+  return ds;
+}
+const DUOI_KHONG_IN = /--is-ancestor|--independent/;
+const duoiLenh = (l, tu) => { const m = l.slice(tu).match(/^[^;|&)\]]*/); return m ? m[0] : ''; };
+// Hình A: `git` [-C x | -c x]… `merge-base` — lệnh shell, `"$(…)"`, chuỗi lệnh `execSync("git merge-base …")`.
+function hinhA(ma) {
+  const re = /\bgit(?:\s+-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+))*\s+merge-base(?![\w-])/g;
+  let m;
+  while ((m = re.exec(ma))) if (!DUOI_KHONG_IN.test(duoiLenh(ma, m.index + m[0].length))) return true;
+  return false;
+}
+// Hình B: chuỗi ĐÚNG `merge-base`, không phải khoá đối tượng, là chuỗi đầu của lời gọi hay mảng gần nhất — trong ngoặc
+// `(`/`[` mở gần nhất bên trái (không có thì đầu dòng), các đối số đứng trước, bỏ chuỗi `git` và cặp `-C x`/`-c x`, không
+// còn chuỗi nào. Đầu dòng mà đoạn trước không có dấu phẩy: tách theo khoảng trắng, từ trần tính như chuỗi (lệnh shell).
+function hinhB(ma) {
+  const mo = [];
+  for (let k = 0; k < ma.length; k++) {
+    const c = ma[k];
+    if (c === '(' || c === '[') { mo.push(k); continue; }
+    if (c === ')' || c === ']') { mo.pop(); continue; }
+    if (c !== "'" && c !== '"' && c !== '`') continue;
+    const e = docChuoi(ma, k);
+    const noiDung = ma.slice(k + 1, e - 1);
+    const dau = k;
+    k = e - 1;
+    if (noiDung !== 'merge-base' || ma[e - 1] !== c) continue;
+    if (/^\s*:/.test(ma.slice(e))) continue;
+    if (DUOI_KHONG_IN.test(duoiLenh(ma, e))) continue;
+    const goc = mo.length ? mo[mo.length - 1] + 1 : 0;
+    const doan = ma.slice(goc, dau);
+    let ds = tachDoiSo(doan);
+    if (ds.length && !ds[ds.length - 1].trim()) ds = ds.slice(0, -1);
+    let chuoi;
+    if (!mo.length && ds.length === 1) chuoi = ds[0].trim().split(/\s+/).filter(Boolean).map(w => (chuoiCua(w) ?? w));
+    else chuoi = ds.map(chuoiCua);
+    let conChuoi = false;
+    for (let j = 0; j < chuoi.length; j++) {
+      const v = chuoi[j];
+      if (v == null || v === 'git') continue;
+      if (v === '-C' || v === '-c') { j++; continue; }
+      conChuoi = true; break;
+    }
+    if (!conChuoi) return true;
+  }
+  return false;
+}
+// Một dòng MÃ (đã bỏ chú thích) có lời gọi `merge-base` in ra một điểm rẽ.
+function laLoiGoiMergeBase(ma) {
+  ma = String(ma || '');
+  if (!ma.includes('merge-base')) return false;
+  return hinhA(ma) || hinhB(ma);
+}
+// → { so (1-based), dong (dòng gốc đã trim) } của dòng đầu có lời gọi, hay null.
+function dongGoiMergeBase(text, duoi) {
+  const goc = String(text || '').split('\n');
+  const ma = maKhongChuThich(text, duoi);
+  for (let i = 0; i < ma.length; i++) if (laLoiGoiMergeBase(ma[i])) return { so: i + 1, dong: goc[i].trim() };
+  return null;
+}
+function tuTinhMergeBase(text, duoi) {
+  return !!dongGoiMergeBase(text, duoi);
 }
 
 // Danh sách tệp git kèm lý do khi KHÔNG đọc được (hồ sơ xanh-phai-duoc-chung AC-3, vòng vá Ngoài-4/Ngoài-8): «không
@@ -129,7 +282,7 @@ function coVangEval({ root, slug, evalsText, configText, files }) {
     for (const rel of moiTepLenh(cmd, root)) {
       let text = '';
       try { text = fs.readFileSync(path.join(root, rel), 'utf8'); } catch (_) { continue; }
-      if (tuTinhMergeBase(text)) { mergeBase.push({ id: e.id, tep: rel }); break; }
+      if (tuTinhMergeBase(text, path.extname(rel))) { mergeBase.push({ id: e.id, tep: rel }); break; }
     }
   }
   if (!g.ds) return { pathsVang: [], mergeBase, khongDoc: g.loi };
@@ -153,4 +306,4 @@ function coVangEvalBaCo(o) {
   return { ...r, pathsSaiDang: pathsSaiDang(o.evalsText, files) };
 }
 
-module.exports = { tokenCua, tepLenhCua, moiTepLenh, tuTinhMergeBase, pathsVang, pathsSaiDang, coVangEval: coVangEvalBaCo, dsTepGit };
+module.exports = { tokenCua, tepLenhCua, moiTepLenh, tuTinhMergeBase, maKhongChuThich, laLoiGoiMergeBase, dongGoiMergeBase, pathsVang, pathsSaiDang, coVangEval: coVangEvalBaCo, dsTepGit };

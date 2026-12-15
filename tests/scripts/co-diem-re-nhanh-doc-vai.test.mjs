@@ -206,6 +206,12 @@ const dongGoi2 = (tep) => (tep.endsWith('.sh') ? 'B="$(git merge-base HEAD origi
 const MA_TRAN_2 = [
   ...IM_2.map(h => ({ ...h, mongMoi: 'im', mongGoc: 'co' })),
   ...IM_2.map(h => ({ ten: `${h.ten} + gọi`, tep: h.tep.replace(/(\.\w+)$/, '-goi$1'), noiDung: `${h.noiDung}${dongGoi2(h.tep)}\n`, mongMoi: 'co', mongGoc: 'co' })),
+  // Review Focus 1–3 của kế hoạch: lời gọi trải nhiều dòng (đầu dòng đóng vai ngoặc mở) · `#` không phải chú thích không
+  // được nuốt lời gọi thật cùng dòng · chuỗi mẫu JS lồng nháy không ném và im.
+  { ten: 'nhieu-dong', tep: 'c2-nhieu-dong.mjs', noiDung: "const git = (...a) => a;\nconst root = '.', b = 'main';\ngit(\n  root,\n  'merge-base', 'HEAD', b);\n", mongMoi: 'co', mongGoc: 'co' },
+  { ten: 'thang-khong-chu-thich', tep: 'c2-thang.sh', noiDung: '#!/usr/bin/env bash\necho "${#arr[@]} # merge-base"; B=$(git merge-base HEAD main)\n', mongMoi: 'co', mongGoc: 'co' },
+  { ten: 'thang-url', tep: 'c2-thang-url.sh', noiDung: '#!/usr/bin/env bash\nn=${#arr[@]}; curl -s http://x/#y; B=$(git merge-base HEAD main)\n', mongMoi: 'co', mongGoc: 'co' },
+  { ten: 'mau-long-nhay', tep: 'c2-mau-long-nhay.mjs', noiDung: 'const a = 1, log = console.log;\nlog(`${a ? \'x\' : "y"} merge-base`);\n', mongMoi: 'im', mongGoc: 'co' },
 ];
 let KHO_2 = null;
 const kho2 = () => (KHO_2 ||= khoTam(tepCua(MA_TRAN_2), evalsCua(MA_TRAN_2)));
@@ -260,6 +266,7 @@ const kho34 = () => (KHO_34 ||= khoTam({ ...TEP_NHAP, ...tepCua(HANG_34) }, eval
 const TRICH_34 = new Map();
 const trich34 = (goi = GOI_LANH) => { if (!TRICH_34.has(goi)) TRICH_34.set(goi, theTrich(kho34(), goi)); return TRICH_34.get(goi); };
 const phan = (tu, den) => ({ hang: HANG_34.slice(tu, den), lech: tu });
+const khuc = (mang) => { const tu = HANG_34.indexOf(mang[0]); return phan(tu, tu + mang.length); };
 // Cắt bản trích theo khúc hàng: id E<k> của HANG_34 đổi về E<k - lech> để dùng lại chamTrich.
 function trichKhuc(trich, { hang, lech }) {
   const ids = new Set(hang.map((_, i) => `E${i + 1 + lech}`));
@@ -278,7 +285,7 @@ test(`CD-3 goc-vong — ${MA_TRAN_3.length}/${MA_TRAN_3.length} im`, () => {
   assert.deepEqual(kiemNamDang(goiGocVong()), MA_TRAN_3.map(h => `${h.ten}: mong cờ, im`));
 });
 function kiemHangIm(goi) {
-  const k = phan(MA_TRAN_3.length, HANG_34.length);
+  const k = khuc([...HANG_4, DOI_CHUNG_4]);
   const loi = chamTrich(k.hang, trichKhuc(trich34(goi), k), 'mongMoi');
   // Đối chứng dương im → một thông điệp riêng, không kèm dòng «mong cờ, im» của chính nó.
   return loi.map(l => (l === 'doi-chung: mong cờ, im' ? 'đối chứng dương không lên cờ' : l));
