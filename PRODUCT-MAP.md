@@ -11,9 +11,9 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>32 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>181 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>96 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>97 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
 
@@ -27,10 +27,6 @@ flowchart TD
 - Phát hiện của làn rà soát đến được người ký — thẻ Cổng 2 và luật xanh-sạch đọc cùng một nguồn, và đọc được đúng chữ in trên nút (`phat-hien-den-duoc-nguoi-ky`)
 - Phép kiểm xanh-sạch đo theo vùng có cấu trúc, không quét trọn file (`phep-kiem-sach-do-theo-vung`)
 - Răng của hồ sơ mốc phát hành neo theo lúc hồ sơ ra đời, không theo số phiên bản ở cây — để hồ sơ mốc đã ký không đỏ giả ở mốc kế (`rang-moc-neo-theo-ho-so`)
-
-## Đang làm
-
-- Cờ «tệp lệnh tự tính điểm rẽ nhánh» nhận lời gọi chứ không nhận chữ — không báo oan phép kiểm tổ tiên hay chữ trong thông điệp và chú thích, và không bỏ lọt lệnh lấy điểm rẽ qua một hàm nhập từ tệp cùng thư mục (`co-diem-re-nhanh-doc-vai`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -48,6 +44,7 @@ flowchart TD
 - Lượt chấm lại không tự dối — eval đổi định nghĩa thì chạy lại, và thước của lượt nào so bằng tham số của chính lượt ấy (`cham-lai-khong-tu-doi`)
 - Trong một đợt Điều phối – Thợ, dãy đang chờ chữ ký của chủ kho không bị chẩn đoán báo giăng lại lệnh chờ, và thợ không giăng lệnh chờ trả lời cho yêu cầu cần-người; bộ phát lịch chỉ ngừng cấp lượt chấm và đường nền khi số đo của máy nói thiếu chỗ, không vì một cờ áp lực của hệ điều hành đứng một mình (`chan-doan-va-giam-tai-khong-oan`)
 - CI của kho bỏ job nặng cho PR không chạm vật bằng một chế độ của chính cổng — `pre-merge-check.sh --hang-pr` in hạng PR + bit cham_vat ra GitHub output, đọc đúng t1_skip_globs/t3_paths của kho bằng đúng bộ khớp của cổng; nghi ngờ thì chạy đủ; kho không gọi cờ thì cổng không đổi byte (`ci-cua-kho-bo-job-nang`)
+- Cờ «tệp lệnh tự tính điểm rẽ nhánh» nhận lời gọi chứ không nhận chữ — không báo oan phép kiểm tổ tiên hay chữ trong thông điệp và chú thích, và không bỏ lọt lệnh lấy điểm rẽ qua một hàm nhập từ tệp cùng thư mục (`co-diem-re-nhanh-doc-vai`)
 - Chân cong_cu của đường nền xét một từ đầu là đường tệp kịch bản theo việc tệp có tồn tại, không theo quyền chạy, và vẫn đỏ đúng tên khi chương trình hay tệp vắng (`cong-cu-xet-tep-ton-tai`)
 - Ý mới thợ hay người nêu giữa chiến dịch đi vào cửa tín hiệu và được trả «đã ghi, xử ở mốc khép» — không đẻ lượt phán; người gửi bằng /road-map:gui (`cua-tin-hieu-giua-chien-dich`)
 - Ý gửi vào cửa tín hiệu từ bất kỳ worktree nào đều nằm ở thư mục chính của kho — mọi bộ đọc ở mọi worktree thấy cùng một tập, và dọn worktree không làm mất ý (`cua-tin-hieu-goc-moi-worktree`)

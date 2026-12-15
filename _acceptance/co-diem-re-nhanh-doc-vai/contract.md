@@ -5,7 +5,7 @@ slug: co-diem-re-nhanh-doc-vai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: _acceptance/co-diem-re-nhanh-doc-vai/design.md
 approved_by: Manh Phan
 approved_at: 2026-12-15T07:40:00Z
@@ -124,3 +124,20 @@ và 1 tệp (`tests/thanh-vien-khoa-bai.test.ts`) ở onehub-inventory.
 - `--fork-point` giữ cờ, khác bảng của ô: nó in một điểm rẽ tính lúc chạy (sổ S1 ghi căn cứ).
 - Ca đo ghim gốc vòng `80b199b56` thay vì tự tính điểm rẽ (sau khi gộp, điểm rẽ trùng HEAD và chiều đỏ của chính ca đo
   sẽ rỗng — đúng lớp cờ này bắt); gốc vòng không phải tổ tiên của HEAD thì ca đo dừng có tên.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-15:
+  - Ngoài-1: Thẻ nói sẽ hết báo oan với chữ dùng làm từ khoá tìm kiếm, nhưng một số kiểu kiểm tra chuỗi vẫn bị báo oan.
+  - Ngoài-2: Tài liệu nói chữ trong thông điệp không bao giờ bị báo, nhưng thông điệp bắt đầu bằng lệnh git vẫn bị báo.
+  - Ngoài-3: Với vài loại tệp ít gặp, một dòng ghi chú có chữ về điểm rẽ nhánh giờ bị báo oan, trong khi trước đây thì không.
+  - Ngoài-4: Khi tệp có một mẫu tìm kiếm chứa ký tự đặc biệt, hệ thống có thể bỏ sót lệnh lấy điểm rẽ thật nằm sau đó và không báo gì.
+  - Ngoài-5: Phép kiểm tra rằng các hồ sơ đã ký không đổi kết luận chưa thật sự chạm tới phần mã vừa sửa, nên nó xanh dù mã đổi thế nào.
+  - Ngoài-6: Công cụ đếm số cảnh báo trước và sau chưa có bài kiểm tra đủ chặt, nên nếu nó đếm sai số sau thì chưa chắc bị phát hiện.
+  - Ngoài-7: Nếu một tệp lệnh tự tính điểm rẽ nhánh bằng cách ghép lệnh từ nhiều đoạn chữ thì thẻ và bảng điều kiện không hiện cảnh báo vàng.
+  - Ngoài-8: Khi tệp lệnh gọi lệnh lấy điểm rẽ nhánh kèm tiền tố như đặt biến hay bọc timeout, cảnh báo vàng không hiện.
+  - Ngoài-9: Thông điệp lỗi trải nhiều dòng có nhắc tên lệnh vẫn có thể làm hiện cảnh báo vàng oan trên thẻ.
+  - Ngoài-10: Người viết eval ở kho tiêu thụ có thể thấy dòng vàng cảnh báo ở những chỗ tài liệu nói là không xảy ra (tệp ở thư mục con, hoặc cờ chỉ nêu tên tệp).
+  - Ngoài-11: Với vài loại tệp lệnh ít gặp, một dòng chú thích có chữ merge-base có thể làm hiện dòng vàng cảnh báo oan trên thẻ và hàng «chạy mà rỗng» trong bảng điều kiện.
+  - Ngoài-12: Phép kiểm «hồ sơ đã ký không đổi phán quyết» có thể vẫn xanh dù thư viện dò cờ hỏng, nên màu xanh ấy chưa chứng minh đủ rằng hồ sơ cũ an toàn.
+  - Ngoài-13: Phép kiểm dòng cảnh báo trên thẻ và bảng điều kiện còn lỏng: nếu chữ «qua hàm» gắn nhầm vào eval khác hay nêu sai tệp, kiểm tra vẫn có thể xanh.
+  - Ngoài-14: Bộ đếm số cờ trước và sau vòng có thể đếm sai hoặc sót vài dòng đổi trạng thái mà kiểm tra vẫn xanh, nên con số đưa vào báo cáo chưa được ghim chặt.
+  - Ngoài-16: Con số «13/13 ca thật» đo trên bản rút gọn của tệp thật, nên những lỗi phụ thuộc ngữ cảnh quanh dòng (khối chú thích, chuỗi nhiều dòng) chưa được thử trên tệp nguyên vẹn.
+  - Trong hợp đồng (AC-3): tệp nhập viết hàm mũi tên một dòng không chấm phẩy rồi lấy điểm rẽ nhánh ở cấp tệp thì cảnh báo có thể không hiện, hoặc gắn nhầm vào hàm ấy.
