@@ -153,8 +153,43 @@ function tachDoiSo(doan) {
 }
 const DUOI_KHONG_IN = /--is-ancestor|--independent/;
 const duoiLenh = (l, tu) => { const m = l.slice(tu).match(/^[^;|&)\]]*/); return m ? m[0] : ''; };
-// Hình A: `git` [-C x | -c x]… `merge-base` — lệnh shell, `"$(…)"`, chuỗi lệnh `execSync("git merge-base …")`.
+// Mặt nạ của Hình A: chữ trong chuỗi thành khoảng trắng (cùng độ dài) — thông điệp có chữ «git merge-base» không phải
+// lời gọi. Giữ nguyên: chuỗi LỆNH (`git` đứng ở vị trí lệnh: đầu chuỗi, sau `;` `&` `|` hay `$(`), và mã trong `$(…)`/`${…}`
+// của chuỗi nháy kép hay chuỗi mẫu (đọc như mã, lồng được — `"$(git -C "$R" merge-base …)"`).
+const LA_CHUOI_LENH = /(?:^|[;&|`]|\$\()\s*git\b/;
+// Đọc MÃ từ `i`; `dong` (')' hay '}') đóng ở cấp 0 → { e: chỉ số ngay sau, s: mã đã che chuỗi }.
+function matNaMa(l, i = 0, dong = null) {
+  const mo = dong === ')' ? '(' : '{';
+  let s = '', sau = 0;
+  for (let k = i; k < l.length; k++) {
+    const c = l[k];
+    if (c === "'" || c === '"' || c === '`') { const r = matNaChuoi(l, k); s += r.s; k = r.e - 1; continue; }
+    if (c === '\\') { s += l.slice(k, k + 2); k++; continue; }
+    if (dong && c === mo) sau++;
+    else if (dong && c === dong) { if (sau === 0) return { e: k + 1, s: s + c }; sau--; }
+    s += c;
+  }
+  return { e: l.length, s };
+}
+function matNaChuoi(l, i) {
+  const q = l[i];
+  let tho = q, mat = q;
+  for (let k = i + 1; k < l.length; k++) {
+    const c = l[k];
+    if (c === '\\') { const x = l.slice(k, k + 2); tho += x; mat += ' '.repeat(x.length); k++; continue; }
+    if (c === q) return { e: k + 1, s: LA_CHUOI_LENH.test(tho.slice(1)) ? tho + c : mat + c };
+    if (q !== "'" && c === '$' && (l[k + 1] === '(' || l[k + 1] === '{')) {
+      const r = matNaMa(l, k + 2, l[k + 1] === '(' ? ')' : '}');
+      tho += l.slice(k, r.e); mat += l.slice(k, k + 2) + r.s; k = r.e - 1; continue;
+    }
+    tho += c; mat += ' ';
+  }
+  return { e: l.length, s: LA_CHUOI_LENH.test(tho.slice(1)) ? tho : mat };
+}
+// Hình A: `git` [-C x | -c x]… `merge-base` — lệnh shell, `"$(…)"`, chuỗi lệnh `execSync("git merge-base …")`; chạy trên
+// mặt nạ, không trên chữ của thông điệp.
 function hinhA(ma) {
+  ma = matNaMa(ma).s;
   const re = /\bgit(?:\s+-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+))*\s+merge-base(?![\w-])/g;
   let m;
   while ((m = re.exec(ma))) if (!DUOI_KHONG_IN.test(duoiLenh(ma, m.index + m[0].length))) return true;
@@ -213,6 +248,62 @@ function tuTinhMergeBase(text, duoi) {
 }
 
 // ── Ngả 4: theo hàm nhập MỘT tầng, tệp nhập cùng thư mục hay thư mục con (hồ sơ co-diem-re-nhanh-doc-vai) ──────────
+// Khung mã họ JS: CÙNG số dòng với `text`, bỏ chú thích; mỗi chuỗi, chuỗi mẫu (kể cả nhiều dòng và `${…}` bên trong) và
+// regex literal thành `""` đặt ở dòng nó ĐÓNG — ngoặc nhọn bên trong không đổi độ sâu, chữ bên trong không khai hàm.
+// `/` là regex khi đứng đầu, sau toán tử/dấu câu hay sau từ khoá (`return`, `typeof`…); sau tên, số, `)` `]` `}` hay một
+// chuỗi là phép chia. Regex không đóng trên cùng dòng → phép chia.
+const TU_KHOA_TRUOC_REGEX = /(?:^|[^\w$])(?:return|typeof|case|in|of|delete|void|throw|new|yield|await|instanceof|else|do)$/;
+function laRegexTai(duoi) {
+  const t = duoi.trimEnd();
+  if (!t) return true;
+  const c = t[t.length - 1];
+  if (/[\w$]/.test(c)) return TU_KHOA_TRUOC_REGEX.test(t);
+  return !')]}"\''.includes(c);
+}
+function cuoiRegex(s, i) {
+  let lop = false;
+  for (let k = i + 1; k < s.length; k++) {
+    const c = s[k];
+    if (c === '\n') return -1;
+    if (c === '\\') { k++; continue; }
+    if (c === '[') lop = true;
+    else if (c === ']') lop = false;
+    else if (c === '/' && !lop) { while (/[a-z]/i.test(s[k + 1] || '')) k++; return k; }
+  }
+  return -1;
+}
+function khungMaJs(text) {
+  const s = String(text || '');
+  const out = [];
+  let cur = '', duoi = '';
+  let khoi = false, q = null;
+  const ngan = []; // 'tpl' | { sau: n }
+  const phat = (x) => { if (!ngan.length) cur += x; duoi = (duoi + x).slice(-40); };
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], n = s[i + 1];
+    if (c === '\n') { out.push(cur); cur = ''; q = null; duoi += ' '; continue; }
+    if (khoi) { if (c === '*' && n === '/') { khoi = false; i++; } continue; }
+    if (q) { if (c === '\\' && n !== undefined && n !== '\n') i++; else if (c === q) { q = null; phat('""'); } continue; }
+    const dinh = ngan[ngan.length - 1];
+    if (dinh === 'tpl') {
+      if (c === '\\' && n !== undefined) i++;
+      else if (c === '`') { ngan.pop(); phat('""'); }
+      else if (c === '$' && n === '{') { ngan.push({ sau: 0 }); i++; }
+      if (c === '\\' && n === '\n') { out.push(cur); cur = ''; }
+      continue;
+    }
+    if (c === '/' && n === '/') { while (i + 1 < s.length && s[i + 1] !== '\n') i++; continue; }
+    if (c === '/' && n === '*') { khoi = true; i++; continue; }
+    if (c === "'" || c === '"') { q = c; continue; }
+    if (c === '`') { ngan.push('tpl'); continue; }
+    if (c === '/' && laRegexTai(duoi)) { const e = cuoiRegex(s, i); if (e > 0) { i = e; phat('""'); continue; } }
+    if (dinh && c === '{') dinh.sau++;
+    else if (dinh && c === '}') { if (dinh.sau === 0) { ngan.pop(); continue; } dinh.sau--; }
+    phat(c);
+  }
+  out.push(cur);
+  return out;
+}
 // Đếm `{`/`}` ngoài chuỗi trên một dòng mã đã bỏ chú thích.
 // → { d: số mở trừ số đóng, mo: dòng có `{` nào không }.
 function demNgoacNhon(ma) {
@@ -227,20 +318,22 @@ function demNgoacNhon(ma) {
 const KHAI_HAM = /^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*([\w$]+)/;
 const KHAI_BIEN_HAM = /^\s*(?:export\s+)?(?:const|let|var)\s+([\w$]+)\s*=\s*(?:async\s+)?(?:function\b|\(|[\w$]+\s*=>)/;
 // Dòng có lời gọi của một tệp JS, gom theo CHỦ: khai báo cấp 0 (`function N`, `const N = (…) =>`/`function`) sở hữu mọi
-// dòng tới khi độ sâu ngoặc nhọn về 0, kể cả chính dòng khai báo; dòng ngoài mọi hàm là cấp module.
+// dòng tới khi độ sâu ngoặc nhọn về 0, kể cả chính dòng khai báo; dòng ngoài mọi hàm là cấp module. Khai báo và độ sâu
+// đọc trên khung mã (`khungMaJs`); lời gọi đọc trên dòng mã đã bỏ chú thích như Ngả 2.
 // → { ham: Map<tên, {so, dong}>, module: {so, dong} | null }.
 function loiGoiTheoChu(text, duoi) {
   const goc = String(text || '').split('\n');
   const ma = maKhongChuThich(text, duoi);
+  const khung = khungMaJs(text);
   const ham = new Map();
   let module_ = null, chu = null, cho = false, sau = 0;
   for (let i = 0; i < ma.length; i++) {
-    const l = ma[i];
+    const l = khung[i] ?? '';
     if (sau === 0) {
       const m = l.match(KHAI_HAM) || (/=>|\bfunction\b/.test(l) ? l.match(KHAI_BIEN_HAM) : null);
       if (m) { chu = m[1]; cho = true; }
     }
-    if (laLoiGoiMergeBase(l)) {
+    if (laLoiGoiMergeBase(ma[i])) {
       const o = { so: i + 1, dong: goc[i].trim() };
       if (chu) { if (!ham.has(chu)) ham.set(chu, o); } else if (!module_) module_ = o;
     }
