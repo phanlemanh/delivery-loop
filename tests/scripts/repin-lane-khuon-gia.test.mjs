@@ -33,14 +33,14 @@ function rutLanKhoa() {
   ok(khoa.length, 'ghim: rút rỗng — khối LAN-KHOA không có khoá nào');
   return khoa;
 }
-const cfgDu = (extra = '') => `  repin_retry: 1\n  model_evals: [feat/E1]\n  repin_budget_min: 5\n  repin_cost_cmd: 'echo 1'\n  repin_ci_blank_env: [K]\n${extra}`;
+const cfgDu = (extra = '') => `  repin_retry: 1\n  model_evals: [feat/E1]\n  repin_budget_min: 5\n  repin_cost_cmd: 'echo 1'\n  repin_ci_blank_env: [K]\n  eval_blank_env: [K]\n${extra}`;
 
 await ca('AC6-khuon-writer', 'khoá dòng repin và repin-do của writer thật (mọi khoá bật) ⊆ khuôn, đúng thứ tự', async () => {
   const k = mkKho({ suiteCmd: lenhChapChon('dem.txt'), config: cfgDu() });
   const r = k.lane(['--write'], { env: { K: 'x' } });
   ok(r.status === 0, `làn xanh không chạy được: ${r.status}\n${r.stderr}`);
   const pin = k.docLog().filter(l => l.kind === 'repin').pop();
-  ok(pin.chap_chon && pin.suites_env && pin.tong_ket, `fixture không bật đủ khoá: ${Object.keys(pin).join(',')}`);
+  ok(pin.chap_chon && pin.suites_env && pin.evals_env_trong && pin.tong_ket, `fixture không bật đủ khoá: ${Object.keys(pin).join(',')}`);
   soKhuon(Object.keys(pin), khoaKhuon('repin'), 'repin');
   const k2 = mkKho({ suite: 'exit 1\n', config: cfgDu() });
   ok(k2.lane(['--write']).status === 1, 'làn đỏ không đỏ');
@@ -70,9 +70,10 @@ await ca('AC6-guide-du-khoa', 'mỗi khoá của khối LAN-KHOA có một dòng
     ok(new RegExp(`^\\| \`${ngan}\` \\|`, 'm').test(doan), `ghim: khoá chưa khai ở GUIDE — ${ngan}`);
   }
 });
-await ca('AC6-lan-khoa-rut', 'khối LAN-KHOA rút đúng 7 khoá; giá trị sai ném lỗi gọi tên khoá; model_carry_cmd rỗng = vắng', async () => {
+await ca('AC6-lan-khoa-rut', 'khối LAN-KHOA rút đúng 8 khoá; giá trị sai ném lỗi gọi tên khoá; model_carry_cmd rỗng = vắng', async () => {
   const khoa = rutLanKhoa();
-  ok(khoa.length === 7, `số ô lệch: ${khoa.length} khoá, hứa 7`);
+  // 8 = bảy khoá của làn + eval_blank_env (hồ sơ eval-chay-dung-moi-truong, dùng chung với lượt chấm S4).
+  ok(khoa.length === 8, `số ô lệch: ${khoa.length} khoá, hứa 8`);
   const { docKhoa } = await import(LAN_KHOA);
   const { createRequire } = await import('node:module');
   const core = createRequire(import.meta.url)(path.join(ROOT, 'plugins/acceptance-gate/lib', 'evidence-core.cjs'));
@@ -81,8 +82,9 @@ await ca('AC6-lan-khoa-rut', 'khối LAN-KHOA rút đúng 7 khoá; giá trị sa
   nem('  repin_ci_blank_env: [1BAD]\n', /repin_ci_blank_env/);
   nem('  repin_budget_min: abc\n', /repin_budget_min/);
   nem('  model_evals: [khong-co-gach]\n', /model_evals/);
+  nem('  eval_blank_env: [A-B]\n', /eval_blank_env.*A-B/);
   const v = docKhoa('feature_loop:\n  suite_keys: [a]\n', core);
-  ok(v.repin_retry === 0 && v.model_evals.size === 0 && v.repin_budget_min === null && v.repin_cost_cmd === null && v.repin_ci_blank_env.length === 0 && v.model_carry_cmd === null, `khoá vắng phải là mặc định tắt: ${JSON.stringify(v)}`);
+  ok(v.repin_retry === 0 && v.model_evals.size === 0 && v.repin_budget_min === null && v.repin_cost_cmd === null && v.repin_ci_blank_env.length === 0 && v.eval_blank_env.length === 0 && v.model_carry_cmd === null, `khoá vắng phải là mặc định tắt: ${JSON.stringify(v)}`);
   // Hồ sơ eval-goi-model-that-khong-chay (AC-9): khoá rỗng đọc như vắng; có giá trị thì giữ nguyên văn.
   ok(docKhoa('feature_loop:\n  model_carry_cmd: ""\n', core).model_carry_cmd === null, 'model_carry_cmd rỗng không đọc như vắng');
   ok(docKhoa('feature_loop:\n  model_carry_cmd: sh van-tay.sh\n', core).model_carry_cmd === 'sh van-tay.sh', 'model_carry_cmd không giữ nguyên văn');

@@ -431,7 +431,9 @@ CASES.push({
     // khỏi phép so bằng hệt — ca khuôn của chính chúng là AC6-khuon-writer.
     // Ba khoá của hồ sơ eval-goi-model-that-khong-chay chỉ hiện khi kho BẬT feature_loop.model_carry_cmd —
     // fixture ca này không bật; ca khuôn của chính chúng là AC9-khuon-dung-lai.
-    const tKeys = Object.keys(JSON.parse(filled)).filter(k => !['chap_chon', 'suites_env', 'evals_hash', 'evals_carry', 'carry_lech'].includes(k));
+    // evals_env_trong (hồ sơ eval-chay-dung-moi-truong) chỉ hiện khi kho khai feature_loop.eval_blank_env — cùng luật; ca
+    // khuôn của nó là AC6-khuon-writer (fixture bật khoá).
+    const tKeys = Object.keys(JSON.parse(filled)).filter(k => !['chap_chon', 'suites_env', 'evals_env_trong', 'evals_hash', 'evals_carry', 'carry_lech'].includes(k));
     for (const k of ['evals_not_machine', 'evals_not_machine_touched']) {
       if (!tKeys.includes(k)) errs.push(`khuon SKILL thieu khoa ${k}`);
     }

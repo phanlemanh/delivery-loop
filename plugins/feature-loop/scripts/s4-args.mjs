@@ -27,6 +27,8 @@ import { chupThuoc } from './chup-ho-so-da-thong.mjs';
 import { hoiNgoaiInputs } from './lib/hoi-ngoai-inputs.mjs';
 import { chupCay } from './lib/cay-doi.mjs';
 import { docModelEvals } from './lib/lan-khoa.mjs';
+// Dòng riêng: ca SC5 (s4-args-lenh-dai-chay-rieng) dựng bản sao bằng cách thay NGUYÊN VĂN dòng import ngay trên.
+import { docEvalBlankEnv } from './lib/lan-khoa.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -138,7 +140,7 @@ const LONG_RUNNING = (() => {
 })();
 
 // ── evals: scalar qua parser dùng chung + list fields quét cục bộ ──────────
-const evals = parseEvals(evalsText, uniq([...REQ_STR, 'executor', 'expected', 'runs', 'long_running', 'ref']));
+const evals = parseEvals(evalsText, uniq([...REQ_STR, 'executor', 'expected', 'runs', 'long_running', 'ref', 'chay_rieng']));
 if (!evals.length) die('evals.yaml không có eval nào (hoặc không parse được)');
 // ── ô tự khai `status: not-run`: CÙNG hàm với làn ghim lại và bên đọc pin
 // (lib/evidence-core.cjs). Lượt chấm không thi hành ô ấy; tệp args GỌI TÊN nó để
@@ -201,6 +203,7 @@ function resolveJudgmentInput(e, p) {
     : '';
   return die(`eval ${e.id} (judgment): input không tồn tại trên đĩa: ${p} (tìm ở ${abs})${hint} — hội đồng sẽ đọc file rỗng, KHÔNG sinh tệp`);
 }
+const chayRiengKhai = new Set(); // id eval khai `chay_rieng: true` — xem vòng dưới
 for (const e of evals) {
   if (e.runs) { const n = parseInt(e.runs, 10); if (Number.isFinite(n) && n > 1) e.runs = n; else delete e.runs; } else delete e.runs;
   // `long_running: <phút>` (lenh-dai-chay-rieng AC-1): lệnh dài hơn trần công cụ — workflow chạy nền và
@@ -212,6 +215,16 @@ for (const e of evals) {
     e.longRunning = Number(raw);
   }
   delete e.long_running;
+  // `chay_rieng: true` (hồ sơ eval-chay-dung-moi-truong AC-6): hồ sơ tự nói eval này dựng tài nguyên chung (cơ sở dữ liệu,
+  // thư mục tạm, cổng) — lệnh của nó vào chuỗi CHẠY RIÊNG đã có (tuần tự, sau nhóm song song và chuỗi bộ test), cùng chỗ
+  // với eval trong feature_loop.model_evals. Chỉ nhận true/false; khác → dừng có tên, KHÔNG đoán. Trường không đi vào eval
+  // trong args (vắng → args như trước vòng từng byte).
+  if (e.chay_rieng !== undefined && String(e.chay_rieng).trim() !== '') {
+    const raw = String(e.chay_rieng).trim().replace(/^['"]|['"]$/g, '');
+    if (raw !== 'true' && raw !== 'false') die(`eval ${e.id}: chay_rieng "${raw}" không hợp lệ — chỉ nhận true hoặc false, KHÔNG sinh tệp`);
+    if (raw === 'true') chayRiengKhai.add(e.id);
+  }
+  delete e.chay_rieng;
   if (e.cmd && e.cmd.startsWith('config:')) {
     const ref = e.cmd;
     const val = resolveConfigKey(configText, ref.slice('config:'.length));
@@ -909,12 +922,35 @@ if (round >= 2) {
 // trị không được dừng lượt chấm (S4-r1 finding t2/t4). Giá trị sai → dừng với thông điệp của bộ đọc.
 let modelEvals;
 try { modelEvals = new Set(docModelEvals(configText, { resolveConfigKey, resolveConfigList })); } catch (e) { die(String((e && e.message) || e)); }
-const evalsChayRieng = evals.filter(e => (e.executor === 'test' || e.executor === 'script') && modelEvals.has(`${flags.slug}/${e.id}`)).map(e => e.id);
+// Hợp có thứ tự (theo evals.yaml), không trùng: eval model của kho ∪ eval hồ sơ khai `chay_rieng: true`.
+const evalsChayRieng = evals.filter(e => (e.executor === 'test' || e.executor === 'script') && (modelEvals.has(`${flags.slug}/${e.id}`) || chayRiengKhai.has(e.id))).map(e => e.id);
+
+// Biến gán rỗng cho lệnh eval (hồ sơ eval-chay-dung-moi-truong): bộ đọc HẸP dùng chung với làn ghim lại. Khai → args mang
+// `evalBlankEnv` và lượt chấm gán rỗng các biến ấy trong khung của MỌI đường chạy lệnh eval. Sai → dừng có tên. Không khai
+// mà gốc kho có `.env`/`.env.local` → đúng MỘT dòng cờ vàng và cờ `coVangMoiTruong` (báo cáo mang một dòng máy chèn);
+// không tệp nào → không gì thêm (args như trước vòng từng byte).
+let evalBlankEnv = [];
+try { evalBlankEnv = docEvalBlankEnv(configText, { resolveConfigKey, resolveConfigList }); } catch (e) { die(String((e && e.message) || e)); }
+const tepEnvGoc = evalBlankEnv.length ? [] : ['.env', '.env.local'].filter(t => fs.existsSync(path.join(root, t)));
+if (tepEnvGoc.length) console.error(`s4-args: cảnh báo: gốc kho có ${tepEnvGoc.join(' và ')} mà config chưa khai feature_loop.eval_blank_env — lệnh eval chạy với môi trường của phiên chấm (biến của phiên, và biến bộ nạp .env điền vào, lọt vào lệnh); khai danh sách biến cần gán rỗng để lượt chấm chạy như CI`);
 
 // URL bản dev cho người chấm ui-check (#477 lỗi 5): workflow không đọc được config.yaml, nên giá trị ĐÃ GIẢI của
 // `config:dev_server.url` đi qua args. Chỉ khi hồ sơ có eval ui-check; config không khai → khoá vắng hẳn, không dừng
 // (workflow tự nói «chưa khai» trong lời gọi). Không thêm trường nào vào eval — `target` là CỘNG chưa phê.
 const devServerUrl = evals.some(e => e.executor === 'ui-check') ? resolveConfigKey(configText, 'dev_server.url') : null;
+// Lối đăng nhập thử cho người chấm ui-check (hồ sơ eval-chay-dung-moi-truong AC-7): `dev_server.login` là CON TRỎ tới một
+// tệp của kho (đường tương đối gốc kho) mô tả lối đăng nhập thử — hàm thử, người dùng gieo, hộp thư thử; không chứa mã hay
+// bí mật. Chỉ khi hồ sơ có eval ui-check: giải thành đường tuyệt đối; khai mà tệp không có → dừng có tên. Vắng → không
+// trường nào (lời gọi người chấm như trước vòng).
+let devServerLogin = null;
+if (evals.some(e => e.executor === 'ui-check')) {
+  const khai = resolveConfigKey(configText, 'dev_server.login');
+  if (khai && String(khai).trim()) {
+    const p = path.resolve(root, String(khai).trim());
+    if (!fs.existsSync(p) || !fs.statSync(p).isFile()) die(`dev_server.login trỏ tệp không có: ${String(khai).trim()} (tìm ở ${p}) — sửa đường hay xoá khoá, KHÔNG sinh tệp`);
+    devServerLogin = p;
+  }
+}
 // Quy trình soát của kho (hồ sơ so-khoa-mot-nguon, #44): kho khai `feature_loop.review_skill` → tệp args mang đường tuyệt
 // đối + cờ khai; lượt chấm thấy cờ mà thiếu đường thì BLOCKED. Khai mà tệp không có → dừng, không sinh args. Khoá vắng →
 // không trường nào (như trước vòng).
@@ -941,7 +977,10 @@ const args = {
   ...(coVangChoBang ? { coVangEval: coVangChoBang } : {}),
   ...(canhBaoDanhSach.length ? { canhBaoDanhSach } : {}),
   ...(evalsChayRieng.length ? { evalsChayRieng } : {}),
+  ...(evalBlankEnv.length ? { evalBlankEnv } : {}),
+  ...(tepEnvGoc.length ? { coVangMoiTruong: true } : {}),
   ...(typeof devServerUrl === 'string' && devServerUrl.trim() ? { devServerUrl: devServerUrl.trim() } : {}),
+  ...(devServerLogin ? { devServerLogin } : {}),
   suiteCommands,
   ...(suitesLongRunning ? { suitesLongRunning } : {}),
   ...(suitesAfterEvals ? { suitesAfterEvals: true } : {}),

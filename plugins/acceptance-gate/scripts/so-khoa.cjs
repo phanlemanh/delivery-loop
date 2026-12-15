@@ -75,6 +75,7 @@ const SO_KHOA = [
   kb('dev_server.start', 'Lệnh khởi bản chạy của kho cho eval ui-check.'),
   kb('dev_server.url', 'Địa chỉ bản chạy cho eval ui-check.'),
   kb('dev_server.api_base', 'Danh sách tiền tố API thật khi khác gốc của url — khoanh lưới mạng của ui-check.'),
+  kb('dev_server.login', 'Đường tương đối gốc kho tới một tệp của kho mô tả lối đăng nhập thử trên máy cục bộ (hàm thử, người dùng gieo, hộp thư thử) — con trỏ, không chứa mã hay bí mật; hồ sơ có eval ui-check thì người chấm được chỉ tới tệp ấy, tệp không có thì s4-args dừng; vắng = lời gọi ui-check như trước.'),
   kb('capture.ui', 'Lệnh chụp màn ra tệp cho trình chiếu bằng chứng ở Cổng Bằng chứng.'),
   kb('discovery.brainstorm_skill', 'Skill nghĩ ý của kho mà lệnh vào phiên gợi ý ở bước khám phá.'),
   kb('production.nhanh', 'Nhánh đang phục vụ người dùng thật — bộ đọc hồ sơ dùng để biết vật đã tới prod chưa.', { doi_ten_sau: 'production.branch' }),
@@ -148,7 +149,8 @@ const SO_KHOA = [
     cach_dao: 'xoá dòng (về full), hoặc chạy làn với --tron-bo', so_do: null,
     khuon: '#   repin_scope: diff         # làn ghim lại chỉ chạy lại eval có paths giao phần đổi; --tron-bo chạy trọn',
   },
-  kb('feature_loop.repin_ci_blank_env', 'Biến môi trường đặt RỖNG cho suite (như CI); eval giữ đủ biến.', { khuon: '#   repin_ci_blank_env: [KEY]  # suite chạy với các biến này rỗng (như CI)' }),
+  kb('feature_loop.repin_ci_blank_env', 'Biến môi trường đặt RỖNG cho suite của làn ghim lại (như CI); eval theo khoá eval_blank_env.', { khuon: '#   repin_ci_blank_env: [KEY]  # suite chạy với các biến này rỗng (như CI)' }),
+  kb('feature_loop.eval_blank_env', 'Biến môi trường gán RỖNG (không xoá — xoá thì bộ nạp .env điền lại) cho lệnh eval test/script ở lượt chấm (thường · lệnh dài · đường nền) và ở làn ghim lại; run-log mang env_trong, dòng repin mang evals_env_trong; bộ test không đổi; vắng = eval chạy với môi trường của phiên chấm, và s4-args in một dòng cờ vàng khi gốc kho có .env hay .env.local.'),
   {
     khoa: 'feature_loop.red_on_base', tep: 'config.yaml', ten_cu: ['feature_loop.do_san_tren_nen'], lan: 'chinh-sach',
     dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',

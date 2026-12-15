@@ -220,11 +220,19 @@ const tranPhut = flags['tran-phut'] !== undefined ? Number(flags['tran-phut']) :
 const hanMs = tranPhut ? tKhoiDong + tranPhut * 60000 : null;
 const conLai = () => (hanMs == null ? null : hanMs - Date.now());
 // Env của suite: các khoá tuỳ chọn đặt RỖNG tường minh — xoá biến thì bộ nạp .env (Bun, node
-// --env-file) điền lại giá trị (đo 06/10). Eval luôn chạy env đầy đủ.
+// --env-file) điền lại giá trị (đo 06/10).
 const envCi = khoa.repin_ci_blank_env.length
   ? Object.assign({}, process.env, Object.fromEntries(khoa.repin_ci_blank_env.map(k => [k, ''])))
   : null;
 const nhanCi = envCi ? `môi trường giống CI (biến rỗng: ${khoa.repin_ci_blank_env.join(', ')})` : '';
+// Env của eval (hồ sơ eval-chay-dung-moi-truong): `feature_loop.eval_blank_env` — cùng khoá với lượt chấm S4, cùng nghĩa
+// «gán rỗng, không xoá». Không đọc khoá này thì ghim lại xanh nhờ biến lọt trong khi S4 đỏ. Thẻ môi trường riêng ('eval'):
+// một eval trùng nguyên văn lệnh suite vẫn chạy riêng — hai môi trường là hai phép đo. Khoá vắng → eval chạy env đầy đủ,
+// thẻ 'full', mọi thứ như trước vòng.
+const envEval = khoa.eval_blank_env.length
+  ? Object.assign({}, process.env, Object.fromEntries(khoa.eval_blank_env.map(k => [k, ''])))
+  : null;
+const tagEval = envEval ? 'eval' : 'full';
 
 // ── git: sha = HEAD, cây phải sạch ngoài _acceptance/ (pin phải là cây đã đo) ──
 // maxBuffer rộng (hồ sơ eval-goi-model-that-khong-chay, AC-13): `git ls-tree -r` của crm là 1,33 MB — trần
@@ -748,7 +756,7 @@ for (const s of perSlug) for (const e of s.evals) {
   const muc = dungLai.get(`${s.slug}/${e.id}`);
   if (muc) {
     // Thứ tự: lý do điều kiện → lệnh đã chạy ở lượt này (đã trả tiền rồi) → lý do nguồn → dùng lại.
-    const lyDo = muc.lyDoDk || (results.has(khoaLenh(e.cmd, 'full')) ? LY_DO_CHAY.lenhDaChay : null) || muc.lyDoNguon;
+    const lyDo = muc.lyDoDk || (results.has(khoaLenh(e.cmd, tagEval)) ? LY_DO_CHAY.lenhDaChay : null) || muc.lyDoNguon;
     if (!lyDo && muc.nguon) {
       e.exit = muc.nguon.evals_exit[e.id];
       e.carry = muc.nguon.run_id;
@@ -760,6 +768,7 @@ for (const s of perSlug) for (const e of s.evals) {
     log(`${nhan}: không dùng lại — ${lyDo}`);
   }
   e.exit = await runCmd(e.cmd, nhan, {
+    env: envEval || process.env, envTag: tagEval,
     lech: (x) => !(x === e.expected) && !(e.expected !== 0 && x === 0),
   });
   if (muc && muc.bam && phatHienLech({ dong: muc.dong, id: e.id, bam: muc.bam, exit: e.exit })) {
@@ -839,7 +848,7 @@ function kiemMot(s, e) {
   if (typeof ds.diemTachNhanhChinh !== 'function') return { dat: false, cau: `bộ máy (root: ${agRoot}) thiếu hàm diemTachNhanhChinh trong ${DS_REL} — dùng bộ máy cùng đời với làn` };
   const moc = ds.diemTachNhanhChinh(root);
   if (!moc.sha) return { dat: false, cau: moc.lyDo };
-  const bam = thongDiep(e.cmd, 'full').thong_diep_bam || null;
+  const bam = thongDiep(e.cmd, tagEval).thong_diep_bam || null;
   const r = ds.kiemDoSan({ root, slug: s.slug, evalId: e.id, bam, dinhNghia: ds.bamDinhNghia(s.evalsText, e.id), headRef: 'HEAD', baseRef: moc.sha, khoa: true });
   return r.dat ? { dat: true, runId: r.runId, bam } : { dat: false, cau: ds.cauVeHong(r.veHong) };
 }
@@ -895,6 +904,8 @@ for (const s of perSlug) {
     chamNgoaiMay.length ? { evals_not_machine_touched: chamNgoaiMay } : {},
     chapChon.length ? { chap_chon: chapChon } : {},
     envCi ? { suites_env: 'ci' } : {},
+    // Hồ sơ eval-chay-dung-moi-truong — luật hiện diện: khoá eval_blank_env vắng thì VẮNG HẲN.
+    envEval ? { evals_env_trong: khoa.eval_blank_env } : {},
     dungLaiCua(s),
     // Hạt giống ghim-lai-theo-phan-doi — luật hiện diện: khoá vắng / --tron-bo thì cả hai khoá VẮNG HẲN.
     keHoach.has(s.slug) ? { pham_vi: 'phan-doi' } : {},
@@ -921,6 +932,7 @@ for (const s of perSlug) {
   const veAcKhong = acKhong.length ? ` · AC không có chốt máy: ${acKhong.join(', ')}` : '';
   const veChapChon = chapChon.length ? ` · chập chờn (đỏ lần đầu, đạt khi chạy lại): ${chapChon.map(c => c.nhan).join(', ')}` : '';
   const veEnvCi = envCi ? ` · suite chạy ở ${nhanCi}` : '';
+  const veEnvEval = envEval ? ` · eval chạy với biến gán rỗng: ${khoa.eval_blank_env.join(', ')}` : '';
   // Hồ sơ eval-goi-model-that-khong-chay: pin NÓI RA eval nào dùng lại và từ lượt nào, và eval nào lệch.
   const dl = dungLaiCua(s);
   const veDungLai = dl.evals_carry ? ` · dùng lại theo băm đầu vào (không gọi model): ${Object.entries(dl.evals_carry).map(([id, r]) => `${id}←${r}`).join(', ')}` : '';
@@ -930,7 +942,7 @@ for (const s of perSlug) {
   const chayLaiPd = s.evals.filter(e => e.chayVi);
   const veChayLaiPd = keHoach.has(s.slug) && chayLaiPd.length ? ` · chạy lại theo phần đổi: ${chayLaiPd.map(e => `${e.id} (${e.chayVi})`).join(', ')}` : '';
   const veDoSan = nhanCua.has(s.slug) ? ` · đỏ sẵn trên nền: ${Object.entries(nhanCua.get(s.slug).do_san).map(([id, d]) => `${id}←${d.run_id}`).join(', ')}` : '';
-  const section = `### Re-pin lần ${n} — ${day}, do ${reason}\nrun_id: ${runId}\nsha: ${sha} · suites: ${suiteCmds.length} lệnh exit 0 · evals: ${dat}/${s.evals.length} eval máy đạt kỳ vọng${veGioiHan}${veHet}${veBoQua}${veThayBoi}${veNgoaiMay}${veCham}${veAcKhong}${veChapChon}${veEnvCi}${veDungLai}${veLech}${veDoSan}${veGiu}${veChayLaiPd}\n`;
+  const section = `### Re-pin lần ${n} — ${day}, do ${reason}\nrun_id: ${runId}\nsha: ${sha} · suites: ${suiteCmds.length} lệnh exit 0 · evals: ${dat}/${s.evals.length} eval máy đạt kỳ vọng${veGioiHan}${veHet}${veBoQua}${veThayBoi}${veNgoaiMay}${veCham}${veAcKhong}${veChapChon}${veEnvCi}${veEnvEval}${veDungLai}${veLech}${veDoSan}${veGiu}${veChayLaiPd}\n`;
   // `line` giữ CHỖ trong thứ tự khoá cũ (stdout là mặt máy — AC-7 so từng byte); gán sau khi có tổng kết.
   lineObjs.set(s.slug, lineObj);
   out.slugs[s.slug] = Object.assign({ evals_exit: evalsExit, line: null, section, lech: s.evals.filter(e => e.exit !== e.expected && !(e.expected !== 0 && e.exit === 0)) },
@@ -971,7 +983,7 @@ function ghiDauDo(dsDo) {
     const daCo = new Set();
     const them = (cmd, exit, tag) => { const k = khoaLenh(cmd, tag); if (daCo.has(k)) return; daCo.add(k); lenhDoChung.push(mucLenh(cmd, exit, tag)); };
     suiteCmds.forEach((c, i) => { if (suitesExit[i] !== 0) them(c, suitesExit[i], tagSuite); });
-    for (const s of perSlug) for (const e of out.slugs[s.slug].lech) them(e.cmd, e.exit, 'full');
+    for (const s of perSlug) for (const e of out.slugs[s.slug].lech) them(e.cmd, e.exit, tagEval);
   }
   // Khuôn mới (hồ sơ ho-so-da-ky-giu-tuoi): `lenh_do` RIÊNG từng hồ sơ — suite đỏ (`suite: <chỉ số>`) + eval đỏ
   // CỦA hồ sơ ấy (`eval: <id>`), mỗi mục mang `thong_diep_bam` + `trich` khi đọc được nhật ký; `dinh_nghia` =
@@ -983,7 +995,7 @@ function ghiDauDo(dsDo) {
       if (suitesExit[i] === 0 || daSuite.has(c)) return; daSuite.add(c);
       ra.push(Object.assign({ suite: i }, mucLenh(c, suitesExit[i], tagSuite), thongDiep(c, tagSuite)));
     });
-    for (const e of out.slugs[s.slug].lech) ra.push(Object.assign({ eval: e.id }, mucLenh(e.cmd, e.exit, 'full'), thongDiep(e.cmd, 'full')));
+    for (const e of out.slugs[s.slug].lech) ra.push(Object.assign({ eval: e.id }, mucLenh(e.cmd, e.exit, tagEval), thongDiep(e.cmd, tagEval)));
     return ra;
   };
   const tai = docTai();

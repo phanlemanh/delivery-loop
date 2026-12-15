@@ -145,6 +145,19 @@ evals and the sequential suite chain) has finished, one at a time. A measure
 that starts a shared process (a dev server, an agent runtime) no longer runs
 on top of a suite that guards that process.
 
+Optional `chay_rieng: true` on a `test`/`script` eval puts that eval's command in
+the same **run-alone** chain, declared by the dossier itself rather than by the
+repo's `model_evals` list. Declare it when the eval holds something another eval
+also touches — a test database, a shared temp directory, a port — so two of them
+in the parallel group would fail each other (onehub-inventory PR #204, #221: two
+evals running side by side collided on the same name). The S4 round runs the declared
+commands one after another, after every parallel command and the suite chain;
+the args step reports them in `evalsChayRieng` (union with `model_evals`, in
+`evals.yaml` order, no duplicates). Only `true` or `false`; any other value makes
+the S4 args step stop with the eval named. Opt-in: a dossier that does not
+declare it runs exactly as before. The kit only supplies the order — creating or
+naming the database stays the repo's command.
+
 Boundary + should-NOT-fire: for a threshold/numeric/window criterion (a count,
 ≥/≤/<>, "trong N ngày", a budget), don't stop at the happy path — add an eval
 whose `expected` asserts the SUPPRESSION half (a just-below case that must NOT
@@ -156,6 +169,26 @@ created", "anon INSERT denied by RLS" — no new executor. The `eval-coverage-li
 script flags threshold criteria whose evals never assert this (W1),
 out-of-scope items with zero negative evals (W3), and `(cross-layer)` criteria
 with no `layer: backend-effect` eval (W4); advisory, surfaced at Gate 1.
+
+### Environment of an eval command
+
+An eval command runs in the environment of the session that grades it: variables
+of that session, and whatever a `.env` loader in the command fills in, reach the
+command. A repo whose CI runs without some variables declares
+`feature_loop.eval_blank_env: [NAME, …]` in `_acceptance/config.yaml` (opt-in;
+same name rules as `repin_ci_blank_env`). With the key, every path that runs an
+eval command — the normal path, the `long_running` path and the baseline path on
+the merge-base (so both sides compare the same environment) — and the repin lane
+**assign those variables empty** right after the `cd` guard. Assigned empty, not
+removed: a removed variable is filled back by the `.env` loader (Bun,
+`node --env-file`), an empty one is kept. Run-log lines of machine evals carry
+`env_trong: [NAME, …]`; repin lines carry `evals_env_trong`. Suite commands are
+not touched (the repin lane keeps `repin_ci_blank_env` for them). Without the
+key nothing changes; when the repo root has `.env` or `.env.local`, the S4 args
+step prints one warning line naming the key and the evidence report carries one
+machine-inserted line saying eval commands ran with the grading session's
+environment. A malformed name, or a value that is not a list, makes the S4 args
+step stop with the key and the value named.
 
 ### Standard YAML — the kit reads by line, other tools do not
 
@@ -385,6 +418,15 @@ baseline, run-log and carry-forward all apply automatically.
 
 ## ui-check mechanics
 
+- **Test sign-in** — a repo whose UI needs a signed-in user declares
+  `dev_server.login: <path relative to the repo root>` (opt-in). The key is a
+  POINTER to a file the repo keeps — how to sign in with test data it seeds on
+  the local machine (a test helper, a seeded user, a test mailbox); the key and
+  the file carry no code to run and no secret. When the dossier has a ui-check
+  eval, the S4 args step resolves it to an absolute path (`devServerLogin`) and
+  stops, naming the key, when the file is missing; the ui-check verifier's
+  prompt gets one line telling it to read that file to sign in. Without the key
+  the prompt is unchanged.
 - **Capture a frame per state transition** — in the dossier's own S4 round
   (a re-run writes to the run directory, see «Where a run writes its
   artifacts»), screenshot to
