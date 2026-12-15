@@ -10,7 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync, spawn } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, readdirSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir, availableParallelism } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -341,10 +341,18 @@ const kho5 = (ten) => (KHO_5[ten] ||= ten === 'A'
   : khoTam({ 'scripts/tu-tinh.sh': TU_TINH_SH }, ev('E1', 'bash scripts/tu-tinh.sh')));
 const QUA_5 = `qua hàm mergeBase của ${RANG}kit.mjs`;
 const KHOI_CO_THE = /<div class="flag fwarn">Tệp lệnh tự tính điểm rẽ nhánh[^<]*<\/div>/;
+// Thẻ đọc hồ sơ ĐANG TRÌNH KÝ: báo cáo của chính lượt chấm vừa chạy ghi vào hồ sơ, status verified (không có báo cáo thì
+// thẻ chỉ in «chưa ký được», không in dòng cờ); đọc xong trả hồ sơ về như cũ để lượt kế (thư viện kia) chạy trên cùng kho.
 async function baBen(kho, goi) {
   const s4 = chayS4Args(kho, goi);
   const r = await chayWf(s4.args, goi);
-  return { s4, dong: dongCo(s4.stderr), trich: theTrich(kho, goi), html: theHtml(kho, goi), hang: hangBang(r) };
+  const ws = path.join(kho.d, '_acceptance', kho.slug), hd = path.join(ws, 'contract.md'), bc = path.join(ws, 'evidence-report.md');
+  const hdCu = readFileSync(hd, 'utf8');
+  writeFileSync(bc, r.report);
+  writeFileSync(hd, hdCu.replace(/^status: .*$/m, 'status: verified'));
+  try {
+    return { s4, dong: dongCo(s4.stderr), trich: theTrich(kho, goi), html: theHtml(kho, goi), hang: hangBang(r) };
+  } finally { writeFileSync(hd, hdCu); rmSync(bc, { force: true }); }
 }
 // Hồ sơ A (E1 trực tiếp + E2 qua hàm nhập). E2 vắng cờ ở một bên đọc → các kiểm «qua» của bên ấy gộp vào đúng MỘT thông điệp.
 function kiemHoSoA(a) {

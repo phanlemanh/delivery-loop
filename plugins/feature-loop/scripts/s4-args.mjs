@@ -448,10 +448,13 @@ const diffTatCa = git('diff', '--name-only', `${diffBase}..HEAD`).split('\n').fi
 let coVangChoBang = null;
 if (tepLenh) {
   const cv = tepLenh.coVangEval({ root, slug: flags.slug, evalsText, configText });
-  if (cv.pathsVang.length || cv.mergeBase.length) coVangChoBang = { pathsVang: cv.pathsVang, mergeBase: cv.mergeBase };
+  // Hồ sơ co-diem-re-nhanh-doc-vai: eval lên cờ qua hàm nhập mang `qua`; chữ «qua hàm … của …» do lib dựng. Workflow chấm
+  // tự chứa (không require được lib) nên `tep` trong args của bảng điều kiện mang sẵn chữ ấy — khối DUNG-BANG không đổi.
+  const chuQua = m => (typeof tepLenh.chuQua === 'function' ? tepLenh.chuQua(m) : '');
+  if (cv.pathsVang.length || cv.mergeBase.length) coVangChoBang = { pathsVang: cv.pathsVang, mergeBase: cv.mergeBase.map(m => (m.qua ? { ...m, tep: m.tep + chuQua(m) } : m)) };
   if (cv.khongDoc) console.error(`s4-args: cảnh báo: không kiểm được paths — ${cv.khongDoc}`);
   for (const v of cv.pathsVang) console.error(`s4-args: cảnh báo: eval ${v.id} khai paths «${v.muc}» không khớp tệp nào`);
-  for (const m of cv.mergeBase) console.error(`s4-args: cảnh báo: eval ${m.id} — tệp lệnh ${m.tep} tự tính điểm rẽ nhánh (merge-base); sau khi gộp phép đo có thể xanh rỗng — đưa mốc so vào lệnh`);
+  for (const m of cv.mergeBase) console.error(`s4-args: cảnh báo: eval ${m.id} — tệp lệnh ${m.tep}${chuQua(m)} tự tính điểm rẽ nhánh (merge-base); sau khi gộp phép đo có thể xanh rỗng — đưa mốc so vào lệnh`);
   // Hồ sơ luoi-sau-chu-ky-chan-oan: khai báo làm bộ lọc theo paths lùi về luật cũ — không chặn, không đổi tệp args.
   for (const v of cv.pathsSaiDang || []) {
     console.error(v.ma === 'thieu-paths'

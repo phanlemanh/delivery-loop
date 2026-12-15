@@ -73,8 +73,9 @@ export const meta = {
 //   runBaseline: true,                 // P2: false → không spawn baseline agent (evals.yaml không đổi từ lần baseline cuối)
 //   carriedAnalyst: { fromRound, nonDiscriminating: [{cmd, evals}] },  // P2: Analyst carry khi runBaseline=false
 //   evalsHash: '<sha256 evals.yaml>',  // P2: ghi vào dòng run-log kind:"baseline" cho round sau so hash
-//   coVangEval: { pathsVang: [{id, muc}], mergeBase: [{id, tep}] },  // OPTIONAL (xanh-phai-duoc-chung): cờ C6/C7 s4-args tính —
+//   coVangEval: { pathsVang: [{id, muc}], mergeBase: [{id, tep, qua?}] },  // OPTIONAL (xanh-phai-duoc-chung): cờ C6/C7 s4-args tính —
 //                                      // bảng điều kiện của PASS ghi eval mang cờ là «chạy mà rỗng». Vắng → không eval nào.
+//                                      // Ca qua hàm nhập (co-diem-re-nhanh-doc-vai): `tep` đã mang chữ «qua hàm … của …» do s4-args nối.
 //   evalsNotRun: ['E9', ...],           // OPTIONAL (thuoc-co-cua AC-1): id eval máy tự khai `status: not-run` — s4-args ĐÃ bỏ
 //                                      // chúng khỏi `evals`; workflow KHÔNG chạy gì cho chúng, chỉ chuyển cho bước tổng hợp
 //                                      // thành MỘT dòng «không chạy theo hồ sơ: <id, id>». Vắng/rỗng → không chữ nào thêm.
