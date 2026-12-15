@@ -5,7 +5,7 @@ slug: eval-chay-dung-moi-truong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: verified
 design_doc: _acceptance/eval-chay-dung-moi-truong/design.md
 approved_by: Manh Phan
 approved_at: 2026-12-15T01:20:06Z
