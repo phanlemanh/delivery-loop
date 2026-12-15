@@ -219,7 +219,7 @@ function kiemMergeBase(kho, goi) {
 test('VN-07-do bo-do', () => {
   const kho = khoChamThu(EVALS_C7);
   assert.deepEqual(kiemMergeBase(kho), [], 'bản lành phải xanh trước');
-  const goi = banSaoTiem('acceptance-gate/lib/tep-lenh.cjs', 'return /\\bmerge-base\\b/.test(s);', 'return false;');
+  const goi = banSaoTiem('acceptance-gate/lib/tep-lenh.cjs', '  return hinhA(ma) || hinhB(ma);', 'return false;');
   assert.deepEqual(kiemMergeBase(kho, goi), ['không có cờ merge-base']);
 });
 

@@ -1271,9 +1271,15 @@ const khoiBangDK = () => `<div data-khoi="bang-dieu-kien"><div class="lab">${esc
 // Khối «Trong hợp đồng» in cả khi có bảng: mọi lượt chấm mới đều ghi bảng, nên điều kiện «không bảng» cũ làm khối không
 // bao giờ tới hồ sơ thật (lượt chấm 1 của hồ sơ muc-trong-hop-dong-chan-pass).
 const trongHopDongVua = hienMucMo ? outOfContract.parseTrongHopDong(read(path.join(dir, 'review-findings.md'))) : [];
+// Hồ sơ co-diem-re-nhanh-doc-vai: eval lên cờ qua hàm nhập — chữ «qua hàm … của …» do lib dựng, nối vào dòng thẻ; bản trích
+// giữ nguyên đối tượng của lib (khoá `qua`, không nối chữ). Lib đời cũ không có `chuQua` → không chữ nào thêm.
+const chuQuaCo = new Map();
 const coVang = dangTrinhKy ? (() => {
   try {
-    return require(path.join(__dirname, '..', 'lib', 'tep-lenh.cjs')).coVangEval({ root: path.resolve(root), slug, evalsText: read(path.join(dir, 'evals.yaml')), configText: read(path.join(root, '_acceptance', 'config.yaml')) });
+    const TL = require(path.join(__dirname, '..', 'lib', 'tep-lenh.cjs'));
+    const r = TL.coVangEval({ root: path.resolve(root), slug, evalsText: read(path.join(dir, 'evals.yaml')), configText: read(path.join(root, '_acceptance', 'config.yaml')) });
+    if (typeof TL.chuQua === 'function') for (const m of r.mergeBase) if (m.qua) chuQuaCo.set(m.id, TL.chuQua(m));
+    return r;
   } catch (e) { ghiLoi('co-vang', 'cờ «phép đo khai đo tệp không có» và «tự tính điểm rẽ nhánh»', e); return { pathsVang: [], mergeBase: [] }; }
 })() : { pathsVang: [], mergeBase: [] };
 if (coVang.khongDoc) ghiKhongDoc('git ls-files', coVang.khongDoc, 'cờ «phép đo khai đo tệp không có trong kho»');
@@ -1566,7 +1572,7 @@ if (mangSangIds.length && !coBang) P.push(`<div class="flag fwarn">${mangSangIds
 if (coVang.pathsVang.length && !coBang) P.push(`<div class="flag fwarn">Phép đo khai đo tệp không có trong kho: ${esc(coVang.pathsVang.map(v => `${v.id} → ${v.muc}`).join(', '))}</div>`);
 // Hồ sơ luoi-sau-chu-ky-chan-oan: cờ này không đi vào bảng điều kiện nên in cả khi có bảng.
 if ((coVang.pathsSaiDang || []).length) P.push(`<div class="flag fwarn">Phép đo khai paths làm CI sau ký coi mọi vật đổi là cũ: ${esc(coVang.pathsSaiDang.map(v => `${v.id} → ${v.ma === 'thieu-paths' ? 'không khai paths' : v.muc}`).join(', '))}</div>`);
-if (coVang.mergeBase.length && !coBang) P.push(`<div class="flag fwarn">Tệp lệnh tự tính điểm rẽ nhánh — sau khi gộp phép đo có thể xanh rỗng: ${esc(coVang.mergeBase.map(m => `${m.id} → ${m.tep}`).join(', '))}</div>`);
+if (coVang.mergeBase.length && !coBang) P.push(`<div class="flag fwarn">Tệp lệnh tự tính điểm rẽ nhánh — sau khi gộp phép đo có thể xanh rỗng: ${esc(coVang.mergeBase.map(m => `${m.id} → ${m.tep}${chuQuaCo.get(m.id) || ''}`).join(', '))}</div>`);
 if (ooc.suspect_empty) P.push(`<div class="flag fwarn">⚠ ${esc(MSG_OOC_SUSPECT)}</div>`);
 if (luatG2) { for (const [c, t] of luatG2.co) P.push(`<div class="flag ${c}">${esc(t)}</div>`); if (luatG2.html) P.push(luatG2.html); }
 if (khuonG2) {

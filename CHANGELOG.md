@@ -13,6 +13,22 @@
 
 ## Chưa phát hành
 
+### Cờ «tệp lệnh tự tính điểm rẽ nhánh» nhận lời gọi, không nhận chữ (hồ sơ `co-diem-re-nhanh-doc-vai`, T3)
+
+- **Đổi gì:** phép kiểm tổ tiên (`--is-ancestor`, `--independent`) không còn lên cờ; `--fork-point`, `--octopus` vẫn lên ·
+  chữ trong thông điệp, chú thích cuối dòng, khối `/* */`, chuỗi `merge-base` không đứng đầu lời gọi và khoá đối tượng không
+  lên cờ · eval mà tệp lệnh nhập ĐÚNG TÊN một hàm tính điểm rẽ từ tệp cùng thư mục (hay thư mục con) nay lên cờ; dòng
+  `s4-args`, dòng thẻ và lý do ở bảng điều kiện nêu «qua hàm <hàm> của <tệp>», bản trích thẻ thêm khoá `qua`. Ca trực tiếp:
+  chữ như trước từng byte. Cờ vẫn chỉ đọc — không phán quyết nào đổi.
+- **Ai bị ảnh hưởng:** kho có tệp lệnh gọi hàm phụ tính điểm rẽ — số dòng vàng có thể TĂNG (đo S1: onehub-inventory 157 → 191;
+  kho kit 710 → 660). Ca so tương đối (điểm rẽ là cây được đo) VẪN mang cờ — phân vai ngoài vòng, về hạt giống
+  `docs/plans/2026-11-28-hat-giong-dua-moc-so-cho-lenh.md`. Giới hạn đã khai: lời gọi không phải git mà chuỗi đầu là
+  `merge-base` (`.includes('merge-base')`) vẫn lên cờ; không theo nhập hai tầng, `../`, `source` của shell, nhập của Python,
+  tiến trình con; cờ vẫn theo tệp (tệp chạy chung có ca tính điểm rẽ làm mọi eval gọi nó mang cờ).
+- **Kho tiêu thụ làm gì khi nhận:** không bắt buộc. Muốn xem trước số cờ đổi trên hồ sơ đã ký của kho: từ bản kit chạy
+  `node _acceptance/co-diem-re-nhanh-doc-vai/rang/dem-co.mjs --root <kho>`. Dòng vàng mới «qua hàm …» ở ca mốc chiều đỏ → đưa
+  mốc so vào lệnh (đối số hay sha ghim) thay vì gọi hàm tính điểm rẽ lúc chạy.
+
 ### Eval chạy đúng môi trường kho đã khai (hồ sơ `eval-chay-dung-moi-truong`, T2)
 
 - **Đổi gì:** ba khai báo mới, **đều bật theo lựa chọn** — kho không khai thì lượt chấm và làn ghim lại như trước từng

@@ -1,0 +1,92 @@
+{
+  "feature_plain": "Người ký Cổng Bằng chứng chỉ còn thấy cảnh báo «eval tự tìm điểm rẽ nhánh lúc chạy» (sau khi gộp, điểm ấy trùng bản hiện tại nên eval xanh mà không còn so gì) ở đúng những eval thật sự làm thế — kể cả khi việc ấy nằm trong một hàm phụ cùng thư mục — còn người viết eval không bị cảnh báo oan vì một phép kiểm lịch sử, một câu thông báo hay một dòng chú thích.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ thôi cảnh báo eval chỉ kiểm một bản có nằm trong lịch sử nhánh hay không, mà vẫn cảnh báo eval thật sự lấy điểm rẽ nhánh — ở lệnh shell, JS và Python."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ thôi cảnh báo khi chữ «merge-base» chỉ nằm trong câu thông báo không mở đầu bằng lệnh git, dòng chú thích của tệp lệnh shell, JS hay Python, từ khoá tìm bằng grep hay tên khoá dữ liệu; lời gọi lệnh thật thì vẫn cảnh báo."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ cảnh báo cả eval lấy điểm rẽ nhánh qua một hàm phụ nhập từ tệp cùng thư mục, ở mọi cách nhập thường gặp (kể cả khối nhập nhiều dòng), và nêu rõ hàm nào của tệp nào."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ không cảnh báo khi eval chỉ nhập hàm khác của tệp ấy, nhập từ ngoài thư mục, nhập qua hai tầng, hay chỉ chuyển tiếp hàm mà không gọi."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ cho người ký thấy cùng một câu «qua hàm mergeBase của <tệp>» ở dòng cảnh báo lúc chạy, trên thẻ và ở bảng điều kiện; cảnh báo kiểu cũ giữ nguyên từng chữ."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ giữ xanh các phép kiểm cũ của cảnh báo này mà không sửa thân chúng, và phép kiểm đột biến vẫn đỏ khi gỡ bộ dò."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ không đổi phán quyết của bất kỳ hồ sơ đã ký nào trong kho; chỉ danh sách eval mang cảnh báo được khác."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ chứng minh trên 13 ca thật từ hai kho: sau vòng 9 ca cảnh báo và 4 ca im, còn bản trước vòng sai đúng 7 ca (4 báo oan, 3 bỏ lọt); ba ca so tương đối vẫn cảnh báo vì phần ấy chưa làm."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ có một lệnh đếm, cho mỗi kho, số eval mang cảnh báo trước và sau vòng, liệt từng eval đổi trạng thái kèm dòng quyết định; kho không có hồ sơ thì báo lỗi nêu đường dẫn."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "OOS-1",
+      "p": "Chưa phân biệt eval dùng điểm rẽ nhánh làm mốc chứng minh với eval dùng nó làm bản được đo (so tương đối): không luật đọc chữ nào tách được trên ca thật, nên phần này về sổ ý tưởng «đưa mốc so cho lệnh» — đúng lối ô đã ký cho trường hợp ấy."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Chưa thêm biến môi trường đưa mốc so cho lệnh — đó là một phần thêm mới, chủ kho phê riêng."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không đổi cách thẻ ra phán quyết — cảnh báo vẫn chỉ là một dòng vàng — và không đổi luật ghi «chạy mà rỗng» ở bảng điều kiện."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Không lần theo hàm phụ ở thư mục anh em hay cha, nhập quá một tầng, gói ngoài kho, lệnh nạp tệp của shell, nhập của Python hay tiến trình con — hẹp hơn ô vì đếm trên hồ sơ đã ký thấy 0 hàm phụ thật ở ngoài thư mục, chỉ 8 ca là mã sản phẩm."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không tách cảnh báo theo từng ca trong một tệp chạy chung: eval gọi tệp ấy vẫn mang cảnh báo — 483 trên 660 cảnh báo còn lại ở kho kit đến từ đây."
+    }
+  ],
+  "scope_plain": "Năm phần dưới đây để ngoài vòng, phần nào cũng kèm lý do hoặc số đo.",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Bộ tiêu chí phủ ba chỗ sửa (kiểm lịch sử · chữ không phải lệnh · hàm phụ nhập) × hai chiều (phải cảnh báo · phải im) × shell, JS, Python × ba nơi hiện cảnh báo (lúc chạy · thẻ · bảng điều kiện), cộng giữ hành vi cũ, 13 ca thật và số đếm trên hồ sơ đã ký. Ô bỏ có tên: so tương đối, nhập của Python hay shell, tiến trình con, cảnh báo theo ca trong tệp chạy chung; tệp TypeScript gộp vào họ JS."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Thiếu: luật «chỉ lần theo hàm phụ cùng thư mục» được ghi như đã chốt, nhưng căn cứ trích là một giả thuyết chưa thử và rộng hơn chính luật ấy — người duyệt không được hỏi, và hàm phụ ở thư mục anh em có thể bị bỏ lọt mà chưa ai đếm. Đã xử: đếm trên 458 hồ sơ đã ký và một nhánh đang làm — 0 hàm phụ thật bị bỏ lọt, 8 ca là mã sản phẩm sẽ thành báo oan; căn cứ thay bằng số đo, phần ngoài vòng ghi rõ chỗ hẹp hơn ô."
+    },
+    {
+      "i": 1,
+      "p": "Thiếu: câu hỏi cho chủ kho hỏi lại điều ô đã quyết, còn đánh đổi mới lộ ra (giao phần hàm phụ khi chưa có phần so tương đối thì kho tiêu thụ thêm cảnh báo, 157 lên 191) không có lối «giao hai phần, giữ phần hàm phụ». Chưa xử bằng máy: thành Hỏi-1 cho chủ kho, ba lối kèm số trước → sau ở cả hai kho."
+    },
+    {
+      "i": 2,
+      "p": "Thiếu: phần hàm phụ chưa có thước trên tệp thật — ca thử là tệp viết tay một dòng nhập, nên khối nhập nhiều dòng do công cụ định dạng viết có thể lọt mà ca vẫn xanh. Đã xử: thêm ca khối nhập nhiều dòng; ca thật chép nguyên khối nhập của tám tệp gốc kèm mã bản nguồn; bộ dò mẫu đúng 8/8 trên tệp thật."
+    },
+    {
+      "i": 3,
+      "p": "Thiếu: thiết kế kể dạng chuyển tiếp hàm là một dạng nhập nhưng không tiêu chí nào thử nó. Đã xử: bỏ dạng ấy khỏi các dạng gây cảnh báo, thêm hai ca phải im (nhập qua tệp chỉ chuyển tiếp · tệp chỉ chuyển tiếp mà không gọi)."
+    },
+    {
+      "i": 4,
+      "p": "Thiếu: ma trận khai 13 ca thật nhưng chỉ ghi kết quả mong đợi cho 12, nên ca thứ 13 có thể được chọn kết quả lúc viết mã. Đã xử: ghi đủ 13 ca theo tên ở cả hai phía — sau vòng 9 cảnh báo / 4 im, trước vòng 10 / 3."
+    }
+  ]
+}
