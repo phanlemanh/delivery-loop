@@ -141,7 +141,15 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v<số>` gắn vào commit g
   chấm chạy `doc-ci.mjs --write --cho 30`; sau mỗi lần đẩy, chờ lượt CI mới của đúng đầu nhánh trước khi đọc. Sau lượt chấm
   ghi sổ giới hạn (`so-gioi-han.cjs --write`) trước khi đẩy. Lượt chấm của mốc chạy trên engine của cây — lối
   `PENDING-JUDGMENT` áp cho chính nó: mục trong hợp đồng mức vừa/thấp dừng ở Cổng Bằng chứng, không tự thông.
-- **Chiến dịch ghim lại** — danh sách chốt ở S3 (Context, mục 3).
+- **Chiến dịch ghim lại** — danh sách chốt ở S3 (Context, mục 3): vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`)
+  đo trên mọi hồ sơ đã ký ở thẻ `v3.8.0` (281 hồ sơ, 29 còn mới — đo trên cây của thẻ, bằng lệnh của cây ấy) và ở nhánh mốc
+  sau commit nâng số `9bc72b0a` (285 hồ sơ, 0 còn mới). **Hai mươi chín hồ sơ còn mới ở thẻ đều hoá cũ trong cửa sổ** (gồm
+  `release-3-7-0` và `release-3-8-0`); 252 hồ sơ đã cũ từ trước thẻ giữ lý do của các mốc trước. Danh sách gồm **ba mươi ba
+  hồ sơ**: bốn hồ sơ của cửa sổ + hai mươi chín hồ sơ ấy — đúng tập `GHIM` của `chay.sh`. Tập `GHIM` của `release-3-7-0`
+  (19) và của `release-3-8-0` (28) đều nằm trong danh sách, nên hai hồ sơ ấy ghim SAU ba mươi mốt hồ sơ kia, và
+  `release-3-8-0` sau `release-3-7-0` (E7 của nó đọc độ mới của `release-3-7-0`). `ra-co-ten-lam-va-trao` cũ ở thẻ, được
+  ghim lại giữa cửa sổ (vòng `luoi-sau-chu-ky-chan-oan`) rồi lại cũ ở commit nâng số — không vào danh sách theo luật mốc
+  3.6.0 (chỉ hồ sơ còn mới ở thẻ trước).
 - **Ca dự kiến khi ghim lại — thước của release-3-8-0 đỏ không vì vật** (Known limits Ngoài-1 và Ngoài-6 của hồ sơ ấy đã
   thành thật). Đo 15/12 trên gốc vòng: `bash _acceptance/release-3-8-0/chay.sh lop-chep` thoát 1 «tệp đổi mà ghi chú KHÔNG
   kể: lib/evidence-core.cjs scripts/pre-merge-check.sh» — nhóm so `b80a7fe3` tới HEAD nên tính cả hai tệp đổi ở cửa sổ này.
