@@ -13,6 +13,31 @@
 
 ## Chưa phát hành
 
+### Eval chạy đúng môi trường kho đã khai (hồ sơ `eval-chay-dung-moi-truong`, T2)
+
+- **Đổi gì:** ba khai báo mới, **đều bật theo lựa chọn** — kho không khai thì lượt chấm và làn ghim lại như trước từng
+  byte.
+  - **`feature_loop.eval_blank_env: [TÊN, …]`** (`_acceptance/config.yaml`): lệnh eval `test`/`script` chạy với các biến
+    ấy **gán rỗng, không xoá** (xoá thì bộ nạp `.env` điền lại giá trị từ tệp) — ở cả ba đường của lượt chấm (thường ·
+    lệnh dài · đường nền, để hai bên so cùng môi trường) và ở làn ghim lại. Dòng run-log của eval máy mang `env_trong`,
+    dòng `repin` mang `evals_env_trong`. Bộ test không đổi (làn ghim lại giữ `repin_ci_blank_env` cho bộ test). Tên sai
+    khuôn hay giá trị không phải danh sách → `s4-args` dừng nêu khoá và giá trị. Không khai mà gốc kho có `.env` hay
+    `.env.local` → `s4-args` in một dòng cảnh báo và báo cáo bằng chứng mang một dòng do máy chèn: «lệnh eval chạy với
+    môi trường của phiên chấm — kho chưa khai feature_loop.eval_blank_env».
+  - **Trường eval `chay_rieng: true`** (`evals.yaml`, eval `test`/`script`): hồ sơ tự nói eval dựng tài nguyên chung (cơ
+    sở dữ liệu thử, thư mục tạm, cổng) — lệnh của nó vào chuỗi chạy riêng đã có, tuần tự và sau mọi lệnh máy khác, cùng
+    chỗ với eval trong `feature_loop.model_evals`. Chỉ nhận `true`/`false`. Kit chỉ cấp thứ tự; dựng và đặt tên cơ sở dữ
+    liệu vẫn là lệnh của kho.
+  - **`dev_server.login: <đường tương đối gốc kho>`**: con trỏ tới một tệp của kho mô tả lối đăng nhập thử (hàm thử,
+    người dùng gieo, hộp thư thử trên máy cục bộ) — khoá và tệp không chứa mã hay bí mật. Hồ sơ có eval ui-check thì lời
+    gọi người chấm giao diện thêm một dòng bảo đọc tệp ấy để đăng nhập; tệp không có → `s4-args` dừng nêu khoá.
+- **Ai bị ảnh hưởng:** chỉ kho khai một trong ba khai báo. Kho không khai mà gốc kho có `.env`/`.env.local`: thêm một
+  dòng cảnh báo ở lượt chấm và một dòng trong báo cáo, phán quyết không đổi. Ca thật: onehub-inventory 14a lượt 1
+  (`DATABASE_URL` từ `.env.local` làm eval đỏ), PR #204 và #221 (hai eval song song đụng tên).
+- **Kho tiêu thụ làm gì khi nhận:** không bắt buộc. Kho có lệnh eval tự nạp `.env.local` mà CI chạy không có biến đó thì
+  khai `feature_loop.eval_blank_env: [DATABASE_URL]`; eval dùng chung cơ sở dữ liệu thử thì khai `chay_rieng: true`; kho
+  có tệp mô tả đăng nhập thử thì khai `dev_server.login`.
+
 ### Lưới sau chữ ký không chặn oan (hồ sơ `luoi-sau-chu-ky-chan-oan`, T3)
 
 - **Đổi gì:** bốn chỗ sau chữ ký mà một lưới của kit chặn hay để lọt một thứ khi vật của hồ sơ không đổi.
