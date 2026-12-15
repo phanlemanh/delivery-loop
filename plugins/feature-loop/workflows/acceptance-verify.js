@@ -27,6 +27,11 @@ export const meta = {
 //                                      // chúng chạy tuần tự SAU mọi lệnh máy khác. Vắng → thứ tự 2.24.0.
 //   devServerUrl: 'http://localhost:3000', // OPTIONAL (#477 lỗi 5): giá trị ĐÃ GIẢI của config:dev_server.url — s4-args
 //                                      // chỉ phát khi hồ sơ có eval ui-check và config khai khoá; tiêm vào lời gọi ui-check.
+//   evalBlankEnv: ['DATABASE_URL', ...], // OPTIONAL (eval-chay-dung-moi-truong): feature_loop.eval_blank_env — khung lệnh
+//                                      // của mọi đường chạy lệnh eval (thường · lệnh dài · đường nền) gán RỖNG các biến
+//                                      // này sau chốt cd; dòng run-log eval máy mang env_trong. Vắng → khung như trước.
+//   coVangMoiTruong: true,             // OPTIONAL (eval-chay-dung-moi-truong): s4-args đặt khi kho CHƯA khai khoá trên mà
+//                                      // gốc kho có .env/.env.local — báo cáo mang đúng một dòng do máy chèn. Vắng → không dòng.
 //   suiteCommands: ['npm run build', 'npm run typecheck', ...],
 //                                      // thuoc-co-cua AC-9: lệnh có tên trong danh sách này chạy TUẦN TỰ (theo thứ tự
 //                                      // xuất hiện) — kể cả khi trùng lệnh của một eval; lệnh máy khác giữ song song.
@@ -523,6 +528,20 @@ function chenDongMucChuaDinhDoat(report, n) {
   dong.splice(cho, 0, '', DONG_MUC_CHUA_DINH_DOAT.replace('{n}', String(n)))
   return dong.join('\n')
 }
+// Dòng máy chèn khi kho CHƯA khai feature_loop.eval_blank_env mà gốc kho có .env/.env.local (hồ sơ eval-chay-dung-moi-truong
+// AC-2; cờ args.coVangMoiTruong do s4-args đặt). Cùng chỗ và cùng luật với dòng «còn N mục…»: ĐÚNG một dòng, dòng cùng
+// chữ tác tử tự viết bị gỡ trước; cờ vắng → báo cáo không đổi byte nào.
+const DONG_CO_VANG_MOI_TRUONG = 'lệnh eval chạy với môi trường của phiên chấm — kho chưa khai feature_loop.eval_blank_env'
+function chenDongCoVangMoiTruong(report, bat) {
+  if (!report || !bat) return report
+  const dong = String(report).split('\n').filter(l => l.trim() !== DONG_CO_VANG_MOI_TRUONG)
+  let batDau = 0
+  if (dong[0] === '---') { const het = dong.indexOf('---', 1); if (het > 0) batDau = het + 1 }
+  const tieuDe = dong.findIndex((l, i) => i >= batDau && /^# /.test(l))
+  const cho = tieuDe >= 0 ? tieuDe + 1 : batDau
+  dong.splice(cho, 0, '', DONG_CO_VANG_MOI_TRUONG)
+  return dong.join('\n')
+}
 function dungMucTrongHopDong(findings, items) {
   const ds = Array.isArray(items) ? items : []
   if (!ds.length || !findings) return findings
@@ -980,6 +999,20 @@ const INFRA_EXITS = {
 const CD_GUARD = (dir) => `cd ${dir} || exit 97`
 // INFRA-EXIT-CODES>>>
 
+// <<<ENV-TRONG
+// Hồ sơ eval-chay-dung-moi-truong: kho khai `feature_loop.eval_blank_env` → s4-args đưa danh sách tên vào
+// `args.evalBlankEnv`; khung lệnh của MỌI đường chạy lệnh eval — thường, lệnh dài, đường nền (hai bên so cùng môi trường)
+// — gán RỖNG các biến ấy ngay sau chốt `cd`. Gán rỗng, không xoá: xoá thì bộ nạp .env (Bun, node --env-file) điền lại giá
+// trị từ tệp; biến đã có (kể cả rỗng) thì bộ nạp không ghi đè. Bộ test không nhận tiền tố — một lệnh vừa là bộ test vừa
+// là lệnh của eval giữ khung bộ test (một lần chạy phục vụ cả hai) và dòng run-log của eval ấy không mang env_trong.
+// Tên lọc lại theo khuôn biến shell (s4-args đã kiểm; args soạn tay thì tên lạ rơi, không vào khung). Vắng → chuỗi rỗng:
+// mọi khung trùng từng byte với trước vòng.
+const EVAL_BLANK_ENV = (Array.isArray(args.evalBlankEnv) ? args.evalBlankEnv : []).filter(k => typeof k === 'string' && /^[A-Za-z_][A-Za-z0-9_]*$/.test(k))
+const ENV_TRONG = EVAL_BLANK_ENV.length ? `export ${EVAL_BLANK_ENV.map(k => `${k}=`).join(' ')} && ` : ''
+const coEnvTrong = cmd => !!ENV_TRONG && !SUITE_SET.has(cmd) && (byCmd.get(cmd) || []).length > 0
+const envTrongCua = cmd => coEnvTrong(cmd) ? ENV_TRONG : ''
+// ENV-TRONG>>>
+
 // Khung bọc lệnh máy (cham-khong-tu-dot-luot AC-1): mã thoát là VẬT máy đọc, không phải điều
 // tác tử suy từ chữ in ra (E21 crm, 26/09). Đầu ra ghi trọn ra tệp tạm; chỉ ĐUÔI (≤ 6000 byte)
 // và một dòng dấu đi vào tool result, nên harness không cất đầu ra ra tệp (đo 27/09: 74 KB bị
@@ -1129,11 +1162,13 @@ function tepCuaLenh(cmd, cwd0 = '') {
 }
 // Một khối cho một lệnh: kiểm tệp mới → kiểm trần tổng → chạy nền có canh trần → dòng dấu.
 const BL_KHOI = (i, cmd) => {
+  // Cùng tiền tố với lệnh ở cây đang kiểm (khối ENV-TRONG): hai bên so cùng môi trường.
+  const ENV_TRONG = envTrongCua(cmd)
   const teps = tepCuaLenh(cmd)
   const kiemTep = teps.length
     ? `for p in ${teps.map(sq).join(' ')}; do if [ -z "$KQ" ] && [ -e "$R/$p" ] && ! git -C "$R" check-ignore -q -- "$p" 2>/dev/null && ! git -C "$R" cat-file -e "$B:$p" 2>/dev/null; then KQ="bo-qua $p"; fi; done; `
     : ''
-  return `KQ=; ${kiemTep}CON=$((HAN - $(date +%s))); if [ -n "$KQ" ]; then echo "${DAU_BL} ${i} $KQ"; elif [ "$CON" -le 0 ]; then echo "${DAU_BL} ${i} het-tran-tong"; else L="$D/${i}.log"; : > "$L.qua-tran"; HL=$TRAN_LENH; [ "$CON" -lt "$HL" ] && HL=$CON; ( ${CD_GUARD('"$WT"')} && ${cmd}\n) > "$L" 2>&1 < /dev/null & P=$!; ( sleep "$HL"; echo 1 > "$L.qua-tran"; dung "$P" ) > /dev/null 2>&1 < /dev/null & G=$!; wait "$P"; rc=$?; P=; kill "$G" $(pgrep -P "$G") 2>/dev/null; wait "$G" 2>/dev/null; if [ -s "$L.qua-tran" ]; then echo "${DAU_BL} ${i} qua-tran $HL"; else echo "${DAU_BL} ${i} xong $rc"; fi; fi`
+  return `KQ=; ${kiemTep}CON=$((HAN - $(date +%s))); if [ -n "$KQ" ]; then echo "${DAU_BL} ${i} $KQ"; elif [ "$CON" -le 0 ]; then echo "${DAU_BL} ${i} het-tran-tong"; else L="$D/${i}.log"; : > "$L.qua-tran"; HL=$TRAN_LENH; [ "$CON" -lt "$HL" ] && HL=$CON; ( ${CD_GUARD('"$WT"')} && ${ENV_TRONG}${cmd}\n) > "$L" 2>&1 < /dev/null & P=$!; ( sleep "$HL"; echo 1 > "$L.qua-tran"; dung "$P" ) > /dev/null 2>&1 < /dev/null & G=$!; wait "$P"; rc=$?; P=; kill "$G" $(pgrep -P "$G") 2>/dev/null; wait "$G" 2>/dev/null; if [ -s "$L.qua-tran" ]; then echo "${DAU_BL} ${i} qua-tran $HL"; else echo "${DAU_BL} ${i} xong $rc"; fi; fi`
 }
 const LENH_BASELINE = (cmds) => [
   `R=${sq(args.repoRoot)}; B=${sq(args.diffBase)}; D=${sq(BL_DIR)}; TRAN_LENH=${BL_TRAN_LENH_GIAY}; TRAN_TONG=${BL_TRAN_TONG_GIAY}; ${DUNG_CAY}`,
@@ -1412,7 +1447,8 @@ const promptLenhDai = (lenhGhim, cmd, __i, phut) => {
 }
 const agentCuaLenh = (cmd, __i) => {
   // Chỗ đứng ghim MỘT lần cho cả hai nhánh (RS5 đếm lời gọi CD_GUARD theo lane).
-  const lenhGhim = `${CD_GUARD(`"${args.repoRoot}"`)} && ${cmd}`
+  // ENV-TRONG: lệnh eval gán rỗng biến kho khai ngay sau chốt cd — cả nhánh thường lẫn lệnh dài (BOC_NEN nhận lenhGhim).
+  const lenhGhim = `${CD_GUARD(`"${args.repoRoot}"`)} && ${envTrongCua(cmd)}${cmd}`
   const phut = cmdPhut.get(cmd) || 0
   return agentT(
     phut > 0 ? promptLenhDai(lenhGhim, cmd, __i, phut) :
@@ -1781,6 +1817,7 @@ for (const m of machine) {
     runLogLines.push(JSON.stringify({
       ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, evalId, run_id: rid,
       exit_code: m.cannotRun ? null : m.exitCode, cmd: m.cmd,
+      ...(coEnvTrong(m.cmd) ? { env_trong: EVAL_BLANK_ENV } : {}),   // ENV-TRONG: lệnh chạy với các biến này gán rỗng
       ...(bamDauVaoCua(evalId) ? { carry_inputs_hash: bamDauVaoCua(evalId) } : {}),
       ...(m.runs > 1 ? { runs: m.runs, passes: m.passes } : {}),
       ...(m.cannotRun ? { cannot_run: true, reason: m.reason || '' } : {}),   // lý do: thẻ + lưới phân nhãn cạnh gãy (lib/nhan-canh-gay.cjs)
@@ -2601,7 +2638,7 @@ return {
   // run_id trong report với log, nên log phải nằm trên đĩa trước report.
   runLog: (ghiLoaiVang(runLogLines), runLogLines),
   runLogWriteFailed,
-  report: chot.loi ? '' : chenDongMucChuaDinhDoat(chotVerifier(chuanHoaOMangSang(chot.text, carriedForReport), args.evals).text, verdict === 'PENDING-JUDGMENT' ? rejectFindings.length : 0),
+  report: chot.loi ? '' : chenDongCoVangMoiTruong(chenDongMucChuaDinhDoat(chotVerifier(chuanHoaOMangSang(chot.text, carriedForReport), args.evals).text, verdict === 'PENDING-JUDGMENT' ? rejectFindings.length : 0), args.coVangMoiTruong === true && !EVAL_BLANK_ENV.length),
   // Mục carry do MÁY chèn (AC-3) — chỉ khi tác tử trả bản findings; rỗng = tác tử chết, lượt chạy lại.
   findings: chot.loi || !(report && report.findings) ? '' : dungMucTrongHopDong(chenMucCarry(report.findings, carriedFindings), rejectFindings),
   ...khoaLoaiVang(),

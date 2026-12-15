@@ -46,6 +46,9 @@ export function vanTayMoiTruong(khoa) {
     repin_ci_blank_env: [...(khoa.repin_ci_blank_env || [])].sort(),
     model_evals: [...(khoa.model_evals || [])].sort(),
     model_carry_cmd: khoa.model_carry_cmd || null,
+    // eval_blank_env (hồ sơ eval-chay-dung-moi-truong) đổi môi trường chạy eval — chỉ vào vân tay khi khai, nên kho không
+    // khai giữ vân tay trước vòng từng byte (không «chạy cả» oan ở lượt ghim lại đầu sau khi nâng kit).
+    ...((khoa.eval_blank_env || []).length ? { eval_blank_env: [...khoa.eval_blank_env].sort() } : {}),
   });
 }
 const HAM_CAN = ['evalPathsOf', 'phanLoaiMucPaths', 'pathGlobToRe'];

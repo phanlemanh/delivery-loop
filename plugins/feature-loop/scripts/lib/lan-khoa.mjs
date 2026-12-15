@@ -10,8 +10,9 @@ export const LAN_KHOA = [
   { khoa: 'feature_loop.model_evals', kieu: 'danh sách <slug>/<Eid>', mo_ta: 'eval gọi model thật — không bao giờ chạy lại, đếm ở tổng kết' },
   { khoa: 'feature_loop.repin_budget_min', kieu: 'số phút > 0', mo_ta: 'trần mỗi lượt; cờ --tran-phut thắng khoá; vượt trần thoát 4' },
   { khoa: 'feature_loop.repin_cost_cmd', kieu: 'lệnh in một số tăng theo chi tiêu', mo_ta: 'chạy trước lệnh đầu và sau lệnh cuối, tổng kết ghi chênh' },
-  { khoa: 'feature_loop.repin_ci_blank_env', kieu: 'danh sách tên biến', mo_ta: 'suite chạy với các biến này đặt rỗng (giống CI); eval giữ env đầy đủ' },
+  { khoa: 'feature_loop.repin_ci_blank_env', kieu: 'danh sách tên biến', mo_ta: 'suite chạy với các biến này đặt rỗng (giống CI); eval theo feature_loop.eval_blank_env' },
   { khoa: 'feature_loop.model_carry_cmd', kieu: 'lệnh in dấu vân tay môi trường model', mo_ta: 'bật dùng lại kết quả eval model khi băm đầu vào không đổi (hạn 7 ngày); đầu ra chỉ vào băm' },
+  { khoa: 'feature_loop.eval_blank_env', kieu: 'danh sách tên biến', mo_ta: 'eval máy (lượt chấm S4 và làn ghim lại) chạy với các biến này gán rỗng, không xoá; dòng repin mang evals_env_trong' },
   { khoa: 'feature_loop.repin_scope', kieu: 'diff | full', mo_ta: 'diff: suite chung luôn chạy, eval máy chỉ chạy lại khi paths giao phần đổi từ pin cũ; eval khác giữ kết quả đạt kèm vết evals_giu; cờ --tron-bo chạy trọn' },
 ];
 // LAN-KHOA>>>
@@ -28,6 +29,23 @@ export function docModelEvals(configText, core) {
   const model = Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : [];
   for (const m of model) if (!/^[\w.-]+\/[\w.-]+$/.test(m)) throw loi('feature_loop.model_evals', 'mỗi mục dạng <slug>/<Eid>', m);
   return model;
+}
+
+// Bộ đọc HẸP của `feature_loop.eval_blank_env` (hồ sơ eval-chay-dung-moi-truong) — s4-args và làn ghim lại gọi cùng hàm
+// này: một luật kiểm, hai bên gọi. Nghĩa «gán rỗng, không xoá» như repin_ci_blank_env (xoá thì bộ nạp .env điền lại).
+// Vắng hay `[]` → mảng rỗng (hành vi trước vòng). Khai một chuỗi không phải danh sách, hay tên sai khuôn → ném lỗi gọi
+// tên khoá + giá trị. Trả mảng theo thứ tự khai.
+export function docEvalBlankEnv(configText, core) {
+  // Tên khoá viết thẳng trong lời gọi: ca SK-01 (sổ khoá một nguồn) quét đúng hình dạng này để biết kit đọc khoá nào.
+  const K = 'feature_loop.eval_blank_env';
+  const v = core.resolveConfigList(configText, 'feature_loop.eval_blank_env');
+  const ds = Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : [];
+  if (!ds.length) {
+    const tho = core.resolveConfigKey(configText, 'feature_loop.eval_blank_env');
+    if (!rong(tho) && !/^\[\s*\]$/.test(String(tho).trim())) throw loi(K, 'danh sách tên biến, vd [DATABASE_URL]', tho);
+  }
+  for (const x of ds) if (!BIEN_RE.test(x)) throw loi(K, 'tên biến môi trường (chữ, số, gạch dưới; không bắt đầu bằng số)', x);
+  return ds;
 }
 
 // core = lib/evidence-core.cjs của bộ máy (resolveConfigKey, resolveConfigList). Giá trị sai → ném
@@ -51,7 +69,8 @@ export function docKhoa(configText, core) {
   const sc = k('feature_loop.repin_scope');
   let scope = 'full';
   if (!rong(sc)) { scope = String(sc).trim().replace(/^['"]|['"]$/g, ''); if (scope !== 'diff' && scope !== 'full') throw loi('feature_loop.repin_scope', 'dùng diff | full', sc); }
-  return { repin_retry: retry, model_evals: new Set(model), repin_budget_min: budget, repin_cost_cmd: rong(cost) ? null : String(cost), repin_ci_blank_env: blank, model_carry_cmd: rong(carry) ? null : String(carry), repin_scope: scope };
+  const evalBlank = docEvalBlankEnv(configText, core);
+  return { repin_retry: retry, model_evals: new Set(model), repin_budget_min: budget, repin_cost_cmd: rong(cost) ? null : String(cost), repin_ci_blank_env: blank, model_carry_cmd: rong(carry) ? null : String(carry), repin_scope: scope, eval_blank_env: evalBlank };
 }
 
 // Chạy lệnh đo chi phí — không bao giờ ném: lỗi trả { loi } để tổng kết in «lỗi (…)».

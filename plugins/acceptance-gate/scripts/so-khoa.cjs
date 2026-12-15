@@ -148,7 +148,8 @@ const SO_KHOA = [
     cach_dao: 'xoá dòng (về full), hoặc chạy làn với --tron-bo', so_do: null,
     khuon: '#   repin_scope: diff         # làn ghim lại chỉ chạy lại eval có paths giao phần đổi; --tron-bo chạy trọn',
   },
-  kb('feature_loop.repin_ci_blank_env', 'Biến môi trường đặt RỖNG cho suite (như CI); eval giữ đủ biến.', { khuon: '#   repin_ci_blank_env: [KEY]  # suite chạy với các biến này rỗng (như CI)' }),
+  kb('feature_loop.repin_ci_blank_env', 'Biến môi trường đặt RỖNG cho suite của làn ghim lại (như CI); eval theo khoá eval_blank_env.', { khuon: '#   repin_ci_blank_env: [KEY]  # suite chạy với các biến này rỗng (như CI)' }),
+  kb('feature_loop.eval_blank_env', 'Biến môi trường gán RỖNG (không xoá — xoá thì bộ nạp .env điền lại) cho lệnh eval test/script ở lượt chấm (thường · lệnh dài · đường nền) và ở làn ghim lại; run-log mang env_trong, dòng repin mang evals_env_trong; bộ test không đổi; vắng = eval chạy với môi trường của phiên chấm, và s4-args in một dòng cờ vàng khi gốc kho có .env hay .env.local.'),
   {
     khoa: 'feature_loop.red_on_base', tep: 'config.yaml', ten_cu: ['feature_loop.do_san_tren_nen'], lan: 'chinh-sach',
     dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',

@@ -80,7 +80,7 @@ Thoát 0 («bằng chứng còn mới») → trình Gate 2. Thoát 2 («bằng c
 
 <!-- <<<REPIN-TEMPLATE -->
 ```
-{"ts":"<ISO>","kind":"repin","run_id":"<id>","sha":"<40-hex>","suites_exit":[0,0,0,0],"evals_exit":{"<E>":0},"wall_s":812.4,"so_lenh":5,"evals_not_run":["<E>"],"evals_not_machine":["<E>"],"evals_not_machine_touched":["<E>"],"chap_chon":[{"lenh":"<cmd>","nhan":"suite 1/4","lan_dau":1,"log":"<đường>","ca":["<tên ca>"]}],"suites_env":"ci","evals_hash":{"<E>":"<64-hex>"},"evals_carry":{"<E>":"<run_id>"},"carry_lech":["<E>"],"tong_ket":{"ket_cuc":"xanh","phut":13.5,"so_lenh":5,"model_goi":0,"model_carry":0,"chap_chon":1,"chi_phi":0.42}}
+{"ts":"<ISO>","kind":"repin","run_id":"<id>","sha":"<40-hex>","suites_exit":[0,0,0,0],"evals_exit":{"<E>":0},"wall_s":812.4,"so_lenh":5,"evals_not_run":["<E>"],"evals_not_machine":["<E>"],"evals_not_machine_touched":["<E>"],"chap_chon":[{"lenh":"<cmd>","nhan":"suite 1/4","lan_dau":1,"log":"<đường>","ca":["<tên ca>"]}],"suites_env":"ci","evals_env_trong":["<TÊN>"],"evals_hash":{"<E>":"<64-hex>"},"evals_carry":{"<E>":"<run_id>"},"carry_lech":["<E>"],"tong_ket":{"ket_cuc":"xanh","phut":13.5,"so_lenh":5,"model_goi":0,"model_carry":0,"chap_chon":1,"chi_phi":0.42}}
 {"ts":"<ISO>","kind":"repin-do","lan_id":"<id>","sha":"<40-hex>","ly_do":"vuot-tran","tran_phut":80,"da_chay_phut":80.1,"tin_hieu":"SIGTERM","chua_chay":["<nhãn>"],"suites_exit":[1],"evals_exit":{"<E>":0},"lenh_do":[{"cmd":"<cmd>","exit":1,"log":"<đường>","lan_thu_lai":1,"log_lan_dau":"<đường>","moi_truong":"ci"}],"cham":[],"wall_s":812.4,"so_lenh":5,"chap_chon":[],"evals_hash":{"<E>":"<64-hex>"},"carry_lech":["<E>"],"tong_ket":{},"tai":{}}
 ### Re-pin lần <N> — <ngày>, do <lý do 1 dòng>
 run_id: <id>
@@ -89,7 +89,8 @@ sha: <40-hex> · suites: <k> lệnh exit 0 · evals: <m>/<m> eval máy đạt k�
 <!-- REPIN-TEMPLATE>>> -->
 Ba khoá của hồ sơ gia-lan-ghim-lai (2.23). `chap_chon` (khoá `feature_loop.repin_retry: 1`) và
 `suites_env: "ci"` (khoá `feature_loop.repin_ci_blank_env`) theo CÙNG luật hiện diện — kho không bật
-khoá thì vắng hẳn. `tong_ket` LUÔN có mặt (bật mặc định, chỉ thêm): kết cục, phút, số lệnh, eval
+khoá thì vắng hẳn; cùng luật cho `evals_env_trong` (khoá `feature_loop.eval_blank_env`, hồ sơ eval-chay-dung-moi-truong:
+eval máy chạy với các biến ấy gán rỗng, như ở lượt chấm S4). `tong_ket` LUÔN có mặt (bật mặc định, chỉ thêm): kết cục, phút, số lệnh, eval
 model thật đã gọi (khoá `feature_loop.model_evals`), `model_carry` = số eval model dùng lại theo băm đầu vào (0 khi `feature_loop.model_carry_cmd` vắng),
 số lệnh chập chờn, và chi phí đo khi kho khai `feature_loop.repin_cost_cmd`. Làn còn hai kết cục dừng
 sớm, không ghi pin, mỗi slug một dòng `repin-do` khi `--write`: **mã thoát 4** = vượt trần

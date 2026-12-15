@@ -26,7 +26,7 @@ import { demThuocVat } from './thuoc-vat.mjs';
 import { chupThuoc } from './chup-ho-so-da-thong.mjs';
 import { hoiNgoaiInputs } from './lib/hoi-ngoai-inputs.mjs';
 import { chupCay } from './lib/cay-doi.mjs';
-import { docModelEvals } from './lib/lan-khoa.mjs';
+import { docModelEvals, docEvalBlankEnv } from './lib/lan-khoa.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -911,6 +911,15 @@ let modelEvals;
 try { modelEvals = new Set(docModelEvals(configText, { resolveConfigKey, resolveConfigList })); } catch (e) { die(String((e && e.message) || e)); }
 const evalsChayRieng = evals.filter(e => (e.executor === 'test' || e.executor === 'script') && modelEvals.has(`${flags.slug}/${e.id}`)).map(e => e.id);
 
+// Biến gán rỗng cho lệnh eval (hồ sơ eval-chay-dung-moi-truong): bộ đọc HẸP dùng chung với làn ghim lại. Khai → args mang
+// `evalBlankEnv` và lượt chấm gán rỗng các biến ấy trong khung của MỌI đường chạy lệnh eval. Sai → dừng có tên. Không khai
+// mà gốc kho có `.env`/`.env.local` → đúng MỘT dòng cờ vàng và cờ `coVangMoiTruong` (báo cáo mang một dòng máy chèn);
+// không tệp nào → không gì thêm (args như trước vòng từng byte).
+let evalBlankEnv = [];
+try { evalBlankEnv = docEvalBlankEnv(configText, { resolveConfigKey, resolveConfigList }); } catch (e) { die(String((e && e.message) || e)); }
+const tepEnvGoc = evalBlankEnv.length ? [] : ['.env', '.env.local'].filter(t => fs.existsSync(path.join(root, t)));
+if (tepEnvGoc.length) console.error(`s4-args: cảnh báo: gốc kho có ${tepEnvGoc.join(' và ')} mà config chưa khai feature_loop.eval_blank_env — lệnh eval chạy với môi trường của phiên chấm (biến của phiên, và biến bộ nạp .env điền vào, lọt vào lệnh); khai danh sách biến cần gán rỗng để lượt chấm chạy như CI`);
+
 // URL bản dev cho người chấm ui-check (#477 lỗi 5): workflow không đọc được config.yaml, nên giá trị ĐÃ GIẢI của
 // `config:dev_server.url` đi qua args. Chỉ khi hồ sơ có eval ui-check; config không khai → khoá vắng hẳn, không dừng
 // (workflow tự nói «chưa khai» trong lời gọi). Không thêm trường nào vào eval — `target` là CỘNG chưa phê.
@@ -941,6 +950,8 @@ const args = {
   ...(coVangChoBang ? { coVangEval: coVangChoBang } : {}),
   ...(canhBaoDanhSach.length ? { canhBaoDanhSach } : {}),
   ...(evalsChayRieng.length ? { evalsChayRieng } : {}),
+  ...(evalBlankEnv.length ? { evalBlankEnv } : {}),
+  ...(tepEnvGoc.length ? { coVangMoiTruong: true } : {}),
   ...(typeof devServerUrl === 'string' && devServerUrl.trim() ? { devServerUrl: devServerUrl.trim() } : {}),
   suiteCommands,
   ...(suitesLongRunning ? { suitesLongRunning } : {}),

@@ -1885,8 +1885,10 @@ cat _acceptance/*/run-log.jsonl 2>/dev/null | grep -c '"kind":"repin-do"'
 
 **Năm khoá của làn — chạy lại, trần, môi trường giống CI, tổng kết (2.23, hồ sơ gia-lan-ghim-lai) — và
 khoá thứ sáu `model_carry_cmd` (hồ sơ eval-goi-model-that-khong-chay, mục ngay dưới bảng) — và khoá thứ bảy `repin_scope`
-(hạt giống ghim-lai-theo-phan-doi, mục «Ghim lại theo phần đổi» dưới bảng).**
-Mọi khoá dưới `feature_loop`, VẮNG = như 2.22 (khoá thứ sáu vắng = như 2.26). Danh sách nguồn là khối `LAN-KHOA` trong
+(hạt giống ghim-lai-theo-phan-doi, mục «Ghim lại theo phần đổi» dưới bảng) — và khoá thứ tám `eval_blank_env` (hồ sơ
+eval-chay-dung-moi-truong, dùng chung với lượt chấm S4).**
+Mọi khoá dưới `feature_loop`, VẮNG = như 2.22 (khoá thứ sáu vắng = như 2.26; khoá thứ tám vắng = eval chạy với môi
+trường của phiên, như trước vòng). Danh sách nguồn là khối `LAN-KHOA` trong
 `feature-loop/scripts/lib/lan-khoa.mjs`; giá trị sai → làn thoát 2 gọi tên khoá.
 
 | Khoá | Giá trị | Làm gì | Gợi ý cho crm |
@@ -1895,7 +1897,8 @@ Mọi khoá dưới `feature_loop`, VẮNG = như 2.22 (khoá thứ sáu vắng 
 | `model_evals` | danh sách `<slug>/<Eid>` | Eval gọi model thật: không bao giờ chạy lại (chạy lại là chọn lượt rút tốt hơn), đếm ở tổng kết «eval model thật: gọi n». Ở lượt chấm S4 (từ hồ sơ `lenh-dai-chay-rieng`): chạy RIÊNG — tuần tự, sau mọi lệnh máy khác (eval song song và chuỗi suite), để tiến trình chung nó dựng không chồng suite. Eval model chạy quá ~9 phút thì khai thêm `long_running: <phút>` trên chính eval (eval-executors.md). | crm liệt kê (`tro-ly-doc-kho/E15`, …) |
 | `repin_budget_min` | số phút > 0 | Trần mỗi lượt (cờ `--tran-phut` thắng khoá). Chạm trần → dừng lệnh bằng cách thu cả cây tiến trình rồi SIGTERM → SIGKILL sau 10 s, **thoát 4**, không ghi pin, `repin-do` `ly_do: "vuot-tran"` + `chua_chay`. Đặt DƯỚI trần của công cụ chạy làn — ngắt cứng (SIGKILL) thì không gì kịp ghi dấu. | `80` (công cụ ngắt ở 90) |
 | `repin_cost_cmd` | lệnh in một số tăng theo chi tiêu | Làn chạy nó trước lệnh đầu và lúc tổng kết; «chi phí đo» = chênh — gồm mọi phiên chạy cùng lúc. Lỗi → «chi phí đo: lỗi (…)», kết cục làn không đổi. | lệnh in tổng đã dùng của AI Gateway — kiểm khi bật |
-| `repin_ci_blank_env` | danh sách tên biến | Suite chạy với các biến này đặt RỖNG tường minh (giống CI không có khoá; xoá biến thì bộ nạp `.env` điền lại — đo 06/10); eval giữ env đầy đủ; dòng pin mang `suites_env: "ci"`. **Giới hạn:** test tự bỏ qua khi thiếu khoá mất phủ ở làn — lưới là eval chạy có khoá; mã đọc khoá bằng `??` coi rỗng là «có khoá». | `[ZALO_BOT_TOKEN, …]` — crm liệt kê |
+| `repin_ci_blank_env` | danh sách tên biến | Suite chạy với các biến này đặt RỖNG tường minh (giống CI không có khoá; xoá biến thì bộ nạp `.env` điền lại — đo 06/10); khoá này không chạm eval — eval theo `eval_blank_env`; dòng pin mang `suites_env: "ci"`. **Giới hạn:** test tự bỏ qua khi thiếu khoá mất phủ ở làn — lưới là eval chạy có khoá; mã đọc khoá bằng `??` coi rỗng là «có khoá». | `[ZALO_BOT_TOKEN, …]` — crm liệt kê |
+| `eval_blank_env` | danh sách tên biến | Eval máy chạy với các biến này gán RỖNG tường minh — gán rỗng, không xoá (xoá thì bộ nạp `.env` điền lại). Cùng khoá với lượt chấm S4 (`eval-executors.md` «Environment of an eval command»), nên làn không xanh nhờ biến lọt trong khi S4 đỏ. Dòng pin mang `evals_env_trong`; suite vẫn theo `repin_ci_blank_env`; eval trùng nguyên văn lệnh suite vẫn chạy riêng. Vắng = eval chạy với môi trường của phiên như trước. | `[DATABASE_URL]` khi lệnh eval tự nạp `.env.local` |
 | `model_carry_cmd` | lệnh in dấu vân tay môi trường model | Bật DÙNG LẠI kết quả eval trong `model_evals` khi băm năm lớp đầu vào không đổi (hạn 7 ngày). Lệnh chạy một lần mỗi lượt, trần 60 s; đầu ra chỉ vào băm, không bao giờ ghi ra. Lỗi, hết giờ hay in rỗng → lượt đó không dùng lại. Chi tiết ngay dưới bảng. | lệnh in id model Gateway trả (lời dò như E15 AC-11) + băm `bun.lock` |
 | `repin_scope` | `diff` · `full` | `diff`: suite chung luôn chạy; eval máy chỉ chạy lại khi `paths` (hay tệp lệnh gọi tên) giao phần đổi từ `verified_commit` cũ, eval khác giữ mã đạt ở pin cũ — dòng pin mang `pham_vi: "phan-doi"` + `evals_giu`. Vắng / `full` = chạy mọi eval. Cờ `--tron-bo` chạy trọn ở một lượt. Chi tiết dưới bảng. | `diff` khi đã bật `stale_scope: paths` |
 
@@ -1913,7 +1916,7 @@ cat _acceptance/*/run-log.jsonl 2>/dev/null | grep -cE '"ly_do":"(vuot-tran|bi-n
 khoá thì với từng hồ sơ làn tính `git diff <verified_commit cũ>` (cây làm việc tính luôn, cả tên cũ lẫn tên mới của tệp dời)
 và xét từng eval máy theo một vị từ đóng mặc định (`feature-loop/scripts/lib/ghim-theo-phan-doi.mjs`, khối
 `GHIM-PHAN-DOI-LY-DO`): chạy cả hồ sơ khi pin cũ không giải được · khoá làn đổi môi trường chạy eval
-(`repin_ci_blank_env`, `model_evals`, `model_carry_cmd`) · MÃ trong thư mục hồ sơ đổi (tệp ở thư mục con khác `evidence/`,
+(`repin_ci_blank_env`, `model_evals`, `model_carry_cmd`, và `eval_blank_env` khi khai) · MÃ trong thư mục hồ sơ đổi (tệp ở thư mục con khác `evidence/`,
 hay tệp cấp một mang đuôi mã — răng `rang/` nạp tệp anh em mà lệnh không gọi tên); chạy một eval khi lệnh trùng một suite ·
 BẢN GHI của nó đổi so pin (lệnh đã giải qua `config.yaml` của từng bên, mã mong đợi, `paths`; eval mới cũng vậy) · không
 khai `paths` hay có mục không chứng được · lệnh mang biến shell · phần đổi chạm `paths` hay tệp lệnh gọi tên · không có mã
@@ -2239,7 +2242,8 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `feature_loop.repin_budget_min` (config.yaml) | — | Khai báo của kho | Trần phút của làn ghim lại (đặt dưới trần công cụ); vượt thì thoát 4. |
 | `feature_loop.repin_cost_cmd` (config.yaml) | — | Khai báo của kho | Lệnh in một số tăng theo chi phí; dòng tổng kết của làn ghi phần chênh. |
 | `feature_loop.repin_scope` (config.yaml) | — | Chính sách rủi ro | Phạm vi làn ghim lại: diff chỉ chạy lại eval có paths giao phần đổi từ pin cũ (suite chung luôn chạy), eval khác giữ kết quả đạt kèm vết; full (vắng) chạy mọi eval. |
-| `feature_loop.repin_ci_blank_env` (config.yaml) | — | Khai báo của kho | Biến môi trường đặt RỖNG cho suite (như CI); eval giữ đủ biến. |
+| `feature_loop.repin_ci_blank_env` (config.yaml) | — | Khai báo của kho | Biến môi trường đặt RỖNG cho suite của làn ghim lại (như CI); eval theo khoá eval_blank_env. |
+| `feature_loop.eval_blank_env` (config.yaml) | — | Khai báo của kho | Biến môi trường gán RỖNG (không xoá — xoá thì bộ nạp .env điền lại) cho lệnh eval test/script ở lượt chấm (thường · lệnh dài · đường nền) và ở làn ghim lại; run-log mang env_trong, dòng repin mang evals_env_trong; bộ test không đổi; vắng = eval chạy với môi trường của phiên chấm, và s4-args in một dòng cờ vàng khi gốc kho có .env hay .env.local. |
 | `feature_loop.red_on_base` (config.yaml) | `feature_loop.do_san_tren_nen` | Chính sách rủi ro | Nhận nhãn «đỏ sẵn trên nền»: dòng ghim lại mang do_san chỉ được nhận khi cùng chỗ đỏ đã ghi trên nhánh chính. |
 | `feature_loop.duong_nen_doc_lai` (config.yaml) | — (đề nghị đổi: `feature_loop.baseline_reuse`) | Chính sách rủi ro | Đường nền đọc lại kết quả bộ test XANH đã có cho đúng commit gốc (mọi worktree của bản clone) thay vì chạy lại; vắng = chạy mỗi lần. |
 | `feature_loop.route_out_of_contract` (config.yaml) | `feature_loop.ngoai_n_tu_dinh_tuyen` | Máy bật sẵn | Máy tự ghi định tuyến cho mục ngoài hợp đồng mà chính máy đề xuất ghi-giới-hạn hay chấp-nhận (hồ sơ T2 · PASS · 0 UNCERTAIN). |
