@@ -39,3 +39,41 @@ wall: 264s
 - **claude-sonnet-5-5**: 6 agent · 16 calls · out 22,095 · in 32 · cache_read 294,518 · cache_create 218,317
 - **claude-haiku-5-5**: 10 agent · 21 calls · out 6,618 · in 42 · cache_read 285,752 · cache_create 245,616
 
+### S4 lượt 2 — wf_64cc18b0-3e3 (17 agent, 40,143 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 6 | 11,689 | 12 | 220,371 | 112 |
+| review:conventions | claude-opus-5-5 | 8 | 6,863 | 16 | 271,889 | 183 |
+| review:measurement | claude-opus-5-5 | 7 | 6,061 | 14 | 263,779 | 61 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 5,355 | 4 | 36,333 | 29 |
+| triage | claude-sonnet-5-5 | 2 | 2,872 | 4 | 26,159 | 21 |
+| refute:tep-lenh.cjs | claude-sonnet-5-5 | 3 | 887 | 6 | 51,788 | 8 |
+| machine:bash _acceptance/co-diem-re-nhanh-doc-va | claude-haiku-5-5 | 2 | 796 | 4 | 26,218 | 8 |
+| machine:bash _acceptance/co-diem-re-nhanh-doc-va | claude-haiku-5-5 | 2 | 627 | 4 | 26,218 | 7 |
+| machine:bash _acceptance/co-diem-re-nhanh-doc-va | claude-haiku-5-5 | 2 | 616 | 4 | 26,218 | 102 |
+| machine:bash _acceptance/co-diem-re-nhanh-doc-va | claude-haiku-5-5 | 2 | 607 | 4 | 26,218 | 9 |
+| machine:bash _acceptance/co-diem-re-nhanh-doc-va | claude-haiku-5-5 | 2 | 604 | 4 | 26,218 | 7 |
+| machine:bash _acceptance/co-diem-re-nhanh-doc-va | claude-haiku-5-5 | 2 | 593 | 4 | 26,218 | 12 |
+| machine:bash _acceptance/co-diem-re-nhanh-doc-va | claude-haiku-5-5 | 2 | 580 | 4 | 26,218 | 27 |
+| machine:bash _acceptance/co-diem-re-nhanh-doc-va | claude-haiku-5-5 | 2 | 578 | 4 | 26,218 | 8 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 547 | 4 | 22,687 | 5 |
+| machine:bash _acceptance/co-diem-re-nhanh-doc-va | claude-haiku-5-5 | 2 | 515 | 4 | 26,218 | 6 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 353 | 4 | 21,398 | 5 |
+
+
+wall: 246s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 24,613 | 756,039 | 183 | 09:05:07 | 09:08:10 |
+| machine | 10 | 6,063 | 258,649 | 103 | 09:05:07 | 09:06:50 |
+| triage | 1 | 2,872 | 26,159 | 21 | 09:08:10 | 09:08:31 |
+| refute | 1 | 887 | 51,788 | 8 | 09:08:31 | 09:08:39 |
+| capture | 1 | 353 | 21,398 | 5 | 09:08:39 | 09:08:44 |
+| synthesize | 1 | 5,355 | 36,333 | 29 | 09:08:44 | 09:09:13 |
+
+- **claude-opus-5-5**: 3 agent · 21 calls · out 24,613 · in 42 · cache_read 756,039 · cache_create 166,160
+- **claude-sonnet-5-5**: 4 agent · 9 calls · out 9,467 · in 18 · cache_read 135,678 · cache_create 143,342
+- **claude-haiku-5-5**: 10 agent · 20 calls · out 6,063 · in 40 · cache_read 258,649 · cache_create 245,863
+
