@@ -32,6 +32,9 @@ export const meta = {
 //                                      // này sau chốt cd; dòng run-log eval máy mang env_trong. Vắng → khung như trước.
 //   coVangMoiTruong: true,             // OPTIONAL (eval-chay-dung-moi-truong): s4-args đặt khi kho CHƯA khai khoá trên mà
 //                                      // gốc kho có .env/.env.local — báo cáo mang đúng một dòng do máy chèn. Vắng → không dòng.
+//   devServerLogin: '<abs>/tests/e2e/dang-nhap-thu.md', // OPTIONAL (eval-chay-dung-moi-truong): config:dev_server.login đã
+//                                      // giải thành đường tuyệt đối (s4-args kiểm tệp có) — lời gọi ui-check thêm đúng một
+//                                      // dòng trỏ tệp ấy. Vắng → lời gọi ui-check như trước từng byte.
 //   suiteCommands: ['npm run build', 'npm run typecheck', ...],
 //                                      // thuoc-co-cua AC-9: lệnh có tên trong danh sách này chạy TUẦN TỰ (theo thứ tự
 //                                      // xuất hiện) — kể cả khi trùng lệnh của một eval; lệnh máy khác giữ song song.
@@ -1471,6 +1474,12 @@ const UI_TAM_TAO = `mkdir -p "${UI_TAM}" && { [ -f "${args.repoRoot}/.acceptance
 const DEV_SERVER_DONG = typeof args.devServerUrl === 'string' && args.devServerUrl.trim()
   ? `Dev server (config:dev_server.url da giai): ${args.devServerUrl.trim()} — dung URL nay cho moi buoc mo trang.\n`
   : 'Dev server: config chưa khai dev_server.url — doc _acceptance/config.yaml va steps de tim URL; khong doan cong.\n'
+// Lối đăng nhập thử (hồ sơ eval-chay-dung-moi-truong AC-7, ca 14a lượt 2): kho khai `dev_server.login` — con TRỎ tới một
+// tệp của kho, không phải bí mật — thì người chấm được chỉ tới tệp ấy, không phải tự đoán cách đăng nhập. Vắng → chuỗi
+// rỗng: lời gọi trùng từng byte với trước vòng.
+const DEV_SERVER_LOGIN_DONG = typeof args.devServerLogin === 'string' && args.devServerLogin.trim()
+  ? `Dang nhap thu (config:dev_server.login): ${args.devServerLogin.trim()} — lối đăng nhập thử do kho gieo trên máy cục bộ (ham thu, nguoi dung gieo, hop thu thu); DOC tep nay bang Read va dang nhap DUNG theo no truoc buoc can nguoi dung da dang nhap — khong tu che tai khoan, khong chep noi dung tep vao outputTail/observed.\n`
+  : ''
 // Các eval ui-check dùng chung MỘT trình duyệt (#477 lỗi 5: hai bài chạy song song làm nhiễm nhau) — chạy lần lượt.
 // Ngữ nghĩa như parallel(): thunk ném → null, thứ tự kết quả giữ nguyên.
 const tuanTu = async (thunks) => {
@@ -1617,6 +1626,7 @@ const [machineRaw, uiRaw, judgeRaw, reviewRaw] = await parallel([
     agentT(
       `Ban la verifier UI doc lap, KHONG phai nguoi viet code nay (doer ≠ grader). Repo: ${args.repoRoot} — MOI lenh shell ban chay trong steps phai o dang \`${CD_GUARD(`"${args.repoRoot}"`)} && <lenh>\`: cho dung dat trong CHINH lenh (giu nguyen ve || exit 97), khong tin cwd hien tai (thu muc trung ten o noi khac la moi nhu).\n` +
       `${DEV_SERVER_DONG}` +
+      `${DEV_SERVER_LOGIN_DONG}` +
       `Eval ${e.id} (criterion ${e.criterion}) — lam DUNG cac steps sau, theo thu tu:\n` +
       `${(e.steps || []).map((s, i) => `${i + 1}. ${s}`).join('\n')}\n` +
       `Expected: ${e.expected}\n\n` +

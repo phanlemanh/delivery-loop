@@ -75,6 +75,7 @@ const SO_KHOA = [
   kb('dev_server.start', 'Lệnh khởi bản chạy của kho cho eval ui-check.'),
   kb('dev_server.url', 'Địa chỉ bản chạy cho eval ui-check.'),
   kb('dev_server.api_base', 'Danh sách tiền tố API thật khi khác gốc của url — khoanh lưới mạng của ui-check.'),
+  kb('dev_server.login', 'Đường tương đối gốc kho tới một tệp của kho mô tả lối đăng nhập thử trên máy cục bộ (hàm thử, người dùng gieo, hộp thư thử) — con trỏ, không chứa mã hay bí mật; hồ sơ có eval ui-check thì người chấm được chỉ tới tệp ấy, tệp không có thì s4-args dừng; vắng = lời gọi ui-check như trước.'),
   kb('capture.ui', 'Lệnh chụp màn ra tệp cho trình chiếu bằng chứng ở Cổng Bằng chứng.'),
   kb('discovery.brainstorm_skill', 'Skill nghĩ ý của kho mà lệnh vào phiên gợi ý ở bước khám phá.'),
   kb('production.nhanh', 'Nhánh đang phục vụ người dùng thật — bộ đọc hồ sơ dùng để biết vật đã tới prod chưa.', { doi_ten_sau: 'production.branch' }),

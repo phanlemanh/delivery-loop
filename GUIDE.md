@@ -2210,6 +2210,7 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `dev_server.start` (config.yaml) | — | Khai báo của kho | Lệnh khởi bản chạy của kho cho eval ui-check. |
 | `dev_server.url` (config.yaml) | — | Khai báo của kho | Địa chỉ bản chạy cho eval ui-check. |
 | `dev_server.api_base` (config.yaml) | — | Khai báo của kho | Danh sách tiền tố API thật khi khác gốc của url — khoanh lưới mạng của ui-check. |
+| `dev_server.login` (config.yaml) | — | Khai báo của kho | Đường tương đối gốc kho tới một tệp của kho mô tả lối đăng nhập thử trên máy cục bộ (hàm thử, người dùng gieo, hộp thư thử) — con trỏ, không chứa mã hay bí mật; hồ sơ có eval ui-check thì người chấm được chỉ tới tệp ấy, tệp không có thì s4-args dừng; vắng = lời gọi ui-check như trước. |
 | `capture.ui` (config.yaml) | — | Khai báo của kho | Lệnh chụp màn ra tệp cho trình chiếu bằng chứng ở Cổng Bằng chứng. |
 | `discovery.brainstorm_skill` (config.yaml) | — | Khai báo của kho | Skill nghĩ ý của kho mà lệnh vào phiên gợi ý ở bước khám phá. |
 | `production.nhanh` (config.yaml) | — (đề nghị đổi: `production.branch`) | Khai báo của kho | Nhánh đang phục vụ người dùng thật — bộ đọc hồ sơ dùng để biết vật đã tới prod chưa. |

@@ -938,6 +938,19 @@ if (tepEnvGoc.length) console.error(`s4-args: cảnh báo: gốc kho có ${tepEn
 // `config:dev_server.url` đi qua args. Chỉ khi hồ sơ có eval ui-check; config không khai → khoá vắng hẳn, không dừng
 // (workflow tự nói «chưa khai» trong lời gọi). Không thêm trường nào vào eval — `target` là CỘNG chưa phê.
 const devServerUrl = evals.some(e => e.executor === 'ui-check') ? resolveConfigKey(configText, 'dev_server.url') : null;
+// Lối đăng nhập thử cho người chấm ui-check (hồ sơ eval-chay-dung-moi-truong AC-7): `dev_server.login` là CON TRỎ tới một
+// tệp của kho (đường tương đối gốc kho) mô tả lối đăng nhập thử — hàm thử, người dùng gieo, hộp thư thử; không chứa mã hay
+// bí mật. Chỉ khi hồ sơ có eval ui-check: giải thành đường tuyệt đối; khai mà tệp không có → dừng có tên. Vắng → không
+// trường nào (lời gọi người chấm như trước vòng).
+let devServerLogin = null;
+if (evals.some(e => e.executor === 'ui-check')) {
+  const khai = resolveConfigKey(configText, 'dev_server.login');
+  if (khai && String(khai).trim()) {
+    const p = path.resolve(root, String(khai).trim());
+    if (!fs.existsSync(p) || !fs.statSync(p).isFile()) die(`dev_server.login trỏ tệp không có: ${String(khai).trim()} (tìm ở ${p}) — sửa đường hay xoá khoá, KHÔNG sinh tệp`);
+    devServerLogin = p;
+  }
+}
 // Quy trình soát của kho (hồ sơ so-khoa-mot-nguon, #44): kho khai `feature_loop.review_skill` → tệp args mang đường tuyệt
 // đối + cờ khai; lượt chấm thấy cờ mà thiếu đường thì BLOCKED. Khai mà tệp không có → dừng, không sinh args. Khoá vắng →
 // không trường nào (như trước vòng).
@@ -967,6 +980,7 @@ const args = {
   ...(evalBlankEnv.length ? { evalBlankEnv } : {}),
   ...(tepEnvGoc.length ? { coVangMoiTruong: true } : {}),
   ...(typeof devServerUrl === 'string' && devServerUrl.trim() ? { devServerUrl: devServerUrl.trim() } : {}),
+  ...(devServerLogin ? { devServerLogin } : {}),
   suiteCommands,
   ...(suitesLongRunning ? { suitesLongRunning } : {}),
   ...(suitesAfterEvals ? { suitesAfterEvals: true } : {}),
