@@ -7,11 +7,11 @@
 ```mermaid
 flowchart TD
   A["Đang cân nhắc cơ hội<br/>3 việc"] --> GD{"Cổng Đáng"}
-  GD --> B["Sắp mở vòng<br/>1 việc"]
+  GD --> B["Sắp mở vòng<br/>chưa có"]
   GD --> XL["Xếp lại sau<br/>32 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>181 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>96 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
@@ -28,9 +28,9 @@ flowchart TD
 - Phép kiểm xanh-sạch đo theo vùng có cấu trúc, không quét trọn file (`phep-kiem-sach-do-theo-vung`)
 - Răng của hồ sơ mốc phát hành neo theo lúc hồ sơ ra đời, không theo số phiên bản ở cây — để hồ sơ mốc đã ký không đỏ giả ở mốc kế (`rang-moc-neo-theo-ho-so`)
 
-## Sắp mở vòng
+## Đang làm
 
-- Cờ «tệp lệnh tự tính điểm rẽ nhánh» đọc VAI của điểm rẽ chứ không đọc CHỮ — không báo oan phép kiểm tổ tiên, chữ trong thông điệp hay ca so tương đối, và không bỏ lọt lệnh lấy điểm rẽ qua một hàm ở tệp khác (`co-diem-re-nhanh-doc-vai`)
+- Cờ «tệp lệnh tự tính điểm rẽ nhánh» nhận lời gọi chứ không nhận chữ — không báo oan phép kiểm tổ tiên hay chữ trong thông điệp và chú thích, và không bỏ lọt lệnh lấy điểm rẽ qua một hàm nhập từ tệp cùng thư mục (`co-diem-re-nhanh-doc-vai`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
