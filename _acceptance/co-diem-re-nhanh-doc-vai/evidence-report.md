@@ -1,34 +1,34 @@
 ---
 schema_version: 2
 feature_slug: co-diem-re-nhanh-doc-vai
-verdict: REJECT
+verdict: PENDING-JUDGMENT
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 0954378169b9886f6ab0d385a2aba0fa02df5c9b
+verified_commit: 20505d24d8a7c3d17d221a72097525b85ec74b6c
 human_signoff:
-ci_run: 49503578751 0954378169b9886f6ab0d385a2aba0fa02df5c9b
+ci_run: 49507460652 20505d24d8a7c3d17d221a72097525b85ec74b6c
 ---
 
 # Evidence Report: co-diem-re-nhanh-doc-vai
 
 còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
 
-Vòng 2. Chín eval máy đều xanh. Verdict giữ ở PENDING-JUDGMENT vì còn mục ngoài hợp đồng cần người quyết ở Cổng Bằng chứng (xem review-findings.md).
+Vòng 3. Các eval E1–E9 mang từ vòng 2 (delta không chạm đường dẫn của chúng); lệnh suite chạy lại ở vòng này. Còn mục ngoài hợp đồng chưa có người quyết nên verdict dừng ở PENDING-JUDGMENT.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | test | PASS |
-| E2 | AC-2 | test | PASS |
-| E3 | AC-3 | test | PASS |
-| E4 | AC-4 | test | PASS |
-| E5 | AC-5 | test | PASS |
-| E6 | AC-6 | test | PASS |
-| E7 | AC-7 | test | PASS |
-| E8 | AC-8 | test | PASS |
-| E9 | AC-9 | test | PASS |
+| E1 | AC-1 | test | PASS (mang từ vòng 2) |
+| E2 | AC-2 | test | PASS (mang từ vòng 2) |
+| E3 | AC-3 | test | PASS (mang từ vòng 2) |
+| E4 | AC-4 | test | PASS (mang từ vòng 2) |
+| E5 | AC-5 | test | PASS (mang từ vòng 2) |
+| E6 | AC-6 | test | PASS (mang từ vòng 2) |
+| E7 | AC-7 | test | PASS (mang từ vòng 2) |
+| E8 | AC-8 | test | PASS (mang từ vòng 2) |
+| E9 | AC-9 | test | PASS (mang từ vòng 2) |
 
 ## Evidence
 
@@ -38,8 +38,9 @@ Vòng 2. Chín eval máy đều xanh. Verdict giữ ở PENDING-JUDGMENT vì cò
   baseline: n-a
   verifier: _acceptance/co-diem-re-nhanh-doc-vai/rang/chay.sh
   verified_at: 2026-12-15T09:03:27Z
+  carried_from_round: 2
   output: |
-    CD-1: 2 ca xanh
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E2
   run_id: minted-co-diem-re-nhanh-doc-vai-E2-r2
@@ -47,8 +48,9 @@ Vòng 2. Chín eval máy đều xanh. Verdict giữ ở PENDING-JUDGMENT vì cò
   baseline: n-a
   verifier: _acceptance/co-diem-re-nhanh-doc-vai/rang/chay.sh
   verified_at: 2026-12-15T09:03:27Z
+  carried_from_round: 2
   output: |
-    CD-2: 2 ca xanh
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E3
   run_id: minted-co-diem-re-nhanh-doc-vai-E3-r2
@@ -56,8 +58,9 @@ Vòng 2. Chín eval máy đều xanh. Verdict giữ ở PENDING-JUDGMENT vì cò
   baseline: n-a
   verifier: _acceptance/co-diem-re-nhanh-doc-vai/rang/chay.sh
   verified_at: 2026-12-15T09:03:27Z
+  carried_from_round: 2
   output: |
-    CD-3: 7 ca xanh
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E4
   run_id: minted-co-diem-re-nhanh-doc-vai-E4-r2
@@ -65,8 +68,9 @@ Vòng 2. Chín eval máy đều xanh. Verdict giữ ở PENDING-JUDGMENT vì cò
   baseline: n-a
   verifier: _acceptance/co-diem-re-nhanh-doc-vai/rang/chay.sh
   verified_at: 2026-12-15T09:03:27Z
+  carried_from_round: 2
   output: |
-    CD-4: 3 ca xanh
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E5
   run_id: minted-co-diem-re-nhanh-doc-vai-E5-r2
@@ -74,8 +78,9 @@ Vòng 2. Chín eval máy đều xanh. Verdict giữ ở PENDING-JUDGMENT vì cò
   baseline: n-a
   verifier: _acceptance/co-diem-re-nhanh-doc-vai/rang/chay.sh
   verified_at: 2026-12-15T09:03:27Z
+  carried_from_round: 2
   output: |
-    CD-5: 2 ca xanh
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E6
   run_id: minted-co-diem-re-nhanh-doc-vai-E6-r2
@@ -83,8 +88,9 @@ Vòng 2. Chín eval máy đều xanh. Verdict giữ ở PENDING-JUDGMENT vì cò
   baseline: n-a
   verifier: _acceptance/co-diem-re-nhanh-doc-vai/rang/chay.sh
   verified_at: 2026-12-15T09:03:27Z
+  carried_from_round: 2
   output: |
-    CD-6: 2 ca xanh
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E7
   run_id: minted-co-diem-re-nhanh-doc-vai-E7-r2
@@ -92,8 +98,9 @@ Vòng 2. Chín eval máy đều xanh. Verdict giữ ở PENDING-JUDGMENT vì cò
   baseline: n-a
   verifier: _acceptance/co-diem-re-nhanh-doc-vai/rang/chay.sh
   verified_at: 2026-12-15T09:03:27Z
+  carried_from_round: 2
   output: |
-    CD-7: 2 ca xanh
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E8
   run_id: minted-co-diem-re-nhanh-doc-vai-E8-r2
@@ -101,8 +108,9 @@ Vòng 2. Chín eval máy đều xanh. Verdict giữ ở PENDING-JUDGMENT vì cò
   baseline: n-a
   verifier: _acceptance/co-diem-re-nhanh-doc-vai/rang/chay.sh
   verified_at: 2026-12-15T09:03:27Z
+  carried_from_round: 2
   output: |
-    CD-8: 2 ca xanh
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 - eval: E9
   run_id: minted-co-diem-re-nhanh-doc-vai-E9-r2
@@ -110,57 +118,61 @@ Vòng 2. Chín eval máy đều xanh. Verdict giữ ở PENDING-JUDGMENT vì cò
   baseline: n-a
   verifier: _acceptance/co-diem-re-nhanh-doc-vai/rang/chay.sh
   verified_at: 2026-12-15T09:03:27Z
+  carried_from_round: 2
   output: |
-    CD-9: 3 ca xanh
+    carry-forward tu round 2 — delta khong cham paths cua eval
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node tests/scripts/kiem-ban-cai.ca.mjs --chi-luot-moc
-  run_id: minted-co-diem-re-nhanh-doc-vai-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r2
+  run_id: minted-co-diem-re-nhanh-doc-vai-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r3
   exit_code: 0
-  verified_at: 2026-12-15T09:03:27Z
+  verified_at: 2026-12-15T09:25:14Z
 
 ### Bộ test đọc từ CI
 
-Lượt CI 49503578751 trên 0954378169b9886f6ab0d385a2aba0fa02df5c9b — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
+Lượt CI 49507460652 trên 20505d24d8a7c3d17d221a72097525b85ec74b6c — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
 
 - cmd: ci:executors.test.scripts_bash (tests · scripts bash)
-  run_id: ci-49503578751-executors.test.scripts_bash
+  run_id: ci-49507460652-executors.test.scripts_bash
   exit_code: 0
-  verified_at: 2026-12-15T09:18:43.337Z
-- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 5/7, tests · scripts mjs 2/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 7/7)
-  run_id: ci-49503578751-executors.test.scripts_mjs_1
+  verified_at: 2026-12-15T09:41:20.959Z
+- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 6/7, tests · scripts mjs 7/7, tests · scripts mjs 3/7, tests · scripts mjs 5/7, tests · scripts mjs 1/7, tests · scripts mjs 2/7, tests · scripts mjs 4/7)
+  run_id: ci-49507460652-executors.test.scripts_mjs_1
   exit_code: 0
-  verified_at: 2026-12-15T09:18:43.337Z
-- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 5/7, tests · scripts mjs 2/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 7/7)
-  run_id: ci-49503578751-executors.test.scripts_mjs_2
+  verified_at: 2026-12-15T09:41:20.959Z
+- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 6/7, tests · scripts mjs 7/7, tests · scripts mjs 3/7, tests · scripts mjs 5/7, tests · scripts mjs 1/7, tests · scripts mjs 2/7, tests · scripts mjs 4/7)
+  run_id: ci-49507460652-executors.test.scripts_mjs_2
   exit_code: 0
-  verified_at: 2026-12-15T09:18:43.337Z
-- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 4/7, tests · scripts mjs 1/7, tests · scripts mjs 5/7, tests · scripts mjs 2/7, tests · scripts mjs 6/7, tests · scripts mjs 3/7, tests · scripts mjs 7/7)
-  run_id: ci-49503578751-executors.test.scripts_mjs_3
+  verified_at: 2026-12-15T09:41:20.959Z
+- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 6/7, tests · scripts mjs 7/7, tests · scripts mjs 3/7, tests · scripts mjs 5/7, tests · scripts mjs 1/7, tests · scripts mjs 2/7, tests · scripts mjs 4/7)
+  run_id: ci-49507460652-executors.test.scripts_mjs_3
   exit_code: 0
-  verified_at: 2026-12-15T09:18:43.337Z
+  verified_at: 2026-12-15T09:41:20.959Z
 - cmd: ci:executors.test.hooks (tests · hooks + workflows + ban do)
-  run_id: ci-49503578751-executors.test.hooks
+  run_id: ci-49507460652-executors.test.hooks
   exit_code: 0
-  verified_at: 2026-12-15T09:18:43.337Z
+  verified_at: 2026-12-15T09:41:20.959Z
 - cmd: ci:executors.test.plugins_vung_1 (tests · plugins vung 1)
-  run_id: ci-49503578751-executors.test.plugins_vung_1
+  run_id: ci-49507460652-executors.test.plugins_vung_1
   exit_code: 0
-  verified_at: 2026-12-15T09:18:43.337Z
-- khoá executors.test.plugins_vung_2: đỏ — «tests · plugins vung 2» failure
+  verified_at: 2026-12-15T09:41:20.959Z
+- cmd: ci:executors.test.plugins_vung_2 (tests · plugins vung 2)
+  run_id: ci-49507460652-executors.test.plugins_vung_2
+  exit_code: 0
+  verified_at: 2026-12-15T09:41:20.959Z
 - cmd: ci:executors.test.plugins_vung_3 (tests · plugins vung 3)
-  run_id: ci-49503578751-executors.test.plugins_vung_3
+  run_id: ci-49507460652-executors.test.plugins_vung_3
   exit_code: 0
-  verified_at: 2026-12-15T09:18:43.337Z
+  verified_at: 2026-12-15T09:41:20.959Z
 - cmd: ci:executors.test.workflows (tests · hooks + workflows + ban do)
-  run_id: ci-49503578751-executors.test.workflows
+  run_id: ci-49507460652-executors.test.workflows
   exit_code: 0
-  verified_at: 2026-12-15T09:18:43.337Z
+  verified_at: 2026-12-15T09:41:20.959Z
 - cmd: ci:executors.script.product_map (tests · hooks + workflows + ban do)
-  run_id: ci-49503578751-executors.script.product_map
+  run_id: ci-49507460652-executors.script.product_map
   exit_code: 0
-  verified_at: 2026-12-15T09:18:43.337Z
+  verified_at: 2026-12-15T09:41:20.959Z
 
 ## Known limits
 
@@ -170,11 +182,7 @@ Lượt CI 49503578751 trên 0954378169b9886f6ab0d385a2aba0fa02df5c9b — đọc
 
 carried tu round 1 — baseline khong do lai round nay
 
-Baseline khong do: round này không đo lại (evals.yaml không đổi từ lần đo baseline cuối ở round 1), nên field baseline của mọi eval ghi n-a.
-
-Eval không phân biệt: none.
-
-Judge panels: không có eval judgment nào trong vòng này (cả chín eval đều là test), nên không có panel và không có mục nào chờ human_override.
+none — khong eval nao duoc xem la khong-phan-biet; lenh suite xanh-ca-hai-phia la regression-guard binh thuong.
 
 ## Variance
 
@@ -182,5 +190,6 @@ none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: S4 lượt 1 nêu hai phát hiện trong hợp đồng (chữ git merge-base trong thông điệp; ngoặc nhọn trong regex và chuỗi mẫu nhiều dòng). Trả về cho bước sửa, đã vá và thêm ca đỏ trước.
-Round 2: chín eval máy xanh, lệnh suite xanh. Còn ba mục ngoài hợp đồng cho người quyết ở Cổng Bằng chứng; verdict PENDING-JUDGMENT.
+Round 1: hai phát hiện S4 lượt 1 (chữ git merge-base trong thông điệp, ngoặc nhọn trong regex và chuỗi mẫu nhiều dòng) được sửa bằng ca đỏ trước rồi bản vá.
+Round 2: sửa xong hai mục trong hợp đồng; E1–E9 chạy lại với run_id hậu tố r2.
+Round 3: E1–E9 mang từ round 2, lệnh suite chạy lại; verdict PENDING-JUDGMENT vì còn mục ngoài hợp đồng chờ người quyết ở Cổng 2.

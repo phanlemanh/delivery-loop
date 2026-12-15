@@ -77,3 +77,32 @@ wall: 246s
 - **claude-sonnet-5-5**: 4 agent · 9 calls · out 9,467 · in 18 · cache_read 135,678 · cache_create 143,342
 - **claude-haiku-5-5**: 10 agent · 20 calls · out 6,063 · in 40 · cache_read 258,649 · cache_create 245,863
 
+### S4 lượt 3 — wf_7922501b-248 (8 agent, 57,128 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 11 | 21,258 | 22 | 580,684 | 198 |
+| review:conventions | claude-opus-5-5 | 22 | 12,991 | 44 | 1,801,362 | 129 |
+| review:measurement | claude-opus-5-5 | 11 | 10,820 | 22 | 651,134 | 142 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 6,575 | 4 | 42,990 | 36 |
+| triage | claude-sonnet-5-5 | 2 | 3,692 | 4 | 27,718 | 26 |
+| refute:tep-lenh.cjs | claude-sonnet-5-5 | 3 | 865 | 6 | 49,905 | 9 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 632 | 4 | 22,697 | 5 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 295 | 4 | 21,408 | 4 |
+
+
+wall: 275s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 45,069 | 3,033,180 | 199 | 09:27:05 | 09:30:24 |
+| machine | 1 | 632 | 22,697 | 5 | 09:27:05 | 09:27:10 |
+| triage | 1 | 3,692 | 27,718 | 26 | 09:30:24 | 09:30:50 |
+| refute | 1 | 865 | 49,905 | 9 | 09:30:50 | 09:30:59 |
+| capture | 1 | 295 | 21,408 | 4 | 09:30:59 | 09:31:04 |
+| synthesize | 1 | 6,575 | 42,990 | 36 | 09:31:04 | 09:31:40 |
+
+- **claude-opus-5-5**: 3 agent · 44 calls · out 45,069 · in 88 · cache_read 3,033,180 · cache_create 287,443
+- **claude-sonnet-5-5**: 4 agent · 9 calls · out 11,427 · in 18 · cache_read 142,021 · cache_create 151,581
+- **claude-haiku-5-5**: 1 agent · 2 calls · out 632 · in 4 · cache_read 22,697 · cache_create 27,682
+
