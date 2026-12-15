@@ -5,7 +5,7 @@ slug: eval-chay-dung-moi-truong
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: approved
+status: verified
 design_doc: _acceptance/eval-chay-dung-moi-truong/design.md
 approved_by: Manh Phan
 approved_at: 2026-12-15T01:20:06Z
@@ -114,3 +114,8 @@ eval mới trên nhánh; AC-1 dựng lượt có đường nền bằng args tư
   `s4-args`.
 - Hạt giống của Hỏi-2: `docs/plans/2026-12-15-hat-giong-chay-thu-lenh-eval-truoc-luot.md` (sổ, không ô) — ca 11a, giá,
   ngưỡng mở lại «một ca nữa BLOCKED vì lane chưa dựng sau khi vòng gộp».
+- Ngoài-1 (máy định tuyến 2026-12-15, đề xuất S4 known-limits): Nếu một eval có lệnh giống hệt lệnh của bộ test, lượt chấm thường có thể báo xanh nhờ biến môi trường còn lọt, trong khi lần ghim lại sau đó báo đỏ cho cùng eval. Người dùng có thể thấy kết quả hai lần chấm lệch nhau mà không hiểu vì sao. — `plugins/feature-loop/workflows/acceptance-verify.js`
+- Ngoài-2 (máy định tuyến 2026-12-15, đề xuất S4 known-limits): Khi một eval đỏ lúc ghim lại, báo cáo không cho biết nó đã chạy với các biến được gán rỗng. Người đọc khó phân biệt đỏ vì vật sai với đỏ vì môi trường đã chỉnh. — `plugins/feature-loop/scripts/repin-lane.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-15, đề xuất S4 known-limits): Vừa khai khoá xong, trong tối đa bảy ngày lần ghim lại có thể dùng lại kết quả cũ chạy khi biến còn lọt, mà vẫn ghi là đã chạy với biến rỗng. Người dùng có thể tin nhầm kết quả đó. — `plugins/feature-loop/scripts/repin-lane.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-15, đề xuất S4 known-limits): Một hàng kiểm thử về khai báo sai dạng không thật sự chứng minh thông báo lỗi nêu đúng giá trị người dùng khai. Nếu sau này thông báo bớt chi tiết, bộ kiểm thử vẫn xanh. — `tests/workflows/eval-chay-dung-moi-truong.test.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-15, đề xuất S4 known-limits): Không có phép kiểm nào bảo vệ cách xử lý eval trùng lệnh bộ test, nên sau này ai đổi cách xử lý ca ấy sẽ không bị báo đỏ. Người dùng có thể gặp kết quả đổi hành vi mà không ai hay. — `tests/workflows/eval-chay-dung-moi-truong.test.mjs`
