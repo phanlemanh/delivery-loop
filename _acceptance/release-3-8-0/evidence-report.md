@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 4a9fcf321107f1ec8697ba19d57456fe07616408
+verified_commit: 7e9f23e034dc1fbccda7247c08271de33f28ceda
 human_signoff: Manh Phan 2026-12-13 — ký lượt chấm 2; Ngoài-1, 2, 5, 6, 8 ghi Known limits; Ngoài-3, 4, 7 chấp nhận, không sửa; cắt/hoãn đồng ý cắt; Treo phê hết; gộp khi CI xanh
 ci_run: 49068764724 4a9fcf321107f1ec8697ba19d57456fe07616408
 ---
@@ -293,3 +293,7 @@ none — every multi-run eval is uniform
 
 Round 1: E8 bị đề xuất không đạt — mục 3.8.0 của CHANGELOG thiếu chữ theo E8; đã sửa chữ CHANGELOG, ghi lượt CI và sổ giới hạn, trả về thực thi.
 Round 2: toàn bộ eval máy đạt trên commit 4a9fcf321107f1ec8697ba19d57456fe07616408; E8 hội đồng hai trên ba đồng ý, một bất đồng ghi đủ ở mục Judgment để người quyết ở Cổng 2.
+
+### Re-pin lần 1 — 2026-12-16, do chiến dịch ghim lại mốc 3.9.0 — release-3-8-0 ghim sau cùng
+run_id: repin-20261216T071222Z-98057
+sha: 7e9f23e034dc1fbccda7247c08271de33f28ceda · suites: 11 lệnh exit 0 · evals: 18/18 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8

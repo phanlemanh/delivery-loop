@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8066f74f2a0f56acf0d53756d7df04d08ac8a393
+verified_commit: fa5ceb382472af4541315d5e7549891c59687ae0
 human_signoff: Manh Phan 2026-12-15 — Ngoài-1,2,4,5,6 ghi Known limits; Ngoài-3 mở hợp đồng mới (hạt giống); cắt/hoãn đồng ý cắt; Treo phê hết; gộp khi CI xanh
 ci_run: 49446066719 8066f74f2a0f56acf0d53756d7df04d08ac8a393
 ---
@@ -192,3 +192,7 @@ none — every multi-run eval is uniform
 
 Round 1: tám eval máy E1–E8 đã chạy và đạt; kết quả ghi ở round gốc.
 Round 2: chỉ chạy lại lệnh suite lượt cắt mốc; E1–E8 carry-forward vì delta không chạm paths của eval; panel E9 chấm lại với ba tệp tài liệu.
+
+### Re-pin lần 1 — 2026-12-16, do chiến dịch ghim lại mốc 3.9.0
+run_id: repin-20261215T215835Z-35855
+sha: fa5ceb382472af4541315d5e7549891c59687ae0 · suites: 11 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · ngoài làn máy: E9 · diff chạm vật đo ngoài làn máy: E9 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-9

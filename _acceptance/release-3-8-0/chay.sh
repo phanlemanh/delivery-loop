@@ -67,7 +67,14 @@ case "$NHOM" in
     exit $rc ;;
   # Ca VC8 (mọi hạt giống docs/plans/*-hat-giong-*.md được một hồ sơ trích tên) — hai vòng liền trước đỏ ca này SAU chữ ký.
   vc8) VC_CASES=VC8 node tests/plugins/vao-co-o.test.mjs ;;
-  lop-chep) bash _acceptance/release-3-1-0/lop-chep-doi.sh "$MOC" 3.8.0 ;;
+  lop-chep)
+    # Đỉnh cửa sổ như nhóm cua-so (release-3-9-0): đo tới HEAD thì mọi tệp lớp chép đổi ở cửa sổ SAU thẻ cũng bị tính,
+    # nên E6 đỏ mãi sau thẻ không vì vật (Ngoài-1 / Ngoài-6 của hồ sơ này). Trước khi thẻ có, chạy đúng như bản trước.
+    if git merge-base --is-ancestor v3.8.0 HEAD 2>/dev/null; then
+      bash _acceptance/release-3-9-0/lop-chep-doi.sh "$MOC" 3.8.0 "$(git rev-parse v3.8.0^{commit})"
+    else
+      bash _acceptance/release-3-1-0/lop-chep-doi.sh "$MOC" 3.8.0
+    fi ;;
   ghim-lai)
     rc=0; n=0
     for s in $GHIM; do

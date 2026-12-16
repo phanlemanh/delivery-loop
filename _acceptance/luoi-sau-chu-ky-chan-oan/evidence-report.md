@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 41df811cf38d6f85d2e7c0bffb4642ced3a318e2
+verified_commit: fa5ceb382472af4541315d5e7549891c59687ae0
 human_signoff: Manh Phan 2026-12-15
 ci_run: 49413335007 41df811cf38d6f85d2e7c0bffb4642ced3a318e2
 ---
@@ -172,3 +172,7 @@ none — every multi-run eval is uniform (mọi eval chạy một lần, xác đ
 Round 1: baseline đo một lần, chuyển sang vòng sau.
 Round 2: máy xanh, CI xanh 10/10, verdict PENDING-JUDGMENT; Cổng Bằng chứng trả lại — LS-7 so «ô lành» sai ô (chọn theo vị trí). Returned to implementation.
 Round 3: sửa LS-7 so đúng ô kho bật bộ lọc paths, ghim lại một lượt; E1–E7 xanh trên 41df811cf38d6f85d2e7c0bffb4642ced3a318e2; E8 giữ nguyên từ round 2, chờ người chốt.
+
+### Re-pin lần 1 — 2026-12-16, do chiến dịch ghim lại mốc 3.9.0
+run_id: repin-20261215T215835Z-35855
+sha: fa5ceb382472af4541315d5e7549891c59687ae0 · suites: 11 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 · diff chạm vật đo ngoài làn máy: E8 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-8

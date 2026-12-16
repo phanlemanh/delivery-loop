@@ -281,6 +281,14 @@
         "NM11",
         "NM12"
       ]
+    },
+    {
+      "ten": "Mốc G — 3.9.0: bốn vòng sửa kit của Cổng Đáng 14/12 (mục trong hợp đồng chặn PASS, lưới sau chữ ký không chặn oan, eval chạy đúng môi trường, cờ điểm rẽ nhánh đọc vai); kho nhận: Inventory, nâng một lần từ 3.7.0 (chủ kho chốt trong phiên 15/12)",
+      "ngay": "2026-12-15",
+      "ly_do": "Mục thêm 15/12 ở S3 của vòng release-3-9-0. Bốn vòng của cửa sổ không có hàng trên lộ trình: chúng mở từ ô qua Cổng Đáng 14/12 (PR #139–#142, #144), mỗi ô neo vào một hồ sơ của Inventory — muc-trong-hop-dong-chan-pass (#145), luoi-sau-chu-ky-chan-oan (#147), eval-chay-dung-moi-truong (#148), co-diem-re-nhanh-doc-vai (#149); danh sách hàng để rỗng, không dựng hàng giả cho chúng (tiền lệ mục 2.32.1). Cả bốn đã ký và gộp; không PR nào đổi vật mà không kèm hồ sơ. Kho nhận là Inventory, nâng MỘT lần từ 3.7.0 lên 3.9.0 (bỏ qua 3.8.0 — Mốc F chưa được kho nào nhận): chủ kho chốt trong phiên 15/12 («Làm nốt rồi cắt»). Số 3.9.0 máy quyết theo nếp «minor cho bề mặt mới»; Cổng Phạm vi đi làn V, cửa phủ quyết mở.",
+      "loai": "phat-hanh",
+      "ai": "Owner",
+      "hang": []
     }
   ],
   "hang": [

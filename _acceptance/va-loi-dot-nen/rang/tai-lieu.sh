@@ -28,7 +28,7 @@ kiem() { # in dòng lỗi đầu tiên, thoát 1; đủ ba điều thì thoát 0
     case "$p" in migration/*) continue ;; esac   # đề bài sống ở nhánh chuyen-nha, không ở cây này
     [ -e "$g/$p" ] || { echo "AC-8: dòng Gốc: của hạt giống C5 trỏ đường không có: $p"; return 1; }
   done
-  grep -q 'merge-base' "$g/$EE" && grep 'merge-base' -A3 "$g/$EE" | grep -q 'cờ' || { echo "AC-8: eval-executors.md thiếu câu cờ vàng merge-base"; return 1; }
+  grep -q 'merge-base' "$g/$EE" && grep 'merge-base' -A4 "$g/$EE" | grep -q 'cờ' || { echo "AC-8: eval-executors.md thiếu câu cờ vàng merge-base"; return 1; }
   return 0
 }
 

@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>181 việc"]
+  GB --> DG["Đã giao<br/>182 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>97 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
@@ -283,6 +283,7 @@ flowchart TD
 - Phát hành kit — Mốc D, mang hồ sơ được ký sau thẻ v3.5.0 (TC10 bộ test đọc từ CI, cùng hai hồ sơ ô chờ đổi trạng thái qua PR (`release-3-6-0`)
 - Phát hành kit — Mốc E, mang tới kho tiêu thụ bốn hồ sơ được ký sau thẻ v3.6.0 (C2 lưới trước mỗi lần đẩy, DP10 lệnh gộp đi trọn đường, DP11 chẩn đoán và giảm tải không oan, ảnh ui chờ lệnh máy xong) cùng bốn PR gộp không hồ sơ (#105 ghim lại ngay trước gộp, (`release-3-7-0`)
 - Phát hành kit — Mốc F, mang tới kho tiêu thụ tám hồ sơ được ký sau thẻ v3.7.0 (đợt vá nhiều máy của gói Điều phối — NM1, NM3, NM7, NM8, NM9, NM10, NM11, NM12); chiến dịch ghim lại của mốc; số đặt lúc cắt (`release-3-8-0`)
+- Phát hành kit — Mốc G, mang tới kho tiêu thụ bốn hồ sơ được ký sau thẻ v3.8.0 (mục trong hợp đồng chặn PASS, lưới sau chữ ký không chặn oan, eval chạy đúng môi trường, cờ điểm rẽ nhánh đọc vai); chiến dịch ghim lại của mốc; số đặt lúc cắt (`release-3-9-0`)
 - Repo khai plugin — acceptance-init ghi .claude/settings.json (marketplace + 4 plugin) bằng script hợp nhất JSON, tên plugin lấy từ marketplace.json ship cùng plugin; GUIDE §5.1 từ 5 lệnh còn 1 cho máy sau; diagram-design bắt buộc (`repo-khai-plugin`)
 - Road-map dễ dùng — cắt lượt theo luật 17/10 (không mốc ngoài; việc vận hành ra khỏi kho, không vào bản phạm vi), khối Mốc của trang đọc bằng tên tiếng sản phẩm kèm trạng thái, luật «chỉ việc phát triển» kiểm trên mọi lần đọc tệp, ngày dự kiến nối tiếp theo làn (`road-map-de-dung`)
 - Mã lượt chạy chỉ được ghi khi đúng hình dạng mã — mã rác của tác tử (dấu huyền, chữ không có số, chuỗi có khoảng trắng) thành mã máy đúc, và lượt sau không mang sang eval có mã rác trong sổ cũ (`run-id-danh-sach-cho-phep`) — đã giao — không đo, khai ở Cổng Đáng
