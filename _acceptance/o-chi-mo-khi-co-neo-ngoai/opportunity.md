@@ -351,6 +351,11 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   tải (buổi đo tay loại ba hướng tối ưu và thấy một phần ba đồng hồ là máy chờ một tệp bài nối đuôi) · ba khe còn lại
   của máy chấm phụ (đường ngoài worktree, `DATABASE_URL` thừa hưởng ở lượt có làn DB, thiếu cờ «chỉ máy phụ») · khoá vào
   máy phụ chưa thu hẹp được. Đọc mã ở 3.8.0, chưa tái hiện ở kho kit.
+- `docs/plans/2026-12-16-hat-giong-bo-bai-mang-theo-bam-va-nguon-xanh-lan-chay-dau.md` — 16/12, từ sổ chạy một tuần của
+  kho `onehub-inventory` (79 lần chạy bộ test trình duyệt chung): bộ test chỉ mang sang được từ lượt liền trước, mang
+  theo băm đầu vào như eval khai `carry_inputs` thì được 11 thay vì 7 trong 51 lần chạy lại · lần chạy đầu của một hồ
+  sơ không có nguồn xanh nào để mang (0 trong 28, trần là 6). Mô phỏng trên sổ chạy, đọc mã ở 3.8.0, chưa tái hiện ở
+  kho kit.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.
