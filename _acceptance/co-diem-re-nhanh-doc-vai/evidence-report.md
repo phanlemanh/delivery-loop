@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 20505d24d8a7c3d17d221a72097525b85ec74b6c
+verified_commit: fa5ceb382472af4541315d5e7549891c59687ae0
 human_signoff: Manh Phan 2026-12-15 — Ngoài-1..14,16 ghi Known limits; Ngoài-15 chấp nhận, không sửa; mục trong hợp đồng AC-3 ghi Known limits; cắt/hoãn đồng ý cắt; Treo phê hết; gộp khi CI xanh
 ci_run: 49507460652 20505d24d8a7c3d17d221a72097525b85ec74b6c
 ---
@@ -193,3 +193,7 @@ none — every multi-run eval is uniform
 Round 1: hai phát hiện S4 lượt 1 (chữ git merge-base trong thông điệp, ngoặc nhọn trong regex và chuỗi mẫu nhiều dòng) được sửa bằng ca đỏ trước rồi bản vá.
 Round 2: sửa xong hai mục trong hợp đồng; E1–E9 chạy lại với run_id hậu tố r2.
 Round 3: E1–E9 mang từ round 2, lệnh suite chạy lại; verdict PENDING-JUDGMENT vì còn mục ngoài hợp đồng chờ người quyết ở Cổng 2.
+
+### Re-pin lần 1 — 2026-12-16, do chiến dịch ghim lại mốc 3.9.0
+run_id: repin-20261215T215835Z-35855
+sha: fa5ceb382472af4541315d5e7549891c59687ae0 · suites: 11 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
