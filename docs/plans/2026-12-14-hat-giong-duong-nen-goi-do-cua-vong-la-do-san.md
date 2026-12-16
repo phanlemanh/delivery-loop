@@ -26,3 +26,10 @@ chính vòng.
 ## 4. Giá nếu để nguyên
 
 Một lượt chấm ngoài kế hoạch mỗi lần (≈ 20–40 phút máy), không lượt gọi người.
+
+## 5. Lần gặp thứ hai — 15/12 (chưa đạt ngưỡng)
+
+Vòng `co-diem-re-nhanh-doc-vai`: đường nền đầu vòng ra đỏ ở hai chỗ, cả hai do chính vòng ghi tệp trong lúc nền chạy.
+Tệp ca đo mới lẫn vào bộ test, và bản đồ sản phẩm lệch tạm lúc ghi duyệt phạm vi. Nền xếp hai dòng ấy vào bảng đỏ thay
+vì «Dòng vàng». Lượt chấm không bị trả lại: phiên đo lại nền trên bản sạch của gốc vòng, tốn thêm ≈ 1 giờ máy chạy song
+song. Không tốn lượt gọi người.
