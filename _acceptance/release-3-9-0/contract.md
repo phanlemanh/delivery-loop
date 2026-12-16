@@ -5,7 +5,7 @@ slug: release-3-9-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by:
 approved_at:
 veto_state: mo
@@ -228,3 +228,6 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v<số>` gắn vào commit g
   > 0 / 1` — N không tăng so mốc 3.8.0, dòng vô hiệu cho cửa sổ này, cấm đọc thành «0 sự cố» (đo lại ở S3).
 - Ngoài-1 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Lúc kiểm lại hồ sơ của hai bản phát hành cũ, thỉnh thoảng hệ thống báo đỏ dù hồ sơ đã ký đúng. Người dùng có thể gặp báo lỗi giả và phải chạy lại mới qua. — `_acceptance/release-3-8-0/chay.sh`
 - Ngoài-2 (máy định tuyến 2026-12-16, đề xuất S4 known-limits): Hai phép kiểm của bản phát hành cũ vẫn so với trạng thái mới nhất, nên đến lần sau có thay đổi ở vài gói phụ thì chúng sẽ báo đỏ dù bản cũ không lỗi. Hiện giờ chưa ảnh hưởng ai. — `_acceptance/release-3-8-0/chay.sh`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-16:
+  - Ngoài-1: Kiểm lại hồ sơ của mốc 3.7.0 và 3.8.0 thỉnh thoảng báo đỏ nhầm dù hồ sơ đã ký đúng; chạy lại thì qua — chỉ mốc 3.9.0 đã sửa lỗi này.
+  - Ngoài-2: Hai phép kiểm của mốc 3.8.0 vẫn so với bản mới nhất, nên lần phát hành sau có thể báo đỏ dù mốc cũ không lỗi.
