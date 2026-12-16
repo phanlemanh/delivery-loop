@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 32dc7c0973e5b328d77444dde0e9759f54c45f89
+verified_commit: 7e9f23e034dc1fbccda7247c08271de33f28ceda
 human_signoff:
 ci_run: 48736104512 9cf6b0559adacda2628adfe402b90ce0f1551efe
 ---
@@ -200,3 +200,7 @@ sha: 8f8d61678250ee5f34431932161fffc8f53b89a4 · suites: 11 lệnh exit 0 · eva
 ### Re-pin lần 2 — 2026-12-13, do chiến dịch ghim lại của Mốc F (3.8.0) — NM7, NM8 sau khi CI chạy trên đúng commit
 run_id: repin-20261213T025346Z-48119
 sha: 32dc7c0973e5b328d77444dde0e9759f54c45f89 · suites: 11 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-12-16, do chiến dịch ghim lại mốc 3.9.0 — ba hồ sơ chờ lượt CI và thước đã nới
+run_id: repin-20261216T030814Z-87460
+sha: 7e9f23e034dc1fbccda7247c08271de33f28ceda · suites: 11 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng

@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8811c5c4dcdf0f7cab44aef17593e33ada1bc2c0
+verified_commit: 7e9f23e034dc1fbccda7247c08271de33f28ceda
 human_signoff: Phan Le Manh 2026-12-09 — ký lượt chấm 4; Ngoài-1 tới Ngoài-7 ghi Known limits; cắt/hoãn đồng ý cắt; Treo phê hết; gộp khi CI xanh
 ci_run: 48284065848 5dd676ad61b190a7fd4e6177678e6cf1c8b32bc1
 ---
@@ -301,3 +301,7 @@ Round 3: toàn bộ eval máy (E1, E2a–E2j, E3–E7, E9, E10) đạt kỳ vọ
 ### Re-pin lần 1 — 2026-12-13, do chiến dịch ghim lại của Mốc F (3.8.0) — ghim riêng release-3-7-0 sau làn chung
 run_id: repin-20261213T014231Z-22003
 sha: 8811c5c4dcdf0f7cab44aef17593e33ada1bc2c0 · suites: 11 lệnh exit 0 · evals: 18/18 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
+
+### Re-pin lần 2 — 2026-12-16, do chiến dịch ghim lại mốc 3.9.0 — release-3-7-0 ghim riêng trước release-3-8-0
+run_id: repin-20261216T061752Z-63229
+sha: 7e9f23e034dc1fbccda7247c08271de33f28ceda · suites: 11 lệnh exit 0 · evals: 18/18 eval máy đạt kỳ vọng · ngoài làn máy: E8 (E8 không khai paths) · AC không có chốt máy: AC-8
