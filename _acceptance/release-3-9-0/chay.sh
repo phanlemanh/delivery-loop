@@ -22,6 +22,10 @@ GHIM="${GHIM_LAI:-anh-ui-check-tren-the-ky anh-ui-cho-lenh-may-xong bo-bai-chung
 # Gói chỉ đổi số ở cửa sổ này (AC-5).
 CHI_SO="plugins/dispatch plugins/knowledge plugins/roadmap"
 DA_KY='signed-off|machine-cleared|da-cham-boi-thuc-te'
+# Đọc TRỌN đầu vào rồi mới lấy dòng đầu: `grep -m1` thoát sớm làm `git show` ăn SIGPIPE (141), và với `pipefail`
+# một hợp đồng lớn hơn bộ đệm ống bị đọc thành «chưa ký» — E3 đỏ giả 17/300 lượt (lượt chấm 1, mục t3).
+trang_thai() { git show "$1" 2>/dev/null | awk '/^status:/ && !d { print $2; d = 1 }'; }
+dong_dau() { git show "$1" 2>/dev/null | awk -v m="$2" 'index($0, m) && !d { print; d = 1 }'; }
 # Đỉnh cửa sổ: thẻ của chính mốc khi HEAD đã chứa nó, không thì HEAD. Thiếu dòng này thì sau khi thẻ gắn, mọi thứ đổi ở
 # cửa sổ SAU cũng bị tính vào và nhóm đỏ mãi — lượt ghim lại của mốc kế không ghim được hồ sơ này (release-3-8-0).
 DINH=HEAD
@@ -33,8 +37,8 @@ case "$NHOM" in
         git cat-file -e "$DINH:$f" 2>/dev/null || continue
         s=$(basename "$(dirname "$f")")
         case "$s" in release-*) continue ;; esac
-        git show "$DINH:$f" | grep -m1 '^status:' | awk '{print $2}' | grep -qxE "$DA_KY" || continue
-        git show "$MOC:$f" 2>/dev/null | grep -m1 '^status:' | awk '{print $2}' | grep -qxE "$DA_KY" && continue
+        [[ "$(trang_thai "$DINH:$f")" =~ ^($DA_KY)$ ]] || continue
+        [[ "$(trang_thai "$MOC:$f")" =~ ^($DA_KY)$ ]] && continue
         echo "$s"
       done | sort -u
     }
@@ -51,7 +55,7 @@ case "$NHOM" in
     exit $rc ;;
   dd-giu)
     T=plugins/diagram-design/.claude-plugin/plugin.json
-    c=$(git show "$MOC:$T" 2>/dev/null | grep -m1 '"version"'); m=$(git show "$DINH:$T" 2>/dev/null | grep -m1 '"version"')
+    c=$(dong_dau "$MOC:$T" '"version"'); m=$(dong_dau "$DINH:$T" '"version"')
     echo "moc: $c | HEAD: $m"
     [ -n "$c" ] || { echo "ĐỎ: mốc $MOC không có $T"; exit 1; }
     git diff --quiet "$MOC" "$DINH" -- plugins/diagram-design || { echo "ĐỎ: plugins/diagram-design có dòng đổi từ $MOC"; exit 1; }
