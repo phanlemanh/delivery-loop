@@ -5,7 +5,7 @@ slug: release-3-9-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: approved
+status: implemented
 approved_by:
 approved_at:
 veto_state: mo
@@ -150,6 +150,18 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v<số>` gắn vào commit g
   `release-3-8-0` sau `release-3-7-0` (E7 của nó đọc độ mới của `release-3-7-0`). `ra-co-ten-lam-va-trao` cũ ở thẻ, được
   ghim lại giữa cửa sổ (vòng `luoi-sau-chu-ky-chan-oan`) rồi lại cũ ở commit nâng số — không vào danh sách theo luật mốc
   3.6.0 (chỉ hồ sơ còn mới ở thẻ trước).
+  **Kết cục ở lúc khép S3 (15–16/12):** 28/33 đã ghim — làn `repin-20261215T215835Z-35855` tại `fa5ceb38`, xanh (commit
+  `592fa311`). Hai làn trước đỏ không vì vật: `repin-20261215T105430Z-66103` (31 hồ sơ, tại `f30fc571`) đỏ ở ca đo giờ
+  `[AC2-B2]` của `repin-lane-tran.test.mjs` (87 s so trần 40 s, máy đang chạy đường nền) cộng ba hồ sơ dưới đây;
+  `repin-20261215T190755Z-29852` (28 hồ sơ, tại `ac0c307c`) đỏ ở ca `LKN-AC7-scripts` của `luot-kiem-nhe` (một ca nhanh
+  1 s so trần dưới 1 s) — mỗi ca xanh khi chạy riêng. Năm hồ sơ còn lại: `lenh-gop-khong-chan-vi-do-san` và
+  `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh` — E9 đọc ô CI «tests · dieu-phoi» của đúng commit, chỉ ghim được sau khi nhánh
+  đã đẩy và CI chạy; `va-loi-dot-nen` — E8 đỏ «AC-8: eval-executors.md thiếu câu cờ vàng merge-base» vì `rang/tai-lieu.sh`
+  đọc `grep 'merge-base' -A3 | grep -q 'cờ'`, mà commit `0ee8fc6e` (vòng `co-diem-re-nhanh-doc-vai`) xuống dòng lại tài liệu
+  nên chữ «cờ» trôi sang dòng thứ tư; đổi `-A3` thành `-A4` trong một bản sao thì xanh kèm ba bản tiêm đỏ đúng thông điệp —
+  sửa cần chạm hồ sơ đã ký (hoặc xuống dòng lại tài liệu ở `plugins/`), ngoài quyền của bước làm, chờ chủ kho; `release-3-7-0`
+  rồi `release-3-8-0` ghim sau cùng vì E7 đọc độ mới của danh sách có ba hồ sơ trên. Cùng lý do, lưới trước khi đẩy chặn
+  bốn hồ sơ cũ (`lenh-gop…`, `pr-cho…`, `release-3-8-0`, `va-loi-dot-nen`) — tiền lệ 3.8.0: chủ kho đẩy tay một lần.
 - **Ca dự kiến khi ghim lại — thước của release-3-8-0 đỏ không vì vật** (Known limits Ngoài-1 và Ngoài-6 của hồ sơ ấy đã
   thành thật). Đo 15/12 trên gốc vòng: `bash _acceptance/release-3-8-0/chay.sh lop-chep` thoát 1 «tệp đổi mà ghi chú KHÔNG
   kể: lib/evidence-core.cjs scripts/pre-merge-check.sh» — nhóm so `b80a7fe3` tới HEAD nên tính cả hai tệp đổi ở cửa sổ này.

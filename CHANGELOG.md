@@ -195,7 +195,14 @@ là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo
 commit nâng số `9bc72b0a` (285 hồ sơ, 0 còn mới): **hai mươi chín hồ sơ còn mới ở thẻ đều hoá cũ trong cửa sổ**, trong đó có
 `release-3-7-0` và `release-3-8-0`; 252 hồ sơ đã cũ từ trước thẻ giữ lý do của các mốc trước. Danh sách gồm **ba mươi ba hồ
 sơ** — bốn hồ sơ của cửa sổ và hai mươi chín hồ sơ còn mới ở thẻ (`_acceptance/release-3-9-0/chay.sh`, biến `GHIM`).
-‹S3: kết cục làn›. **Mốc sửa một thước** trên đường đi: nhóm `lop-chep` của `release-3-8-0` (E6) đo tới HEAD nên đỏ sau thẻ
+Kết cục ở lúc khép bước làm: **hai mươi tám hồ sơ đã ghim lại** bằng làn `repin-20261215T215835Z-35855` tại `fa5ceb38`
+(xanh, 233 lệnh, 132,8 phút, 0 chập chờn) — sau hai làn đỏ không vì vật: một ca đo giờ của bộ test chạy quá trần khi máy
+đang tải đường nền đầu vòng (`repin-20261215T105430Z-66103`, `repin-20261215T190755Z-29852`; mỗi ca xanh khi chạy riêng).
+Năm hồ sơ chưa ghim: `lenh-gop-khong-chan-vi-do-san` và `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh` đọc ô CI của đúng commit
+nên chỉ ghim được sau khi nhánh đã đẩy; `va-loi-dot-nen` đỏ ở E8 vì thước của nó đọc ba dòng sau chữ «merge-base» trong
+`eval-executors.md`, mà một commit của cửa sổ (vòng `co-diem-re-nhanh-doc-vai`) xuống dòng lại nên chữ «cờ» trôi sang dòng
+thứ tư — vật không đổi nghĩa, chờ chủ kho quyết; `release-3-7-0` và `release-3-8-0` ghim sau cùng vì E7 của chúng đọc độ
+mới của chính danh sách có ba hồ sơ trên. **Mốc sửa một thước** trên đường đi: nhóm `lop-chep` của `release-3-8-0` (E6) đo tới HEAD nên đỏ sau thẻ
 vì hai tệp lớp chép đổi ở cửa sổ này — neo đỉnh cửa sổ vào thẻ của chính mốc qua bản sao `release-3-9-0/lop-chep-doi.sh` của lệnh
 dùng chung, có thêm tham số đỉnh — tệp chung của `release-3-1-0` giữ nguyên để hồ sơ đã ký ấy không hoá cũ (dòng `fix` ở
 sổ quyết định của hồ sơ mốc, hiện ở Cổng Bằng chứng).
