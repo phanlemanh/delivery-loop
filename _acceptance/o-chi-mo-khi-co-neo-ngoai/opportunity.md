@@ -356,6 +356,18 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   theo băm đầu vào như eval khai `carry_inputs` thì được 11 thay vì 7 trong 51 lần chạy lại · lần chạy đầu của một hồ
   sơ không có nguồn xanh nào để mang (0 trong 28, trần là 6). Mô phỏng trên sổ chạy, đọc mã ở 3.8.0, chưa tái hiện ở
   kho kit.
+- `docs/plans/2026-12-16-hat-giong-luoi-truoc-khi-day-khoa-lan-v-truoc-pass.md` — 16/12, từ mốc 3.9.0: móc trước khi
+  đẩy chặn mọi trạng thái của hồ sơ làn V trước lượt chấm đạt, trong khi thẻ đòi lượt CI trên commit chưa đẩy được; một
+  lần chủ kho đẩy tay ngoài thiết kế, một lượt chấm REJECT chỉ vì ca P161.
+- `docs/plans/2026-12-16-hat-giong-thuoc-ho-so-moc-gay-theo-thoi-gian.md` — 16/12, từ mốc 3.9.0: thước của hồ sơ mốc cũ đỏ
+  dù vật không đổi, bốn hình dạng trong một mốc (đo tới HEAD, đọc tệp thoát sớm dưới pipefail, thước tài liệu đếm dòng,
+  phụ thuộc thứ tự ghim).
+- `docs/plans/2026-12-16-hat-giong-lenh-tu-thong-bo-qua-viec-kho-dao.md` — 16/12, từ mốc 3.9.0: lệnh tự thông đưa hồ sơ mốc
+  sang «máy thông» vì không xét khó đảo; thẻ làn V thiếu ô ký và vế gộp, Cổng Bằng chứng tốn ba lượt gọi thay vì một.
+- `docs/plans/2026-12-16-hat-giong-bo-do-diem-re-nhan-dang-chu.md` — 16/12, từ vòng cờ điểm rẽ nhánh: bộ dò nhận dạng chữ,
+  ba lượt chấm mỗi lượt lộ ca biên mới; 483 trên 660 cờ còn lại đến từ một tệp chạy chung.
+- `docs/plans/2026-12-16-hat-giong-args-luot-cham-mang-khoa-khong-ai-doc.md` — 16/12, từ mốc 3.9.0: args lượt chấm 193 KB,
+  149 KB là khoá lượt chấm không đọc; workflow không nhận đường tệp nên phiên phải lược tay.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.

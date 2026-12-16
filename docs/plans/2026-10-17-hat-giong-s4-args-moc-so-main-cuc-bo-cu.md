@@ -42,3 +42,9 @@ không có, trừ ca không có `origin/<tên>` — khi đó rơi về ref cục
 ## Ngưỡng mở thành ô
 
 Owner gọi tên ở mốc 05/11, hoặc ≥ 1 lượt chấm REJECT vì mục của vòng khác lọt vào vùng vật.
+
+## Lần gặp 15/12 (chưa đạt ngưỡng)
+
+Vòng `co-diem-re-nhanh-doc-vai`, lượt chấm 1: bước chuẩn bị lượt chấm tính mốc so từ `main` cục bộ chưa kéo, nên vùng
+soát sẽ lẫn thay đổi của vòng trước. Phiên thấy trước khi chấm và tự khai mốc so đúng, nên không lượt nào REJECT. Ba lần
+gặp tính tới hôm nay (11/10, 16/10, 15/12), cả ba đều do phiên đỡ bằng tay.
