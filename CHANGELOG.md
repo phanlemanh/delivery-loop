@@ -88,11 +88,11 @@ chấm và trường run-log `may_chay`. Kho không khai chúng chạy như bả
 `v3.9.0` lên `v3.10.0` cho đợt `dieu-phoi-studio` (Studio và hai máy mini). `crm` và `onehub-quy-hang` không nhận mốc này. Mốc
 chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.10.0`.
 
-**Chiến dịch ghim lại của mốc** (GUIDE §7.1): danh sách rút bằng quan hệ, không chọn tay — vị từ «bằng chứng còn mới»
-(`pr-san-sang.mjs --chi-xet`) đo trên mọi hồ sơ đã ký ở hai điểm, thẻ `v3.9.0` (286 hồ sơ, 34 còn mới — đo trên cây của
-thẻ, bằng lệnh của cây ấy) và nhánh mốc sau commit nâng số `2ddd45a2` (286 hồ sơ, 0 còn mới): **ba mươi tư hồ sơ còn mới ở
-thẻ đều hoá cũ trong cửa sổ** — ba mươi ba hồ sơ của chiến dịch 3.9.0 và chính `release-3-9-0`. Danh sách là đúng ba mươi
-tư hồ sơ ấy (`_acceptance/release-3-10-0/chay.sh`, biến `GHIM`). ‹KẾT CỤC — điền sau làn ghim lại›
+**Không có chiến dịch ghim lại ở mốc này** — chủ kho bỏ nó 19/12 để có thẻ sớm (cửa phủ quyết của Cổng Phạm vi). Danh
+sách đã rút bằng quan hệ — vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) đo ở thẻ `v3.9.0` (286 hồ sơ đã ký, 34 còn
+mới) và ở commit nâng số `2ddd45a2` (0 còn mới): **ba mươi tư hồ sơ** (ba mươi ba của chiến dịch 3.9.0 và chính
+`release-3-9-0`) ở lại «bằng chứng cũ» tới chiến dịch của mốc kế (`_acceptance/release-3-10-0/chay.sh`, biến `GHIM`). Kho tiêu
+thụ không bị ảnh hưởng; PR kit sau chạm một hồ sơ trong danh sách thì ghim lại riêng hồ sơ ấy.
 
 **Năm dòng số của luật (c)**: mẫu số RỖNG — cửa sổ không có vòng nào mang hồ sơ, nên năm dòng không có hàng và không có số
 trung vị nào để so với Mốc G. Ghi riêng, ngoài mẫu số, cho PR đổi vật không qua vòng: #153 mở → gộp **1 g 21** (02:51Z →

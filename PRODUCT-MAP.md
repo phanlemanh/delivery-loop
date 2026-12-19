@@ -30,7 +30,7 @@ flowchart TD
 
 ## Đang làm
 
-- Phát hành kit — Mốc H, mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm trên máy phụ (#153) cùng bản sửa chẩn đoán lệnh chờ bọc lại (#154), cả hai gộp không kèm hồ sơ theo lời chủ kho; chiến dịch ghim lại của mốc; số đặt lúc cắt (`release-3-10-0`)
+- Phát hành kit — Mốc H, mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm trên máy phụ (#153) cùng bản sửa chẩn đoán lệnh chờ bọc lại (#154), cả hai gộp không kèm hồ sơ theo lời chủ kho; số đặt lúc cắt (chủ kho bỏ chiến dịch ghim lại của mốc) (`release-3-10-0`)
 
 ## Đã giao — chờ phiên nghiệm thu
 

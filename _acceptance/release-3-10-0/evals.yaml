@@ -129,15 +129,6 @@ evals:
       `scripts/hop-thu/hinh-dang.mjs`, cả hai mang nhãn chỉ chép khi kho khai `tin_hieu`). Chiều đỏ đo 19/12: trước khi viết
       mục, lệnh thoát 2 «mục «## 3.10.0» của CHANGELOG không có gạch «- **Lớp chép CI:…»».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
-  - id: E7
-    criterion: AC-7
-    executor: script
-    cmd: bash _acceptance/release-3-10-0/chay.sh ghim-lai
-    expected: >
-      Exit 0, mỗi hồ sơ của chiến dịch một dòng «còn mới: <hồ sơ>» và dòng «XANH: <n>/<n> hồ sơ của chiến dịch ghim lại còn
-      mới ở HEAD». Chiều đỏ: trước chiến dịch, hồ sơ của danh sách trả mã 2 ở commit nâng số (đo ở S3, ghi Notes). Danh sách rỗng →
-      thoát 2 «danh sách chiến dịch rỗng» (đo 15/12 trước khi chốt danh sách).
-    evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
     executor: judgment
