@@ -36,6 +36,11 @@ const CHO_KHOA_MS = 15_000;
 // `giu-nhip.mjs` bọc ngoài cho lệnh này, để báo cáo dừng kịp về trước khi lệnh bọc ngoài KILL.
 const CHO_TU_XA_MS = AN_HAN_MS + KIEM_MS + LAN_TRAN_MS + 3_000;
 const DUNG_CAY = fileURLToPath(new URL('./dung-cay.mjs', import.meta.url));
+const HERE = path.dirname(DUNG_CAY);
+// Thư mục scripts của gói dispatch ĐÃ CÀI. Chạy từ bản lõi `loi/` của thư mục đợt thì HERE là đường của máy chính, không
+// có trên máy phụ (HOME khác, không có thư mục đợt); bản lõi ghi nơi nó chép từ ở PHIEN-BAN.json (`tu`) — đường gói đã
+// cài, có mặt trên máy phụ theo `$HOME` của nó. Vắng tệp ấy (chạy thẳng từ gói đã cài hay cây nguồn) thì là HERE.
+export const thuMucGoi = () => docJson(path.join(HERE, 'PHIEN-BAN.json'), null)?.tu ?? HERE;
 const DANH_TINH = { GIT_AUTHOR_NAME: 'may-phu', GIT_AUTHOR_EMAIL: 'may-phu@localhost', GIT_COMMITTER_NAME: 'may-phu', GIT_COMMITTER_EMAIL: 'may-phu@localhost' };
 
 export const tenMayChinh = () => os.hostname().replace(/\.local$/, '');
@@ -208,8 +213,9 @@ const dongHong = (stderr) => String(stderr ?? '').split('\n').filter((l) => l.st
 // Đường của `dung-cay.mjs` trên máy phụ: đường plugin đi theo `$HOME` của máy phụ; đường khác (bản kit chạy từ một bản
 // sao) giữ nguyên. Cả hai phải có mặt trên máy phụ, không thì lượt hỏng trước khi chạy.
 function duongDungCay() {
-  const i = DUNG_CAY.indexOf('/.claude/plugins/');
-  return i === -1 ? nhayCung(DUNG_CAY) : `"$HOME"${nhayCung(DUNG_CAY.slice(i))}`;
+  const p = path.join(thuMucGoi(), 'dung-cay.mjs');
+  const i = p.indexOf('/.claude/plugins/');
+  return i === -1 ? nhayCung(p) : `"$HOME"${nhayCung(p.slice(i))}`;
 }
 
 // ── Soát máy phụ lúc mở và nối lại đợt (hồ sơ soat-may-phu-luc-mo-dot) ─────────────────────────────────────────────────
@@ -237,10 +243,11 @@ export function docKetQuaSoat(stdout) {
   return Object.keys(kq).length ? kq : null;
 }
 
-const banGoiNay = () => docJson(path.join(path.dirname(DUNG_CAY), '..', '.claude-plugin', 'plugin.json'), {})?.version ?? '?';
+const banGoiNay = () => docJson(path.join(thuMucGoi(), '..', '.claude-plugin', 'plugin.json'), {})?.version ?? docJson(path.join(HERE, 'PHIEN-BAN.json'), {})?.phien_ban ?? '?';
 const duongGoiChu = () => {
-  const i = DUNG_CAY.indexOf('/.claude/plugins/');
-  return i === -1 ? DUNG_CAY : `~${DUNG_CAY.slice(i)}`;
+  const p = path.join(thuMucGoi(), 'dung-cay.mjs');
+  const i = p.indexOf('/.claude/plugins/');
+  return i === -1 ? p : `~${p.slice(i)}`;
 };
 
 // null = đợt không khai máy phụ (không gọi ssh). Ngược lại {may, khe, thieu[, ket_noi]}: thieu rỗng = đủ điều kiện.

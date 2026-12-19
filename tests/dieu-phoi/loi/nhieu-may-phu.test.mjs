@@ -361,3 +361,42 @@ test('S4P-7 CLI may-phu.mjs nhận --xuat-xu (và --db) trước --; cờ lạ b
   assert.equal(sai.status, 2);
   assert.match(sai.stderr, /dùng: may-phu\.mjs \[--xuat-xu\] \[--db <lane>:<cổng>\] -- <lệnh nặng>/);
 });
+
+// Ca thật 19/12 01:41Z (đợt studio): may-phu.mjs chạy từ bản lõi `loi/` của thư mục đợt, nên đường `dung-cay.mjs` gửi
+// sang máy phụ là đường tuyệt đối của máy chính (`<đợt>/loi/dung-cay.mjs`) — máy phụ có HOME khác và không có thư mục
+// đợt, lượt hỏng «thiếu … trên máy phụ» kể cả với ghim lại. Bản lõi ghi nơi nó chép từ ở PHIEN-BAN.json (`tu`, đường gói
+// đã cài): đường gửi đi phải là đường ấy theo `$HOME` của máy phụ.
+const chepLoi = (tu) => {
+  const loi = path.join(tam('nmp-dot-loi-'), 'loi');
+  fs.mkdirSync(loi);
+  for (const f of fs.readdirSync(path.join(GOI, 'scripts')).filter((x) => x.endsWith('.mjs'))) fs.copyFileSync(path.join(GOI, 'scripts', f), path.join(loi, f));
+  if (tu) ghiJ(path.join(loi, 'PHIEN-BAN.json'), { phien_ban: '3.9.0', tu });
+  return loi;
+};
+const TU_GOI = '/Users/khac/.claude/plugins/cache/delivery-loop/dispatch/3.9.0/scripts';
+const DUNG_CAY_XA = `"$HOME"'/.claude/plugins/cache/delivery-loop/dispatch/3.9.0/scripts/dung-cay.mjs'`;
+
+test('MPL-1 may-phu.mjs chạy từ bản lõi loi/: soát và lượt thật gửi đường dung-cay.mjs của gói đã cài theo $HOME máy phụ, không gửi đường loi/ của máy chính', async () => {
+  const loi = chepLoi(TU_GOI);
+  const mpLoi = await import(path.join(loi, 'may-phu.mjs'));
+  const soat = mpLoi.kichBanSoat({ kho: '/Users/x/dev/kho' });
+  assert.ok(soat.includes(`if [ -e ${DUNG_CAY_XA} ]`), soat);
+  assert.equal(soat.includes(loi), false, 'soát không mang đường loi/ của máy chính');
+  assert.match(mpLoi.cauSoat({ may: 'Mini', kho: '/k', thieu: ['ban-goi'] }), /thiếu bản gói dieu-phoi 3\.9\.0 ở ~\/\.claude\/plugins\/cache\/delivery-loop\/dispatch\/3\.9\.0\/scripts\/dung-cay\.mjs/);
+  // Lượt thật: kịch bản ssh gửi đi (máy phụ giả không tới — chỉ đọc kịch bản).
+  const c = canh();
+  const kb = [];
+  const io = { ...ioGia(c), ssh: (may, k) => (kb.push(k), { status: 255 }) };
+  await mpLoi.chayLenhNang({ cwd: c.w1, lenh: ['node', 'chay.mjs'], io, nowMs: () => NOW, choKhoaChinh: async () => false });
+  assert.equal(kb.length, 1);
+  assert.ok(kb[0].includes(DUNG_CAY_XA), kb[0]);
+  assert.equal(kb[0].includes(loi), false, 'lượt không mang đường loi/ của máy chính');
+});
+
+test('MPL-2 đối chứng: chạy từ gói đã cài (cây nguồn) hay loi/ không có PHIEN-BAN.json thì đường giữ như cũ', async () => {
+  const goc = await import('../../../plugins/dispatch/scripts/may-phu.mjs');
+  assert.ok(goc.kichBanSoat({ kho: '/k' }).includes(`'${path.join(GOI, 'scripts', 'dung-cay.mjs')}'`));
+  const loi = chepLoi(null);
+  const mpLoi = await import(path.join(loi, 'may-phu.mjs'));
+  assert.ok(mpLoi.kichBanSoat({ kho: '/k' }).includes(`'${path.join(loi, 'dung-cay.mjs')}'`));
+});
