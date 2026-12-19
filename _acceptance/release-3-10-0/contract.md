@@ -5,7 +5,7 @@ slug: release-3-10-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by:
 approved_at:
 veto_state: mo
@@ -162,3 +162,11 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.10.0` gắn vào commit g
 - Ngoài-9 (máy định tuyến 2026-12-19, đề xuất S4 known-limits): Nếu gói được nâng hoặc dọn đi giữa chừng, lượt chấm ở máy phụ sẽ đỏ vì thiếu tệp, giống như vật hỏng. Người dùng có thể bị một lượt từ chối oan. — `plugins/feature-loop/scripts/s4-args.mjs`
 - Ngoài-10 (máy định tuyến 2026-12-19, đề xuất S4 known-limits): Một ca kiểm tự tính kết quả mong đợi từ chính thứ nó đang đo, nên nếu thứ đó hỏng thì ca vẫn có thể báo xanh. Người dùng có thể tin vào một màu xanh chưa từng thử chiều đỏ. — `tests/workflows/luoi-sau-chu-ky-chan-oan.test.mjs`
 - Ngoài-11 (máy định tuyến 2026-12-19, đề xuất S4 known-limits): Ca kiểm nối hai phần của tính năng máy phụ dùng dữ liệu viết tay, nên nếu một phần đổi tên khoá mà phần kia không đổi theo thì ca vẫn xanh. Tính năng có thể hỏng mà không ai biết. — `tests/workflows/may-phu-s4.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-19:
+  - Ngoài-2: Dòng mô tả cho phép kiểm bộ test của gói Điều phối nói có hai tệp ca mới trong khi thực tế là một tệp mới và một tệp sửa. Bản phát hành người dùng nhận không bị ảnh hưởng, chỉ người đọc hồ sơ có thể đếm nhầm.
+  - Ngoài-4: Sổ chính sách chưa nói rằng bằng chứng của lượt chấm có thể được đo trên máy khác. Người đọc sổ để quyết chính sách sẽ không thấy đánh đổi này.
+  - Ngoài-5: Trong một trường hợp hiếm, lượt chấm và lượt ghim lại có thể chạy trong hai môi trường khác nhau nên một bên xanh còn bên kia đỏ. Người dùng có thể thấy kết quả không nhất quán giữa hai lần.
+  - Ngoài-8: Nếu chủ kho khai danh sách tệp chủ hồ sơ bằng một giá trị đơn thay vì danh sách, khai báo bị bỏ qua mà không báo gì. Tệp chủ kho định loại ra vẫn bị tính là vật được chấm.
+  - Ngoài-9: Nếu gói được nâng hoặc dọn đi giữa chừng, lượt chấm ở máy phụ sẽ đỏ vì thiếu tệp, giống như vật hỏng. Người dùng có thể bị một lượt từ chối oan.
+  - Ngoài-10: Một ca kiểm tự tính kết quả mong đợi từ chính thứ nó đang đo, nên nếu thứ đó hỏng thì ca vẫn có thể báo xanh. Người dùng có thể tin vào một màu xanh chưa từng thử chiều đỏ.
+  - Ngoài-11: Ca kiểm nối hai phần của tính năng máy phụ dùng dữ liệu viết tay, nên nếu một phần đổi tên khoá mà phần kia không đổi theo thì ca vẫn xanh. Tính năng có thể hỏng mà không ai biết.
