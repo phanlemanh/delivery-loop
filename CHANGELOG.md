@@ -11,7 +11,22 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
-## Chưa phát hành
+## 3.10.0 — 19/12/2026
+
+Mốc H: mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm chạy ở máy phụ (#153), cùng bản sửa chẩn đoán
+lệnh chờ bọc lại (#154) — cả hai sinh từ đợt `dieu-phoi-studio` của onehub-inventory. **Cửa sổ không có hồ sơ được ký** sau
+thẻ `v3.9.0` — tập đối chiếu bằng `_acceptance/release-3-10-0/chay.sh cua-so` (AC-3 của hồ sơ mốc) là tập rỗng. Ba PR: #152
+chỉ là tài liệu (năm hạt giống gặp ở mốc 3.9.0); **#153 và #154 đổi vật mà không kèm hồ sơ** — ca kiểm viết trước (đỏ rồi
+xanh trong lịch sử nhánh), CI xanh, chủ kho cho gộp theo lời («gộp và nâng ngay» cho #153, «Cho gộp #154 cùng bản phát
+hành», 19/12), nhưng không hợp đồng, không lượt chấm, không chữ ký Cổng Bằng chứng cho hai vật ấy. Mốc không chấm lời hứa
+của chúng theo tiêu chí; lượt chấm của mốc chỉ chạy lại bộ test của kho, thêm bộ test gói Điều phối tại máy. Năm gói
+`acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` cùng lên `3.10.0` (`dispatch`, `feature-loop`,
+`acceptance-gate` đổi vật; `roadmap`, `knowledge` chỉ đổi số — AC-5); `diagram-design` giữ `3.0.0` (AC-4). Cửa sổ thêm bảy
+hạt giống (sổ, chưa là ô). Thẻ `v3.10.0` gắn vào commit gộp của PR mốc.
+
+**Vì sao 3.10.0** (minor, máy quyết theo nếp — Cổng Phạm vi đi làn V, cửa phủ quyết mở): theo nếp «minor cho bề mặt mới»,
+cửa sổ thêm dạng danh sách của `may_phu`, khoá con `loai`, cờ `--xuat-xu` của `may-phu.mjs`, khoá args `mayPhuS4` của lượt
+chấm và trường run-log `may_chay`. Kho không khai chúng chạy như bản trước. Không gỡ bề mặt nào; không đổi khuôn hồ sơ.
 
 ### Nhiều máy phụ, và bộ suite của lượt chấm trên máy phụ (hạt giống `2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu`)
 
@@ -24,15 +39,88 @@
   cũ (khe, lệnh chờ, sổ đo); lượt chấm không có `mayPhuS4` cho lời gọi tác tử và run-log trùng từng byte bản trước.
 - **Làm gì khi update:** không gì. Muốn dùng: đổi `may_phu` thành danh sách, thêm `"loai": ["ghim-lai", "duong-nen",
   "s4"]` cho máy muốn nhận lượt chấm (cài cùng bản kit trên máy ấy, và dựng ở đó thứ bộ suite cần mà git không theo dõi,
-  như `.env.local`, qua `lenh_chuan_bi`), rồi chép hai dòng mới của LUAT mẫu vào LUAT của đợt.
+  như `.env.local`, qua `lenh_chuan_bi`), rồi chép phần mới của LUAT mẫu vào LUAT của đợt (một câu về khe `phu`, `phu-2`…
+  và một mục «Lượt chấm ở máy phụ»).
 
 ### Lệnh bọc máy phụ chạy từ bản lõi của đợt gửi đúng đường gói (sửa lỗi gặp ở đợt studio 19/12)
 
 - **Đổi gì:** `may-phu.mjs` chạy từ `<đợt>/loi/` từng gửi sang máy phụ đường `dung-cay.mjs` của máy chính, nên mọi lượt
   trên khe phụ hỏng «thiếu …/loi/dung-cay.mjs trên máy phụ» và chạy lại ở máy chính. Nay đường lấy từ
-  `loi/PHIEN-BAN.json` (gói đã cài), theo `$HOME` của máy phụ. Soát máy phụ lúc mở đợt đọc cùng đường.
+  `loi/PHIEN-BAN.json` (gói đã cài), theo `$HOME` của máy phụ. Soát máy phụ lúc mở đợt đọc cùng đường (`kichBanSoat` gọi
+  cùng `thuMucGoi`).
 - **Ai bị ảnh hưởng:** đợt có `may_phu` mà lượt ghim lại / đường nền gọi lệnh bọc từ `loi/`.
 - **Làm gì khi update:** không gì; mở lại đợt (hay nối lại) để bản lõi mới vào `loi/`.
+
+### Chẩn đoán nhận lệnh chờ bọc trong `bash -c` (sửa lỗi gặp ở đợt studio 19/12, hạt giống `2026-12-19-hat-giong-lenh-cho-boc-lai-bi-bao-giang-lai`)
+
+- **Đổi gì:** thợ hay bọc lệnh chờ của `xin` trong `giu-nhip.mjs -- bash -c '…'` và viết lại bộ lọc jq bằng nháy kép đã
+  thoát; jq vẫn chờ đúng, nhưng dòng lệnh của tiến trình mang `.phien==\"<dãy>\"` nên chẩn đoán báo dãy mất nhịp và mời
+  «giăng lại lệnh chờ» dù dãy đang chờ (dãy U, trước đó L và A). Nay chẩn đoán bỏ `\` khỏi dòng lệnh trước khi so; lệnh chờ
+  `xin` in không đổi một byte.
+- **Ai bị ảnh hưởng:** đợt Điều phối mà thợ bọc lại lệnh chờ. Đợt chạy lệnh chờ nguyên văn thấy y như cũ.
+- **Làm gì khi update:** không gì; mở lại đợt (hay nối lại) để bản lõi mới vào `loi/`.
+- **Giới hạn đã khai:** chẩn đoán vẫn nhận lệnh chờ bằng chữ trên dòng lệnh — đây là hình dạng thứ hai của cùng lớp lỗi
+  (lần đầu: Ngoài-1 của hạt giống 09/12). Nghiệm đúng tầng (lệnh chờ tự ghi dấu sống) mở khi gặp hình dạng thứ ba.
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.10.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ
+  `v3.10.0` rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.10.0 --root <bản clone kit đã git
+  fetch --tags>` — `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Đợt Điều phối đang chạy: nâng gói trên MỌI máy của đợt (máy chính và
+  từng máy phụ) trong một cửa giữa hai lượt chấm, rồi mở lại đợt hay nối lại để bản lõi mới vào `<đợt>/loi/` — máy phụ
+  chạy `dung-cay.mjs` từ gói đã cài của chính nó, nên lệch số giữa hai máy là lệch hành vi.
+- **Lớp chép CI: chép lại hai tệp, chỉ khi kho khai `tin_hieu`** — `scripts/hop-thu/cau-hinh.mjs`, `scripts/hop-thu/hinh-dang.mjs`
+  (bản sao từng byte của tệp gói Điều phối; hằng `CAC_KHE_PHU` dời về `cau-hinh.mjs`). Các tệp còn lại của khối
+  INIT-CI-COPY-LIST không đổi từ `v3.9.0`, không có tệp mới. Kho không khai `tin_hieu` bỏ qua hai tệp này.
+- **Hành vi khi không khai gì:** không đổi — đợt khai `may_phu` một object không `loai` giữ khe, lệnh chờ và sổ đo; lượt
+  chấm không có `mayPhuS4` cho lời gọi tác tử và run-log trùng từng byte bản trước.
+- **Khoá mới và cái giá khi bật:** `may_phu` dạng danh sách — mỗi máy một khe và một khoá máy, máy chết bị bỏ qua riêng; giá là
+  phải cài cùng bản kit trên mọi máy. `loai: [..., "s4"]` — bộ suite của lượt chấm chạy ở máy phụ, khoá `s4` máy chính để
+  trống cho lượt thứ hai; giá: (i) suite cần lane cơ sở dữ liệu không chạy được ở máy phụ (máy phụ không tự dựng lane; đo
+  trên 109 lượt chấm của onehub-inventory, ba lệnh suite không cần lane, chiếm 86,8 % thời gian chấm); (ii) hai lượt chấm
+  đồng thời chạy eval trên cùng lane của máy chính (47 lệnh eval trên 7 lane ở onehub-inventory) — chưa có răng, ngưỡng mở
+  là một lượt đỏ vì va lane; (iii) thứ git không theo dõi mà suite cần (vd `.env.local`) phải dựng ở máy phụ qua
+  `lenh_chuan_bi`. Chép phần mới của LUAT mẫu (khe nhiều máy phụ, lượt chấm ở máy phụ) vào LUAT của đợt.
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.10.0` (KC1).
+Đối chiếu tập hồ sơ của mốc sau bằng `_acceptance/release-3-10-0/chay.sh cua-so <mốc-trước>`. Khi HEAD đã chứa thẻ
+`v3.10.0`, bốn nhóm `cua-so`, `dd-giu`, `goi-doi`, `lop-chep` của hồ sơ mốc đo tới thẻ, không tới HEAD.
+
+**Kho nhận** (theo lời chủ kho ở phiên G 19/12 — Cổng Phạm vi đi làn V, cửa phủ quyết mở): `onehub-inventory`, nâng từ
+`v3.9.0` lên `v3.10.0` cho đợt `dieu-phoi-studio` (Studio và hai máy mini). `crm` và `onehub-quy-hang` không nhận mốc này. Mốc
+chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.10.0`.
+
+**Không có chiến dịch ghim lại ở mốc này** — chủ kho bỏ nó 19/12 để có thẻ sớm (cửa phủ quyết của Cổng Phạm vi). Danh
+sách đã rút bằng quan hệ — vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) đo ở thẻ `v3.9.0` (286 hồ sơ đã ký, 34 còn
+mới) và ở commit nâng số `2ddd45a2` (0 còn mới): **ba mươi tư hồ sơ** (ba mươi ba của chiến dịch 3.9.0 và chính
+`release-3-9-0`) ở lại «bằng chứng cũ» tới chiến dịch của mốc kế (`_acceptance/release-3-10-0/chay.sh`, biến `GHIM`). Kho tiêu
+thụ không bị ảnh hưởng; PR kit sau chạm một hồ sơ trong danh sách thì ghim lại riêng hồ sơ ấy.
+
+**Năm dòng số của luật (c)**: mẫu số RỖNG — cửa sổ không có vòng nào mang hồ sơ, nên năm dòng không có hàng và không có số
+trung vị nào để so với Mốc G. Ghi riêng, ngoài mẫu số, cho PR đổi vật không qua vòng: #153 mở → gộp **1 g 21** (02:51Z →
+04:12Z, 19/12, đọc từ `gh pr view 153`); #154 mở → gộp **0 g 48** (04:12Z → 05:00Z, `gh pr view 154`); mỗi PR 0 lượt chấm, 0 chữ ký; lượt gọi người là lời giao
+và hai câu cho gộp ở phiên G — **đếm tay, chưa xác nhận** từ phiên chat; token và phút máy của hai PR không đo (không có
+`usage-report.md`). **Ký chưa
+gộp: 0.**
+
+**Khoá đã phát hành: k/N kho bật** (N = 3 kho tiêu thụ trên máy, nhánh chính 19/12): `may_phu` dạng danh sách và `loai` 0/3 —
+mười lăm `dieu-phoi.config.json` đã commit (Inventory 3, crm 8, Quỹ hàng 4), chỉ `dot-studio` của Inventory khai `may_phu`,
+ở dạng object một máy không `loai`. Thẻ kit đang ghim: Inventory `v3.9.0` · Quỹ hàng `v3.0.0` · crm không có biến `KIT_TAG`
+trên CI.
+
+**Điều kiện tin cậy:**
+- **(i)** Đường phán quyết KHÔNG đổi thành phần: `acceptance-verify.js` chỉ thêm lớp bọc lệnh suite qua máy phụ khi args mang
+  `mayPhuS4` và trường `may_chay`; thứ tự tìm lỗi → phản bác → REJECT giữ nguyên. Răng: ca kiểm của #153 (`may-phu-s4.test.mjs`)
+  ghim lời gọi tác tử và run-log trùng từng byte khi không có `mayPhuS4` — chiều im; chiều đỏ là ca bọc khi có.
+- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được — cửa sổ không có lượt chấm nào.
+
+**Dự báo năm dòng cho thay đổi của mốc này** (đợt bật `loai: s4` trên máy phụ): dòng 1 — nửa ký → gộp ↓ (khoá `s4` máy chính
+rảnh cho lượt thứ hai, bớt xếp hàng) · dòng 2 = · dòng 3 ↑ có thể (thêm một lớp hạ tầng: ssh, máy phụ chết — kit rơi về máy
+chính) · dòng 4 = · dòng 5 ↓ ở đường găng của máy chính (đo: phần dời sang máy phụ là 86,8 % thời gian chấm ở Inventory).
+Đợt không bật: cả năm dòng =.
+
+**Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`, đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
+--root .` (19/12). N không tăng so mốc 3.9.0 — dòng vô hiệu cho cửa sổ này, cấm đọc thành «0 sự cố».
 
 ## 3.9.0 — 15/12/2026
 

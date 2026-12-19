@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>182 việc"]
+  GB --> DG["Đã giao<br/>183 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>97 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
@@ -276,6 +276,7 @@ flowchart TD
 - Phát hành kit 3.0.0 — mốc «Chuyển nhà»: kho delivery-loop thành nguồn, sáu plugin ở plugins/<tên>/ với tên mới, kho cũ đóng băng ở 2.39.0; kho chờ nhận onehub-quy-hang (`release-3-0-0`)
 - Phát hành kit 3.1.0 — mốc «Trợ lý quyết định»: mang bốn hồ sơ được ký sau 3.0.0 (lời gộp trong câu ký, ba tệp chung thôi chặn gộp, mặc-ký có phủ quyết, chuyến gộp); kho chờ nhận onehub-inventory (`release-3-1-0`)
 - Phát hành kit 3.1.1 — bản vá mang «chữ ký giữ chỗ không còn qua vế chữ ký của lệnh gộp theo lời» (PR (`release-3-1-1`)
+- Phát hành kit — Mốc H, mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm trên máy phụ (#153) cùng bản sửa chẩn đoán lệnh chờ bọc lại (#154), cả hai gộp không kèm hồ sơ theo lời chủ kho; số đặt lúc cắt (chủ kho bỏ chiến dịch ghim lại của mốc) (`release-3-10-0`)
 - Phát hành kit 3.2.0 — Mốc A, mang sáu hồ sơ được ký sau thẻ v3.1.1 (đặc tả UX đọc sổ màn, đối soát bàn giao, nâng repo-setup, bằng chứng cũ theo đầu vào, giám sát đọc bản uỷ quyền, đổi tên bản uỷ quyền) tới kho tiêu thụ; chiến dịch ghim lại của mốc; kho chờ nhận onehub-inventory (`release-3-2-0`)
 - Phát hành kit 3.3.0 — mốc gom, mang hai hồ sơ được ký sau thẻ v3.2.0 (vòng vá va-loi-dot-nen và vòng gốc xanh-phai-duoc-chung) tới kho tiêu thụ; chiến dịch ghim lại của mốc; kho chờ nhận onehub-inventory (`release-3-3-0`)
 - Phát hành kit 3.4.0 — Mốc B, mang bốn hồ sơ được ký sau thẻ v3.3.0 của đợt moc-b-2911 (AN1 ảnh ui-check trên thẻ ký, DP9 vá điều phối sau đợt nen, V2a sổ khoá một nguồn, DL5 sổ giới hạn có ngưỡng) tới kho tiêu thụ; chiến dịch ghim lại của mốc; kho chờ nhận onehub-inventory (`release-3-4-0`)

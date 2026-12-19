@@ -289,6 +289,14 @@
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": []
+    },
+    {
+      "ten": "Mốc H — 3.10.0: nhiều máy phụ và bộ suite của lượt chấm chạy ở máy phụ (#153); kho nhận: onehub-inventory, đợt dieu-phoi-studio (chủ kho «gộp và nâng ngay», phiên G 19/12)",
+      "ngay": "2026-12-19",
+      "ly_do": "Mục thêm 19/12 ở S3 của vòng release-3-10-0. Cửa sổ không có hồ sơ được ký: #152 chỉ tài liệu, #153 đổi vật mà không kèm hồ sơ — chủ kho gộp theo lời; danh sách hàng để rỗng (tiền lệ mục 2.32.1), không dựng hàng giả. Mốc G đã được onehub-inventory nhận (KIT_TAG v3.9.0), nên #153 là vòng meta duy nhất của cửa sổ theo luật chiều rộng (b). Số 3.10.0 máy quyết theo nếp «minor cho bề mặt mới»; Cổng Phạm vi đi làn V, cửa phủ quyết mở.",
+      "loai": "phat-hanh",
+      "ai": "Owner",
+      "hang": []
     }
   ],
   "hang": [
