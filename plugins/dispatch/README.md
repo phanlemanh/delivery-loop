@@ -384,6 +384,9 @@ dòng ấy). Ở chế độ này lệnh bọc KHÔNG áp `_acceptance/` của m
 viết); tạo phẩm `.acceptance-runs/<slug>/` vẫn về. Máy phụ hỏng giữa lượt: khe nhả, đơn xếp lại `khong_phu`, lệnh bọc
 chờ khoá `s4` của máy chính rồi chạy bộ suite ở đây — dòng xuất xứ nói `chinh`. Args và lệnh đều do kit sinh, nên lượt
 chấm trên máy phụ là đường chính thức, không phải lượt chạy tay phải chấm lại.
+Bộ suite chạy qua `sh -c` không mang `--db`: lệnh suite cần lane DB thì chưa chạy được ở máy phụ — để `s4` khỏi `loai`
+của máy ấy. Lệnh eval (kể cả lệnh dùng lane) luôn ở máy chính, nên hai lượt chấm cùng lúc có thể chạy eval trên cùng một
+lane: kit chưa chia lane cho lượt chấm.
 
 **Dừng lượt nặng và lane DB** (`scripts/dung-cay.mjs`, bài học 09/12 trên máy phụ: `ci-db.sh` và worker vitest không
 thoát khi nhận TERM, giữ lane Postgres sau khi lượt dừng). `giu-nhip.mjs`, `ve-sinh-ghim.mjs` và `may-phu.mjs` chạy lệnh

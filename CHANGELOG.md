@@ -26,6 +26,14 @@
   "s4"]` cho máy muốn nhận lượt chấm (cài cùng bản kit trên máy ấy, và dựng ở đó thứ bộ suite cần mà git không theo dõi,
   như `.env.local`, qua `lenh_chuan_bi`), rồi chép hai dòng mới của LUAT mẫu vào LUAT của đợt.
 
+### Lệnh bọc máy phụ chạy từ bản lõi của đợt gửi đúng đường gói (sửa lỗi gặp ở đợt studio 19/12)
+
+- **Đổi gì:** `may-phu.mjs` chạy từ `<đợt>/loi/` từng gửi sang máy phụ đường `dung-cay.mjs` của máy chính, nên mọi lượt
+  trên khe phụ hỏng «thiếu …/loi/dung-cay.mjs trên máy phụ» và chạy lại ở máy chính. Nay đường lấy từ
+  `loi/PHIEN-BAN.json` (gói đã cài), theo `$HOME` của máy phụ. Soát máy phụ lúc mở đợt đọc cùng đường.
+- **Ai bị ảnh hưởng:** đợt có `may_phu` mà lượt ghim lại / đường nền gọi lệnh bọc từ `loi/`.
+- **Làm gì khi update:** không gì; mở lại đợt (hay nối lại) để bản lõi mới vào `loi/`.
+
 ## 3.9.0 — 15/12/2026
 
 Mốc G: bốn vòng sửa kit của Cổng Đáng 14/12, mỗi vòng neo vào một ca thật của Inventory, đã gộp vào nhánh chính sau thẻ

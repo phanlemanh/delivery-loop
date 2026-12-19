@@ -21,12 +21,18 @@ ba tên khe mới, cờ `--xuat-xu` của `may-phu.mjs`, khoá `mayPhuS4` của 
   rảnh 13 giờ là ngưỡng ấy.
 - Hạt giống `2026-12-14-hat-giong-do-cho-ton-cua-lan-va-ba-khe-may-phu` mục C: «một máy phụ thứ hai vào cụm» mở lại
   việc mở rộng `may_phu`; chủ kho quyết 14/12 hướng là mở rộng `may_phu`, không dựng cụm riêng.
+- **Phần dời sang máy phụ là phần lớn của lượt chấm.** Đo trên 109 lượt S4 của onehub-inventory có `usage-report.md`
+  sửa từ 08/12 tới 19/12 (cột giây của tác tử `machine:` từng lệnh): ba lệnh suite (`make check`, `npm run build`,
+  `DATABASE_URL= make e2e`) chiếm **86,8 %** tổng thời gian của các lượt (3 314 trên 3 816 phút); trên 104 lượt có chạy
+  suite, trung vị **91,8 %** — 33,2 trên 36,9 phút. Ba lệnh ấy **không cần lane DB**: `make e2e` chạy với
+  `DATABASE_URL` trống như CI. Lệnh dùng lane DB đều là lệnh eval (82 trong 109 lượt có ít nhất một), và lệnh eval ở
+  lại máy chính.
 
 ## 2. Hình dạng
 
 **(b) Nhiều máy phụ.**
 - `may_phu` nhận object như cũ HOẶC danh sách 1–4 object cùng khoá, cộng `loai` tuỳ chọn. Máy thứ i giữ khe
-  `phu`, `phu-2`, `phu-3`, `phu-4` (`CAC_KHE_PHU` ở `lich.mjs` — một nguồn cho bộ kiểm cấu hình, bộ phát lịch, hook, `tho`).
+  `phu`, `phu-2`, `phu-3`, `phu-4` (`CAC_KHE_PHU` ở `cau-hinh.mjs`, `lich.mjs` xuất lại — một nguồn cho bộ kiểm cấu hình, bộ phát lịch, hook, `tho`).
   `ten` phải khác nhau (khoá máy đặt theo tên).
 - Bộ phát lịch cấp đơn vào khe phụ rảnh đầu tiên nhận loại ấy; mỗi khe giữ khoá máy của máy nó và nhả riêng. Chủ khoá
   của mọi khe phụ mang `khe: "phu"` (LOẠI khe) để sổ đo phân máy chính / máy phụ như trước; tên khoá ở `tai_nguyen` của
@@ -61,8 +67,19 @@ ba tên khe mới, cờ `--xuat-xu` của `may-phu.mjs`, khoá `mayPhuS4` của 
   Ngưỡng dựng soát: ≥1 lượt chấm trên máy phụ đỏ vì môi trường mà máy chính xanh.
 - **Lệnh suite mang đường tuyệt đối của worktree máy chính trong một đối số** bị `dichLenh` từ chối (lượt về máy chính,
   không đánh dấu máy chết). Đường tương đối đi qua.
-- **Lane DB và lượt chấm trên máy phụ** chưa nối: bộ suite chạy qua `sh -c` không mang `--db`. Kho dùng `lan_db` cho e2e
-  nên để `s4` khỏi `loai` tới khi nối.
+- **Bộ suite cần lane DB thì chưa chạy được ở máy phụ:** lệnh bọc chạy bộ suite qua `sh -c`, không mang `--db`, nên máy
+  phụ không tự dựng lane. Ở onehub-inventory điều này không chặn — ba lệnh suite không cần lane (§1); lệnh eval dùng lane
+  ở lại máy chính như cũ. Kho có lệnh suite cần lane thì để `s4` khỏi `loai`. Ngưỡng nối `--db` cho bộ suite: kho đầu
+  tiên khai `s4` trên máy phụ mà bộ suite cần lane.
+- **Hai lượt chấm song song trên máy chính có thể dùng chung một lane DB.** Khoá `s4` từng xếp hàng mọi lượt chấm, nên
+  lệnh eval của hai lượt không bao giờ chạy cùng lúc. Có khe phụ nhận `s4` thì hai lượt cùng chạy, và lệnh eval của cả
+  hai đều ở máy chính. Ở onehub-inventory, 47 lệnh eval dùng 7 lane (lane `r` có 11 lệnh, 7 lệnh ghim cứng lane); kit
+  không chia lane cho lượt chấm. Ngưỡng dựng phần chia lane: ≥1 lượt chấm đỏ vì hai lượt chạy cùng một lane.
+- **Đã sửa trong PR này — lệnh bọc chạy từ bản lõi `loi/`** (ca thật 19/12 01:41Z ở đợt studio, kit 3.9.0): `may-phu.mjs`
+  gửi sang máy phụ đường `dung-cay.mjs` cạnh chính nó. Chạy từ `<đợt>/loi/` thì đó là đường của máy chính, không có
+  trên máy phụ (HOME khác, không có thư mục đợt), nên mọi lượt trên khe phụ hỏng «thiếu …/loi/dung-cay.mjs trên máy
+  phụ» và về máy chính — kể cả ghim lại. Nay đường lấy từ `loi/PHIEN-BAN.json` (`tu`, nơi bản lõi được chép từ — gói
+  đã cài), theo `$HOME` của máy phụ; một hàm `thuMucGoi` cho cả `may-phu.mjs` và `tho.mjs` (ca MPL-1, MPL-2).
 - **Lượt chấm ở máy chính và bộ suite ở máy phụ cùng đọc một commit** nhờ lệnh bọc đẩy đúng sha (cộng tệp chưa commit)
   — cùng bất biến với lượt ghim.
 - **Bên viết/bên đọc của dòng xuất xứ** neo bằng ca round-trip MP-3: khung suite rút từ lời gọi tác tử, chạy bằng bash
