@@ -359,6 +359,32 @@ chạy thẳng. Máy phụ không tới, đẩy hỏng, thiếu bản kit hay `l
 bộ nhớ của máy chính. Máy phụ cần: `git`, bản clone của kho ở `kho`, cùng bản kit đã cài ở `~/.claude/plugins/` như
 máy chính, và công cụ của kho trong `zsh -l` (không cần `gh` hay keychain).
 
+**Nhiều máy phụ và lượt chấm trên máy phụ** (hạt giống `docs/plans/2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu.md`).
+`may_phu` nhận thêm một DANH SÁCH 1–4 máy, cùng khoá như trên cộng `loai` (tuỳ chọn):
+
+```json
+"may_phu": [
+  { "ten": "Mini M6",    "ssh": "mini",  "kho": "/Users/<người>/dev/<kho>", "loai": ["ghim-lai", "duong-nen", "s4"] },
+  { "ten": "Mini M6-01", "ssh": "m6-01", "kho": "/Users/<người>/dev/<kho>" }
+]
+```
+
+Máy thứ i giữ khe `phu`, `phu-2`, `phu-3`, `phu-4` theo thứ tự khai (khoá `khoa/<khe>` của đợt + khoá máy
+`~/.claude/dieu-phoi/may/phu-<tên>` theo TÊN máy); `ten` không được trùng. Bộ phát lịch cấp đơn cho khe phụ rảnh đầu tiên
+nhận loại ấy; máy chết bị đánh dấu riêng (`may-phu.json` cho khe `phu`, `may-<khe>.json` cho khe khác) và chỉ máy ấy bị
+bỏ qua. Một object như cũ vẫn nhận nguyên, là khe `phu`. `loai` vắng = `["ghim-lai", "duong-nen"]` như trước.
+
+`loai` có `s4` (bật theo lựa chọn, từng máy): đơn chấm của một dãy có thể được cấp vào khe phụ ấy thay vì khoá `s4` của
+máy chính (không khi giảm tải). Lượt chấm vẫn chạy ở phiên của dãy trên máy chính — tác tử, giám khảo, soi giao diện —
+và hook cho Workflow chấm và `s4-args` chạy khi dãy giữ khe phụ cho đơn `s4`. Chỉ phần NẶNG đi máy phụ: `tho --json` báo
+`khe_s4 {khe, may, may_phu_mjs}`, `s4-args` sinh `args.mayPhuS4`, và lượt chấm tự bọc bộ suite (cùng lệnh chạy-riêng)
+qua `may-phu.mjs --xuat-xu` của gói đã cài. Lệnh eval song song ở lại máy chính. Lệnh bọc in dòng stderr cuối
+`may-phu-xuat-xu: <máy> <khe>`; lượt chấm ghi nó vào trường `may_chay` của dòng run-log (`{khong_ro: true}` khi vắng
+dòng ấy). Ở chế độ này lệnh bọc KHÔNG áp `_acceptance/` của máy phụ về (run-log và báo cáo do lượt chấm ở máy chính
+viết); tạo phẩm `.acceptance-runs/<slug>/` vẫn về. Máy phụ hỏng giữa lượt: khe nhả, đơn xếp lại `khong_phu`, lệnh bọc
+chờ khoá `s4` của máy chính rồi chạy bộ suite ở đây — dòng xuất xứ nói `chinh`. Args và lệnh đều do kit sinh, nên lượt
+chấm trên máy phụ là đường chính thức, không phải lượt chạy tay phải chấm lại.
+
 **Dừng lượt nặng và lane DB** (`scripts/dung-cay.mjs`, bài học 09/12 trên máy phụ: `ci-db.sh` và worker vitest không
 thoát khi nhận TERM, giữ lane Postgres sau khi lượt dừng). `giu-nhip.mjs`, `ve-sinh-ghim.mjs` và `may-phu.mjs` chạy lệnh
 nặng dưới cùng một bộ dừng: lượt bị dừng thì TERM **cả cây** (cây được quét suốt lượt, nên worker mồ côi vẫn trong danh
