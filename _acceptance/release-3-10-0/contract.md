@@ -1,6 +1,6 @@
 ---
 schema_version: 1
-feature: Phát hành kit — Mốc H, mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm trên máy phụ (#153, gộp không kèm hồ sơ theo lời chủ kho); chiến dịch ghim lại của mốc; số đặt lúc cắt
+feature: Phát hành kit — Mốc H, mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm trên máy phụ (#153) cùng bản sửa chẩn đoán lệnh chờ bọc lại (#154), cả hai gộp không kèm hồ sơ theo lời chủ kho; chiến dịch ghim lại của mốc; số đặt lúc cắt
 slug: release-3-10-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
@@ -24,22 +24,23 @@ chạy một mình, không mở đợt Điều phối trong kho kit.
 **Nền:** gốc vòng `ad010df7` (đỉnh nhánh chính, gộp PR #153, 19/12). Thẻ trước `v3.9.0` = `ed50752f` (commit gộp PR #150).
 Mốc G đã được kho nhận: nhánh chính onehub-inventory ghim `KIT_TAG: v3.9.0` (đo 19/12).
 
-**Cửa sổ này có gì** — suy từ kho bằng quan hệ (AC-3), không chép tay. **Không hồ sơ nào được ký** sau thẻ `v3.9.0`. Hai PR:
+**Cửa sổ này có gì** — suy từ kho bằng quan hệ (AC-3), không chép tay. **Không hồ sơ nào được ký** sau thẻ `v3.9.0`. Ba PR:
 
 | PR | Loại | Hồ sơ |
 |---|---|---|
 | #152 «năm lỗ của kit gặp ở mốc 3.9.0» (16/12) | chỉ tài liệu — năm hạt giống | không cần |
 | #153 «nhiều máy phụ, và bộ suite của lượt chấm chạy ở máy phụ» (19/12) | **đổi vật** — gói `dispatch`, `feature-loop` (`s4-args.mjs`, `acceptance-verify.js`), hai tệp `hop-thu` của `acceptance-gate` | **không có** — một hạt giống, gộp theo lời chủ kho |
+| #154 «chẩn đoán nhận lệnh chờ bọc trong bash -c với nháy kép đã thoát» (19/12) | **đổi vật** — `plugins/dispatch/scripts/tiep-tuc.mjs` (`lenhChoSong`) | **không có** — một hạt giống, chủ kho cho gộp cùng bản phát hành |
 
-**#153 đổi vật mà không kèm hồ sơ.** Nó đi đường PR thường: ca kiểm viết trước (đỏ rồi xanh trong lịch sử nhánh — MPL-1),
+**#153 và #154 đổi vật mà không kèm hồ sơ.** Cả hai đi đường PR thường: ca kiểm viết trước (đỏ rồi xanh trong lịch sử nhánh — MPL-1 của #153, VD-2b của #154),
 CI 18/18 xanh, lưới trước-gộp của kho kit chạy với `--no-t1-escape` (kho kit cố ý tắt luật «PR phải kèm hồ sơ»), và chủ kho
-gộp theo lời. Không có hợp đồng, không có lượt chấm S4, không có chữ ký Cổng Bằng chứng cho vật ấy. Mốc này KHÔNG làm thay
+cho gộp theo lời («Cho gộp #154 cùng bản phát hành» — phiên G 19/12). Không có hợp đồng, không có lượt chấm S4, không có chữ ký Cổng Bằng chứng cho hai vật ấy. Mốc này KHÔNG làm thay
 những thứ đó: lượt chấm của mốc chạy lại bộ test của kho — trong đó bộ test gói Điều phối (E2k) và bộ workflows có ca mới của
-#153 — nhưng không chấm lời hứa của #153 theo tiêu chí. Thẻ Cổng Bằng chứng phải hiện điều này ở khối giới hạn.
+#153 — nhưng không chấm lời hứa của #153, #154 theo tiêu chí. Thẻ Cổng Bằng chứng phải hiện điều này ở khối giới hạn.
 
-Gói đổi tệp từ thẻ trước: `dispatch` (12 tệp), `feature-loop` (2), `acceptance-gate` (2, cả hai ở `scripts/hop-thu/`);
-`roadmap`, `knowledge` chỉ đổi số; `diagram-design` không đổi. Cửa sổ thêm sáu hạt giống (năm của #152, một của #153), cả
-sáu được một hồ sơ trích tên (AC-10).
+Gói đổi tệp từ thẻ trước: `dispatch` (13 tệp), `feature-loop` (2), `acceptance-gate` (2, cả hai ở `scripts/hop-thu/`);
+`roadmap`, `knowledge` chỉ đổi số; `diagram-design` không đổi. Cửa sổ thêm bảy hạt giống (năm của #152, một của #153, một của
+#154), cả bảy được một hồ sơ trích tên (AC-10).
 
 **Bề mặt mới của cửa sổ — đã soát trong mã, không chép từ lời giao:**
 
@@ -50,11 +51,12 @@ sáu được một hồ sơ trích tên (AC-10).
   `mayPhuS4`; `plugins/feature-loop/workflows/acceptance-verify.js` — trường run-log `may_chay`).
 - Cờ mới `--xuat-xu` của `may-phu.mjs`.
 - Sửa lỗi: lệnh bọc chạy từ `<đợt>/loi/` gửi đúng đường gói đã cài sang máy phụ (`loi/PHIEN-BAN.json`).
+- Sửa lỗi (#154): chẩn đoán bỏ `\` khỏi dòng lệnh trước khi so với lệnh chờ — không bề mặt mới.
 
 Kho không khai gì thấy y như cũ: đợt khai một object không `loai` giữ khe, lệnh chờ và sổ đo; lượt chấm không có `mayPhuS4`
 thì lời gọi tác tử và run-log trùng từng byte bản trước (ca kiểm của #153).
 
-**Vật của mốc** (trên nền `ad010df7`):
+**Vật của mốc** (trên nền commit gộp #154 vào nhánh chính):
 
 1. Năm gói `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` lên `3.10.0` (ca vĩnh viễn P200: năm gói
    lõi CÙNG một số); `diagram-design` giữ `3.0.0`. Câu «Khớp phiên bản» của GUIDE đổi theo (commit `2ddd45a2`).
@@ -83,9 +85,9 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.10.0` gắn vào commit g
 - AC-5: Given mốc `ed50752f`, When liệt tệp đổi dưới `plugins/roadmap/`, `plugins/knowledge/` tới HEAD (`chay.sh goi-doi`), Then tập tệp đổi BẰNG đúng hai tệp khai VÀ mọi dòng đổi là dòng `"version"`.
 - AC-6: Given khối INIT-CI-COPY-LIST của `acceptance-init`, gạch «Lớp chép CI» của mục mới trong CHANGELOG và mốc `ed50752f`, When so tệp nào của lớp chép đổi byte hay mới có tới HEAD (`chay.sh lop-chep`), Then tập tệp đổi BẰNG tập ghi chú kể.
 - AC-7: Given các hồ sơ mà chiến dịch ghim lại đã ghim, kể trong Notes «Chiến dịch ghim lại», When hỏi vị từ «bằng chứng còn mới» cho từng hồ sơ ở HEAD (`chay.sh ghim-lai`), Then mọi hồ sơ trả «còn mới» và lệnh thoát 0 với «XANH: <n>/<n> hồ sơ của chiến dịch ghim lại còn mới ở HEAD».
-- AC-8: Given mục mới của `CHANGELOG.md` cùng nguồn nó chép, When đọc từng phần, Then (i) hai mục con nói đúng điều hạt giống `2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu` và README gói Điều phối nói, không rộng hơn, kèm giới hạn đã khai của hạt giống; (ii) đoạn mở nói thẳng cửa sổ không có hồ sơ được ký, #153 đổi vật mà không kèm hồ sơ và được gộp theo lời chủ kho, và kể #152 chỉ là tài liệu; (iii) năm dòng số nói rõ mẫu số rỗng, ô nào đếm tay hay chưa xác nhận, không bịa số cho vòng không tồn tại; (iv) «Kho tiêu thụ làm gì khi nhận» nêu lớp chép CI, nói kho không khai gì thì không đổi hành vi, và nêu cái giá khi bật khoá mới; (v) dòng «khoá đã phát hành: k/N kho bật» và dòng hiệu chuẩn khớp Notes; (vi) căn cứ chọn số và câu kho nhận đúng sổ quyết định của vòng. (judgment)
+- AC-8: Given mục mới của `CHANGELOG.md` cùng nguồn nó chép, When đọc từng phần, Then (i) ba mục con nói đúng điều hai hạt giống `2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu`, `2026-12-19-hat-giong-lenh-cho-boc-lai-bi-bao-giang-lai` và README gói Điều phối nói, không rộng hơn, kèm giới hạn đã khai của hạt giống; (ii) đoạn mở nói thẳng cửa sổ không có hồ sơ được ký, #153 và #154 đổi vật mà không kèm hồ sơ và được gộp theo lời chủ kho, và kể #152 chỉ là tài liệu; (iii) năm dòng số nói rõ mẫu số rỗng, ô nào đếm tay hay chưa xác nhận, không bịa số cho vòng không tồn tại; (iv) «Kho tiêu thụ làm gì khi nhận» nêu lớp chép CI, nói kho không khai gì thì không đổi hành vi, và nêu cái giá khi bật khoá mới; (v) dòng «khoá đã phát hành: k/N kho bật» và dòng hiệu chuẩn khớp Notes; (vi) căn cứ chọn số và câu kho nhận đúng sổ quyết định của vòng. (judgment)
 - AC-9: Given số trong tệp khai `acceptance-gate` ở HEAD khác gốc vòng, When chạy khoá `kiem_ban_cai_moc`, Then lệnh chạy TRỌN kiểm bản cài trên HEAD và thoát 0 với «TỔNG KẾT: ĐẠT … — HEAD (<sha>) cài đúng tag»; đỏ thì KHÔNG cắt mốc.
-- AC-10: Given cây ở commit lượt chấm, When chạy ca VC8 (`chay.sh vc8`) ở máy trước khi mời Cổng Bằng chứng và trong lượt chấm, Then ca VC8 (mọi tệp `docs/plans/*-hat-giong-*.md` được một hồ sơ trích tên) xanh — cửa sổ thêm sáu hạt giống.
+- AC-10: Given cây ở commit lượt chấm, When chạy ca VC8 (`chay.sh vc8`) ở máy trước khi mời Cổng Bằng chứng và trong lượt chấm, Then ca VC8 (mọi tệp `docs/plans/*-hat-giong-*.md` được một hồ sơ trích tên) xanh — cửa sổ thêm bảy hạt giống.
 
 ## Coverage
 
@@ -103,13 +105,13 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.10.0` gắn vào commit g
 
 ## Out of scope
 
-- Chấm lời hứa của #153 theo tiêu chí (hợp đồng, eval riêng, hội đồng) — #153 đã gộp theo lời chủ kho; mốc chỉ mang nó đi và
-  chạy lại bộ test của kho. Mở hồ sơ cho nó là một vòng riêng, chủ kho gọi tên.
+- Chấm lời hứa của #153 và #154 theo tiêu chí (hợp đồng, eval riêng, hội đồng) — hai PR đã gộp theo lời chủ kho; mốc chỉ mang
+  chúng đi và chạy lại bộ test của kho. Mở hồ sơ cho chúng là một vòng riêng, chủ kho gọi tên.
 - Đổi dòng mã cổng hay mã gói — mốc không dựng răng mới và không sửa engine; thấy lỗi engine thì dừng và báo.
 - Nâng onehub-inventory (hay kho tiêu thụ nào khác) lên số mới, đổi ghim marketplace trên Studio và hai máy mini, sửa gói đợt
   hay `ci.yml` của kho ấy — phiên G làm sau khi thẻ có, ở một cửa giữa hai lượt chấm.
-- PR đổi vật gộp vào nhánh chính SAU gốc vòng `ad010df7` (vd #154) — vào mốc sau, tiền lệ 3.1.1 (#27).
-- Mở vòng sửa kit mới cho sáu hạt giống của cửa sổ — luật chiều rộng (b); chỉ ghi chỗ cắt ở Notes.
+- PR đổi vật gộp vào nhánh chính SAU commit gộp #154 — vào mốc sau, tiền lệ 3.1.1 (#27).
+- Mở vòng sửa kit mới cho bảy hạt giống của cửa sổ — luật chiều rộng (b); chỉ ghi chỗ cắt ở Notes.
 - Sửa sử cũ: mục CHANGELOG 3.9.0 trở về trước giữ nguyên. Sửa hồ sơ đã ký nào ngoài sổ chạy và báo cáo mà làn ghim lại tự ghi.
 
 > Out of scope = scope-truth (Gate 1 duyệt mục này). Rationale/trade-off từng mục → 1 entry `descope` trong `decisions.jsonl`.
@@ -123,8 +125,9 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.10.0` gắn vào commit g
 - **Thẻ gắn vào đâu.** Thẻ `v3.10.0` có chú thích, gắn TAY vào commit gộp PR mốc sau khi CI trên chính commit gộp ấy xanh. PR
   mốc gộp bằng commit gộp, không squash, không bật tự gộp. Gắn thẻ là cam kết ra ngoài kho (kho tiêu thụ kéo theo thẻ) — chỉ
   sau chữ ký Cổng Bằng chứng.
-- **Cửa sổ chốt ở gốc vòng `ad010df7`.** PR chỉ tài liệu gộp giữa vòng thì gộp nhánh chính vào nhánh, không ghim lại. PR đổi
-  vật gộp giữa vòng (vd #154) không vào thẻ này.
+- **Cửa sổ chốt ở commit gộp #154** (chủ kho «Cho gộp #154 cùng bản phát hành», phiên G 19/12 — dòng sổ thay quyết định
+  «chốt ở gốc vòng»). Nhánh mốc gộp nhánh chính vào SAU khi #154 gộp, TRƯỚC chiến dịch ghim lại: #154 đổi vật, gộp sau khi ghim
+  là làm cả ba mươi tư hồ sơ hoá cũ lại. PR đổi vật gộp sau đó không vào thẻ này.
 - **PR mốc mở sớm:** nhánh đẩy và PR nháp mở ngay sau S1; PR chỉ chuyển sẵn sàng ở Cổng Bằng chứng. Lượt chấm của mốc đọc bộ
   test từ CI (`suites_from_ci`) như mốc 3.9.0; E2k (bộ test gói Điều phối) chạy tại máy.
 - **Chiến dịch ghim lại** — danh sách chốt ở S3 (Context, mục 3): vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`)
@@ -150,4 +153,4 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.10.0` gắn vào commit g
 - **Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1` — đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
   --root .` (19/12). N không tăng so mốc 3.9.0 — dòng vô hiệu cho cửa sổ này, cấm đọc thành «0 sự cố».
 - **Chỗ cắt cho cửa sổ kế** (luật chiều rộng (c)): không mở vòng sửa kit mới cho tới khi onehub-inventory đã cài mốc này. Ứng
-  viên — chủ kho gọi tên — là sáu hạt giống của cửa sổ và lỗ «lệnh chờ bọc lại bị báo giăng lại» của #154.
+  viên — chủ kho gọi tên — là bảy hạt giống của cửa sổ.

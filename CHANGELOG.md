@@ -13,14 +13,15 @@
 
 ## 3.10.0 — 19/12/2026
 
-Mốc H: mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm chạy ở máy phụ (#153), sinh từ đợt
-`dieu-phoi-studio` của onehub-inventory. **Cửa sổ không có hồ sơ được ký** sau thẻ `v3.9.0` — tập đối chiếu bằng
-`_acceptance/release-3-10-0/chay.sh cua-so` (AC-3 của hồ sơ mốc) là tập rỗng. Hai PR: #152 chỉ là tài liệu (năm hạt giống
-gặp ở mốc 3.9.0); **#153 đổi vật mà không kèm hồ sơ** — ca kiểm viết trước, CI xanh, chủ kho gộp theo lời («gộp và nâng
-ngay», 19/12), nhưng không hợp đồng, không lượt chấm, không chữ ký Cổng Bằng chứng cho vật ấy. Mốc không chấm lời hứa của
-#153 theo tiêu chí; lượt chấm của mốc chỉ chạy lại bộ test của kho, thêm bộ test gói Điều phối tại máy. Năm gói
+Mốc H: mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm chạy ở máy phụ (#153), cùng bản sửa chẩn đoán
+lệnh chờ bọc lại (#154) — cả hai sinh từ đợt `dieu-phoi-studio` của onehub-inventory. **Cửa sổ không có hồ sơ được ký** sau
+thẻ `v3.9.0` — tập đối chiếu bằng `_acceptance/release-3-10-0/chay.sh cua-so` (AC-3 của hồ sơ mốc) là tập rỗng. Ba PR: #152
+chỉ là tài liệu (năm hạt giống gặp ở mốc 3.9.0); **#153 và #154 đổi vật mà không kèm hồ sơ** — ca kiểm viết trước (đỏ rồi
+xanh trong lịch sử nhánh), CI xanh, chủ kho cho gộp theo lời («gộp và nâng ngay» cho #153, «Cho gộp #154 cùng bản phát
+hành», 19/12), nhưng không hợp đồng, không lượt chấm, không chữ ký Cổng Bằng chứng cho hai vật ấy. Mốc không chấm lời hứa
+của chúng theo tiêu chí; lượt chấm của mốc chỉ chạy lại bộ test của kho, thêm bộ test gói Điều phối tại máy. Năm gói
 `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` cùng lên `3.10.0` (`dispatch`, `feature-loop`,
-`acceptance-gate` đổi vật; `roadmap`, `knowledge` chỉ đổi số — AC-5); `diagram-design` giữ `3.0.0` (AC-4). Cửa sổ thêm sáu
+`acceptance-gate` đổi vật; `roadmap`, `knowledge` chỉ đổi số — AC-5); `diagram-design` giữ `3.0.0` (AC-4). Cửa sổ thêm bảy
 hạt giống (sổ, chưa là ô). Thẻ `v3.10.0` gắn vào commit gộp của PR mốc.
 
 **Vì sao 3.10.0** (minor, máy quyết theo nếp — Cổng Phạm vi đi làn V, cửa phủ quyết mở): theo nếp «minor cho bề mặt mới»,
@@ -47,6 +48,17 @@ chấm và trường run-log `may_chay`. Kho không khai chúng chạy như bả
   `loi/PHIEN-BAN.json` (gói đã cài), theo `$HOME` của máy phụ. Soát máy phụ lúc mở đợt đọc cùng đường.
 - **Ai bị ảnh hưởng:** đợt có `may_phu` mà lượt ghim lại / đường nền gọi lệnh bọc từ `loi/`.
 - **Làm gì khi update:** không gì; mở lại đợt (hay nối lại) để bản lõi mới vào `loi/`.
+
+### Chẩn đoán nhận lệnh chờ bọc trong `bash -c` (sửa lỗi gặp ở đợt studio 19/12, hạt giống `2026-12-19-hat-giong-lenh-cho-boc-lai-bi-bao-giang-lai`)
+
+- **Đổi gì:** thợ hay bọc lệnh chờ của `xin` trong `giu-nhip.mjs -- bash -c '…'` và viết lại bộ lọc jq bằng nháy kép đã
+  thoát; jq vẫn chờ đúng, nhưng dòng lệnh của tiến trình mang `.phien==\"<dãy>\"` nên chẩn đoán báo dãy mất nhịp và mời
+  «giăng lại lệnh chờ» dù dãy đang chờ (dãy U, trước đó L và A). Nay chẩn đoán bỏ `\` khỏi dòng lệnh trước khi so; lệnh chờ
+  `xin` in không đổi một byte.
+- **Ai bị ảnh hưởng:** đợt Điều phối mà thợ bọc lại lệnh chờ. Đợt chạy lệnh chờ nguyên văn thấy y như cũ.
+- **Làm gì khi update:** không gì; mở lại đợt (hay nối lại) để bản lõi mới vào `loi/`.
+- **Giới hạn đã khai:** chẩn đoán vẫn nhận lệnh chờ bằng chữ trên dòng lệnh — đây là hình dạng thứ hai của cùng lớp lỗi
+  (lần đầu: Ngoài-1 của hạt giống 09/12). Nghiệm đúng tầng (lệnh chờ tự ghi dấu sống) mở khi gặp hình dạng thứ ba.
 
 **Kho tiêu thụ làm gì khi nhận:**
 
@@ -84,8 +96,9 @@ tư hồ sơ ấy (`_acceptance/release-3-10-0/chay.sh`, biến `GHIM`). ‹KẾ
 
 **Năm dòng số của luật (c)**: mẫu số RỖNG — cửa sổ không có vòng nào mang hồ sơ, nên năm dòng không có hàng và không có số
 trung vị nào để so với Mốc G. Ghi riêng, ngoài mẫu số, cho PR đổi vật không qua vòng: #153 mở → gộp **1 g 21** (02:51Z →
-04:12Z, 19/12, đọc từ `gh pr view 153`); 0 lượt chấm, 0 chữ ký; lượt gọi người là lời giao và câu «gộp và nâng ngay» ở phiên
-G — **đếm tay, chưa xác nhận** từ phiên chat; token và phút máy của #153 không đo (không có `usage-report.md`). **Ký chưa
+04:12Z, 19/12, đọc từ `gh pr view 153`); #154 mở → gộp ‹đo khi gộp›; mỗi PR 0 lượt chấm, 0 chữ ký; lượt gọi người là lời giao
+và hai câu cho gộp ở phiên G — **đếm tay, chưa xác nhận** từ phiên chat; token và phút máy của hai PR không đo (không có
+`usage-report.md`). **Ký chưa
 gộp: 0.**
 
 **Khoá đã phát hành: k/N kho bật** (N = 3 kho tiêu thụ trên máy, nhánh chính 19/12): `may_phu` dạng danh sách và `loai` 0/3 —

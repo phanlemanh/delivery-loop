@@ -95,8 +95,8 @@ evals:
     cmd: bash _acceptance/release-3-10-0/chay.sh cua-so
     expected: >
       Exit 0 và dòng «XANH: hai tập bằng nhau» — tập hồ sơ ĐƯỢC KÝ (signed-off · machine-cleared · da-cham-boi-thuc-te)
-      trong cửa sổ `ed50752f..HEAD`, suy từ kho bằng QUAN HỆ (bỏ hồ sơ mốc `release-*`), RỖNG, đúng như Context kể (#153 đổi
-      vật mà không kèm hồ sơ; #152 chỉ là tài liệu). Chiều đỏ đo 19/12: mốc lùi về thẻ v3.8.0 (5c653064) thì rút bốn hồ sơ
+      trong cửa sổ `ed50752f..HEAD`, suy từ kho bằng QUAN HỆ (bỏ hồ sơ mốc `release-*`), RỖNG, đúng như Context kể (#153,
+      #154 đổi vật mà không kèm hồ sơ; #152 chỉ là tài liệu). Chiều đỏ đo 19/12: mốc lùi về thẻ v3.8.0 (5c653064) thì rút bốn hồ sơ
       của Mốc G → «ĐỎ: hồ sơ ĐƯỢC KÝ trong cửa sổ mà mốc KHÔNG kể: co-diem-re-nhanh-doc-vai eval-chay-dung-moi-truong
       luoi-sau-chu-ky-chan-oan muc-trong-hop-dong-chan-pass».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -141,13 +141,13 @@ evals:
   - id: E8
     criterion: AC-8
     executor: judgment
-    inputs: [CHANGELOG.md, _acceptance/release-3-10-0/contract.md, _acceptance/release-3-10-0/decisions.jsonl, docs/plans/2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu.md, plugins/dispatch/README.md, plugins/acceptance-gate/commands/acceptance-init.md]
+    inputs: [CHANGELOG.md, _acceptance/release-3-10-0/contract.md, _acceptance/release-3-10-0/decisions.jsonl, docs/plans/2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu.md, docs/plans/2026-12-19-hat-giong-lenh-cho-boc-lai-bi-bao-giang-lai.md, plugins/dispatch/README.md, plugins/acceptance-gate/commands/acceptance-init.md]
     question: >
-      Đọc AC-8 của contract release-3-10-0 và mục «## 3.10.0» của CHANGELOG.md (chỉ mục đó), cạnh đúng nguồn nó chép. (i) Hai
-      mục con (nhiều máy phụ và bộ suite của lượt chấm trên máy phụ; lệnh bọc máy phụ chạy từ bản lõi gửi đúng đường gói) có
-      nói đúng điều hạt giống 2026-12-19 và README của gói Điều phối nói, không rộng hơn, và có nêu giới hạn đã khai của hạt
-      giống (lane DB, va lane giữa hai lượt chấm) không? (ii) Đoạn mở có nói thẳng cửa sổ KHÔNG có hồ sơ được ký, rằng #153
-      đổi vật mà không kèm hồ sơ và được gộp theo lời chủ kho, và kể #152 là PR chỉ tài liệu không? (iii) Năm dòng số có nói
+      Đọc AC-8 của contract release-3-10-0 và mục «## 3.10.0» của CHANGELOG.md (chỉ mục đó), cạnh đúng nguồn nó chép. (i) Ba
+      mục con (nhiều máy phụ và bộ suite của lượt chấm trên máy phụ; lệnh bọc máy phụ chạy từ bản lõi gửi đúng đường gói;
+      chẩn đoán nhận lệnh chờ bọc trong bash -c) có nói đúng điều hai hạt giống 2026-12-19 và README của gói Điều phối nói, không rộng hơn, và có nêu giới hạn đã khai của hạt
+      giống (lane DB, va lane giữa hai lượt chấm; chẩn đoán vẫn nhận lệnh chờ bằng chữ) không? (ii) Đoạn mở có nói thẳng cửa sổ KHÔNG có hồ sơ được ký, rằng #153 và
+      #154 đổi vật mà không kèm hồ sơ và được gộp theo lời chủ kho, và kể #152 là PR chỉ tài liệu không? (iii) Năm dòng số có nói
       rõ mẫu số rỗng (không vòng nào có hồ sơ), ô nào đếm tay hay chưa xác nhận, và không bịa số cho vòng không tồn tại không?
       (iv) Gạch «Lớp chép CI» có kể đúng hai tệp hop-thu theo khối INIT-CI-COPY-LIST (nhãn chỉ khi khai tin_hieu) và «Kho tiêu
       thụ làm gì khi nhận» có nói kho không khai gì thì hành vi không đổi, và nêu cái giá của khoá mới (may_phu danh sách,
@@ -170,7 +170,7 @@ evals:
     cmd: bash _acceptance/release-3-10-0/chay.sh vc8
     expected: >
       Exit 0 và dòng «PASS: [VC8] mọi hạt giống có ô …» — ca VC8 của tests/plugins/vao-co-o.test.mjs xanh trên commit lượt chấm:
-      mọi tệp docs/plans/*-hat-giong-*.md được một hồ sơ trích tên (cửa sổ thêm sáu hạt giống). Chạy cả ở máy TRƯỚC khi mời
+      mọi tệp docs/plans/*-hat-giong-*.md được một hồ sơ trích tên (cửa sổ thêm bảy hạt giống). Chạy cả ở máy TRƯỚC khi mời
       Cổng Bằng chứng (AC-10). Chiều đỏ sống trong chính ca VC8: hạt giống mồ côi → FAIL gọi tên tệp — đã đỏ thật hai lần
       (release-3-5-0, bo-test-doc-tu-ci).
     evidence_required: [run_id, exit_code, verifier, verified_at]
