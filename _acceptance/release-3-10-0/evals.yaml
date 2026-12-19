@@ -33,6 +33,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.scripts_mjs_2
+    long_running: 60
     expected: "mảnh mjs:2/3 XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2d
