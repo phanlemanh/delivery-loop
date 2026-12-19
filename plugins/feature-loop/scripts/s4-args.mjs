@@ -29,6 +29,7 @@ import { chupCay } from './lib/cay-doi.mjs';
 import { docModelEvals } from './lib/lan-khoa.mjs';
 // Dòng riêng: ca SC5 (s4-args-lenh-dai-chay-rieng) dựng bản sao bằng cách thay NGUYÊN VĂN dòng import ngay trên.
 import { docEvalBlankEnv } from './lib/lan-khoa.mjs';
+import { nhanBiet } from './trong-dot.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -1027,6 +1028,20 @@ try {
 try { args.cayChup = chupCay(root, flags.slug, t1SkipGlobs, invokedSha); }
 catch (e) { die(`không chụp được cây: ${String((e && (e.stderr || e.message)) || e).split('\n')[0]}`); }
 if (cayNhanMoi) args.cayNhanMoi = cayNhanMoi;
+// ── máy phụ cho bộ suite (hạt giống nhieu-may-phu-va-s4-tren-may-phu) ──────
+// Dãy của đợt giữ một khe máy phụ cho đơn chấm → `tho --json` (qua trong-dot) báo `khe_s4`; acceptance-verify.js bọc bộ
+// suite qua `may-phu.mjs --xuat-xu` của gói dispatch đã cài. Kit tự sinh, không ai gõ tay — lượt chấm vẫn là đường
+// chính thức của kit, máy chạy ghi vào run-log. Ngoài đợt / không giữ khe phụ → không có khoá, args từng byte như trước.
+{
+  const dong = nhanBiet(root, flags.slug).trim();
+  let tho = null;
+  try { tho = dong.startsWith('{') ? JSON.parse(dong) : null; } catch { tho = null; }
+  const k = tho && tho.khe_s4;
+  if (k && typeof k.may_phu_mjs === 'string' && path.isAbsolute(k.may_phu_mjs) && !/['\n]/.test(k.may_phu_mjs)) {
+    args.mayPhuS4 = { boc: `node '${k.may_phu_mjs}' --xuat-xu --`, may: k.may ?? null, khe: k.khe ?? null };
+    console.error(`s4-args: bộ suite chạy ở máy phụ ${k.may ?? '?'} (khe ${k.khe ?? '?'}) qua may-phu.mjs — lệnh eval ở lại máy này`);
+  }
+}
 
 const json = JSON.stringify(args, null, 2);
 if (flags.out) { fs.writeFileSync(flags.out, json); console.error(`s4-args: đã sinh ${flags.out} (round ${round}, ${evals.length} eval, ${suiteCommands.length} suite)`); }

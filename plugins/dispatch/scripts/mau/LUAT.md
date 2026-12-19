@@ -58,6 +58,11 @@ nói lý do. `<thư mục đợt>` là đường trong lời ghi danh của chip
   Nhả như thường: `nha ghim-lai` (hay `nha duong-nen`) nhả khoá `phu` khi lượt ở khe phụ. Đường dẫn trong lệnh nặng
   phải là đường của gói đã cài (`~/.claude/plugins/…`) hay đường trong worktree; đường khác không sang được máy phụ và
   lượt chạy ở máy chính.
+  Đợt khai nhiều máy phụ thì khe là `phu`, `phu-2`… — lệnh chờ của `xin` đã liệt kê đủ; `nha <loại>` nhả đúng khe anh
+  đang giữ.
+- Lượt chấm ở máy phụ (khi một máy trong `may_phu` khai `loai` có `s4`): lệnh chờ của `xin s4` chờ cả khoá `s4` lẫn khe
+  phụ của máy ấy. Được khe phụ thì chạy lượt chấm Y NHƯ thường — `s4-args` rồi Workflow chấm, ở phiên này. Kit tự bọc
+  bộ suite qua `may-phu.mjs` (args mang `mayPhuS4`); không tự bọc gì, không sửa args. Xong thì `nha s4` như thường.
 - Việc nền dài khi đang giữ khoá: chạy qua lệnh bọc. Chép đúng dòng lệnh bọc mà hook in sẵn khi
   chặn — nó mang đường tuyệt đối tới `giu-nhip.mjs` của bản gói đang cài, ví dụ
   `node <gói dieu-phoi>/scripts/giu-nhip.mjs -- node <đường>/repin-lane.mjs --root . --slug <slug> --write`.

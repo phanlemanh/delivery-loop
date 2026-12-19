@@ -81,9 +81,10 @@ export function theKhoiTao(cwd, { tranMs = TRAN_MAC_DINH_MS } = {}) {
     hanMuc = null;
   }
   // Máy chấm phụ (hồ sơ soat-may-phu-luc-mo-dot): đợt khai `may_phu` → soát một lần; thiếu điều gì thì MỘT phần tử
-  // cảnh báo, không vào `hoi`. Không khai → không gọi ssh, thẻ từng byte như trước.
+  // cảnh báo, không vào `hoi`. Không khai → không gọi ssh, thẻ từng byte như trước. Nhiều máy (hạt giống
+  // nhieu-may-phu): mỗi máy thiếu một phần tử, máy đủ không in gì.
   const kqMay = cfg ? soatMayPhu(cfg, { tranMs }) : null;
-  if (kqMay?.thieu.length) canhBao.push({ may_phu: kqMay.may, thieu: kqMay.thieu, ly_do: cauSoat(kqMay) });
+  for (const k of [kqMay].flat()) if (k?.thieu.length) canhBao.push({ may_phu: k.may, thieu: k.thieu, ly_do: cauSoat(k) });
   const may = ['uu-tien', 'lan-v'];
   const ketQua = {
     dot: hv.dot,

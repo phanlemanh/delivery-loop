@@ -7,7 +7,7 @@ import { docJson, phienCuaCwd, timThuMucDot, trongWorktree } from './dot.mjs';
 import { docCauHinh, docHangViec } from './hinh-dang.mjs';
 import { BANG_BASH, phanLoaiLenh } from './phan-loai-s4.mjs';
 import { KY_TU_AN_TOAN, nhayDon, nhayDoiSo } from './nhay.mjs';
-import { giaiTaiNguyen, KHE_PHU } from './lich.mjs';
+import { CAC_KHE_PHU, giaiTaiNguyen } from './lich.mjs';
 
 const DAY_GOI = path.dirname(fileURLToPath(import.meta.url));
 export const TEP_GIU_NHIP = path.join(DAY_GOI, 'giu-nhip.mjs');
@@ -75,11 +75,22 @@ function xetLenhNen(dauVao, taiNguyen) {
 // Hạt giống may-cham-phu: dãy giữ khoá `phu` cho đúng loại lượt (ghim → s4, đường nền → duong-nen) chạy được lệnh ấy
 // CHỈ khi lệnh đi qua `may-phu.mjs` — lệnh bọc là bên đưa lượt sang máy phụ; chạy trần ở máy chính là chiếm máy chính
 // mà không giữ khoá của nó.
+// Nhiều máy (hạt giống nhieu-may-phu): xét mọi khe phụ; trả tên khe dãy giữ cho loại này, hay null.
+// Khe phụ cấp cho ĐƠN CHẤM (`s4` trên máy phụ): lượt chấm vẫn chạy ở phiên này — Workflow chấm và `s4-args` được chạy
+// trần; bộ suite nặng bên trong lượt do kit tự bọc qua `may-phu.mjs` (s4-args → acceptance-verify.js). Khe phụ của
+// lượt ghim không mở lượt chấm (giaiTaiNguyen('ghim-lai') cũng là `s4`, nên xét đúng loại đơn trên khoá).
 function giuKhePhuCho(thuMuc, dauVao, taiNguyen) {
-  const chu = docJson(path.join(thuMuc, 'khoa', KHE_PHU, 'chu.json'));
-  if (!chu || !trongWorktree(chu.worktree, dauVao.cwd) || giaiTaiNguyen(chu.loai) !== taiNguyen) return false;
-  return dauVao.tool_name === 'Bash' && /(^|[\s/'"])may-phu\.mjs(['"]?)(?:\s+--db\s+\S+)?\s+--\s/.test(String(dauVao.tool_input?.command ?? ''));
+  for (const khe of CAC_KHE_PHU) {
+    const chu = docJson(path.join(thuMuc, 'khoa', khe, 'chu.json'));
+    if (!chu || !trongWorktree(chu.worktree, dauVao.cwd) || giaiTaiNguyen(chu.loai) !== taiNguyen) continue;
+    if (chu.loai === 's4' && laLenhCham(dauVao)) return khe;
+    if (dauVao.tool_name === 'Bash' && /(^|[\s/'"])may-phu\.mjs(['"]?)(?:\s+--xuat-xu)?(?:\s+--db\s+\S+)?\s+--\s/.test(String(dauVao.tool_input?.command ?? ''))) return khe;
+  }
+  return null;
 }
+// Lời gọi của chính lượt chấm: Workflow chấm, hoặc lệnh Bash mà bảng phân loại xếp `s4` bằng script `s4-args`.
+const laLenhCham = (dauVao) =>
+  dauVao.tool_name === 'Workflow' || (dauVao.tool_name === 'Bash' && /(^|[\s/'"])s4-args\.mjs(['"]?)(\s|$)/.test(String(dauVao.tool_input?.command ?? '')));
 
 // Lõi để chạy lệnh `xin` (lệnh con của DP3 — một bên viết của `xin/`): lõi đã chép vào đợt (`chay`) nếu có,
 // không thì lõi của gói đang chạy hook (design DP6 §4 C1).
@@ -96,7 +107,8 @@ export function quyet(dauVao, { timDot = timThuMucDot } = {}) {
   if (!taiNguyen) return { ma: 0 };
   const chu = docJson(path.join(thuMuc, 'khoa', taiNguyen, 'chu.json'));
   if (chu && trongWorktree(chu.worktree, dauVao.cwd)) return xetLenhNen(dauVao, taiNguyen);
-  if (giuKhePhuCho(thuMuc, dauVao, taiNguyen)) return xetLenhNen(dauVao, KHE_PHU);
+  const khePhu = giuKhePhuCho(thuMuc, dauVao, taiNguyen);
+  if (khePhu) return xetLenhNen(dauVao, khePhu);
   const tinhTrang = chu ? `đang thuộc ${chu.phien}` : 'đang trống nhưng chưa cấp cho phiên này';
   // Phiên thợ của một dãy (DP7 AC-6): nói rõ đây là chờ lượt, để phiên không đọc lời chặn thành lỗi —
   // không hỏi người, không tung lượt mới. Tiền tố cũ giữ nguyên (ca DP1 ghim nó).

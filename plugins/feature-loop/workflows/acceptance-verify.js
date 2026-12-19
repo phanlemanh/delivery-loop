@@ -1017,6 +1017,31 @@ const coEnvTrong = cmd => !!ENV_TRONG && !SUITE_SET.has(cmd) && (byCmd.get(cmd) 
 const envTrongCua = cmd => coEnvTrong(cmd) ? ENV_TRONG : ''
 // ENV-TRONG>>>
 
+// <<<MAY-PHU-S4
+// Hạt giống nhieu-may-phu-va-s4-tren-may-phu: dãy giữ một khe máy phụ cho đơn chấm → s4-args đưa `args.mayPhuS4 =
+// { boc, may, khe }`, với `boc` = `node '<gói dispatch đã cài>/scripts/may-phu.mjs' --xuat-xu --`. Chỉ phần NẶNG đi máy
+// phụ: bộ suite (SUITE_SET) và lệnh chạy-riêng — cả hai vốn chạy tuần tự; lệnh eval song song, ui, judge, review ở lại
+// phiên này. Chuỗi `cmd` (khoá dedupe/carry/run_id) KHÔNG đổi — chỉ khung lệnh giao cho tác tử chạy đổi. Lệnh bọc in
+// dòng stderr cuối `may-phu-xuat-xu: <máy> <khe>` (máy phụ, hay máy chính khi rơi về) — máy đọc nó vào trường `may_chay`
+// của dòng run-log: xuất xứ do vật ghi, không do tác tử khai. Vắng args → mọi khung trùng từng byte với trước vòng.
+const MAY_PHU_S4 = (() => {
+  const m = args.mayPhuS4
+  if (!m || typeof m !== 'object' || typeof m.boc !== 'string') return null
+  return /^node '[^'\n]+\/may-phu\.mjs' --xuat-xu --$/.test(m.boc) ? m : null
+})()
+if (args.mayPhuS4 && !MAY_PHU_S4) log('mayPhuS4 sai khuon — bo qua, bo suite chay o may chinh')
+const nhayDon = (t) => `'${String(t).replace(/'/g, `'\\''`)}'`
+const diMayPhu = cmd => !!MAY_PHU_S4 && (SUITE_SET.has(cmd) || laChayRieng(cmd))
+const thanLenh = cmd => diMayPhu(cmd) ? `${MAY_PHU_S4.boc} sh -c ${nhayDon(envTrongCua(cmd) + cmd)}` : `${envTrongCua(cmd)}${cmd}`
+const TIEN_TO_XUAT_XU = 'may-phu-xuat-xu: '
+const mayChayCua = (m) => {
+  if (!diMayPhu(m.cmd)) return {}
+  const dong = String(m.outputTail || '').split('\n').map(d => d.trim()).filter(d => d.startsWith(TIEN_TO_XUAT_XU)).pop()
+  const t = dong ? dong.slice(TIEN_TO_XUAT_XU.length).trim().match(/^(.+) (\S+)$/) : null
+  return { may_chay: t ? { may: t[1], khe: t[2] } : { khong_ro: true } }
+}
+// MAY-PHU-S4>>>
+
 // Khung bọc lệnh máy (cham-khong-tu-dot-luot AC-1): mã thoát là VẬT máy đọc, không phải điều
 // tác tử suy từ chữ in ra (E21 crm, 26/09). Đầu ra ghi trọn ra tệp tạm; chỉ ĐUÔI (≤ 6000 byte)
 // và một dòng dấu đi vào tool result, nên harness không cất đầu ra ra tệp (đo 27/09: 74 KB bị
@@ -1452,7 +1477,7 @@ const promptLenhDai = (lenhGhim, cmd, __i, phut) => {
 const agentCuaLenh = (cmd, __i) => {
   // Chỗ đứng ghim MỘT lần cho cả hai nhánh (RS5 đếm lời gọi CD_GUARD theo lane).
   // ENV-TRONG: lệnh eval gán rỗng biến kho khai ngay sau chốt cd — cả nhánh thường lẫn lệnh dài (BOC_NEN nhận lenhGhim).
-  const lenhGhim = `${CD_GUARD(`"${args.repoRoot}"`)} && ${envTrongCua(cmd)}${cmd}`
+  const lenhGhim = `${CD_GUARD(`"${args.repoRoot}"`)} && ${thanLenh(cmd)}`
   const phut = cmdPhut.get(cmd) || 0
   return agentT(
     phut > 0 ? promptLenhDai(lenhGhim, cmd, __i, phut) :
@@ -1817,6 +1842,7 @@ for (const m of machine) {
       ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round,
       evalId: `SUITE-${ten}`, run_id: rid,
       exit_code: m.cannotRun ? null : m.exitCode, cmd: m.cmd,
+      ...mayChayCua(m),   // MAY-PHU-S4: máy chạy bộ suite, đọc từ dòng xuất xứ của lệnh bọc
       ...(m.cannotRun ? { cannot_run: true, reason: m.reason || '' } : {}),   // lý do: thẻ + lưới phân nhãn cạnh gãy (lib/nhan-canh-gay.cjs)
       ...(m.cannotRun && m.killedByTool ? { killed_by_tool: true } : {}),   // cờ máy-đọc: nhãn «không đọc được ở đây» (tool-kill-rule.md)
     }))
@@ -1829,6 +1855,7 @@ for (const m of machine) {
       ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, evalId, run_id: rid,
       exit_code: m.cannotRun ? null : m.exitCode, cmd: m.cmd,
       ...(coEnvTrong(m.cmd) ? { env_trong: EVAL_BLANK_ENV } : {}),   // ENV-TRONG: lệnh chạy với các biến này gán rỗng
+      ...mayChayCua(m),   // MAY-PHU-S4
       ...(bamDauVaoCua(evalId) ? { carry_inputs_hash: bamDauVaoCua(evalId) } : {}),
       ...(m.runs > 1 ? { runs: m.runs, passes: m.passes } : {}),
       ...(m.cannotRun ? { cannot_run: true, reason: m.reason || '' } : {}),   // lý do: thẻ + lưới phân nhãn cạnh gãy (lib/nhan-canh-gay.cjs)
