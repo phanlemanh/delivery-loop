@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { PHUT_MS } from './cau-hinh.mjs';
+import { CAC_KHE_PHU, LOAI_MAY_PHU, LOAI_MAY_PHU_DUOC, PHUT_MS } from './cau-hinh.mjs';
 import { nhayDoiSo } from './nhay.mjs';
 
 export const TAI_NGUYEN = { s4: 's4', 'ghim-lai': 's4', 'duong-nen': 'duong-nen', merge: 'merge' };
@@ -9,18 +9,30 @@ export const giaiTaiNguyen = (ten) => (Object.hasOwn(TAI_NGUYEN, ten) ? TAI_NGUY
 // Thợ chạy NGUYÊN VĂN dòng này (LUAT.md), và lệnh nuốt lỗi của jq: đối số ghép trần mà hỏng thì vòng chờ treo im lặng.
 // `phu` (hạt giống may-cham-phu): đợt có máy chấm phụ và loại đi được khe phụ → chờ khoá chính HOẶC khoá `phu`.
 // Vế khoá chính giữ nguyên văn biểu thức cũ: các ca KN phá bản sao bằng kim khớp đúng chuỗi nguồn này.
+// `phu`: `true` (dạng cũ — một khe `phu`) hoặc danh sách tên khe phụ nhận loại này (hạt giống nhieu-may-phu).
 export const lenhChoKhoa = (thuMuc, phien, loai, { phu = false } = {}) => {
   const chinh = `jq -e ${nhayDoiSo(`.phien==${JSON.stringify(phien)}`)} ${nhayDoiSo(path.join(thuMuc, 'khoa', giaiTaiNguyen(loai), 'chu.json'))} >/dev/null 2>&1`;
-  const khePhu = `jq -e ${nhayDoiSo(`.phien==${JSON.stringify(phien)}`)} ${nhayDoiSo(path.join(thuMuc, 'khoa', KHE_PHU, 'chu.json'))} >/dev/null 2>&1`;
-  return `until ${chinh}${phu ? ` || ${khePhu}` : ''}; do sleep 15; done`;
+  const khePhu = (khe) => `jq -e ${nhayDoiSo(`.phien==${JSON.stringify(phien)}`)} ${nhayDoiSo(path.join(thuMuc, 'khoa', khe, 'chu.json'))} >/dev/null 2>&1`;
+  const cacKhe = phu === true ? [KHE_PHU] : Array.isArray(phu) ? phu : [];
+  return `until ${chinh}${cacKhe.map((k) => ` || ${khePhu(k)}`).join('')}; do sleep 15; done`;
 };
 
 // ── Máy chấm phụ (hạt giống 2026-12-08-hat-giong-may-cham-phu) ──────────────────────────────────────────────────────
-// Khe nặng thứ hai, khoá `khoa/phu` của đợt (+ khoá máy `may/phu-<tên>`). Chỉ hai loại chạy được bằng máy, không cần ô
-// trình duyệt, đi khe phụ: ghim lại và đường nền. `s4` (có ui-check, cần phiên có trình duyệt) và `merge` ở máy chính.
-export const KHE_PHU = 'phu';
-export const LOAI_MAY_PHU = ['ghim-lai', 'duong-nen'];
-const diKhePhu = (don, phu, ban) => phu?.ranh === true && !ban.has(KHE_PHU) && LOAI_MAY_PHU.includes(don.loai) && don.khong_phu !== true;
+// Khe nặng thứ hai, khoá `khoa/phu` của đợt (+ khoá máy `may/phu-<tên>`). Mặc định hai loại chạy được bằng máy, không
+// cần ô trình duyệt, đi khe phụ: ghim lại và đường nền. `merge` luôn ở máy chính.
+// Hạt giống 2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu: tối đa bốn máy, máy thứ i giữ khe `CAC_KHE_PHU[i]`
+// (máy đầu giữ `phu` như bản một máy). Máy khai `loai` có `s4` thì nhận cả đơn chấm: lượt chấm vẫn ở phiên máy chính
+// (tác tử, giao diện, hội đồng), chỉ bộ suite nặng của lượt chạy ở máy phụ qua `may-phu.mjs` do kit tự bọc.
+export const KHE_PHU = CAC_KHE_PHU[0];
+export { CAC_KHE_PHU, LOAI_MAY_PHU, LOAI_MAY_PHU_DUOC };
+export const laKhePhu = (tn) => CAC_KHE_PHU.includes(tn);
+// `phu`: dạng cũ `{ranh}` = một máy ở khe `phu`, loại mặc định; dạng mới là danh sách `{khe, ranh, loai}`.
+const cacKhePhu = (phu) => (Array.isArray(phu) ? phu : phu ? [{ khe: KHE_PHU, ranh: phu.ranh, loai: LOAI_MAY_PHU }] : []);
+// Đơn s4 trên khe phụ vẫn tốn máy chính (phần giao diện + hội đồng): giảm tải của máy chính chặn nó.
+const khePhuCho = (don, phu, ban, giamTai) =>
+  don.khong_phu === true || (don.loai === 's4' && giamTai)
+    ? null
+    : cacKhePhu(phu).find((k) => k.ranh === true && !ban.has(k.khe) && (k.loai ?? LOAI_MAY_PHU).includes(don.loai))?.khe ?? null;
 const MOC_XA = '9999-12-31';
 
 const mocCua = (hangViec, slug) => hangViec?.hang?.find((h) => h.slug === slug)?.moc ?? MOC_XA;
@@ -79,7 +91,8 @@ export function xetXinGhimLai({ phien, dangGiu, donXin, hangViec, thuTu = null }
   return { duoc: true, ly_do: `chờ: chưa đứng đầu hàng gộp (đầu hàng: ${dau}) — đơn ghim được cấp khi ${phien} tới lượt gộp` };
 }
 
-// `phu` = {ranh} (hạt giống may-cham-phu): khe phụ trống và máy phụ không bị đánh dấu chết. Đơn ghim/đường nền vào khe
+// `phu` = {ranh} (hạt giống may-cham-phu) hay danh sách {khe, ranh, loai} (hạt giống nhieu-may-phu): khe phụ trống và
+// máy phụ không bị đánh dấu chết. Đơn ghim/đường nền vào khe
 // phụ TRƯỚC; khe phụ bận hay chết thì về khe chính ngay như cũ. Khe phụ không tốn máy chính, nên giảm tải và phép vừa bộ
 // nhớ của máy chính không chặn nó. Vắng (null) → y như trước.
 export function capLuot({ donXin, dangGiu, giamTai, hangViec, vua = () => ({ duoc: true }), thuTu = null, ghimDauHang = false, daGop = new Set(), phu = null }) {
@@ -88,9 +101,10 @@ export function capLuot({ donXin, dangGiu, giamTai, hangViec, vua = () => ({ duo
   const dauHang = ghimDauHang ? dauHangGop({ dangGiu, donXin, hangViec, thuTu }) : null;
   for (const don of xepHang(donXin, hangViec, thuTu, { dauHang })) {
     if (ghimDauHang && !xetGhimDauHang({ don, dauHang, daGop }).duoc) continue;
-    if (diKhePhu(don, phu, ban)) {
-      cap.push({ taiNguyen: KHE_PHU, don });
-      ban.add(KHE_PHU);
+    const khe = khePhuCho(don, phu, ban, giamTai);
+    if (khe) {
+      cap.push({ taiNguyen: khe, don });
+      ban.add(khe);
       continue;
     }
     const tn = TAI_NGUYEN[don.loai];

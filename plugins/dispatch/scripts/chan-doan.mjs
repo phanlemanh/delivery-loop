@@ -118,9 +118,10 @@ export function chanDoan(cwd, { mo = null, goi = null, phien = null, chiTiet = f
       : 'không có lần đọc hạn mức còn hiệu lực — gọi `get_usage` rồi `han-muc --nguon get-usage --phien <mã phiên> --doc <kết quả>`');
   }
   // Máy chấm phụ (hồ sơ soat-may-phu-luc-mo-dot): chỉ `du` hay `vang` — máy phụ hỏng không phải việc phiên làm được,
-  // và đợt vẫn chạy ở máy chính, nên không bao giờ `thieu`.
-  const kqMay = cfg ? soatMayPhu(cfg, { tranMs }) : null;
-  if (kqMay) them('may-phu', kqMay.thieu.length ? 'vang' : 'du', kqMay.thieu.length ? cauSoat(kqMay) : `máy phụ «${kqMay.may}» đủ điều kiện`);
+  // và đợt vẫn chạy ở máy chính, nên không bao giờ `thieu`. Nhiều máy (hạt giống nhieu-may-phu): một mục mỗi máy,
+  // khoá `may-<khe>` — máy đầu vẫn là `may-phu` như khi khai một máy.
+  const kqCa = cfg ? soatMayPhu(cfg, { tranMs }) : null;
+  for (const kqMay of [kqCa].flat()) if (kqMay) them(`may-${kqMay.khe}`, kqMay.thieu.length ? 'vang' : 'du', kqMay.thieu.length ? cauSoat(kqMay) : `máy phụ «${kqMay.may}» đủ điều kiện`);
   them('viec-cho', ds.length ? 'thieu' : 'du', ds.length ? `${ds.length} việc chờ — cũ nhất: ${ds[0].mo_ta}` : 'không có việc chờ', { ds });
   return ra;
 }

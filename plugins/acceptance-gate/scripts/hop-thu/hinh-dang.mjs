@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { NHIP, PHUT_MS } from './cau-hinh.mjs';
+import { CAC_KHE_PHU, LOAI_MAY_PHU_DUOC, NHIP, PHUT_MS } from './cau-hinh.mjs';
 import { docJson } from './dot.mjs';
 
 export const LOAI_DON = ['s4', 'ghim-lai', 'duong-nen', 'merge'];
@@ -47,7 +47,8 @@ function kiemKhoaLa(du, cho, tep, tienTo) {
 
 export const KHOA_CAU_HINH = ['nhanh_chinh', 'tick_giay', 'han_thue_phut', 'nhip_cu_phut', 'suc_khoe', 's4_tran_gom_phut', 'bao_ve', 'goc_kho', 'nguon_hang', 'kiem_moi_truong', 'han_muc', 'gop_khong_chay_lai_ci', 'gop_tha_o_do_san', 'luoi_gop_nhanh', 'chuyen_gop', 'ghim_lai_chi_dau_hang_gop', 'may_phu', 'lan_db'];
 const KHOA_LAN_DB = ['len', 'xuong'];
-const KHOA_MAY_PHU = ['ten', 'ssh', 'kho', 'thu_muc_worktree', 'lenh_chuan_bi', 'chet_phut'];
+const KHOA_MAY_PHU = ['ten', 'ssh', 'kho', 'thu_muc_worktree', 'lenh_chuan_bi', 'chet_phut', 'loai'];
+const TRAN_MAY_PHU = CAC_KHE_PHU.length;
 const KHOA_CHUYEN_GOP = ['bat', 'cua_so_phut', 'lenh_kiem'];
 const KHOA_HAN_MUC = ['bao_truoc_pct', 'ban_giao_pct', 'cho_ban_giao_phut', 'cho_dat_lai_phut'];
 const KHOA_SUC_KHOE = ['ap_luc_muc'];
@@ -106,16 +107,27 @@ export function kiemCauHinh(du, { canGocKho = false } = {}) {
   // Hạt giống ghim-ngay-truoc-gop: đơn ghim-lai chỉ cấp cho dãy đứng đầu hàng gộp. Vắng = tắt.
   if (du.ghim_lai_chi_dau_hang_gop !== undefined && typeof du.ghim_lai_chi_dau_hang_gop !== 'boolean') sai('ghim_lai_chi_dau_hang_gop phải là true/false');
   // Hạt giống may-cham-phu: máy chấm phụ qua SSH (khe nặng thứ hai cho ghim lại và đường nền). Vắng = tắt.
+  // Hạt giống nhieu-may-phu: một object (một máy, như cũ) hoặc danh sách 1–4 máy; mỗi máy một khe phụ. Lỗi của dạng một
+  // object giữ đúng chữ cũ (`may_phu.<khoá>`); của danh sách mang chỉ số (`may_phu[i].<khoá>`).
   if (du.may_phu !== undefined) {
-    const m = du.may_phu;
-    if (!laObject(m)) sai('may_phu phải là object {ten, ssh, kho}');
-    kiemKhoaLa(m, KHOA_MAY_PHU, TEP_CAU_HINH, 'may_phu.');
-    for (const k of ['ten', 'ssh', 'kho']) if (!laChuoi(m[k])) sai(`may_phu.${k} phải là chuỗi không rỗng`);
-    // `ssh` đi thẳng vào dòng lệnh ssh/git: không cho nó thành một cờ hay tách thành nhiều đối số.
-    if (m.ssh.startsWith('-') || /\s/.test(m.ssh)) sai('may_phu.ssh không được bắt đầu bằng «-» hay chứa dấu cách');
-    if (!m.kho.startsWith('/')) sai('may_phu.kho phải là đường tuyệt đối trên máy phụ');
-    for (const k of ['thu_muc_worktree', 'lenh_chuan_bi']) if (m[k] !== undefined && !laChuoi(m[k])) sai(`may_phu.${k} phải là chuỗi không rỗng`);
-    if (m.chet_phut !== undefined && !laSoDuong(m.chet_phut)) sai('may_phu.chet_phut phải là số phút dương');
+    const ds = Array.isArray(du.may_phu) ? du.may_phu : [du.may_phu];
+    const laDs = Array.isArray(du.may_phu);
+    if (laDs && (ds.length === 0 || ds.length > TRAN_MAY_PHU)) sai(`may_phu phải là object {ten, ssh, kho} hoặc danh sách 1–${TRAN_MAY_PHU} máy`);
+    const ten = new Set();
+    ds.forEach((m, i) => {
+      const tt = laDs ? `may_phu[${i}]` : 'may_phu';
+      if (!laObject(m)) sai(laDs ? `${tt} phải là object {ten, ssh, kho}` : `may_phu phải là object {ten, ssh, kho} hoặc danh sách 1–${TRAN_MAY_PHU} máy`);
+      kiemKhoaLa(m, KHOA_MAY_PHU, TEP_CAU_HINH, `${tt}.`);
+      for (const k of ['ten', 'ssh', 'kho']) if (!laChuoi(m[k])) sai(`${tt}.${k} phải là chuỗi không rỗng`);
+      // `ssh` đi thẳng vào dòng lệnh ssh/git: không cho nó thành một cờ hay tách thành nhiều đối số.
+      if (m.ssh.startsWith('-') || /\s/.test(m.ssh)) sai(`${tt}.ssh không được bắt đầu bằng «-» hay chứa dấu cách`);
+      if (!m.kho.startsWith('/')) sai(`${tt}.kho phải là đường tuyệt đối trên máy phụ`);
+      for (const k of ['thu_muc_worktree', 'lenh_chuan_bi']) if (m[k] !== undefined && !laChuoi(m[k])) sai(`${tt}.${k} phải là chuỗi không rỗng`);
+      if (m.chet_phut !== undefined && !laSoDuong(m.chet_phut)) sai(`${tt}.chet_phut phải là số phút dương`);
+      if (m.loai !== undefined && !(Array.isArray(m.loai) && m.loai.length > 0 && m.loai.every((l) => LOAI_MAY_PHU_DUOC.includes(l)))) sai(`${tt}.loai chỉ nhận ${LOAI_MAY_PHU_DUOC.join(', ')} (danh sách không rỗng)`);
+      if (ten.has(m.ten)) sai(`${tt}.ten «${m.ten}» bị trùng`);
+      ten.add(m.ten);
+    });
   }
   // Lane DB của lượt nặng (dung-cay.mjs): lệnh dựng và hạ một lane, chạy qua `sh -c` với DB_LANE/DB_PORT của lượt.
   // Vắng = không lượt nào được mang `--db`.

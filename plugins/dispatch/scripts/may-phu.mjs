@@ -19,7 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { docJson, ghiJsonNguyenTu, ghiSuKien, phienCuaCwd, timThuMucDot } from './dot.mjs';
 import { docCauHinh, docHangViec } from './hinh-dang.mjs';
-import { giaiTaiNguyen, KHE_PHU } from './lich.mjs';
+import { CAC_KHE_PHU, giaiTaiNguyen, KHE_PHU, LOAI_MAY_PHU } from './lich.mjs';
 import { ghiChang, ghiKetQuaNha } from './do-lan.mjs';
 import { AN_HAN_MS, chayLuot, docBao, docLan, KIEM_MS, LAN_TRAN_MS, MA_DUNG, MA_LAN_HONG } from './dung-cay.mjs';
 import { TRAN_MAC_DINH_MS } from './moi-truong.mjs';
@@ -36,28 +36,45 @@ const CHO_KHOA_MS = 15_000;
 // `giu-nhip.mjs` bọc ngoài cho lệnh này, để báo cáo dừng kịp về trước khi lệnh bọc ngoài KILL.
 const CHO_TU_XA_MS = AN_HAN_MS + KIEM_MS + LAN_TRAN_MS + 3_000;
 const DUNG_CAY = fileURLToPath(new URL('./dung-cay.mjs', import.meta.url));
+const HERE = path.dirname(DUNG_CAY);
+// Thư mục scripts của gói dispatch ĐÃ CÀI. Chạy từ bản lõi `loi/` của thư mục đợt thì HERE là đường của máy chính, không
+// có trên máy phụ (HOME khác, không có thư mục đợt); bản lõi ghi nơi nó chép từ ở PHIEN-BAN.json (`tu`) — đường gói đã
+// cài, có mặt trên máy phụ theo `$HOME` của nó. Vắng tệp ấy (chạy thẳng từ gói đã cài hay cây nguồn) thì là HERE.
+export const thuMucGoi = () => docJson(path.join(HERE, 'PHIEN-BAN.json'), null)?.tu ?? HERE;
 const DANH_TINH = { GIT_AUTHOR_NAME: 'may-phu', GIT_AUTHOR_EMAIL: 'may-phu@localhost', GIT_COMMITTER_NAME: 'may-phu', GIT_COMMITTER_EMAIL: 'may-phu@localhost' };
 
 export const tenMayChinh = () => os.hostname().replace(/\.local$/, '');
 
+const motMay = (m) => ({ ten: m.ten, ssh: m.ssh, kho: m.kho, thuMucWorktree: m.thu_muc_worktree ?? WT_MAC_DINH, lenhChuanBi: m.lenh_chuan_bi ?? null, chetPhut: m.chet_phut ?? CHET_PHUT_MAC_DINH });
+
+// Máy đầu, khuôn cũ (bản một máy). Đợt khai danh sách thì là máy giữ khe `phu`.
 export function docMayPhu(cfg) {
-  const m = cfg?.may_phu;
-  if (!m) return null;
-  return { ten: m.ten, ssh: m.ssh, kho: m.kho, thuMucWorktree: m.thu_muc_worktree ?? WT_MAC_DINH, lenhChuanBi: m.lenh_chuan_bi ?? null, chetPhut: m.chet_phut ?? CHET_PHUT_MAC_DINH };
+  const m = Array.isArray(cfg?.may_phu) ? cfg.may_phu[0] : cfg?.may_phu;
+  return m ? motMay(m) : null;
+}
+
+// Hạt giống nhieu-may-phu: mọi máy phụ của đợt, máy thứ i giữ khe `CAC_KHE_PHU[i]`; `loai` vắng = ghim lại + đường nền.
+// Một object (khuôn cũ) = danh sách một máy. Vắng → [].
+export function docCacMayPhu(cfg) {
+  const ds = Array.isArray(cfg?.may_phu) ? cfg.may_phu : cfg?.may_phu ? [cfg.may_phu] : [];
+  return ds.map((m, i) => ({ ...motMay(m), khe: CAC_KHE_PHU[i], loai: m.loai ?? LOAI_MAY_PHU }));
 }
 
 // Lệnh dựng/hạ lane DB của kho (khoá `lan_db` của đợt). Vắng = không lượt nào được mang `--db`.
 export const docLanDb = (cfg) => (cfg?.lan_db ? { len: cfg.lan_db.len, xuong: cfg.lan_db.xuong } : null);
 
+// Tệp sống/chết của một khe phụ: `may-phu.json` cho khe `phu` (như bản một máy), `may-<khe>.json` cho khe khác.
+export const tepSongMayPhu = (khe = KHE_PHU) => (khe === KHE_PHU ? TEP_MAY_PHU : `may-${khe}.json`);
+
 // Bên đọc của `<đợt>/may-phu.json` (bên ghi: danhDauChet). Vắng hay hết hạn chết → sống.
-export function songMayPhu(thuMuc, nowMs) {
-  const t = docJson(path.join(thuMuc, TEP_MAY_PHU), null);
+export function songMayPhu(thuMuc, nowMs, khe = KHE_PHU) {
+  const t = docJson(path.join(thuMuc, tepSongMayPhu(khe)), null);
   if (t?.song === false && Date.parse(t.den) > nowMs) return { song: false, ly_do: t.ly_do ?? null };
   return { song: true, ly_do: null };
 }
 
-function danhDauChet(thuMuc, { lyDo, nowMs, phut }) {
-  ghiJsonNguyenTu(path.join(thuMuc, TEP_MAY_PHU), { song: false, den: new Date(nowMs + phut * 60_000).toISOString(), ly_do: lyDo, luc: new Date(nowMs).toISOString() });
+function danhDauChet(thuMuc, { khe = KHE_PHU, lyDo, nowMs, phut }) {
+  ghiJsonNguyenTu(path.join(thuMuc, tepSongMayPhu(khe)), { song: false, den: new Date(nowMs + phut * 60_000).toISOString(), ly_do: lyDo, luc: new Date(nowMs).toISOString() });
 }
 
 // ── Dịch lệnh ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -85,6 +102,9 @@ export function dichLenh(lenh, { worktree }) {
     const m = /^(--[\w-]+=)(\/.*)$/.exec(tok);
     const [dau, duong] = m ? [m[1], m[2]] : ['', tok];
     if (!duong.startsWith('/')) {
+      // Chuỗi lệnh (`sh -c '…'`) mang đường tuyệt đối của worktree máy chính: không dịch được, chạy ở máy phụ là chạy sai
+      // chỗ một cách lặng lẽ — từ chối để lượt về máy chính.
+      if (tok.includes(`${worktree}/`) || tok.includes(`${worktree} `) || tok.endsWith(worktree)) return { loi: `lệnh có đường của worktree máy chính nằm trong một đối số, không dịch được sang máy phụ: ${tok}` };
       ra.push(nhay(tok));
       continue;
     }
@@ -193,8 +213,9 @@ const dongHong = (stderr) => String(stderr ?? '').split('\n').filter((l) => l.st
 // Đường của `dung-cay.mjs` trên máy phụ: đường plugin đi theo `$HOME` của máy phụ; đường khác (bản kit chạy từ một bản
 // sao) giữ nguyên. Cả hai phải có mặt trên máy phụ, không thì lượt hỏng trước khi chạy.
 function duongDungCay() {
-  const i = DUNG_CAY.indexOf('/.claude/plugins/');
-  return i === -1 ? nhayCung(DUNG_CAY) : `"$HOME"${nhayCung(DUNG_CAY.slice(i))}`;
+  const p = path.join(thuMucGoi(), 'dung-cay.mjs');
+  const i = p.indexOf('/.claude/plugins/');
+  return i === -1 ? nhayCung(p) : `"$HOME"${nhayCung(p.slice(i))}`;
 }
 
 // ── Soát máy phụ lúc mở và nối lại đợt (hồ sơ soat-may-phu-luc-mo-dot) ─────────────────────────────────────────────────
@@ -222,23 +243,31 @@ export function docKetQuaSoat(stdout) {
   return Object.keys(kq).length ? kq : null;
 }
 
-const banGoiNay = () => docJson(path.join(path.dirname(DUNG_CAY), '..', '.claude-plugin', 'plugin.json'), {})?.version ?? '?';
+const banGoiNay = () => docJson(path.join(thuMucGoi(), '..', '.claude-plugin', 'plugin.json'), {})?.version ?? docJson(path.join(HERE, 'PHIEN-BAN.json'), {})?.phien_ban ?? '?';
 const duongGoiChu = () => {
-  const i = DUNG_CAY.indexOf('/.claude/plugins/');
-  return i === -1 ? DUNG_CAY : `~${DUNG_CAY.slice(i)}`;
+  const p = path.join(thuMucGoi(), 'dung-cay.mjs');
+  const i = p.indexOf('/.claude/plugins/');
+  return i === -1 ? p : `~${p.slice(i)}`;
 };
 
-// null = đợt không khai máy phụ (không gọi ssh). Ngược lại {may, thieu[, ket_noi]}: thieu rỗng = đủ điều kiện.
+// null = đợt không khai máy phụ (không gọi ssh). Ngược lại {may, khe, thieu[, ket_noi]}: thieu rỗng = đủ điều kiện.
+// Đợt khai danh sách máy (hạt giống nhieu-may-phu) → một kết quả mỗi máy, theo thứ tự khai; một object → một kết quả như cũ.
 export function soatMayPhu(cfg, { tranMs = TRAN_MAC_DINH_MS, chay = spawnSync } = {}) {
-  const may = docMayPhu(cfg);
+  const ds = docCacMayPhu(cfg);
+  const may = ds[0];
   if (!may) return null;
+  const kq = ds.map((may) => soatMotMay(may, { tranMs, chay }));
+  return Array.isArray(cfg.may_phu) ? kq : kq[0];
+}
+
+function soatMotMay(may, { tranMs, chay }) {
   const r = chay('ssh', [...SSH_CO, '--', may.ssh, `zsh -lc ${nhayCung(kichBanSoat(may))}`], {
     timeout: tranMs,
     killSignal: 'SIGKILL',
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const ketNoi = (cau) => ({ may: may.ten, ssh: may.ssh, kho: may.kho, thieu: ['ket-noi'], ket_noi: cau });
+  const ketNoi = (cau) => ({ may: may.ten, khe: may.khe, ssh: may.ssh, kho: may.kho, thieu: ['ket-noi'], ket_noi: cau });
   if (r.error?.code === 'ETIMEDOUT' || (r.signal && r.status === null)) return ketNoi(`ssh «${may.ssh}» không trả lời trong ${Math.round(tranMs / 1000)}″`);
   if (r.error) return ketNoi(`không chạy được ssh: ${r.error.code ?? r.error.message}`);
   if (r.status === MA_SSH_HONG) {
@@ -248,7 +277,7 @@ export function soatMayPhu(cfg, { tranMs = TRAN_MAC_DINH_MS, chay = spawnSync } 
   const kq = docKetQuaSoat(r.stdout);
   if (!kq) return ketNoi(`máy phụ không trả kết quả soát qua ssh «${may.ssh}» (thoát ${r.status})`);
   const thieu = MUC_SOAT.filter((m) => kq[m] === 'thieu');
-  return { may: may.ten, ssh: may.ssh, kho: may.kho, thieu };
+  return { may: may.ten, khe: may.khe, ssh: may.ssh, kho: may.kho, thieu };
 }
 
 // Một câu cho người: điều thiếu nối bằng «; », kết bằng lời «đợt vẫn mở». Chỉ gọi khi thieu không rỗng.
@@ -296,7 +325,9 @@ async function chayTuXa({ may, chu, wt, lenh, io, nowMs, lan = null, lanCfg = nu
     return { hong: `kéo kết quả từ ${may.ten} về hỏng: ${loiNgan(e)}` };
   }
   const ma = Number(/may-phu ma=(\d+)/.exec(gitChu(wt, ['log', '-1', '--format=%s', refKq]))?.[1] ?? 1);
-  const loiAp = apKetQua(wt, { wip, refKq, slug: chu.slug ?? '' });
+  // Lượt chấm (s4): run-log, báo cáo và bằng chứng do phiên máy chính ghi — `_acceptance/` của máy phụ không áp về,
+  // chỉ tạo phẩm `.acceptance-runs/<slug>/` của bộ suite.
+  const loiAp = apKetQua(wt, { wip, refKq, slug: chu.slug ?? '', boAcceptance: chu.loai === 's4' });
   return { ma: loiAp ? 1 : ma, loiAp, chang: { day_s: (t1 - t0) / 1000, chay_s: (t2 - t1) / 1000, ve_s: (nowMs() - t2) / 1000 } };
 }
 
@@ -331,8 +362,8 @@ function dungTuXaKhi(signal, luot, io) {
 
 // Phần `_acceptance/` đổi so cây đã gửi đi → áp vào cây làm việc; tạo phẩm `.acceptance-runs/<slug>/` → ghi tệp. Rác
 // ngoài hai chỗ ấy không theo về. Trả lỗi (chuỗi) hoặc null.
-function apKetQua(wt, { wip, refKq, slug }) {
-  const vaRa = git(wt, ['diff', '--binary', wip, refKq, '--', '_acceptance'], { input: '' });
+function apKetQua(wt, { wip, refKq, slug, boAcceptance = false }) {
+  const vaRa = boAcceptance ? '' : git(wt, ['diff', '--binary', wip, refKq, '--', '_acceptance'], { input: '' });
   try {
     if (vaRa.length > 0) git(wt, ['apply', '--whitespace=nowarn'], { input: vaRa });
     if (slug) {
@@ -349,10 +380,10 @@ function apKetQua(wt, { wip, refKq, slug }) {
 }
 
 // ── Chuyển về máy chính ─────────────────────────────────────────────────────────────────────────────────────────────
-function nhaKhePhu(thuMuc, chu, haTang) {
-  ghiKetQuaNha(thuMuc, KHE_PHU, { ma: null, haTang });
-  fs.rmSync(path.join(thuMuc, 'khoa', KHE_PHU), { recursive: true, force: true });
-  ghiSuKien(thuMuc, { loai: 'nha', tai_nguyen: KHE_PHU, phien: chu.phien, slug: chu.slug ?? null, ma: null });
+function nhaKhePhu(thuMuc, chu, khe, haTang) {
+  ghiKetQuaNha(thuMuc, khe, { ma: null, haTang });
+  fs.rmSync(path.join(thuMuc, 'khoa', khe), { recursive: true, force: true });
+  ghiSuKien(thuMuc, { loai: 'nha', tai_nguyen: khe, phien: chu.phien, slug: chu.slug ?? null, ma: null });
 }
 
 function xepLaiDon(thuMuc, chu, nowMs) {
@@ -390,77 +421,100 @@ async function chayTaiCho(lenh, cwd, { lan, lanCfg, signal, ghiRa, anHanMs }) {
   return kq.ma;
 }
 
+// Khe phụ dãy của cwd đang giữ (một dãy giữ nhiều nhất một khe phụ mỗi lúc — bộ phát lịch cấp mỗi đơn một khoá).
 function nguCanh(cwd) {
   const thuMuc = timThuMucDot(cwd);
   if (!thuMuc) return { thuMuc: null, cfg: null, phu: null };
   const cfg = docCauHinh(thuMuc);
-  const may = docMayPhu(cfg);
-  if (!may) return { thuMuc, cfg, phu: null };
+  const ds = docCacMayPhu(cfg);
+  if (ds.length === 0) return { thuMuc, cfg, phu: null };
   const phien = phienCuaCwd(docHangViec(thuMuc), cwd);
-  const chu = docJson(path.join(thuMuc, 'khoa', KHE_PHU, 'chu.json'), null);
-  if (!phien || chu?.phien !== phien) return { thuMuc, cfg, phu: null };
-  return { thuMuc, cfg, phu: { may, chu } };
+  if (!phien) return { thuMuc, cfg, phu: null };
+  for (const may of ds) {
+    const chu = docJson(path.join(thuMuc, 'khoa', may.khe, 'chu.json'), null);
+    if (chu?.phien === phien) return { thuMuc, cfg, phu: { may, chu, khe: may.khe } };
+  }
+  return { thuMuc, cfg, phu: null };
 }
 
-// Lõi của lệnh bọc. Trả {ma, khe}: `phu` khi kết quả đến từ máy phụ, `chinh` khi lệnh chạy ở máy chính.
-// `db` (`<lane>:<cổng>`): lượt tự dựng lane đó trước khi chạy và hạ nó khi xong hay bị dừng — ở máy nào chạy lượt thì
-// ở máy ấy. `signal` (AbortSignal): dừng lượt — dừng cả cây, hạ lane, không chuyển máy.
-export async function chayLenhNang({ cwd, lenh, db = null, signal = null, io = ioThat, nowMs = Date.now, choKhoaChinh = choKhoaThat, anHanMs = AN_HAN_MS }) {
+// Lõi của lệnh bọc. Trả {ma, khe}: tên khe phụ (`phu`, `phu-2`…) khi kết quả đến từ máy phụ, `chinh` khi lệnh chạy ở
+// máy chính. `db` (`<lane>:<cổng>`): lượt tự dựng lane đó trước khi chạy và hạ nó khi xong hay bị dừng — ở máy nào chạy
+// lượt thì ở máy ấy. `signal` (AbortSignal): dừng lượt — dừng cả cây, hạ lane, không chuyển máy.
+// `xuatXu` (hạt giống nhieu-may-phu, cờ `--xuat-xu`): khi lệnh đã chạy, dòng stderr CUỐI là `may-phu-xuat-xu: <máy> <khe>`
+// — bên đọc là lượt chấm (acceptance-verify.js), ghi máy chạy bộ suite vào dòng run-log. Vắng cờ → không in dòng ấy.
+export const TIEN_TO_XUAT_XU = 'may-phu-xuat-xu: ';
+export async function chayLenhNang({ cwd, lenh, db = null, xuatXu = false, signal = null, io = ioThat, nowMs = Date.now, choKhoaChinh = choKhoaThat, anHanMs = AN_HAN_MS }) {
   const nc = nguCanh(cwd);
   const lan = db ? docLan(db) : null;
   if (db && !lan) return { ma: 2, khe: null, loi: `--db phải có dạng <lane>:<cổng> (nhận «${db}»)` };
   const lanCfg = docLanDb(nc.cfg);
   if (lan && !lanCfg) return { ma: 2, khe: null, loi: 'lượt mang --db mà dieu-phoi.config.json của đợt không khai lan_db {len, xuong}' };
   const taiCho = { lan, lanCfg, signal, ghiRa: io.ghiRa, anHanMs };
-  if (!nc.phu) return { ma: await chayTaiCho(lenh, cwd, taiCho), khe: 'chinh' };
+  const xong = (ma, khe, tenMay) => {
+    if (xuatXu) io.ghiRa(`${TIEN_TO_XUAT_XU}${tenMay} ${khe}`);
+    return { ma, khe };
+  };
+  if (!nc.phu) return xong(await chayTaiCho(lenh, cwd, taiCho), 'chinh', tenMayChinh());
   const { thuMuc } = nc;
-  const { may, chu } = nc.phu;
+  const { may, chu, khe } = nc.phu;
   const dich = dichLenh(lenh, { worktree: chu.worktree });
   const kq = dich.loi ? { hong: dich.loi, khongDoMay: true } : await chayTuXa({ may, chu, wt: chu.worktree, lenh: dich, io, nowMs, lan, lanCfg, signal });
   if (kq.dung) {
-    ghiSuKien(thuMuc, { loai: 'may-phu-dung', may: may.ten, phien: chu.phien, slug: chu.slug ?? null, ...kq.dung, can_phan: !kq.dung.xac_minh });
+    ghiSuKien(thuMuc, { loai: 'may-phu-dung', may: may.ten, tai_nguyen: khe, phien: chu.phien, slug: chu.slug ?? null, ...kq.dung, can_phan: !kq.dung.xac_minh });
     io.ghiRa(
       kq.dung.xac_minh
         ? `may-phu: đã dừng lượt trên ${may.ten} — TERM ${kq.dung.term}, KILL ${kq.dung.kill}, không còn tiến trình nào${kq.dung.lan ? `, lane ${kq.dung.lan.ten} hạ mã ${kq.dung.lan.xuong}` : ''}`
         : `may-phu: dừng lượt trên ${may.ten} CHƯA xác minh — ${kq.dung.ly_do ?? `còn sống ${kq.dung.con_lai.join(', ')}`}`,
     );
-    return { ma: MA_DUNG, khe: 'phu' };
+    return { ma: MA_DUNG, khe };
   }
   if (!kq.hong) {
-    ghiChang(thuMuc, KHE_PHU, kq.chang);
-    ghiKetQuaNha(thuMuc, KHE_PHU, { ma: kq.ma, haTang: kq.loiAp ?? null });
-    ghiSuKien(thuMuc, { loai: 'may-phu-xong', may: may.ten, phien: chu.phien, slug: chu.slug ?? null, ma: kq.ma, chang: kq.chang });
+    ghiChang(thuMuc, khe, kq.chang);
+    ghiKetQuaNha(thuMuc, khe, { ma: kq.ma, haTang: kq.loiAp ?? null });
+    ghiSuKien(thuMuc, { loai: 'may-phu-xong', may: may.ten, tai_nguyen: khe, phien: chu.phien, slug: chu.slug ?? null, ma: kq.ma, chang: kq.chang });
     if (kq.loiAp) io.ghiRa(`may-phu: ${kq.loiAp}`);
-    return { ma: kq.ma, khe: 'phu' };
+    return xong(kq.ma, khe, may.ten);
   }
   const now = nowMs();
-  // Lệnh không dịch được là lỗi của lệnh, không phải của máy phụ: không đánh dấu chết.
-  if (!kq.khongDoMay) danhDauChet(thuMuc, { lyDo: kq.hong, nowMs: now, phut: may.chetPhut });
-  nhaKhePhu(thuMuc, chu, `máy phụ ${may.ten}: ${kq.hong} — chuyển về máy chính`);
+  // Lệnh không dịch được là lỗi của lệnh, không phải của máy phụ: không đánh dấu chết. Máy chết là RIÊNG máy của khe này.
+  if (!kq.khongDoMay) danhDauChet(thuMuc, { khe, lyDo: kq.hong, nowMs: now, phut: may.chetPhut });
+  nhaKhePhu(thuMuc, chu, khe, `máy phụ ${may.ten}: ${kq.hong} — chuyển về máy chính`);
   // Kết nối đứt giữa lượt: cây trên máy phụ có thể còn sống. Nó tự dừng và hạ lane khi đầu kia thấy kết nối đóng, và
   // lượt kế trên máy phụ dừng nó trước khi chạy — máy chính không xác minh được từ đây, nên ghi thẳng như vậy.
   const cayTuXa = kq.matKetNoi ? { cay_tu_xa: 'chưa xác minh — dung-cay.mjs trên máy phụ dừng cây và hạ lane khi kết nối đóng; lượt kế trên máy phụ dừng lượt cũ còn sống trước khi chạy' } : {};
-  ghiSuKien(thuMuc, { loai: 'may-phu-hong', may: may.ten, phien: chu.phien, slug: chu.slug ?? null, ly_do: kq.hong, ...cayTuXa, can_phan: true });
+  ghiSuKien(thuMuc, { loai: 'may-phu-hong', may: may.ten, tai_nguyen: khe, phien: chu.phien, slug: chu.slug ?? null, ly_do: kq.hong, ...cayTuXa, can_phan: true });
   xepLaiDon(thuMuc, chu, now);
   io.ghiRa(`may-phu: ${kq.hong} — chuyển về máy chính`);
   const tn = giaiTaiNguyen(chu.loai);
   if (!(await choKhoaChinh({ thuMuc, phien: chu.phien, loai: chu.loai, tn, ghiRa: io.ghiRa, signal }))) return { ma: signal?.aborted ? MA_DUNG : 1, khe: 'chinh' };
-  return { ma: await chayTaiCho(lenh, cwd, taiCho), khe: 'chinh' };
+  return xong(await chayTaiCho(lenh, cwd, taiCho), 'chinh', tenMayChinh());
+}
+
+const DUNG_CLI = 'dùng: may-phu.mjs [--xuat-xu] [--db <lane>:<cổng>] -- <lệnh nặng> [đối số…]\n';
+
+// Cờ trước `--`: `--xuat-xu` và `--db <lane>:<cổng>`, thứ tự nào cũng được, mỗi cờ một lần. Cờ lạ → null.
+export function docCoCli(co) {
+  const ra = { db: null, xuatXu: false };
+  for (let i = 0; i < co.length; i++) {
+    if (co[i] === '--xuat-xu' && !ra.xuatXu) ra.xuatXu = true;
+    else if (co[i] === '--db' && ra.db === null && co[i + 1] !== undefined) ra.db = co[++i];
+    else return null;
+  }
+  return ra;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(process.argv[1])) {
   const doiSo = process.argv.slice(2);
   const ngan = doiSo.indexOf('--');
   const lenh = ngan === -1 ? [] : doiSo.slice(ngan + 1);
-  const co = ngan === -1 ? doiSo : doiSo.slice(0, ngan);
-  const db = co[0] === '--db' && co.length === 2 ? co[1] : null;
-  if (lenh.length === 0 || (co.length > 0 && !db)) {
-    process.stderr.write('dùng: may-phu.mjs [--db <lane>:<cổng>] -- <lệnh nặng> [đối số…]\n');
+  const co = docCoCli(ngan === -1 ? doiSo : doiSo.slice(0, ngan));
+  if (lenh.length === 0 || !co) {
+    process.stderr.write(DUNG_CLI);
     process.exit(2);
   }
   const ac = new AbortController();
   for (const t of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(t, () => ac.abort());
-  const kq = await chayLenhNang({ cwd: process.cwd(), lenh, db, signal: ac.signal });
+  const kq = await chayLenhNang({ cwd: process.cwd(), lenh, db: co.db, xuatXu: co.xuatXu, signal: ac.signal });
   if (kq.loi) process.stderr.write(`may-phu: ${kq.loi}\n`);
   process.exit(kq.ma);
 }
