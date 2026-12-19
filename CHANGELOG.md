@@ -39,13 +39,15 @@ chấm và trường run-log `may_chay`. Kho không khai chúng chạy như bả
   cũ (khe, lệnh chờ, sổ đo); lượt chấm không có `mayPhuS4` cho lời gọi tác tử và run-log trùng từng byte bản trước.
 - **Làm gì khi update:** không gì. Muốn dùng: đổi `may_phu` thành danh sách, thêm `"loai": ["ghim-lai", "duong-nen",
   "s4"]` cho máy muốn nhận lượt chấm (cài cùng bản kit trên máy ấy, và dựng ở đó thứ bộ suite cần mà git không theo dõi,
-  như `.env.local`, qua `lenh_chuan_bi`), rồi chép hai dòng mới của LUAT mẫu vào LUAT của đợt.
+  như `.env.local`, qua `lenh_chuan_bi`), rồi chép phần mới của LUAT mẫu vào LUAT của đợt (một câu về khe `phu`, `phu-2`…
+  và một mục «Lượt chấm ở máy phụ»).
 
 ### Lệnh bọc máy phụ chạy từ bản lõi của đợt gửi đúng đường gói (sửa lỗi gặp ở đợt studio 19/12)
 
 - **Đổi gì:** `may-phu.mjs` chạy từ `<đợt>/loi/` từng gửi sang máy phụ đường `dung-cay.mjs` của máy chính, nên mọi lượt
   trên khe phụ hỏng «thiếu …/loi/dung-cay.mjs trên máy phụ» và chạy lại ở máy chính. Nay đường lấy từ
-  `loi/PHIEN-BAN.json` (gói đã cài), theo `$HOME` của máy phụ. Soát máy phụ lúc mở đợt đọc cùng đường.
+  `loi/PHIEN-BAN.json` (gói đã cài), theo `$HOME` của máy phụ. Soát máy phụ lúc mở đợt đọc cùng đường (`kichBanSoat` gọi
+  cùng `thuMucGoi`).
 - **Ai bị ảnh hưởng:** đợt có `may_phu` mà lượt ghim lại / đường nền gọi lệnh bọc từ `loi/`.
 - **Làm gì khi update:** không gì; mở lại đợt (hay nối lại) để bản lõi mới vào `loi/`.
 
@@ -78,7 +80,7 @@ chấm và trường run-log `may_chay`. Kho không khai chúng chạy như bả
   trên 109 lượt chấm của onehub-inventory, ba lệnh suite không cần lane, chiếm 86,8 % thời gian chấm); (ii) hai lượt chấm
   đồng thời chạy eval trên cùng lane của máy chính (47 lệnh eval trên 7 lane ở onehub-inventory) — chưa có răng, ngưỡng mở
   là một lượt đỏ vì va lane; (iii) thứ git không theo dõi mà suite cần (vd `.env.local`) phải dựng ở máy phụ qua
-  `lenh_chuan_bi`. Chép hai dòng mới của LUAT mẫu vào LUAT của đợt.
+  `lenh_chuan_bi`. Chép phần mới của LUAT mẫu (khe nhiều máy phụ, lượt chấm ở máy phụ) vào LUAT của đợt.
 
 **Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.10.0` (KC1).
 Đối chiếu tập hồ sơ của mốc sau bằng `_acceptance/release-3-10-0/chay.sh cua-so <mốc-trước>`. Khi HEAD đã chứa thẻ

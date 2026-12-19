@@ -1,7 +1,7 @@
 # evals — release-3-10-0 (khuôn release-3-9-0; mốc v3.9.0 = ed50752f)
 # Không có bộ răng riêng (nếp từ 2.2.0 → 3.8.0, luật «mốc phát hành KHÔNG dựng răng»): thứ cần canh ở mọi lần cắt số là ca
 # vĩnh viễn P200 (vùng 3 của suite plugins), các bộ kiểm chung, cửa sổ hồ sơ, cổng kiểm bản cài và hội đồng đọc mục
-# CHANGELOG cạnh nguồn nó chép; E7 «chiến dịch ghim lại» gọi vị từ bằng-chứng-còn-mới sẵn có của kit. Lệnh riêng của hồ
+# CHANGELOG cạnh nguồn nó chép (chủ kho bỏ chiến dịch ghim lại khỏi mốc này — AC-7/E7 rút, mã để trống). Lệnh riêng của hồ
 # sơ đi qua `_acceptance/release-3-10-0/chay.sh` (luật lệnh hồ sơ) — không thêm khoá vào `_acceptance/config.yaml`. Chiều đỏ
 # của các lệnh ghi ngay trong `expected`. E1/E2h chấm MÃ THOÁT của vùng 3 — không hứa dòng P200 trong bằng chứng.
 # Thẻ của mốc gắn vào commit gộp PR mốc. E3, E4, E5, E6 đo tới thẻ `v3.10.0` khi HEAD đã chứa nó, không thì tới HEAD; các eval
@@ -27,6 +27,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.scripts_mjs_1
+    long_running: 60
     expected: "mảnh mjs:1/3 XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2c
@@ -40,6 +41,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.scripts_mjs_3
+    long_running: 60
     expected: "mảnh mjs:3/3 XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2e
@@ -85,8 +87,8 @@ evals:
     cmd: config:executors.test.dieu_phoi
     long_running: 30
     expected: >
-      Exit 0 và dòng tổng kết TAP «# fail 0» — bộ test của gói Điều phối (tests/dieu-phoi/**) XANH tại máy, gồm hai tệp ca
-      mới của #153 (tests/dieu-phoi/loi/nhieu-may-phu.test.mjs) — vật chính của cửa sổ nằm ở gói này. Khoá không nằm trong
+      Exit 0 và dòng tổng kết TAP «# fail 0» — bộ test của gói Điều phối (tests/dieu-phoi/**) XANH tại máy, gồm tệp ca mới
+      của #153 (tests/dieu-phoi/loi/nhieu-may-phu.test.mjs) và tệp ca sửa của #154 (tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs, ca VD-2b) — vật chính của cửa sổ nằm ở gói này. Khoá không nằm trong
       `suites_from_ci` nên lượt chấm chạy nó tại máy; ô CI «tests · dieu-phoi» của PR chạy cùng bộ. Chiều đỏ: ca MPL-1 đỏ
       trên cây trước bản sửa (commit 06c9e1cb8, lịch sử #153).
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -133,7 +135,7 @@ evals:
   - id: E8
     criterion: AC-8
     executor: judgment
-    inputs: [CHANGELOG.md, _acceptance/release-3-10-0/contract.md, _acceptance/release-3-10-0/decisions.jsonl, docs/plans/2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu.md, docs/plans/2026-12-19-hat-giong-lenh-cho-boc-lai-bi-bao-giang-lai.md, plugins/dispatch/README.md, plugins/acceptance-gate/commands/acceptance-init.md]
+    inputs: [CHANGELOG.md, plugins/dispatch/scripts/mau/LUAT.md, plugins/dispatch/scripts/may-phu.mjs, _acceptance/release-3-10-0/contract.md, _acceptance/release-3-10-0/decisions.jsonl, docs/plans/2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu.md, docs/plans/2026-12-19-hat-giong-lenh-cho-boc-lai-bi-bao-giang-lai.md, plugins/dispatch/README.md, plugins/acceptance-gate/commands/acceptance-init.md]
     question: >
       Đọc AC-8 của contract release-3-10-0 và mục «## 3.10.0» của CHANGELOG.md (chỉ mục đó), cạnh đúng nguồn nó chép. (i) Ba
       mục con (nhiều máy phụ và bộ suite của lượt chấm trên máy phụ; lệnh bọc máy phụ chạy từ bản lõi gửi đúng đường gói;
