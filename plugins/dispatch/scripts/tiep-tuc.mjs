@@ -70,8 +70,9 @@ const laThuMuc = (p) => {
 
 // Lệnh chờ khoá còn sống (hồ sơ va-dieu-phoi-sau-dot-nen, #53): một tiến trình trên máy này có dòng lệnh mang đường
 // `khoa/<tài nguyên>/chu.json` của đợt VÀ bộ lọc `.phien=="<dãy>"` — đúng hai mảnh mà `lenhChoKhoa` (lich.mjs) in. Lệnh
-// chờ không đổi một byte (ca KN-5 ghim nó). Đọc bảng tiến trình MỘT lần mỗi lượt xét; `ps` lỗi → không thấy lệnh nào
-// (hành vi cũ). Lệnh chờ chạy ở máy khác không thấy được — giới hạn đã khai.
+// chờ không đổi một byte (ca KN-5 ghim nó); bên đọc bỏ `\` khỏi dòng lệnh trước khi so (ca VD-2b). Đọc bảng tiến
+// trình MỘT lần mỗi lượt xét; `ps` lỗi → không thấy lệnh nào (hành vi cũ). Lệnh chờ chạy ở máy khác không thấy được —
+// giới hạn đã khai.
 export function docBangTienTrinh() {
   try {
     return execFileSync('ps', ['-A', '-ww', '-o', 'args='], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 }).split('\n');
@@ -84,7 +85,12 @@ export function lenhChoSong(bang, thuMuc, dayId, loai) {
   if (!tn) return false;
   const duong = path.join(thuMuc, 'khoa', tn, 'chu.json');
   const loc = `.phien==${JSON.stringify(dayId)}`;
-  return bang.some((l) => l.includes(duong) && l.includes(loc));
+  // Bỏ `\` trước khi so: thợ hay bọc lệnh chờ trong `bash -c '…'` và viết lại bộ lọc bằng nháy kép đã thoát — jq vẫn chờ
+  // đúng, nhưng dòng lệnh của tiến trình mang `.phien==\"<dãy>\"` (ca VD-2b, đợt studio 19/12).
+  return bang.some((l) => {
+    const tron = l.replaceAll('\\', '');
+    return tron.includes(duong) && tron.includes(loc);
+  });
 }
 
 // Hồ sơ đứng ở cổng người (#4-4): hợp đồng của hàng kế trong worktree ở `draft` (Cổng Phạm vi) hay `verified` (Cổng
