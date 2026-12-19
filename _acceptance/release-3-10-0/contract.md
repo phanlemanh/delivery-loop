@@ -127,7 +127,16 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.10.0` gắn vào commit g
   vật gộp giữa vòng (vd #154) không vào thẻ này.
 - **PR mốc mở sớm:** nhánh đẩy và PR nháp mở ngay sau S1; PR chỉ chuyển sẵn sàng ở Cổng Bằng chứng. Lượt chấm của mốc đọc bộ
   test từ CI (`suites_from_ci`) như mốc 3.9.0; E2k (bộ test gói Điều phối) chạy tại máy.
-- **Chiến dịch ghim lại** — danh sách chốt ở S3, ghi vào biến `GHIM` của `chay.sh` và vào đây.
+- **Chiến dịch ghim lại** — danh sách chốt ở S3 (Context, mục 3): vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`)
+  đo trên mọi hồ sơ đã ký ở thẻ `v3.9.0` (286 hồ sơ, 34 còn mới — đo trên cây của thẻ, bằng lệnh của cây ấy) và ở nhánh mốc
+  sau commit nâng số `2ddd45a2` (286 hồ sơ, 0 còn mới). **Ba mươi tư hồ sơ còn mới ở thẻ đều hoá cũ trong cửa sổ** — ba mươi
+  ba hồ sơ của chiến dịch 3.9.0 và chính `release-3-9-0`; 252 hồ sơ đã cũ từ trước thẻ giữ lý do của các mốc trước. Danh sách
+  là đúng ba mươi tư hồ sơ ấy — tập `GHIM` của `chay.sh`. `release-3-7-0`, `release-3-8-0`, `release-3-9-0` ghim SAU ba mươi mốt
+  hồ sơ kia, theo thứ tự ấy (E7 của mỗi hồ sơ mốc đọc độ mới của danh sách nó kể). Ca đã biết từ mốc 3.9.0: hai hồ sơ đọc ô CI
+  của đúng commit (`lenh-gop-khong-chan-vi-do-san`, `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh`) chỉ ghim được sau khi nhánh đã
+  đẩy và CI chạy; `va-loi-dot-nen` từng đỏ E8 không vì vật (thước đọc ba dòng sau chữ «merge-base» trong
+  `eval-executors.md`) — lặp lại thì dừng và báo chủ kho, không sửa hồ sơ đã ký. Chiều đỏ của E7 đo 19/12 trước chiến dịch: mọi
+  hồ sơ của danh sách trả mã 2 «bằng chứng cũ: plugins/acceptance-gate/.claude-plugin/plugin.json, …».
 - **Luật chiều rộng (b):** Mốc G là mốc cuối được một kho nhận (onehub-inventory ghim `v3.9.0`). Giữa Mốc G và mốc này có
   MỘT vòng meta — #153, do chủ kho gọi tên trong phiên G — đúng trần của luật (b).
 - **Năm dòng số của luật (c)** — mẫu số RỖNG: cửa sổ không có vòng nào mang hồ sơ, nên năm dòng không có hàng. Ghi riêng,

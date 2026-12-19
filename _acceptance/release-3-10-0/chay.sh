@@ -15,7 +15,7 @@ NHOM="$1"; MOC="${2:-ed50752fd6acba3afdadc0122649b15c99055660}"
 # Hồ sơ được ký trong cửa sổ v3.9.0..HEAD: KHÔNG có (Context của hợp đồng — #153 đổi vật mà không kèm hồ sơ).
 CUA_SO=""
 # Hồ sơ mà làn ghim lại của mốc đã ghim (Context của hợp đồng, mục 3). Hồ sơ không ghim lại: Notes của hợp đồng.
-GHIM="${GHIM_LAI:-}"   # chốt ở S3 tại commit nâng số (Notes «Chiến dịch ghim lại» của hợp đồng)
+GHIM="${GHIM_LAI:-anh-ui-check-tren-the-ky anh-ui-cho-lenh-may-xong bo-bai-chung-khai-duoc-lenh-dai bo-test-doc-tu-ci chan-doan-va-giam-tai-khong-oan co-diem-re-nhanh-doc-vai co-qua-timebox-nhom-da-xong dac-ta-ux-doc-so-man doi-ten-ban-uy-quyen duong-nen-mot-lan-cho-mot-commit eval-chay-dung-moi-truong ghim-lai-tren-lop-cu giam-sat-doc-ban-uy-quyen hang-cho-hang-may-kia-tu-vao khoa-cham-cap-may-co-hang-cho khuon-luat-dot-khop-goi lenh-gop-di-tron-duong lenh-gop-khong-chan-vi-do-san luoi-sau-chu-ky-chan-oan muc-trong-hop-dong-chan-pass pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh premerge-nhu-ci-truoc-khi-mo-pr s4-scope-triage so-gioi-han-co-nguong so-khoa-mot-nguon soat-may-phu-luc-mo-dot tep-chung-khong-chan-gop thuoc-ky-den-gop-doc-duoc-hang-co-commit-sau-ky va-dieu-phoi-sau-dot-nen va-loi-dot-nen xanh-phai-duoc-chung release-3-7-0 release-3-8-0 release-3-9-0}"   # chốt ở S3 tại commit nâng số 2ddd45a2: 34 hồ sơ còn mới ở thẻ v3.9.0, cả 34 cũ ở commit nâng số; ba hồ sơ mốc xếp cuối (E7 của chúng đọc độ mới của danh sách)
 # Gói chỉ đổi số ở cửa sổ này (AC-5).
 CHI_SO="plugins/knowledge plugins/roadmap"
 DA_KY='signed-off|machine-cleared|da-cham-boi-thuc-te'
