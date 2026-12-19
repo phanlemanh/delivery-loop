@@ -371,6 +371,9 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu.md` — 19/12, đợt studio của onehub-inventory: 0 lượt
   e2e của S4 chạy trên mini trong 24 giờ, 3 lần chờ khoá `s4` quá 30 phút (lâu nhất 77′); `may_phu` nhận danh sách máy,
   bộ suite của lượt chấm sang máy phụ khai `s4`. Bản làm đi cùng PR, CỘNG, chờ chủ kho duyệt.
+- `docs/plans/2026-12-19-hat-giong-lenh-cho-boc-lai-bi-bao-giang-lai.md` — 19/12, đợt studio của onehub-inventory: lệnh
+  chờ bọc trong `bash -c` với bộ lọc nháy kép đã thoát làm chẩn đoán báo dãy U (trước đó L, A) giăng lại dù đang chờ;
+  `lenhChoSong` bỏ `\` trước khi so, ca VD-2b. Hình dạng thứ hai của lớp Ngoài-1 (09/12).
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.

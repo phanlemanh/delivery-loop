@@ -184,6 +184,40 @@ test('VD-2 lenh cho khoa con song khong bi bao giang lai', async () => {
   assert.equal(chet.hanh_dong, 'nhan-giang-lai', 'lệnh chờ đã chết mà không nhan-giang-lai');
 });
 
+// ── VD-2b (đợt studio 19/12, dãy U lúc 04:0xZ, trước đó L và A): lệnh chờ bọc lại vẫn được nhận ─────────────────
+// Thợ bọc lệnh chờ trong `bash -c '…'` (giu-nhip thường làm thế) và viết lại bộ lọc jq bằng nháy kép đã thoát. jq vẫn chờ
+// đúng; nhưng dòng lệnh của tiến trình bash mang `.phien==\"P1\"`, nên bên đọc so chuỗi con thấy «không có lệnh chờ»
+// và báo dãy giăng lại. Đối chứng dương: VD-2 (lệnh in nguyên văn). Chiều im: lệnh chờ của dãy khác (P10) không tính.
+test('VD-2b lenh cho boc trong bash -c voi nhay kep da thoat van duoc nhan', async () => {
+  const k = khoDot();
+  const xin = cli(k.p1, ['xin', 's4']);
+  assert.equal(xin.ma, 0, xin.err);
+  const lenh = xin.out.split('\n').find((l) => l.startsWith('chờ (chạy nền): '))?.slice('chờ (chạy nền): '.length);
+  const goc = `'.phien=="P1"'`;
+  assert.ok(lenh.includes(goc), `lệnh chờ không mang ${goc}: ${lenh}`);
+  const boc = lenh.replace(goc, '".phien==\\"P1\\""');
+  hook('PostToolUse', k.p1, { session_id: 'vd2b-p1' });
+  const con = spawn('bash', ['-c', boc], { cwd: k.p1, env: ENV, detached: true, stdio: 'ignore' });
+  conChay.push(con);
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+  const dong = execFileSync('ps', ['-A', '-ww', '-o', 'args='], { encoding: 'utf8' }).split('\n').find((l) => l.includes(k.dot) && l.includes('phien=='));
+  assert.ok(dong?.includes('.phien==\\"P1\\"'), `bảng tiến trình không mang dạng đã thoát: ${dong}`);
+  const r = cli(k.kho, ['chan-doan', '--json', '--chi-tiet']);
+  assert.equal(r.ma, 0, r.err);
+  const hanhDong = JSON.parse(r.out).find((m) => m.muc === 'day:P1')?.chi_tiet?.hanh_dong;
+  console.log(`  lệnh chờ bọc lại còn sống: ${hanhDong}`);
+  assert.equal(hanhDong, 'khong', 'lệnh chờ bọc lại còn sống mà vẫn nhan-giang-lai');
+  const daThoat = new Promise((x) => con.once('exit', x));
+  process.kill(-con.pid, 'SIGKILL');
+  await daThoat;
+  // Chiều im ở bên đọc: cùng đường khoá, bộ lọc của dãy khác (đã thoát hay không) không phải lệnh chờ của P1.
+  const { lenhChoSong } = await nap('tiep-tuc.mjs');
+  const duong = path.join(k.dot, 'khoa', 's4', 'chu.json');
+  assert.equal(lenhChoSong([`bash -c until jq -e ".phien==\\"P10\\"" '${duong}'; do sleep 15; done`], k.dot, 'P1', 's4'), false);
+  assert.equal(lenhChoSong([`sh -c until jq -e '.phien=="P10"' '${duong}'; do sleep 15; done`], k.dot, 'P1', 's4'), false);
+  assert.equal(lenhChoSong([`bash -c until jq -e ".phien==\\"P1\\"" '${duong}'; do sleep 15; done`], k.dot, 'P1', 's4'), true);
+});
+
 // ── VD-3 (#4-4): dãy dừng ở cổng không bị mời chip ─────────────────────────────────────
 test('VD-3 day dung o cong khong bi moi chip', async () => {
   const MA_TRAN = [
