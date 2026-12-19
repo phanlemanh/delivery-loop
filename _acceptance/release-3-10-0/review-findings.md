@@ -1,4 +1,4 @@
-# Review findings: release-3-10-0
+# Review findings: release-3-10-0 (round 3)
 
 ## Trong hợp đồng
 
@@ -8,14 +8,14 @@
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Đầu tệp evals vẫn kể E7 «chiến dịch ghim lại» dù chủ kho đã rút AC-7/E7 khỏi mốc**
+- **Đầu tệp evals vẫn kể E7 «chiến dịch ghim lại» dù chủ kho đã rút AC-7/E7 khỏi mốc (r2 · tệp đã đổi)**
   Người dùng thấy gì: Người đọc hồ sơ của bản phát hành này có thể thấy một dòng nhắc tới bước «ghim lại» mà chủ kho đã bỏ khỏi bản này. Chỉ gây hiểu nhầm nhẹ khi đọc, không đổi bản người dùng nhận.
   Căn cứ: Chỉ là chữ chú thích thừa trong hồ sơ nội bộ, không ảnh hưởng gì tới người dùng và sửa lúc nào cũng được.
   file: `_acceptance/release-3-10-0/evals.yaml`
   severity: low
   Đề xuất: wont-fix
 
-- **E2k kể «hai tệp ca mới của #153» nhưng cửa sổ chỉ thêm MỘT tệp ca, tệp còn lại là tệp sửa**
+- **E2k kể «hai tệp ca mới của #153» nhưng cửa sổ chỉ thêm MỘT tệp ca, tệp còn lại là tệp sửa (r2 · tệp đã đổi)**
   Người dùng thấy gì: Dòng mô tả cho phép kiểm bộ test của gói Điều phối nói có hai tệp ca mới trong khi thực tế là một tệp mới và một tệp sửa. Bản phát hành người dùng nhận không bị ảnh hưởng, chỉ người đọc hồ sơ có thể đếm nhầm.
   Căn cứ: Sai lệch nhỏ trong lời mô tả nội bộ, người dùng không gặp và không mất gì, sửa sau rất rẻ.
   file: `_acceptance/release-3-10-0/evals.yaml`

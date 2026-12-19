@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: release-3-10-0
-verdict: BLOCKED
+verdict: PASS
 failed_evals: []
-reason: "Lệnh `bash tests/scripts/run-tests.sh --manh mjs:3/3` (eval E2d, chạy trong worktree ghim-ngay-truoc-gop-1ce75b) đã được chuyển sang nền (task ID b3ma7uhpv) sau 600s, bắt đầu khoảng 15:33 (giờ +07). Đến 16:04 vẫn chưa có dòng kết thúc, file đầu ra của tác vụ vẫn rỗng (0 byte) vì lệnh bọc pipe qua tail nên chỉ in khi xong. Tiến trình con còn sống (ps thấy run-tests.sh --manh mjs:3/3 cùng các tiến trình mjs:1/3 và mjs:2/3 của verifier khác). Vượt trần 30 phút (long_running vàng) nên là lệnh chưa có kết quả, không suy ra PASS hay FAIL. Không chạy lại, không sửa code, không đổi branch."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b98b4ebe74c86c599f85530eb2d0c48c73892a5b
+verified_commit: df8bfe3ece325d178a8fc78c1c9e00ca8b07a704
 human_signoff:
+ci_run: 50469310443 df8bfe3ece325d178a8fc78c1c9e00ca8b07a704
 ---
 
 # Evidence Report: release-3-10-0
@@ -19,7 +19,7 @@ human_signoff:
 | E2a | AC-2 | test | PASS |
 | E2b | AC-2 | test | PASS |
 | E2c | AC-2 | test | PASS |
-| E2d | AC-2 | test | BLOCKED |
+| E2d | AC-2 | test | PASS |
 | E2e | AC-2 | test | PASS |
 | E2f | AC-2 | test | PASS |
 | E2g | AC-2 | test | PASS |
@@ -31,195 +31,209 @@ human_signoff:
 | E4 | AC-4 | script | PASS |
 | E5 | AC-5 | script | PASS |
 | E6 | AC-6 | script | PASS |
-| E8 | AC-8 | judgment | UNCERTAIN |
+| E8 | AC-8 | judgment | PASS |
 | E9 | AC-9 | test | PASS |
 | E10 | AC-10 | test | PASS |
 
 ## Evidence
 
 - eval: E1
-  run_id: bbs8ls2ud
+  run_id: bdy05n3f6
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.plugins_vung_3
-  verified_at: 2026-12-19T06:33:59Z
-  output: |
-    Results: all plugin tests passed
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2a
-  run_id: b5j5ato7w
+  run_id: begs2m96a
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.scripts_bash
-  verified_at: 2026-12-19T06:33:59Z
-  output: |
-    [exited with code 0]
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2b
-  run_id: minted-release-3-10-0-E2b-r2
+  run_id: minted-release-3-10-0-E2b-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.scripts_mjs_1
-  verified_at: 2026-12-19T06:33:59Z
-  output: |
-    Results: 50 passed, 0 failed
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2c
-  run_id: r2-l4-1-20261219063359
+  run_id: r3-l4-1-20261219091153
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.scripts_mjs_2
-  verified_at: 2026-12-19T06:33:59Z
-  output: |
-    Results: 50 passed, 0 failed
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2d
-  run_id: b3ma7uhpv
+  run_id: minted-release-3-10-0-E2d-r3
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.test.scripts_mjs_3
-  verified_at: 2026-12-19T06:33:59Z
-  status: BLOCKED — lệnh chạy nền vượt trần 30 phút, chưa có kết quả; không suy ra PASS hay FAIL
-  output: |
-    (chưa có dòng kết thúc: tác vụ nền b3ma7uhpv, file đầu ra rỗng sau hơn 30 phút)
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2e
-  run_id: minted-release-3-10-0-E2e-r2
+  run_id: minted-release-3-10-0-E2e-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.hooks
-  verified_at: 2026-12-19T06:33:59Z
-  output: |
-    Results: 71 passed, 0 failed
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2f
-  run_id: minted-release-3-10-0-E2f-r2
+  run_id: minted-release-3-10-0-E2f-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.plugins_vung_1
-  verified_at: 2026-12-19T06:33:59Z
-  output: |
-    Results: all plugin tests passed
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2g
-  run_id: minted-release-3-10-0-E2g-r2
+  run_id: minted-release-3-10-0-E2g-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.plugins_vung_2
-  verified_at: 2026-12-19T06:33:59Z
-  output: |
-    Results: all plugin tests passed
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2h
-  run_id: bbs8ls2ud
+  run_id: bdy05n3f6
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.plugins_vung_3
-  verified_at: 2026-12-19T06:33:59Z
-  output: |
-    Results: all plugin tests passed
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2i
-  run_id: minted-release-3-10-0-E2i-r2
+  run_id: minted-release-3-10-0-E2i-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.workflows
-  verified_at: 2026-12-19T06:33:59Z
-  output: |
-    Results: all workflow tests passed
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2j
-  run_id: minted-release-3-10-0-E2j-r2
+  run_id: minted-release-3-10-0-E2j-r3
   exit_code: 0
   baseline: n-a
   verifier: config:executors.script.product_map
-  verified_at: 2026-12-19T06:33:59Z
-  output: |
-    LO-TRINH.html khớp tệp ý định và hồ sơ.
+  verified_at: 2026-12-19T09:11:53Z
 
 - eval: E2k
-  run_id: b8otqmcqy
+  run_id: r3-l11-1-20261219091153
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.dieu_phoi
-  verified_at: 2026-12-19T06:33:59Z
+  verified_at: 2026-12-19T09:11:53Z
   output: |
-    ok 112 - DP1-01 cai-la-du|ok 113 - DP1-01-do doi-ten-tep|ok 114 - DP1-01-do dao-lenh|ok 115 - DP1-02 chieu-im|ok 116 - DP1-02 ngoai-git
+    ok 112 - DP1-01 cai-la-du|ok 113 - DP1-01-do doi-ten-tep|ok 114 - DP1-01-do dao-lenh|ok 115 - DP1-02 chieu-im|ok 116 - DP1-02 ngoai-git|    ok 1 - DP1-02-duong chan-s4|    ok 2 - DP1-02-duong nhip|    ok 3 - DP1-02-duong cho-nguoi|    ok 4
 
 - eval: E3
-  run_id: minted-release-3-10-0-E3-r2
+  run_id: minted-release-3-10-0-E3-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/release-3-10-0/chay.sh
-  verified_at: 2026-12-19T06:33:59Z
+  verified_at: 2026-12-19T09:11:53Z
   output: |
     XANH: hai tập bằng nhau
 
 - eval: E4
-  run_id: minted-release-3-10-0-E4-r2
+  run_id: minted-release-3-10-0-E4-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/release-3-10-0/chay.sh
-  verified_at: 2026-12-19T06:33:59Z
+  verified_at: 2026-12-19T09:11:53Z
   output: |
     XANH: diagram-design không đổi, giữ số
 
 - eval: E5
-  run_id: minted-release-3-10-0-E5-r2
+  run_id: minted-release-3-10-0-E5-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/release-3-10-0/chay.sh
-  verified_at: 2026-12-19T06:33:59Z
+  verified_at: 2026-12-19T09:11:53Z
   output: |
     XANH: hai gói chỉ đổi dòng version
 
 - eval: E6
-  run_id: minted-release-3-10-0-E6-r2
+  run_id: minted-release-3-10-0-E6-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/release-3-10-0/chay.sh
-  verified_at: 2026-12-19T06:33:59Z
+  verified_at: 2026-12-19T09:11:53Z
   output: |
     XANH: đúng 2 tệp đổi như ghi chú 3.10.0 kể
 
 - eval: E9
-  run_id: minted-release-3-10-0-E9-r2
+  run_id: r3-l16-1-20261219091153
   exit_code: 0
   baseline: n-a
   verifier: config:executors.test.kiem_ban_cai_moc
-  verified_at: 2026-12-19T06:33:59Z
+  verified_at: 2026-12-19T09:11:53Z
   output: |
     [kiem-ban-cai] TỔNG KẾT: ĐẠT 8/8 — v3.9.0 (ed50752f) cài đúng tag
 
 - eval: E10
-  run_id: minted-release-3-10-0-E10-r2
+  run_id: minted-release-3-10-0-E10-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/release-3-10-0/chay.sh
-  verified_at: 2026-12-19T06:33:59Z
+  verified_at: 2026-12-19T09:11:53Z
   output: |
     PASS: [VC8] mọi hạt giống có ô (ba chân, vũ trụ ≥ 13); 7 stub sống, mỗi stub đúng MỘT ô (không ghim chặng)
 
-### Judgment
-
-Hội đồng đề xuất (chưa có người chốt; human_override để trống cho người quyết ở Cổng 2):
-
-- domain-correctness: PASS — cả sáu vế khớp hai hạt giống, README gói Điều phối, khối INIT-CI-COPY-LIST, Notes của hợp đồng và decisions.jsonl; đoạn mở nói thẳng cửa sổ không có hồ sơ được ký. Hai chi tiết nhỏ («soát máy phụ lúc mở đợt đọc cùng đường», «hai dòng mới của LUAT mẫu») không đối chiếu được trong phạm vi input nhưng không mâu thuẫn nguồn.
-- operational-feasibility: UNCERTAIN — vế (ii), (iii), (iv), (v), (vi) khớp; vế (i) còn hai câu mà hai hạt giống và README không nói nên không chắc là «không rộng hơn»: «chép hai dòng mới của LUAT mẫu vào LUAT của đợt» và «Soát máy phụ lúc mở đợt đọc cùng đường».
-- spec-alignment: UNCERTAIN — năm trong sáu vế khớp nguồn; vế (i) còn hai câu không có trong hai hạt giống hay README, không nhận ra câu nào rộng hơn nguồn nhưng với đúng danh sách input thì không xác nhận được.
+### Judgment (hội đồng đề xuất PASS — chờ người xác nhận ở Cổng Bằng chứng)
 
 - eval: E8
-  judged_by: judge-subagent (fresh context) — hội đồng 3 góc nhìn
-  verdict: UNCERTAIN
-  rationale: Hai góc nhìn UNCERTAIN cùng chỉ vào đúng hai câu ở vế (i) của mục con CHANGELOG không có trong nguồn được giao; góc còn lại PASS.
+  judged_by: judge-subagent (fresh context)
+  verdict: PASS
+  rationale: Ba lăng kính cùng PASS; ghi từng phiếu bên dưới.
+  - domain-correctness: PASS — Ba mục con khớp hai hạt giống, README và LUAT mẫu, và nêu giới hạn đã khai (lane DB, va lane, chẩn đoán vẫn nhận lệnh chờ bằng chữ). Đoạn mở nói thẳng cửa sổ không có hồ sơ được ký, #153 và #154 đổi vật không kèm hồ sơ, #152 chỉ là tài liệu. Năm dòng số nói mẫu số rỗng và đánh dấu «đếm tay, chưa xác nhận». Lớp chép CI (hai tệp hop-thu, chỉ khi khai tin_hieu), 0/3 kho bật, «0 / 1» và S1 d-1 và d-3 đều khớp Notes và decisions. Hai chi tiết không có trong đầu vào: số 0 g 48 của #154 và câu «crm, onehub-quy-hang không nhận mốc này». Cả hai không mâu thuẫn với nguồn nào nên không tính là sai.
+  - operational-feasibility: PASS — Ba mục con khớp hai hạt giống và README gói Điều phối, không rộng hơn. Giới hạn lane DB, va lane và «chẩn đoán vẫn nhận lệnh chờ bằng chữ» đều có trong mục CHANGELOG. Đoạn mở, năm dòng số (mẫu số rỗng, ô đếm tay), gạch lớp chép CI (hai tệp hop-thu, chỉ khi khai `tin_hieu`), giá của khoá mới, dòng «khoá đã phát hành», dòng hiệu chuẩn và căn cứ chọn số khớp contract Notes và các dòng S1 của decisions.jsonl.
+  - spec-alignment: PASS — Sáu vế đều khớp nguồn trong danh sách đầu vào. Ba mục con khớp hai hạt giống, README và LUAT mẫu, và `kichBanSoat` gọi `duongDungCay` rồi `thuMucGoi` như CHANGELOG nói. Các giới hạn lane DB, va lane, `.env.local` và «chẩn đoán vẫn nhận lệnh chờ bằng chữ» đều có mặt. Đoạn mở, năm dòng số (mẫu số rỗng, đếm tay chưa xác nhận), hai tệp hop-thu chỉ khi khai `tin_hieu`, dòng khoá 0/3, dòng hiệu chuẩn 0/1 và các câu căn cứ khớp Notes và `decisions.jsonl`. Hai chi tiết không có trong đầu vào để đối chiếu là 0 g 48 của #154 và câu «crm và onehub-quy-hang không nhận»; cả hai không mâu thuẫn nguồn nào và không phải số bịa cho vòng không tồn tại.
   required_evidence:
-    - Một tệp nguồn trong danh sách Input (hạt giống 2026-12-19-hat-giong-nhieu-may-phu-va-s4-tren-may-phu hoặc plugins/dispatch/README.md sau khi sửa) nói rõ LUAT mẫu của gói Điều phối có thêm hai dòng mới cho khoá `loai` hoặc `s4`; nếu có thì câu «chép hai dòng mới của LUAT mẫu» được chống đỡ.
-    - Một dòng ở §2 hoặc §3 của hạt giống nhiều-máy-phụ, hoặc ở README, nói soát máy phụ lúc mở đợt lấy đường gói từ `loi/PHIEN-BAN.json`; hoặc mã soát máy phụ trong plugins/dispatch/scripts/ gọi cùng hàm thuMucGoi với may-phu.mjs; hoặc bỏ câu ấy khỏi mục con 2 của CHANGELOG.md.
-    - Khối LUAT mẫu plugins/dispatch/scripts/mau/LUAT.md có đúng hai dòng mới cho loai và s4 hay không; nếu số dòng khác thì sửa CHANGELOG.
+    - (judge không nêu bằng-chứng-thiếu)
   human_override:  # chi nguoi ghi
 
-### Lệnh suite (hồi quy)
+### Bộ test đọc từ CI
 
-Không có lệnh suite nào chạy mà không gắn eval.
+Lượt CI 50469310443 trên df8bfe3ece325d178a8fc78c1c9e00ca8b07a704 — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
+
+- cmd: ci:executors.test.scripts_bash (tests · scripts bash)
+  run_id: ci-50469310443-executors.test.scripts_bash
+  exit_code: 0
+  verified_at: 2026-12-19T09:45:58.775Z
+- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 6/7, tests · scripts mjs 5/7, tests · scripts mjs 2/7, tests · scripts mjs 3/7, tests · scripts mjs 7/7, tests · scripts mjs 1/7, tests · scripts mjs 4/7)
+  run_id: ci-50469310443-executors.test.scripts_mjs_1
+  exit_code: 0
+  verified_at: 2026-12-19T09:45:58.775Z
+- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 6/7, tests · scripts mjs 5/7, tests · scripts mjs 2/7, tests · scripts mjs 3/7, tests · scripts mjs 7/7, tests · scripts mjs 1/7, tests · scripts mjs 4/7)
+  run_id: ci-50469310443-executors.test.scripts_mjs_2
+  exit_code: 0
+  verified_at: 2026-12-19T09:45:58.775Z
+- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 6/7, tests · scripts mjs 5/7, tests · scripts mjs 2/7, tests · scripts mjs 3/7, tests · scripts mjs 7/7, tests · scripts mjs 1/7, tests · scripts mjs 4/7)
+  run_id: ci-50469310443-executors.test.scripts_mjs_3
+  exit_code: 0
+  verified_at: 2026-12-19T09:45:58.775Z
+- cmd: ci:executors.test.hooks (tests · hooks + workflows + ban do)
+  run_id: ci-50469310443-executors.test.hooks
+  exit_code: 0
+  verified_at: 2026-12-19T09:45:58.775Z
+- cmd: ci:executors.test.plugins_vung_1 (tests · plugins vung 1)
+  run_id: ci-50469310443-executors.test.plugins_vung_1
+  exit_code: 0
+  verified_at: 2026-12-19T09:45:58.775Z
+- cmd: ci:executors.test.plugins_vung_2 (tests · plugins vung 2)
+  run_id: ci-50469310443-executors.test.plugins_vung_2
+  exit_code: 0
+  verified_at: 2026-12-19T09:45:58.775Z
+- cmd: ci:executors.test.plugins_vung_3 (tests · plugins vung 3)
+  run_id: ci-50469310443-executors.test.plugins_vung_3
+  exit_code: 0
+  verified_at: 2026-12-19T09:45:58.775Z
+- cmd: ci:executors.test.workflows (tests · hooks + workflows + ban do)
+  run_id: ci-50469310443-executors.test.workflows
+  exit_code: 0
+  verified_at: 2026-12-19T09:45:58.775Z
+- cmd: ci:executors.script.product_map (tests · hooks + workflows + ban do)
+  run_id: ci-50469310443-executors.script.product_map
+  exit_code: 0
+  verified_at: 2026-12-19T09:45:58.775Z
 
 ## Known limits
 
@@ -227,13 +241,15 @@ Không có lệnh suite nào chạy mà không gắn eval.
 
 ## Analyst
 
-none — mọi eval feature đều red trên baseline (có phân biệt): KHÔNG ĐO ĐƯỢC. Baseline không đo được cho cả 18 lệnh (field baseline là n-a), nên không có căn cứ kết luận eval nào có phân biệt hay không.
+none — mọi eval feature đều red trên baseline (có phân biệt)
+
+Ghi chú trung thực: không eval nào có baseline đo được (cột baseline toàn n-a), nên dòng trên chỉ nói không có eval nào bị xếp green-trên-cả-hai; tính phân biệt của từng eval dựa vào chiều đỏ đã khai trong expected, không phải số đo A/B vòng này.
 
 ### Baseline khong do
 
 - bash -c 'set -o pipefail; bash tests/plugins/run-tests.sh --manh vung:3 2>&1 | grep -E "FAIL|^Results:" | tail -n 40': baseline vuot tran 180 giay/lenh — da dung ca cay tien trinh; BLOCKED ha tang, khong phai ket qua cua code cu
 - bash tests/scripts/run-tests.sh --manh bash: baseline vuot tran 180 giay/lenh — da dung ca cay tien trinh; BLOCKED ha tang, khong phai ket qua cua code cu
-- bash tests/scripts/run-tests.sh --manh mjs:1/3: baseline vuot tran 113 giay/lenh — da dung ca cay tien trinh; BLOCKED ha tang, khong phai ket qua cua code cu
+- bash tests/scripts/run-tests.sh --manh mjs:1/3: baseline vuot tran 112 giay/lenh — da dung ca cay tien trinh; BLOCKED ha tang, khong phai ket qua cua code cu
 - bash tests/scripts/run-tests.sh --manh mjs:2/3: het tran tong 480 giay cua lane baseline truoc khi toi lenh nay — khong chay
 - bash tests/scripts/run-tests.sh --manh mjs:3/3: het tran tong 480 giay cua lane baseline truoc khi toi lenh nay — khong chay
 - bash tests/hooks/run-tests.sh: het tran tong 480 giay cua lane baseline truoc khi toi lenh nay — khong chay
@@ -251,9 +267,10 @@ none — mọi eval feature đều red trên baseline (có phân biệt): KHÔNG
 
 ## Variance
 
-none — mọi eval nhiều lượt đều đồng nhất (mọi eval chạy một lượt, tất định)
+none — mọi eval nhiều lần chạy đều đồng đều (không eval nào có runs > 1)
 
 ## Iterations
 
-Round 1: lượt chấm 1 BLOCKED — hồ sơ lượt 1 về hợp đồng approved, E2c khai long_running 60; sáu giới hạn đã biết ghi vào sổ giới hạn.
-Round 2: BLOCKED — E2d (mjs:3/3) chạy nền quá 30 phút, chưa có kết quả; các eval còn lại xanh, E8 còn UNCERTAIN chờ người. Cần chạy lại E2d với tool timeout dài hơn, không phải sửa code.
+Round 1: lượt chấm 1 BLOCKED — hồ sơ lượt 1 ghi lại, hợp đồng về approved, E2c khai long_running 60. Returned to implementation.
+Round 2: lượt chấm 2 BLOCKED — hồ sơ lượt 2, chữ CHANGELOG khớp LUAT mẫu, soát máy phụ, mảnh mjs khai long_running 60. Returned to implementation.
+Round 3: toàn bộ eval máy và hội đồng E8 đạt trên commit df8bfe3ec; verdict PASS.
