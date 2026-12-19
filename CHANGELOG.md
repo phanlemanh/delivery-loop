@@ -96,7 +96,7 @@ tư hồ sơ ấy (`_acceptance/release-3-10-0/chay.sh`, biến `GHIM`). ‹KẾ
 
 **Năm dòng số của luật (c)**: mẫu số RỖNG — cửa sổ không có vòng nào mang hồ sơ, nên năm dòng không có hàng và không có số
 trung vị nào để so với Mốc G. Ghi riêng, ngoài mẫu số, cho PR đổi vật không qua vòng: #153 mở → gộp **1 g 21** (02:51Z →
-04:12Z, 19/12, đọc từ `gh pr view 153`); #154 mở → gộp ‹đo khi gộp›; mỗi PR 0 lượt chấm, 0 chữ ký; lượt gọi người là lời giao
+04:12Z, 19/12, đọc từ `gh pr view 153`); #154 mở → gộp **0 g 48** (04:12Z → 05:00Z, `gh pr view 154`); mỗi PR 0 lượt chấm, 0 chữ ký; lượt gọi người là lời giao
 và hai câu cho gộp ở phiên G — **đếm tay, chưa xác nhận** từ phiên chat; token và phút máy của hai PR không đo (không có
 `usage-report.md`). **Ký chưa
 gộp: 0.**
