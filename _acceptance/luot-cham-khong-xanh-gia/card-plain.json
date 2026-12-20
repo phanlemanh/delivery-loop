@@ -1,0 +1,39 @@
+{
+  "feature_plain": "Lượt chấm thôi báo xanh khi thật ra chưa so được, và lần chấm lại thôi chạy lại điều vừa xanh — người ký đọc đúng một phán quyết thật.",
+  "will_do": [
+    {"id":"AC-1","p":"Sẽ dựng bản code cũ để so trên một cây giống bản cài thật (sao kiểu clone thư viện của dự án), nên một lệnh chỉ xanh trên cây thật không còn bị đọc nhầm là «đỏ trên code cũ»."},
+    {"id":"AC-2","p":"Sẽ giữ cách nối cũ khi máy không sao kiểu clone được, và khi đó báo «không so được với mốc» thay vì báo «eval có phân biệt»; không bao giờ sao đầy đủ."},
+    {"id":"AC-3","p":"Sẽ mang các eval đã xanh của lần chấm bị chặn vì hạ tầng sang lần thử lại cùng lượt, nên lần thử lại chỉ chạy điều chưa có kết quả."},
+    {"id":"AC-4","p":"Sẽ chạy lại một eval khi tệp nó kiểm đã đổi kể từ lần nó xanh, kể cả khi mốc so bị dời — không eval nào được mang màu xanh của bản code cũ hơn."},
+    {"id":"AC-5","p":"Sẽ áp đúng hai luật trên cho bộ test chung của kho."},
+    {"id":"AC-6","p":"Sẽ giữ lỗi trong hợp đồng mức vừa hoặc thấp của lần bị chặn ở lần thử lại, nên phán quyết là «chờ người quyết» thay vì một PASS đã rơi mất lỗi."},
+    {"id":"AC-7","p":"Sẽ tự ghi nguồn kiểm cho eval giao diện không khai nguồn (lệnh chạy bản dev của kho), nên báo cáo không còn bị bộ kiểm bằng chứng chặn vì một tệp tác tử tự viết."},
+    {"id":"AC-8","p":"Sẽ gọi tên tệp lạ mà tác tử chấm ghi vào thư mục bằng chứng của hồ sơ và ghi một dòng sổ — chỉ báo, không chặn, không tự dời (chờ Hỏi-1)."},
+    {"id":"AC-9","p":"Sẽ cho ra đúng kết quả như bản 3.10.0 ở mọi kho không dính các sự cố trên."}
+  ],
+  "wont_do": [
+    {"id":"OOS-1","p":"Không làm các mục khác của hai issue và của gói điều phối."},
+    {"id":"OOS-2","p":"Không cắt mốc phát hành, không nâng số phiên bản, không ghim lại hồ sơ cũ."},
+    {"id":"OOS-3","p":"Không sao đầy đủ thư viện dự án trên máy không clone được, không thêm trần thời gian riêng cho bước sao."},
+    {"id":"OOS-4","p":"Không đổi vai của phép so với code cũ — nó vẫn chỉ là tín hiệu phụ, không đổi phán quyết."},
+    {"id":"OOS-5","p":"Không tự dời hay xoá tệp lạ, không khoá lượt chấm vì nó."},
+    {"id":"OOS-6","p":"Không sửa bộ thông máy, lưới trước khi gộp hay bộ kiểm bằng chứng."},
+    {"id":"OOS-7","p":"Không mang lỗi trong hợp đồng sang lượt sửa sau REJECT, không đổi cách xếp mức nặng."}
+  ],
+  "scope_plain": "Phạm vi đóng ở sáu mục chủ kho đã gọi tên; mọi ý phát sinh ghi vào sổ hạt giống, không mở việc mới.",
+  "coverage_plain": [
+    {"i":0,"p":"Đủ sáu mục của đề bài, mỗi mục ít nhất một tiêu chí (AC-1…AC-8)."},
+    {"i":1,"p":"Mỗi thay đổi đo cả hai chiều: bản cũ phải tái hiện lỗi (đỏ), kho không dính sự cố phải ra như cũ (im)."},
+    {"i":2,"p":"Đủ bốn kiểu chấm lại: thử lại lượt 1, thử lại lượt sau, lượt sửa sau REJECT, thử lại vì cây đổi (AC-3, AC-6, AC-9)."},
+    {"i":3,"p":"Đủ bốn thứ được mang sang: eval, bộ test, lỗi ngoài hợp đồng (không đổi), lỗi trong hợp đồng."},
+    {"i":4,"p":"Hồ sơ và kho đời cũ vẫn đọc được: sổ thiếu dòng tổng, dòng thiếu commit, kho không có lệnh chạy bản dev, kho không có thư viện dự án."},
+    {"i":5,"p":"Chưa kiểm được trên Turbopack thật — ca kiểm dùng một lệnh từ chối thư mục nối làm vật thế (giới hạn 1)."}
+  ],
+  "gap_probe_plain": [
+    {"i":0,"p":"Việc đổi cách dựng bản code cũ ở mọi kho bị máy ghi là đã quyết, trong khi «mọi kho trả giá hay chỉ kho bật» là khẩu vị rủi ro — đã chuyển thành câu hỏi Hỏi-2 cho anh."},
+    {"i":1,"p":"Lệnh sao kiểu clone của macOS không báo lỗi khi không clone được mà lặng lẽ sao đầy đủ (đã đo) — thiết kế đổi sang dò trước, không bao giờ sao đầy đủ."},
+    {"i":2,"p":"Hồ sơ do lần thử lại sinh chưa được đưa qua bộ kiểm bằng chứng và thẻ thật — đã thêm hàng đo so với một lần chấm trọn."},
+    {"i":3,"p":"Luật «tệp đổi kể từ lần xanh» chưa có ca mà nó là nguyên nhân duy nhất — đã thêm ca mốc so bị dời ở một lượt thường."},
+    {"i":4,"p":"Chiều im của «tệp lạ» chưa đo trên bước chép ảnh thật của kit — đã thêm hàng chạy lượt chấm thật."}
+  ]
+}
