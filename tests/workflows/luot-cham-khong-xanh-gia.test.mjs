@@ -158,7 +158,7 @@ const khoNen = (them = () => {}) => kho({
 });
 const evalsKhongPhanBiet = res => (res.nonDiscriminating || []).flatMap(n => n.evals || []);
 const dongNoi = dauRa => String(dauRa).split('\n').filter(l => /^__BL_NOI /.test(l));
-const CK_PKG = execFileSync('sh', ['-c', `printf '%s' ${JSON.stringify(NOI_PKG)} | cksum`], { encoding: 'utf8' }).trim();
+const CK_PKG = execFileSync('cksum', { input: NOI_PKG, encoding: 'utf8' }).trim();
 
 test('XG-1 đường nền sao node_modules khi dò clone qua', async () => {
   const d = khoNen();
@@ -192,7 +192,7 @@ test('XG-2 dò clone thất bại thì nối liên kết và lệnh đỏ đọc
   // (c) dò qua + lệnh luôn đỏ
   const qua = await chamCoNen('moi', d);
   assert.equal((trangThaiNen(qua.calls).find(m => m.cmd === 'sh do.sh') || {}).baseline, 'red');
-  assert.deepEqual(qua.res.baselineKhongDo.lenh, []);
+  assert.equal(qua.res.baselineKhongDo.lenh.length, 0, `baselineKhongDo.lenh phải rỗng — ${JSON.stringify(qua.res.baselineKhongDo)}`);
   hang += 1;
   // (d) kho không có node_modules
   const tron = kho({ lenh: { k1: 'sh xanh.sh' }, truocCommit: x => { W(x, '.gitignore', '.acceptance-runs\n'); W(x, 'xanh.sh', '#!/bin/sh\nexit 0\n'); } });
