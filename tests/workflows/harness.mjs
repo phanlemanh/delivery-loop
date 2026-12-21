@@ -121,6 +121,28 @@ export function kemGhiDung(call, bl) {
   return { ...bl, dauRa: `${dongGhiDung(call.prompt)}\n${bl.dauRa}` };
 }
 
+// Đoạn phụ thuộc của kịch bản đối chứng (hồ sơ va-loi-luot-cham-issue-156): vòng ấy đổi kịch bản cho MỌI kho (sao
+// phụ thuộc thay liên kết — Hỏi-2 lối A), nên các ca của vòng TRƯỚC so lời gọi tác tử «trùng từng byte gốc vòng» so
+// qua bộ này. Nó gỡ ĐÚNG phần vòng ấy đổi — biến TRAN_SAO, dòng hàm sao_mt, thân bước dựng phụ thuộc (giữa
+// `worktree add … 2>&1; then` và vòng `.env`) — và dấu kiểm của lệnh ghi (đổi theo thân kịch bản); mọi byte khác
+// của lời gọi vẫn so. Áp cả hai phía, nên đầu vào không có đoạn ấy đi qua không đổi trừ dấu kiểm.
+export function boPhuThuocDoiChung(prompt) {
+  return String(prompt)
+    .replace(/ TRAN_SAO=\d+;/g, '')
+    .replace(/^sao_mt\(\) \{.*\n/gm, '')
+    .replace(/(2>&1; then ).*?(; for e in \.env \.env\.local;)/g, '$1<PHU-THUOC>$2')
+    .replace(/\[ "\$C" = '\d+ \d+' \]/g, `[ "$C" = '<DAU-KIEM>' ]`);
+}
+
+// Tệp chạy của người chấm giao diện (hồ sơ va-loi-luot-cham-issue-156, L4b): vòng ấy đổi lời giao vai ui cho MỌI kho —
+// lệnh dựng chỗ tạm thêm chỗ tạm cho tệp chạy và tệp mốc của lượt, và thêm một dòng «TEP CHAY …». Bộ này gỡ ĐÚNG hai đoạn
+// ấy để ca của vòng TRƯỚC so lời gọi ui «trùng từng byte gốc vòng» được; mọi byte khác vẫn so. Áp cả hai phía.
+export function boTepChayUi(prompt) {
+  return String(prompt)
+    .replace(/^- TEP CHAY cua ban .*\n/gm, '')
+    .replace(/mkdir -p "([^"]+)" "\1-chay" && \{ \[ -e "\1\.bat-dau" \] \|\| : > "\1\.bat-dau"; \} && /g, 'mkdir -p "$1" && ');
+}
+
 // ── tiny assertion kit (same output style as the other suites) ──────────────
 let PASS = 0;
 let FAIL = 0;

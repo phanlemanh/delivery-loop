@@ -222,7 +222,11 @@ function so(khong, co, ten, dauSong) {
   // ghi trùng (dòng hỏng bỏ) và NỐI một dòng `SUITE-<khoá>` mỗi khoá đọc từ CI. Dòng `kind: finding` không có `run_id` mang
   // tiền tố `ci-` nên không vào tập chống trùng; chiều im đo ở DC4 (sổ chạy của kho mẫu có sẵn dòng của lượt chấm, lệnh chỉ
   // thêm đúng một dòng mỗi khoá) của tests/workflows/doc-ci.test.mjs.
-  const BO_DOC_KHAI = 22;
+  // 23 từ 21/12 (hồ sơ va-loi-luot-cham-issue-156): thêm plugins/feature-loop/scripts/carry-plan.mjs — tệp đã đọc sổ qua
+  // đối số từ trước, nay có bộ chọn nguồn nguonLanCham: chỉ lấy dòng `kind: round-tally` và dòng eval KHÔNG có `kind`.
+  // Dòng `kind: finding` không vào nhánh nào của nó; chiều im đo ở VL-04 dong-finding-im của
+  // tests/scripts/va-loi-luot-cham-issue-156.test.mjs (kèm đối chứng dương trên cùng sổ).
+  const BO_DOC_KHAI = 23;
   const goc = path.join(ROOT);
   const quet = (d) => execFileSync('bash', ['-c',
     `grep -rl "run-log.jsonl" "${d}/plugins/acceptance-gate/scripts" "${d}/plugins/acceptance-gate/lib" "${d}/plugins/acceptance-gate/hooks" "${d}/plugins/feature-loop/scripts" 2>/dev/null | wc -l`],
