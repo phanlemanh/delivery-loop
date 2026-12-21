@@ -539,3 +539,46 @@ test('XG-6 mục trong hợp đồng mức vừa/thấp của lần bị chặn 
   assert.equal(hang, 5);
   console.log(`${hang}/5 hàng`);
 });
+
+// ═════ Dòng verifier của eval ui-check do máy chốt (AC-7) ═══════════════════════════════════════════════════════
+const UI_E4 = (them = '') => ['  - id: E4', '    criterion: AC-3', '    executor: ui-check', '    layer: ui-observed', '    paths: [src/c.js]', them, '    steps:', '      - mo trang', '    expected: thay x'].filter(Boolean).join('\n');
+const CFG_UI = '  ui-check: "playwright (mcp)"\n';
+const CFG_DEV = '  ui-check: "playwright (mcp)"\ndev_server:\n  start: "npm run dev"\n';
+const SPEC = `_acceptance/${SLUG}/evidence/runner/e4.spec.ts`;
+const baoCaoSpec = ['# Evidence Report', '', '## Evidence', '', '- eval: E1', '  verifier: config:executors.test.k1', '- eval: E4', `  verifier: ${SPEC}`, ''].join('\n');
+const dongVerifierE4 = rep => { const ds = String(rep).split('\n'); const i = ds.findIndex(l => /^- eval: E4\s*$/.test(l)); return i < 0 ? null : (ds.slice(i + 1).find(l => /^\s+verifier:/.test(l)) || '').trim(); };
+test('XG-7 eval ui-check thiếu ref lấy config:dev_server.start làm verifier', async () => {
+  let hang = 0;
+  const EC = createRequire(import.meta.url)(path.join(AG('moi'), 'lib', 'evidence-core.cjs'));
+  // (a) kho khai dev_server.start
+  const da = kho({ evalThem: UI_E4(), cfgThem: CFG_DEV });
+  const sa = s4Args('moi', da);
+  assert.equal(sa.code, 0, sa.stderr);
+  assert.equal(sa.args.evals.find(e => e.id === 'E4').ref, 'config:dev_server.start', '(a) ref của E4');
+  const ca = await cham('moi', null, sa.args, { report: baoCaoSpec });
+  assert.equal(dongVerifierE4(ca.res.report), 'verifier: config:dev_server.start', `(a) dòng verifier — ${dongVerifierE4(ca.res.report)}`);
+  const cfgP = path.join(da, '_acceptance', 'config.yaml'), cfgT = readFileSync(cfgP, 'utf8');
+  assert.equal(EC.isAuthenticVerifier('config:dev_server.start', WS(da), cfgP, cfgT).ok, true, '(a) bên đọc nhận config:dev_server.start');
+  assert.equal(EC.isAuthenticVerifier(SPEC, WS(da), cfgP, cfgT).ok, false, '(a) đối chứng: bên đọc từ chối đường dẫn spec');
+  hang += 1;
+  // (b) kho không khai dev_server.start
+  const db = kho({ evalThem: UI_E4(), cfgThem: CFG_UI });
+  const sb = s4Args('moi', db);
+  assert.equal(sb.code, 0, sb.stderr);
+  assert.equal(sb.args.evals.find(e => e.id === 'E4').ref, undefined, '(b) không có ref');
+  assert.equal(sb.stderr.split('\n').filter(l => l.includes('E4') && l.includes('ref:')).length, 1, `(b) một dòng cảnh báo — ${sb.stderr}`);
+  hang += 1;
+  // (c) eval tự khai ref một tệp có thật
+  const dc = kho({ evalThem: UI_E4('    ref: tests/e2e/e4.sh'), cfgThem: CFG_DEV, truocCommit: x => W(x, 'tests/e2e/e4.sh', 'echo 4\n') });
+  const sc = s4Args('moi', dc);
+  assert.equal(sc.code, 0, sc.stderr);
+  assert.equal(sc.args.evals.find(e => e.id === 'E4').ref, 'tests/e2e/e4.sh', '(c) ref tự khai giữ nguyên');
+  hang += 1;
+  // Chiều đỏ: bản trước vòng không chốt ref, báo cáo giữ đường dẫn spec
+  const ga = kho({ evalThem: UI_E4(), cfgThem: CFG_DEV });
+  const sg = s4Args('goc', ga);
+  assert.equal(sg.args.evals.find(e => e.id === 'E4').ref, undefined, 'bản trước vòng: E4 không có ref');
+  assert.equal(dongVerifierE4((await cham('goc', null, sg.args, { report: baoCaoSpec })).res.report), `verifier: ${SPEC}`, 'bản trước vòng: báo cáo giữ đường dẫn spec');
+  assert.equal(hang, 3);
+  console.log(`${hang}/3 hàng`);
+});
