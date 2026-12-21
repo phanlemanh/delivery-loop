@@ -5,7 +5,7 @@ slug: va-loi-luot-cham-issue-156
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 approved_by: Phan Le Manh
 approved_at: 2026-12-21
 design_doc: _acceptance/va-loi-luot-cham-issue-156/design.md
@@ -117,3 +117,8 @@ AC-9. Ô bỏ có tên: «L1 × trình đóng gói thật» (Turbopack không c�
 - Ngoài-10 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép kiểm xác nhận thẻ không đếm lệnh không so được là đỏ có thể vẫn xanh dù thẻ không in dòng nào về số đỏ, nên một sai lệch trên thẻ có thể lọt. — `tests/scripts/va-loi-luot-cham-issue-156.test.mjs`
 - Ngoài-11 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép kiểm chưa chạy đúng đường người thật đi là chép sha do công cụ in ra rồi đưa lại, nên nếu sha in cụt hay sai thì phép kiểm vẫn xanh. — `tests/scripts/va-loi-luot-cham-issue-156.test.mjs`
 - Ngoài-12 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Khi cả sao lẫn nối liên kết phụ thuộc đều hỏng, phép kiểm chưa dùng đầu ra thật của kịch bản nên có thể không bắt được nếu hai bên lệch nhau. — `tests/scripts/va-loi-luot-cham-issue-156.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-21:
+  - Ngoài-9: Phép kiểm cho lần thử lại sau khi lượt chấm bị chặn dùng sổ chạy dựng tay, nên nó có thể không bắt được ca
+    tác tử chết ghi sổ khác với giả định; lỗi nếu có sẽ hiện ở lần chạy thật và thử lại được.
+- Mở hợp đồng mới — chọn ở Cổng Bằng chứng 2026-12-21: Ngoài-1, Ngoài-3, Ngoài-8 (một lỗi: nguồn mang sang nhận lần
+  chấm «cây đổi trong lượt») ghi thành hạt giống `docs/plans/2026-12-21-hat-giong-carry-bo-lan-cham-cay-doi.md`.
