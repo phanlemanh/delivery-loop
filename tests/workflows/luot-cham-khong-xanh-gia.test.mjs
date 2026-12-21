@@ -882,6 +882,75 @@ test('XG-RF-5 hồ sơ chưa có evidence/ lúc sinh tham số — tệp xuất 
   assert.deepEqual([...(dongLa(d)[0] || { tep: [] }).tep], [`${EVD}/moi.png`]);
 });
 
+// ═════ Lệnh của eval đổi trong cấu hình (AC-10) ═══════════════════════════════════════════════════════════════
+const doiCauHinh = (d, cu, moi) => { const f = path.join(d, '_acceptance/config.yaml'); const t = readFileSync(f, 'utf8'); assert.equal(t.split(cu).length, 2, `mốc «${cu}» phải có đúng một chỗ trong cấu hình`); writeFileSync(f, t.replace(cu, moi)); commitAll(d, 'doi cau hinh'); };
+// Ba đường mang sang. `truoc` dựng kho tới ngay trước lúc sinh tham số và trả cờ của lần ấy; `khac` = các eval xanh khác
+// phải được mang (đối chứng dương cùng lần chạy). E3 xanh ở lượt 1 trên cả ba đường.
+const KHO_10 = () => kho({ cfgThem: '    kx: "echo 7"\n' });
+const DUONG_10 = [
+  { nhan: 'thử lại lượt 1', luot: 1, khac: ['E1'], truoc: async (goi, d) => { assert.equal((await lan(goi, d, [], { 2: 'chet' })).res.verdict, 'BLOCKED'); return []; } },
+  { nhan: 'thử lại lượt 2', luot: 2, khac: ['E2'], truoc: async (goi, d) => {
+    const l1 = await lan(goi, d, [], { 1: 'do' });
+    W(d, 'src/a.js', '// a v2\n'); commitAll(d, 'sua a');
+    const l2 = await lan(goi, d, ['--carry-anchor', l1.sha], { 1: 'chet' });
+    assert.ok(l2.res.verdict === 'BLOCKED' && idsMang(l2.args).includes('E3'), 'lần bị chặn của lượt 2 phải mang E3 từ lượt 1');
+    return ['--carry-anchor', l1.sha];
+  } },
+  { nhan: 'lượt 2 thường', luot: 2, khac: ['E2'], truoc: async (goi, d) => {
+    const l1 = await lan(goi, d, [], { 1: 'do' });
+    W(d, 'src/a.js', '// a v2\n'); commitAll(d, 'sua a');
+    return ['--carry-anchor', l1.sha];
+  } },
+];
+test('XG-10 lệnh của eval đổi trong cấu hình thì chạy lại, cấu hình đổi chỗ khác thì vẫn mang', async () => {
+  let hang = 0;
+  // (a) (b) (c): khoá của E3 đổi từ «echo 3» sang «echo 9»
+  for (const g of DUONG_10) {
+    const d = KHO_10();
+    const co = await g.truoc('moi', d);
+    assert.deepEqual(idsMang(s4Args('moi', d, co).args), [...g.khac, 'E3'], `${g.nhan}: đối chứng dương trước khi đổi lệnh`);
+    doiCauHinh(d, '"echo 3"', '"echo 9"');
+    const r = await lan('moi', d, co);
+    assert.equal(r.args.round, g.luot);
+    assert.deepEqual(idsMang(r.args), g.khac, `${g.nhan}: E3 không được mang — ${r.stderr}`);
+    assert.ok(r.stderr.includes('s4-args: E3 không mang sang — lệnh đổi so với lượt gốc r1: «echo 3» → «echo 9»'), `${g.nhan}: lý do — ${r.stderr}`);
+    assert.ok(lenhEvalGoi(r.calls).includes('echo 9'), `${g.nhan}: lượt chấm phải gọi lệnh mới — ${lenhEvalGoi(r.calls)}`);
+    hang += 1;
+  }
+  // (d) chiều im: khoá không eval nào trỏ đổi → E3 vẫn được mang ở cả ba đường
+  for (const g of DUONG_10) {
+    const d = KHO_10();
+    const co = await g.truoc('moi', d);
+    doiCauHinh(d, '"echo 7"', '"echo 8"');
+    const r = await lan('moi', d, co);
+    assert.deepEqual(idsMang(r.args), [...g.khac, 'E3'], `(d) ${g.nhan} — ${r.stderr}`);
+    assert.ok(!lenhEvalGoi(r.calls).includes('echo 3'), `(d) ${g.nhan}: không gọi lại lệnh của E3`);
+  }
+  hang += 1;
+  // (e) dòng sổ lượt GỐC của E3 không ghi lệnh (dòng mang sang ở lượt 2 vẫn có) → chạy lại, lý do có tên
+  for (const g of DUONG_10) {
+    const d = KHO_10();
+    const co = await g.truoc('moi', d);
+    const rl = path.join(WS(d), 'run-log.jsonl');
+    let bo = 0;
+    writeFileSync(rl, readFileSync(rl, 'utf8').split('\n').map(l => { if (!l) return l; const o = JSON.parse(l); if (o.evalId !== 'E3' || o.kind || typeof o.carried_from_round === 'number') return l; bo += 1; delete o.cmd; return JSON.stringify(o); }).join('\n'));
+    assert.equal(bo, 1, `(e) ${g.nhan}: đúng một dòng gốc của E3 bị bỏ lệnh`);
+    commitAll(d, 'so thieu lenh');
+    const s = s4Args('moi', d, co);
+    assert.deepEqual(idsMang(s.args), g.khac, `(e) ${g.nhan} — ${s.stderr}`);
+    assert.ok(s.stderr.includes('s4-args: E3 không mang sang — dòng lượt gốc r1 không ghi lệnh'), `(e) ${g.nhan}: lý do — ${s.stderr}`);
+  }
+  hang += 1;
+  // Chiều đỏ: bản trước vòng, lượt 2 thường — mang E3 và ra PASS mà không gọi lệnh mới
+  const dg = KHO_10();
+  const cog = await DUONG_10[2].truoc('goc', dg);
+  doiCauHinh(dg, '"echo 3"', '"echo 9"');
+  const rg = await lan('goc', dg, cog);
+  assert.ok(idsMang(rg.args).includes('E3') && rg.res.verdict === 'PASS' && !lenhEvalGoi(rg.calls).includes('echo 9'), 'bản trước vòng: E3 mang sang, PASS không gọi lệnh mới');
+  assert.equal(hang, 5);
+  console.log(`${hang}/5 hàng`);
+});
+
 // ═════ Chiều im trên kho không dính sự cố (AC-9) ═══════════════════════════════════════════════════════════════
 const KHOA_SO = ['round', 'evals', 'carriedEvals', 'carriedFindings', 'carriedSuites'];
 const chieuArgs = a => JSON.stringify(KHOA_SO.map(k => [k, a[k] === undefined ? null : a[k]]));
