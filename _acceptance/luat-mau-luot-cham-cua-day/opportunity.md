@@ -24,6 +24,9 @@ Hạt giống sinh từ Cổng Phạm vi của vòng này (chủ kho nêu ý đ�
 Hạt giống của điều thứ tư trong bản nháp (chủ kho trả lời «để sau» ở Cổng Phạm vi, 21/12 — sổ, chưa phải cam kết):
 `docs/plans/2026-12-21-hat-giong-trinh-lai-cong-pham-vi-khi-nghia-doi.md`.
 
+Hạt giống của mục Ngoài-1 (chủ kho chọn «mở hợp đồng mới» sau khi PR 161 gộp, 21/12 — sổ, chưa phải cam kết):
+`docs/plans/2026-12-21-hat-giong-luat-luot-cham-khop-dinh-tuyen-may.md`.
+
 ## Vấn đề & ai gặp
 
 Gốc: onehub-inventory/_acceptance/nhan-can-va-doi-nguoi-giu/
