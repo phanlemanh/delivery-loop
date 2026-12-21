@@ -21,7 +21,8 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { plan as lapKeHoachMang, globToRe, planSuites, boDocTepDoiGit, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
 import { TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
-import { DO_GLOBS, HO_SO_VAN_BAN_GLOBS } from './lib/phan-loai.mjs';
+import { DO_GLOBS, HO_SO_VAN_BAN_GLOBS, phanLoai } from './lib/phan-loai.mjs';
+import { docCungLuot, lanCuoiCuaLuot, xetCungLuot } from './lib/cung-luot.mjs';
 import { demThuocVat } from './thuoc-vat.mjs';
 import { chupThuoc } from './chup-ho-so-da-thong.mjs';
 import { hoiNgoaiInputs } from './lib/hoi-ngoai-inputs.mjs';
@@ -324,6 +325,10 @@ const kmd = napKhoaMacDinh(agRoot, { resolveConfigKey });
 if (kmd.cu) console.error(`s4-args: cảnh báo: ${CAU_KMD_CU}`);
 const suitesAfterEvals = (() => {
   try { return docSuitesAfterEvals(configText, kmd); } catch (e) { return die(`${e.message} — KHÔNG sinh tệp`); }
+})();
+// Khoá làn may-bat thứ ba (M4 · AC-6): đọc ở đây cho mọi lần sinh — giá trị sai dừng có tên, kể cả khi nhánh không áp.
+const cungLuotBat = (() => {
+  try { return docCungLuot(configText, kmd); } catch (e) { return die(`${e.message} — KHÔNG sinh tệp`); }
 })();
 
 // ── models (optional block feature_loop.models) ────────────────────────────
@@ -650,6 +655,19 @@ else {
       } else if (haTang && !findingTrong && cg.daThuLai) {
         console.error(`s4-args: round ${base} đã thử lại một lần vẫn chặn vì hạ tầng — trình thẻ Cổng Bằng chứng (cạnh gãy), không chấm tiếp`);
       }
+    } else if (base >= 1 && cuoi && cuoi.round === base) {
+      // Nhánh thứ ba (luot-cham-chi-sinh-khi-vat-doi M4 · AC-6): lần REJECT dùng được cuối của lượt base, không finding
+      // trong hợp đồng mức nặng, và từ sha của nó tới cây hiện tại không tệp nào thuộc lớp `vat` → chấm lại CÙNG lượt, MỘT
+      // lần (lượt đã có hai lần REJECT thì sang lượt kế). Tệp đổi gồm cả thay đổi chưa commit; không đọc được → không áp.
+      const lanCuoi = lanCuoiCuaLuot(dong, base, nhanCanhGay);
+      const shaCuoi = lanCuoi && typeof lanCuoi.sha === 'string' && /^[0-9a-f]{7,64}$/i.test(lanCuoi.sha) ? lanCuoi.sha : null;
+      const raTep = shaCuoi ? gitTry('diff', '--name-only', shaCuoi) : null;
+      const tepDoi = raTep == null ? null : raTep.split('\n').map(x => x.trim()).filter(Boolean);
+      const cl = xetCungLuot({ lines: dong, base, tepDoi, bat: cungLuotBat, phanLoai: (f) => phanLoai(f, { t1SkipGlobs }), nhan: nhanCanhGay });
+      if (cl.cungLuot) {
+        round = base;
+        console.error(`s4-args: ${cl.dong}`);
+      } else if (cl.dong) console.error(`s4-args: ${cl.dong}`);
     }
   }
   // THU-LAI-CUNG-ROUND>>>

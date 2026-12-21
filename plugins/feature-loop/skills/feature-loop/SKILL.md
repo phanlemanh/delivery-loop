@@ -515,6 +515,13 @@ AG=$(node "$WORKFLOWS_DIR/../scripts/resolve-plugin.mjs" --plugin acceptance-gat
 
      **Tối đa 3 round** — quá → DỪNG, escalate user kèm phân tích từng round. `result.report` rỗng ở round REJECT → cảnh báo user lịch sử Iterations của round này không được ghi (vẫn PHẢI ghi report/findings từ result như bước "Mọi verdict" nếu có nội dung).
      <!-- <<<TRAN-LUOT-LOI-RA -->
+     **Hỏi «cùng lượt» trước khi trình thẻ ở REJECT chạm trần.** Sửa xong thì sinh args trước (`s4-args`,
+     không khai `--round`): khi stderr in `vật không đổi từ lượt <n> — chấm lại CÙNG lượt, không đếm vào
+     trần` thì `round` = lượt vừa chấm — chạy S4 lại cùng lượt, KHÔNG trình thẻ (lượt ấy không phải lượt
+     mới: từ lần REJECT tới cây hiện tại không tệp nào thuộc lớp vật của `lib/phan-loai.mjs`). Chỉ khi
+     args ra lượt mới vượt trần — kể cả khi stderr in `lượt <n> đã chấm lại một lần khi vật không đổi` —
+     mới tới thẻ dưới đây (hồ sơ luot-cham-chi-sinh-khi-vat-doi; khoá
+     `feature_loop.cung_luot_khi_vat_khong_doi`, làn may-bat).
      **Mời ở trần lượt và ở dừng-vá bằng khối «Lối ra» của thẻ — không tự soạn lời mời.** Ở hai
      điểm dừng này phiên ghi report + run-log như mọi verdict, chạy `thuoc-vat.mjs --write`, rồi
      render thẻ Cổng Bằng chứng (`/acceptance-gate:acceptance-card <slug>`): thẻ CHƯA-ký-được tự

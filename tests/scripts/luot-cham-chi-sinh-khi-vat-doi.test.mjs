@@ -112,7 +112,7 @@ const CORE = require(path.join(AG, 'lib', 'evidence-core.cjs'));
 const KMD = require(path.join(AG, 'lib', 'khoa-mac-dinh.cjs'));
 // Mỗi bộ đọc: doc(configText) → giá trị khoá theo bộ đọc ấy; bat/tat là giá trị nó trả khi bật/tắt; khai = một giá trị
 // bật kho khai tường minh (phải giữ nguyên); sai = giá trị sai kiểu (phải ném lỗi gọi tên khoá, không rơi về mặc định).
-// cung_luot_khi_vat_khong_doi: bộ đọc dựng ở Task 7 (cung-luot.mjs) — tới đó ô này trống và dòng chẩn đoán in «doc 2/3».
+// cung_luot_khi_vat_khong_doi: bộ đọc thật là docCungLuot của lib/cung-luot.mjs — s4-args gọi đúng hàm ấy với kmd của bộ máy.
 const s4Args = (cfgThem) => {
   const k = FX.dungKhoMau({ coOrigin: false, config: cfgThem });
   k.git('checkout', '-qb', 'vong'); k.ghi('src/a/x.js', '// a2\n'); k.commit('vat');
@@ -126,6 +126,8 @@ const BO_DOC = [
     doc: async (cfg) => (await nap('lib/lan-khoa.mjs')).docKhoa(cfg, CORE, KMD).repin_retry },
   { khoa: 'feature_loop.suites_after_evals', bat: true, tat: false, khaiTat: 'false', khai: 'true', sai: 'co',
     doc: async (cfg) => s4Args(cfg.replace(/^schema_version: 1\nfeature_loop:\n/, '')) },
+  { khoa: 'feature_loop.cung_luot_khi_vat_khong_doi', bat: true, tat: false, khaiTat: 'false', khai: 'true', sai: 'co',
+    doc: async (cfg) => (await nap('lib/cung-luot.mjs')).docCungLuot(cfg, KMD) },
 ];
 const cfgVoi = (khoa, v) => `schema_version: 1\nfeature_loop:\n${v == null ? '' : `  ${khoa.split('.').pop()}: ${v}\n`}`;
 
@@ -757,4 +759,75 @@ test('CM5-do lenh-doi', () => {
   const sai = doCm5(ban).sai;
   assert.ok(sai.includes('CM5 E5 mang sang khi lệnh config đổi'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
   console.log('CM5-do lenh-doi: CM5 E5 mang sang khi lệnh config đổi');
+});
+
+// ── CM6 (AC-6): vật không đổi từ lần REJECT cuối thì chấm lại CÙNG lượt, MỘT lần ──────────────────────────────────────────
+// Kho: lượt 1 (sha A) · lượt 2 (sha B) · lượt 3 (sha C, REJECT, E2 mã 1). Mỗi vế dựng kho riêng rồi thêm một commit.
+// Vật = lớp `vat` của lib/phan-loai.mjs (tests/** là vật; _acceptance/config.yaml và rang/** là thước).
+const CAU_CUNG = 'vật không đổi từ lượt 3 — chấm lại CÙNG lượt, không đếm vào trần';
+const CAU_DA = 'lượt 3 đã chấm lại một lần khi vật không đổi';
+const FINDING_NANG = { kind: 'finding', ts: T(3), round: 3, inContract: true, severity: 'high', unverified: false };
+function khoAc6({ config = '', finding = false } = {}) {
+  const k = FX.dungKhoMau({ coOrigin: false, config });
+  k.git('checkout', '-qb', 'vong');
+  k.ghi('src/a/x.js', '// a1\n'); const A = k.commit('A'); FX.ghiLuot(k.dir, { ...lanR(1, T(1)), sha: A });
+  k.ghi('src/a/x.js', '// a2\n'); const B = k.commit('B'); FX.ghiLuot(k.dir, { ...lanR(2, T(2)), sha: B });
+  k.ghi('src/b/y.js', '// b1\n'); const C = k.commit('C');
+  FX.ghiLuot(k.dir, { ...lanR(3, T(3)), sha: C, them: finding ? [FINDING_NANG] : [] });
+  return { ...k, A, B, C };
+}
+const chamThuoc = (k, n) => { k.ghi('_acceptance/demo/rang/chay.sh', `#!/usr/bin/env bash\necho ok ${n}\n`); return k.commit(`thuoc ${n}`); };
+// vế → { kho, round mong, cùng lượt?, dòng «đã chấm lại»? }
+const VE_AC6 = {
+  a: () => { const k = khoAc6(); chamThuoc(k, 1); return { k, round: 3, cung: true }; },
+  b: () => {
+    const k = khoAc6(); const S = chamThuoc(k, 1);
+    FX.ghiLuot(k.dir, { ...lanR(3, T(4)), sha: S }); chamThuoc(k, 2);
+    return { k, round: 4, da: true };
+  },
+  c: () => { const k = khoAc6(); k.ghi('src/b/y.js', '// b2\n'); k.commit('c'); return { k, round: 4 }; },
+  d: () => { const k = khoAc6({ config: '  cung_luot_khi_vat_khong_doi: false\n' }); chamThuoc(k, 1); return { k, round: 4 }; },
+  e: () => { const k = khoAc6({ finding: true }); chamThuoc(k, 1); return { k, round: 4 }; },
+  f: () => { const k = khoAc6(); k.ghi('tests/x.test.mjs', '// t\n'); k.commit('f'); return { k, round: 4 }; },
+  g: () => {
+    const k = khoAc6(); const cfg = path.join(k.dir, '_acceptance', 'config.yaml');
+    fs.appendFileSync(cfg, '# ghi chu cua kho\n'); k.commit('g');
+    return { k, round: 3, cung: true };
+  },
+  // Review Focus 4: lượt 3 đã có hai round-tally REJECT ở CÙNG sha (chấm lại không commit), rồi chỉ thước đổi → lượt 4.
+  // (docs/** là lớp `vat` khi kho không khai t1_skip_globs — nên commit kế chạm thước, không chạm docs.)
+  'hai-lan': () => {
+    const k = khoAc6(); FX.ghiLuot(k.dir, { ...lanR(3, T(4)), sha: k.C }); chamThuoc(k, 1);
+    return { k, round: 4, da: true };
+  },
+};
+function doCm6(ve, plugins) {
+  const { k, round, cung = false, da = false } = VE_AC6[ve]();
+  const r = FX.sinhArgs(k.dir, [], { plugins });
+  if (r.status !== 0) return { sai: [`CM6 ${ve}: s4-args thoát ${r.status}: ${r.stderr.trim().split('\n').pop()}`] };
+  const sai = [];
+  if (r.args.round !== round) sai.push(`CM6 ${ve} round ${r.args.round}`);
+  const coCung = dongCo(r.stderr, 'chấm lại CÙNG lượt').length;
+  if (cung && dongCo(r.stderr, CAU_CUNG).length !== 1) sai.push(`CM6 ${ve}: thiếu dòng «${CAU_CUNG}»`);
+  if (!cung && coCung) sai.push(`CM6 ${ve}: có dòng «chấm lại CÙNG lượt» khi không được`);
+  if (cung && !ids(r.args).includes('E1')) sai.push(`CM6 ${ve}: E1 không mang sang (${ids(r.args).join(',') || 'không eval nào'})`);
+  if (da && dongCo(r.stderr, CAU_DA).length !== 1) sai.push(`CM6 ${ve}: thiếu dòng «${CAU_DA}»`);
+  return { sai, round: r.args.round, mang: ids(r.args) };
+}
+const KQ6 = {};
+for (const ve of Object.keys(VE_AC6)) {
+  test(`CM6 ${ve}`, () => { const x = doCm6(ve); assert.deepEqual(x.sai, []); KQ6[ve] = x; });
+}
+test('CM6-do a', () => {
+  assert.deepEqual(doCm6('a', FX.banSaoPlugins()).sai, [], 'đối chứng dương: bản sao nguyên vẹn phải xanh');
+  // Nhát (f) của E11: bỏ nhánh vật không đổi.
+  const ban = FX.banSaoPlugins({ 'feature-loop/scripts/s4-args.mjs': ['if (cl.cungLuot) {', 'if (false) {'] });
+  const sai = doCm6('a', ban).sai;
+  assert.ok(sai.includes('CM6 a round 4'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
+  console.log('CM6-do a: CM6 a round 4');
+});
+test('CM6 tong', () => {
+  for (const ve of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) assert.ok(KQ6[ve], `ca CM6 ${ve} chưa chạy`);
+  const nhan = (ve) => `${ve} ${KQ6[ve].round}${ve === 'a' || ve === 'g' ? ' cung-luot' : ''}${ve === 'b' ? ' da-cham-lai' : ''}`;
+  console.log(`CM6 ${nhan('a')} mang E1 · ${['b', 'c', 'd', 'e', 'f', 'g'].map(nhan).join(' · ')}`);
 });

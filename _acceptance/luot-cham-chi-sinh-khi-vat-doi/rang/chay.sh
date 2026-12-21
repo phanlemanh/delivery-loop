@@ -16,7 +16,7 @@ ca_cua() {
     CM3) CA=("CM3 origin" "CM3-do origin") ;;
     CM4) CA=("CM4 thu-muc" "CM4-do thu-muc") ;;
     CM5) CA=("CM5 a-b-c" "CM5-do thuoc-ho-so" "CM5-do lenh-doi") ;;
-    CM6) CA=() ;;
+    CM6) CA=("CM6 a" "CM6 b" "CM6 c" "CM6 d" "CM6 e" "CM6 f" "CM6 g" "CM6 hai-lan" "CM6-do a" "CM6 tong") ;;
     CM7) CA=() ;;
     CM8) CA=("CM8 kiem" "CM8-do kiem" "CM8 mac-dinh-mot-nguon" "CM8 bo-doc" "CM8 doc-thang" "CM8-do doc-thang" "CM8 tong") ;;
     CM9) CA=("CM9 nang" "CM9 bat" "CM9-do bat" "CM9 tep-khac" "CM9 khoa-la" "CM9 tong") ;;
