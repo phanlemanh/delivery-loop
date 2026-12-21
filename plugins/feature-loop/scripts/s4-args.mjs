@@ -25,7 +25,7 @@ import { DO_GLOBS, HO_SO_VAN_BAN_GLOBS } from './lib/phan-loai.mjs';
 import { demThuocVat } from './thuoc-vat.mjs';
 import { chupThuoc } from './chup-ho-so-da-thong.mjs';
 import { hoiNgoaiInputs } from './lib/hoi-ngoai-inputs.mjs';
-import { chupCay } from './lib/cay-doi.mjs';
+import { chupCay, chupHoSo } from './lib/cay-doi.mjs';
 import { docModelEvals } from './lib/lan-khoa.mjs';
 // Dòng riêng: ca SC5 (s4-args-lenh-dai-chay-rieng) dựng bản sao bằng cách thay NGUYÊN VĂN dòng import ngay trên.
 import { docEvalBlankEnv } from './lib/lan-khoa.mjs';
@@ -1063,6 +1063,8 @@ try {
 // ── ảnh chụp cây (luot-cham-ghi-vao-cay AC-1): so ở thuoc-vat.mjs --write ngay sau lượt ──
 try { args.cayChup = chupCay(root, flags.slug, t1SkipGlobs, invokedSha); }
 catch (e) { die(`không chụp được cây: ${String((e && (e.stderr || e.message)) || e).split('\n')[0]}`); }
+// ── ảnh chụp evidence/ của hồ sơ (luot-cham-khong-xanh-gia AC-8): thuoc-vat --write gọi tên tệp lạ sau lượt ──
+args.hoSoChup = chupHoSo(root, flags.slug);
 if (cayNhanMoi) args.cayNhanMoi = cayNhanMoi;
 // ── máy phụ cho bộ suite (hạt giống nhieu-may-phu-va-s4-tren-may-phu) ──────
 // Dãy của đợt giữ một khe máy phụ cho đơn chấm → `tho --json` (qua trong-dot) báo `khe_s4`; acceptance-verify.js bọc bộ

@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { phanLoai, DO_GLOBS } from './lib/phan-loai.mjs';
 import { chupThuoc, soThuoc } from './chup-ho-so-da-thong.mjs';
 import { globToRe } from './carry-plan.mjs';
-import { soCay, dongCayDoi } from './lib/cay-doi.mjs';
+import { soCay, soHoSo, dongTepLa, dongCayDoi } from './lib/cay-doi.mjs';
 import { timTranscript, docTranscript, quyTrachNhiem, dongGhiBoi } from './lib/ghi-boi.mjs';
 import { gocLoiTuHost } from './goc-loi-tu-host.mjs';
 
@@ -426,6 +426,18 @@ if (isMain) {
         for (const x of so.tep) console.error(`  ${x.doi}: ${x.tep}`);
         if (so.commit.length) console.error(`  commit: ${so.commit.join(', ')}`);
         if (!maThoat) maThoat = 6;
+      }
+    }
+    // Tệp lạ trong evidence/ (luot-cham-khong-xanh-gia AC-8): gọi tên, một dòng sổ, mã thoát không đổi. Tệp args đời
+    // cũ không có khoá `hoSoChup` → im.
+    if (argsTep && Array.isArray(argsTep.hoSoChup)) {
+      const la = soHoSo(root, slug, argsTep.hoSoChup, path.join(root, '.acceptance-runs', slug, 's4-ui'));
+      if (la.length) {
+        let dl;
+        try { dl = dongTepLa({ ts, round: Number.isInteger(argsTep.round) ? argsTep.round : round, luotTs: argsTep.invokedAt, tep: la }); }
+        catch (e) { die(String(e.message)); }
+        fs.appendFileSync(runLogPath, dl + '\n');
+        for (const f of la) console.error(`thuoc-vat: tep la trong ho so: ${f} — tác tử chấm ghi tệp chạy vào hồ sơ; tệp chạy thuộc .acceptance-runs/${slug}/`);
       }
     }
     if (maThoat) {
