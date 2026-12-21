@@ -241,6 +241,12 @@ for (const e of evals) {
       e.refKhongNguon = true;
       console.error(`s4-args: cảnh báo: eval ${e.id} là lệnh chữ không trỏ tệp lệnh nào bên đọc nhận — verifier sẽ ghi «không có nguồn»`);
     }
+  } else if (e.executor === 'ui-check' && !e.cmd && !e.ref) {
+    // Hồ sơ luot-cham-khong-xanh-gia (AC-7): eval ui-check không khai `ref` thì verifier là máy chạy bản đang chấm — khoá
+    // `dev_server.start` của kho (eval-executors.md «Verifier value»). Máy chốt giá trị ấy vào `ref` để bước tổng hợp không
+    // tự điền tệp chạy của nó (một đường spec dưới evidence/ — bên đọc L2 từ chối). Kho không khai khoá thì nói ra.
+    if (resolveConfigKey(configText, 'dev_server.start')) e.ref = 'config:dev_server.start';
+    else console.error(`s4-args: cảnh báo: eval ${e.id} (ui-check) không có ref: và kho không khai dev_server.start — dòng verifier sẽ do bước tổng hợp điền`);
   }
   // Răng hỏi-ngoài-inputs (hồ sơ thuoc-biet-truoc-khong-phan-duoc): hội đồng chỉ
   // đọc đúng các tệp trong `inputs` — không diff, không lệnh (lời giao việc ở

@@ -485,7 +485,10 @@ baseline, run-log and carry-forward all apply automatically.
 - Local dev: drive via the browser tool available in the runtime: Claude
   Preview MCP, Chrome MCP, Playwright/Puppeteer, or an equivalent repo-provided
   harness. Save frames via `config:capture.ui`. Verifier value: the assertion
-  script if one is written, else `config:dev_server.start`.
+  script if one is written, else `config:dev_server.start`. An eval with no
+  `ref:` gets `config:dev_server.start` from `s4-args` when the repo declares
+  that key; the report's `verifier:` line is then set by the machine, not by
+  the synthesizing agent.
 - Staging / deployed target: drive a browser against `config:dev_server.url`;
   same evidence requirements.
 - No browser tool/harness available → DOWNGRADE the eval to `judgment` with the
