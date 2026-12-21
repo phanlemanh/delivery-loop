@@ -18,6 +18,9 @@ import {
   CP_REL, banSao, banTruocVong, napCP, S0, S1, T0, T1, T2, INVOKED_CARRY, rid, dongEval, dongTally, so, SUITE, SUITE_ID,
   goiPlan, goiSuites, chayCPCli, khoS4, ghiSo, chayS4, idMang, khoBaBuoc, soLuot1, CONFIG_S4,
 } from './va-loi-luot-cham-issue-156.carry.mjs';
+import {
+  TL_REL, S4_REL, banSaoGoi, khoUi, chayUi, CANH_BAO_UI, benDocNhan, responderUi, verifierCua, kiemBangChung,
+} from './va-loi-luot-cham-issue-156.ui.mjs';
 
 after(donTam);
 
@@ -564,4 +567,106 @@ test('VL-05-do s4-args-khong-truyen', () => {
   const goc = banSao([{ tep: CP_REL, kim: 'dinhNghiaTai, tepDoiTu, theoBam:', thay: 'dinhNghiaTai, theoBam:' }]);
   const loi = kiemS4(goc);
   assert.ok(loi.includes('E1 được mang'), `bản CLI không truyền tepDoiTu phải đỏ «E1 được mang»: ${loi.join(' | ')}`);
+});
+
+// ═════ AC-6 — eval giao diện không khai ref nhận nguồn do máy chốt ═══════════════
+// Kho tạm có hồ sơ với E1 `executor: ui-check` không `ref` (khoUi); s4-args chạy thật. `goc`/`ag` = bản sao bị tiêm.
+const UI1 = 'config:executors.ui-check';
+// Chuỗi tiêm lỗi: lời gọi của bên viết trong s4-args · phép hỏi bên đọc trong lib/tep-lenh.cjs.
+const KIM_GOI_REF = "const refUi = tepLenh.refGiaoDienCua(path.join(root, '_acceptance', 'config.yaml'), configText);";
+const KIM_HOI_BEN_DOC = 'return REF_GIAO_DIEN_THU_TU.find(ref => EC.isAuthenticVerifier(ref, path.dirname(configPath), configPath, configText).ok) || null;';
+function kiemDatRef({ goc, ag } = {}) {
+  const kho = khoUi({ khoa: ['executors.ui-check'] });
+  const r = chayUi(kho, { goc, ag });
+  if (r.code !== 0) return [`s4-args thoát ${r.code}: ${r.err}`];
+  if (!r.e1 || !r.e1.ref) return ['E1 không có ref'];
+  const loi = [];
+  if (r.e1.ref !== UI1) loi.push(`ref là ${r.e1.ref}, không phải ${UI1}`);
+  if (!benDocNhan(kho, r.e1.ref).ok) loi.push(`bên đọc không nhận ref ${r.e1.ref}`);
+  if (r.e1.refKhongNguon) loi.push('E1 mang refKhongNguon');
+  return loi;
+}
+function kiemThuTu({ goc, ag } = {}) {
+  const ca = [
+    { ten: 'chỉ design', khoa: ['executors.design.ui_check'], mong: 'config:executors.design.ui_check' },
+    { ten: 'chỉ capture', khoa: ['capture.ui'], mong: 'config:capture.ui' },
+    { ten: 'capture và design', khoa: ['capture.ui', 'executors.design.ui_check'], mong: 'config:executors.design.ui_check' },
+    { ten: 'cả ba', khoa: ['capture.ui', 'executors.design.ui_check', 'executors.ui-check'], mong: UI1 },
+  ];
+  const loi = [];
+  for (const { ten, khoa, mong } of ca) {
+    const kho = khoUi({ khoa });
+    const r = chayUi(kho, { goc, ag });
+    if (r.code !== 0) { loi.push(`${ten}: s4-args thoát ${r.code}: ${r.err}`); continue; }
+    const ref = r.e1 && r.e1.ref;
+    if (ref === mong) continue;
+    const nhan = ref ? benDocNhan(kho, ref).ok : false;
+    loi.push(`${ten}: ref là ${ref || '(không có)'}, không phải ${mong}${ref && !nhan ? ' — ref trỏ khoá không có trong cấu hình' : ''}`);
+  }
+  return loi;
+}
+async function kiemChotVerifier({ goc, ag } = {}) {
+  const kho = khoUi({ khoa: ['executors.ui-check'] });
+  const r = chayUi(kho, { goc, ag });
+  if (r.code !== 0) return [`s4-args thoát ${r.code}: ${r.err}`];
+  const evals = r.args.evals;
+  const { result } = await runWorkflow(WF, r.args, responderUi({ evals, verifierUi: 'ui-check' }));
+  const loi = [];
+  const v = verifierCua(result.report, 'E1');
+  if (v !== UI1) loi.push(`báo cáo mang verifier: ${v} cho E1, không phải ${UI1}`);
+  if (!/^verdict: PASS\s*$/m.test(result.report)) return [...loi, `báo cáo không mang verdict PASS — bộ kiểm bằng chứng sẽ không chấm: ${String(result.report).slice(0, 200)}`];
+  const k = kiemBangChung(kho, result.report);
+  if (k.code !== 0 || k.err.includes('"ui-check"')) loi.push(`bộ kiểm bằng chứng báo vi phạm (thoát ${k.code}): ${k.err.slice(0, 400)}`);
+  // Đối chứng dương của bộ kiểm: cùng hồ sơ, verifier là chữ tác tử tự điền → phải in vi phạm nêu giá trị ấy.
+  const sai = String(result.report).split(`verifier: ${UI1}`).join('verifier: ui-check');
+  const k2 = kiemBangChung(kho, sai);
+  if (k2.code === 0 || !k2.err.includes('"ui-check"')) loi.push(`đối chứng dương: bộ kiểm không bắt verifier «ui-check» (thoát ${k2.code}): ${k2.err.slice(0, 300)}`);
+  return loi;
+}
+
+test('VL-06 dat-ref', () => {
+  assert.deepEqual(kiemDatRef(), []);
+});
+
+test('VL-06 thu-tu', () => {
+  assert.deepEqual(kiemThuTu(), []);
+});
+
+test('VL-06 tu-khai', () => {
+  const kho = khoUi({ khoa: ['capture.ui', 'executors.design.ui_check', 'executors.ui-check'], ref: 'config:capture.ui' });
+  const r = chayUi(kho);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.e1 && r.e1.ref, 'config:capture.ui', `eval tự khai ref bị đổi: ${JSON.stringify(r.e1)}`);
+  assert.ok(!r.err.includes('(ui-check) không khai ref'), `eval tự khai ref mà vẫn bị cảnh báo:\n${r.err}`);
+});
+
+test('VL-06 khong-khoa', () => {
+  const kho = khoUi({ khoa: [] });
+  const r = chayUi(kho);
+  assert.equal(r.code, 0, `kho không có khoá nào mà s4-args thoát ${r.code}: ${r.err}`);
+  assert.ok(r.e1 && !('ref' in r.e1) && !('refKhongNguon' in r.e1), `E1 mang ref/refKhongNguon: ${JSON.stringify(r.e1)}`);
+  const dong = r.err.split('\n').filter(l => l.includes('(ui-check) không khai ref'));
+  assert.deepEqual(dong, [CANH_BAO_UI('E1')], `cần đúng một dòng cảnh báo ghim:\n${r.err}`);
+});
+
+test('VL-06 chot-verifier', async () => {
+  assert.deepEqual(await kiemChotVerifier(), []);
+});
+
+test('VL-06-do bo-dat-ref', async () => {
+  assert.deepEqual(kiemDatRef(), [], 'đối chứng dương: bản lành phải xanh (dat-ref)');
+  assert.deepEqual(await kiemChotVerifier(), [], 'đối chứng dương: bản lành phải xanh (chot-verifier)');
+  const goc = banSaoGoi('plugins/feature-loop', [{ tep: S4_REL, kim: KIM_GOI_REF, thay: 'const refUi = null;' }]);
+  const loi = kiemDatRef({ goc });
+  assert.ok(loi.includes('E1 không có ref'), `bản bỏ lời gọi refGiaoDienCua phải đỏ «E1 không có ref»: ${loi.join(' | ')}`);
+  const loi2 = await kiemChotVerifier({ goc });
+  assert.ok(loi2.some(x => x.includes('verifier: ui-check')), `bản bỏ lời gọi phải đỏ ở chot-verifier nêu «verifier: ui-check»: ${loi2.join(' | ')}`);
+});
+
+test('VL-06-do khong-hoi-ben-doc', () => {
+  assert.deepEqual(kiemThuTu(), [], 'đối chứng dương: bản lành phải xanh');
+  const goc = banSaoGoi('plugins/acceptance-gate', [{ tep: TL_REL, kim: KIM_HOI_BEN_DOC, thay: 'return REF_GIAO_DIEN_THU_TU[0];' }]);
+  const loi = kiemThuTu({ ag: path.join(goc, 'plugins/acceptance-gate') });
+  assert.ok(loi.some(x => x.includes(`ref là ${UI1}`) && x.includes('ref trỏ khoá không có trong cấu hình')),
+    `bản đặt cứng khoá thứ nhất phải đỏ «ref là ${UI1} — ref trỏ khoá không có trong cấu hình»: ${loi.join(' | ')}`);
 });

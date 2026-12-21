@@ -47,6 +47,15 @@ function tepLenhCua(cmd, root) {
   return { tep, tepLa };
 }
 
+// L4a (hồ sơ va-loi-luot-cham-issue-156): eval giao diện không có `cmd` nên không có tệp lệnh — nguồn của nó là một khoá
+// cấu hình. Thứ tự là thứ tự các kho tiêu thụ đang ghi `verifier:`; khoá đầu tiên mà CHÍNH bên đọc L2 nhận trên cấu hình
+// của kho thắng — hỏi `isAuthenticVerifier`, không chép luật giải khoá. Không khoá nào → null (người gọi cảnh báo).
+const REF_GIAO_DIEN_THU_TU = ['config:executors.ui-check', 'config:executors.design.ui_check', 'config:capture.ui'];
+function refGiaoDienCua(configPath, configText) {
+  if (!configText) return null;
+  return REF_GIAO_DIEN_THU_TU.find(ref => EC.isAuthenticVerifier(ref, path.dirname(configPath), configPath, configText).ok) || null;
+}
+
 // Mọi tệp có thật lệnh gọi — nhận hay không nhận đuôi — để dò nội dung (C7).
 function moiTepLenh(cmd, root) {
   const r = tepLenhCua(cmd, root);
@@ -493,4 +502,4 @@ function coVangEvalBaCo(o) {
   return { ...r, pathsSaiDang: pathsSaiDang(o.evalsText, files) };
 }
 
-module.exports = { tokenCua, tepLenhCua, moiTepLenh, tuTinhMergeBase, maKhongChuThich, laLoiGoiMergeBase, dongGoiMergeBase, hamNhapTuTinh, doMergeBaseTep, chuQua, pathsVang, pathsSaiDang, coVangEval: coVangEvalBaCo, dsTepGit };
+module.exports = { tokenCua, tepLenhCua, REF_GIAO_DIEN_THU_TU, refGiaoDienCua, moiTepLenh, tuTinhMergeBase, maKhongChuThich, laLoiGoiMergeBase, dongGoiMergeBase, hamNhapTuTinh, doMergeBaseTep, chuQua, pathsVang, pathsSaiDang, coVangEval: coVangEvalBaCo, dsTepGit };

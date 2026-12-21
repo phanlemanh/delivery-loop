@@ -104,14 +104,14 @@ export const EVALS_S4 = [
   '  - id: E2', '    criterion: AC-2', '    executor: test', '    cmd: config:executors.test.e2', '    paths: [src/b.js]', '    expected: x',
   '',
 ].join('\n');
-export function khoS4({ buoc = [], config = CONFIG_S4 } = {}) {
+export function khoS4({ buoc = [], config = CONFIG_S4, evals = EVALS_S4 } = {}) {
   const root = fs.mkdtempSync(path.join(TMP, 's4kho-'));
   const g = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   execFileSync('git', ['init', '-q', '-b', 'main', root]);
   g('config', 'user.email', 't@t'); g('config', 'user.name', 't'); g('config', 'commit.gpgsign', 'false');
   ghi(root, '_acceptance/config.yaml', config);
   ghi(root, '_acceptance/mau/contract.md', CONTRACT_TEXT);
-  ghi(root, '_acceptance/mau/evals.yaml', EVALS_S4);
+  ghi(root, '_acceptance/mau/evals.yaml', evals);
   for (const f of ['a', 'b', 'c', 'd']) ghi(root, `src/${f}.js`, `${f}\n`);
   g('add', '-A'); g('commit', '-qm', 'goc');
   const base = g('rev-parse', 'HEAD');
@@ -140,10 +140,11 @@ export const soLuot1 = (sha, { suites = [], ts = T0 } = {}) => so([
   ...suites.map(c => dongEval({ ts, sha, round: 1, id: `SUITE-${c.replace(/\W+/g, '-')}`, cmd: c })),
   dongTally({ ts, sha, round: 1, verdict: 'REJECT' }),
 ]);
-// Chạy s4-args (bản của `goc`, mặc định cây đang kiểm) — args ghi NGOÀI kho để không thành tệp chưa commit của cây.
-export function chayS4(root, them = [], goc) {
+// Chạy s4-args (bản của `goc`, mặc định cây đang kiểm; bộ máy acceptance-gate ở `ag`, mặc định cây đang kiểm) — args ghi
+// NGOÀI kho để không thành tệp chưa commit của cây.
+export function chayS4(root, them = [], goc, ag = AG) {
   const out = path.join(fs.mkdtempSync(path.join(TMP, 's4out-')), 'args.json');
-  const r = spawnSync(process.execPath, [path.join(goc || ROOT, S4_REL), '--slug', 'mau', '--root', root, '--ag-root', AG,
+  const r = spawnSync(process.execPath, [path.join(goc || ROOT, S4_REL), '--slug', 'mau', '--root', root, '--ag-root', ag,
     '--out', out, '--diff-base', 'main', ...them], { encoding: 'utf8' });
   let args = null; try { args = JSON.parse(fs.readFileSync(out, 'utf8')); } catch { /* không sinh */ }
   return { code: r.status, args, err: r.stderr || '' };

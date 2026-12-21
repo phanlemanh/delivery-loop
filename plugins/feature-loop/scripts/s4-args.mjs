@@ -241,6 +241,13 @@ for (const e of evals) {
       e.refKhongNguon = true;
       console.error(`s4-args: cảnh báo: eval ${e.id} là lệnh chữ không trỏ tệp lệnh nào bên đọc nhận — verifier sẽ ghi «không có nguồn»`);
     }
+  } else if (e.executor === 'ui-check' && !e.ref && tepLenh && typeof tepLenh.refGiaoDienCua === 'function') {
+    // L4a (hồ sơ va-loi-luot-cham-issue-156): eval giao diện không khai `ref` nhận khoá cấu hình đầu tiên mà CHÍNH bên đọc
+    // L2 nhận (lib/tep-lenh.cjs hỏi isAuthenticVerifier) — bước tổng hợp chép `verifier:` từ đây, không tự điền. Không
+    // khoá nào → để như cũ (không `ref`, không `refKhongNguon` — bên đọc không nhận chữ ấy) và nói cách sửa; không dừng.
+    const refUi = tepLenh.refGiaoDienCua(path.join(root, '_acceptance', 'config.yaml'), configText);
+    if (refUi) e.ref = refUi;
+    else console.error(`s4-args: cảnh báo: eval ${e.id} (ui-check) không khai ref và config không có khoá nào trong executors.ui-check, executors.design.ui_check, capture.ui — khai «ref: config:<khoá>» cho eval`);
   }
   // Răng hỏi-ngoài-inputs (hồ sơ thuoc-biet-truoc-khong-phan-duoc): hội đồng chỉ
   // đọc đúng các tệp trong `inputs` — không diff, không lệnh (lời giao việc ở
