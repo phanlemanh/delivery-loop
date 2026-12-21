@@ -5,7 +5,7 @@ slug: va-loi-luot-cham-issue-156
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: verified
 approved_by: Phan Le Manh
 approved_at: 2026-12-21
 design_doc: _acceptance/va-loi-luot-cham-issue-156/design.md
@@ -109,3 +109,11 @@ AC-9. Ô bỏ có tên: «L1 × trình đóng gói thật» (Turbopack không c�
   chép-khi-ghi được.
 - Giới hạn đo: máy CI (Linux ext4) không chép-khi-ghi được; nhánh sao thật chỉ chạy ở máy chấm (macOS APFS), còn CI đi
   nhánh ấy bằng một `cp` thế trong PATH.
+- Ngoài-2 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Ở kho mà eval máy hợp lệ ghi tệp vào thư mục bằng chứng, báo cáo có thể nhầm gọi đó là tệp lạ của tác tử giao diện và dặn người ký xoá. Chỉ làm báo cáo sai lời nhắc, không đổi phán quyết. — `plugins/feature-loop/workflows/acceptance-verify.js`
+- Ngoài-4 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Sau một lượt có lệnh đối chứng không so được, các lượt chấm kế tiếp có thể không đo lại và cờ cảnh báo biến mất khỏi thẻ. Người ký có thể không còn thấy lệnh đó chưa từng được so. — `plugins/feature-loop/workflows/acceptance-verify.js`
+- Ngoài-5 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Một ca kiểm thử xanh suông nên nếu sau này ai làm hỏng cách bỏ qua tệp hồ sơ khi mang kết quả sang thì ca này không báo. Người dùng có thể gặp eval bị chạy lại thừa hoặc mang nhầm mà không có tín hiệu sớm. — `tests/scripts/va-loi-luot-cham-issue-156.test.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Ca kiểm thử không chứng minh sha mà lệnh in ra dùng được thật làm neo cho lần thử lại. Nếu sha in ra bị cắt ngắn, người dùng chép theo có thể gặp lỗi khi thử lại. — `tests/scripts/va-loi-luot-cham-issue-156.test.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Khi lượt đối chứng có lệnh không so được, các lượt chấm sau (hồ sơ đánh giá không đổi) không so lại và thẻ ký không còn cảnh báo, nên người ký lượt sau không biết các lệnh đó chưa từng được so trên nền đáng tin. — `plugins/feature-loop/workflows/acceptance-verify.js`
+- Ngoài-10 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép kiểm xác nhận thẻ không đếm lệnh không so được là đỏ có thể vẫn xanh dù thẻ không in dòng nào về số đỏ, nên một sai lệch trên thẻ có thể lọt. — `tests/scripts/va-loi-luot-cham-issue-156.test.mjs`
+- Ngoài-11 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Phép kiểm chưa chạy đúng đường người thật đi là chép sha do công cụ in ra rồi đưa lại, nên nếu sha in cụt hay sai thì phép kiểm vẫn xanh. — `tests/scripts/va-loi-luot-cham-issue-156.test.mjs`
+- Ngoài-12 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Khi cả sao lẫn nối liên kết phụ thuộc đều hỏng, phép kiểm chưa dùng đầu ra thật của kịch bản nên có thể không bắt được nếu hai bên lệch nhau. — `tests/scripts/va-loi-luot-cham-issue-156.test.mjs`
