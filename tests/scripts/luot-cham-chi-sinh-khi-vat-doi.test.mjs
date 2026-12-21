@@ -20,6 +20,8 @@ const FX = await import(pathToFileURL(path.join(ROOT, '_acceptance', 'luot-cham-
 // Kho giữ tươi của hồ sơ ho-so-da-ky-giu-tuoi (CM11). Mọi top-level await đứng TRƯỚC ca đầu tiên: await giữa tệp làm
 // node:test chạy móc dọn của gốc ngay sau loạt ca đầu, xoá thư mục tạm khi các ca sau còn dùng.
 const GT = await import(pathToFileURL(path.join(ROOT, 'tests', 'scripts', 'giu-tuoi-fixture.mjs')).href);
+// Chuỗi 18d dựng lại (CM7, AC-7) — cùng khuôn kho mẫu của fixture.mjs.
+const C18 = await import(pathToFileURL(path.join(ROOT, '_acceptance', 'luot-cham-chi-sinh-khi-vat-doi', 'rang', 'chuoi-18d.mjs')).href);
 const require = createRequire(import.meta.url);
 const AG = path.join(ROOT, 'plugins', 'acceptance-gate');
 const SK_JS = path.join(AG, 'scripts', 'so-khoa.cjs');
@@ -830,4 +832,28 @@ test('CM6 tong', () => {
   for (const ve of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) assert.ok(KQ6[ve], `ca CM6 ${ve} chưa chạy`);
   const nhan = (ve) => `${ve} ${KQ6[ve].round}${ve === 'a' || ve === 'g' ? ' cung-luot' : ''}${ve === 'b' ? ' da-cham-lai' : ''}`;
   console.log(`CM6 ${nhan('a')} mang E1 · ${['b', 'c', 'd', 'e', 'f', 'g'].map(nhan).join(' · ')}`);
+});
+
+// ── CM7 (AC-7): chuỗi 18d dựng lại, so bản gốc b51865e5a với cây đang chấm ─────────────────────────────────────────────
+// Bản gốc dựng bằng `git archive b51865e5a plugins` (FX.banGoc, sha ghim cứng); nó khai --carry-anchor như hồ sơ thật
+// (C18.khaiMocGoc). Cây đang chấm không khai mốc. Mỗi bản chạy chín lần chấm trên một kho mẫu mới.
+test('CM7 18d', () => {
+  const truoc = C18.chayChuoi({ plugins: path.join(FX.banGoc(), 'plugins'), khaiMoc: C18.khaiMocGoc });
+  const sau = C18.chayChuoi({ plugins: path.join(ROOT, 'plugins') });
+  assert.deepEqual(truoc.sai, [], 'bản gốc phải chạy trọn chuỗi');
+  assert.deepEqual(sau.sai, [], 'cây đang chấm phải chạy trọn chuỗi');
+  console.log(`18d truoc: luot ${truoc.luot} · loi-ra ${truoc.loiRa} · mang-sang ${truoc.mangSang} | sau: luot ${sau.luot} · loi-ra ${sau.loiRa} · mang-sang ${sau.mangSang}`);
+  console.log(`CM7 lan truoc ${truoc.lan.map((l) => `${l.ten}=${l.round}`).join(' ')} | sau ${sau.lan.map((l) => `${l.ten}=${l.round}`).join(' ')}`);
+  assert.ok(sau.luot < truoc.luot, `số lượt phải giảm: ${truoc.luot} → ${sau.luot}`);
+  assert.ok(sau.loiRa < truoc.loiRa, `số thẻ «Lối ra» phải giảm: ${truoc.loiRa} → ${sau.loiRa}`);
+  assert.ok(sau.mangSang > truoc.mangSang, `số lần mang sang phải tăng: ${truoc.mangSang} → ${sau.mangSang}`);
+  console.log('CM7 so sanh dat');
+});
+test('CM7 de-bai', () => {
+  const x = C18.deBai({ plugins: path.join(ROOT, 'plugins') });
+  assert.deepEqual(x.sai, []);
+  assert.equal(x.round, 8, 'commit kế chỉ chạm thước: chấm lại CÙNG lượt 8');
+  assert.deepEqual(x.mang, x.khac, `mọi eval khác phải mang sang: ${x.mang.join(',')}`);
+  assert.equal(x.loiRa, null, 'lần chấm lại PASS thì không có thẻ «Lối ra»');
+  console.log(`CM7 de-bai: round ${x.round} · mang ${x.mang.length}/${x.khac.length} · loi-ra ${x.loiRa}`);
 });
