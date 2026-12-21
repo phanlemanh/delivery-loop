@@ -189,3 +189,32 @@ không tăng — đọc ở ngưỡng (a) của luật chiều rộng, không d�
 
 Tên hàm, chỗ đặt khối marker, hình dạng chính xác của dòng in — theo nếp của tệp đang sửa. Chữ người đọc
 (`CHANGELOG.md` mục chưa phát hành, mục S4 của SKILL, GUIDE §7.1 nếu chạm) đi cùng commit của vật nó tả.
+
+## Rút gọn 21/12 — PR 164 đã làm bốn trong sáu mục
+
+Hồ sơ `va-loi-luot-cham-issue-156` vào `main` ngày 21/12, sửa cùng bốn tệp vật với vòng này. Mười bốn tình huống được chạy
+lại bằng mã của `main` tại `b51865e5a`:
+
+| Tình huống | `main` cho ra | Giữ ở vòng này? |
+|---|---|---|
+| Đường nền dựng `node_modules`; nền liên kết đọc «không so được» | đã đúng | Rút AC-1, AC-2 |
+| Thử lại lượt 1 với `--carry-anchor` | mang E1, E3; chạy lại E2 | Rút phần này của AC-3 |
+| Tệp đổi giữa commit gốc và mốc | E2 chạy lại | Rút phần này của AC-4 |
+| Bộ test chung ở lần thử lại, tệp của khoá đổi | đã đúng | Rút AC-5 |
+| `ref` của eval giao diện · tệp chạy lạc | đã có cách làm riêng | Rút AC-7, AC-8 |
+| Eval đạt 4/5 ở lần bị chặn | vẫn mang | Giữ — AC-3 |
+| Lần chấm có nhãn cây đổi | vẫn mang cả ba eval | Giữ — AC-3 (Hỏi-1) |
+| Tệp trong `paths` sửa mà chưa commit | vẫn mang | Giữ — AC-4 |
+| Tệp tên có dấu đã đổi, mốc nằm ở commit đổi | vẫn mang | Giữ — AC-4 |
+| Mục vừa trong hợp đồng của lần bị chặn | mất, lượt ra `PASS` | Giữ — AC-6 |
+| Mục nặng trong hợp đồng, phân loại trả thiếu | mất, lượt ra `PASS` | Giữ — AC-11 |
+| Lệnh eval đổi trong cấu hình (lượt thường và thử lại) | vẫn mang, lệnh mới không chạy | Giữ — AC-10 |
+
+Ba lối đã cân: **rút gọn về phần còn hở** (khuyến nghị); **giữ cả hai bản** (hai cách dựng đường nền, hai cách chốt
+verifier cho cùng một lỗi — bác); **đóng PR 160, ghi hạt giống** (rẻ nhất hôm nay, nhưng `main` còn báo `PASS` khi lỗi
+trong hợp đồng đã rơi mất).
+
+Dự báo năm dòng số của phần còn lại: 1 (làm-xong → gộp) = · 2 (lượt gọi người) = trong thiết kế · 3 (vòng bị hạ tầng đốt
+lượt chấm) = · 4 (token) = , tăng nhẹ ở lần thử lại có eval không chắc · 5 (phút máy) = , cùng lý do. Kho không gặp các tình
+huống trên không đổi gì (AC-9). Điều kiện tin cậy: đường phán quyết đổi thành phần ở AC-6 và AC-11, kèm răng cả chiều đỏ lẫn
+chiều im.

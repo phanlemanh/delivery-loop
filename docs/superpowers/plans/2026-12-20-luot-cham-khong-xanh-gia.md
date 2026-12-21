@@ -189,3 +189,25 @@ task dưới chờ duyệt lại phạm vi; duyệt phạm vi là duyệt luôn 
 - [x] **Step 4:** sửa. **Step 5:** XG-11, XG-6, `tests/scripts/htkd.test.mjs`, ca của `muc-trong-hop-dong-chan-pass` xanh; phá thử: bỏ vế bộ chấm → (a) không còn `REJECT`; bỏ điều kiện «đã qua bác bỏ» → (c) đỏ. **Step 6: Commit vật**, kèm dòng `CHANGELOG.md`.
 
 Rồi chạy trọn bộ ca XG, bốn mảnh bộ test của kho, đẩy, chấm lượt 3 (lượt cuối) và trình lại Cổng Bằng chứng.
+
+## Sửa kế hoạch 21/12 (lần hai) — gộp `main` sau PR 164, giữ phần còn hở
+
+Duyệt phạm vi bản rút gọn là duyệt luôn ba task này. Làm tuần tự.
+
+### Task 10: Gộp `main`, bản của `main` thắng ở chỗ trùng
+
+- [ ] Gộp `origin/main`; ở `carry-plan.mjs`, `s4-args.mjs`, `acceptance-verify.js`, `SKILL.md`, `harness.mjs` và hai ca so
+  chữ: lấy bản của `main`, bỏ mọi mã của AC-1, AC-2, AC-5, AC-7, AC-8 cùng ca của chúng (gồm `cay-doi.mjs`, `thuoc-vat.mjs`).
+- [ ] `PRODUCT-MAP.md`, `LO-TRINH.html`, `known-limits-ledger.tsv`: sinh lại bằng lệnh của kho, không sửa tay.
+- [ ] Bộ ca của hồ sơ `va-loi-luot-cham-issue-156` xanh trên cây đã gộp.
+
+### Task 11: Đưa phần còn hở lên nền mới (AC-3, AC-4, AC-6, AC-10, AC-11 · E3, E4, E6, E10, E11)
+
+- [ ] Commit ca trước: XG-3, 4, 6, 10, 11 đỏ trên cây đã gộp, đúng thông điệp đã ghi ở evals.
+- [ ] Rồi vật: `plan()` nhận bộ giải lệnh, tệp chưa commit, đọc tên tệp bằng `-z`, bỏ eval không trọn và lần chấm cây đổi;
+  mục trong hợp đồng của lần bị chặn đi qua bộ chấm như bản đã duyệt. Phá thử mỗi luật một nhát, ca phải đỏ.
+
+### Task 12: Chiều im, tài liệu, bộ test (AC-9 · E9)
+
+- [ ] XG-9 so với `b51865e5a`; `CHANGELOG.md`, `SKILL.md`, `GUIDE.md` chỉ nói phần còn lại; hạt giống cây đổi ghi đã làm.
+- [ ] Trọn bộ test của kho, đẩy, chấm lượt 3 (lượt cuối), trình Cổng Bằng chứng.
