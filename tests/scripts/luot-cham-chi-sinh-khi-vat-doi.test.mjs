@@ -917,3 +917,69 @@ test('CM10-do skill', () => {
   assert.ok(sai.includes('CM10 skill còn câu khai'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
   console.log('CM10-do skill: CM10 skill còn câu khai');
 });
+
+// ── CM-DOT (E11): đột biến hai chiều trên bản sao trọn plugins/ của HEAD ────────────────────────────────────────────────
+// Chín nhát (a)–(h) và (h2) của evals.yaml. Mỗi nhát: `git archive HEAD plugins` vào thư mục tạm (FX.banSaoHead), kiểm kim
+// khớp ĐÚNG một lần trong tệp đích, tiêm, chạy CHÍNH phép đo của ca tương ứng trên bản tiêm, đòi đỏ đúng thông điệp ghim.
+// Trước mọi nhát: bản sao chưa tiêm phải xanh trên cả chín phép đo (đối chứng dương).
+const AG_CUA = (pl) => path.join(pl, 'acceptance-gate');
+const NHAT = [
+  { ma: 'a', tep: 'feature-loop/scripts/lib/moc-mang-sang.mjs',
+    kim: ['return { sha: may.sha, dongBao: `--carry-anchor', 'return { sha: khai, dongBao: `--carry-anchor'],
+    do: (pl) => doCm1b(pl).sai, ghim: 'CM1 b: E1 chạy lại khi mốc khai lệch' },
+  { ma: 'b', tep: 'feature-loop/scripts/carry-plan.mjs',
+    kim: ['const lan = dung.filter(l => typeof l.round === \'number\' && l.round <= round);',
+      'const lan = lines.filter(l => l && l.kind === \'round-tally\' && typeof l.round === \'number\' && l.round <= round && l.ts && lines.some(e => e && e.evalId && !e.kind && e.ts === l.ts && e.round === l.round));'],
+    do: (pl) => doCm2('a', pl).sai, ghim: 'CM2 mang từ lần cây đổi' },
+  { ma: 'c', tep: 'feature-loop/scripts/s4-args.mjs',
+    kim: ['for (const cand of [`origin/${m[1]}`, m[1]])', 'for (const cand of [m[1], `origin/${m[1]}`])'],
+    do: (pl) => doCm3(pl).sai, ghim: 'CM3 vùng vật chứa src/c/z.js' },
+  { ma: 'd', tep: 'feature-loop/scripts/carry-plan.mjs',
+    kim: ['const pl = cay ? R.phanLoaiMucPaths(muc, cay) : null;', 'const pl = null;'],
+    do: (pl) => doCm4(pl).sai, ghim: 'CM4 E4 mang sang khi tệp trong thư mục đổi' },
+  { ma: 'e', tep: 'feature-loop/scripts/carry-plan.mjs',
+    kim: ['const tepThuoc = hoSo && troVaoHoSo(e)', 'const tepThuoc = false && hoSo && troVaoHoSo(e)'],
+    do: (pl) => doCm5(pl).sai, ghim: 'CM5 E3 mang sang khi thước hồ sơ đổi' },
+  { ma: 'f', tep: 'feature-loop/scripts/s4-args.mjs',
+    kim: ['if (cl.cungLuot) {', 'if (false) {'],
+    do: (pl) => doCm6('a', pl).sai, ghim: 'CM6 a round 4' },
+  // (g) một bộ đọc gọi thẳng resolveConfigKey với khoá làn may-bat → ca đọc-thẳng đỏ và nêu tên tệp ấy.
+  { ma: 'g', tep: 'feature-loop/scripts/lib/lan-khoa.mjs',
+    kim: ['const { giaTri: r } = kmd.docKhoa(configText, K_RETRY);', "const r = core.resolveConfigKey(configText, 'feature_loop.repin_retry');"],
+    do: (pl) => docThang(pl), ghim: /^feature-loop\/scripts\/lib\/lan-khoa\.mjs:\d+: resolveConfig với khoá viết thẳng$/ },
+  { ma: 'h', tep: 'feature-loop/skills/feature-loop/SKILL.md', kim: KIM_H,
+    do: (pl) => kiemCm10({ plugins: pl }).sai, ghim: 'CM10 skill còn câu khai' },
+  // (h2) mặc định ở lib khác gia_tri_bat của sổ khoá → ca so hai nguồn đỏ và nêu tên khoá.
+  { ma: 'h2', tep: 'acceptance-gate/lib/do-san-tren-nen.cjs',
+    kim: ['const { giaTri: v } = macDinh().docKhoa(configText, KHOA);',
+      "const { giaTri: v } = { giaTri: macDinh().docKhoa(configText, KHOA).nguon === 'mac-dinh' ? 'false' : macDinh().docKhoa(configText, KHOA).giaTri };"],
+    do: (pl) => haiNguon(AG_CUA(pl)), ghim: 'feature_loop.red_on_base: lib false ≠ sổ khoá true' },
+];
+const khopGhim = (sai, ghim) => (typeof ghim === 'string' ? sai.includes(ghim) : sai.some((l) => ghim.test(l)));
+const KQ_DOT = { tiem: {}, kim: {} };
+let _sach = null;
+const banSach = () => (_sach ||= FX.banSaoHead());
+test('CM-DOT nguyen-ven', () => {
+  const pl = banSach();
+  const sai = NHAT.flatMap((n) => n.do(pl).map((l) => `(${n.ma}) ${l}`));
+  assert.deepEqual(sai, [], 'đối chứng dương: bản sao chưa tiêm phải xanh trên cả chín phép đo');
+  KQ_DOT.nguyenVen = true;
+});
+for (const n of NHAT) {
+  test(`CM-DOT ${n.ma}`, () => {
+    const s = fs.readFileSync(path.join(banSach(), n.tep), 'utf8');
+    const k = s.split(n.kim[0]).length - 1;
+    assert.equal(k, 1, `nhát (${n.ma}): kim khớp ${k} lần trong ${n.tep}, cần đúng 1`);
+    KQ_DOT.kim[n.ma] = true;
+    const sai = n.do(FX.banSaoHead({ [n.tep]: n.kim }));
+    assert.ok(khopGhim(sai, n.ghim), `nhát (${n.ma}) phải đỏ đúng thông điệp «${n.ghim}», nhận: ${sai.join(' | ') || '(xanh)'}`);
+    KQ_DOT.tiem[n.ma] = true;
+    console.log(`CM-DOT ${n.ma}: ${typeof n.ghim === 'string' ? n.ghim : sai.find((l) => n.ghim.test(l))}`);
+  });
+}
+test('CM-DOT tong', () => {
+  assert.ok(KQ_DOT.nguyenVen, 'ca CM-DOT nguyen-ven chưa chạy');
+  const tiem = NHAT.filter((n) => KQ_DOT.tiem[n.ma]).length; const kim = NHAT.filter((n) => KQ_DOT.kim[n.ma]).length;
+  assert.equal(tiem, NHAT.length); assert.equal(kim, NHAT.length);
+  console.log(`CM-DOT nguyen-ven xanh · tiem ${tiem}/${NHAT.length} do dung thong-diep · kim ${kim}/${NHAT.length} khop mot lan`);
+});

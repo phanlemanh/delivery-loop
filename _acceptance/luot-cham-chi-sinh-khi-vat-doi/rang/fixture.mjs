@@ -10,7 +10,7 @@
 // Kho mẫu KHÔNG khai khoá nào của sổ khoá ngoài `feature_loop.suite_keys`; ca cần khai thêm thì truyền `config`.
 //
 // Export: ROOT · AG · FL · TMP · donTam() · dungKhoMau(opts) · ghiLuot(dir, luot) · sinhArgs(dir, co, opts) · banSaoAg(tiem) ·
-//         banSaoPlugins(tiem) · banGoc()
+//         banSaoPlugins(tiem) · banSaoHead(tiem) · banGoc()
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -127,6 +127,25 @@ export function sinhArgs(dir, co = [], { plugins = path.join(ROOT, 'plugins') } 
 export function banSaoPlugins(tiem = {}) {
   const d = path.join(thuMuc('pl-'), 'plugins');
   for (const g of ['acceptance-gate', 'feature-loop']) fs.cpSync(path.join(ROOT, 'plugins', g), path.join(d, g), { recursive: true });
+  for (const [rel, [kim, thay]] of Object.entries(tiem)) {
+    const p = path.join(d, rel);
+    const s = fs.readFileSync(p, 'utf8');
+    const n = s.split(kim).length - 1;
+    if (n !== 1) throw new Error(`kim tiêm khớp ${n} lần ở ${rel} (cần đúng 1): ${kim.slice(0, 80)}`);
+    fs.writeFileSync(p, s.replace(kim, thay));
+  }
+  return d;
+}
+
+// Bản sao TRỌN thư mục plugins/ của HEAD (`git archive HEAD plugins`; thay đổi chưa vào HEAD không có mặt) — dùng cho
+// ca đột biến CM-DOT (evals.yaml E11). Tiêm theo { '<đường tương đối plugins/>': [kim, thay] }; mỗi kim phải khớp ĐÚNG một
+// lần trong tệp đích, không thì ném có tên. → thư mục plugins/ bản sao.
+export function banSaoHead(tiem = {}) {
+  const goc = thuMuc('head-');
+  const tar = execFileSync('git', ['-C', ROOT, 'archive', 'HEAD', 'plugins'], { maxBuffer: 1 << 30 });
+  const x = spawnSync('tar', ['-x', '-C', goc], { input: tar });
+  if (x.status !== 0) throw new Error(`bung bản HEAD thất bại: ${String(x.stderr)}`);
+  const d = path.join(goc, 'plugins');
   for (const [rel, [kim, thay]] of Object.entries(tiem)) {
     const p = path.join(d, rel);
     const s = fs.readFileSync(p, 'utf8');

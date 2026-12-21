@@ -22,7 +22,7 @@ ca_cua() {
     CM9) CA=("CM9 nang" "CM9 bat" "CM9-do bat" "CM9 tep-khac" "CM9 khoa-la" "CM9 tong") ;;
     CM10) CA=("CM10 tu-luat" "CM10-do skill") ;;
     CM11) CA=("CM11 mac-dinh" "CM11 khai-cu" "CM11 sai-kieu" "CM11 kho-kit" "CM11 hai-nguon" "CM11-do hai-nguon" "CM11 tong") ;;
-    CM-DOT) CA=() ;;
+    CM-DOT) CA=("CM-DOT nguyen-ven" "CM-DOT a" "CM-DOT b" "CM-DOT c" "CM-DOT d" "CM-DOT e" "CM-DOT f" "CM-DOT g" "CM-DOT h" "CM-DOT h2" "CM-DOT tong") ;;
     *) echo "chay.sh: không có mã ca $1"; exit 2 ;;
   esac
 }
