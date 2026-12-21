@@ -640,7 +640,7 @@ test('XG-8 thuoc-vat gọi tên tệp lạ trong evidence/ của hồ sơ', asyn
   // Hàng năm: tệp tham số đời cũ không có khoá ảnh chụp evidence → im, không lỗi
   const d5 = kho(); s4Args('moi', d5);
   const ap = path.join(WS(d5), 's4-args.json'), a5 = JSON.parse(readFileSync(ap, 'utf8'));
-  delete a5.hoSoChup; writeFileSync(ap, JSON.stringify(a5));
+  delete a5.cayChup.hoSo; writeFileSync(ap, JSON.stringify(a5));
   W(d5, `${EVD}/runner/e4.spec.ts`, 'test()\n');
   const r5 = thuocVat('moi', d5);
   assert.equal(r5.status, rd.status, `hàng năm: mã thoát — ${r5.stderr.slice(-300)}`);
@@ -683,7 +683,7 @@ test('XG-RF-5 hồ sơ chưa có evidence/ lúc sinh tham số — tệp xuất 
   const d = kho();
   assert.ok(!existsSync(path.join(d, EVD)), 'đầu ca: hồ sơ chưa có evidence/');
   const s = s4Args('moi', d);
-  assert.equal((s.args.hoSoChup || null) && s.args.hoSoChup.length, 0, 'ảnh chụp rỗng');
+  assert.equal(JSON.stringify((s.args.cayChup || {}).hoSo), '[]', 'ảnh chụp rỗng');
   W(d, `${EVD}/moi.png`, 'x');
   thuocVat('moi', d);
   assert.deepEqual([...(dongLa(d)[0] || { tep: [] }).tep], [`${EVD}/moi.png`]);

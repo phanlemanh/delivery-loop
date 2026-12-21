@@ -112,7 +112,7 @@ export function dongCayDoi({ ts, round, luotTs, sha, tep, commit, moi }) {
 // ── Tệp lạ trong evidence/ của hồ sơ (hồ sơ luot-cham-khong-xanh-gia AC-8) ─────────────────────────────────────
 // `evidence/` nằm NGOÀI vùng so cây (NGOAI_VUNG) có chủ đích: khung ui-check vào đó sau khi lệnh máy xong. Nhưng tác tử
 // chấm cũng ghi tệp chạy của nó vào đó (một spec dưới evidence/runner/) và không ai gọi tên. Hai đầu tất định giữ việc
-// ấy: s4-args chụp danh sách tệp TRƯỚC fan-out (`chupHoSo`, khoá args `hoSoChup`); thuoc-vat --write so sau lượt
+// ấy: s4-args chụp danh sách tệp TRƯỚC fan-out (`chupHoSo`, khoá args `cayChup.hoSo`); thuoc-vat --write so sau lượt
 // (`soHoSo`). Tệp mới trùng từng byte một tệp ở chỗ tạm `.acceptance-runs/<slug>/s4-ui/` (mọi lượt con) là khung kit tự
 // chép, không gọi tên. Có tệp lạ → một dòng sổ dưới đây; không đổi mã thoát, không khoá lượt — chỉ gọi tên.
 // <<<TEP-LA-HO-SO-LINE

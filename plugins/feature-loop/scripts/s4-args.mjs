@@ -1061,10 +1061,10 @@ try {
   args.thuocChup = { sha: invokedSha, n: Object.keys(tep).length, digest: sha256(JSON.stringify(tep)), tep };
 } catch (e) { die(`không chụp được thước: ${String((e && (e.stderr || e.message)) || e).split('\n')[0]}`); }
 // ── ảnh chụp cây (luot-cham-ghi-vao-cay AC-1): so ở thuoc-vat.mjs --write ngay sau lượt ──
-try { args.cayChup = chupCay(root, flags.slug, t1SkipGlobs, invokedSha); }
+// `hoSo`: tệp đang có dưới evidence/ của hồ sơ (luot-cham-khong-xanh-gia AC-8) — cùng lệnh ấy gọi tên tệp lạ sau lượt. Nằm
+// TRONG ảnh chụp cây, không thành khoá args riêng: args của kho không dính gì giữ nguyên hình dạng ngoài ảnh chụp.
+try { args.cayChup = { ...chupCay(root, flags.slug, t1SkipGlobs, invokedSha), hoSo: chupHoSo(root, flags.slug) }; }
 catch (e) { die(`không chụp được cây: ${String((e && (e.stderr || e.message)) || e).split('\n')[0]}`); }
-// ── ảnh chụp evidence/ của hồ sơ (luot-cham-khong-xanh-gia AC-8): thuoc-vat --write gọi tên tệp lạ sau lượt ──
-args.hoSoChup = chupHoSo(root, flags.slug);
 if (cayNhanMoi) args.cayNhanMoi = cayNhanMoi;
 // ── máy phụ cho bộ suite (hạt giống nhieu-may-phu-va-s4-tren-may-phu) ──────
 // Dãy của đợt giữ một khe máy phụ cho đơn chấm → `tho --json` (qua trong-dot) báo `khe_s4`; acceptance-verify.js bọc bộ

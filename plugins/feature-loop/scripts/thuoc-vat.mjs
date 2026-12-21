@@ -429,9 +429,10 @@ if (isMain) {
       }
     }
     // Tệp lạ trong evidence/ (luot-cham-khong-xanh-gia AC-8): gọi tên, một dòng sổ, mã thoát không đổi. Tệp args đời
-    // cũ không có khoá `hoSoChup` → im.
-    if (argsTep && Array.isArray(argsTep.hoSoChup)) {
-      const la = soHoSo(root, slug, argsTep.hoSoChup, path.join(root, '.acceptance-runs', slug, 's4-ui'));
+    // cũ không có `cayChup.hoSo` → im.
+    const hoSoTruoc = argsTep && argsTep.cayChup && argsTep.cayChup.hoSo;
+    if (Array.isArray(hoSoTruoc)) {
+      const la = soHoSo(root, slug, hoSoTruoc, path.join(root, '.acceptance-runs', slug, 's4-ui'));
       if (la.length) {
         let dl;
         try { dl = dongTepLa({ ts, round: Number.isInteger(argsTep.round) ? argsTep.round : round, luotTs: argsTep.invokedAt, tep: la }); }

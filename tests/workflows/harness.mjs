@@ -137,6 +137,19 @@ export function boDoiKichBanNen(prompt) {
   return p.replace(/\[ "\$C" = '\d+ \d+' \]/g, `[ "$C" = '<dau-kiem>' ]`);
 }
 
+// Khối DUNG-BANG của acceptance-verify.js: ca CD-7 (co-diem-re-nhanh-doc-vai) so nó từng byte với một gốc vòng cũ. Cùng luật
+// như trên: mỗi mục là MỘT đổi đã duyệt, thay đúng một chuỗi về chữ cũ; mọi khác biệt khác vẫn làm ca đỏ.
+const DOI_DUNG_BANG = [
+  // hồ sơ luot-cham-khong-xanh-gia (AC-6): mục trong hợp đồng mang sang vào nhóm «trong hợp đồng» của bảng.
+  ['[...triaged, ...carriedTrongMoi].filter(loc)', 'triaged.filter(loc)'],
+  ['if (carriedNgoai.length)', 'if (carriedFindings.length)'],
+  ['so: carriedNgoai.length', 'so: carriedFindings.length'],
+  ['...carriedNgoai.map(', '...carriedFindings.map('],
+];
+export function boDoiDungBang(khoi) {
+  return DOI_DUNG_BANG.reduce((k, [moi, cu]) => k.replace(moi, () => cu), String(khoi));
+}
+
 // ── tiny assertion kit (same output style as the other suites) ──────────────
 let PASS = 0;
 let FAIL = 0;

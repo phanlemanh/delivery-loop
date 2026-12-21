@@ -31,7 +31,7 @@
     chép không tính): mỗi tệp một dòng stderr và một dòng sổ `tep-la-ho-so`. Mã thoát không đổi.
 - **Ai bị ảnh hưởng:** kho có lượt chấm bị chặn rồi thử lại, kho dời `--carry-anchor`, kho có eval `ui-check` thiếu
   `ref:`, kho có `node_modules` trong cây. Kho không gặp các ca ấy cho tham số và kết quả lượt chấm như bản trước (ca
-  XG-9 so hai bản trên ba kho mẫu). Bề mặt mới: cờ `--nguon-ts` của `carry-plan.mjs`, khoá args `hoSoChup`, dòng sổ
+  XG-9 so hai bản trên ba kho mẫu). Bề mặt mới: cờ `--nguon-ts` của `carry-plan.mjs`, khoá args `cayChup.hoSo`, dòng sổ
   `tep-la-ho-so` (không `run_id`, mọi bộ đọc bằng chứng bỏ qua).
 - **Làm gì khi update:** không gì.
 
