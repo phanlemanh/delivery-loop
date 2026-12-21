@@ -51,6 +51,7 @@ function kho({ lenh = { k1: 'echo 1', k2: 'echo 2', k3: 'echo 3' }, suite = 'ech
     ...khoa.flatMap((k, i) => [`  - id: E${i + 1}`, `    criterion: AC-${i + 1}`, '    executor: test', `    cmd: config:executors.test.${k}`, `    paths: [src/${'abcdefgh'[i]}.js]`, '    expected: in ra x']),
     evalThem, ''].join('\n'));
   W(d, `_acceptance/${SLUG}/run-log.jsonl`, '');
+  W(d, '.gitignore', 's4-args.json\n');   // như kho thật: args của lượt chấm không vào cây
   khoa.forEach((_, i) => W(d, `src/${'abcdefgh'[i]}.js`, `// ${i}\n`));
   W(d, 'src/s.js', '// s\n');
   if (truocCommit) truocCommit(d);
@@ -432,7 +433,7 @@ test('XG-5 bộ test chung mang sang theo lần chấm và commit dòng gốc', 
   assert.deepEqual(mangSuite(sa.args), ['executors.test.ks'], `(a) carriedSuites — ${sa.stderr}`);
   assert.equal(sa.args.carriedSuites[0].runId, rid);
   const ra = await lan('moi', da);
-  assert.ok(!ra.calls.some(c => c.label === 'machine:echo suite'), '(a) lượt thử lại không gọi lệnh bộ test');
+  assert.ok(!ra.calls.some(c => c.label === 'machine:echo suite'), `(a) lượt thử lại không gọi lệnh bộ test — carriedSuites ${JSON.stringify(ra.args.carriedSuites)}`);
   hang += 1;
   // (b) tệp của khoá đổi ở S2, lượt 2 thường với mốc dời tới S2
   const db = kho({ suitePaths: 'src/s.js' });
