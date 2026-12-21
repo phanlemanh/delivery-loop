@@ -54,8 +54,12 @@ check('VP5 o not-run khong bi xet', () => {
 check('VP6 batLuat — chi bat khi kho khai stale_scope: paths hoac repin_scope: diff', () => {
   assert.equal(V.batLuat('risk_tiers:\n  stale_scope: paths\n'), true);
   assert.equal(V.batLuat('feature_loop:\n  repin_scope: diff\n'), true);
-  assert.equal(V.batLuat('feature_loop:\n  repin_scope: full\n'), false);
-  assert.equal(V.batLuat('schema_version: 1\n'), false);
+  // stale_scope khai all để ô này chỉ đo vế repin_scope (vắng nay = paths — hồ sơ luot-cham-chi-sinh-khi-vat-doi).
+  assert.equal(V.batLuat('risk_tiers:\n  stale_scope: all\nfeature_loop:\n  repin_scope: full\n'), false);
+  assert.equal(V.batLuat('risk_tiers:\n  stale_scope: all\nfeature_loop:\n  repin_scope: diff\n'), true);
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: stale_scope vắng nay = paths (luật bật); kho khai all tường minh thì im.
+  assert.equal(V.batLuat('schema_version: 1\n'), true);
+  assert.equal(V.batLuat('risk_tiers:\n  stale_scope: all\n'), false);
 });
 
 // ── Kho git cho CLI và s4-args ───────────────────────────────────────────────
@@ -84,7 +88,8 @@ const s4 = (d) => spawnSync(process.execPath, [S4ARGS, '--slug', 'demo', '--root
   const hong = dungKho({ evalsNhanh: evals('["**"]') });
   const cu = dungKho({ evalsMain: evals('["**"]'), evalsNhanh: evals('["**"]') });
   const ngoaiLe = dungKho({ evalsNhanh: evals('["**"]', '    vung_toan_kho: "suite chung — make check"\n') });
-  const khongBat = dungKho({ cfgThem: '', evalsNhanh: evals('["**"]') });
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: stale_scope vắng nay = paths — «không bật» phải khai all tường minh.
+  const khongBat = dungKho({ cfgThem: 'risk_tiers:\n  stale_scope: all\n', evalsNhanh: evals('["**"]') });
 
   check('VP7 CLI — doi chung duong thoat 0; eval moi mang ** thoat 1 voi dong ghim ten ho so/eval/muc', () => {
     const a = cli(lanh, '--base', 'main');

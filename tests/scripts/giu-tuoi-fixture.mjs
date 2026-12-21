@@ -85,7 +85,10 @@ export function mkKhoGiuTuoi(opts = {}) {
   const dungConfig = () => {
     const scripts = hoSo.flatMap(h => h.evals.map(e => `    ${khoaExec(h.slug, e.id)}: ${q(`sh rang/${h.slug}-${e.id}.sh`)}`)).join('\n');
     return `schema_version: 1\nenforcement: strict\nrecheck: strict\ngap_probe: off\nfeature_loop:\n  suite_keys:\n    - executors.test.suite\n`
-      + `${khoa === undefined ? '' : `  do_san_tren_nen: ${khoa}\n`}${opts.config || ''}`
+      // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: red_on_base và repin_retry nay BẬT khi vắng. Kho mẫu ở đây giữ luật cũ
+      // bằng cách khai tắt tường minh (khoa undefined → do_san_tren_nen: false; luôn repin_retry: 0). `khoa: null` là
+      // vắng thật — chỉ ca cần đo nghĩa «vắng» (CM11) dùng.
+      + `${khoa === null ? '' : `  do_san_tren_nen: ${khoa === undefined ? false : khoa}\n  repin_retry: 0\n`}${opts.config || ''}`
       + `executors:\n  test:\n    suite: ${q('sh suite.sh')}\n  script:\n${scripts || '    _rong: "true"'}\n`
       + `risk_tiers:\n${opts.staleScope === null ? '' : `  stale_scope: ${opts.staleScope || 'paths'}\n`}  t1_skip_globs:\n    - "docs/**"\n`;
   };

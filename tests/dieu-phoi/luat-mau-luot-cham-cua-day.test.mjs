@@ -352,10 +352,11 @@ test('AC-4-do nguon-doi', async () => {
 
 // ---------------------------------------------------------------- AC-5
 const DUOI_CHU = new Set(['.md', '.mjs', '.cjs', '.js', '.json', '.sh', '.yaml', '.yml', '.txt', '.html', '.css']);
-function chuCuaCay(goc) {
+function chuCuaCay(goc, tru = null) {
   let ra = '';
   for (const e of fs.readdirSync(goc, { withFileTypes: true, recursive: true })) {
-    if (e.isFile() && DUOI_CHU.has(path.extname(e.name))) ra += `${fs.readFileSync(path.join(e.parentPath ?? e.path, e.name), 'utf8')}\n`;
+    const p = path.join(e.parentPath ?? e.path, e.name);
+    if (e.isFile() && DUOI_CHU.has(path.extname(e.name)) && p !== tru) ra += `${fs.readFileSync(p, 'utf8')}\n`;
   }
   return ra;
 }
@@ -363,7 +364,10 @@ async function kiemAC5(gocPlugins, gocPluginsGocVong) {
   const than = await khoiLuat(gocPlugins);
   const dinhDanh = [...new Set(tenTrongNhay(than ?? ''))];
   if (!dinhDanh.length) return { loi: ['khối LUAT-LUOT-CHAM không có định danh nào để soát'], so: 0 };
-  const chu = chuCuaCay(gocPluginsGocVong);
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (AC-10): điều 1 nay nêu răng của nó bằng tên kit mới hơn gốc vòng (`vat-khong-doi`,
+  // `feature_loop.cung_luot_khi_vat_khong_doi`). Định danh vẫn phải là tên của kit: có ở plugins/ gốc vòng, HOẶC ở plugins/
+  // của cây đang soát mà không tính chính khuôn luật (khuôn tự nhắc tên mình thì không chứng minh gì).
+  const chu = chuCuaCay(gocPluginsGocVong) + chuCuaCay(gocPlugins, path.join(gocPlugins, TEP_KHUON));
   return { loi: dinhDanh.filter(d => !chu.includes(d)).map(d => `định danh \`${d}\` không có trong plugins/ ở gốc vòng`), so: dinhDanh.length };
 }
 

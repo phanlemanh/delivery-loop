@@ -1,5 +1,7 @@
 # Hạt giống — nguồn mang sang không được nhận lần chấm «cây đổi trong lượt»
 
+Trạng thái: đã đóng — luot-cham-chi-sinh-khi-vat-doi
+
 Gốc: `_acceptance/va-loi-luot-cham-issue-156/` — các mục Ngoài-1, Ngoài-3 và Ngoài-8 của `review-findings.md` (lượt
 chấm 2, mức nặng, cả ba trỏ `plugins/feature-loop/scripts/carry-plan.mjs`). Máy đề xuất «mở hợp đồng mới»; chủ kho chọn
 đúng lối ấy ở Cổng Bằng chứng ngày 21/12/2026.

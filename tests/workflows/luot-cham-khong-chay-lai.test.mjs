@@ -52,7 +52,12 @@ function cauHinh({ khai = KHAI_HEP, lenhB = 'bo-b', them = '' } = {}) {
     '    - executors.test.a',
     '    - executors.test.b',
     ...(khai && khai.length ? ['  suite_paths:', ...khai.map(k => `    - "${k}"`)] : []),
+    // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: suites_after_evals và stale_scope vắng nay = bật — kho mẫu khai tắt tường
+    // minh; ca bật suites_after_evals tự khai qua `them`.
+    ...(/suites_after_evals/.test(them) ? [] : ['  suites_after_evals: false']),
     them,
+    'risk_tiers:',
+    '  stale_scope: all',
     '',
   ].join('\n');
 }
@@ -395,8 +400,9 @@ async function caLC5(ban = BAN_CAY) {
     t.ok(bChay, 'LC5 (b) bộ test không chạy khi eval chỉ cannot_run', JSON.stringify(lb.calls.filter(x => x.startsWith('machine:'))));
     t.ok(lb.result.verdict === 'BLOCKED', 'LC5 (b) verdict không phải BLOCKED', lb.result.verdict);
     t.ok(!lb.dong.some(o => o.kind === 'suite-bo-qua'), 'LC5 (b) có dòng suite-bo-qua khi không eval nào đỏ', JSON.stringify(lb.dong.filter(o => o.kind === 'suite-bo-qua')));
-    // (c) khoá vắng — hành vi cũ: chuỗi bộ test mở cùng lúc nhánh eval.
-    const dc = dungKho({ ...KHO_SAU_EVAL, them: '' });
+    // (c) khoá khai false — hành vi cũ: chuỗi bộ test mở cùng lúc nhánh eval (hồ sơ luot-cham-chi-sinh-khi-vat-doi: vắng
+    // nay = bật, nên đối chứng khai tắt tường minh).
+    const dc = dungKho({ ...KHO_SAU_EVAL, them: '  suites_after_evals: false' });
     const lc = await chayLuot(dc, { ban, round: 1, ketQua: { 'do-2': DO }, suKien: [] });
     if (lc.loi) throw new Error(`(c): ${lc.loi}`);
     t.ok(!('suitesAfterEvals' in lc.args), 'LC5 (c) args mang suitesAfterEvals khi khoá vắng', JSON.stringify(lc.args.suitesAfterEvals));
@@ -531,6 +537,9 @@ function chuanArgs(text, pluginsDir) {
   for (const g of [...new Set([realpathSync(pluginsDir), pluginsDir])]) t = t.split(g).join('<PLUGINS>');
   const o = JSON.parse(t);
   for (const k of TRUONG_GIO) delete o[k];
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (AC-3): nhãn nguồn nhánh chính `fallback` đổi tên thành `cuc-bo` (ref cục bộ) —
+  // cùng một nhánh, cùng một mốc; bản gốc vòng còn tên cũ nên so theo tên mới.
+  if (o.mainBranchInfo && o.mainBranchInfo.source === 'fallback') o.mainBranchInfo = { ...o.mainBranchInfo, source: 'cuc-bo' };
   return JSON.stringify(o, null, 2);
 }
 const khoaLech = (a, b) => {

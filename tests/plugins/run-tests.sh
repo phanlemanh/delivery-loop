@@ -6145,6 +6145,9 @@ run "P150 required_evidence tren the + report cu render y het ban base" \
     set -e
     T=$(mktemp -d)
     mkdir -p "$T/ws/_acceptance/feat-jr5"
+    # Ho so luot-cham-chi-sinh-khi-vat-doi: risk_tiers.stale_scope vang nay = paths (the them co "khai paths") — kho mau
+    # khai all tuong minh de duong doc-cu van so duoc voi ban base; co ay do o ho so luoi-sau-chu-ky-chan-oan.
+    printf "risk_tiers:\n  stale_scope: all\n" > "$T/ws/_acceptance/config.yaml"
     printf -- "---\nschema_version: 2\nfeature: feat-jr5 demo\nslug: feat-jr5\nrisk_tier: T3\nsurfaces: [cli]\nstatus: implemented\napproved_by: Manh Phan\n---\n\n## Criteria\n\n- AC-1: (judgment) Given a, When b, Then c.\n" > "$T/ws/_acceptance/feat-jr5/contract.md"
     printf -- "evals:\n  - id: EJ1\n    criterion: AC-1\n    executor: judgment\n    inputs: [contract.md]\n    question: \"on chua?\"\n" > "$T/ws/_acceptance/feat-jr5/evals.yaml"
     REP="$T/ws/_acceptance/feat-jr5/evidence-report.md"

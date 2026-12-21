@@ -52,7 +52,8 @@ function kho(opts = {}) {
   const slugs = opts.tuoi ? ['fresh'] : ['old'];
   for (const s of slugs) mkdirSync(path.join(A, s), { recursive: true });
   const cfg = ['schema_version: 1', ...(opts.cfg || []), 'risk_tiers:', '  t1_skip_globs:', '    - "docs/**"'];
-  if (opts.staleScope) cfg.push(`  stale_scope: ${opts.staleScope}`);
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: stale_scope vắng nay = paths, nên kho mẫu khai `all` tường minh để giữ luật cũ.
+  cfg.push(`  stale_scope: ${opts.staleScope || 'all'}`);
   writeFileSync(path.join(A, 'config.yaml'), cfg.join('\n') + '\n');
   writeFileSync(path.join(G, 'verify.sh'), '#!/bin/sh\nexit 0\n');
   mkdirSync(path.join(G, 'src'), { recursive: true }); writeFileSync(path.join(G, 'src', 'app.js'), 'v1\n');

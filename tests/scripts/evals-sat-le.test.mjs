@@ -355,6 +355,9 @@ const BEN_DOC = {
   // `paths` qua evalPathsOf) — tệp này không tự lấy trường nào.
   'plugins/feature-loop/scripts/pr-san-sang.mjs': 'khong-doc',
   'plugins/feature-loop/scripts/lib/phan-loai.mjs': 'khong-doc',
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: luật chấm lại cùng lượt chỉ nhắc tên evals.yaml trong chú thích (thước của hồ sơ)
+  // — lớp của tệp nó lấy qua phan-loai.mjs, không đọc nội dung evals.yaml.
+  'plugins/feature-loop/scripts/lib/cung-luot.mjs': 'khong-doc',
   'plugins/feature-loop/workflows/acceptance-verify.js': 'khong-doc',
   'plugins/acceptance-gate/lib/workspace-record.cjs': 'khong-doc',
   'plugins/acceptance-gate/scripts/loi-ra-tran-luot.cjs': 'khong-doc',

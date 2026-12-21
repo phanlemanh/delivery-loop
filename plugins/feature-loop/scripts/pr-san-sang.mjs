@@ -28,7 +28,8 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { vatDoiSauPin, GIT_TEN_THAT } from './lib/vat-doi-sau-pin.mjs';
+import { vatDoiSauPin, staleScopeOf, GIT_TEN_THAT } from './lib/vat-doi-sau-pin.mjs';
+import { napKhoaMacDinh, CAU_KMD_CU } from './lib/lan-khoa.mjs';
 import { khoaBat, truocKhiDay } from './truoc-khi-day.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -70,7 +71,9 @@ export function napCore({ agRoot = null, hereDir = HERE } = {}) {
   const f = path.join(goc, 'lib', 'evidence-core.cjs');
   if (!fs.existsSync(f)) return { core: null, loi: `${goc} không có lib/evidence-core.cjs` };
   try {
-    return { core: createRequire(import.meta.url)(f), loi: null };
+    const core = createRequire(import.meta.url)(f);
+    // risk_tiers.stale_scope đọc qua lib/khoa-mac-dinh.cjs của cùng bộ máy (hồ sơ luot-cham-chi-sinh-khi-vat-doi).
+    return { core, kmd: napKhoaMacDinh(goc, core), loi: null };
   } catch (e) {
     return { core: null, loi: String(e.message).split('\n')[0] };
   }
@@ -84,8 +87,9 @@ function docCauHinh(root) {
   }
 }
 
-// Tệp vật đổi giữa pin và HEAD, theo vị từ chung; bộ máy vắng → luật cũ.
-function vatDoi({ root, slug, vc, git, core, bao }) {
+// Tệp vật đổi giữa pin và HEAD, theo vị từ chung; bộ máy vắng → luật cũ. kmd vắng (core do bên gọi tiêm) → đọc
+// stale_scope như trước vòng.
+function vatDoi({ root, slug, vc, git, core, kmd: kmdVao = null, bao }) {
   let doi;
   try {
     doi = git(...GIT_TEN_THAT, 'diff', '--name-only', vc, 'HEAD').split('\n').filter(Boolean);
@@ -102,7 +106,8 @@ function vatDoi({ root, slug, vc, git, core, bao }) {
   const cay = () => core.dungCayPaths(git('ls-files', '-z').split('\0').filter(Boolean));
   const prefix = git('rev-parse', '--show-prefix');
   const configText = docCauHinh(root);
-  const r = vatDoiSauPin({ doi, configText, evalsText, prefix, cay: /stale_scope/.test(configText || '') ? cay() : null, core });
+  const kmd = kmdVao || napKhoaMacDinh(null, core);
+  const r = vatDoiSauPin({ doi, configText, evalsText, prefix, cay: staleScopeOf(configText, kmd) === 'paths' ? cay() : null, core, kmd });
   if (r.loc && r.loc.apply && r.loc.skipped.length) bao(`pr-san-sang: bỏ qua theo paths: ${r.loc.skipped.length} tệp — ${r.loc.skipped.slice(0, 10).join(', ')}`);
   if (r.loc && !r.loc.apply) bao(`pr-san-sang: bộ lọc paths không áp (${r.loc.reason}) — giữ luật cũ`);
   return r.giu;
@@ -149,12 +154,15 @@ export function prSanSang({ root, slug, base = null, chay, core = undefined, agR
   if (vc) {
     // Bộ máy nạp LƯỜI — chỉ khi thật sự xét bằng chứng cũ, nên các lối dừng sớm ở trên không đổi đầu ra.
     let c = core;
+    let kmd = null;
     if (c === undefined) {
       const n = napCore({ agRoot });
       c = n.core;
+      kmd = n.kmd || null;
       if (!c) bao(`pr-san-sang: không nạp được bộ máy acceptance-gate — giữ luật cũ (${n.loi})`);
+      else if (kmd && kmd.cu) bao(`pr-san-sang: cảnh báo: ${CAU_KMD_CU}`);
     }
-    const ngoai = vatDoi({ root, slug, vc, git, core: c, bao });
+    const ngoai = vatDoi({ root, slug, vc, git, core: c, kmd, bao });
     if (chiXet) {
       if (!ngoai.length) return { moi: true, doi: [], dong: `pr-san-sang: bằng chứng còn mới — 0 tệp vật đổi so verified_commit ${vc.slice(0, 7)}` };
       throw new Loi(2, `pr-san-sang: bằng chứng cũ: ${ngoai.join(', ')}`);

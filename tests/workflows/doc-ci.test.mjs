@@ -86,6 +86,9 @@ function cauHinh({ ci = null } = {}) {
     '    - executors.test.a',
     '    - executors.test.b',
     '    - executors.test.c',
+    // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: suites_after_evals vắng nay = bật — kho mẫu khai tắt tường minh để args so
+    // được từng byte với gốc vòng.
+    '  suites_after_evals: false',
     ...(ci === null ? [] : ci.length ? ['  suites_from_ci:', ...ci.map(k => `    - "${k}"`)] : ['  suites_from_ci: []']),
     '',
   ].join('\n');
@@ -177,6 +180,9 @@ function chuanArgs(text, ban) {
   for (const g of [...new Set([realpathSync(p), p])]) t = t.split(g).join('<PLUGINS>');
   const o = JSON.parse(t);
   for (const k of ['generated_at', 'invokedAt', 'cayChup']) delete o[k];
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (AC-3): nhãn nguồn nhánh chính đổi theo thiết kế (`fallback` → `cuc-bo`, không
+  // bên đọc nào dùng nó); tên nhánh vẫn so từng byte.
+  if (o.mainBranchInfo) delete o.mainBranchInfo.source;
   return JSON.stringify(o, null, 2);
 }
 

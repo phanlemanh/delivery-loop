@@ -185,6 +185,9 @@ const report = (extraBlocks, extraRows = []) => {
 const ws = (surfaces, evalsBody, blocks, ledger, extraRows) => { const r = tmp();
   W(r, '_acceptance/x/contract.md', contractOf(surfaces, 'verified').replace('approved_by:', 'approved_by: Manh').replace('approved_at:', 'approved_at: 2026-09-01T00:00:00Z'));
   W(r, '_acceptance/x/evals.yaml', 'evals:\n' + evalsBody); W(r, '_acceptance/x/evidence-report.md', report(blocks, extraRows)); W(r, '_acceptance/x/run-log.jsonl', '');
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: risk_tiers.stale_scope vắng nay = paths (thẻ thêm cờ «khai paths») — kho mẫu khai
+  // `all` tường minh để đọc-cũ vẫn so được byte với bản trước vòng; cờ ấy đo ở hồ sơ luoi-sau-chu-ky-chan-oan.
+  W(r, '_acceptance/config.yaml', 'risk_tiers:\n  stale_scope: all\n');
   if (ledger) W(r, '_acceptance/x/decisions.jsonl', ledger); return r; };
 
 // ─── LNT4 — thẻ Cổng Bằng chứng: present đọc trên BÁO CÁO (gap-probe F1) ──────

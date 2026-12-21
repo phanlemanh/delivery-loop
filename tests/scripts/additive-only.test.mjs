@@ -264,6 +264,17 @@ const ALLOWED_REMOVALS = [
   `    const r=l.phanTepHoSo(files,process.argv[2],ev,{prefix:process.argv[4]});`,
   `    process.stdout.write(r.vat.length||!r.chu.length?"VAT":"CHU="+r.chu.join(", "));' "$CHU_KY_LIB" "$1" "$2" "$_tv_pre" 2>/dev/null)" || return 0`,
   `        function flush() { if (lay=="backend-effect" && crit!="") print crit }`,
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (21/12/2026, AC-11): `risk_tiers.stale_scope` bật mặc định — vắng = paths, đọc
+  // qua lib/khoa-mac-dinh.cjs, một nguồn với bộ đọc JS. Không có đường «chỉ thêm»: hai dòng sed là chính chỗ đọc thẳng
+  // khoá, nhánh `''|all)` là chính nghĩa «vắng = all», và câu VIOLATION nêu nghĩa vắng. Luật không nới: paths|all và
+  // VIOLATION cho giá trị khác giữ nguyên; kho khai `all` cho kết cục như bản gốc (ca CM11 khai-cu so bản b51865e5a).
+  // Hai dòng chú thích cũ nói «vắng/all = luật cũ» — sai sau vòng, thay bằng chú thích mới.
+  `  # risk_tiers.stale_scope — vắng/all = luật cũ; paths = bộ lọc theo paths (CHỈ THU); giá trị khác là`,
+  `  # VIOLATION gọi tên, không âm thầm rơi về luật nào (cùng nếp gap_probe ngay dưới).`,
+  `  cfg_ss="$(sed -n 's/^[[:space:]]*stale_scope:[[:space:]]*//p' "$ACC/config.yaml" | head -1 \\`,
+  `    | sed -e 's/[[:space:]]*#.*$//' -e 's/^["'"'"']//' -e 's/["'"'"']$//' -e 's/[[:space:]]*$//')"`,
+  `  ''|all) STALE_SCOPE=all ;;`,
+  `  *) echo "VIOLATION [config]: risk_tiers.stale_scope: \\"$cfg_ss\\" không hợp lệ — dùng paths | all (khoá vắng = all)"`,
 ];
 // Hai dòng mà lần dọn nhà tự đổi chữ (hồ sơ phan-du-bo-cuc-moi-vong-bon, AC-2; chủ kho chọn ở Hỏi-2) — NGUYÊN VĂN ở bản
 // gốc phẳng. Chỉ được tha khi so QUA lần dọn nhà (bản gốc phẳng, cây đang đứng ở bố cục mới); ở cây phẳng, và ở kho mới khi
@@ -371,7 +382,9 @@ check('DV5u-mutant: một mục miễn trừ mơ hồ phải ĐỎ đích danh',
 
 check('DV5m mutant: bản sao sửa 1 dòng VIOLATION cũ → phép đo phải ĐỎ đích danh', () => {
   const baseText = showAtBase('scripts/pre-merge-check.sh');
-  const target = baseText.split('\n').find(l => l.includes('VIOLATION') && l.includes('stale'));
+  // Dòng đích phải còn sống ở cây (không nằm trong ALLOWED_REMOVALS): hồ sơ luot-cham-chi-sinh-khi-vat-doi miễn trừ dòng
+  // VIOLATION của stale_scope, nên đích đầu tiên cũ không còn để tiêm.
+  const target = baseText.split('\n').find(l => l.includes('VIOLATION') && l.includes('stale') && !ALLOWED_REMOVALS.includes(l));
   assert.ok(target, 'không tìm được dòng luật cũ để mutate — sanity hỏng');
   const mutated = execFileSync('cat', [tepDung('scripts/pre-merge-check.sh')], { encoding: 'utf8' })
     .replace(target, target.replace('VIOLATION', 'RELAXED'));
@@ -406,7 +419,8 @@ check('DV5q-do: cờ của ô gốc phẳng · cây phẳng, cùng văn bản �
 });
 check('DV5q-ngoai: cờ của ô gốc phẳng · cây mới, sửa thêm 1 dòng luật ngoài danh sách → ĐỎ đúng dòng ấy', () => {
   const { phang, moi } = cayHC(); const b = banPhang();
-  const ngoai = b.split('\n').find(l => l.includes('VIOLATION') && l.includes('stale') && !DON_NHA_DOI.includes(l));
+  // Ngoài cả ALLOWED_REMOVALS (hồ sơ luot-cham-chi-sinh-khi-vat-doi miễn trừ dòng VIOLATION của stale_scope).
+  const ngoai = b.split('\n').find(l => l.includes('VIOLATION') && l.includes('stale') && !DON_NHA_DOI.includes(l) && !ALLOWED_REMOVALS.includes(l));
   assert.ok(ngoai, 'fixture hỏng: không tìm được dòng luật ngoài danh sách');
   const r = measure(b, thayDong(thayDong(b, DON_NHA_DOI, doiChu), [ngoai], l => l.replace('VIOLATION', 'RELAXED')), quaDonNha(phang, moi));
   assert.deepEqual(r, [ngoai], `qua lần dọn nhà mà dòng luật ngoài danh sách không đỏ đích danh — được ${JSON.stringify(r)}`);
