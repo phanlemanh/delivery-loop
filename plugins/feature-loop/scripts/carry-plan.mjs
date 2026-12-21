@@ -408,14 +408,14 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
 const CAU_HINH = '_acceptance/config.yaml';
 // Hồ sơ luot-cham-khong-xanh-gia (AC-5): `nguonTs` và `tepDoiTu` theo đúng nghĩa của `plan()`. Có `nguonTs` (thử lại
 // cùng lượt sau lần bị chặn) thì không cần mốc: lượt ấy coi như có `--carry-anchor`, và lần sửa tính từ commit dòng gốc.
-export function planSuites({ runLogText = '', suites = [], suitePaths = {}, round, coAnchor = false, noCarry = false, lanSua = [], tepBan = [], nguonTs = null, tepDoiTu = null }) {
+export function planSuites({ runLogText = '', suites = [], suitePaths = {}, round, coAnchor = false, noCarry = false, lanSua: lanSuaVao = [], tepBan = [], nguonTs = null, tepDoiTu = null }) {
   const dong = String(runLogText).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
   const prevRound = round - 1;
   const cuaLuotTruoc = dongCuaLan(dong, nguonTs, prevRound);
   if (nguonTs && !noCarry) coAnchor = true;
   // Lần thử lại: tệp đổi từ mốc người truyền là của lần sửa TRƯỚC lần bị chặn, mà lần bị chặn đã chạy bộ test trên cây có
   // lần sửa ấy rồi. Chỉ xét tệp đổi từ commit dòng gốc (`tepDoiTu`) và cây chưa commit (`tepBan`).
-  const lanSuaXet = nguonTs ? [] : lanSua;
+  const lanSua = nguonTs ? [] : lanSuaVao;
   const shas = new Set(cuaLuotTruoc.map(l => l.sha));
   const shaThuanNhat = cuaLuotTruoc.length > 0 && !shas.has(undefined) && shas.size === 1;
   const laSuite = l => typeof l.evalId === 'string' && l.evalId.startsWith('SUITE-');
@@ -432,9 +432,9 @@ export function planSuites({ runLogText = '', suites = [], suitePaths = {}, roun
     if (prev.exit_code !== 0) { bo(s, true, `lượt ${prevRound} lệnh đỏ (mã ${prev.exit_code})`); continue; }
     if (!hinhRunId().test(typeof prev.run_id === 'string' ? prev.run_id : '')) { bo(s, true, `run_id lượt ${prevRound} sai hình dạng (${JSON.stringify(prev.run_id ?? null)})`); continue; }
     const res = globs.map(globToRe);
-    const cham = lanSuaXet.find(f => res.some(r => r.test(f)));
+    const cham = lanSua.find(f => res.some(r => r.test(f)));
     if (cham) { bo(s, true, `lần sửa chạm ${cham}`); continue; }
-    if (lanSuaXet.includes(CAU_HINH)) { bo(s, true, `lần sửa đổi ${CAU_HINH}`); continue; }
+    if (lanSua.includes(CAU_HINH)) { bo(s, true, `lần sửa đổi ${CAU_HINH}`); continue; }
     if (tepBan.length) { bo(s, true, `cây có thay đổi chưa commit: ${tepBan.join(', ')}`); continue; }
     const fromRound = typeof prev.carried_from_round === 'number' ? prev.carried_from_round : prev.round;
     let verifiedAt = prev.ts;
@@ -448,7 +448,7 @@ export function planSuites({ runLogText = '', suites = [], suitePaths = {}, roun
       const doi = tepDoiTu(shaGoc);
       if (!Array.isArray(doi)) { bo(s, true, LY_DO_KHONG_DOC_GOC(fromRound)); continue; }
       // Tệp của lần sửa đã xét ở trên giữ lý do «lần sửa chạm»; phép này chỉ bắt phần mốc bị dời bỏ sót.
-      const hitGoc = doi.find(f => !lanSuaXet.includes(f) && res.some(r => r.test(f)));
+      const hitGoc = doi.find(f => !lanSua.includes(f) && res.some(r => r.test(f)));
       if (hitGoc) { bo(s, true, LY_DO_TEP_DOI(hitGoc, fromRound)); continue; }
       if (doi.includes(CAU_HINH)) { bo(s, true, `${CAU_HINH} đổi kể từ lượt gốc r${fromRound}`); continue; }
     }
