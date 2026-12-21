@@ -5,8 +5,10 @@ slug: luot-cham-chi-sinh-khi-vat-doi
 owner: phanlemanh@gmail.com
 risk_tier: T2      # s4-args.mjs + carry-plan.mjs + so-khoa.cjs + lenh-so-khoa.cjs + tài liệu + test — gọi lib/nhan-canh-gay.cjs, lib/vat-doi-sau-pin.mjs, không sửa lib/**, hooks/**, pre-merge-check.sh, recheck-evidence.cjs
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: _acceptance/luot-cham-chi-sinh-khi-vat-doi/design.md
+approved_by: Phan Le Manh
+approved_at: 2026-12-21
 ---
 
 # Acceptance Contract: luot-cham-chi-sinh-khi-vat-doi
