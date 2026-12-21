@@ -11,6 +11,37 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## Chưa phát hành
+
+### Vá bốn lỗi lượt chấm của issue 156 (hồ sơ `va-loi-luot-cham-issue-156`)
+
+Kho onehub-inventory gửi issue 156 sau đợt chạy 20/12. Vòng này sửa bốn mục là lỗi thuần (mục 3, 5a, 5b, 1 + 4); mục 2 và
+mục 6 thêm hành vi nên chờ chủ kho duyệt riêng. Với từng bản sửa, kho **không** gặp sự cố được gì, mất gì:
+
+- **Lượt đối chứng dựng phụ thuộc bằng bản sao chép-khi-ghi (mục 3).** Mỗi `node_modules` vào worktree đối chứng
+  bằng `cp -R --reflink=always`, hoặc `cp -cR` trên macOS khi cùng ổ đĩa; trần sao 60 giây cho cả lượt, tính trong
+  trần tổng 480 giây; không sao được thì nối liên kết như trước. *Được:* lượt đối chứng chạy trên thư mục thật, lệnh
+  ghi vào `node_modules/.cache` không chạm cây đang kiểm. *Mất:* trên máy chép-khi-ghi được, làn đối chứng (làn phụ,
+  chạy song song) thêm khoảng 10–30 giây; kho trên khoảng 290 nghìn tệp đốt đủ 60 giây mỗi lượt rồi vẫn về liên kết.
+- **Đỏ trên phụ thuộc liên kết thành «không so được» (mục 3).** Lệnh đỏ trên code cũ khi phụ thuộc nối liên kết hay
+  không dựng được ghi `baseline: n-a` với lý do ở «Baseline khong do», và thẻ Cổng Bằng chứng nói «chạy trọn nhưng có
+  lệnh không so được». *Được:* nhãn đỏ chỉ còn khi môi trường đối chứng đáng tin. *Mất:* kho có `node_modules` chạy ở
+  máy không chép-khi-ghi được (Linux ext4, CI) mất nhãn đỏ của lượt đối chứng. Phán quyết không đổi.
+- **Thử lại cùng lượt mang eval xanh của lần bị chặn (mục 5a).** Nguồn mang sang là lần chấm gần nhất có dòng eval;
+  `carry-plan` nhận `--round` từ 1; dòng «thử lại CÙNG round» của `s4-args` in sha để khai `--carry-anchor`.
+  *Được:* lần thử lại sau BLOCKED hạ tầng không chạy lại eval và bộ test đã xanh. *Mất:* không — không khai
+  `--carry-anchor` thì như trước.
+- **Mang sang xét cả tệp đổi từ sha gốc (mục 5b).** Eval và bộ test chỉ được mang khi `paths` (hay `suite_paths`)
+  không chạm tệp đổi từ neo lẫn từ sha nơi kết quả thật sự chạy. *Được:* xanh mang sang luôn chứng cho cây hiện tại.
+  *Mất:* lượt delta sau ghim lại chạy lại eval có `paths` đổi giữa sha gốc và neo.
+- **Eval giao diện không khai `ref` có nguồn do máy chốt (mục 1).** `s4-args` đặt `ref` bằng khoá đầu tiên trong
+  `config:executors.ui-check`, `config:executors.design.ui_check`, `config:capture.ui` mà lưới đọc bằng chứng nhận.
+  *Được:* báo cáo mang `verifier:` đúng, lưới không chặn. *Mất:* không — eval tự khai `ref` giữ nguyên; kho không có
+  khoá nào nhận một dòng cảnh báo.
+- **Tệp chạy lạc vào hồ sơ được gọi tên (mục 4).** Lời giao tác tử chấm giao diện nêu đích danh tệp chạy phải ở chỗ
+  tạm; tệp chưa theo dõi mới xuất hiện dưới `evidence/` lên nhãn, log và một dòng máy chèn vào báo cáo. *Được:* người
+  ký thấy tệp lạ trước khi commit hồ sơ. *Mất:* không — nhãn không chặn lượt chấm.
+
 ## 3.10.0 — 19/12/2026
 
 Mốc H: mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm chạy ở máy phụ (#153), cùng bản sửa chẩn đoán

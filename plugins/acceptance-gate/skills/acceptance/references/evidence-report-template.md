@@ -110,6 +110,21 @@ eval discriminates), `green` = it passed on the old code too (non-discriminating
 the file the command points to does not exist on the diffBase yet (a new eval —
 running it on old code proves nothing), hit the per-command or total time cap, or
 the whole baseline lane was BLOCKED by infrastructure (that line opens the section).
+The baseline worktree gets each `node_modules` as a copy-on-write clone (`cp -R
+--reflink=always`, or `cp -cR` on macOS when source and worktree share a disk),
+capped at 60 seconds for the whole lane inside the 480-second total; when cloning is
+not possible it falls back to a symlink as before, and prints `__BL_MT <sao|lien-ket|vang>`
+per directory. A command that fails on the old code while the dependencies are a
+symlink (`lien-ket`) or could not be set up (`vang`) is `n-a` — «không so được» —
+with that reason under «Baseline khong do», not `red`: some bundlers refuse to follow
+a symlink out of the tree, so the failure says nothing about the code. The worst mark
+of the lane decides (`vang` over `lien-ket` over `sao`); a pass stays `green`, and a
+failure on cloned dependencies stays `red`.
+
+`verifier:` of a `ui-check` eval that declares no `ref` is pinned by the machine to
+the first of `config:executors.ui-check`, `config:executors.design.ui_check`,
+`config:capture.ui` that the evidence reader accepts in the repo's config; the
+synthesis agent does not fill it.
 Use the WORDS red/green/n-a, never an exit number, so the consistency scan does not
 misread a baseline as a failed eval.
 
