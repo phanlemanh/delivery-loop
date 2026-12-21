@@ -60,7 +60,13 @@ function readers(agRoot) {
   let ac = null;
   try { ac = req(acPath); } catch (e) { die3(`không nạp được ${acPath}: ${String(e.message).split('\n')[0]}`); }
   if (typeof ac.parseACBlock !== 'function') die3('acceptance-gate quá cũ: lib/ac-line.cjs không có parseACBlock');
-  SHARED = { ...core, parseACBlock: ac.parseACBlock };
+  // `cmd` và `executor` đọc bằng CÙNG bộ đọc với s4-args (lib/eval-yaml.cjs) — bộ quét dòng của tệp này không hiểu khối `>-`
+  // hay `|`, nên lệnh viết dạng khối từng lọt phép so lệnh (hồ sơ luot-cham-khong-xanh-gia AC-10).
+  const eyPath = path.join(path.dirname(corePath), 'eval-yaml.cjs');
+  let ey = null;
+  try { ey = req(eyPath); } catch (e) { die3(`không nạp được ${eyPath}: ${String(e.message).split('\n')[0]}`); }
+  if (typeof ey.parseEvals !== 'function') die3('acceptance-gate quá cũ: lib/eval-yaml.cjs không có parseEvals');
+  SHARED = { ...core, parseACBlock: ac.parseACBlock, docTruongEval: ey.parseEvals };
   return SHARED;
 }
 function die3(msg) { process.stderr.write(`carry-plan: ${msg}\n`); process.exit(2); }
@@ -147,10 +153,13 @@ function parseEvals(text, R) {
     const m = raw.match(/^\s*-\s+id:\s*(\S+)/);
     if (m) { cur = { id: R.parseFlowValue(m[1]).value }; evals.push(cur); continue; }
     if (!cur) continue;
-    let f;
-    if ((f = raw.match(/^\s+criterion:\s*(\S+)/))) cur.criterion = f[1];
-    else if ((f = raw.match(/^\s+executor:\s*(\S+)/))) cur.executor = f[1];
-    else if ((f = raw.match(/^\s+cmd:\s*(\S.*)$/))) cur.cmd = R.parseFlowValue(f[1]).value;
+    const f = raw.match(/^\s+criterion:\s*(\S+)/);
+    if (f) cur.criterion = f[1];
+  }
+  const truong = new Map(R.docTruongEval(text, ['executor', 'cmd']).map(e => [R.parseFlowValue(e.id).value, e]));
+  for (const e of evals) {
+    const t = truong.get(e.id) || {};
+    for (const k of ['executor', 'cmd']) if (t[k]) e[k] = R.parseFlowValue(t[k]).value;
   }
   const { byId } = R.evalListsOf(text, ['paths']);
   for (const e of evals) { const f = byId.get(e.id); if (f && Array.isArray(f.paths) && f.paths.length) e.paths = f.paths; }
@@ -312,7 +321,7 @@ const lyDoCayDoi = r => `lần chấm lượt ${r} có nhãn cây đổi trong l
 // Eval `runs: N` đạt hỗn hợp ghi mã đạt kèm `passes < runs` — người quyết ngưỡng, không phải eval xanh. Chỉ xét ở lần thử lại
 // (nguồn cùng lượt với lần đang lập kế hoạch); lượt sau giữ luật cũ.
 const khongTron = l => typeof l.runs === 'number' && typeof l.passes === 'number' && l.passes < l.runs;
-const lyDoKhongTron = l => `lần bị chặn đạt ${l.passes}/${l.runs} lần, không phải xanh`;
+const lyDoKhongTron = (l, luotNay) => `${l.round === luotNay ? 'lần bị chặn' : `lượt gốc r${l.round}`} đạt ${l.passes}/${l.runs} lần, không phải xanh`;
 const thuocLanCham = nguon => l => (nguon.ts ? l.ts === nguon.ts && l.round === nguon.round : l.round === nguon.round);
 
 export function plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot, dinhNghiaTai, tepDoiTu, theoBam = [], tepBan = [], giaiLenh = null }) {
@@ -356,7 +365,8 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   // bỏ của lần ấy cũng mang sang — không ai sửa nó giữa hai lần, và làn tìm lỗi không tất định nên lần thử lại có thể không
   // thấy lại. Mức nặng cũng mang: lần bị chặn mà bước phân loại trả thiếu thì không ra REJECT, lần thử lại là chỗ nó kéo
   // REJECT. Mục chưa qua bác bỏ không bao giờ kéo cổng. Lượt sửa sau REJECT (nguồn ở lượt trước) giữ luật cũ ở trên.
-  const thuLai = Boolean(lanMuc) && lanMuc.round === round && String(lanMuc.verdict).toUpperCase() === 'BLOCKED' && !coCayDoi(lines, lanMuc);
+  // Nhãn cây đổi làm kết quả eval hết tin được, không làm lỗi đã tìm ra biến mất: mục của lần ấy vẫn mang.
+  const thuLai = Boolean(lanMuc) && lanMuc.round === round && String(lanMuc.verdict).toUpperCase() === 'BLOCKED';
   const trongMang = l => thuLai && l.inContract === true && ['high', 'medium', 'low'].includes(l.severity) && l.unverified !== true;
   const carriedFindings = lines
     .filter(l => l.kind === 'finding' && thuocNguon(l) && (l.inContract === false || trongMang(l))
@@ -385,7 +395,11 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
     }
     if (!Array.isArray(e.paths) || !e.paths.length) { rerun.push(e.id); reason[e.id] = 'thiếu paths — luôn chạy lại'; continue; }
     if (prev.exit_code !== 0) { rerun.push(e.id); reason[e.id] = 'round trước không xanh'; continue; }
-    if (nguon.round === round && khongTron(prev)) { rerun.push(e.id); reason[e.id] = lyDoKhongTron(prev); continue; }
+    // Lượt GỐC = lượt eval thật sự chạy; dòng mang sang không chở runs/passes nên phải xét dòng gốc.
+    const dongGoc = typeof prev.carried_from_round === 'number'
+      ? evalLines.find(l => l.evalId === e.id && l.round === prev.carried_from_round && l.run_id === prev.run_id) : null;
+    const lung = nguon.round === round ? [prev, dongGoc].find(l => l && khongTron(l)) : null;
+    if (lung) { rerun.push(e.id); reason[e.id] = lyDoKhongTron(lung, round); continue; }
     const res = e.paths.map(globToRe);
     const hit = deltaFiles.find(f => res.some(r => r.test(f)));
     if (hit) { rerun.push(e.id); reason[e.id] = `diff-fix chạm ${hit}`; continue; }
@@ -399,10 +413,7 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
     // Sổ thiếu dòng lượt gốc (cắt cụt) → so với sha của dòng mang: yếu hơn nhưng không mù.
     let shaGoc = prev.sha;
     let lenhGoc = prev.cmd;
-    if (typeof prev.carried_from_round === 'number') {
-      const origin = evalLines.find(l => l.evalId === e.id && l.round === prev.carried_from_round && l.run_id === prev.run_id);
-      if (origin) { verifiedAt = origin.ts; if (origin.sha) shaGoc = origin.sha; lenhGoc = origin.cmd; }
-    }
+    if (dongGoc) { verifiedAt = dongGoc.ts; if (dongGoc.sha) shaGoc = dongGoc.sha; lenhGoc = dongGoc.cmd; }
     // <<<DINH-NGHIA-DOI
     if (typeof dinhNghiaTai === 'function') {
       const goc = dinhNghiaTai(shaGoc);
@@ -542,7 +553,7 @@ export function planInputs({ runLogText = '', evals = [], round, invokedAt, noCa
     const exp = Number.isInteger(e.expectedExit) ? e.expectedExit : 0;
     if (src.cannot_run) { bo(`lượt ${src.round} không chạy được lệnh (cannot_run)`); continue; }
     if (src.exit_code !== exp) { bo(`lượt ${src.round} mã ${src.exit_code}, mong ${exp}`); continue; }
-    if (laThuLai && src.round === round && khongTron(src)) { bo(lyDoKhongTron(src)); continue; }
+    if (laThuLai && khongTron(src)) { bo(lyDoKhongTron(src, round)); continue; }
     if (!hinhRunId().test(typeof src.run_id === 'string' ? src.run_id : '')) { bo(`run_id lượt ${src.round} sai hình dạng (${JSON.stringify(src.run_id ?? null)})`); continue; }
     const tsNguon = Date.parse(src.ts);
     if (!Number.isFinite(tsNguon) || !Number.isFinite(bayGio) || bayGio - tsNguon > HAN_DAU_VAO_MS) { bo(`dòng lượt ${src.round} quá hạn 7 ngày (ts ${src.ts ?? 'vắng'})`); continue; }
@@ -604,7 +615,7 @@ if (isMain) {
   if (r.noCarry) {
     // Thông điệp phải nói ĐÚNG phạm vi: chỉ EVAL mất carry. Bản trước nói trống
     // «full re-run», đọc như thể mọi đường carry đều tắt.
-    process.stderr.write(`carry-plan: dòng run-log round trước thiếu field sha (hoặc sha không thuần nhất) — EVAL chạy lại toàn bộ (mặc định an toàn); carry finding KHÔNG dùng sha nên vẫn giữ: ${r.carriedFindings.length} finding ngoài hợp đồng mang sang\n`);
+    process.stderr.write(`carry-plan: dòng run-log round trước thiếu field sha (hoặc sha không thuần nhất) — EVAL chạy lại toàn bộ (mặc định an toàn); carry finding KHÔNG dùng sha nên vẫn giữ: ${r.carriedFindings.length} finding mang sang\n`);
     // Vẫn in JSON: mã thoát 3 là tín hiệu «eval không carry», không phải «không có gì để đọc».
     process.stdout.write(JSON.stringify(r, null, 2) + '\n');
     process.exit(3);

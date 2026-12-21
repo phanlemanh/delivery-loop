@@ -2006,9 +2006,13 @@ const carriedKeys = new Set(carriedFindings.map(c => `${relPath(c.file)} :: ${c.
 // Hồ sơ luot-cham-khong-xanh-gia (AC-6, AC-11): lần thử lại cùng lượt mang cả mục TRONG hợp đồng của lần bị chặn (carry-plan
 // chỉ đặt `inContract: true` ở đường ấy). Chúng vào khối «Trong hợp đồng» và kéo phán quyết như mục tươi (nặng → REJECT,
 // vừa/thấp → PENDING-JUDGMENT); mục ngoài hợp đồng mang sang đi đường cũ.
-const carriedTrong = carriedFindings.filter(c => c.inContract === true)
+let carriedTrong = carriedFindings.filter(c => c.inContract === true)
 const carriedNgoai = carriedFindings.filter(c => c.inContract !== true)
-const rawFindingsFresh = rawFindings.filter(f => !carriedKeys.has(distinctKey(f)))
+// Làn tìm lỗi thấy lại đúng mục ấy ở mức NẶNG HƠN: bản mới đi qua phân loại và bác bỏ như mục tươi, để mục mang sang không
+// hạ mức của nó. Qua được thì nó thay bản mang sang (dưới, sau bác bỏ); không qua thì bản mang sang giữ nguyên.
+const HANG_MUC = { low: 1, medium: 2, high: 3 }
+const nangHonMang = f => carriedTrong.some(c => `${relPath(c.file)} :: ${c.title}` === distinctKey(f) && (HANG_MUC[f.severity] || 0) > (HANG_MUC[c.severity] || 0))
+const rawFindingsFresh = rawFindings.filter(f => !carriedKeys.has(distinctKey(f)) || nangHonMang(f))
 if (carriedFindings.length) log(`Carry finding ${carriedTrong.length ? `(${carriedTrong.length} trong hop dong)` : 'ngoai hop dong'}: ${carriedFindings.length} muc tu round truoc — khong triage/refute lai`)
 const reviewIncomplete = reviewResults.filter(r => r.dead).map(r => r.key)
 for (const k of REVIEWERS_ACTIVE.map(r => r.key)) {   // T2: lane cố ý không spawn KHÔNG phải lane chết
@@ -2194,6 +2198,10 @@ const triaged = triagedRaw.flatMap(f => {
   return v.refuted === true ? [] : [f]
 })
 const confirmedFindings = triaged
+if (carriedTrong.length && !triageFailed) {
+  const thayBoi = new Set(triaged.filter(f => f.inContract && !f.unverified).map(distinctKey))
+  carriedTrong = carriedTrong.filter(c => !thayBoi.has(`${relPath(c.file)} :: ${c.title}`))
+}
 
 // ── T5: FINDING CÓ SỔ ────────────────────────────────────────────────────────
 // Eval có id/paths/hash nên kit carry được, khoanh được, đếm được. Finding do LLM
@@ -2218,7 +2226,7 @@ for (const f of triaged) runLogLines.push(findingLine(f))
 // (dòng `carried_from_round` trỏ về gốc). Thiếu nó thì chuỗi carry đứt sau đúng một
 // lượt: lượt 3 không thấy mục đó trong sổ của lượt 2 nên triage lại từ đầu, và nhãn
 // «(r1)» biến mất khỏi bản findings. Lượt chấm 1 của hồ sơ này bắt (hai lane).
-for (const c of carriedFindings) runLogLines.push(findingLine(
+for (const c of carriedFindings.filter(c => c.inContract !== true || carriedTrong.includes(c))) runLogLines.push(findingLine(
   { file: c.file, title: c.title, severity: c.severity, source: 'carried',
     inContract: c.inContract === true, acRef: c.inContract === true ? String(c.acRef || '') : '', plain: c.plain, can_cu: c.can_cu, proposal: c.proposal, khongBacBo: true },
   typeof c.fromRound === 'number' ? c.fromRound : args.round - 1))
