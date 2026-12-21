@@ -755,7 +755,7 @@ if (round === 1 && nguonThuLai && !flags['no-carry']) {
     console.error(`s4-args: lượt 1 thử lại — mang ${carriedEvals.length} eval đã xanh của lần bị chặn: ${carriedEvals.map(c => c.id).join(', ')}`);
   }
   inLyDoKhongMang(k);
-  // Mục của lần bị chặn — ngoài hợp đồng như khối dưới, và trong hợp đồng mức vừa/thấp (AC-6) — theo cùng nguồn.
+  // Mục của lần bị chặn — ngoài hợp đồng như khối dưới, và trong hợp đồng đã qua bác bỏ (AC-6, AC-11) — theo cùng nguồn.
   if (Array.isArray(k.carriedFindings) && k.carriedFindings.length) {
     carriedFindings = k.carriedFindings;
     console.error(`s4-args: lượt 1 thử lại — mang ${carriedFindings.length} mục của lần bị chặn`);

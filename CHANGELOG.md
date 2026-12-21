@@ -15,7 +15,8 @@
 
 ### Lượt chấm không xanh giả, không chạy lại điều đã xanh (hồ sơ `luot-cham-khong-xanh-gia`)
 
-- **Đổi gì:** sáu mục của lượt chấm S4 (issue 156 mục 1, 3, 4, 5 và issue 138 mục 5):
+- **Đổi gì:** sáu mục của lượt chấm S4 (issue 156 mục 1, 3, 4, 5 và issue 138 mục 5), cùng hai lỗi chủ kho gọi tên ở
+  Cổng Bằng chứng (lệnh đổi trong cấu hình, mục nặng rơi ở lần thử lại):
   - Đường nền đỏ giả vì `node_modules` của worktree đối chứng là liên kết: kịch bản đường nền nay sao kiểu clone khi máy
     làm được (macOS `cp -c` cùng ổ đĩa, hệ khác `cp --reflink=always`); không sao được thì vẫn nối liên kết, và lệnh đỏ
     trên worktree có liên kết đọc thành «không so được», không phải đỏ của mốc.
@@ -24,15 +25,18 @@
     eval `runs: N` đạt không trọn (vd 4/5) — người vẫn quyết ngưỡng.
   - Eval mang sang được hỏi lại tệp đổi kể từ commit của lượt eval thật sự chạy, nên `--carry-anchor` dời sau lượt gốc
     không còn làm lọt eval có `paths` đã đổi. Lý do không mang in một dòng («tệp … đổi kể từ lượt gốc r<N>»).
+  - Eval trỏ lệnh qua `config:<khoá>` mà khoá ấy nay giải ra lệnh khác thì chạy lại, ở lần thử lại lẫn lượt thường có
+    `--carry-anchor`; trước đây nó giữ màu xanh của lệnh cũ. Cấu hình đổi ở khoá khác thì eval vẫn được mang.
   - Khoá bộ test (`feature_loop.suite_paths`) theo cùng hai luật trên.
   - Mục trong hợp đồng mức vừa/thấp của lần bị chặn không còn rơi ở lần thử lại: nó vào khối «Trong hợp đồng» và giữ
-    lượt ở PENDING-JUDGMENT.
+    lượt ở PENDING-JUDGMENT. Mục mức nặng đã qua bác bỏ (lần bị chặn có bước phân loại trả thiếu) cũng được mang, và lần
+    thử lại ra REJECT để máy sửa; trước đây nó rơi và lượt ra PASS.
   - Eval `ui-check` không khai `ref:` lấy `config:dev_server.start` làm dòng verifier; kho không khai khoá ấy thì
     `s4-args` in một dòng cảnh báo.
   - `thuoc-vat --write` gọi tên tệp lạ mà tác tử chấm ghi vào `_acceptance/<slug>/evidence/` (khung ui-check kit tự
     chép không tính): mỗi tệp một dòng stderr và một dòng sổ `tep-la-ho-so`. Mã thoát không đổi.
 - **Ai bị ảnh hưởng:** kho có lượt chấm bị chặn rồi thử lại, kho dời `--carry-anchor`, kho có eval `ui-check` thiếu
-  `ref:`, kho có `node_modules` trong cây. Kho không gặp các ca ấy cho tham số và kết quả lượt chấm như bản trước (ca
+  `ref:`, kho có `node_modules` trong cây, kho đổi lệnh của một eval trong `_acceptance/config.yaml` giữa hai lượt chấm. Kho không gặp các ca ấy cho tham số và kết quả lượt chấm như bản trước (ca
   XG-9 so hai bản trên ba kho mẫu). Bề mặt mới: cờ `--nguon-ts` của `carry-plan.mjs`, khoá args `cayChup.hoSo`, dòng sổ
   `tep-la-ho-so` (không `run_id`, mọi bộ đọc bằng chứng bỏ qua).
 - **Làm gì khi update:** không gì.

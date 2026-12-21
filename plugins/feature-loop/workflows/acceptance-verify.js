@@ -1949,8 +1949,8 @@ if (boNgoaiVat.length) log(`Vung vat: bo ${boNgoaiVat.length} finding ngoai vat 
 const carriedFindings = (Array.isArray(args.carriedFindings) ? args.carriedFindings : [])
   .filter(c => c && typeof c.file === 'string' && typeof c.title === 'string')
 const carriedKeys = new Set(carriedFindings.map(c => `${relPath(c.file)} :: ${c.title}`))
-// Hồ sơ luot-cham-khong-xanh-gia (AC-6): lần thử lại cùng lượt mang cả mục TRONG hợp đồng mức vừa/thấp của lần bị chặn
-// (s4-args chỉ đặt `inContract: true` ở đường ấy). Chúng vào khối «Trong hợp đồng» và kéo PENDING-JUDGMENT như mục tươi;
+// Hồ sơ luot-cham-khong-xanh-gia (AC-6, AC-11): lần thử lại cùng lượt mang cả mục TRONG hợp đồng của lần bị chặn
+// (s4-args chỉ đặt `inContract: true` ở đường ấy). Chúng vào khối «Trong hợp đồng» và kéo phán quyết như mục tươi (nặng → REJECT, vừa/thấp → PENDING-JUDGMENT);
 // mục ngoài hợp đồng mang sang đi đường cũ.
 const carriedTrong = carriedFindings.filter(c => c.inContract === true)
 const carriedNgoai = carriedFindings.filter(c => c.inContract !== true)
@@ -2261,9 +2261,9 @@ const nonDiscriminating = runBaseline
 // (carriedKeys), phép trùng ở đây chỉ là chốt thứ hai.
 const carriedTrongMoi = carriedTrong.filter(c => !triaged.some(f => distinctKey(f) === `${relPath(c.file)} :: ${c.title}`))
 // Mục mang sang đã phân loại và qua bác bỏ ở lần bị chặn — bước phân loại của lần NÀY hỏng không làm nó thôi là mục trong
-// hợp đồng (nó không kéo REJECT: verdict đọc triageHighInContract).
+// hợp đồng, và mục nặng mang sang vẫn kéo REJECT (AC-11): máy sửa, không gọi người.
 const rejectFindings = [...(triageFailed ? [] : triaged.filter(f => f.inContract && !f.unverified)), ...carriedTrongMoi]
-const triageHighInContract = triageFailed ? [] : triaged.filter(f => f.inContract && f.severity === 'high' && !f.unverified)
+const triageHighInContract = [...(triageFailed ? [] : triaged.filter(f => f.inContract && f.severity === 'high' && !f.unverified)), ...carriedTrongMoi.filter(c => c.severity === 'high')]
 
 // Tín hiệu cụm-ngoài-vùng-phủ: findings dồn vào file không eval nào đo = hợp đồng
 // đang hụt. Ngưỡng ≥2 — một finding lẻ không đẩy người vào quyết định mở-rộng-hay-rút.
