@@ -11,7 +11,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, existsSync, lstatSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { runWorkflow, lenhGhiBaseline, kichBanTuLenhGhi, kemGhiDung } from './harness.mjs';
 
@@ -387,4 +387,32 @@ test('XG-4 tệp đổi tính từ commit dòng gốc, không từ mốc ngườ
   assert.ok(idsMang(rb2.args).includes('E3') && !lenhEvalGoi(rb2.calls).includes('echo 3'), 'bản trước vòng (b): E3 mang sang, không gọi lệnh');
   assert.equal(hang, 3);
   console.log(`${hang}/3 hàng`);
+});
+
+// Lần bị chặn chết trước khi ghi dòng eval xanh nào: chỉ còn dòng của eval không chạy được (một lần chấm không có dòng
+// eval nào thì cạnh gãy không đọc nó là «hạ tầng» và không có lần thử lại cùng lượt — đường ấy không thuộc vòng này).
+test('XG-RF-3 lần bị chặn không có dòng eval xanh nào — thử lại không mang gì, không lỗi', async () => {
+  const d = kho();
+  await lan('moi', d, [], { 2: 'chet' });
+  const rl = path.join(WS(d), 'run-log.jsonl');
+  writeFileSync(rl, readFileSync(rl, 'utf8').split('\n').filter(l => { try { const o = JSON.parse(l); return !(o.evalId && !o.kind && o.evalId !== 'E2'); } catch { return true; } }).join('\n'));
+  commitAll(d, 'so chi con tally');
+  const s = s4Args('moi', d);
+  assert.equal(s.code, 0, s.stderr);
+  assert.equal(s.args.round, 1);
+  assert.equal(idsMang(s.args).length, 0);
+});
+
+test('XG-RF-4 hai lần chấm liền trong lượt 1 — nguồn chỉ là lần cuối', async () => {
+  const d = kho();
+  await lan('moi', d, [], { 2: 'chet' });
+  const l2 = await lan('moi', d, ['--no-carry'], { 1: 'chet' });
+  assert.equal(l2.res.verdict, 'BLOCKED');
+  const tally = dongSo(d).filter(o => o.kind === 'round-tally').pop();
+  const cp = await import(pathToFileURL(CP('moi')).href);
+  const evalsPath = path.join(WS(d), 'evals.yaml');
+  const k = cp.plan({ runLogText: readFileSync(path.join(WS(d), 'run-log.jsonl'), 'utf8'), evalsText: readFileSync(evalsPath, 'utf8'), contractText: readFileSync(path.join(WS(d), 'contract.md'), 'utf8'),
+    deltaFiles: [], round: 1, agRoot: AG('moi'), nguonTs: tally.ts, tepDoiTu: cp.tepDoiTuGit(evalsPath) });
+  assert.deepEqual(k.carriedEvals.map(x => x.id).sort(), ['E2', 'E3'], 'lần cuối: E1 hỏng, E2 E3 xanh');
+  assert.equal(k.carriedEvals.find(x => x.id === 'E2').runId, l2.rid.get('E2'));
 });
