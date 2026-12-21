@@ -20,6 +20,7 @@ import {
 } from './va-loi-luot-cham-issue-156.carry.mjs';
 import {
   TL_REL, S4_REL, banSaoGoi, khoUi, chayUi, CANH_BAO_UI, benDocNhan, responderUi, verifierCua, kiemBangChung, chamUi, datMtime,
+  taoTepLa, BO_TRA_LOI, BIEN_THE, chamBienThe, phanQuyetCua,
 } from './va-loi-luot-cham-issue-156.ui.mjs';
 
 after(donTam);
@@ -677,7 +678,6 @@ const TEP_LA = '_acceptance/mau/evidence/runner/x.spec.ts';
 const NHAN_LA = tep => `tac tu cham ui de tep chay trong ho so: ${tep}`;
 const DONG_LA = tep => `tác tử chấm giao diện để tệp lạ trong hồ sơ: ${tep} — dọn trước khi commit hồ sơ`;
 const dongBaoCaoLa = report => String(report || '').split('\n').filter(l => l.startsWith('tác tử chấm giao diện để tệp lạ trong hồ sơ:'));
-const taoTepLa = ({ EVD }) => { const p = path.join(EVD, 'runner/x.spec.ts'); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, 'test()\n'); datMtime(p, 5); };
 async function kiemTepLa(src) {
   const r = await chamUi({ lam: taoTepLa, src });
   const loi = [];
@@ -736,4 +736,37 @@ test('VL-07-do nhan-khong-toi-bao-cao', async () => {
   assert.deepEqual(await kiemTepLa(), [], 'đối chứng dương: bản lành phải xanh');
   const loi = await kiemTepLa(tiem('chenDongTepLa(chenDongCoVangMoiTruong(', '(x => x)(chenDongCoVangMoiTruong('));
   assert.ok(loi.some(x => x.startsWith('báo cáo không nêu tệp lạ')), `bản bỏ bước chèn dòng phải đỏ «báo cáo không nêu tệp lạ»: ${loi.join(' | ')}`);
+});
+
+// ═════ AC-8 — phán quyết không đổi vì nhãn mới ═══════════════════════════════════
+// Hai bộ trả lời (PASS · REJECT) × bốn biến thể chỉ khác nhãn. Mỗi biến thể phải THẬT mang nhãn của nó (nếu không phép
+// so xanh suông); mọi biến thể của một bộ cùng phán quyết, cùng danh sách mục trong / ngoài hợp đồng.
+async function kiemPhanQuyet(src) {
+  const loi = [];
+  for (const [ten, bo] of Object.entries(BO_TRA_LOI)) {
+    const kq = {};
+    for (const bien of BIEN_THE) {
+      const r = await chamBienThe({ bo, bien, src });
+      const lk = JSON.parse(JSON.stringify((r.result.baselineKhongDo || {}).lenh || []));
+      if ((bien === 'lien-ket') !== (lk.length > 0)) loi.push(`${ten}/${bien}: nhãn «không so được» ${lk.length ? 'có' : 'không có'}`);
+      if ((bien === 'tep-la') !== /^tác tử chấm giao diện để tệp lạ trong hồ sơ:/m.test(r.result.report)) loi.push(`${ten}/${bien}: dòng tệp lạ sai`);
+      kq[bien] = phanQuyetCua(r.result);
+    }
+    if (JSON.parse(kq.sao).verdict !== ten) loi.push(`${ten}: bộ trả lời không ra ${ten} (${kq.sao})`);
+    for (const bien of BIEN_THE) if (kq[bien] !== kq.sao) loi.push(`phán quyết khác giữa các biến thể — phán quyết đổi theo nhãn: ${ten}/${bien} ${kq[bien]} ≠ ${kq.sao}`);
+  }
+  return loi;
+}
+
+test('VL-08 phan-quyet', async () => {
+  assert.deepEqual(await kiemPhanQuyet(), []);
+});
+
+test('VL-08-do nhan-doi-phan-quyet', async () => {
+  assert.deepEqual(await kiemPhanQuyet(), [], 'đối chứng dương: bản lành phải xanh');
+  const KIM = "let verdict\nif (blocked.length) verdict = 'BLOCKED'";
+  for (const thay of [`${KIM}\nelse if (baselineMt === 'lien-ket') verdict = 'BLOCKED'`, `${KIM}\nelse if (uiTepLa.length) verdict = 'REJECT'`]) {
+    const loi = await kiemPhanQuyet(tiem(KIM, thay));
+    assert.ok(loi.some(x => x.startsWith('phán quyết khác giữa các biến thể')), `bản «${thay.split('\n').pop()}» phải đỏ «phán quyết khác giữa các biến thể»: ${loi.join(' | ')}`);
+  }
 });

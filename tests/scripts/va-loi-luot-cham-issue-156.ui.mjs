@@ -7,7 +7,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { ROOT, TMP, VC, INVOKED, WF, ghi, buildArgs } from './va-loi-luot-cham-issue-156.fixture.mjs';
-import { runWorkflow } from '../workflows/harness.mjs';
+import { runWorkflow, kemGhiDung } from '../workflows/harness.mjs';
 import { AG, S4_REL, khoS4, chayS4 } from './va-loi-luot-cham-issue-156.carry.mjs';
 
 export const TL_REL = 'plugins/acceptance-gate/lib/tep-lenh.cjs';
@@ -145,8 +145,54 @@ export async function chamUi({ lam = () => {}, src, khac, baseline } = {}) {
     ra.dauRa = r.stdout || '';
     return { dauRa: ra.dauRa };
   };
-  const out = await runWorkflow(WF, buildArgs({ repoRoot: kho.root, evals }), responderUi({ evals, ui, chep, khac, baseline }), src);
+  const out = await runWorkflow(WF, buildArgs({ repoRoot: kho.root, evals, contractPath: path.join(kho.root, '_acceptance/mau/contract.md') }), responderUi({ evals, ui, chep, khac, baseline }), src);
   const pUi = (out.calls.find(c => c.label === 'ui:E1') || {}).prompt || '';
   const pSyn = (out.calls.find(c => c.label === 'synthesize:report') || {}).prompt || '';
   return { ...out, ...ra, kho, EVD, pUi, pSyn };
 }
+
+// ── AC-8: một bộ trả lời của tác tử tìm lỗi, phản bác, phân loại cho mọi biến thể ─
+// Hai bộ: PASS (chỉ một mục ngoài hợp đồng) và REJECT (một mục trong hợp đồng mức vừa, một mức nặng, một ngoài hợp đồng)
+// — phép so không xanh suông trên một phán quyết.
+const F_VUA = { title: 'thieu kiem tra rong', file: 'src/a.js', line: 3, severity: 'medium', detail: 'AC-1 hong khi danh sach rong' };
+const F_NANG = { title: 'sai tong tien', file: 'src/a.js', line: 9, severity: 'high', detail: 'AC-1 cong sai tong' };
+const F_NGOAI = { title: 'nut lech mau', file: 'src/b.js', line: 1, severity: 'low', detail: 'khong AC nao noi ve mau nut' };
+export const BO_TRA_LOI = {
+  PASS: { findings: [F_NGOAI], trong: [] },
+  REJECT: { findings: [F_VUA, F_NANG, F_NGOAI], trong: [F_VUA.title, F_NANG.title] },
+};
+export const khacTheoBo = ({ findings, trong }) => (call) => {
+  const l = call.label;
+  if (l === 'review:bugs') return { findings };
+  if (l.startsWith('review:')) return { findings: [] };
+  if (l.startsWith('refute:')) return { refuted: false, reason: 'loi that' };
+  if (l.startsWith('triage')) {
+    const ds = (() => { try { return JSON.parse((String(call.prompt).match(/^Findings: (\[.*\])$/m) || [])[1]); } catch { return []; } })();
+    return {
+      contractUnreadable: false,
+      triaged: ds.map(f => {
+        const tr = trong.includes(f.title);
+        return { tid: f.tid, title: f.title, file: f.file, inContract: tr, acRef: tr ? 'AC-1' : '', rationale: 'x', proposal: tr ? '' : 'known-limits', plain: tr ? '' : 'nut khac mau', can_cu: tr ? '' : 'nhe, nguoi dung khong mat gi' };
+      }),
+    };
+  }
+  return undefined;
+};
+// Đầu ra đối chứng dựng sẵn: dấu phụ thuộc `mt` (null = không dấu), lệnh 1 đỏ.
+export const dauRaDo = mt => `__BL_BAT_DAU 1\n${mt ? `__BL_MT ${mt} node_modules\n` : ''}__BL 1 xong 1\n__BL_XONG`;
+
+// Tệp chạy lạc của AC-7: chưa theo dõi, dưới evidence/ của hồ sơ, ghi sau mốc của lượt (mtime +5 giây).
+export const taoTepLa = ({ EVD }) => { const p = path.join(EVD, 'runner/x.spec.ts'); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, 'test()\n'); datMtime(p, 5); };
+// Bốn biến thể chỉ khác nhãn: đối chứng đỏ trên `sao` · đỏ trên `lien-ket` · đỏ không dấu · không dấu + tệp lạ dưới evidence/.
+export const BIEN_THE = ['sao', 'lien-ket', 'khong-dau', 'tep-la'];
+export async function chamBienThe({ bo, bien, src }) {
+  const mt = bien === 'sao' || bien === 'lien-ket' ? bien : null;
+  const baseline = call => kemGhiDung(call, { dauRa: dauRaDo(mt), results: [] });
+  return chamUi({ lam: bien === 'tep-la' ? taoTepLa : () => {}, src, khac: khacTheoBo(bo), baseline });
+}
+// Phán quyết + danh sách mục trong / ngoài hợp đồng (chép ra khỏi realm của vm).
+export const phanQuyetCua = res => JSON.stringify({
+  verdict: res.verdict,
+  trong: (res.rejectFindings || []).map(f => f.title),
+  ngoai: (res.triaged || []).filter(f => !f.inContract).map(f => f.title),
+});
