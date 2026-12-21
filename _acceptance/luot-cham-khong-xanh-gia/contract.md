@@ -5,10 +5,10 @@ slug: luot-cham-khong-xanh-gia
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, docs]
-status: verified
+status: draft
 design_doc: _acceptance/luot-cham-khong-xanh-gia/design.md
-approved_by: Mạnh
-approved_at: 2026-12-20
+approved_by:
+approved_at:
 ---
 
 # Acceptance Contract: luot-cham-khong-xanh-gia
@@ -82,21 +82,36 @@ https://github.com/phanlemanh/delivery-loop/issues/138
   `--carry-anchor` là commit của lượt 1, (c) sổ đời cũ không có dòng `round-tally` và có dòng eval thiếu `sha` —, When
   sinh tham số bằng bản sau vòng và bản trước vòng, Then hai bản cho cùng `round`, cùng `evals`, cùng danh sách mang
   sang (eval, mục, khoá bộ test); và ở (a)(b) lượt chấm trên hai bản cho cùng phán quyết và cùng các dòng eval trong sổ.
+- **AC-10:** Given một eval trỏ lệnh qua khoá cấu hình (`cmd: config:<khoá>`) đã xanh ở lượt gốc và không tệp nào trong
+  `paths` của nó đổi, When khoá ấy trong `_acceptance/config.yaml` nay giải ra một lệnh khác với lệnh dòng sổ lượt gốc
+  ghi, rồi sinh tham số cho (a) lần thử lại lượt 1, (b) lần thử lại ở lượt sau hay (c) một lượt thường với
+  `--carry-anchor`, Then eval không được mang sang, lượt chấm gọi lệnh mới của nó, và `s4-args` in lý do nêu lệnh đã đổi
+  so với lượt gốc. Cấu hình đổi ở chỗ khác mà lệnh của eval giữ nguyên thì eval vẫn được mang, như trước vòng. Dòng sổ
+  lượt gốc không ghi lệnh thì eval chạy lại, kèm lý do.
+- **AC-11:** Given lần chấm bị chặn vì hạ tầng, bước phân loại của nó trả thiếu mục, và một mục đã được gắn vào một AC ở
+  mức nặng, đã qua bác bỏ, When thử lại cùng lượt mà làn tìm lỗi không thấy lại mục ấy, Then mục có mặt ở lần thử lại
+  với AC và mức nặng của nó, và phán quyết là `REJECT` (máy sửa rồi chấm lượt kế, không gọi người), không phải `PASS`.
+  Mục nặng chưa qua bác bỏ thì không được mang và không kéo phán quyết; lượt sửa sau `REJECT` không mang mục nặng của
+  lượt trước, như trước vòng.
 
 ## Coverage
 
 Bỏ coverage-scan — phạm vi là sáu mục có tên do chủ kho chốt trong đề bài của vòng (dòng `descope` trong sổ). Trục quét
-tay trong design, để người duyệt thấy vì sao chín tiêu chí là đủ cho sáu mục ấy:
+tay trong design, để người duyệt thấy vì sao mười một tiêu chí là đủ cho sáu mục ấy và hai lỗi chủ kho gọi tên ở Cổng
+Bằng chứng (AC-10, AC-11):
 
 - Trục mục: 1 đường nền | 2 thử lại cùng lượt | 3 đổi mốc | 4 mục trong hợp đồng | 5 verifier ui-check | 6 tệp lạ
   [thước CE: sáu mục của đề bài, một-một với issue 156 mục 3, 5a, 5b · issue 138 mục 5 · issue 156 mục 1, 4]
 - Trục chiều đo: đỏ (bản trước vòng tái hiện lỗi) | im (kho không dính sự cố ra như cũ) [thước CE: luật «răng cả hai
-  chiều» của `CLAUDE.md`] — đỏ ở AC-1, 3, 4, 5, 6, 7; im ở AC-2, AC-9 và các vế «như trước vòng» của AC-3, 5, 6, 7, 8.
+  chiều» của `CLAUDE.md`] — đỏ ở AC-1, 3, 4, 5, 6, 7, 10, 11; im ở AC-2, AC-9 và các vế «như trước vòng» của AC-3, 5, 6, 7, 8,
+  10, 11.
 - Trục lượt: lượt 1 thử lại | lượt ≥ 2 thử lại | lượt sửa sau REJECT | thử lại vì cây đổi [thước CE: bốn nhánh của khối
-  `THU-LAI-CUNG-ROUND` trong `s4-args.mjs`] — AC-3, AC-6, AC-9.
+  `THU-LAI-CUNG-ROUND` trong `s4-args.mjs`] — AC-3, AC-6, AC-9, AC-10, AC-11.
 - Trục vật mang sang: eval | khoá bộ test | mục ngoài hợp đồng (đã có từ trước, không đổi) | mục trong hợp đồng
   [thước CE: bốn đường mang của `carry-plan.mjs`; hội đồng và đường nền mang theo băm, không đọc số lượt — không chạm]
-  — AC-3/AC-4, AC-5, AC-9, AC-6.
+  — AC-3/AC-4, AC-5, AC-9, AC-6/AC-11.
+- Trục «điều làm màu xanh cũ hết đúng»: tệp đổi | định nghĩa đổi (đã có từ trước) | lệnh đổi trong cấu hình | kết quả
+  không ổn định [thước CE: các phép kiểm của `plan()` trong `carry-plan.mjs`] — AC-4, AC-9, AC-10, AC-3.
 - Trục đường đọc-cũ: sổ không `round-tally` | dòng thiếu `sha` | tệp tham số không ảnh chụp `evidence/` | kho không
   `dev_server.start` | kho không `node_modules` — AC-9, AC-8, AC-7, AC-2.
 - `[CE chưa kiểm chứng]` ô «mục 1 × Turbopack thật»: ca kiểm dùng một lệnh từ chối liên kết làm vật thế — giới hạn 1.
@@ -114,6 +129,11 @@ tay trong design, để người duyệt thấy vì sao chín tiêu chí là đ�
 
 ## Notes
 
+- **Sửa hợp đồng 21/12/2026, sau lượt chấm 2.** Chủ kho trả lại ở Cổng Bằng chứng: «Trả lại: sửa AC-5, Ngoài-2,
+  Ngoài-3». AC-5 giữ nguyên chữ (vật sai so với hợp đồng, đã sửa). Ngoài-2 thành AC-10, Ngoài-3 thành AC-11 — hai tiêu
+  chí mới, nên phạm vi cần duyệt lại. AC-1…AC-9 không đổi chữ. Lượt chấm kế là lượt 3, lượt cuối.
+- Phản biện context sạch không chạy lại cho hai tiêu chí mới: cả hai là lỗi do lượt chấm 2 tìm ra, đã qua bác bỏ đối
+  kháng và đã tái hiện bằng bộ chấm thật ngày 21/12.
 - Phản biện context sạch đã chạy (`gap-probe.md`): một P0 thành Hỏi-2, bốn P1 đã sửa vào thiết kế và evals.
 - **Hỏi-1 (sổ S1) — mục 6 là phần CỘNG, cần chủ kho duyệt đích danh.** Khuyến nghị: dựng dạng máy-giữ như AC-8 (chụp
   `evidence/` trước lượt, gọi tên tệp lạ sau lượt). Lối khác: rút AC-8, giữ giới hạn đã khai của hồ sơ
@@ -140,6 +160,11 @@ tay trong design, để người duyệt thấy vì sao chín tiêu chí là đ�
   5. Bước sao `node_modules` không có trần riêng, ăn vào trần tổng 480 giây của làn đường nền (đo 20/12: 6,7 giây cho
      1,4 GB, 54 945 tệp). `cp -c` của macOS rơi về sao đầy đủ khi không clone được (đo 20/12 sang ổ HFS+ tạm: thoát 0),
      nên kit không dựa vào nó để biết đã clone — phép dò cùng thiết bị đứng trước.
+  6. Mục mà bước phân loại của lần bị chặn bỏ sót (chưa gắn trong hay ngoài hợp đồng) không được mang sang lần thử lại;
+     làn tìm lỗi phải tự thấy lại. Ngưỡng: ≥ 1 lần thử lại ra `PASS` mà lần bị chặn liền trước có dòng `finding` mang
+     `unclassified: true`.
+  7. Phép so lệnh chỉ so chữ của lệnh. Nội dung tệp lệnh gọi mà eval không khai trong `paths`, và khoá
+     `feature_loop.eval_blank_env`, đổi thì eval vẫn được mang. Ngưỡng: ≥ 1 lượt xanh giả vì một trong hai được báo.
 - Vòng này đóng giới hạn «Ngoài-4» của hồ sơ `muc-trong-hop-dong-chan-pass` (mục vừa/thấp trong hợp đồng rơi ở lần chạy
   lại) và dùng ngưỡng đã khai của hồ sơ `anh-ui-cho-lenh-may-xong` (nơi tác tử chấm ui ghi tệp).
 - Bảng dự báo năm dòng số và điều kiện tin cậy: design doc, mục «Dự báo năm dòng số».

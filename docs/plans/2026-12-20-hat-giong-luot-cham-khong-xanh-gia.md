@@ -39,3 +39,11 @@ Gốc: `_acceptance/luot-cham-khong-xanh-gia/` — hồ sơ sửa sáu mục c�
   sau với `--carry-anchor` mang eval ấy như xanh và tín hiệu 4/5 mất. Có từ trước vòng. Vòng này chỉ chặn ở lần thử lại
   sau lần bị chặn (AC-3); lượt thường giữ nguyên vì AC-9 đòi lượt thường không đổi.
 - **Ngưỡng mở:** ≥ 1 hồ sơ ở kho tiêu thụ có dòng mang sang trỏ về một dòng `passes < runs`.
+
+## 5. Mục chưa phân loại của lần bị chặn rơi ở lần thử lại
+
+- **Thấy gì:** bước phân loại trả thiếu mục thì mục bị thiếu ghi sổ với `unclassified: true` và không được mang sang lần
+  thử lại cùng lượt. Làn tìm lỗi không thấy lại thì lần thử lại ra PASS. Tái hiện 21/12 cùng lúc với Ngoài-3.
+- **Vì sao chưa làm:** chủ kho gọi tên Ngoài-3 (mục đã gắn AC, mức nặng). Mục chưa phân loại phải đi qua bước phân loại
+  lần nữa, là một đường mới. Đã khai thành giới hạn 6 của hợp đồng.
+- **Ngưỡng mở:** ≥ 1 lần thử lại ra PASS mà lần bị chặn liền trước có dòng `finding` mang `unclassified: true`.

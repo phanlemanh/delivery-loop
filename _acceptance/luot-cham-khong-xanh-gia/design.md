@@ -78,6 +78,12 @@ Hôm nay `carry-plan` đọc «lượt trước = số lượt trừ một» và
   luật «sha thuần nhất» và nhận cả dòng của lần chấm cây-đổi.
 - Bắt phiên truyền thêm cờ ở lần thử lại — loại: phiên quên cờ là đúng lớp lỗi «quên carry đốt round» đã đo.
 
+  4. *(thêm 21/12, AC-10)* Lệnh của eval cũng phải còn đúng. Eval trỏ `config:<khoá>` thì phép so định nghĩa không thấy
+     lệnh đổi, vì chữ trong `evals.yaml` giữ nguyên. So lệnh khoá giải ra hôm nay với lệnh dòng sổ lượt gốc ghi; khác,
+     hay dòng ấy không ghi lệnh, thì chạy lại và nói lý do. Áp cho mọi đường mang eval, vì lỗ này có sẵn ở lượt thường
+     từ trước vòng (đã tái hiện trên bản gốc). Đo 21/12 trong kho này: 0/11 631 dòng eval thiếu lệnh.
+     Loại lối «cấu hình đổi thì không mang eval nào»: một dòng ghi chú trong cấu hình đủ bắt chạy lại trọn lượt.
+
 Khoá bộ test (kho khai `feature_loop.suite_paths`) đi cùng hai luật ấy trong `planSuites`: thử lại cùng lượt lấy dòng
 `SUITE-…` của lần bị chặn, và «lần sửa» tính từ commit của dòng gốc.
 
@@ -90,7 +96,14 @@ Khoá bộ test (kho khai `feature_loop.suite_paths`) đi cùng hai luật ấy 
 - Mang mục trong hợp đồng ở mọi lượt — loại: phá điều hồ sơ `muc-trong-hop-dong-chan-pass` đã chốt («trong hợp đồng thì
   không carry: máy sửa chúng trong lượt này»).
 
-Mục mức nặng không tới đây: lần bị chặn có mục nặng trong hợp đồng thì `s4-args` không cho thử lại cùng lượt.
+Mục mức nặng *(sửa 21/12, AC-11)*: bản đầu của thiết kế viết rằng chúng không tới đây, vì lần bị chặn có mục nặng
+trong hợp đồng thì `s4-args` không cho thử lại cùng lượt. Sai ở một ca: bước phân loại trả thiếu mục thì `s4-args` coi cả
+bước là hỏng và vẫn cho thử lại, trong khi mục nặng đã gắn AC và đã qua bác bỏ nằm sẵn trong sổ. Nay mục ấy được mang
+sang và lần thử lại ra `REJECT`: máy sửa rồi chấm lượt kế, cùng kết cục với một mục nặng vừa tìm thấy.
+
+- Cho mục nặng ra «chờ người quyết» — loại: thêm một lượt gọi người cho việc máy tự sửa được.
+- Không cho thử lại khi có mục nặng dù phân loại thiếu — loại: đổi luật «phân loại hỏng là hạ tầng hỏng» mà hồ sơ
+  `ha-tang-khong-dot-luot` đã chốt và có ca kiểm giữ.
 
 ### Mục 5 — dòng `verifier:` của eval ui-check
 
@@ -120,6 +133,8 @@ Mục mức nặng không tới đây: lần bị chặn có mục nặng trong 
 | Đỏ trên nền liên kết → «không so được» | Không đọc nhầm đỏ hạ tầng thành «có phân biệt» | Máy không clone được (Linux ext4, kho khác ổ) mất nhãn «đỏ trên code cũ» cho lệnh đỏ thật | Bộ đọc khoan dung, nói lý do — theo cùng lối của Hỏi-2 |
 | Thử lại cùng lượt tự mang eval/bộ test xanh | Lần thử lại không chạy lại điều vừa xanh | Eval khai `paths` thiếu có thể được mang khi cây đổi giữa hai lần — cùng rủi ro đã nhận của mang sang theo `paths`; `--no-carry` vẫn có | Đổi mặc định ở lượt 1 thử lại — theo lời đề nghị của issue |
 | Tệp đổi tính từ commit dòng gốc | Không eval nào mang màu xanh của commit cũ hơn mốc | Có thể chạy lại nhiều hơn khi mốc bị dời | Siết, an toàn hơn |
+| Lệnh của eval đổi trong cấu hình thì chạy lại (AC-10) | Không eval nào mang màu xanh của một lệnh khác | Chạy lại đúng eval có lệnh đổi, ở cả lượt thường | Siết, an toàn hơn; cấu hình đổi chỗ khác không ảnh hưởng |
+| Mục nặng theo lần thử lại (AC-11) | Lần thử lại không ra PASS trên một lỗi nặng đã biết | Một lượt sửa thay vì một PASS sai | Đóng lỗ của chính vòng |
 | Mục trong hợp đồng theo lần thử lại | Lần thử lại không «mất» mục người phải quyết | Phán quyết thử lại là «chờ người quyết» thay vì PASS khi làn tìm lỗi không thấy lại | Đóng giới hạn đã khai |
 | Verifier mặc định của ui-check | Báo cáo qua lưới L2 không phụ thuộc chữ tác tử | Dòng `verifier:` thôi mang tên script tác tử tự chọn (kho muốn tên riêng thì khai `ref:`) | Mặc định theo tài liệu sẵn có; kho thiếu khoá: như cũ + cờ vàng |
 | Gọi tên tệp lạ | Biết ngay sau lượt chấm, trước khi commit hồ sơ | Một dòng sổ và vài dòng in khi lệnh máy của kho tự ghi vào `evidence/` | Phần CỘNG — chờ duyệt |

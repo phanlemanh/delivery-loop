@@ -145,3 +145,30 @@ evals:
       cùng tác tử đóng hộp cho cùng verdict và cùng các dòng eval của sổ (bỏ ts và run_id ngẫu nhiên). Đối chứng
       dương: cùng phép so trên kho của XG-3 hàng (a) phải KHÁC nhau giữa hai bản. Ca in «3/3 kho».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-10
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-10 …»: ma trận năm hàng viết trước trên kho có E3 trỏ config:executors.test.k3. Lệnh của
+      k3 đổi từ «echo 3» sang «echo 9» đã commit: (a) lần thử lại lượt 1, (b) lần thử lại lượt 2, (c) lượt 2 thường với
+      --carry-anchor → carriedEvals không có E3 mà vẫn có các eval xanh khác không đổi (đối chứng dương cùng lần chạy),
+      stderr có dòng «E3 không mang sang» nêu lệnh cũ và lệnh mới, lượt chấm gọi «echo 9». (d) chiều im: cấu hình đổi ở
+      khoá khác → E3 được mang ở cả ba đường, không lời gọi «echo 3»; (e) dòng sổ lượt gốc bỏ khoá cmd → E3 chạy lại,
+      lý do có tên. Trên bản trước vòng hàng (c) mang E3 và lượt ra PASS không gọi «echo 9» (chiều đỏ). Ca in «5/5 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-11
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-11
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-11 …»: ma trận bốn hàng viết trước, lần bị chặn có bước phân loại trả thiếu một mục:
+      (a) lượt 1 và (b) lượt 2, mục còn lại trong hợp đồng mức nặng đã qua bác bỏ; thử lại, làn tìm lỗi im → verdict
+      REJECT, findings có đúng một mục ấy dưới «## Trong hợp đồng» kèm AC và mức nặng, sổ có đúng một dòng finding của
+      nó mang inContract true và carried_from_round; (c) chiều im: như (a) nhưng tác tử bác bỏ chết (mục unverified) →
+      mục không được mang, verdict PASS; (d) chiều im: lượt 1 REJECT vì mục nặng trong hợp đồng, sửa, lượt 2 thường →
+      carriedFindings không có mục inContract true, bằng bản trước vòng. Trên bản trước vòng hàng (a) ra PASS (chiều
+      đỏ). Ca in «4/4 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

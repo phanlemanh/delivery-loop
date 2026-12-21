@@ -157,3 +157,35 @@ Năm ca dưới sống trong cùng tệp test, tên «XG-RF-<n> …» (không ph
 
 - [ ] **Step 1:** Viết XG-9 (a)(b)(c) + đối chứng dương theo E9. **Step 2:** chạy — (a)(b)(c) xanh ngay (đó là chiều im), đối chứng dương xanh chỉ vì Task 2 đã làm hai bản khác nhau; ghi trong thông điệp commit rằng ca này không có pha đỏ riêng và vì sao. **Step 3: Commit** — `test(luot-cham-khong-xanh-gia): XG-9 — chiều im trên ba kho không dính sự cố`.
 - [ ] **Step 4:** CHANGELOG. **Step 5:** `for n in 1 2 3 4 5 6 7 8 9; do bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-$n; done` → chín dòng `ok`, năm ca `XG-RF-` xanh; bốn mảnh bộ test của kho (`feature_loop.suite_keys`) chạy nền → xanh. **Step 6: Commit** — `docs(luot-cham-khong-xanh-gia): CHANGELOG mục chưa phát hành`.
+
+## Sửa kế hoạch 21/12 — sau khi chủ kho trả lại ở Cổng Bằng chứng
+
+Lời trả lại: «Trả lại: sửa AC-5, Ngoài-2, Ngoài-3». AC-5 đã sửa trong phạm vi cũ (ca `b3911b017`, vật `3bf98422f`). Hai
+task dưới chờ duyệt lại phạm vi; duyệt phạm vi là duyệt luôn hai task này. Làm tuần tự vì cùng chạm `carry-plan.mjs`.
+
+### Task 8: Lệnh của eval đổi trong cấu hình thì không mang (AC-10 · E10)
+
+**Files:**
+- Modify: `plugins/feature-loop/scripts/carry-plan.mjs` (`plan()`, sau khối `DINH-NGHIA-DOI`; phần chạy bằng dòng lệnh)
+- Modify: `plugins/feature-loop/scripts/s4-args.mjs` (lời gọi `lapKeHoachMang` ở lần thử lại lượt 1; danh sách lý do của `inLyDoKhongMang`)
+- Test: XG-10
+
+**Interfaces:**
+- Produces: `boGiaiLenh(evalsPath, agRoot): ((cmd: string) => string|null) | null` — đọc `_acceptance/config.yaml` cạnh hồ sơ và giải `config:<khoá>` bằng `resolveConfigKey` của lõi; không đọc được cấu hình thì `null`.
+- Produces: tham số `giaiLenh` của `plan()`; vắng thì hành vi như trước từng byte. Chỉ xét eval có `cmd` mở đầu `config:`; so với `cmd` của dòng lượt GỐC, không phải của dòng mang.
+- Chữ lý do: `lệnh đổi so với lượt gốc r<n>: «<cũ>» → «<mới>»` · `dòng lượt gốc r<n> không ghi lệnh`.
+
+- [ ] **Step 1:** viết XG-10 năm hàng theo E10. **Step 2:** đỏ ở (a)(b)(c)(e). **Step 3: Commit ca.**
+- [ ] **Step 4:** sửa như Interfaces. **Step 5:** XG-10, XG-3, XG-4, XG-9 và `tests/workflows/carry-plan.test.mjs` xanh; phá thử: bỏ phép so → (a)(b)(c) đỏ; so cả tệp cấu hình thay vì lệnh → (d) đỏ. **Step 6: Commit vật.**
+
+### Task 9: Mục nặng trong hợp đồng không rơi ở lần thử lại (AC-11 · E11)
+
+**Files:**
+- Modify: `plugins/feature-loop/scripts/carry-plan.mjs` (`trongMang` nhận cả mức `high`; giữ điều kiện đã qua bác bỏ)
+- Modify: `plugins/feature-loop/workflows/acceptance-verify.js` (`triageHighInContract` cộng mục nặng của `carriedTrongMoi`, kể cả khi bước phân loại của lần này hỏng)
+- Test: XG-11
+
+- [ ] **Step 1:** viết XG-11 bốn hàng theo E11. **Step 2:** đỏ ở (a)(b). **Step 3: Commit ca.**
+- [ ] **Step 4:** sửa. **Step 5:** XG-11, XG-6, `tests/scripts/htkd.test.mjs`, ca của `muc-trong-hop-dong-chan-pass` xanh; phá thử: bỏ vế bộ chấm → (a) không còn `REJECT`; bỏ điều kiện «đã qua bác bỏ» → (c) đỏ. **Step 6: Commit vật**, kèm dòng `CHANGELOG.md`.
+
+Rồi chạy trọn bộ ca XG, bốn mảnh bộ test của kho, đẩy, chấm lượt 3 (lượt cuối) và trình lại Cổng Bằng chứng.
