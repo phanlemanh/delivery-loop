@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // carry-plan.mjs — biến quy tắc carry P1 (Đợt 5 + mở rộng round fix của
 // delta-verify-repin) thành phép tính máy-kiểm-được. Main loop gọi ở bước
-// chuẩn-bị-args S4 của ROUND FIX sau REJECT:
+// chuẩn-bị-args S4 của ROUND FIX sau REJECT, và của lần thử lại CÙNG lượt sau BLOCKED
+// vì hạ tầng (kể cả lượt 1 — nguồn là lần chấm gần nhất, xem nguonLanCham):
 //
 //   node carry-plan.mjs --run-log <p> --evals <p> --contract <p> \
 //        --delta-files <f1,f2,...> --round <N>
@@ -227,6 +228,22 @@ export function boDocDinhNghiaGit(evalsPath, contractPath) {
   };
 }
 
+// ── Nguồn mang sang của EVAL và BỘ TEST = LẦN CHẤM gần nhất (hồ sơ va-loi-luot-cham-issue-156, L2 · AC-4) ──────────────
+// Dòng `round-tally` cuối (thứ tự dòng trong sổ) có lượt ≤ lượt đang lập kế hoạch VÀ có ≥ 1 dòng eval (evalId, không
+// kind) cùng `ts` và cùng lượt. Lần thử lại của chính lượt N sau BLOCKED vì hạ tầng thấy eval đã xanh của lần bị chặn —
+// kể cả N = 1; lần chết trước khi ghi dòng eval nào (tally không kèm dòng eval) bị bỏ qua, nguồn lùi về lần chấm trước nó.
+// Lần chấm ấy đã chứa cả dòng mang từ lượt trước nên không mất gì so với cách cũ. Sổ đời cũ (không `round-tally`, hay dòng
+// eval không `ts`) → `{ ts: null, round: round − 1 }`: đọc theo lượt trước như trước vòng.
+// lines: các object đã parse của run-log.jsonl.
+export function nguonLanCham(lines, round) {
+  const coEval = new Set(lines.filter(l => l && l.evalId && !l.kind && l.ts).map(l => `${l.round}\u0000${l.ts}`));
+  const lan = lines.filter(l => l && l.kind === 'round-tally' && typeof l.round === 'number' && l.round <= round
+    && l.ts && coEval.has(`${l.round}\u0000${l.ts}`));
+  const cuoi = lan[lan.length - 1];
+  return cuoi ? { ts: cuoi.ts, round: cuoi.round } : { ts: null, round: round - 1 };
+}
+const thuocLanCham = nguon => l => (nguon.ts ? l.ts === nguon.ts && l.round === nguon.round : l.round === nguon.round);
+
 export function plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot, dinhNghiaTai, theoBam = [] }) {
   const R = readers(agRoot);
   // Ô tự khai `status: not-run` không vào kế hoạch carry: CÙNG hàm với s4-args và làn
@@ -238,8 +255,10 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   const prevRound = round - 1;
   const lines = runLogText.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
   const evalLines = lines.filter(l => l.evalId && !l.kind);
+  // Dòng nguồn của eval: lần chấm gần nhất (nguonLanCham); luật sha thuần nhất bên dưới áp trên đúng các dòng này.
   const lastOfPrev = new Map();
-  for (const l of evalLines) if (l.round === prevRound) lastOfPrev.set(l.evalId, l);
+  const laNguon = thuocLanCham(nguonLanCham(lines, round));
+  for (const l of evalLines) if (laNguon(l)) lastOfPrev.set(l.evalId, l);
 
   // T5: MỌI finding NGOÀI hợp đồng ở lượt trước → mang sang, kể cả khi diff-fix chạm tệp
   // của nó (luot-sua-giu-du-dem-dung AC-1). Bản trước bỏ mục có tệp trong diff với giả định
@@ -331,8 +350,9 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
 // của thiết kế, theo thứ tự, và nói lý do cho từng khoá không mang:
 //   1. khoá có ít nhất một glob trong `suitePaths`;
 //   2. lượt có `--carry-anchor` (`coAnchor`); `noCarry` chỉ đổi chữ của lý do;
-//   3. lượt trước có dòng `SUITE-…` của đúng lệnh ấy (so chuỗi lệnh đã giải), mã 0, không `cannot_run`, `run_id` đúng
-//      hình dạng — và mọi dòng eval/SUITE của lượt trước cùng một sha (luật sẵn có của `plan`);
+//   3. lần chấm nguồn (nguonLanCham — lần chấm gần nhất, kể cả lần bị chặn của chính lượt này; sổ đời cũ: lượt trước)
+//      có dòng `SUITE-…` của đúng lệnh ấy (so chuỗi lệnh đã giải), mã 0, không `cannot_run`, `run_id` đúng hình dạng —
+//      và mọi dòng eval/SUITE của lần chấm ấy cùng một sha (luật sẵn có của `plan`);
 //   4. không tệp nào của lần sửa (`lanSua`, đã trừ hai tệp lượt chấm tự ghi) khớp một glob của khoá;
 //   5. `_acceptance/config.yaml` không nằm trong lần sửa;
 //   6. cây không có thay đổi chưa commit (`tepBan`, đã trừ hai tệp lượt chấm tự ghi).
@@ -344,8 +364,10 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
 const CAU_HINH = '_acceptance/config.yaml';
 export function planSuites({ runLogText = '', suites = [], suitePaths = {}, round, coAnchor = false, noCarry = false, lanSua = [], tepBan = [] }) {
   const dong = String(runLogText).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
-  const prevRound = round - 1;
-  const cuaLuotTruoc = dong.filter(l => l.evalId && !l.kind && l.round === prevRound);
+  // Nguồn = lần chấm gần nhất (nguonLanCham, cùng luật với plan); `prevRound` giữ tên cũ cho chữ lý do = lượt của nguồn.
+  const nguon = nguonLanCham(dong, round);
+  const prevRound = nguon.round;
+  const cuaLuotTruoc = dong.filter(l => l.evalId && !l.kind).filter(thuocLanCham(nguon));
   const shas = new Set(cuaLuotTruoc.map(l => l.sha));
   const shaThuanNhat = cuaLuotTruoc.length > 0 && !shas.has(undefined) && shas.size === 1;
   const laSuite = l => typeof l.evalId === 'string' && l.evalId.startsWith('SUITE-');
@@ -394,7 +416,7 @@ export function bamDauVao({ nodeVersion, cmd, khoi, chuTC, tep = [], refs = [] }
 // Hạn của nguồn mang sang (chủ kho nhận ở Cổng Phạm vi, khuyến nghị Hỏi-2): phép đo dài chạy lại tối đa một lần mỗi tuần.
 const HAN_DAU_VAO_MS = 7 * 86400000;
 // Nguồn mang sang = dòng MỚI NHẤT của chính hồ sơ nơi eval THẬT SỰ chạy (không `carried_from_round`) với cùng băm, ở lượt
-// nhỏ hơn lượt này; dòng ấy phải: mã đúng mong đợi, không `cannot_run`, `run_id` đúng hình dạng, `ts` không quá 7 ngày
+// không lớn hơn lượt này (kể cả lần bị chặn của chính lượt này); dòng ấy phải: mã đúng mong đợi, không `cannot_run`, `run_id` đúng hình dạng, `ts` không quá 7 ngày
 // trước `invokedAt`. Lấy dòng mới nhất CÙNG BĂM rồi mới xét — một lần chạy đỏ gần hơn không bị một lần xanh cũ hơn che.
 // Không cần anchor, không cần lượt liền trước xanh; `noCarry` tắt cả nhánh. Eval có `refLoi` (ref không giải được)
 // không bao giờ mang sang.
@@ -407,8 +429,9 @@ export function planInputs({ runLogText = '', evals = [], round, invokedAt, noCa
     const bo = lyDo => khongMang.push({ id: e.id, lyDo });
     if (noCarry) { bo('lượt chạy --no-carry'); continue; }
     if (e.refLoi) { bo(e.refLoi); continue; }
+    // `<=`: lần thử lại cùng lượt sau BLOCKED thấy eval đã chạy thật ở lần bị chặn (va-loi-luot-cham-issue-156 AC-4).
     const src = dong.filter(l => l.evalId === e.id && !l.kind && typeof l.carried_from_round !== 'number'
-      && l.carry_inputs_hash === e.hash && typeof l.round === 'number' && l.round < round).pop();
+      && l.carry_inputs_hash === e.hash && typeof l.round === 'number' && l.round <= round).pop();
     if (!src) { bo('không lượt nào trước đã chạy thật với cùng băm đầu vào'); continue; }
     const exp = Number.isInteger(e.expectedExit) ? e.expectedExit : 0;
     if (src.cannot_run) { bo(`lượt ${src.round} không chạy được lệnh (cannot_run)`); continue; }
@@ -456,7 +479,7 @@ if (isMain) {
     contractText = fs.readFileSync(a.contract, 'utf8');
   } catch (e) { process.stderr.write(`carry-plan: cannot read input: ${e.message}\n`); process.exit(2); }
   const round = parseInt(a.round, 10);
-  if (!Number.isInteger(round) || round < 2) { process.stderr.write('carry-plan: --round phải là số nguyên ≥ 2 (round fix)\n'); process.exit(2); }
+  if (!Number.isInteger(round) || round < 1) { process.stderr.write('carry-plan: --round phải là số nguyên ≥ 1\n'); process.exit(2); }
   const deltaFiles = (a['delta-files'] || '').split(',').map(s => s.trim()).filter(Boolean);
   const dinhNghiaTai = boDocDinhNghiaGit(a.evals, a.contract);
   if (!dinhNghiaTai) process.stderr.write('carry-plan: evals.yaml không nằm trong kho git — không so được định nghĩa eval với lượt gốc (chỉ paths quyết mang sang)\n');

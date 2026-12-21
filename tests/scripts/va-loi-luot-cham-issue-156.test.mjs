@@ -14,6 +14,10 @@ import {
   WF, WF_SRC, TMP, donTam, soLan, khoTam, evalsTu, buildArgs, responder, rutKichBan, chayKichBan, baselineThat,
   cpThe, lnThe, unameThe, statThe, cpLog, hoSoTam, theCua, cotDoiChung,
 } from './va-loi-luot-cham-issue-156.fixture.mjs';
+import {
+  CP_REL, banSao, banTruocVong, napCP, S0, S1, T0, T1, T2, INVOKED_CARRY, rid, dongEval, dongTally, so, SUITE, SUITE_ID,
+  goiPlan, goiSuites, chayCPCli, khoS4, ghiSo, chayS4, idMang,
+} from './va-loi-luot-cham-issue-156.carry.mjs';
 
 after(donTam);
 
@@ -303,3 +307,148 @@ test('VL-03-do chi-dau-dau', async () => {
 });
 
 assert.ok(soLan(WF_SRC, 'BASELINE-LENH') >= 2, 'không thấy khối BASELINE-LENH trong bộ chấm');
+
+// ═════ AC-4 — thử lại cùng lượt mang eval xanh của chính lần bị chặn ═══════════
+// Lượt 1 REJECT (E1 đỏ); lượt 2 lần A: E1 và bộ test xanh, E2 không chạy được (tác tử chết) → BLOCKED vì hạ tầng.
+const L1_REJECT = [
+  dongEval({ ts: T0, sha: S0, round: 1, id: 'E1', exit: 1 }),
+  dongEval({ ts: T0, sha: S0, round: 1, id: 'E2' }),
+  dongEval({ ts: T0, sha: S0, round: 1, id: SUITE_ID, exit: 1, cmd: SUITE.cmd }),
+  dongTally({ ts: T0, sha: S0, round: 1, verdict: 'REJECT' }),
+];
+const L2_CHAN = [
+  dongEval({ ts: T1, sha: S1, round: 2, id: 'E1' }),
+  dongEval({ ts: T1, sha: S1, round: 2, id: SUITE_ID, cmd: SUITE.cmd }),
+  dongEval({ ts: T1, sha: S1, round: 2, id: 'E2', cannot: true }),
+  dongTally({ ts: T1, sha: S1, round: 2, verdict: 'BLOCKED', blocked: 1 }),
+];
+// Kiểm một kế hoạch: `mang` = { id: run_id mong }, `chay` = id phải chạy lại; bộ test SUITE mang với run_id `suiteRid`.
+function kiemKeHoach(m, { runLogText, round, mang, chay = [], suiteRid }, nhan) {
+  const loi = [];
+  const k = goiPlan(m, { runLogText, round });
+  for (const [id, r] of Object.entries(mang)) {
+    const c = (k.carriedEvals || []).find(x => x.id === id);
+    if (!c) loi.push(`${nhan}: ${id} không được mang (${(k.reason || {})[id] || (k.noCarry ? 'noCarry' : '?')})`);
+    else if (c.runId !== r) loi.push(`${nhan}: ${id} mang run_id ${c.runId}, không phải ${r}`);
+  }
+  for (const id of chay) if (!(k.rerun || []).includes(id)) loi.push(`${nhan}: ${id} không chạy lại`);
+  if (suiteRid) {
+    const s = goiSuites(m, { runLogText, round });
+    const c = s.carriedSuites.find(x => x.key === SUITE.key);
+    if (!c) loi.push(`${nhan}: bộ test không được mang (${(s.khongMang[0] || {}).lyDo})`);
+    else if (c.runId !== suiteRid) loi.push(`${nhan}: bộ test mang run_id ${c.runId}, không phải ${suiteRid}`);
+  }
+  return loi;
+}
+async function kiemCungLuot(goc) {
+  return kiemKeHoach(await napCP(goc), {
+    runLogText: so([...L1_REJECT, ...L2_CHAN]), round: 2,
+    mang: { E1: rid('E1', 2, T1) }, chay: ['E2'], suiteRid: rid(SUITE_ID, 2, T1),
+  }, 'lượt 2 thử lại');
+}
+
+test('VL-04 cung-luot-mang', async () => {
+  assert.deepEqual(await kiemCungLuot(), []);
+});
+
+test('VL-04 luot-1', async () => {
+  const m = await napCP();
+  const soL1 = so(L2_CHAN.map(l => JSON.stringify({ ...JSON.parse(l), round: 1 })));
+  const ridL1 = (id) => JSON.parse(L2_CHAN.find(l => JSON.parse(l).evalId === id)).run_id;
+  assert.deepEqual(kiemKeHoach(m, { runLogText: soL1, round: 1, mang: { E1: ridL1('E1') }, chay: ['E2'], suiteRid: ridL1(SUITE_ID) }, 'lượt 1 thử lại'), []);
+  const r = chayCPCli({ runLog: soL1, round: 1 });
+  assert.equal(r.code, 0, `CLI --round 1 thoát ${r.code}: ${r.err}`);
+  assert.deepEqual((r.json.carriedEvals || []).map(c => c.id), ['E1'], `CLI --round 1 mang ${JSON.stringify(r.json.carriedEvals)}`);
+});
+
+test('VL-04 suite-va-inputs', async () => {
+  const m = await napCP();
+  const runLogText = so([
+    dongEval({ ts: T0, sha: S0, round: 1, id: 'E3', exit: 1, hash: 'h3' }), dongTally({ ts: T0, sha: S0, round: 1, verdict: 'REJECT' }),
+    dongEval({ ts: T1, sha: S1, round: 2, id: 'E3', hash: 'h3' }), dongEval({ ts: T1, sha: S1, round: 2, id: SUITE_ID, cmd: SUITE.cmd }),
+    dongEval({ ts: T1, sha: S1, round: 2, id: 'E2', cannot: true }), dongTally({ ts: T1, sha: S1, round: 2, verdict: 'BLOCKED', blocked: 1 }),
+  ]);
+  const ke = m.planInputs({ runLogText, evals: [{ id: 'E3', cmd: 'cmd-E3', expectedExit: 0, hash: 'h3', refLoi: '' }], round: 2, invokedAt: INVOKED_CARRY });
+  assert.deepEqual(ke.carried.map(c => [c.id, c.runId]), [['E3', rid('E3', 2, T1)]], `eval theo băm không được mang: ${JSON.stringify(ke.khongMang)}`);
+  const s = goiSuites(m, { runLogText, round: 2 });
+  assert.deepEqual(s.carriedSuites.map(c => c.runId), [rid(SUITE_ID, 2, T1)], `bộ test không được mang: ${JSON.stringify(s.khongMang)}`);
+});
+
+test('VL-04 khong-lan-cham', async () => {
+  const m = await napCP();
+  const L1_XANH = [
+    dongEval({ ts: T0, sha: S0, round: 1, id: 'E1' }), dongEval({ ts: T0, sha: S0, round: 1, id: 'E2' }),
+    dongEval({ ts: T0, sha: S0, round: 1, id: SUITE_ID, cmd: SUITE.cmd }), dongTally({ ts: T0, sha: S0, round: 1, verdict: 'REJECT' }),
+  ];
+  const tu1 = { mang: { E1: rid('E1', 1, T0), E2: rid('E2', 1, T0) }, suiteRid: rid(SUITE_ID, 1, T0) };
+  const chetSom = dongTally({ ts: T2, sha: S1, round: 2, verdict: 'BLOCKED', blocked: 1 });   // chết trước khi ghi dòng eval
+  const loi = [
+    ...kiemKeHoach(m, { runLogText: so(L1_XANH), round: 2, ...tu1 }, 'lượt 2 chưa chấm'),
+    ...kiemKeHoach(m, { runLogText: so([...L1_XANH, chetSom]), round: 2, ...tu1 }, 'lượt 2 chỉ có lần chết sớm'),
+    ...kiemKeHoach(m, { runLogText: so([...L1_XANH, ...L2_CHAN, chetSom]), round: 2, mang: { E1: rid('E1', 2, T1) }, chay: ['E2'], suiteRid: rid(SUITE_ID, 2, T1) }, 'lần chết sớm sau lần A'),
+  ];
+  if (typeof m.nguonLanCham !== 'function') loi.push('carry-plan.mjs không xuất nguonLanCham');
+  else {
+    const doc = t => t.split('\n').filter(Boolean).map(l => JSON.parse(l));
+    const n = m.nguonLanCham(doc(so([...L1_XANH, chetSom])), 2);
+    if (n.ts !== T0 || n.round !== 1) loi.push(`nguonLanCham bỏ qua lần chết sớm sai: ${JSON.stringify(n)}`);
+    const v = m.nguonLanCham([], 2);
+    if (v.ts !== null || v.round !== 1) loi.push(`nguonLanCham trên sổ rỗng: ${JSON.stringify(v)}`);
+  }
+  assert.deepEqual(loi, []);
+});
+
+test('VL-04 doc-cu', async () => {
+  const moi = await napCP();
+  const cu = await napCP(banTruocVong());
+  const khongTally = (dong) => so(dong.filter(l => JSON.parse(l).kind !== 'round-tally'));
+  const boTs = (dong) => dong.map(l => { const o = JSON.parse(l); delete o.ts; return JSON.stringify(o); });
+  const boSha = (dong) => dong.map(l => { const o = JSON.parse(l); delete o.sha; return JSON.stringify(o); });
+  const xich = [
+    dongEval({ ts: T0, sha: S0, round: 1, id: 'E1' }), dongEval({ ts: T0, sha: S0, round: 1, id: 'E2', exit: 1 }),
+    dongEval({ ts: T1, sha: S0, round: 2, id: 'E1', runId: rid('E1', 1, T0), carriedFrom: 1 }), dongEval({ ts: T1, sha: S0, round: 2, id: 'E2' }),
+  ];
+  const ca = {
+    'có ts và sha': { log: khongTally(L1_REJECT), round: 2 },
+    'chuỗi mang': { log: so(xich), round: 3 },
+    'không ts': { log: so(boTs(L1_REJECT.slice(0, 3))), round: 2 },
+    'không sha': { log: khongTally(boSha(L1_REJECT)), round: 2 },
+    'không ts không sha': { log: so(boSha(boTs(L1_REJECT.slice(0, 3)))), round: 2 },
+  };
+  const loi = [];
+  for (const [ten, { log, round }] of Object.entries(ca)) {
+    const a = goiPlan(moi, { runLogText: log, round }); const b = goiPlan(cu, { runLogText: log, round });
+    if (JSON.stringify(a) !== JSON.stringify(b)) loi.push(`plan · ${ten}: ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`);
+    const sa = goiSuites(moi, { runLogText: log, round }); const sb = goiSuites(cu, { runLogText: log, round });
+    if (JSON.stringify(sa) !== JSON.stringify(sb)) loi.push(`planSuites · ${ten}: ${JSON.stringify(sa)} ≠ ${JSON.stringify(sb)}`);
+    const vao = { runLogText: log, evals: [{ id: 'E1', cmd: 'cmd-E1', expectedExit: 0, hash: undefined, refLoi: '' }], round, invokedAt: INVOKED_CARRY };
+    if (JSON.stringify(moi.planInputs(vao)) !== JSON.stringify(cu.planInputs(vao))) loi.push(`planInputs · ${ten} khác bản trước vòng`);
+  }
+  assert.deepEqual(loi, [], 'sổ đời cũ cho kết quả khác bản trước vòng');
+});
+
+test('VL-04 s4-args', () => {
+  const kho = khoS4({ buoc: [{ 'src/c.js': 'c2\n' }] });
+  const S = kho.sha[0];
+  ghiSo(kho.root, so([
+    dongEval({ ts: T1, sha: S, round: 1, id: 'E1', cmd: 'echo e1' }),
+    dongEval({ ts: T1, sha: S, round: 1, id: 'E2', cmd: 'echo e2', cannot: true }),
+    dongTally({ ts: T1, sha: S, round: 1, verdict: 'BLOCKED', blocked: 1 }),
+  ]));
+  const r0 = chayS4(kho.root);
+  assert.equal(r0.code, 0, `lượt 1 không cờ thoát ${r0.code}: ${r0.err}`);
+  assert.ok(!(r0.args && 'carriedEvals' in r0.args), `lượt 1 không cờ mà có carriedEvals: ${JSON.stringify(r0.args && r0.args.carriedEvals)}`);
+  const dong = r0.err.split('\n').find(l => l.includes('thử lại CÙNG round')) || '';
+  assert.ok(dong.includes(S.slice(0, 7)) && dong.includes('--carry-anchor'), `dòng «thử lại CÙNG round» không nêu sha và --carry-anchor: «${dong}»\n${r0.err}`);
+  const r1 = chayS4(kho.root, ['--carry-anchor', S]);
+  assert.equal(r1.code, 0, `lượt 1 với --carry-anchor thoát ${r1.code}: ${r1.err}`);
+  assert.equal(r1.args.round, 1, 'lần thử lại không ở lượt 1');
+  assert.deepEqual(idMang(r1.args), ['E1'], `lần thử lại mang ${JSON.stringify(idMang(r1.args))}\n${r1.err}`);
+});
+
+test('VL-04-do chi-luot-truoc', async () => {
+  assert.deepEqual(await kiemCungLuot(), [], 'đối chứng dương: bản lành phải xanh');
+  const goc = banSao([{ tep: CP_REL, kim: 'return cuoi ? { ts: cuoi.ts, round: cuoi.round } : { ts: null, round: round - 1 };', thay: 'return { ts: null, round: round - 1 };' }]);
+  const loi = await kiemCungLuot(goc);
+  assert.ok(loi.some(x => x.includes('E1 không được mang')), `bản chỉ đọc lượt trước phải đỏ «E1 không được mang»: ${loi.join(' | ')}`);
+});

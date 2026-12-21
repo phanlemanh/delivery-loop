@@ -626,7 +626,10 @@ else {
       const findingTrong = !trieuHong && findingLuot.some(o => o.inContract === true && o.severity === 'high' && o.unverified !== true);
       if (haTang && !findingTrong && !cg.daThuLai) {
         round = base;
-        console.error(`s4-args: round ${base} BLOCKED vì hạ tầng (${cg.muc.map(m => m.nhan).join(', ')}) — thử lại CÙNG round, không đếm vào trần`);
+        // Sha của lần bị chặn (dòng round-tally mang invokedSha): lần thử lại khai nó làm --carry-anchor để mang eval đã
+        // xanh của chính lần ấy — kể cả ở lượt 1 (va-loi-luot-cham-issue-156 AC-4). Sổ đời cũ không có sha → câu như cũ.
+        const neoThuLai = typeof cuoi.sha === 'string' && /^[0-9a-f]{7,64}$/i.test(cuoi.sha) ? ` — thử lại với --carry-anchor ${cuoi.sha.slice(0, 7)}` : '';
+        console.error(`s4-args: round ${base} BLOCKED vì hạ tầng (${cg.muc.map(m => m.nhan).join(', ')}) — thử lại CÙNG round, không đếm vào trần${neoThuLai}`);
       } else if (haTang && !findingTrong && cg.daThuLai) {
         console.error(`s4-args: round ${base} đã thử lại một lần vẫn chặn vì hạ tầng — trình thẻ Cổng Bằng chứng (cạnh gãy), không chấm tiếp`);
       }
@@ -724,9 +727,9 @@ if (flags['carry-anchor']) {
     else die(`carry-plan.mjs lỗi (exit ${code}): ${String(e.stderr || e.message || '').split('\n')[0]}`);
   }
 }
-// Lượt 1 chạy lại (sau BLOCKED, hay cây đổi trong lượt chấm) — hồ sơ muc-trong-hop-dong-chan-pass AC-5. Lượt 1 không có
-// --carry-anchor nên khối trên không chạy, và lệnh carry-plan chỉ nhận round ≥ 2 vì mang EVAL cần sha lượt trước. Mang MỤC
-// ngoài hợp đồng không cần sha: gọi thẳng plan() và CHỈ lấy carriedFindings. Sổ chưa có lần chấm nào tới bước phân loại
+// Lượt 1 chạy lại (sau BLOCKED, hay cây đổi trong lượt chấm) — hồ sơ muc-trong-hop-dong-chan-pass AC-5. Lượt 1 KHÔNG khai
+// --carry-anchor thì khối trên không chạy (khai thì carry-plan nhận lượt 1 và mang cả eval — va-loi-luot-cham-issue-156
+// AC-4). Mang MỤC ngoài hợp đồng không cần sha: gọi thẳng plan() và CHỈ lấy carriedFindings. Sổ chưa có lần chấm nào tới bước phân loại
 // (không dòng bang-dieu-kien) → không làm gì, args y như trước.
 if (round === 1 && !flags['no-carry'] && !carriedFindings && runLogLines.some(o => o.kind === 'bang-dieu-kien')) {
   const k1 = lapKeHoachMang({ runLogText: fs.readFileSync(runLogPath, 'utf8'), evalsText, contractText, deltaFiles: [], round: 1, agRoot });
@@ -778,7 +781,7 @@ let carriedSuites;
       suitePaths, round, coAnchor: Boolean(flags['carry-anchor']), noCarry: Boolean(flags['no-carry']), lanSua, tepBan,
     });
     if (ke.carriedSuites.length) carriedSuites = ke.carriedSuites;
-    if (round >= 2) for (const k of ke.khongMang) if (k.khai) console.error(`s4-args: ${k.key} không mang sang — ${k.lyDo}`);
+    if (round >= 2 || flags['carry-anchor']) for (const k of ke.khongMang) if (k.khai) console.error(`s4-args: ${k.key} không mang sang — ${k.lyDo}`);
   }
 }
 // ── H2c (luot-cham-khong-chay-lai-dieu-da-biet): eval máy khai `carry_inputs: [<glob> | git:<ref>]` ─────────────────
@@ -820,7 +823,8 @@ let carriedSuites;
       vao.push({ id: e.id, cmd: e.cmd, expectedExit: e.expectedExit, hash: e.carryInputsHash, refLoi });
     }
     for (const e of evals) delete e.carryInputs;
-    if (round >= 2) {
+    // Lượt 1 có --carry-anchor = lần thử lại cùng lượt sau BLOCKED (va-loi-luot-cham-issue-156 AC-4): cũng chọn nguồn.
+    if (round >= 2 || flags['carry-anchor']) {
       const ke = planInputs({ runLogText: fs.existsSync(runLogPath) ? fs.readFileSync(runLogPath, 'utf8') : '', evals: vao, round, invokedAt, noCarry: Boolean(flags['no-carry']) });
       for (const k of ke.khongMang) console.error(`s4-args: ${k.id} không mang sang — ${k.lyDo}`);
       const coBam = new Set(vao.map(v => v.id));
