@@ -1134,7 +1134,7 @@ const doiChung = (() => {
   const cuoi = tallies[tallies.length - 1];
   if (!cuoi || typeof cuoi.round !== 'number') return null;
   const d = [...dong].reverse().find(o => o.kind === 'baseline-khong-do' && o.round === cuoi.round && o.ts === cuoi.ts);
-  return d ? { round: cuoi.round, ly_do: typeof d.ly_do === 'string' ? d.ly_do : '', chua_chay: d.chua_chay === true, khong_so: d.khong_so === true, so_lenh: Number.isInteger(d.so_lenh) ? d.so_lenh : null } : null;
+  return d ? { round: cuoi.round, ly_do: typeof d.ly_do === 'string' ? d.ly_do : '', chua_chay: d.chua_chay === true, ...(d.khong_so === true ? { khong_so: true } : {}), so_lenh: Number.isInteger(d.so_lenh) ? d.so_lenh : null } : null;
 })();
 const approvable = cg.trangThai !== 'lech' && cg.trangThai !== 'cay-doi' && (verdict === 'PASS' || verdict === 'PENDING-JUDGMENT' || CANH_MO);
 
