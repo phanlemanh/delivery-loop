@@ -260,3 +260,89 @@ anh?» Chủ kho gõ: «Không, lên thẻ trước».
 Số để đếm sau khi luật đợt đổi: lượt lớp F (mục 9) ở các hồ sơ mở sau 21/12. Ngưỡng nghĩ tới một răng trong kit
 (lượt chấm mới sau một lượt đạt đòi một dòng sổ `gate2` chọn sửa): từ 5 lượt lớp F trở lên ở các hồ sơ ấy. Răng ấy là
 CỘNG, cần chủ kho duyệt đích danh.
+
+## 11. Trước và sau luật «thử trước s4» của kho (đếm 21/12)
+
+Kho tiêu thụ tự đặt luật 42 của đợt ngày 11/12 (chạy thử eval máy trước khi xin khoá chấm). Tách 370 lượt chấm theo
+mốc 11/12 15:00Z, dùng lại bảng xếp lớp của mục 8 và 9:
+
+| | Trước (260 lượt) | Sau (110 lượt) |
+|---|---|---|
+| REJECT chỉ hạ tầng, cả sáu lớp | 51 (19,6%) | 13 (11,8%) |
+| trong đó chạy lại là xanh (P1 chắc + có thể) | 18 | 3 |
+| trong đó đỏ tất định ngoài vật (P2) | 21 | 4 |
+| Lớp F «đạt rồi, sửa theo phát hiện, chấm lại» | 27 (10,4%) | 18 (16,4%) |
+
+Đọc: phần hạ tầng đã giảm nhờ luật của chính kho, không nhờ kit; lớp F thì tăng. Vì thế khe C và bước «thử trước
+lượt» chưa có cỡ để dựng trong kit, và lớp F là chỗ phải theo dõi sau luật 47. Giới hạn: một kho, một mốc thời gian,
+nhiều thứ khác cũng đổi trong cùng quãng (kit 3.7.0 → 3.10.0, thêm máy chấm).
+
+## 12. Các kho khác có cùng hình dạng không (đếm thô 21/12)
+
+Đếm từ dòng `round-tally` của `run-log.jsonl` ở mọi kho có `_acceptance/config.yaml` trên máy phiên kit. Không cần
+công cụ riêng của kho nào.
+
+| Kho | Hồ sơ có lượt chấm | Lượt | Lượt sau một lượt PASS | Hồ sơ quá ba lượt (lượt vượt) |
+|---|---|---|---|---|
+| crm | 354 | 812 | 122 (15%) | 51 (91) |
+| delivery-loop (kho kit) | 229 | 543 | 112 (21%) | 27 (61) |
+| onehub-inventory | 199 | 595 | 105 (18%) | 52 (151) |
+| onehub-quy-hang | 172 | 350 | 70 (20%) | 11 (17) |
+| inventory-plug-run | 135 | 397 | 60 (15%) | 32 (92) |
+
+Đọc: «chấm lại sau khi đã đạt» chiếm 15–21% số lượt ở mọi kho, không riêng kho đã đo. Giới hạn: phép đếm này chỉ thấy
+HÌNH DẠNG; nguyên nhân từng lượt mới đọc ở một kho (mục 9). Vài kho chép lịch sử của nhau (kho kit và kho kit tên cũ;
+`inventory-plug-run` và `onehub-inventory`), nên không cộng các dòng lại. Cách đếm khác mục 2 (ở đó chỉ 97 hồ sơ có sổ
+vòng), nên số của `onehub-inventory` ở hai mục không so trực tiếp được.
+
+Nơi lớp bảo vệ đang sống, lúc ghi: luật 42, 44, 47 và các lệnh 21/12 nằm ở tệp luật của MỘT đợt ở MỘT kho, git bỏ
+qua. Luật mẫu của gói điều phối (`plugins/dispatch/scripts/mau/LUAT.md`) không có câu nào về chạy thử trước lượt chấm,
+về việc sau lượt đạt, hay về siết bộ đo. `s4-args.mjs` không chặn lượt thứ tư; trần ba lượt là chữ trong SKILL và một
+khối trên thẻ.
+
+## 13. Bản nháp bốn điều cho luật mẫu của gói điều phối (chủ kho quyết 21/12: «Đưa vào luật mẫu»)
+
+Đây là ĐẦU VÀO cho một vòng, chưa phải vật. Tệp `plugins/dispatch/scripts/mau/LUAT.md` nằm ngoài vùng tài liệu của
+`risk_tiers.t1_skip_globs`, nên cổng CI đòi PR mang một hồ sơ `_acceptance/<slug>/`. Tiền lệ: vòng
+`khuon-luat-dot-khop-goi` (11/12) cũng chỉ sửa chữ của tệp này và đi trọn một vòng.
+
+Gốc cho ô của vòng: `onehub-inventory/_acceptance/nhan-can-va-doi-nguoi-giu/` (ca 18d).
+
+### Chữ nháp (đã bỏ số luật, tên máy và tên hồ sơ của kho đã đo)
+
+Mục mới `## Lượt chấm của dãy`, đặt trước «Mời người ở cuối lượt», trong một khối marker riêng:
+
+1. **Chạy thử trước khi xin khoá `s4`.** Dãy chạy mọi eval loại `test` và `script` của hồ sơ, đúng nguyên văn lệnh
+   trong `evals.yaml`, trên đúng đỉnh sẽ chấm. Còn lệnh đỏ thì chưa xin khoá. Lượt chạy thử không phải bằng chứng: không
+   ghi vào `run-log.jsonl`, không ghi vào `evidence/`, thẻ không trích nó. Eval gọi mô hình, eval `ui-check` và
+   `judgment` không chạy thử. Khi xin khoá, dãy báo giám sát một dòng: đỉnh, số lệnh đã chạy thử, số đạt.
+2. **Sau một lượt chấm đạt, mục ngoài hợp đồng lên thẻ trước.** Dãy và giám sát không sửa vật, không sửa bộ đo, không
+   xin lượt chấm mới cho tới khi chủ kho định tuyến từng mục trên thẻ Cổng Bằng chứng. Chỉ mục chủ kho chọn «sửa» mới
+   sinh lượt. Mục chạm mất dữ liệu hay dữ liệu cá nhân đứng đầu thẻ với khuyến nghị «sửa».
+3. **Giám sát không đổi một hạn chế thành việc.** Người chấm đề xuất ghi hạn chế thì đề xuất ấy lên thẻ nguyên văn.
+   Giám sát không bác nó thay chủ kho và không giao việc siết bộ đo sau lượt đạt.
+4. **Chỉ trình lại Cổng Phạm vi khi nghĩa của điều đã duyệt đổi.** Trình lại: hành vi hay phạm vi mới, thu hẹp phạm
+   vi, quyền hay dữ liệu cá nhân đổi, bỏ tiêu chí hay eval, mọi thay đổi làm một phép đo dễ qua hơn. Không trình lại,
+   ghi một dòng vào `decisions.jsonl` và báo chủ kho một dòng: chỉ sửa cách chạy một lệnh mà lệnh vẫn đo đúng điều cũ.
+   Không chắc thuộc đường nào thì hỏi chủ kho một câu.
+
+### Bốn điều vòng phải giải, đọc từ mã và sách 3.10.0
+
+- **Điều 1 ngược một câu của sách vòng.** SKILL của feature-loop, bước cuối S3: «KHÔNG tự chạy evals trong main loop».
+  Câu ấy giữ cho người làm khác người chấm. Lượt chạy thử không chấm và không để lại bằng chứng, nên điều ấy vẫn giữ;
+  nhưng hai tệp của kit phải nói khớp nhau, không để dãy đọc thấy hai lời trái.
+- **Điều 1 thêm giờ máy cho mọi lượt của mọi kho.** Hạt giống 15/12
+  (`2026-12-15-hat-giong-chay-thu-lenh-eval-truoc-luot.md`) đã cân một bước máy tương tự và xếp nó sau «vật của kho
+  tự lo». Ở đây là một điều luật của đợt, không phải bước máy của lượt chấm; vòng phải nói rõ khác biệt ấy.
+- **Điều 4 chạm nghĩa của chữ ký.** Sách vòng viết: bỏ một tiêu chí là sửa hợp đồng rồi duyệt lại; gói có móc chặn
+  quanh bằng chứng. Luật mẫu không được dặn một việc mà móc chặn. Điều này ở kho đã đo bị sửa hai lần trong sáu ngày
+  (16/12, 21/12).
+- **Cả bốn là lời.** Hiến pháp cấm lấy lời dặn làm nghiệm: mỗi điều vào luật mẫu phải khai giới hạn kèm một ngưỡng
+  đang đếm. Số đếm sẵn có: «lượt sau một lượt đạt» đọc được từ `round-tally` của mọi kho (mục 12).
+
+### Sửa một câu đã nói với chủ kho
+
+Lời «cả bốn đều có số trước và sau» là sai. Chỉ điều 1 có (mục 11: lệnh máy đỏ ngay lượt đầu 21 → 4). Điều 2 và 3
+vào luật của đợt hôm nay, chưa có lượt nào sau nó. Điều 4 chỉ có một chuỗi ca (bốn lần trình lại trong hai ngày) và
+không có số sau. Điều 2 và 3 khớp sẵn với thiết kế của kit (khối «Ngoài hợp đồng» của sách vòng), nên rủi ro thấp dù
+chưa có số. Điều 4 là điều ít căn cứ nhất.
