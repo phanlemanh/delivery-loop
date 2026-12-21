@@ -105,6 +105,31 @@ Lỡ gửi không `--chan` mà thật ra đang bị chặn → gửi lại cùng
 phụ, việc mới vẫn lên giám sát như cũ.
 <!-- LUAT-CHAN>>> -->
 
+## Lượt chấm của dãy
+
+<!-- <<<LUAT-LUOT-CHAM -->
+Ba điều dưới là lời dặn: gói chưa có phép kiểm nào giữ chúng. Số để biết chúng có được giữ: số lượt chấm chạy sau một
+lượt đã đạt, đọc từ dòng `round-tally` trong `run-log.jsonl` của hồ sơ. Điều 1 thì luật riêng của đợt bỏ được; điều 2
+và điều 3 thì không — chỉ lời chủ kho đổi được.
+
+1. **Chạy thử trước khi xin khoá `s4`.** Trước `xin s4`, dãy chạy từng eval loại `test` và `script` của hồ sơ, đúng
+   nguyên văn lệnh trong `evals.yaml` (lệnh dạng `config:<khoá>` là lệnh của khoá ấy trong `_acceptance/config.yaml`),
+   lần lượt từng lệnh, trên đúng commit sẽ chấm. Còn lệnh đỏ thì sửa, chạy lại lệnh ấy, chưa xin khoá. Eval loại
+   `ui-check` và `judgment` không chạy thử; eval khai `long_running` không chạy thử trừ khi giám sát bảo. Lệnh bị lời
+   chặn `chan-s4` chặn thì bỏ qua lệnh ấy, không tìm đường khác.
+   <!-- <<<CHAY-THU-KHONG-CHAM -->
+   Chạy thử không phải lượt chấm và không phải bằng chứng: không ghi vào `run-log.jsonl`, không ghi vào `evidence/`,
+   thẻ không trích nó; lượt chấm vẫn do tác tử chấm làm sau khi dãy giữ khoá `s4`.
+   <!-- CHAY-THU-KHONG-CHAM>>> -->
+   Khi xin khoá, dãy báo giám sát một dòng bằng `tin BÁO`: commit, số lệnh đã chạy thử, số đạt.
+2. **Sau một lượt chấm đạt, mục ngoài hợp đồng lên thẻ trước.** Dãy và giám sát không sửa vật, không sửa bộ đo, không
+   xin lượt chấm mới cho tới khi chủ kho định tuyến từng mục trên thẻ Cổng Bằng chứng. Chỉ mục chủ kho trả lời «nâng
+   phạm vi sửa ngay» mới sinh lượt chấm mới; mục «ghi Known limits» và «mở hợp đồng mới» không sinh lượt. Mục chạm mất
+   dữ liệu hay dữ liệu cá nhân thì dãy nêu nó đầu tiên trong lời mời cổng, kèm khuyến nghị «nâng phạm vi sửa ngay».
+3. **Giám sát không đổi một giới hạn thành việc.** Lượt chấm đề xuất «ghi Known limits» cho một mục thì đề xuất ấy lên
+   thẻ nguyên văn. Giám sát không bác nó thay chủ kho và không giao việc siết bộ đo sau một lượt đạt.
+<!-- LUAT-LUOT-CHAM>>> -->
+
 ## Mời người ở cuối lượt
 Kết lượt chờ người bằng chữ thường, không qua nút: lượt có trang thẻ (`card.html`; Cổng Bằng chứng thêm `evidence-page.html`) thì gửi trang ấy bằng công cụ gửi tệp của phiên (`SendUserFile`), phiên không có công cụ ấy thì in đường dẫn trang; dòng lệnh hay dòng trả lời mẫu nằm trong một khối `` ```text ``, chép đúng như thẻ in — ô thẻ để `___` thì giữ `___`, máy không tự điền chữ quyết; hộp «bước kế» của app (`wrap_up`) ở lượt này chỉ mang phần tóm tắt, không câu hỏi và không nút, vì app bỏ nút mở đầu «/» hay «!» hoặc chứa «@», cắt tin của nút ở 300 ký tự, và bỏ nút khuyến nghị thì mất luôn câu hỏi.
 

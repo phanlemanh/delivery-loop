@@ -15,8 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
-import { runWorkflow, lenhGhiBaseline, kichBanTuLenhGhi } from './harness.mjs';
-import { boDoiKichBanNen } from './harness.mjs';
+import { runWorkflow, lenhGhiBaseline, kichBanTuLenhGhi, boPhuThuocDoiChung, boTepChayUi } from './harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CAY = path.resolve(HERE, '..', '..');
@@ -186,7 +185,8 @@ test('EM-2 kho không khai khoá — lời gọi và run-log trùng từng byte 
     if (s.status !== 0) { loi.push(`${h.ten}: s4-args thoát ${s.status} — ${s.stderr}`); continue; }
     const args = { ...s.args, runBaseline: true };
     const moi = await luot(args), cu = await luot(args, { src: SRC_TRUOC });
-    const goi = (r) => r.calls.map(c => `${c.label}\n${boDoiKichBanNen(c.prompt)}`);
+    // Đoạn phụ thuộc của kịch bản đối chứng đổi cho mọi kho ở vòng va-loi-luot-cham-issue-156 — so qua bộ chuẩn hoá.
+    const goi = (r) => r.calls.map(c => `${c.label}\n${boPhuThuocDoiChung(c.prompt)}`);
     const dongS4 = s.stderr.split('\n').filter(l => l.includes(KHOA)).length;
     const dongBc = String(moi.result.report || '').split('\n').filter(l => l.includes(DONG_VANG)).length;
     const sai = [];
@@ -372,7 +372,7 @@ test('EM-7 khoá dev_server.login — args mang đường tuyệt đối, lời 
     else {
       const sai = [];
       if ('devServerLogin' in s.args) sai.push('args mang devServerLogin');
-      const ui = async (src) => (await luot(s.args, { src })).calls.filter(c => c.label.startsWith('ui:')).map(c => c.prompt);
+      const ui = async (src) => (await luot(s.args, { src })).calls.filter(c => c.label.startsWith('ui:')).map(c => boTepChayUi(c.prompt));
       const [pm, pc] = [await ui(), await ui(SRC_TRUOC)];
       if (pm.length !== 1 || JSON.stringify(pm) !== JSON.stringify(pc)) sai.push('lời gọi ui lệch gốc vòng');
       if (sai.length) loi.push(`không khai: ${sai.join(', ')}`);

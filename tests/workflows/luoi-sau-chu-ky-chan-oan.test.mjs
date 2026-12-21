@@ -442,9 +442,8 @@ test('LS-7 co-paths-sai-dang', () => {
   assert.match(fs.readFileSync(path.join(lanh.d, '_acceptance', 'config.yaml'), 'utf8'), /^[ \t]*stale_scope:[ \t]*paths\b/m,
     'ô lành phải là kho bật bộ lọc paths — chỗ cờ có thể bật nhầm');
   assert.equal(dongSaiDang(chayS4(lanh).stderr).length, 0, 'ô lành: lượt chấm mới không được nổi cờ');
-  // Gỡ dấu giờ sinh và đường tới gói (gói trước vòng nằm ở thư mục tạm) — không phải nội dung args — cùng ảnh chụp
-  // evidence/ RỖNG mà hồ sơ luot-cham-khong-xanh-gia (AC-8) thêm vào `cayChup`; ảnh không rỗng thì vẫn lệch.
-  const go = (s, bm) => s.replace(/,\s*"hoSo": \[\]/, '').replace(/"(invokedAt|generated_at)":\s*"[^"]*"/g, '"$1":"-"').split(bm.goi).join('<goi>');
+  // Gỡ dấu giờ sinh và đường tới gói (gói trước vòng nằm ở thư mục tạm) — không phải nội dung args.
+  const go = (s, bm) => s.replace(/"(invokedAt|generated_at)":\s*"[^"]*"/g, '"$1":"-"').split(bm.goi).join('<goi>');
   assert.equal(go(chayS4(lanh).args, MOI), go(chayS4(lanh, TRUOC()).args, TRUOC()), 'ô lành: tệp args phải trùng từng byte với trước vòng');
   console.log(`LS-7 ${dat}/${O.length} ô`);
   assert.equal(dat, O.length, loi.join('\n'));

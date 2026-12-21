@@ -374,6 +374,13 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
 - `docs/plans/2026-12-19-hat-giong-lenh-cho-boc-lai-bi-bao-giang-lai.md` — 19/12, đợt studio của onehub-inventory: lệnh
   chờ bọc trong `bash -c` với bộ lọc nháy kép đã thoát làm chẩn đoán báo dãy U (trước đó L, A) giăng lại dù đang chờ;
   `lenhChoSong` bỏ `\` trước khi so, ca VD-2b. Hình dạng thứ hai của lớp Ngoài-1 (09/12).
+- `docs/plans/2026-12-21-hat-giong-luot-cham-dot-vi-thuoc-va-hang-cho-gop-18d.md` — 21/12, chủ kho gọi tên ở phiên kit:
+  tám khe đo ở hồ sơ 18d của `onehub-inventory` (năm lượt chấm, 55 giờ máy, 7 lượt gọi chủ kho trước Cổng Bằng chứng)
+  và số nền 97 hồ sơ của cùng kho: phán quyết đi cả gói · tệp lệnh chung làm mất quyền dùng lại · lượt chấm không có
+  chạy lại riêng và đỏ sẵn trên nền · trần 3 lượt đếm cả lượt hạ tầng · đạt rồi không giữ được chỗ trong hàng gộp · một
+  eval là cả bộ thử của kho · mỗi hồ sơ tự viết bộ đo · phiên giám sát đổi giới hạn thành việc. Đếm cỡ cùng ngày:
+  chạy lại riêng chỉ chạm 13–21 trên 369 lượt; lớp lớn nhất là «đạt rồi vẫn sửa theo phát hiện rồi chấm lại», 45
+  trên 75 lượt chấm sau một lượt đạt. Chủ kho quyết «lên thẻ trước» (luật 47 của đợt studio); kit không đổi.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.

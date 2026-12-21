@@ -1125,13 +1125,16 @@ const CANH_MO = verdict === 'BLOCKED' && cg.trangThai === 'mo';
 // luật «lượt cuối» với canhGay), nên lượt chấm lại đo trọn thì dòng cũ là sử liệu. Ca BW4 dựng run-log bằng
 // bộ chấm thật rồi đọc bằng thẻ thật — đổi chữ `kind` ở một bên là đỏ.
 const CO_DOI_CHUNG = 'Đối chứng trên code cũ KHÔNG chạy ở lượt chấm này';
+// Làn chạy trọn mà một số lệnh đỏ trên code cũ khi phụ thuộc không giống cây thật (hồ sơ va-loi-luot-cham-issue-156,
+// khoá `khong_so` của dòng sổ): câu riêng — làn ĐÃ chạy, chỉ các lệnh ấy không so được; nói «không chạy» là chữ tự dối.
+const CO_DOI_CHUNG_KHONG_SO = 'Đối chứng trên code cũ chạy trọn nhưng có lệnh không so được';
 const doiChung = (() => {
   const dong = NCG.docDong(read(path.join(dir, 'run-log.jsonl')));
   const tallies = dong.filter(o => o.kind === 'round-tally');
   const cuoi = tallies[tallies.length - 1];
   if (!cuoi || typeof cuoi.round !== 'number') return null;
   const d = [...dong].reverse().find(o => o.kind === 'baseline-khong-do' && o.round === cuoi.round && o.ts === cuoi.ts);
-  return d ? { round: cuoi.round, ly_do: typeof d.ly_do === 'string' ? d.ly_do : '', chua_chay: d.chua_chay === true, so_lenh: Number.isInteger(d.so_lenh) ? d.so_lenh : null } : null;
+  return d ? { round: cuoi.round, ly_do: typeof d.ly_do === 'string' ? d.ly_do : '', chua_chay: d.chua_chay === true, ...(d.khong_so === true ? { khong_so: true } : {}), so_lenh: Number.isInteger(d.so_lenh) ? d.so_lenh : null } : null;
 })();
 const approvable = cg.trangThai !== 'lech' && cg.trangThai !== 'cay-doi' && (verdict === 'PASS' || verdict === 'PENDING-JUDGMENT' || CANH_MO);
 
@@ -1531,7 +1534,8 @@ if (MAY_DI_TIEP) P.push(`<div class="flag finfo">Hồ sơ này máy đã đi ti�
 // Khối ý định (AC-12): nguyên văn Cổng Đáng, trước mọi thứ khác người đọc để quyết.
 if (NEN_G2) P.push(khoiNenHtml(nenG2, false));
 if (yDinh) P.push(`<div class="lab">Ý định (nguyên văn Cổng Đáng)</div><div class="grp gnot">${yDinh.feature ? `<p class="li"><b>${esc(stripMd(yDinh.feature))}</b></p>` : ''}${yDinh.dong.map(l => `<p class="li">${esc(stripMd(l))}</p>`).join('')}${yDinh.cat ? '<p class="li">… xem opportunity.md</p>' : ''}</div>`);
-if (doiChung) P.push(`<div class="flag fwarn">⚠ ${esc(CO_DOI_CHUNG)}${doiChung.so_lenh ? ` (${doiChung.so_lenh} lệnh máy)` : ''} — ${doiChung.chua_chay ? 'lệnh đối chứng chưa chạy dòng nào' : 'làn đối chứng không chạy trọn'}: ${esc(doiChung.ly_do)}. Các eval máy xanh ở lượt này chưa từng được thấy đỏ trên code cũ — chưa biết eval nào thật sự phân biệt được tính năng. Lượt chấm lại sẽ đo lại.</div>`);
+if (doiChung && doiChung.khong_so) P.push(`<div class="flag fwarn">⚠ ${esc(CO_DOI_CHUNG_KHONG_SO)}${doiChung.so_lenh ? ` (${doiChung.so_lenh} lệnh máy)` : ''}: ${esc(doiChung.ly_do)}. Các lệnh ấy không được tính là eval phân biệt được tính năng; các lệnh còn lại so như thường.</div>`);
+else if (doiChung) P.push(`<div class="flag fwarn">⚠ ${esc(CO_DOI_CHUNG)}${doiChung.so_lenh ? ` (${doiChung.so_lenh} lệnh máy)` : ''} — ${doiChung.chua_chay ? 'lệnh đối chứng chưa chạy dòng nào' : 'làn đối chứng không chạy trọn'}: ${esc(doiChung.ly_do)}. Các eval máy xanh ở lượt này chưa từng được thấy đỏ trên code cũ — chưa biết eval nào thật sự phân biệt được tính năng. Lượt chấm lại sẽ đo lại.</div>`);
 // Chỗ mù (AC-5, AC-7): lượt chấm kẹt CHỈ vì bàn đo / hệ thống chết đã thử lại. Verdict và
 // bảng per-eval KHÔNG đổi — thẻ chỉ mở lối ra, mỗi cạnh gãy có tên · ba lối · giá.
 if (CANH_MO) {

@@ -121,33 +121,26 @@ export function kemGhiDung(call, bl) {
   return { ...bl, dauRa: `${dongGhiDung(call.prompt)}\n${bl.dauRa}` };
 }
 
-// ── Đổi có chủ đích của kịch bản đường nền SAU gốc vòng của các ca so-từng-byte ───────────────────────────────────
-// Ca chiều im (EM-2, MP-1) so TRỌN chữ lời gọi tác tử với workflow ở một sha cũ cố định; kịch bản đường nền nằm
-// trong lời gọi, nên một hồ sơ sau đổi kịch bản là mọi ca ấy đỏ dù khoá chúng đo không đổi. Mỗi mục dưới đây là MỘT
-// đổi đã duyệt, kèm hồ sơ của nó; hàm áp cho CẢ HAI phía rồi mới so. Dấu kiểm của kịch bản đổi theo mọi thay đổi ấy
-// nên được thay bằng chữ cố định. Không mục nào ở đây được nuốt thay đổi ngoài đúng chuỗi nó khai.
-const DOI_KICH_BAN_NEN = [
-  // hồ sơ luot-cham-khong-xanh-gia (AC-1/AC-2): node_modules của worktree sao kiểu clone khi máy làm được.
-  [/^sao\(\) \{ T="\$WT\/\$1\.agk-tam";.*\n/m, ''],
-  [/\{ if sao "\$m"; then echo "__BL_NOI ban-sao \$m"; else ln -s "\$R\/\$m" "\$WT\/\$m" && echo "__BL_NOI lien-ket \$m"; fi; \}/g, 'ln -s "$R/$m" "$WT/$m"'],
-];
-export function boDoiKichBanNen(prompt) {
-  let p = String(prompt);
-  for (const [re, thay] of DOI_KICH_BAN_NEN) p = p.replace(re, thay);
-  return p.replace(/\[ "\$C" = '\d+ \d+' \]/g, `[ "$C" = '<dau-kiem>' ]`);
+// Đoạn phụ thuộc của kịch bản đối chứng (hồ sơ va-loi-luot-cham-issue-156): vòng ấy đổi kịch bản cho MỌI kho (sao
+// phụ thuộc thay liên kết — Hỏi-2 lối A), nên các ca của vòng TRƯỚC so lời gọi tác tử «trùng từng byte gốc vòng» so
+// qua bộ này. Nó gỡ ĐÚNG phần vòng ấy đổi — biến TRAN_SAO, dòng hàm sao_mt, thân bước dựng phụ thuộc (giữa
+// `worktree add … 2>&1; then` và vòng `.env`) — và dấu kiểm của lệnh ghi (đổi theo thân kịch bản); mọi byte khác
+// của lời gọi vẫn so. Áp cả hai phía, nên đầu vào không có đoạn ấy đi qua không đổi trừ dấu kiểm.
+export function boPhuThuocDoiChung(prompt) {
+  return String(prompt)
+    .replace(/ TRAN_SAO=\d+;/g, '')
+    .replace(/^sao_mt\(\) \{.*\n/gm, '')
+    .replace(/(2>&1; then ).*?(; for e in \.env \.env\.local;)/g, '$1<PHU-THUOC>$2')
+    .replace(/\[ "\$C" = '\d+ \d+' \]/g, `[ "$C" = '<DAU-KIEM>' ]`);
 }
 
-// Khối DUNG-BANG của acceptance-verify.js: ca CD-7 (co-diem-re-nhanh-doc-vai) so nó từng byte với một gốc vòng cũ. Cùng luật
-// như trên: mỗi mục là MỘT đổi đã duyệt, thay đúng một chuỗi về chữ cũ; mọi khác biệt khác vẫn làm ca đỏ.
-const DOI_DUNG_BANG = [
-  // hồ sơ luot-cham-khong-xanh-gia (AC-6): mục trong hợp đồng mang sang vào nhóm «trong hợp đồng» của bảng.
-  ['[...triaged, ...carriedTrongMoi].filter(loc)', 'triaged.filter(loc)'],
-  ['if (carriedNgoai.length)', 'if (carriedFindings.length)'],
-  ['so: carriedNgoai.length', 'so: carriedFindings.length'],
-  ['...carriedNgoai.map(', '...carriedFindings.map('],
-];
-export function boDoiDungBang(khoi) {
-  return DOI_DUNG_BANG.reduce((k, [moi, cu]) => k.replace(moi, () => cu), String(khoi));
+// Tệp chạy của người chấm giao diện (hồ sơ va-loi-luot-cham-issue-156, L4b): vòng ấy đổi lời giao vai ui cho MỌI kho —
+// lệnh dựng chỗ tạm thêm chỗ tạm cho tệp chạy và tệp mốc của lượt, và thêm một dòng «TEP CHAY …». Bộ này gỡ ĐÚNG hai đoạn
+// ấy để ca của vòng TRƯỚC so lời gọi ui «trùng từng byte gốc vòng» được; mọi byte khác vẫn so. Áp cả hai phía.
+export function boTepChayUi(prompt) {
+  return String(prompt)
+    .replace(/^- TEP CHAY cua ban .*\n/gm, '')
+    .replace(/mkdir -p "([^"]+)" "\1-chay" && \{ \[ -e "\1\.bat-dau" \] \|\| : > "\1\.bat-dau"; \} && /g, 'mkdir -p "$1" && ');
 }
 
 // ── tiny assertion kit (same output style as the other suites) ──────────────

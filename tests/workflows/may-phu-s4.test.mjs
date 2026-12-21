@@ -12,8 +12,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runWorkflow } from './harness.mjs';
-import { boDoiKichBanNen } from './harness.mjs';
+import { runWorkflow, boPhuThuocDoiChung } from './harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CAY = path.resolve(HERE, '..', '..');
@@ -87,7 +86,8 @@ const argsGoc = () => {
 
 test('MP-1 vắng mayPhuS4 (và mayPhuS4 sai khuôn): lời gọi tác tử và run-log trùng từng byte gốc vòng', async () => {
   const args = argsGoc();
-  const goi = (r) => r.calls.map(c => `${c.label}\n${boDoiKichBanNen(c.prompt)}`);
+  // Đoạn phụ thuộc của kịch bản đối chứng đổi cho mọi kho ở vòng va-loi-luot-cham-issue-156 — so qua bộ chuẩn hoá.
+  const goi = (r) => r.calls.map(c => `${c.label}\n${boPhuThuocDoiChung(c.prompt)}`);
   const cu = await luot(args, { src: SRC_TRUOC });
   const MA_TRAN = [
     { ten: 'vắng', a: args },

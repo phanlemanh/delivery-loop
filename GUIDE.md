@@ -477,8 +477,6 @@ Cả ba đều tuỳ chọn. Kho không khai gì thì args và lượt chấm gi
   — trừ ĐÚNG hai tệp lượt chấm tự ghi (`run-log.jsonl`, `evidence-report.md` của hồ sơ đang chấm), tệp hồ sơ khác vẫn tính;
   (5) `_acceptance/config.yaml` không đổi; (6) cây không có thay đổi chưa commit (trừ hai tệp ấy). Thiếu điều kiện nào thì
   khoá chạy lại và `s4-args` in `<khoá> không mang sang — <lý do>`. Chuỗi nhiều lượt luôn trỏ lượt nơi bộ test thật sự chạy.
-  Lần thử lại CÙNG lượt sau lần bị chặn vì hạ tầng không cần `--carry-anchor` và lấy chính lần bị chặn làm «lượt trước»;
-  tệp đổi khi ấy tính từ commit nơi bộ test thật sự chạy (hồ sơ luot-cham-khong-xanh-gia).
   Giới hạn: glob thiếu một tệp mà bộ test thật sự đọc thì lượt mang xanh cũ sang — lưới là CI chạy trọn bộ test trên PR.
   Kho kit khai `**` cho mọi khoá (chỉ lượt mà lần sửa duy nhất là hai tệp lượt chấm tự ghi mới mang sang).
 - **`feature_loop.suites_after_evals: true`** — chuỗi lệnh bộ test chỉ mở sau khi nhánh lệnh eval xong; một lệnh eval đỏ

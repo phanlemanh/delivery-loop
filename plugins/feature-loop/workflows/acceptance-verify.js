@@ -399,9 +399,7 @@ function dungMucCarry(c) {
   return khuon.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(v, k) ? v[k] : m))
 }
 function chenMucCarry(text, carried) {
-  // Mục trong hợp đồng mang sang từ lần bị chặn (`inContract: true`, hồ sơ luot-cham-khong-xanh-gia AC-6) thuộc khối
-  // «Trong hợp đồng» do dungMucTrongHopDong dựng — không chèn vào khối ngoài hợp đồng.
-  const ds = (Array.isArray(carried) ? carried : []).filter(c => c && typeof c.title === 'string' && typeof c.file === 'string' && c.inContract !== true)
+  const ds = (Array.isArray(carried) ? carried : []).filter(c => c && typeof c.title === 'string' && typeof c.file === 'string')
   if (!ds.length) return text
   const dong = String(text || '').split('\n')
   let dau = dong.findIndex(l => HEAD_NGOAI_RE.test(l))
@@ -546,6 +544,21 @@ function chenDongCoVangMoiTruong(report, bat) {
   const tieuDe = dong.findIndex((l, i) => i >= batDau && /^# /.test(l))
   const cho = tieuDe >= 0 ? tieuDe + 1 : batDau
   dong.splice(cho, 0, '', DONG_CO_VANG_MOI_TRUONG)
+  return dong.join('\n')
+}
+// Dòng máy chèn khi lệnh chép khung gọi tên tệp lạ dưới evidence/ (L4b, hồ sơ va-loi-luot-cham-issue-156). Cùng chỗ và
+// cùng luật với dòng cờ vàng môi trường: ĐÚNG một dòng (mọi tệp nối bằng dấu phẩy), dòng cùng dạng tác tử tự viết bị gỡ
+// trước; mảng rỗng → báo cáo không đổi byte nào.
+const DONG_TEP_LA = 'tác tử chấm giao diện để tệp lạ trong hồ sơ: {tep} — dọn trước khi commit hồ sơ'
+const DONG_TEP_LA_RE = /^tác tử chấm giao diện để tệp lạ trong hồ sơ: .* — dọn trước khi commit hồ sơ\s*$/
+function chenDongTepLa(report, teps) {
+  if (!report || !Array.isArray(teps) || !teps.length) return report
+  const dong = String(report).split('\n').filter(l => !DONG_TEP_LA_RE.test(l))
+  let batDau = 0
+  if (dong[0] === '---') { const het = dong.indexOf('---', 1); if (het > 0) batDau = het + 1 }
+  const tieuDe = dong.findIndex((l, i) => i >= batDau && /^# /.test(l))
+  const cho = tieuDe >= 0 ? tieuDe + 1 : batDau
+  dong.splice(cho, 0, '', DONG_TEP_LA.replace('{tep}', teps.join(', ')))
   return dong.join('\n')
 }
 function dungMucTrongHopDong(findings, items) {
@@ -1201,20 +1214,28 @@ const BL_KHOI = (i, cmd) => {
     : ''
   return `KQ=; ${kiemTep}CON=$((HAN - $(date +%s))); if [ -n "$KQ" ]; then echo "${DAU_BL} ${i} $KQ"; elif [ "$CON" -le 0 ]; then echo "${DAU_BL} ${i} het-tran-tong"; else L="$D/${i}.log"; : > "$L.qua-tran"; HL=$TRAN_LENH; [ "$CON" -lt "$HL" ] && HL=$CON; ( ${CD_GUARD('"$WT"')} && ${ENV_TRONG}${cmd}\n) > "$L" 2>&1 < /dev/null & P=$!; ( sleep "$HL"; echo 1 > "$L.qua-tran"; dung "$P" ) > /dev/null 2>&1 < /dev/null & G=$!; wait "$P"; rc=$?; P=; kill "$G" $(pgrep -P "$G") 2>/dev/null; wait "$G" 2>/dev/null; if [ -s "$L.qua-tran" ]; then echo "${DAU_BL} ${i} qua-tran $HL"; else echo "${DAU_BL} ${i} xong $rc"; fi; fi`
 }
+// PHỤ THUỘC (hồ sơ va-loi-luot-cham-issue-156, L1a). Bản trước nối mọi `node_modules` của cây đang kiểm vào worktree
+// đối chứng bằng `ln -s` và nuốt lỗi của `ln`: trình đóng gói không theo liên kết ra ngoài gốc (Turbopack, một kho tiêu
+// thụ 20/12) dừng ngay, lệnh đỏ, và bộ đọc gọi đó là «eval phân biệt». Nay mỗi `node_modules` thử theo thứ tự:
+// (1) `cp -R --reflink=always` — GNU: chép-khi-ghi hoặc lỗi ngay; BSD: cờ lạ, lỗi ngay; (2) CHỈ khi `uname -s` là
+// Darwin và nguồn cùng ổ đĩa với worktree (`stat -f %d`): `cp -cR` — trên GNU `-c` là cờ khác (sao thường 2,7 GB
+// mỗi lượt), nên ngoài Darwin không bao giờ gọi; (3) `ln -s` như trước. Bước sao có trần RIÊNG cho cả lượt
+// (BL_TRAN_SAO_GIAY), tính TRONG trần tổng — thời gian tường tối đa của làn không đổi; mỗi lần `cp` chạy nền có canh
+// trần theo đúng khuôn của BL_KHOI. Sao hỏng hay quá trần thì bản dở đổi tên sang `.agk-mt-hong.<k>` trong chính
+// worktree (không `rm` — xem trên; bước dọn sẵn có xoá cả worktree), để đường `node_modules` trống cho liên kết.
+// Mỗi thư mục in MỘT dòng dấu `__BL_MT <sao|lien-ket|vang> <đường>` — `vang` khi cả sao lẫn nối đều hỏng. Bên đọc:
+// docBaseline. Số đo 21/12 (APFS): 61 223 tệp · 1,0 GB → 11 giây; 155 142 tệp · 2,7 GB → 32 giây, không thêm đĩa.
+const BL_TRAN_SAO_GIAY = 60
+const BL_SAO_MT = `sao_mt() { CON=$((MT_HAN - $(date +%s))); [ "$CON" -gt 0 ] || return 1; if [ "$1" = clone ]; then ( cp -cR "$R/$2" "$WT/$2" ) > /dev/null 2>&1 < /dev/null & P=$!; else ( cp -R --reflink=always "$R/$2" "$WT/$2" ) > /dev/null 2>&1 < /dev/null & P=$!; fi; ( sleep "$CON"; dung "$P" ) > /dev/null 2>&1 < /dev/null & G=$!; wait "$P"; rc=$?; P=; kill "$G" $(pgrep -P "$G") 2>/dev/null; wait "$G" 2>/dev/null; G=; if [ "$rc" -ne 0 ] && { [ -e "$WT/$2" ] || [ -L "$WT/$2" ]; }; then k=$((k + 1)); mv "$WT/$2" "$WT/.agk-mt-hong.$k" > /dev/null 2>&1; fi; return "$rc"; }`
+const BL_PHU_THUOC = `MT_HAN=$(( $(date +%s) + TRAN_SAO )); [ "$MT_HAN" -gt "$HAN" ] && MT_HAN=$HAN; k=0; DV=; [ "$(uname -s 2>/dev/null)" = Darwin ] && DV=$(stat -f %d "$WT" 2>/dev/null); for m in $(cd "$R" && find . -maxdepth 3 -path ./.git -prune -o -type d -name node_modules -prune -print 2>/dev/null); do m=\${m#./}; [ -e "$WT/$m" ] && continue; [ -d "$(dirname "$WT/$m")" ] || continue; if sao_mt reflink "$m" || { [ -n "$DV" ] && [ "$(stat -f %d "$R/$m" 2>/dev/null)" = "$DV" ] && sao_mt clone "$m"; }; then echo "${DAU_BL}_MT sao $m"; elif [ ! -e "$WT/$m" ] && [ ! -L "$WT/$m" ] && ln -s "$R/$m" "$WT/$m" 2>/dev/null; then echo "${DAU_BL}_MT lien-ket $m"; else echo "${DAU_BL}_MT vang $m"; fi; done`
 const LENH_BASELINE = (cmds) => [
-  `R=${sq(args.repoRoot)}; B=${sq(args.diffBase)}; D=${sq(BL_DIR)}; TRAN_LENH=${BL_TRAN_LENH_GIAY}; TRAN_TONG=${BL_TRAN_TONG_GIAY}; ${DUNG_CAY}`,
+  `R=${sq(args.repoRoot)}; B=${sq(args.diffBase)}; D=${sq(BL_DIR)}; TRAN_LENH=${BL_TRAN_LENH_GIAY}; TRAN_TONG=${BL_TRAN_TONG_GIAY}; TRAN_SAO=${BL_TRAN_SAO_GIAY}; ${DUNG_CAY}`,
   `HAN=$(( $(date +%s) + TRAN_TONG )); mkdir -p "$D"; [ -f "$R/.acceptance-runs/.gitignore" ] || printf '*\\n' > "$R/.acceptance-runs/.gitignore"; echo "${DAU_BL}_BAT_DAU ${cmds.length}"`,
   `for e in $(git -C "$R" worktree list --porcelain | awk '/^worktree /{if (w != "") print w "|" p; w = ""; p = ""; x = substr($0, 10); if (x ~ /\\/agk-baseline[^\\/]*$/) w = x} /^locked agk-baseline pid /{p = $4} END{if (w != "") print w "|" p}'); do w=\${e%|*}; P0=\${e##*|}; if [ -n "$P0" ] && kill -0 "$P0" 2>/dev/null; then :; else git -C "$R" worktree remove --force --force "$w" > /dev/null 2>&1; echo "${DAU_BL}_DON $w"; fi; done; git -C "$R" worktree prune > /dev/null 2>&1`,
   `P=; G=; WT=$(mktemp -d "\${TMPDIR:-/tmp}/agk-baseline.XXXXXX")`,
   `don() { if [ -n "$P" ]; then dung "$P"; fi; if [ -n "$G" ]; then kill "$G" 2>/dev/null; fi; if [ -n "$WT" ]; then git -C "$R" worktree remove --force --force "$WT" > /dev/null 2>&1; git -C "$R" worktree prune > /dev/null 2>&1; WT=; fi; }; trap don EXIT; trap 'don; exit 129' HUP; trap 'don; exit 130' INT; trap 'don; exit 143' TERM`,
-  // node_modules của worktree (hồ sơ luot-cham-khong-xanh-gia, AC-1/AC-2): sao kiểu clone khi máy làm được, không thì nối
-  // liên kết như trước. Công cụ không theo liên kết (Turbopack…) đỏ trên liên kết dù code cũ đúng — dấu `${DAU_BL}_NOI`
-  // cho bộ đọc biết lệnh đỏ chạy trên liên kết để đọc thành «không so được». Phép dò ĐI TRƯỚC lệnh sao: macOS `cp -c`
-  // không clone được thì lặng lẽ sao đầy đủ (đo 20/12), nên chỉ gọi nó khi nguồn và đích cùng thiết bị; hệ khác dùng
-  // `--reflink=always`, thoát khác 0 khi không clone được. Sao vào tên tạm rồi `mv` — sao hỏng thì `$WT/$m` chưa có, liên
-  // kết thay vào; tên tạm dở đi theo worktree khi gỡ (không `rm`).
-  `sao() { T="$WT/$1.agk-tam"; if [ "$(uname)" = Darwin ]; then S1=$(stat -f %d "$R/$1" 2>/dev/null); S2=$(stat -f %d "$(dirname "$WT/$1")" 2>/dev/null); [ -n "$S1" ] && [ "$S1" = "$S2" ] && cp -cR "$R/$1" "$T" 2>/dev/null && mv "$T" "$WT/$1"; else cp -R --reflink=always "$R/$1" "$T" 2>/dev/null && mv "$T" "$WT/$1"; fi; }`,
-  `if git -C "$R" worktree add --detach --lock --reason "agk-baseline pid $$" "$WT" "$B" > "$D/worktree.log" 2>&1; then for m in $(cd "$R" && find . -maxdepth 3 -path ./.git -prune -o -type d -name node_modules -prune -print 2>/dev/null); do m=\${m#./}; [ -e "$WT/$m" ] || { [ -d "$(dirname "$WT/$m")" ] && { if sao "$m"; then echo "${DAU_BL}_NOI ban-sao $m"; else ln -s "$R/$m" "$WT/$m" && echo "${DAU_BL}_NOI lien-ket $m"; fi; }; }; done; for e in .env .env.local; do [ -e "$R/$e" ] && [ ! -e "$WT/$e" ] && ln -s "$R/$e" "$WT/$e"; done`,
+  BL_SAO_MT,
+  `if git -C "$R" worktree add --detach --lock --reason "agk-baseline pid $$" "$WT" "$B" > "$D/worktree.log" 2>&1; then ${BL_PHU_THUOC}; for e in .env .env.local; do [ -e "$R/$e" ] && [ ! -e "$WT/$e" ] && ln -s "$R/$e" "$WT/$e"; done`,
   ...cmds.map((c, k) => BL_KHOI(k + 1, c)),
   `else echo "${DAU_BL}_HA_TANG worktree-add"; fi; don; echo "${DAU_BL}_XONG"`,
 ].join('\n')
@@ -1261,7 +1282,8 @@ const LENH_GHI_BASELINE = (cmds) => {
     `C=$(cksum < ${sq(BL_TEP)} 2>&1 | tr -s ' \\t' ' '); if [ "$C" = ${sq(blCksum(kb + '\n'))} ]; then echo "${DAU_BL}_GHI dung $C"; else mv -f ${sq(BL_TEP)} ${sq(BL_TEP + '.sai')} 2>/dev/null; echo "${DAU_BL}_GHI sai $C"; fi`,
   ].join('\n')
 }
-// Bộ đọc dấu — MỘT nguồn với bên viết (DAU_BL). Trả { du, batDau, haTang, ghiSai, ghiDung, theoCmd: Map(cmd → kết quả) }.
+// Bộ đọc dấu — MỘT nguồn với bên viết (DAU_BL). Trả { du, batDau, haTang, ghiSai, ghiDung, theoCmd: Map(cmd → kết quả), mt,
+// mtDong } — hai khoá cuối là dấu phụ thuộc `__BL_MT` (xem dưới).
 // `du` = có `__BL_XONG` và không `__BL_HA_TANG`; lệnh vắng dòng dấu → cannotRun có tên. `ghiSai`/`ghiDung` = chữ sau
 // `__BL_GHI sai`/`__BL_GHI dung` (dấu kiểm tệp vừa ghi), `null` khi không có dòng ấy — bên dùng so `ghiDung` với số kit
 // tính và mặc định KHÔNG tin: tác tử bỏ hay viết lại dòng so dấu kiểm thì không có dòng đúng số (gap-probe F1).
@@ -1276,10 +1298,6 @@ function docBaseline(dauRa, cmds) {
   // Không có dòng bắt đầu = kịch bản CHƯA chạy dòng nào (công cụ từ chối lời gọi, tệp không ghi được) —
   // khác với chạy dở. Đọc từ dấu, không từ chữ tác tử hay chữ công cụ (đổi theo bản Claude Code).
   const batDau = new RegExp(`^${DAU_BL}_BAT_DAU \\d+$`, 'm').test(s)
-  // `noi`: mỗi node_modules của worktree dựng bằng bản sao hay liên kết (dòng `${DAU_BL}_NOI`). Kịch bản đời trước
-  // không in dòng này → Map rỗng, bộ đọc như cũ.
-  const noi = new Map()
-  for (const mN of s.matchAll(new RegExp(`^${DAU_BL}_NOI (ban-sao|lien-ket) (.+)$`, 'gm'))) noi.set(mN[2].trim(), mN[1])
   const theoCmd = new Map()
   const re = new RegExp(`^${DAU_BL} (\\d+) (xong|qua-tran|het-tran-tong|bo-qua)(?: (.*))?$`, 'gm')
   let m
@@ -1292,7 +1310,21 @@ function docBaseline(dauRa, cmds) {
     else if (kq === 'het-tran-tong') theoCmd.set(cmd, { cmd, cannotRun: true, tran: true, reason: `het tran tong ${BL_TRAN_TONG_GIAY} giay cua lane baseline truoc khi toi lenh nay — khong chay` })
     else if (kq === 'bo-qua') theoCmd.set(cmd, { cmd, cannotRun: true, boQua: true, reason: `bo qua baseline: tep ${du3} co o cay dang kiem nhung chua co o merge-base ${args.diffBase} — eval moi, chay tren code cu khong phan biet gi` })
   }
-  return { du, batDau, haTang, ghiSai, ghiDung, theoCmd, noi }
+  // Dấu phụ thuộc (L1b): `mt` = dấu XẤU NHẤT của cả lượt — bộ đọc không đoán lệnh nào dùng thư mục nào; `null` khi
+  // không có dòng `__BL_MT` nào (kịch bản bản trước, hoặc kho không có node_modules) → đọc như trước vòng.
+  const mtDong = []
+  const reMt = new RegExp(`^${DAU_BL}_MT (sao|lien-ket|vang) (.+)$`, 'gm')
+  while ((m = reMt.exec(s))) mtDong.push({ dau: m[1], duong: m[2].trim() })
+  const mt = mtDong.reduce((x, d) => (x === null || BL_MT_HANG.indexOf(d.dau) > BL_MT_HANG.indexOf(x)) ? d.dau : x, null)
+  return { du, batDau, haTang, ghiSai, ghiDung, theoCmd, mt, mtDong }
+}
+// Thứ tự xấu dần của dấu phụ thuộc, và lý do «không so được» khi lệnh thoát khác kỳ vọng trên phụ thuộc không phải
+// bản sao (Hỏi-1, lối A — chủ kho chọn ở Cổng Phạm vi): kit không khai «eval phân biệt» trên môi trường nó biết là
+// khác cây thật. Phụ thuộc là bản sao thì đỏ vẫn là đỏ; xanh luôn là xanh.
+const BL_MT_HANG = ['sao', 'lien-ket', 'vang']
+const BL_MT_KHONG_SO = {
+  'lien-ket': 'lệnh đỏ trên code cũ khi phụ thuộc của lượt đối chứng nối liên kết — không so được',
+  vang: 'lệnh đỏ trên code cũ khi phụ thuộc của lượt đối chứng không dựng được — không so được',
 }
 // BASELINE-LENH>>>
 
@@ -1508,7 +1540,12 @@ const EVD = `${args.repoRoot}/_acceptance/${args.slug}/evidence`
 // Khung đi vào chỗ tạm của lượt dưới `.acceptance-runs/` (tự bỏ khỏi git như s4-lenh-dai); máy chép sang EVD SAU khi
 // lệnh máy cuối cùng xong — xem khối «Chép khung ui sang hồ sơ».
 const UI_TAM = `${args.repoRoot}/.acceptance-runs/${args.slug}/s4-ui/${NHAN_LUOT}` // <<<UI-ANH-TAM-KIM>>>
-const UI_TAM_TAO = `mkdir -p "${UI_TAM}" && { [ -f "${args.repoRoot}/.acceptance-runs/.gitignore" ] || printf '*\\n' > "${args.repoRoot}/.acceptance-runs/.gitignore"; }`
+// L4b (hồ sơ va-loi-luot-cham-issue-156): tệp CHẠY của người chấm (kịch bản, cấu hình, tệp spec) đi vào một chỗ tạm anh em
+// của UI_TAM — không phải UI_TAM, vì mọi thứ trong UI_TAM được chép sang hồ sơ như khung. Tệp mốc `${UI_TAM}.bat-dau` ghi
+// MỘT lần (lần dựng đầu của lượt): lệnh chép khung chỉ gọi tên tệp lạ ghi SAU mốc — tệp có từ lượt trước không bị nêu.
+const UI_TAM_CHAY = `${UI_TAM}-chay`
+const UI_MOC = `${UI_TAM}.bat-dau`
+const UI_TAM_TAO = `mkdir -p "${UI_TAM}" "${UI_TAM_CHAY}" && { [ -e "${UI_MOC}" ] || : > "${UI_MOC}"; } && { [ -f "${args.repoRoot}/.acceptance-runs/.gitignore" ] || printf '*\\n' > "${args.repoRoot}/.acceptance-runs/.gitignore"; }`
 // ui-check (#477 lỗi 5): người chấm biết URL bản dev đã giải, vắng thì nói thẳng — không để nó đoán cổng.
 const DEV_SERVER_DONG = typeof args.devServerUrl === 'string' && args.devServerUrl.trim()
   ? `Dev server (config:dev_server.url da giai): ${args.devServerUrl.trim()} — dung URL nay cho moi buoc mo trang.\n`
@@ -1673,6 +1710,7 @@ const [machineRaw, uiRaw, judgeRaw, reviewRaw] = await parallel([
       `- Tu quan dev server: start NEN (background) neu steps yeu cau, doi ready (poll HTTP toi 90s); TAT server truoc khi tra ket qua (chi tat server minh start — port dang co server san thi dung chung va KHONG tat).\n` +
       `- Assertion phai MAY-KIEM-DUOC: HTTP status + marker trong HTML/DOM (trang SSR thi curl + grep du). Ghi tung assertion + ket qua vao outputTail.\n` +
       `- Evidence file: TRUOC khi luu, chay nguyen van \`${UI_TAM_TAO}\`. MOI file evidence (frame, html, network) luu vao thu muc tam ${UI_TAM} — TUYET DOI KHONG ghi vao ${EVD}/, khong ghi, khong mkdir gi duoi ${args.repoRoot}/_acceptance/ (lenh may cua kho dang chay song song va co the canh thu muc do; may tu chep moi file tu thu muc tam sang ${EVD}/ sau khi moi lenh may xong). LUU FRAME RA FILE: neu config.yaml co "capture.ui" (lenh <cmd> <url> <out.png>, vd npm run ui:capture) thi DUNG no de luu moi frame — preview_screenshot tra anh INLINE, khong luu file duoc. NHIEU FRAME: luu 1 anh o MOI buoc co screenshot trong steps → ${UI_TAM}/${e.id}-step1.png, ${UI_TAM}/${e.id}-step2.png... (de trang bang chung phat slideshow nhu flow). Tra frame DAU vao screenshotPath — Khai screenshotPath bang duong TUYET DOI da luu; liet ke moi frame da luu vao outputTail. KHONG co capture.ui/tool chup → luu HTML da assert (duoi .html) vao screenshotPath va GHI RO fallback trong outputTail.\n` +
+      `- TEP CHAY cua ban (kich ban, cau hinh, tep spec — vd *.spec.ts, playwright.config.*, script chup) dat trong ${UI_TAM_CHAY} (cho tam cua luot, lenh tren da tao) — TUYET DOI KHONG dat duoi ${args.repoRoot}/_acceptance/, ke ca ${EVD}/: may soat moi tep chua theo doi moi xuat hien duoi ${EVD}/ va goi ten no trong bao cao.\n` +
       `- observed (BAT BUOC khi co frame): MO TUNG file frame vua luu bang Read (anh doc truc tiep; .html doc noi dung file) roi VIET field observed = thay gi CU THE trong tung frame, doi chieu Expected. KHONG viet observed tu tri nho lenh/steps — phai doc file that. Neu noi dung frame MAU THUAN Expected → assertion do FAIL: exitCode phai khac 0 du lenh exit 0.\n` +
       `- NETWORK TRUTH (mo rong rail observed tu pixels sang wire): NEU driver la browser tool co duong doc network (read_network_requests / read_console_messages hoac tuong duong) — SAU khi chay xong steps: doc failed requests + console errors, dump tho vao ${UI_TAM}/${e.id}-network.txt. Luat scoping: FAIL-eligible = fetch/XHR toi origin cua config dev_server.url HOAC prefix trong dev_server.api_base (co the la LIST); third-party (analytics/CDN/tracker) KHONG BAO GIO fail; static asset (.map/favicon/anh/font) ke ca app-origin → chi note. Trong tap FAIL-eligible: connection-error/timeout/status tu 500 tro len → eval FAIL: exitCode phai khac 0 KE CA khi frame dep; loi 4xx → FAIL TRU KHI expected cua eval khai dung status do. Dien field networkObserved bang VOCAB CHU (cam so status/exit): "clean" = CO thay traffic app-scope va tat ca OK — khong thay request app nao thi PHAI ghi "no-app-traffic" (cam ghi clean khi khong co traffic); "third-party-only" = chi third-party fail; "app-fail" = co request FAIL-eligible fail; "unscoped" = config chua khai dev_server.url/api_base; "unscoped-partial" = thay XHR toi origin la ngoai scope da khai (note-only); driver khong doc duoc network (curl+grep, capture-only) → "n-a (driver)"; tool doc network tu loi → "n-a (tool-error: <ly do ngan>)" kem chi tiet trong outputTail. Cac gia tri n-a/unscoped/no-app-traffic KHONG lam eval fail.\n` +
       `- exitCode=0 CHI khi MOI assertion pass. KHONG sua code. Khong the chay (port ban khong xu ly duoc, thieu env...) → cannotRun=true + reason cu the.\n` +
@@ -1722,9 +1760,17 @@ const tenTrongTam = r => [...JSON.stringify(r).matchAll(new RegExp(`${escRe(UI_T
 const nhanDuoi = (r, dong) => ({ ...r, outputTail: `${String(r.outputTail || '').replace(/\s+$/, '')}\n⚠ ${dong}` })
 const NHAN_CHUA_VAO = `khung chua vao evidence/ cua ho so — con o cho tam ${UI_TAM}`
 const NHAN_GHI_THANG = `nguoi cham ui ghi thang vao evidence/ cua ho so trong luc lenh may co the con chay (de bai: cho tam ${UI_TAM})`
+// L4b (hồ sơ va-loi-luot-cham-issue-156): cùng lệnh chép soát tệp CHƯA THEO DÕI dưới evidence/ của hồ sơ, ghi sau tệp mốc
+// của lượt, không có cùng đường trong chỗ tạm (khung vừa chép) → dòng `__ANH_LA <đường tương đối gốc kho>`. Không chặn,
+// không dời tệp: nhãn tự xưng trên kết quả ui, một dòng log, một dòng MÁY chèn vào báo cáo (chenDongTepLa).
+const DAU_LA = '__ANH_LA'
+const EVD_REL = `_acceptance/${args.slug}/evidence`
+const SOAT_TEP_LA = `M="${UI_MOC}"; [ -f "$M" ] && git -C "${args.repoRoot}" ls-files --others --exclude-standard -z -- "${EVD_REL}" 2>/dev/null | while IFS= read -r -d '' t; do [ -e "$S/\${t#${EVD_REL}/}" ] || { [ "${args.repoRoot}/$t" -nt "$M" ] && echo "${DAU_LA} $t"; }; done`
+const NHAN_TEP_LA = 'tac tu cham ui de tep chay trong ho so: {tep}'
+let uiTepLa = []
 let uiRa = uiRaw || []
 if (uiRa.some(r => r && tenTrongTam(r).length)) { // <<<UI-CHEP-SAU-MAY-KIM>>>
-  const lenhChep = `S="${UI_TAM}"; D="${EVD}"; mkdir -p "$D" && cp -Rp "$S"/. "$D"/; for f in "$S"/*; do [ -f "$f" ] && cmp -s "$f" "$D/\${f##*/}" && echo "${DAU_CHEP} \${f##*/}"; done; true`
+  const lenhChep = `S="${UI_TAM}"; D="${EVD}"; mkdir -p "$D" && cp -Rp "$S"/. "$D"/; for f in "$S"/*; do [ -f "$f" ] && cmp -s "$f" "$D/\${f##*/}" && echo "${DAU_CHEP} \${f##*/}"; done; ${SOAT_TEP_LA}; true`
   const chep = await agentT(
     `Chay DUNG MOT lan goi Bash voi lenh giua hai dong dau duoi day, chep NGUYEN VAN tung byte (KHONG tach, KHONG sua, KHONG them lenh khac); hai dong dau KHONG thuoc lenh.\n<<<AGK-CHEP-ANH\n${lenhChep}\nAGK-CHEP-ANH>>>\nTra ve dauRa = NGUYEN VAN ket qua cua lan goi do (ke ca rong). Cong cu tu choi/bao loi → dauRa = nguyen van chu cong cu tra va DUNG: KHONG thu cach khac. KHONG doc, KHONG sua tep nao khac.`,
     { label: 'chep-anh:ui', phase: 'Machine', schema: CHEP_ANH_SCHEMA, ...vaiOpt('machine') }
@@ -1742,6 +1788,12 @@ if (uiRa.some(r => r && tenTrongTam(r).length)) { // <<<UI-CHEP-SAU-MAY-KIM>>>
   log(giu
     ? `Chep khung ui: ${giu} ket qua GIU duong cho tam ${UI_TAM} — khung chua chep khop sang evidence/ (tac tu chep ${chep ? 'tra thieu dong ' + DAU_CHEP : 'chet'})`
     : `Chep khung ui: ${daChep.size} tep tu cho tam sang evidence/ sau khi moi lenh may xong`)
+  uiTepLa = [...new Set([...String((chep && chep.dauRa) || '').matchAll(new RegExp(`^${DAU_LA} (.+?)\\s*$`, 'gm'))].map(m => m[1]))]
+  if (uiTepLa.length) {
+    const nhan = NHAN_TEP_LA.replace('{tep}', uiTepLa.join(', '))
+    uiRa = uiRa.map(r => (r ? nhanDuoi(r, nhan) : r))
+    log(`Chep khung ui: ${uiTepLa.length} tep chay la trong ho so (chua theo doi, ghi trong luot): ${uiTepLa.join(', ')}`)
+  }
 } else {
   let ghiThang = 0
   uiRa = uiRa.map(r => (r && JSON.stringify(r).includes(`${EVD}/`)) ? (ghiThang += 1, nhanDuoi(r, NHAN_GHI_THANG)) : r)
@@ -1949,11 +2001,6 @@ if (boNgoaiVat.length) log(`Vung vat: bo ${boNgoaiVat.length} finding ngoai vat 
 const carriedFindings = (Array.isArray(args.carriedFindings) ? args.carriedFindings : [])
   .filter(c => c && typeof c.file === 'string' && typeof c.title === 'string')
 const carriedKeys = new Set(carriedFindings.map(c => `${relPath(c.file)} :: ${c.title}`))
-// Hồ sơ luot-cham-khong-xanh-gia (AC-6, AC-11): lần thử lại cùng lượt mang cả mục TRONG hợp đồng của lần bị chặn
-// (s4-args chỉ đặt `inContract: true` ở đường ấy). Chúng vào khối «Trong hợp đồng» và kéo phán quyết như mục tươi (nặng → REJECT, vừa/thấp → PENDING-JUDGMENT);
-// mục ngoài hợp đồng mang sang đi đường cũ.
-const carriedTrong = carriedFindings.filter(c => c.inContract === true)
-const carriedNgoai = carriedFindings.filter(c => c.inContract !== true)
 const rawFindingsFresh = rawFindings.filter(f => !carriedKeys.has(distinctKey(f)))
 if (carriedFindings.length) log(`Carry finding ngoai hop dong: ${carriedFindings.length} muc tu round truoc — khong triage/refute lai`)
 const reviewIncomplete = reviewResults.filter(r => r.dead).map(r => r.key)
@@ -2166,7 +2213,7 @@ for (const f of triaged) runLogLines.push(findingLine(f))
 // «(r1)» biến mất khỏi bản findings. Lượt chấm 1 của hồ sơ này bắt (hai lane).
 for (const c of carriedFindings) runLogLines.push(findingLine(
   { file: c.file, title: c.title, severity: c.severity, source: 'carried',
-    inContract: c.inContract === true, acRef: c.inContract === true ? String(c.acRef || '') : '', plain: c.plain, can_cu: c.can_cu, proposal: c.proposal, khongBacBo: true },
+    inContract: false, acRef: '', plain: c.plain, can_cu: c.can_cu, proposal: c.proposal, khongBacBo: true },
   typeof c.fromRound === 'number' ? c.fromRound : args.round - 1))
 
 // T7: điểm MUỘN NHẤT cần baseline — sau Triage và Refute. Vẫn ĐỢI (W44c canh vế này):
@@ -2179,10 +2226,13 @@ const baselineRaw = await baselineP
 let baselineHaTang = ''
 let baselineChuaChay = false
 let baselineKetQua = []
+// Dấu phụ thuộc xấu nhất của lượt đối chứng (docBaseline) — null ở đầu ra đời cũ hay đường đọc results[].
+let baselineMt = null
 if (baselineCmds.length > 0) {
   if (!baselineRaw || typeof baselineRaw !== 'object') baselineHaTang = 'tac tu baseline chet hoac bi dung — khong co ket qua'
   else if (typeof baselineRaw.dauRa === 'string') {
     const doc = docBaseline(baselineRaw.dauRa, baselineCmds)
+    baselineMt = doc.mt
     const ckBaseline = blCksum(LENH_BASELINE(baselineCmds) + '\n')
     if (baselineRaw.killedByTool === true) baselineHaTang = 'lenh baseline bi cong cu dung giua chung'
     else if (doc.ghiSai !== null) baselineChuaChay = true, baselineHaTang = `tac tu chep kich ban doi chung sai (dau kiem tep vua ghi: «${doc.ghiSai.slice(0, 120)}», kit tinh ${ckBaseline}) — tep da doi ten .sai, kich ban khong chay`
@@ -2192,12 +2242,6 @@ if (baselineCmds.length > 0) {
     else if (doc.haTang) baselineHaTang = `khong dung duoc worktree tren ${args.diffBase} (${doc.haTang})`
     else if (!doc.du) baselineHaTang = `dau ra thieu dong ${DAU_BL}_XONG — lenh baseline khong chay het (bi dung, cho hop xin quyen, dau ra bi cat, hoac lenh eval vo cu phap shell)`
     baselineKetQua = baselineCmds.map(c => doc.theoCmd.get(c) || { cmd: c, cannotRun: true, reason: 'khong co dong ket qua cho lenh nay trong dau ra baseline' })
-    // AC-2: worktree có node_modules nối bằng liên kết → lệnh trả KHÁC kỳ vọng trên code cũ không so được với mốc (công cụ
-    // không theo liên kết đỏ dù code cũ đúng). Lệnh trả đúng kỳ vọng giữ nguyên: xanh trên liên kết vẫn là xanh.
-    const lienKet = [...doc.noi].filter(([, k]) => k === 'lien-ket').map(([m]) => m)
-    if (lienKet.length) baselineKetQua = baselineKetQua.map(b => (b && !b.cannotRun && b.baselineExit !== expCmd(b.cmd))
-      ? { cmd: b.cmd, cannotRun: true, lienKet: true, reason: `đường nền nối ${lienKet.join(', ')} bằng liên kết (máy không sao kiểu clone được) — đỏ ở đây không so được với mốc` }
-      : b)
   } else {
     // Đường đọc-cũ: tác tử/harness đời cũ không trả `dauRa` — đọc results[] như 2.24.0, có cờ vàng.
     log('CO VANG: baseline khong tra dauRa (duong doc-cu) — doc results[] tac tu khai')
@@ -2233,14 +2277,25 @@ const baselineByCmd = new Map(baselineKetQua
 //       nonDiscriminating. currentExit thieu (khong truyen) -> chi con duong
 //       (1), khong tu suy dien hetHan.
 // Lệnh baseline KHÔNG đo được + lý do — lên báo cáo (section Analyst), không im lặng thành «n-a».
-const baselineKhongDo = runBaseline
-  ? [...baselineByCmd.values()].filter(b => b.cannotRun).map(b => ({ cmd: b.cmd, ly_do: b.reason || 'khong chay duoc tren baseline' }))
-  : []
-const baselineStatus = (cmd, currentExit) => {
+const baselineDoc = (cmd, currentExit) => {
   const b = baselineByCmd.get(cmd)
   if (!b || b.cannotRun) return 'n-a'
   const bothHetHan = typeof currentExit === 'number' && isHetHan(b.baselineExit, cmd) && isHetHan(currentExit, cmd)
   return (b.baselineExit === expCmd(cmd) || bothHetHan) ? 'green' : 'red'
+}
+// L1b (hồ sơ va-loi-luot-cham-issue-156): lệnh mà phép đọc trên ra `red` trong khi phụ thuộc của lượt đối chứng nối
+// liên kết hay không dựng được → `n-a` «không so được», có tên ở «Baseline khong do» và ở dòng sổ chạy dưới. Mã thoát
+// HEAD lấy từ CÙNG kết quả máy mà báo cáo dùng (machineForReportB), nên danh sách và cột của báo cáo nói một chuyện.
+const lyDoMt = BL_MT_KHONG_SO[baselineMt] || ''
+const baselineKhongSo = runBaseline && lyDoMt
+  ? [...baselineByCmd.values()].filter(b => !b.cannotRun && baselineDoc(b.cmd, (machine.find(m => m.cmd === b.cmd) || {}).exitCode) === 'red').map(b => ({ cmd: b.cmd, ly_do: lyDoMt }))
+  : []
+const baselineKhongDo = runBaseline
+  ? [...baselineByCmd.values()].filter(b => b.cannotRun).map(b => ({ cmd: b.cmd, ly_do: b.reason || 'khong chay duoc tren baseline' })).concat(baselineKhongSo)
+  : []
+const baselineStatus = (cmd, currentExit) => {
+  const kq = baselineDoc(cmd, currentExit)
+  return kq === 'red' && lyDoMt ? 'n-a' : kq
 }
 // Eval không-phân-biệt: lệnh-CÓ-eval pass trên CẢ HEAD lẫn baseline (green-on-both) → chứng minh harness, không phải feature
 // P2: round không đo baseline → Analyst carry nguyên từ round có baseline gần nhất (carriedAnalyst).
@@ -2257,13 +2312,8 @@ const nonDiscriminating = runBaseline
 // triage nên không thể mang inContract; nay triage chạy TRƯỚC nên phải nói ra bằng
 // vị từ — nếu không, một refuter chết biến thành một round sửa trên một lỗi chưa ai
 // xác nhận. Chúng vẫn hiện ở mục «chưa adversarial-verify» cho người đọc.
-// Mục trong hợp đồng mang sang từ lần bị chặn (AC-6) đứng cạnh mục tươi; mục tươi cùng khoá đã bị lọc trước phân loại
-// (carriedKeys), phép trùng ở đây chỉ là chốt thứ hai.
-const carriedTrongMoi = carriedTrong.filter(c => !triaged.some(f => distinctKey(f) === `${relPath(c.file)} :: ${c.title}`))
-// Mục mang sang đã phân loại và qua bác bỏ ở lần bị chặn — bước phân loại của lần NÀY hỏng không làm nó thôi là mục trong
-// hợp đồng, và mục nặng mang sang vẫn kéo REJECT (AC-11): máy sửa, không gọi người.
-const rejectFindings = [...(triageFailed ? [] : triaged.filter(f => f.inContract && !f.unverified)), ...carriedTrongMoi]
-const triageHighInContract = [...(triageFailed ? [] : triaged.filter(f => f.inContract && f.severity === 'high' && !f.unverified)), ...carriedTrongMoi.filter(c => c.severity === 'high')]
+const rejectFindings = triageFailed ? [] : triaged.filter(f => f.inContract && !f.unverified)
+const triageHighInContract = triageFailed ? [] : triaged.filter(f => f.inContract && f.severity === 'high' && !f.unverified)
 
 // Tín hiệu cụm-ngoài-vùng-phủ: findings dồn vào file không eval nào đo = hợp đồng
 // đang hụt. Ngưỡng ≥2 — một finding lẻ không đẩy người vào quyết định mở-rộng-hay-rút.
@@ -2351,6 +2401,11 @@ if (typeof args.evalsHash === 'string' && args.evalsHash && (!runBaseline || bas
 if (baselineHaTang && runBaseline) runLogLines.push(JSON.stringify({
   ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, kind: 'baseline-khong-do',
   ly_do: baselineHaTang, chua_chay: baselineChuaChay, so_lenh: baselineCmds.length,
+}))
+// L1b: làn chạy trọn nhưng có lệnh «không so được» vì phụ thuộc → CÙNG dòng máy-đọc cho thẻ Cổng 2, so_lenh = số lệnh ấy.
+else if (runBaseline && baselineKhongSo.length) runLogLines.push(JSON.stringify({
+  ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, kind: 'baseline-khong-do',
+  ly_do: lyDoMt, chua_chay: false, khong_so: true, so_lenh: baselineKhongSo.length,
 }))
 
 // ---- verdict routing (kit rules) ----
@@ -2518,7 +2573,7 @@ else verdict = 'PASS'
   const chiTiet = arr => arr.slice(0, 10).map(f => ({ title: f.title, file: relFile(f), ac: f.acRef || '' }))
   const nhom = (loc, phia, nhanPhia) => {
     const theoMuc = new Map()
-    for (const f of [...triaged, ...carriedTrongMoi].filter(loc)) { const k = mucDo(f); if (!theoMuc.has(k)) theoMuc.set(k, []); theoMuc.get(k).push(f) }
+    for (const f of triaged.filter(loc)) { const k = mucDo(f); if (!theoMuc.has(k)) theoMuc.set(k, []); theoMuc.get(k).push(f) }
     for (const k of ['high', 'medium', 'low', 'khac']) {
       const ds = theoMuc.get(k)
       if (ds && ds.length) them('muc', `muc:${phia}:${k}`, `Mục còn mở — ${nhanPhia}, mức ${BANG_NHAN_MUC[k]}`, 'do', { so: ds.length, chi_tiet: chiTiet(ds) })
@@ -2530,7 +2585,7 @@ else verdict = 'PASS'
   if (chuaPhanLoai.length) them('muc', 'muc:chua-phan-loai', 'Mục chưa phân loại được phạm vi', 'do', { so: chuaPhanLoai.length, chi_tiet: chiTiet(chuaPhanLoai) })
   const chuaBacBo = triaged.filter(f => f.unverified)
   if (chuaBacBo.length) them('muc', 'muc:chua-bac-bo', 'Mục chưa qua phản bác', 'khong-doc', { so: chuaBacBo.length, chi_tiet: chiTiet(chuaBacBo) })
-  if (carriedNgoai.length) them('muc', 'muc:ngoai:mang-sang', 'Mục ngoài hợp đồng mang sang từ lượt trước', 'mang-sang', { so: carriedNgoai.length, vong: Math.min(...carriedNgoai.map(c => (typeof c.fromRound === 'number' ? c.fromRound : args.round - 1))) })
+  if (carriedFindings.length) them('muc', 'muc:ngoai:mang-sang', 'Mục ngoài hợp đồng mang sang từ lượt trước', 'mang-sang', { so: carriedFindings.length, vong: Math.min(...carriedFindings.map(c => (typeof c.fromRound === 'number' ? c.fromRound : args.round - 1))) })
   runLogLines.push(JSON.stringify({ ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, kind: 'bang-dieu-kien', hang }))
 }
 // DUNG-BANG>>>
@@ -2649,7 +2704,7 @@ LENH SUITE MANG SANG (cap lenh–luot): ${JSON.stringify(suiteMangChoBaoCao)}` :
 EVAL CARRY-FORWARD (P1 — delta staleness khong cham paths cua cac eval nay, round nay KHONG chay lai): moi item van la MOT block eval PASS trong bang + Evidence, ghi run_id va verified_at NGUYEN VAN tu payload (id da nam trong run-log tu round goc), exit_code: 0, verifier = field ref, THEM dong "carried_from_round: <N>" va ghi chu 1 dong "carry-forward tu round <N> — delta khong cham paths cua eval". Item ui-check co field screenshot/observed/network_observed trong payload = KHUNG CUA LUOT GOC (cung run_id, anh con tren dia): ghi NGUYEN VAN ba field do vao block carried ("observed: |" roi tung dong noi dung thut le) — may se chen neu ban bo sot; item KHONG co cac field do thi KHONG ghi screenshot:/observed: (may khong bia khung): ${JSON.stringify(carriedForReport)}` : ''}
 A/B BASELINE: moi block eval may ghi them field "baseline: <green|red|n-a>" lay tu field "baseline" trong ket qua may o tren (green=pass tren code cu diffBase, red=fail tren code cu nghia la eval CO phan biet, n-a=khong chay duoc tren baseline). Field baseline DUNG TU green/red/n-a, TUYET DOI KHONG ghi exit-code so o day hay trong section Analyst — hook L1 CONSISTENCY se chan oan report PASS neu thay token exit khac 0.${baselineHaTang ? `\nBASELINE BLOCKED HA TANG: ${baselineHaTang}. Mo dau section Analyst bang dong "baseline: BLOCKED ha tang — ${baselineHaTang}"; moi field baseline ghi n-a; danh sach eval khong-phan-biet ben duoi KHONG do duoc o round nay.` : ''}${baselineKhongDo.length ? `\nBASELINE KHONG DO (lenh baseline khong chay hoac khong ra ket qua — field baseline cua chung la n-a): trong section Analyst them muc "Baseline khong do", MOI lenh mot dong "- <cmd>: <ly_do>" chep NGUYEN VAN: ${JSON.stringify(baselineKhongDo)}` : ''}
 Them section "## Analyst" ngay sau bang ket qua: liet ke eval KHONG-PHAN-BIET (pass tren CA HEAD lan baseline, chung minh harness chu khong phai feature; nen viet lai de assert hanh vi moi hoac xac nhan la regression-guard co chu y): ${JSON.stringify(nonDiscriminating)}. ${runBaseline ? 'Rong thi ghi "none — moi eval feature deu red tren baseline (co phan biet)".' : `BASELINE ROUND NAY KHONG DO LAI (P2 — evals.yaml khong doi tu lan baseline cuoi${carriedAnalyst && typeof carriedAnalyst.fromRound === 'number' ? `, round ${carriedAnalyst.fromRound}` : ''}): mo dau section Analyst bang dong "carried tu round ${carriedAnalyst && typeof carriedAnalyst.fromRound === 'number' ? carriedAnalyst.fromRound : 'truoc'} — baseline khong do lai round nay"; field "baseline:" cua tung block eval ghi "n-a" (round nay khong do).`} Lenh suite xanh-ca-hai-phia la regression-guard binh thuong, KHONG liet ke.
-VARIANCE-N: eval co field "runs" > 1 = eval NGAU NHIEN (da chay nhieu lan, gop lai). Voi eval do ghi them "runs: <N>" va "pass_rate: <passes>/<runs>" (dang phan so vd "4/5" — DUNG so exit). Eval khong co runs hoac runs=1 (deterministic) KHONG ghi pass_rate. Eval co field "variance": true (pass_rate khac 0 va khac full) → tin hieu PHUONG SAI: feature ngau nhien chua on dinh; verdict tong DA la PENDING-JUDGMENT; ghi eval do vao section moi "## Variance" kem pass_rate de NGUOI quyet nguong o Gate 2 (giong judgment item). Eval deterministic ma variance=true = test flaky/racy → cung vao "## Variance", ghi ro "flaky".\nDinh nghia eval (ghi "verifier:" = field "ref" — config: ref GOC hoac duong tep lenh, hook L2 chi chap nhan config: ref hoac script path, KHONG ghi lenh resolved; eval co "refKhongNguon": true ghi "verifier: không có nguồn" — KHONG tu bia nguon; may chot lai dong nay sau khi ban tra ve): ${JSON.stringify(args.evals.map(e => ({ id: e.id, criterion: e.criterion, executor: e.executor, ref: e.ref, ...(e.refKhongNguon ? { refKhongNguon: true } : {}), expected: e.expected, evidence_required: e.evidence_required })))}\nJudge panels (DE XUAT — ghi de xuat panel + rationale tung judge, de human_override TRONG cho moi item; T3 thi MOI judgment item deu cho human). QUAN TRONG format: trong section judge, ghi vote dang "- <lens>: FAIL — <rationale>" / "- <lens>: PASS — ...", TUYET DOI KHONG dung chuoi "verdict: FAIL" (hook L1 CONSISTENCY scan token nay trong report PASS) — moi dissent phai hien thi day du, khong duoc om/viet lai. Panel co "carried": true (P3) = inputs khong doi tu round "fromRound" (hash khop) nen KHONG cham lai: ghi ro "panel giu nguyen tu round <fromRound> — inputs khong doi, khong cham lai; rationale xem round do", votes carried chi co lens+verdict (ghi "- <lens>: <verdict> (r<fromRound>)"). Panel co "ungrounded": true = eval KHONG khai input nao nen KHONG hoi dong nao duoc cham (votes rong la DUNG, khong phai thieu du lieu): ghi ro "khong khai input — may khong co can cu, nguoi quyet o Cong 2" va de human_override TRONG; TUYET DOI khong ghi no nhu mot muc da dat: ${JSON.stringify(panels)}\n\nSau do soan NOI DUNG file thu hai review-findings.md — TRA VE trong field "findings", KHONG ghi file (informational, NGOAI hook — TUYET DOI khong them section/field nao cua no vao evidence-report.md).\nFile nay chia theo ket qua SCOPE-TRIAGE, moi finding ghi title, file:line, severity, detail, source:\n- "## Trong hợp đồng" — findings da map duoc vao AC; moi dong ghi them "AC: <acRef>". Findings: ${JSON.stringify(triaged.filter(f => f.inContract && !f.unverified))}\n- "## Ngoài hợp đồng — người quyết ở Gate 2" — findings THAT nhung khong AC nao phu. Mo dau ngan bang DUNG mot cau: "Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa." Roi MOI MUC viet DUNG khuon duoi day, KHONG doi thu tu dong, KHONG bo dau gach dau dong hay hai dau sao (bo doc lai file nay bang may — sai khuon la khoi bien mat khoi the, khong bao loi):\n${OOC_ITEM_TEMPLATE}\n{plain} chep NGUYEN VAN truong plain (cot "Nguoi dung gap gi" the Cong 2 in ra cho nguoi quyet doc); {can_cu} chep NGUYEN VAN truong can_cu (cot "Can cu"; rong thi de trong sau dau hai cham); {proposal} chep NGUYEN VAN tu truong proposal cua finding — gia tri hop le: ${OOC_GLOSS}. TUYET DOI khong doi sang gia tri khac. Findings: ${JSON.stringify(triaged.filter(f => !f.inContract && !f.unclassified))}\nCARRIED (T5 — muc ngoai hop dong tu round TRUOC, round nay KHONG cham lai): ${carriedNgoai.length ? `${carriedNgoai.length} muc — MAY tu chen vao muc "## Ngoài hợp đồng" sau khi ban tra ve, mang nhan "(r<N>)"; KHONG in lai cac muc nay (titles: ${JSON.stringify(carriedNgoai.map(c => c.title))})` : "khong co"}\n${triaged.some(f => f.unclassified) ? '- "## Chưa phân loại (triage-failed)" — buoc phan loai pham vi hong nen KHONG finding nao duoc coi la trong hop dong; mo dau bang dong "phân loại phạm vi không chạy được — không lỗi nào bị máy tự sửa, người xem lại toàn bộ". Findings: ' + JSON.stringify(triaged.filter(f => f.unclassified)) + '\n' : ''}- Finding co unverified=true liet ke RIENG duoi heading VIET DUNG NGUYEN VAN "## Chưa adversarial-verify (refuter chết)" (bat buoc muc ##: heading khac cap hoac dong tran se lam cac muc nay bi may doc nham thanh finding ngoai-hop-dong tren the): ${JSON.stringify(confirmedFindings.filter(f => f.unverified))}\n${coverageCluster ? `Cuoi file ghi DUNG mot dong co: "⚠ Cụm ngoài vùng phủ: ${coverageCluster.count}/${coverageCluster.total} lỗi rơi vào file không bộ đo nào phủ (${coverageCluster.files.join(', ')}) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi."\n` : 'Cuoi file ghi DUNG mot dong: "Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm)." TUYET DOI khong bia co canh bao.\n'}Tra ve {report, findings} — hai CHUOI NOI DUNG day du, khong phai duong dan.`,
+VARIANCE-N: eval co field "runs" > 1 = eval NGAU NHIEN (da chay nhieu lan, gop lai). Voi eval do ghi them "runs: <N>" va "pass_rate: <passes>/<runs>" (dang phan so vd "4/5" — DUNG so exit). Eval khong co runs hoac runs=1 (deterministic) KHONG ghi pass_rate. Eval co field "variance": true (pass_rate khac 0 va khac full) → tin hieu PHUONG SAI: feature ngau nhien chua on dinh; verdict tong DA la PENDING-JUDGMENT; ghi eval do vao section moi "## Variance" kem pass_rate de NGUOI quyet nguong o Gate 2 (giong judgment item). Eval deterministic ma variance=true = test flaky/racy → cung vao "## Variance", ghi ro "flaky".\nDinh nghia eval (ghi "verifier:" = field "ref" — config: ref GOC hoac duong tep lenh, hook L2 chi chap nhan config: ref hoac script path, KHONG ghi lenh resolved; eval co "refKhongNguon": true ghi "verifier: không có nguồn" — KHONG tu bia nguon; may chot lai dong nay sau khi ban tra ve): ${JSON.stringify(args.evals.map(e => ({ id: e.id, criterion: e.criterion, executor: e.executor, ref: e.ref, ...(e.refKhongNguon ? { refKhongNguon: true } : {}), expected: e.expected, evidence_required: e.evidence_required })))}\nJudge panels (DE XUAT — ghi de xuat panel + rationale tung judge, de human_override TRONG cho moi item; T3 thi MOI judgment item deu cho human). QUAN TRONG format: trong section judge, ghi vote dang "- <lens>: FAIL — <rationale>" / "- <lens>: PASS — ...", TUYET DOI KHONG dung chuoi "verdict: FAIL" (hook L1 CONSISTENCY scan token nay trong report PASS) — moi dissent phai hien thi day du, khong duoc om/viet lai. Panel co "carried": true (P3) = inputs khong doi tu round "fromRound" (hash khop) nen KHONG cham lai: ghi ro "panel giu nguyen tu round <fromRound> — inputs khong doi, khong cham lai; rationale xem round do", votes carried chi co lens+verdict (ghi "- <lens>: <verdict> (r<fromRound>)"). Panel co "ungrounded": true = eval KHONG khai input nao nen KHONG hoi dong nao duoc cham (votes rong la DUNG, khong phai thieu du lieu): ghi ro "khong khai input — may khong co can cu, nguoi quyet o Cong 2" va de human_override TRONG; TUYET DOI khong ghi no nhu mot muc da dat: ${JSON.stringify(panels)}\n\nSau do soan NOI DUNG file thu hai review-findings.md — TRA VE trong field "findings", KHONG ghi file (informational, NGOAI hook — TUYET DOI khong them section/field nao cua no vao evidence-report.md).\nFile nay chia theo ket qua SCOPE-TRIAGE, moi finding ghi title, file:line, severity, detail, source:\n- "## Trong hợp đồng" — findings da map duoc vao AC; moi dong ghi them "AC: <acRef>". Findings: ${JSON.stringify(triaged.filter(f => f.inContract && !f.unverified))}\n- "## Ngoài hợp đồng — người quyết ở Gate 2" — findings THAT nhung khong AC nao phu. Mo dau ngan bang DUNG mot cau: "Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa." Roi MOI MUC viet DUNG khuon duoi day, KHONG doi thu tu dong, KHONG bo dau gach dau dong hay hai dau sao (bo doc lai file nay bang may — sai khuon la khoi bien mat khoi the, khong bao loi):\n${OOC_ITEM_TEMPLATE}\n{plain} chep NGUYEN VAN truong plain (cot "Nguoi dung gap gi" the Cong 2 in ra cho nguoi quyet doc); {can_cu} chep NGUYEN VAN truong can_cu (cot "Can cu"; rong thi de trong sau dau hai cham); {proposal} chep NGUYEN VAN tu truong proposal cua finding — gia tri hop le: ${OOC_GLOSS}. TUYET DOI khong doi sang gia tri khac. Findings: ${JSON.stringify(triaged.filter(f => !f.inContract && !f.unclassified))}\nCARRIED (T5 — muc ngoai hop dong tu round TRUOC, round nay KHONG cham lai): ${carriedFindings.length ? `${carriedFindings.length} muc — MAY tu chen vao muc "## Ngoài hợp đồng" sau khi ban tra ve, mang nhan "(r<N>)"; KHONG in lai cac muc nay (titles: ${JSON.stringify(carriedFindings.map(c => c.title))})` : "khong co"}\n${triaged.some(f => f.unclassified) ? '- "## Chưa phân loại (triage-failed)" — buoc phan loai pham vi hong nen KHONG finding nao duoc coi la trong hop dong; mo dau bang dong "phân loại phạm vi không chạy được — không lỗi nào bị máy tự sửa, người xem lại toàn bộ". Findings: ' + JSON.stringify(triaged.filter(f => f.unclassified)) + '\n' : ''}- Finding co unverified=true liet ke RIENG duoi heading VIET DUNG NGUYEN VAN "## Chưa adversarial-verify (refuter chết)" (bat buoc muc ##: heading khac cap hoac dong tran se lam cac muc nay bi may doc nham thanh finding ngoai-hop-dong tren the): ${JSON.stringify(confirmedFindings.filter(f => f.unverified))}\n${coverageCluster ? `Cuoi file ghi DUNG mot dong co: "⚠ Cụm ngoài vùng phủ: ${coverageCluster.count}/${coverageCluster.total} lỗi rơi vào file không bộ đo nào phủ (${coverageCluster.files.join(', ')}) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi."\n` : 'Cuoi file ghi DUNG mot dong: "Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm)." TUYET DOI khong bia co canh bao.\n'}Tra ve {report, findings} — hai CHUOI NOI DUNG day du, khong phai duong dan.`,
   { label: 'synthesize:report', phase: 'Synthesize', schema: REPORT_SCHEMA, ...vaiOpt('synthesize') }
 )
 
@@ -2705,7 +2760,7 @@ return {
   // run_id trong report với log, nên log phải nằm trên đĩa trước report.
   runLog: (ghiLoaiVang(runLogLines), runLogLines),
   runLogWriteFailed,
-  report: chot.loi ? '' : chenDongCoVangMoiTruong(chenDongMucChuaDinhDoat(chotVerifier(chuanHoaOMangSang(chot.text, carriedForReport), args.evals).text, verdict === 'PENDING-JUDGMENT' ? rejectFindings.length : 0), args.coVangMoiTruong === true && !EVAL_BLANK_ENV.length),
+  report: chot.loi ? '' : chenDongTepLa(chenDongCoVangMoiTruong(chenDongMucChuaDinhDoat(chotVerifier(chuanHoaOMangSang(chot.text, carriedForReport), args.evals).text, verdict === 'PENDING-JUDGMENT' ? rejectFindings.length : 0), args.coVangMoiTruong === true && !EVAL_BLANK_ENV.length), uiTepLa),
   // Mục carry do MÁY chèn (AC-3) — chỉ khi tác tử trả bản findings; rỗng = tác tử chết, lượt chạy lại.
   findings: chot.loi || !(report && report.findings) ? '' : dungMucTrongHopDong(chenMucCarry(report.findings, carriedFindings), rejectFindings),
   ...khoaLoaiVang(),

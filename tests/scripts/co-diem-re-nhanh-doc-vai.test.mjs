@@ -15,7 +15,6 @@ import { tmpdir, availableParallelism } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { boDoiDungBang } from '../workflows/harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const KIT = path.resolve(HERE, '..', '..');
@@ -511,7 +510,7 @@ async function kiemPhanQuyet(goiCay, slugs, t) {
   if (t) t.diagnostic(`${m} hồ sơ khác ở merge_base_tu_tinh`);
   return loi;
 }
-const kiemDungBang = (srcCay) => (boDoiDungBang(rutKhoi(srcCay, 'DUNG-BANG')) === rutKhoi(readFileSync(path.join(goiGocVong(), WF_REL), 'utf8'), 'DUNG-BANG') ? [] : ['khối DUNG-BANG khác gốc vòng']);
+const kiemDungBang = (srcCay) => (rutKhoi(srcCay, 'DUNG-BANG') === rutKhoi(readFileSync(path.join(goiGocVong(), WF_REL), 'utf8'), 'DUNG-BANG') ? [] : ['khối DUNG-BANG khác gốc vòng']);
 test(`CD-7 phan-quyet-giu — ${DA_KY_SLUG.length}/${DA_KY_SLUG.length} hồ sơ`, async (t) => {
   assert.ok(DA_KY_SLUG.length >= 200, `bộ hồ sơ đã ký quá ít: ${DA_KY_SLUG.length}`);
   assert.deepEqual(await kiemPhanQuyet(GOI_LANH, DA_KY_SLUG, t), []);
