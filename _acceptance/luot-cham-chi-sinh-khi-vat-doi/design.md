@@ -162,7 +162,7 @@ Bảng làn trước → sau (chỉ dòng đổi):
 | 5 phút máy/lượt chấm | ↓ | như dòng 4 |
 
 Điều kiện tin cậy: đường verdict (finder → refute trong hợp đồng → REJECT) không đổi thành phần — vòng không chạm
-`acceptance-verify.js`; AC-11 đổi mặc định của lưới trước-gộp, đo cả hai chiều (mặc định bật · khai `full`/`false` như cũ). Số lượt chấm sai giữa hai mốc: chưa tăng — M3 chặn hai đường xanh giả mà M1 sẽ mở rộng.
+`acceptance-verify.js`; AC-11 đổi mặc định của lưới trước-gộp, đo cả hai chiều (mặc định bật · khai `all`/`false` như cũ). Số lượt chấm sai giữa hai mốc: chưa tăng — M3 chặn hai đường xanh giả mà M1 sẽ mở rộng.
 
 ## 6. Còn hở sau vòng này (ngưỡng đang đếm)
 - H4 phần vật CÓ đổi: eval chập chờn khi vật có đổi vẫn tốn một lượt. Ngưỡng: ≥ 2 vòng trong một tuần chạm trần với lượt
