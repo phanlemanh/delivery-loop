@@ -161,7 +161,9 @@ async function maTran(ban, inRa = false) {
       for (const [ten, f] of [...Object.entries(bd), ['gate-card', vePhaiGop]]) {
         const rMoi = f(moi, tMoi); const rCu = f(moi, tCu); const rVang = f(moi, tVang);
         if (rCu !== rMoi) lech.push(`feature_loop.${cu} · cũ đọc ra ${rCu === 'undefined' ? 'null' : rCu} · mới đọc ra ${rMoi} (${ten}, ${v})`);
-        if (!['null', 'false', 'khong-ap'].includes(rVang) && !rVang.startsWith('{')) lech.push(`${moi} · vắng đọc ra ${rVang} (${ten})`);
+        // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: khoá làn may-bat vắng = giá trị bật của nó (red_on_base vắng → true).
+        const batVang = ban.sk.dongCua(moi) && ban.sk.dongCua(moi).lan === 'may-bat' ? ban.sk.dongCua(moi).gia_tri_bat : null;
+        if (![...['null', 'false', 'khong-ap'], ...(batVang ? [batVang] : [])].includes(rVang) && !rVang.startsWith('{')) lech.push(`${moi} · vắng đọc ra ${rVang} (${ten})`);
         if (inRa) console.log(`${moi} · ${v} · ${ten} → mới ${rMoi} · cũ ${rCu} · vắng ${rVang} · ${rCu === rMoi ? 'đúng' : 'LỆCH'}`);
       }
       if (v === '"co"') {
@@ -335,11 +337,13 @@ function khoDoSan(dongKhoa) {
 const locRun = (s) => loc(s).replace(/"repin-[^"]+"/g, '"<run>"');
 function xetPmThat(pm) {
   const sai = [];
-  const [cu, moi, vang] = ['  do_san_tren_nen: true\n', '  red_on_base: true\n', ''].map((d) => chayPM(pm, khoDoSan(d)));
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: red_on_base vắng nay = bật. Tên cũ chỉ phân biệt được với «vắng» khi khai
+  // TẮT — nên phép so dùng false ở cả hai tên, đối chứng là tên mới khai true.
+  const [cu, moi, bat] = ['  do_san_tren_nen: false\n', '  red_on_base: false\n', '  red_on_base: true\n'].map((d) => chayPM(pm, khoDoSan(d)));
   if (cu.status !== moi.status) sai.push(`pm-that · mã thoát lệch tên cũ ${cu.status} ≠ tên mới ${moi.status}`);
   if (locRun(cu.stdout) !== locRun(moi.stdout)) sai.push('pm-that · tên cũ cho kết luận khác tên mới');
-  if (locRun(moi.stdout) === locRun(vang.stdout)) sai.push('pm-that · khoá không đổi kết luận — phép so không đỏ được');
-  if (!/nhãn đỏ sẵn trên nền không đạt: khoá feature_loop\.red_on_base tắt/.test(vang.stdout)) sai.push('pm-that · đối chứng vắng khoá không ra «khoá tắt»');
+  if (locRun(moi.stdout) === locRun(bat.stdout)) sai.push('pm-that · khoá không đổi kết luận — phép so không đỏ được');
+  if (!/nhãn đỏ sẵn trên nền không đạt: khoá feature_loop\.red_on_base tắt/.test(moi.stdout)) sai.push('pm-that · tên mới khai false không ra «khoá tắt»');
   return sai;
 }
 test('SK-04 pre-merge-that', () => {

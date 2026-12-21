@@ -1,8 +1,12 @@
 // lan-khoa.mjs — MỘT nguồn danh sách khoá config của làn ghim lại thêm ở hồ sơ gia-lan-ghim-lai
 // (Vòng A), bộ đọc kiểm giá trị, và dòng tổng kết cuối lượt. Khối LAN-KHOA là thứ GUIDE §7.1 và ca
 // AC-6 rút ra — thêm một khoá ở đây mà không khai ở GUIDE là ca đó đỏ.
-// Mọi khoá VẮNG = hành vi trước vòng (luật «cân trên mọi kho», CLAUDE.md 26/09).
+// Mọi khoá VẮNG = hành vi trước vòng (luật «cân trên mọi kho», CLAUDE.md 26/09) — TRỪ năm khoá làn may-bat của sổ khoá
+// (hồ sơ luot-cham-chi-sinh-khi-vat-doi): vắng = giá trị bật ở acceptance-gate/lib/khoa-mac-dinh.cjs, đọc qua napKhoaMacDinh.
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 
 // <<<LAN-KHOA
 export const LAN_KHOA = [
@@ -48,14 +52,42 @@ export function docEvalBlankEnv(configText, core) {
   return ds;
 }
 
+// Nguồn giá trị mặc định của năm khoá làn may-bat: acceptance-gate/lib/khoa-mac-dinh.cjs của CHÍNH bộ máy đang chạy
+// (agRoot). Bộ máy đời cũ không có tệp → lớp đệm đọc thẳng khoá, vắng = null — đúng hành vi trước vòng (đường đọc cũ),
+// kèm `cu: true` để bên gọi in một dòng cờ vàng. Mọi bộ đọc của năm khoá phía feature-loop đi qua đối tượng này.
+export function napKhoaMacDinh(agRoot, core) {
+  const p = agRoot ? path.join(agRoot, 'lib', 'khoa-mac-dinh.cjs') : null;
+  if (p && fs.existsSync(p)) return { ...createRequire(import.meta.url)(p), cu: false };
+  return {
+    MAC_DINH: Object.freeze({}), cu: true,
+    docKhoa: (configText, khoa) => {
+      const v = configText == null ? null : core.resolveConfigKey(String(configText), khoa);
+      return v != null && String(v).trim() !== '' ? { giaTri: String(v).trim(), nguon: 'kho' } : { giaTri: null, nguon: 'vang' };
+    },
+  };
+}
+export const CAU_KMD_CU = 'bộ máy acceptance-gate thiếu lib/khoa-mac-dinh.cjs — năm khoá của lớp lượt chấm vắng thì đọc như trước vòng (tắt)';
+
+// Bộ đọc `feature_loop.suites_after_evals` (s4-args): true | false; vắng = giá trị bật của kmd.
+const K_SUITES = 'feature_loop.suites_after_evals';
+export function docSuitesAfterEvals(configText, kmd) {
+  const { giaTri: v } = kmd.docKhoa(configText, K_SUITES);
+  if (v == null) return false;
+  const t = String(v).trim().replace(/^['"]|['"]$/g, '');
+  if (t !== 'true' && t !== 'false') throw loi(K_SUITES, 'dùng true | false', v);
+  return t === 'true';
+}
+
 // core = lib/evidence-core.cjs của bộ máy (resolveConfigKey, resolveConfigList). Giá trị sai → ném
-// Error gọi tên khoá + giá trị hợp lệ; làn bắt và thoát 2 (nguồn hỏng).
-export function docKhoa(configText, core) {
+// Error gọi tên khoá + giá trị hợp lệ; làn bắt và thoát 2 (nguồn hỏng). kmd = napKhoaMacDinh(agRoot, core); bên gọi
+// không truyền → lớp đệm đường đọc cũ.
+const K_RETRY = 'feature_loop.repin_retry';
+export function docKhoa(configText, core, kmd = napKhoaMacDinh(null, core)) {
   const k = (n) => core.resolveConfigKey(configText, n);
   const ds = (n) => { const v = core.resolveConfigList(configText, n); return Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : []; };
-  const r = k('feature_loop.repin_retry');
+  const { giaTri: r } = kmd.docKhoa(configText, K_RETRY);
   let retry = 0;
-  if (!rong(r)) { if (!/^[01]$/.test(String(r).trim())) throw loi('feature_loop.repin_retry', 'dùng 0 | 1', r); retry = Number(String(r).trim()); }
+  if (!rong(r)) { if (!/^[01]$/.test(String(r).trim())) throw loi(K_RETRY, 'dùng 0 | 1', r); retry = Number(String(r).trim()); }
   const model = docModelEvals(configText, core);
   const b = k('feature_loop.repin_budget_min');
   let budget = null;

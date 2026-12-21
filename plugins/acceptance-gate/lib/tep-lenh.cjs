@@ -487,12 +487,12 @@ function coVangEval({ root, slug, evalsText, configText, files }) {
 // Lớp bọc thêm cờ thứ ba `pathsSaiDang` (hồ sơ luoi-sau-chu-ky-chan-oan); được XUẤT dưới tên `coVangEval`, nên mọi bên
 // gọi nhận ba cờ mà thân hàm hai cờ ở trên giữ nguyên văn (ca đột biến XC-03 tiêm vào chính nó). Cây tệp chỉ cần khi có
 // eval khai `paths` (bước «glob khớp thư mục»); git không đọc được → cây rỗng, các dạng khác vẫn bắt.
-// Cờ chỉ bật ở kho khai `risk_tiers.stale_scope: paths` — kho mặc định (`all`) không chạy bộ lọc nên khai `paths` không
-// đổi được gì ở đó (lượt chấm 1, AC-7 vế «khi và chỉ khi»). Cùng luật đọc với lưới trước-gộp và `staleScopeOf`: dòng
-// `stale_scope:` đầu tiên, bỏ chú thích và nháy; vắng hay giá trị khác là `all`.
+// Cờ chỉ bật khi `risk_tiers.stale_scope` là `paths` — kho khai `all` không chạy bộ lọc nên khai `paths` không đổi được
+// gì ở đó (lượt chấm 1, AC-7 vế «khi và chỉ khi»). Đọc qua khoa-mac-dinh.cjs như lưới trước-gộp và `staleScopeOf`:
+// vắng = paths (hồ sơ luot-cham-chi-sinh-khi-vat-doi); giá trị khác paths là `all`.
 function staleScopeLaPaths(configText) {
-  const m = String(configText || '').match(/^[ \t]*stale_scope:[ \t]*([^\s#]+)/m);
-  return String((m || [])[1] || '').replace(/^['"]|['"]$/g, '') === 'paths';
+  const { giaTri: v } = require('./khoa-mac-dinh.cjs').docKhoa(String(configText || ''), 'risk_tiers.stale_scope');
+  return String(v || '').replace(/^['"]|['"]$/g, '') === 'paths';
 }
 function coVangEvalBaCo(o) {
   const r = coVangEval(o);
@@ -502,4 +502,4 @@ function coVangEvalBaCo(o) {
   return { ...r, pathsSaiDang: pathsSaiDang(o.evalsText, files) };
 }
 
-module.exports = { tokenCua, tepLenhCua, REF_GIAO_DIEN_THU_TU, refGiaoDienCua, moiTepLenh, tuTinhMergeBase, maKhongChuThich, laLoiGoiMergeBase, dongGoiMergeBase, hamNhapTuTinh, doMergeBaseTep, chuQua, pathsVang, pathsSaiDang, coVangEval: coVangEvalBaCo, dsTepGit };
+module.exports = { tokenCua, tepLenhCua, REF_GIAO_DIEN_THU_TU, refGiaoDienCua, moiTepLenh, tuTinhMergeBase, maKhongChuThich, laLoiGoiMergeBase, dongGoiMergeBase, hamNhapTuTinh, doMergeBaseTep, chuQua, pathsVang, pathsSaiDang, coVangEval: coVangEvalBaCo, dsTepGit, staleScopeLaPaths };

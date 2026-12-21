@@ -18,10 +18,10 @@ ca_cua() {
     CM5) CA=() ;;
     CM6) CA=() ;;
     CM7) CA=() ;;
-    CM8) CA=("CM8 kiem" "CM8-do kiem" "CM8 mac-dinh-mot-nguon" "CM8 tong") ;;
+    CM8) CA=("CM8 kiem" "CM8-do kiem" "CM8 mac-dinh-mot-nguon" "CM8 bo-doc" "CM8 doc-thang" "CM8-do doc-thang" "CM8 tong") ;;
     CM9) CA=() ;;
     CM10) CA=() ;;
-    CM11) CA=() ;;
+    CM11) CA=("CM11 mac-dinh" "CM11 khai-cu" "CM11 sai-kieu" "CM11 kho-kit" "CM11 hai-nguon" "CM11-do hai-nguon" "CM11 tong") ;;
     CM-DOT) CA=() ;;
     *) echo "chay.sh: không có mã ca $1"; exit 2 ;;
   esac

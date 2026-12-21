@@ -27,6 +27,7 @@ import { chupThuoc } from './chup-ho-so-da-thong.mjs';
 import { hoiNgoaiInputs } from './lib/hoi-ngoai-inputs.mjs';
 import { chupCay } from './lib/cay-doi.mjs';
 import { docModelEvals } from './lib/lan-khoa.mjs';
+import { napKhoaMacDinh, docSuitesAfterEvals, CAU_KMD_CU } from './lib/lan-khoa.mjs';
 // Dòng riêng: ca SC5 (s4-args-lenh-dai-chay-rieng) dựng bản sao bằng cách thay NGUYÊN VĂN dòng import ngay trên.
 import { docEvalBlankEnv } from './lib/lan-khoa.mjs';
 import { nhanBiet } from './trong-dot.mjs';
@@ -314,13 +315,14 @@ const suitesLongRunning = (() => {
   return ra.length ? ra : null;
 })();
 // ── H2b (luot-cham-khong-chay-lai-dieu-da-biet): `feature_loop.suites_after_evals: true` — chuỗi lệnh bộ test chỉ mở
-// sau nhánh eval, và không mở khi một lệnh eval đỏ. Khoá vắng (hay `false`) → args không có trường, lượt như bản trước.
-// Giá trị khác true/false → dừng có tên: đoán một nghĩa là đổi thời lượng hay độ phủ lượt chấm mà không ai khai.
+// sau nhánh eval, và không mở khi một lệnh eval đỏ. Khai `false` → args không có trường, lượt như bản trước. Vắng = bật
+// (hồ sơ luot-cham-chi-sinh-khi-vat-doi: khoá làn may-bat, giá trị ở lib/khoa-mac-dinh.cjs; bộ máy đời cũ thiếu tệp → tắt
+// như trước vòng, một dòng cờ vàng). Giá trị khác true/false → dừng có tên: đoán một nghĩa là đổi thời lượng hay độ phủ
+// lượt chấm mà không ai khai.
+const kmd = napKhoaMacDinh(agRoot, { resolveConfigKey });
+if (kmd.cu) console.error(`s4-args: cảnh báo: ${CAU_KMD_CU}`);
 const suitesAfterEvals = (() => {
-  const v = resolveConfigKey(configText, 'feature_loop.suites_after_evals');
-  if (v == null || v === 'false') return false;
-  if (v === 'true') return true;
-  return die(`feature_loop.suites_after_evals khai «${v}» — chỉ nhận true hoặc false`);
+  try { return docSuitesAfterEvals(configText, kmd); } catch (e) { return die(`${e.message} — KHÔNG sinh tệp`); }
 })();
 
 // ── models (optional block feature_loop.models) ────────────────────────────

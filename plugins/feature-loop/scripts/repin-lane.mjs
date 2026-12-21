@@ -47,7 +47,7 @@ import { docTai } from './tai-may.mjs';
 // Hồ sơ gia-lan-ghim-lai (Vòng A): chạy lệnh trong nhóm riêng + dừng sạch cả cây (Đ5), quyết chạy lại
 // một lần (Đ4), năm khoá của làn + tổng kết cuối lượt.
 import { chayLenh } from './lib/chay-lenh.mjs';
-import { docKhoa, doChiPhi, dungTongKet } from './lib/lan-khoa.mjs';
+import { docKhoa, doChiPhi, dungTongKet, napKhoaMacDinh, CAU_KMD_CU } from './lib/lan-khoa.mjs';
 import { coChayLai, rutTenCa } from './lib/chay-lai.mjs';
 // Hồ sơ eval-goi-model-that-khong-chay (hàng G3): dùng lại eval model thật khi băm đầu vào không đổi.
 import { chayVanTay, tepGoiTen, coBienShell, bamDauVao, chonNguon, phatHienLech, docRunLog, LY_DO_CHAY, TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
@@ -183,9 +183,14 @@ function loadEngine(rel) {
 }
 const mods = { 'lib/evidence-core.cjs': loadEngine('lib/evidence-core.cjs'), 'lib/eval-yaml.cjs': loadEngine('lib/eval-yaml.cjs'), 'lib/workspace-record.cjs': loadEngine('lib/workspace-record.cjs') };
 const lacks = (r) => { const v = mods[r.file] ? mods[r.file][r.name] : undefined; return r.kind === 'array' ? !Array.isArray(v) : typeof v !== 'function'; };
-// risk_tiers.stale_scope đọc THẲNG từ config.yaml (bộ máy chưa nạp ở đây) — cùng cách pre-merge-check.sh
-// đọc nó; giá trị lạ coi như vắng ở làn (lưới trước-merge là nơi gọi tên giá trị sai).
-const staleScope = staleScopeOf(configText);
+// Năm khoá của lớp lượt chấm (hồ sơ luot-cham-chi-sinh-khi-vat-doi) đọc qua lib/khoa-mac-dinh.cjs CỦA BỘ MÁY: vắng =
+// giá trị bật. Bộ máy cũ không có tệp → đọc như trước vòng (vắng = tắt) kèm một dòng cờ vàng. risk_tiers.stale_scope:
+// giá trị lạ coi như all ở làn (lưới trước-merge là nơi gọi tên giá trị sai).
+const kmd = napKhoaMacDinh(agRoot, mods['lib/evidence-core.cjs']);
+if (kmd.cu) console.error(`repin-lane: cảnh báo: ${CAU_KMD_CU}`);
+// Bộ máy thiếu resolveConfigKey thì đọc khoá ném — coi như vắng (= paths); cổng bộ máy ngay dưới gọi tên mục thiếu.
+let staleScope;
+try { staleScope = staleScopeOf(configText, kmd); } catch { staleScope = 'paths'; }
 // Con trỏ thay thế: đọc THÔ evals.yaml của từng slug đang ghim (bộ máy chưa nạp) — chỉ để biết có đòi
 // ba hàng `khi: 'superseded_by'` hay không; luật thật chạy trong bộ máy.
 const coConTro = slugs.some(sl => { try { return /^[ \t]+superseded_by[ \t]*:/m.test(fs.readFileSync(path.join(root, '_acceptance', sl, 'evals.yaml'), 'utf8')); } catch { return false; } });
@@ -199,7 +204,7 @@ const { DA_THONG_CONG_2 } = mods['lib/workspace-record.cjs'];
 
 // ── Năm khoá của làn (hồ sơ gia-lan-ghim-lai) — VẮNG = hành vi trước vòng. Giá trị sai → nguồn hỏng (2).
 let khoa;
-try { khoa = docKhoa(configText, core); } catch (e) { die(String((e && e.message) || e)); }
+try { khoa = docKhoa(configText, core, kmd); } catch (e) { die(String((e && e.message) || e)); }
 // ── Nhãn «đỏ sẵn trên nền» (hồ sơ ho-so-da-ky-giu-tuoi): luật MỘT nguồn ở lib/do-san-tren-nen.cjs CỦA BỘ MÁY —
 // cùng tệp checkRepinEvals (bên đọc) nạp cạnh evidence-core.cjs; làn không giữ bản luật thứ hai. Khoá
 // `feature_loop.do_san_tren_nen` vắng/false → làn y như trước vòng. Giá trị sai → nguồn hỏng (2), gọi tên khoá.
@@ -213,7 +218,8 @@ if (fs.existsSync(path.join(agRoot, DS_REL))) {
 let khoaDoSan = false;
 if (ds) { try { khoaDoSan = ds.docKhoaDoSan(root); } catch (e) { die(String((e && e.message) || e)); } }
 else {
-  const v = (configText.match(/^[ \t]+(?:red_on_base|do_san_tren_nen)[ \t]*:[ \t]*([^\s#]+)/m) || [])[1];
+  // Bộ máy cũ: evidence-core của nó có thể chưa biết tên mới ↔ tên cũ, nên hỏi cả hai tên.
+  const v = kmd.docKhoa(configText, 'feature_loop.red_on_base').giaTri ?? kmd.docKhoa(configText, 'feature_loop.do_san_tren_nen').giaTri ?? undefined;
   if (v !== undefined && String(v).replace(/^['"]|['"]$/g, '').toLowerCase() !== 'false') engineStop(`config.yaml khai feature_loop.red_on_base (hay tên cũ do_san_tren_nen): ${v} nhưng bộ máy (root: ${agRoot}) thiếu ${DS_REL}`);
 }
 const tranPhut = flags['tran-phut'] !== undefined ? Number(flags['tran-phut']) : khoa.repin_budget_min;
@@ -348,7 +354,7 @@ function banTaiPin(vc, tienTo, slug) {
       if (cmd.startsWith('config:')) cmd = core.resolveConfigKey(cfgCu, cmd.slice('config:'.length)) || `(không giải được ${cmd})`;
       return { id: e.id, cmd, expected: byId.get(e.id) || 0 };
     });
-    return { evals: evalsCu, evalsText: evalsTextCu, moiTruong: vanTayMoiTruong(docKhoa(cfgCu, core)) };
+    return { evals: evalsCu, evalsText: evalsTextCu, moiTruong: vanTayMoiTruong(docKhoa(cfgCu, core, kmd)) };
   } catch { return null; }
 }
 const theoPhanDoi = khoa.repin_scope === 'diff' && !flags['tron-bo'];
@@ -538,7 +544,7 @@ if (flags['skip-unchanged']) {
       // Vị từ chung; khoá risk_tiers.stale_scope: paths đi qua CÙNG hàm lưới trước-merge gọi (lan-ghim-lai-theo-paths
       // AC-7): chỉ BỚT tệp ngoài phạm vi đo; vế tệp định nghĩa ở trên không qua bộ lọc.
       const s = perSlug.find(x => x.slug === slug);
-      const r = vatDoiSauPin({ doi: doiSlug, configText, evalsText: s ? s.evalsText : null, prefix: tienToGit, cay: staleScope === 'paths' ? cayHead() : null, core });
+      const r = vatDoiSauPin({ doi: doiSlug, configText, evalsText: s ? s.evalsText : null, prefix: tienToGit, cay: staleScope === 'paths' ? cayHead() : null, core, kmd });
       if (r.loc && r.loc.apply && r.loc.skipped.length) process.stderr.write(`repin-lane: --skip-unchanged theo paths: bỏ qua ${r.loc.skipped.length} tệp ngoài phạm vi đo của ${slug}\n`);
       else if (r.loc && !r.loc.apply) process.stderr.write(`repin-lane: --skip-unchanged không lọc theo paths (${r.loc.reason}) — xét theo luật cũ\n`);
       for (const f of r.giu) doi.push(`${slug}: ${f}`);

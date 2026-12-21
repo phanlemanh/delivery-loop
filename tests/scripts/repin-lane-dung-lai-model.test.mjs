@@ -426,7 +426,9 @@ function soKhuon(writer, khuon, ten) {
   ok(vt.every((v, i) => i === 0 || v > vt[i - 1]), `thứ tự khoá ${ten} lệch khuôn: ${writer.join(',')}`);
 }
 await ca('AC9-khuon-dung-lai', 'dòng repin (băm, dùng lại) và repin-do (băm, carry_lech) của writer thật ⊆ khuôn, đúng thứ tự', async () => {
-  const cfg = `${CFG}  repin_retry: 1\n  repin_budget_min: 5\n  repin_cost_cmd: 'echo 1'\n  repin_ci_blank_env: [K]\n`;
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: red_on_base vắng nay = bật (thêm dinh_nghia vào repin-do) — ca giữ khuôn cũ bằng
+  // khai tắt tường minh.
+  const cfg = `${CFG}  repin_retry: 1\n  repin_budget_min: 5\n  repin_cost_cmd: 'echo 1'\n  repin_ci_blank_env: [K]\n  red_on_base: false\n`;
   const k = mkG3({ config: cfg });
   xanh(lanCommit(k, [], { env: { K: 'x' } }), 'lượt 1'); xanh(lanCommit(k, [], { env: { K: 'x' } }), 'lượt 2');
   const p = pins(k).pop();

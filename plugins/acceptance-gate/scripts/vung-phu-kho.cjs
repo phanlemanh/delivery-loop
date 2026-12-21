@@ -49,10 +49,12 @@ function evalPhuKhoMoi({ evalsText, evalsGoc, files }) {
   return ra;
 }
 
-/** Luật chỉ cắn ở kho mà vùng phủ cả kho tốn tiền: lọc «bằng chứng cũ» hay ghim lại theo `paths`. */
+/** Luật chỉ cắn ở kho mà vùng phủ cả kho tốn tiền: lọc «bằng chứng cũ» hay ghim lại theo `paths`. stale_scope vắng =
+ *  paths (hồ sơ luot-cham-chi-sinh-khi-vat-doi) — đọc qua khoa-mac-dinh.cjs, một nguồn giá trị mặc định. */
 function batLuat(configText) {
-  const v = (k) => boNhay(core.resolveConfigKey(String(configText || ''), k));
-  return v('risk_tiers.stale_scope') === 'paths' || v('feature_loop.repin_scope') === 'diff';
+  const t = String(configText || '');
+  const scope = boNhay(require('../lib/khoa-mac-dinh.cjs').docKhoa(t, 'risk_tiers.stale_scope').giaTri);
+  return scope === 'paths' || boNhay(core.resolveConfigKey(t, 'feature_loop.repin_scope')) === 'diff';
 }
 
 const cauLoi = (id, muc) => `eval ${id}: paths «${muc}» phủ cả kho — mọi thay đổi trên nhánh chính sẽ làm hồ sơ cũ và buộc ghim lại eval này. `

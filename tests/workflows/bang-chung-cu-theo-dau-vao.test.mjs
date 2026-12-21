@@ -129,7 +129,8 @@ function evalsCua(evalsPaths) {
   const p = evalsPaths ? `    paths: [${evalsPaths.map((x) => `"${x}"`).join(', ')}]\n` : '';
   return `schema_version: 1\nfeature_slug: s\nevals:\n  - id: E1\n    criterion: AC-1\n    executor: script\n    cmd: config:executors.script.e1\n${p}    expected: exit 0\n    evidence_required: [run_id, exit_code, verifier, verified_at, output]\n`;
 }
-function khoDo({ t1 = null, staleScope = null, evalsPaths = ['src/a.ts'], status = 'verified', doi = {}, coCauHinh = true } = {}) {
+// Hồ sơ luot-cham-chi-sinh-khi-vat-doi: stale_scope vắng nay = paths — kho mẫu khai all tường minh trừ khi ca nêu khác.
+function khoDo({ t1 = null, staleScope = 'all', evalsPaths = ['src/a.ts'], status = 'verified', doi = {}, coCauHinh = true } = {}) {
   const goc = tam('bcd-');
   const origin = path.join(goc, 'o.git');
   git(goc, 'init', '-q', '--bare', '-b', 'main', origin);

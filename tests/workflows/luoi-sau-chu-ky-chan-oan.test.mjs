@@ -362,7 +362,11 @@ test('LS-6 cross-layer-doc-moi-ma', () => {
 });
 
 // ── LS-7 — cờ paths sai dạng lúc chấm ───────────────────────────────────────────────────────────────────────────
-const CFG_CHAM = 'schema_version: 1\nexecutors:\n  test:\n    suite: "true"\nfeature_loop:\n  suite_keys:\n    - executors.test.suite\n';
+// Hồ sơ luot-cham-chi-sinh-khi-vat-doi: suites_after_evals vắng nay = bật — kho mẫu khai tắt tường minh để args so được
+// từng byte với bản trước vòng.
+const CFG_CHAM = 'schema_version: 1\nexecutors:\n  test:\n    suite: "true"\nfeature_loop:\n  suite_keys:\n    - executors.test.suite\n  suites_after_evals: false\n';
+// stale_scope vắng nay = paths (cùng hồ sơ) — «kho không bật bộ lọc» phải khai all tường minh.
+const CFG_CHAM_ALL = CFG_CHAM + 'risk_tiers:\n  stale_scope: all\n';
 // Kho bật bộ lọc paths — chỉ ở đây cờ mới có nghĩa (lượt chấm 1: kho mặc định `all` không chạy bộ lọc).
 const CFG_CHAM_PATHS = CFG_CHAM + 'risk_tiers:\n  stale_scope: paths\n';
 const E1 = (paths) => `  - id: E1\n    criterion: AC-1\n    executor: test\n    cmd: bash scripts/chay.sh\n    paths: ${paths}\n    expected: thoat 0\n`;
@@ -411,8 +415,8 @@ test('LS-7 co-paths-sai-dang', () => {
     ['ui-check không paths', E1('[src/a.js]') + E2('ui-check'), 'E2', null],
     ['judgment không paths, tự khai not-run', E1('[src/a.js]') + E2('judgment', '    status: not-run\n'), 'E2', null],
     ['lành', E1('[src/a.js]') + E2('judgment', '    paths: [src/a.js]\n'), 'E2', null],
-    ['kho mặc định, gạch chéo cuối', E1('["src/x/"]'), 'E1', 'src/x/', CFG_CHAM],
-    ['kho mặc định, judgment không paths', E1('[src/a.js]') + E2('judgment'), 'E2', null, CFG_CHAM],
+    ['kho khai all, gạch chéo cuối', E1('["src/x/"]'), 'E1', 'src/x/', CFG_CHAM_ALL],
+    ['kho khai all, judgment không paths', E1('[src/a.js]') + E2('judgment'), 'E2', null, CFG_CHAM_ALL],
   ];
   let dat = 0;
   const loi = [];

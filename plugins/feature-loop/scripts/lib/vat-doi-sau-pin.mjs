@@ -5,7 +5,9 @@
 //   2. tệp `risk_tiers.t1_skip_globs` — khớp bằng BẢN JS của luật `case` bash mà lưới dùng (`match_globs` +
 //      `glob_variants`): `*` qua được `/`, `?` một ký tự bất kỳ, `[..]` lớp ký tự, `\x` chữ x, `{a,b}` là chữ;
 //      `**/` thêm biến thể bỏ đoạn. Phép vi phân bash↔JS (ca BC-8) giữ hai bên khớp;
-//   3. khi kho khai `risk_tiers.stale_scope: paths` — `core.staleByPaths`, CÙNG hàm lưới gọi.
+//   3. khi `risk_tiers.stale_scope` là `paths` — `core.staleByPaths`, CÙNG hàm lưới gọi. Vắng = paths (hồ sơ
+//      luot-cham-chi-sinh-khi-vat-doi), đọc qua `kmd` = napKhoaMacDinh của lan-khoa.mjs; bên gọi không đưa kmd thì
+//      dùng lớp đệm đường đọc cũ (vắng = all). Tệp không nạp lan-khoa.mjs: vị từ thuần, chép riêng được (ca BC-8).
 // Hàm thuần: không đọc đĩa, không gọi git — bên gọi đưa danh sách đổi (tên thật, `core.quotepath=off`), cây
 // (`core.dungCayPaths`) và văn bản cấu hình. `pre-merge-check.sh` không gọi tệp này; nó giữ bản bash của luật.
 
@@ -56,9 +58,11 @@ export function khopGlobBash(f, g) {
   return g.includes('**/') && bienThe(g).some((v) => caseRe(v).test(f));
 }
 
-export function staleScopeOf(configText) {
-  const m = String(configText || '').match(/^[ \t]*stale_scope:[ \t]*([^\s#]+)/m);
-  return String((m || [])[1] || 'all').replace(/^['"]|['"]$/g, '') === 'paths' ? 'paths' : 'all';
+// Giá trị khác paths/all (lưới trước-gộp báo VIOLATION) → all: lệch về phía «cũ», không về phía bỏ qua.
+export function staleScopeOf(configText, kmd) {
+  if (!kmd || typeof kmd.docKhoa !== 'function') throw new Error('staleScopeOf: thiếu kmd (napKhoaMacDinh của lan-khoa.mjs)');
+  const { giaTri: v } = kmd.docKhoa(configText, 'risk_tiers.stale_scope');
+  return String(v || 'all').trim().replace(/^['"]|['"]$/g, '') === 'paths' ? 'paths' : 'all';
 }
 
 function t1Cua(configText, core) {
@@ -70,7 +74,9 @@ function t1Cua(configText, core) {
   }
 }
 
-export function vatDoiSauPin({ doi, configText = null, evalsText = null, prefix = '', cay = null, core }) {
+// Lớp đệm đường đọc cũ khi bên gọi không đưa kmd: đọc thẳng qua core, vắng = null (= all ở staleScopeOf).
+const kmdCu = (core) => ({ docKhoa: (t, k) => ({ giaTri: t == null ? null : (core.resolveConfigKey(String(t), k) ?? null) }) });
+export function vatDoiSauPin({ doi, configText = null, evalsText = null, prefix = '', cay = null, core, kmd = kmdCu(core) }) {
   const boHoSo = [];
   const boT1 = [];
   let giu = [];
@@ -81,7 +87,7 @@ export function vatDoiSauPin({ doi, configText = null, evalsText = null, prefix 
     else giu.push(f);
   }
   let loc = null;
-  if (staleScopeOf(configText) === 'paths' && giu.length) {
+  if (staleScopeOf(configText, kmd) === 'paths' && giu.length) {
     let r;
     try {
       r = core.staleByPaths(giu, evalsText, { prefix, cay });
