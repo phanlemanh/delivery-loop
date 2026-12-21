@@ -2370,7 +2370,7 @@ if (baselineHaTang && runBaseline) runLogLines.push(JSON.stringify({
 // L1b: làn chạy trọn nhưng có lệnh «không so được» vì phụ thuộc → CÙNG dòng máy-đọc cho thẻ Cổng 2, so_lenh = số lệnh ấy.
 else if (runBaseline && baselineKhongSo.length) runLogLines.push(JSON.stringify({
   ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, kind: 'baseline-khong-do',
-  ly_do: lyDoMt, chua_chay: false, so_lenh: baselineKhongSo.length,
+  ly_do: lyDoMt, chua_chay: false, khong_so: true, so_lenh: baselineKhongSo.length,
 }))
 
 // ---- verdict routing (kit rules) ----

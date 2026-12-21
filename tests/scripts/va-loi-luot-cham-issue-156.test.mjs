@@ -282,6 +282,10 @@ test('VL-03 the', async () => {
   const ex = JSON.parse(theCua(hsLk, ['--extract']));
   assert.ok(ex.doi_chung && ex.doi_chung.so_lenh === 1 && String(ex.doi_chung.ly_do).includes(LY_LK), `--extract doi_chung = ${JSON.stringify(ex.doi_chung)}`);
   assert.ok(!('doi_chung' in JSON.parse(theCua(hsSao, ['--extract']))), 'hồ sơ sao-do có mục không-so-được');
+  // Câu cờ của thẻ nói đúng ca: làn ĐÃ chạy trọn, chỉ lệnh trên phụ thuộc liên kết không so được — không «KHÔNG chạy».
+  const theLk = theCua(hsLk);
+  assert.ok(theLk.includes('chạy trọn nhưng có lệnh không so được'), 'thẻ không nói «chạy trọn nhưng có lệnh không so được»');
+  assert.ok(!theLk.includes('KHÔNG chạy ở lượt chấm này'), 'thẻ nói đối chứng KHÔNG chạy dù làn đã chạy trọn');
 });
 
 test('VL-03-do bo-doc-dau', async () => {
