@@ -688,3 +688,51 @@ test('XG-RF-5 hồ sơ chưa có evidence/ lúc sinh tham số — tệp xuất 
   thuocVat('moi', d);
   assert.deepEqual([...(dongLa(d)[0] || { tep: [] }).tep], [`${EVD}/moi.png`]);
 });
+
+// ═════ Chiều im trên kho không dính sự cố (AC-9) ═══════════════════════════════════════════════════════════════
+const KHOA_SO = ['round', 'evals', 'carriedEvals', 'carriedFindings', 'carriedSuites'];
+const chieuArgs = a => JSON.stringify(KHOA_SO.map(k => [k, a[k] === undefined ? null : a[k]]));
+const dongEvalSach = res => res.runLog.map(l => JSON.parse(l)).filter(o => o.evalId && !o.kind).map(({ ts, run_id, ...r }) => r);
+async function soHaiBan(d, co, nhan) {
+  const m = s4Args('moi', d, co), g = s4Args('goc', d, co);
+  assert.equal(m.code, 0, `${nhan} moi: ${m.stderr.slice(-300)}`); assert.equal(g.code, 0, `${nhan} goc: ${g.stderr.slice(-300)}`);
+  assert.equal(chieuArgs(m.args), chieuArgs(g.args), `${nhan}: tham số lệch giữa hai bản`);
+  return { m, g };
+}
+test('XG-9 chiều im — ba kho không dính sự cố cho cùng tham số và cùng kết quả ở hai bản', async () => {
+  let so = 0;
+  const chamHai = async (d, m, g, nhan) => {
+    const cm = await cham('moi', null, m.args), cg = await cham('goc', null, g.args);
+    assert.equal(cm.res.verdict, cg.res.verdict, `${nhan}: verdict`);
+    assert.equal(JSON.stringify(dongEvalSach(cm.res)), JSON.stringify(dongEvalSach(cg.res)), `${nhan}: dòng eval của sổ`);
+  };
+  // (a) lượt 1 lần đầu
+  const da = kho({ suitePaths: 'src/s.js' });
+  const a = await soHaiBan(da, [], '(a)');
+  await chamHai(da, a.m, a.g, '(a)');
+  so += 1;
+  // (b) lượt 2 sau REJECT, mốc = commit lượt 1
+  const db = kho({ suitePaths: 'src/s.js' });
+  const b1 = await lan('moi', db, [], { 1: 'do' });
+  assert.equal(b1.res.verdict, 'REJECT');
+  W(db, 'src/a.js', '// a v2\n'); commitAll(db, 'sua a');
+  const b = await soHaiBan(db, ['--carry-anchor', b1.sha], '(b)');
+  assert.ok(idsMang(b.m.args).length > 0 && (b.m.args.carriedSuites || []).length > 0, '(b) kho phải có thứ để mang — phép so không mù');
+  await chamHai(db, b.m, b.g, '(b)');
+  so += 1;
+  // (c) sổ không có dòng round-tally, dòng eval thiếu sha
+  const dc = kho({ truocCommit: x => {
+    W(x, `_acceptance/${SLUG}/run-log.jsonl`, ['E1', 'E2', 'E3'].map((id, i) => JSON.stringify({ ts: '2026-12-01T00:00:00Z', round: 1, evalId: id, run_id: `rid-cu-${i}`, exit_code: 0, cmd: `echo ${i + 1}` })).join('\n') + '\n');
+    W(x, `_acceptance/${SLUG}/evidence-report.md`, '# r\n\n## Iterations\n\n- Round 1: REJECT\n');
+  } });
+  const c = await soHaiBan(dc, ['--carry-anchor', git(dc, 'rev-parse', 'HEAD~1')], '(c)');
+  assert.equal(c.m.args.round, 2);
+  assert.equal(idsMang(c.m.args).length, 0, '(c) bản sau không mang'); assert.equal(idsMang(c.g.args).length, 0, '(c) bản trước không mang');
+  so += 1;
+  // Đối chứng dương: kho của XG-3 hàng (a) — cùng phép so phải KHÁC giữa hai bản
+  const dx = kho();
+  await lan('moi', dx, [], { 2: 'chet' });
+  assert.notEqual(chieuArgs(s4Args('moi', dx).args), chieuArgs(s4Args('goc', dx).args), 'đối chứng: phép so phải thấy hai bản khác nhau trên kho dính sự cố');
+  assert.equal(so, 3);
+  console.log(`${so}/3 kho`);
+});
