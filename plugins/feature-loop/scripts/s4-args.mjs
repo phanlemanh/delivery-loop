@@ -26,6 +26,7 @@ import { demThuocVat } from './thuoc-vat.mjs';
 import { chupThuoc } from './chup-ho-so-da-thong.mjs';
 import { hoiNgoaiInputs } from './lib/hoi-ngoai-inputs.mjs';
 import { chupCay } from './lib/cay-doi.mjs';
+import { mocMangSang, chonMoc } from './lib/moc-mang-sang.mjs';
 import { docModelEvals } from './lib/lan-khoa.mjs';
 import { napKhoaMacDinh, docSuitesAfterEvals, CAU_KMD_CU } from './lib/lan-khoa.mjs';
 // Dòng riêng: ca SC5 (s4-args-lenh-dai-chay-rieng) dựng bản sao bằng cách thay NGUYÊN VĂN dòng import ngay trên.
@@ -635,9 +636,10 @@ else {
       const findingTrong = !trieuHong && findingLuot.some(o => o.inContract === true && o.severity === 'high' && o.unverified !== true);
       if (haTang && !findingTrong && !cg.daThuLai) {
         round = base;
-        // Sha của lần bị chặn (dòng round-tally mang invokedSha): lần thử lại khai nó làm --carry-anchor để mang eval đã
-        // xanh của chính lần ấy — kể cả ở lượt 1 (va-loi-luot-cham-issue-156 AC-4). Sổ đời cũ không có sha → câu như cũ.
-        const neoThuLai = typeof cuoi.sha === 'string' && /^[0-9a-f]{7,64}$/i.test(cuoi.sha) ? ` — thử lại với --carry-anchor ${cuoi.sha.slice(0, 7)}` : '';
+        // Sha của lần bị chặn (dòng round-tally mang invokedSha), ĐỦ 40 ký tự (luot-cham-chi-sinh-khi-vat-doi AC-2: sha ngắn
+        // có thể trùng tiền tố). Mốc mang sang của lần thử lại do máy tính từ sổ (khối MOC-MANG-SANG dưới) — eval đã xanh
+        // của lần bị chặn mang sang, kể cả ở lượt 1. Sổ đời cũ không có sha → câu như cũ.
+        const neoThuLai = typeof cuoi.sha === 'string' && /^[0-9a-f]{7,64}$/i.test(cuoi.sha) ? ` — lần bị chặn ở sha ${cuoi.sha}` : '';
         console.error(`s4-args: round ${base} BLOCKED vì hạ tầng (${cg.muc.map(m => m.nhan).join(', ')}) — thử lại CÙNG round, không đếm vào trần${neoThuLai}`);
       } else if (haTang && !findingTrong && cg.daThuLai) {
         console.error(`s4-args: round ${base} đã thử lại một lần vẫn chặn vì hạ tầng — trình thẻ Cổng Bằng chứng (cạnh gãy), không chấm tiếp`);
@@ -684,7 +686,7 @@ try { demThuocVat({ root, slug: flags.slug, t1SkipGlobs, frontmatterField }); }
 catch (e) { die(`bộ đếm nhát sửa thước lỗi: ${String((e && (e.stderr || e.message)) || e).split('\n')[0]}`); }
 
 // ── carry-forward: bước GỌI nằm trong máy, không còn là bước tay ───────────
-// round ≥2 phải KHAI đường carry tường minh — «quên» không phải trạng thái lặng.
+// Mốc mang sang do MÁY tính từ sổ (khối MOC-MANG-SANG): «quên khai mốc» không còn là một trạng thái.
 const sha256 = s => createHash('sha256').update(s).digest('hex');
 const runLogPath = path.join(ws, 'run-log.jsonl');
 const runLogLines = fs.existsSync(runLogPath)
@@ -693,11 +695,35 @@ const runLogLines = fs.existsSync(runLogPath)
 let carriedEvals;
 let carriedFindings;
 let deltaForArgs;
-if (round >= 2 && !flags['carry-anchor'] && !flags['no-carry']) {
-  die(`round ${round} (≥2) phải khai tường minh: --carry-anchor <sha dòng round trước> (tính carry P1) hoặc --no-carry (full re-run) — «quên carry» đốt round là lớp lỗi có đo`);
+// <<<MOC-MANG-SANG — hồ sơ luot-cham-chi-sinh-khi-vat-doi, M1 (AC-1, AC-2). Lượt ≥ 2, hay lượt 1 có sổ (lần thử lại cùng
+// lượt sau BLOCKED / cây đổi), mà không `--no-carry` → máy tính mốc từ run-log bằng CÙNG bộ chọn lần chấm với nguồn mang
+// sang của carry-plan (lib/moc-mang-sang.mjs): sha của lần chấm dùng được cuối, hay của dòng ghim lại mới hơn. Lời khai
+// `--carry-anchor` vẫn nhận (đường đọc cũ): khai là hậu duệ của mốc máy tính và tổ tiên của HEAD → dùng khai; khác thế →
+// dùng mốc máy tính, một dòng báo. Máy không tính được mốc (sổ không sha · không lần nào dùng được · mốc không phải tổ tiên
+// của HEAD) → chạy lại mọi eval, một dòng nói vì sao — không chết, không lùi về một lần cũ hơn.
+let carryAnchor = null;
+if (!flags['no-carry']) {
+  const khai = flags['carry-anchor'] ? git('rev-parse', flags['carry-anchor']) : null;
+  const coSo = runLogLines.some(o => o.kind === 'round-tally');
+  if (round >= 2 || coSo || khai) {
+    const laToTien = (a, b) => gitTry('merge-base', '--is-ancestor', a, b) !== null;
+    let may;
+    try { may = round >= 2 || coSo ? mocMangSang({ lines: runLogLines, round, laToTien, nhan: nhanCanhGay }) : { sha: null, lyDo: 'khong-sha', bo: [] }; }
+    catch (e) { die(String((e && e.message) || e)); }
+    for (const b of may.bo || []) console.error(`s4-args: bỏ lần chấm ${b.lyDo === 'cay-doi' ? 'cây đổi' : 'thước lệch'} lượt ${b.round} (${b.ts}) — không làm nguồn mang sang`);
+    const chon = chonMoc({ khai, may, laToTien });
+    carryAnchor = chon.sha;
+    if (chon.dongBao) console.error(`s4-args: ${chon.dongBao}`);
+    if (may.sha && carryAnchor === may.sha) console.error(`s4-args: mốc mang sang ${may.sha.slice(0, 12)} — tự tính từ run-log (lượt ${may.round}${may.nguon === 'repin' ? ', dòng ghim lại' : ''})`);
+    else if (carryAnchor) console.error(`s4-args: mốc mang sang ${carryAnchor.slice(0, 12)} — theo --carry-anchor${may.sha ? ` (hậu duệ của mốc máy tính ${may.sha.slice(0, 12)})` : ''}`);
+    else if (may.lyDo === 'khong-to-tien') console.error(`s4-args: mốc ${may.moc.slice(0, 12)} không phải tổ tiên của HEAD — chạy lại mọi eval`);
+    else if (may.lyDo === 'khong-lan') console.error('s4-args: không lần chấm nào dùng được làm nguồn mang sang — chạy lại mọi eval');
+    else console.error('s4-args: sổ không có sha — chạy lại mọi eval');
+  }
 }
-if (flags['carry-anchor']) {
-  const anchor = git('rev-parse', flags['carry-anchor']);
+// MOC-MANG-SANG>>>
+if (carryAnchor) {
+  const anchor = carryAnchor;
   // T2: CÙNG bộ lọc với vungVat. Bản trước lọc thô theo tiền tố `_acceptance/` nên mã
   // răng và fixture khai trong eval.paths rơi khỏi delta → eval của chúng được carry
   // màu xanh cũ dù vật đo đã đổi (fail-open).
@@ -770,9 +796,8 @@ let carriedSuites;
     const laTepLanGhi = f => TEP_LAN_GHI.some(t => f === `_acceptance/${flags.slug}/${t}`);
     let lanSua = [];
     let tepBan = [];
-    if (flags['carry-anchor']) {
-      const anchor = git('rev-parse', flags['carry-anchor']);
-      lanSua = git('diff', '--name-only', `${anchor}..HEAD`).split('\n').filter(f => f && !laTepLanGhi(f));
+    if (carryAnchor) {
+      lanSua = git('diff', '--name-only', `${carryAnchor}..HEAD`).split('\n').filter(f => f && !laTepLanGhi(f));
       let st = '';
       try { st = execFileSync('git', ['-C', root, 'status', '--porcelain', '-z', '--untracked-files=all'], { encoding: 'utf8' }); }
       catch (e) { die(`lệnh git thất bại: git status --porcelain — ${String((e && e.stderr) || (e && e.message) || '').split('\n')[0].trim() || 'không rõ nguyên nhân'}`); }
@@ -789,12 +814,12 @@ let carriedSuites;
     const ke = planSuites({
       runLogText: fs.existsSync(runLogPath) ? fs.readFileSync(runLogPath, 'utf8') : '',
       suites: suiteKeys.map((key, i) => ({ key, cmd: suiteCommands[i] })),
-      suitePaths, round, coAnchor: Boolean(flags['carry-anchor']), noCarry: Boolean(flags['no-carry']), lanSua, tepBan,
+      suitePaths, round, coAnchor: Boolean(carryAnchor), noCarry: Boolean(flags['no-carry']), lanSua, tepBan, agRoot,
       // L3 (va-loi-luot-cham-issue-156 AC-5): tệp đổi từ sha của dòng gốc — trừ CÙNG hai tệp lượt chấm tự ghi như lần sửa.
       tepDoiTu: docTepDoi ? sha => { const d = docTepDoi(sha); return d && d.filter(f => !laTepLanGhi(f)); } : undefined,
     });
     if (ke.carriedSuites.length) carriedSuites = ke.carriedSuites;
-    if (round >= 2 || flags['carry-anchor']) for (const k of ke.khongMang) if (k.khai) console.error(`s4-args: ${k.key} không mang sang — ${k.lyDo}`);
+    if (round >= 2 || carryAnchor) for (const k of ke.khongMang) if (k.khai) console.error(`s4-args: ${k.key} không mang sang — ${k.lyDo}`);
   }
 }
 // ── H2c (luot-cham-khong-chay-lai-dieu-da-biet): eval máy khai `carry_inputs: [<glob> | git:<ref>]` ─────────────────
@@ -836,8 +861,8 @@ let carriedSuites;
       vao.push({ id: e.id, cmd: e.cmd, expectedExit: e.expectedExit, hash: e.carryInputsHash, refLoi });
     }
     for (const e of evals) delete e.carryInputs;
-    // Lượt 1 có --carry-anchor = lần thử lại cùng lượt sau BLOCKED (va-loi-luot-cham-issue-156 AC-4): cũng chọn nguồn.
-    if (round >= 2 || flags['carry-anchor']) {
+    // Lượt 1 có mốc mang sang = lần thử lại cùng lượt sau BLOCKED (va-loi-luot-cham-issue-156 AC-4): cũng chọn nguồn.
+    if (round >= 2 || carryAnchor) {
       const ke = planInputs({ runLogText: fs.existsSync(runLogPath) ? fs.readFileSync(runLogPath, 'utf8') : '', evals: vao, round, invokedAt, noCarry: Boolean(flags['no-carry']) });
       for (const k of ke.khongMang) console.error(`s4-args: ${k.id} không mang sang — ${k.lyDo}`);
       const coBam = new Set(vao.map(v => v.id));

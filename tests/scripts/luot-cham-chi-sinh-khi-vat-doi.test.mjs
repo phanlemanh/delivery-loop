@@ -423,3 +423,198 @@ test('CM9 tong', () => {
   for (const k of ['nang', 'bat', 'tepKhac', 'khoaLa']) assert.ok(KQ.CM9[k], `ca CM9 chưa chạy đủ: thiếu ${k}`);
   console.log(`${KQ.CM9.nang} · ${KQ.CM9.bat} · ${KQ.CM9.tepKhac} · ${KQ.CM9.khoaLa}`);
 });
+
+// ── CM1 (AC-1) · CM2 (AC-2): mốc mang sang do máy tính, nguồn mang sang bỏ lần chấm cây đổi / thước lệch ─────────────
+// Kho mẫu của từng ca do mã sinh (FX.dungKhoMau); sổ ghi theo khuôn bộ chấm (FX.ghiLuot); args sinh bằng s4-args của một
+// cây plugins (mặc định cây đang chấm; ca «-do» dùng bản sao bị tiêm, sau khi bản sao lành xanh trên CÙNG fixture).
+const KQ_M = { CM1: {}, CM2: {} };
+const T = (n) => `2026-12-21T0${n}:00:00Z`;
+const ids = (a) => ((a && a.carriedEvals) || []).map((c) => c.id).sort();
+const dongCo = (s, mau) => s.split('\n').filter((l) => l.includes(mau));
+const s12 = (s) => s.slice(0, 12);
+const lanR = (round, ts) => ({ round, ts, verdict: 'REJECT', evals: { E1: 0, E2: 1, E3: 0 } });
+
+// Kho của AC-1: lượt 1 (sha A, REJECT, E2 mã 1) · lượt 2 (sha B, REJECT, E2 mã 1) · A→B chạm src/a/x.js · lần sửa sau B
+// chỉ chạm src/b/y.js. opts: { coSha: [l1, l2] (sổ đời cũ khi false), repin: dựng commit D giữa B và HEAD + dòng repin }.
+function khoAc1({ coSha = [true, true], repin = false } = {}) {
+  const k = FX.dungKhoMau();
+  k.git('checkout', '-qb', 'vong');
+  k.ghi('src/a/x.js', '// a1\n'); const A = k.commit('A');
+  FX.ghiLuot(k.dir, { ...lanR(1, T(1)), sha: coSha[0] ? A : null });
+  k.ghi('src/a/x.js', '// a2\n'); const B = k.commit('B');
+  FX.ghiLuot(k.dir, { ...lanR(2, T(2)), sha: coSha[1] ? B : null });
+  let D = null;
+  if (repin) {
+    k.ghi('README.md', 'kho mau — ghim lai\n'); D = k.commit('D');
+    // Dòng ghim lại theo khuôn REPIN-TEMPLATE (repin-lane.mjs ghi) — không kèm round-tally.
+    fs.appendFileSync(path.join(k.dir, '_acceptance', 'demo', 'run-log.jsonl'),
+      JSON.stringify({ ts: T(3), kind: 'repin', run_id: 'repin-2026-12-21-1', sha: D, suites_exit: [0], evals_exit: { E1: 0, E2: 0, E3: 0 } }) + '\n');
+  }
+  k.ghi('src/b/y.js', '// b2\n'); const C = k.commit('C');
+  return { ...k, A, B, C, D };
+}
+
+function doCm1a(plugins) {
+  const k = khoAc1();
+  const r = FX.sinhArgs(k.dir, [], { plugins });
+  const sai = [];
+  if (r.status !== 0) sai.push(`CM1 a: s4-args thoát ${r.status}: ${r.stderr.trim().split('\n').pop()}`);
+  if (JSON.stringify(ids(r.args)) !== '["E1","E3"]') sai.push(`CM1 a: mang ${ids(r.args).join(',') || 'không eval nào'}, cần E1,E3`);
+  const tu = [...new Set(((r.args && r.args.carriedEvals) || []).map((c) => c.fromRound))];
+  if (JSON.stringify(tu) !== '[2]') sai.push(`CM1 a: fromRound ${tu.join(',')}, cần 2`);
+  if (!dongCo(r.stderr, `mốc mang sang ${s12(k.B)} — tự tính từ run-log (lượt 2)`).length) sai.push(`CM1 a: stderr thiếu dòng mốc mang sang ${s12(k.B)}:\n${r.stderr}`);
+  return { sai, tu };
+}
+function doCm1b(plugins) {
+  const k = khoAc1();
+  const r = FX.sinhArgs(k.dir, ['--carry-anchor', k.A], { plugins });
+  const sai = [];
+  if (r.status !== 0) sai.push(`CM1 b: s4-args thoát ${r.status}: ${r.stderr.trim().split('\n').pop()}`);
+  if (!ids(r.args).includes('E1')) sai.push('CM1 b: E1 chạy lại khi mốc khai lệch');
+  const bao = dongCo(r.stderr, `--carry-anchor ${s12(k.A)} khác mốc máy tính ${s12(k.B)} — dùng mốc máy tính`);
+  if (bao.length !== 1) sai.push(`CM1 b: ${bao.length} dòng «khác mốc máy tính», cần 1`);
+  return { sai, bao: bao.length };
+}
+
+test('CM1 a', () => {
+  const x = doCm1a();
+  assert.deepEqual(x.sai, []);
+  KQ_M.CM1.a = `a mang E1,E3 tu ${x.tu[0]}`;
+});
+test('CM1 b', () => {
+  const x = doCm1b();
+  assert.deepEqual(x.sai, []);
+  KQ_M.CM1.b = `b mang E1 canh-bao ${x.bao}`;
+});
+test('CM1-do b', () => {
+  assert.deepEqual(doCm1b(FX.banSaoPlugins()).sai, [], 'đối chứng dương: bản sao nguyên vẹn phải xanh');
+  const ban = FX.banSaoPlugins({ 'feature-loop/scripts/lib/moc-mang-sang.mjs': ['return { sha: may.sha, dongBao: `--carry-anchor', 'return { sha: khai, dongBao: `--carry-anchor'] });
+  const sai = doCm1b(ban).sai;
+  assert.ok(sai.includes('CM1 b: E1 chạy lại khi mốc khai lệch'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
+  console.log('CM1-do b: CM1 b: E1 chạy lại khi mốc khai lệch');
+});
+test('CM1 c', () => {
+  const k = khoAc1({ coSha: [false, false] });
+  const r = FX.sinhArgs(k.dir);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(ids(r.args), [], 'sổ không sha: không eval nào mang sang');
+  assert.equal(dongCo(r.stderr, 'sổ không có sha — chạy lại mọi eval').length, 1, r.stderr);
+  KQ_M.CM1.c = `c chay-lai thoat ${r.status}`;
+});
+test('CM1 d', () => {
+  const k = khoAc1({ repin: true });
+  const r = FX.sinhArgs(k.dir, ['--carry-anchor', k.D]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(dongCo(r.stderr, `mốc mang sang ${s12(k.D)} — `).length === 1, `mốc dùng phải là D ${s12(k.D)}:\n${r.stderr}`);
+  assert.equal(dongCo(r.stderr, 'khác mốc máy tính').length, 0, r.stderr);
+  assert.deepEqual(ids(r.args), ['E1', 'E3']);
+  KQ_M.CM1.d = 'd moc repin khong canh-bao';
+});
+
+// Kho của AC-1(e) và AC-2 sha40: lượt 1 BLOCKED vì hạ tầng ở sha A — E2 bị công cụ giết (nhãn «mu»), E1 và E3 xanh.
+function khoBlocked() {
+  const k = FX.dungKhoMau();
+  k.git('checkout', '-qb', 'vong');
+  k.ghi('src/a/x.js', '// a1\n'); const A = k.commit('A');
+  FX.ghiLuot(k.dir, { round: 1, ts: T(1), sha: A, verdict: 'BLOCKED', tally: { blocked: 1 },
+    evals: { E1: 0, E2: { exit_code: null, cannot_run: true, killed_by_tool: true, reason: 'bị công cụ giết' }, E3: 0 } });
+  return { ...k, A };
+}
+test('CM1 e', () => {
+  const k = khoBlocked();
+  const r = FX.sinhArgs(k.dir);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.args.round, 1, `thử lại cùng lượt 1:\n${r.stderr}`);
+  assert.ok(ids(r.args).includes('E1'), `E1 đã xanh ở lần bị chặn phải mang sang:\n${r.stderr}`);
+  assert.ok(!ids(r.args).includes('E2'), 'E2 bị chặn không mang sang');
+  KQ_M.CM1.e = 'e luot1 mang';
+});
+test('CM1 khong-to-tien', () => {
+  const k = khoAc1();
+  const p = path.join(k.dir, '_acceptance', 'demo', 'run-log.jsonl');
+  const so = fs.readFileSync(p, 'utf8');
+  k.git('checkout', '-qb', 'viet-lai', k.A);
+  k.ghi('src/b/y.js', '// b3\n'); k.commit('C2');
+  fs.writeFileSync(p, so);
+  const r = FX.sinhArgs(k.dir);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(dongCo(r.stderr, `mốc ${s12(k.B)} không phải tổ tiên của HEAD — chạy lại mọi eval`).length, 1, r.stderr);
+  assert.deepEqual(ids(r.args), []);
+});
+test('CM1 tron-doi', () => {
+  const k = khoAc1({ coSha: [false, true] });
+  const r = FX.sinhArgs(k.dir);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(dongCo(r.stderr, `mốc mang sang ${s12(k.B)} — tự tính từ run-log (lượt 2)`).length, 1, r.stderr);
+  assert.deepEqual(ids(r.args), ['E1', 'E3']);
+});
+test('CM1 tong', () => {
+  for (const c of ['a', 'b', 'c', 'd', 'e']) assert.ok(KQ_M.CM1[c], `ca CM1 ${c} chưa chạy`);
+  console.log(`CM1 ${['a', 'b', 'c', 'd', 'e'].map((c) => KQ_M.CM1[c]).join(' · ')}`);
+});
+
+// Kho của AC-2: chỉ lượt 2 (sha B), hai lần chấm hay một. Lần sạch ở T(1), lần sau ở T(2).
+const dongCay = (ts) => ({ kind: 'cay-doi', ts: T(5), round: 2, luot_ts: ts, sha: null, tep: [], commit: [], moi: [] });
+function khoAc2(kieu) {
+  const k = FX.dungKhoMau();
+  k.git('checkout', '-qb', 'vong');
+  k.ghi('src/a/x.js', '// a1\n'); const B = k.commit('B');
+  const cay = { ...dongCay(T(2)), sha: B };
+  if (kieu === 'c') FX.ghiLuot(k.dir, { ...lanR(2, T(2)), sha: B, them: [cay] });
+  else {
+    FX.ghiLuot(k.dir, { ...lanR(2, T(1)), sha: B });
+    const them = kieu === 'a' ? [cay] : [{ kind: 'thuoc-lech', ts: T(5), round: 2, sha: B, tep: [{ tep: '_acceptance/demo/rang/chay.sh', doi: 'đổi nội dung' }] }];
+    FX.ghiLuot(k.dir, { round: 2, ts: T(2), sha: B, verdict: 'REJECT', evals: { E1: 0, E2: 0, E3: 0 }, them });
+  }
+  return { ...k, B };
+}
+function doCm2(kieu, plugins) {
+  const k = khoAc2(kieu);
+  const r = FX.sinhArgs(k.dir, [], { plugins });
+  const sai = [];
+  if (r.status !== 0) sai.push(`CM2 ${kieu}: s4-args thoát ${r.status}: ${r.stderr.trim().split('\n').pop()}`);
+  const ce = (r.args && r.args.carriedEvals) || [];
+  if (kieu !== 'c') {
+    if (!ce.length || ce.some((c) => !c.runId.endsWith(T(1)))) sai.push('CM2 mang từ lần cây đổi');
+    if (!dongCo(r.stderr, `mốc mang sang ${s12(k.B)} — `).length) sai.push(`CM2 ${kieu}: mốc in ra không phải sha lần sạch`);
+  } else if (ce.length) sai.push(`CM2 c: mang ${ce.length} eval từ lần cây đổi`);
+  return { sai, mang: ce.length, boLan: dongCo(r.stderr, 'bỏ lần chấm cây đổi').length };
+}
+test('CM2 a', () => {
+  const x = doCm2('a');
+  assert.deepEqual(x.sai, []);
+  KQ_M.CM2.a = 'a nguon=lan-sach';
+});
+test('CM2-do a', () => {
+  assert.deepEqual(doCm2('a', FX.banSaoPlugins()).sai, [], 'đối chứng dương: bản sao nguyên vẹn phải xanh');
+  // Nhát (b) của E11: nguồn mang sang về luật trước vòng — mọi lần chấm có dòng eval, không hỏi nhãn cây đổi / thước lệch.
+  const ban = FX.banSaoPlugins({ 'feature-loop/scripts/carry-plan.mjs': ['const lan = dung.filter(l => typeof l.round === \'number\' && l.round <= round);',
+    'const lan = lines.filter(l => l && l.kind === \'round-tally\' && typeof l.round === \'number\' && l.round <= round && l.ts && lines.some(e => e && e.evalId && !e.kind && e.ts === l.ts && e.round === l.round));'] });
+  const sai = doCm2('a', ban).sai;
+  assert.ok(sai.includes('CM2 mang từ lần cây đổi'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
+  console.log('CM2-do a: CM2 mang từ lần cây đổi');
+});
+test('CM2 b', () => {
+  const x = doCm2('b');
+  assert.deepEqual(x.sai, []);
+  KQ_M.CM2.b = 'b nguon=lan-sach';
+});
+test('CM2 c', () => {
+  const x = doCm2('c');
+  assert.deepEqual(x.sai, []);
+  assert.equal(x.boLan, 1, 'stderr phải nêu «bỏ lần chấm cây đổi» đúng một lần');
+  KQ_M.CM2.c = `c mang ${x.mang} bo-lan ${x.boLan}`;
+});
+test('CM2 sha40', () => {
+  const k = khoBlocked();
+  const r = FX.sinhArgs(k.dir);
+  assert.equal(r.status, 0, r.stderr);
+  const d = dongCo(r.stderr, 'thử lại CÙNG round');
+  assert.equal(d.length, 1, r.stderr);
+  assert.ok(d[0].includes(k.A) && k.A.length === 40, `dòng thử lại phải in sha đủ 40 ký tự: ${d[0]}`);
+  KQ_M.CM2.sha = 'sha 40';
+});
+test('CM2 tong', () => {
+  for (const c of ['a', 'b', 'c', 'sha']) assert.ok(KQ_M.CM2[c], `ca CM2 ${c} chưa chạy`);
+  console.log(`CM2 ${['a', 'b', 'c', 'sha'].map((c) => KQ_M.CM2[c]).join(' · ')}`);
+});

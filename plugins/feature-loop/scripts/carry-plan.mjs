@@ -24,6 +24,7 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { gocLoiTuHost } from './goc-loi-tu-host.mjs';
+import { phanLanCham } from './lib/moc-mang-sang.mjs';
 
 // MỘT bộ đọc dùng chung với `s4-args.mjs` cho CÙNG trường `paths:` của CÙNG
 // `evals.yaml`. Trước 2.11.0 tệp này tự bóc nháy bằng mệnh đề cũ, nên hai bên
@@ -57,7 +58,13 @@ function readers(agRoot) {
   let ac = null;
   try { ac = req(acPath); } catch (e) { die3(`không nạp được ${acPath}: ${String(e.message).split('\n')[0]}`); }
   if (typeof ac.parseACBlock !== 'function') die3('acceptance-gate quá cũ: lib/ac-line.cjs không có parseACBlock');
-  SHARED = { ...core, parseACBlock: ac.parseACBlock };
+  // Nhãn «cây đổi trong lượt chấm» / «thước lệch» của một lần chấm: CÙNG bộ đọc với thẻ và lưới (lib/nhan-canh-gay.cjs,
+  // cạnh evidence-core) — nguồn mang sang bỏ lần chấm mang nhãn ấy (hồ sơ luot-cham-chi-sinh-khi-vat-doi, M1).
+  const nhanPath = path.join(path.dirname(corePath), 'nhan-canh-gay.cjs');
+  let nhan = null;
+  try { nhan = req(nhanPath); } catch (e) { die3(`không nạp được ${nhanPath}: ${String(e.message).split('\n')[0]}`); }
+  if (typeof nhan.canhGay !== 'function') die3('acceptance-gate quá cũ: lib/nhan-canh-gay.cjs không có canhGay');
+  SHARED = { ...core, parseACBlock: ac.parseACBlock, nhan };
   return SHARED;
 }
 function die3(msg) { process.stderr.write(`carry-plan: ${msg}\n`); process.exit(2); }
@@ -265,21 +272,25 @@ function lyDoDoiTuGoc(doi, sha, res, daXet = []) {
   return f ? `tệp ${f} đổi sau sha gốc ${sha7}` : null;
 }
 
-// ── Nguồn mang sang của EVAL và BỘ TEST = LẦN CHẤM gần nhất (hồ sơ va-loi-luot-cham-issue-156, L2 · AC-4) ──────────────
-// Dòng `round-tally` cuối (thứ tự dòng trong sổ) có lượt ≤ lượt đang lập kế hoạch VÀ có ≥ 1 dòng eval (evalId, không
-// kind) cùng `ts` và cùng lượt. Lần thử lại của chính lượt N sau BLOCKED vì hạ tầng thấy eval đã xanh của lần bị chặn —
-// kể cả N = 1; lần chết trước khi ghi dòng eval nào (tally không kèm dòng eval) bị bỏ qua, nguồn lùi về lần chấm trước nó.
-// Lần chấm ấy đã chứa cả dòng mang từ lượt trước nên không mất gì so với cách cũ. Sổ đời cũ (không `round-tally`, hay dòng
-// eval không `ts`) → `{ ts: null, round: round − 1 }`: đọc theo lượt trước như trước vòng.
-// lines: các object đã parse của run-log.jsonl.
-export function nguonLanCham(lines, round) {
-  const coEval = new Set(lines.filter(l => l && l.evalId && !l.kind && l.ts).map(l => `${l.round}\u0000${l.ts}`));
-  const lan = lines.filter(l => l && l.kind === 'round-tally' && typeof l.round === 'number' && l.round <= round
-    && l.ts && coEval.has(`${l.round}\u0000${l.ts}`));
+// ── Nguồn mang sang của EVAL và BỘ TEST = LẦN CHẤM gần nhất DÙNG ĐƯỢC (hồ sơ va-loi-luot-cham-issue-156, L2 · AC-4;
+// luot-cham-chi-sinh-khi-vat-doi, M1) ──────────────────────────────────────────────────────────────────────────────────
+// Lần chấm = dòng `round-tally` có ≥ 1 dòng eval (evalId, không kind) cùng `ts` và cùng lượt; chọn lần cuối (thứ tự dòng
+// trong sổ) có lượt ≤ lượt đang lập kế hoạch. Lần thử lại của chính lượt N sau BLOCKED vì hạ tầng thấy eval đã xanh của lần
+// bị chặn — kể cả N = 1; lần chết trước khi ghi dòng eval nào bị bỏ qua. Bộ chọn là `phanLanCham` của lib/moc-mang-sang.mjs
+// — CÙNG bộ chọn với mốc mang sang của s4-args: lần chấm mang nhãn «cây đổi trong lượt chấm» (dòng `cay-doi` cùng `luot_ts`)
+// hay «thước lệch» (dòng `thuoc-lech` ghi sau nó) không làm nguồn; nguồn lùi về lần dùng được trước nó. Mọi lần chấm đều bị
+// bỏ → `khong: true` (không dòng nào làm nguồn, mọi eval chạy lại). Sổ đời cũ (không `round-tally`, hay dòng eval không `ts`)
+// → `{ ts: null, round: round − 1 }`: đọc theo lượt trước như trước vòng.
+// lines: các object đã parse của run-log.jsonl · nhan: lib/nhan-canh-gay.cjs (vắng → nạp cạnh evidence-core qua readers).
+export function nguonLanCham(lines, round, nhan = readers().nhan) {
+  const { dung, bo } = phanLanCham(lines, nhan);
+  const lan = dung.filter(l => typeof l.round === 'number' && l.round <= round);
   const cuoi = lan[lan.length - 1];
-  return cuoi ? { ts: cuoi.ts, round: cuoi.round } : { ts: null, round: round - 1 };
+  if (cuoi) return { ts: cuoi.ts, round: cuoi.round };
+  if (bo.some(b => typeof b.dong.round === 'number' && b.dong.round <= round)) return { ts: null, round: round - 1, khong: true };
+  return { ts: null, round: round - 1 };
 }
-const thuocLanCham = nguon => l => (nguon.ts ? l.ts === nguon.ts && l.round === nguon.round : l.round === nguon.round);
+const thuocLanCham = nguon => l => (nguon.khong ? false : nguon.ts ? l.ts === nguon.ts && l.round === nguon.round : l.round === nguon.round);
 
 export function plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot, dinhNghiaTai, tepDoiTu, theoBam = [] }) {
   const R = readers(agRoot);
@@ -294,7 +305,7 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   const evalLines = lines.filter(l => l.evalId && !l.kind);
   // Dòng nguồn của eval: lần chấm gần nhất (nguonLanCham); luật sha thuần nhất bên dưới áp trên đúng các dòng này.
   const lastOfPrev = new Map();
-  const laNguon = thuocLanCham(nguonLanCham(lines, round));
+  const laNguon = thuocLanCham(nguonLanCham(lines, round, R.nhan));
   for (const l of evalLines) if (laNguon(l)) lastOfPrev.set(l.evalId, l);
 
   // T5: MỌI finding NGOÀI hợp đồng ở lượt trước → mang sang, kể cả khi diff-fix chạm tệp
@@ -406,10 +417,10 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
 // Đầu ra: { carriedSuites: [{ key, cmd, runId, fromRound, verifiedAt }], khongMang: [{ key, cmd, khai, lyDo }] } —
 // `khai` = khoá có dòng `suite_paths` (bên gọi chỉ nói ra lý do của khoá có khai).
 const CAU_HINH = '_acceptance/config.yaml';
-export function planSuites({ runLogText = '', suites = [], suitePaths = {}, round, coAnchor = false, noCarry = false, lanSua = [], tepBan = [], tepDoiTu }) {
+export function planSuites({ runLogText = '', suites = [], suitePaths = {}, round, coAnchor = false, noCarry = false, lanSua = [], tepBan = [], tepDoiTu, agRoot }) {
   const dong = String(runLogText).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
   // Nguồn = lần chấm gần nhất (nguonLanCham, cùng luật với plan); `prevRound` giữ tên cũ cho chữ lý do = lượt của nguồn.
-  const nguon = nguonLanCham(dong, round);
+  const nguon = nguonLanCham(dong, round, readers(agRoot).nhan);
   const prevRound = nguon.round;
   const cuaLuotTruoc = dong.filter(l => l.evalId && !l.kind).filter(thuocLanCham(nguon));
   const shas = new Set(cuaLuotTruoc.map(l => l.sha));

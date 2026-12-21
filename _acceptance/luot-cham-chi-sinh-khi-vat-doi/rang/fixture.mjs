@@ -9,7 +9,8 @@
 // `_acceptance/demo/rang/chay.sh`, `paths: [_acceptance/demo/rang/**]`), và remote `origin` là một kho trần cũng do mã sinh.
 // Kho mẫu KHÔNG khai khoá nào của sổ khoá ngoài `feature_loop.suite_keys`; ca cần khai thêm thì truyền `config`.
 //
-// Export: ROOT · AG · FL · TMP · donTam() · dungKhoMau(opts) · ghiLuot(dir, luot) · banSaoAg(tiem) · banGoc()
+// Export: ROOT · AG · FL · TMP · donTam() · dungKhoMau(opts) · ghiLuot(dir, luot) · sinhArgs(dir, co, opts) · banSaoAg(tiem) ·
+//         banSaoPlugins(tiem) · banGoc()
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -72,14 +73,21 @@ export function dungKhoMau({ coOrigin = true, evals = EVALS_MAU, config = '' } =
   return { dir, git, ghi, commit, origin };
 }
 
-// Ghi một lần chấm vào `_acceptance/demo/run-log.jsonl` theo khuôn bộ chấm ghi: mỗi eval một dòng `kind: eval`,
-// rồi dòng `round-tally`; `them` là các dòng thêm (đối tượng) nối sau.
-// luot: { round, sha, verdict, ts, evals: { E1: 0, … }, them: [] }
-export function ghiLuot(dir, { round, sha, verdict, ts, evals = {}, them = [] }) {
+// Ghi một lần chấm vào `_acceptance/demo/run-log.jsonl` theo khuôn bộ chấm ghi (feature-loop/workflows/acceptance-verify.js):
+// mỗi eval một dòng `{ ts, sha, round, evalId, run_id, exit_code, cmd }` (KHÔNG có `kind`), rồi dòng `round-tally`
+// `{ ts, sha, round, kind, verdict, … }`; `them` là các dòng thêm (đối tượng) nối sau. `sha` vắng (null) = sổ đời cũ: dòng
+// không mang khoá `sha`. Giá trị của một eval là mã thoát, hoặc một đối tượng trường gộp đè (vd `{ exit_code: null,
+// cannot_run: true, killed_by_tool: true, reason: '…' }`); `tally` gộp đè vào dòng tổng kết (vd `{ blocked: 1 }`).
+// luot: { round, sha, verdict, ts, evals: { E1: 0, … }, them: [], tally: {} }
+export function ghiLuot(dir, { round, sha, verdict, ts, evals = {}, them = [], tally = {} }) {
   const p = path.join(dir, '_acceptance', 'demo', 'run-log.jsonl');
+  const coSha = sha ? { sha } : {};
   const dong = [
-    ...Object.entries(evals).map(([id, exit]) => ({ ts, kind: 'eval', run_id: `r${round}-${id}-${ts}`, sha, round, eval: id, exit_code: exit })),
-    { ts, kind: 'round-tally', sha, round, verdict },
+    ...Object.entries(evals).map(([id, v]) => ({
+      ts, ...coSha, round, evalId: id, run_id: `r${round}-${id}-${ts}`,
+      ...(typeof v === 'object' && v !== null ? { exit_code: 0, cmd: 'node --version', ...v } : { exit_code: v, cmd: 'node --version' }),
+    })),
+    { ts, ...coSha, round, kind: 'round-tally', verdict, expected: Object.keys(evals).length, returned: Object.keys(evals).length, blocked: 0, ...tally },
     ...them,
   ];
   const cu = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
@@ -92,6 +100,33 @@ export function ghiLuot(dir, { round, sha, verdict, ts, evals = {}, them = [] })
 export function banSaoAg(tiem = {}) {
   const d = path.join(thuMuc('ag-'), 'acceptance-gate');
   fs.cpSync(AG, d, { recursive: true });
+  for (const [rel, [kim, thay]] of Object.entries(tiem)) {
+    const p = path.join(d, rel);
+    const s = fs.readFileSync(p, 'utf8');
+    const n = s.split(kim).length - 1;
+    if (n !== 1) throw new Error(`kim tiêm khớp ${n} lần ở ${rel} (cần đúng 1): ${kim.slice(0, 80)}`);
+    fs.writeFileSync(p, s.replace(kim, thay));
+  }
+  return d;
+}
+
+// Sinh args: chạy `feature-loop/scripts/s4-args.mjs` của một cây plugins (mặc định cây đang chấm) trên kho mẫu, hồ sơ `demo`,
+// `--ag-root` = acceptance-gate của CÙNG cây. Tệp args ghi ra thư mục tạm NGOÀI kho (cây kho không bẩn thêm).
+// co = cờ thêm (vd ['--carry-anchor', sha]). → { status, stderr, args (null khi không sinh tệp) }
+export function sinhArgs(dir, co = [], { plugins = path.join(ROOT, 'plugins') } = {}) {
+  const out = path.join(thuMuc('args-'), 'args.json');
+  const r = spawnSync(process.execPath, [path.join(plugins, 'feature-loop', 'scripts', 's4-args.mjs'), '--slug', 'demo', '--root', dir,
+    '--out', out, '--ag-root', path.join(plugins, 'acceptance-gate'), ...co], { encoding: 'utf8' });
+  let args = null;
+  try { args = JSON.parse(fs.readFileSync(out, 'utf8')); } catch { args = null; }
+  return { status: r.status, stderr: r.stderr || '', args };
+}
+
+// Bản sao TRỌN hai thư mục plugins/acceptance-gate và plugins/feature-loop của cây đang chấm, tiêm theo
+// { '<đường tương đối plugins/>': [kim, thay] } — mỗi kim khớp ĐÚNG một lần, không thì ném có tên. → thư mục plugins/ bản sao.
+export function banSaoPlugins(tiem = {}) {
+  const d = path.join(thuMuc('pl-'), 'plugins');
+  for (const g of ['acceptance-gate', 'feature-loop']) fs.cpSync(path.join(ROOT, 'plugins', g), path.join(d, g), { recursive: true });
   for (const [rel, [kim, thay]] of Object.entries(tiem)) {
     const p = path.join(d, rel);
     const s = fs.readFileSync(p, 'utf8');
