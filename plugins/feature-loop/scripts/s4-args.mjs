@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { plan as lapKeHoachMang, globToRe, planSuites, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
+import { plan as lapKeHoachMang, tepDoiTuGit, boDocDinhNghiaGit, globToRe, planSuites, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
 import { TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
 import { DO_GLOBS, HO_SO_VAN_BAN_GLOBS } from './lib/phan-loai.mjs';
 import { demThuocVat } from './thuoc-vat.mjs';
@@ -578,6 +578,9 @@ const invokedAt = new Date().toISOString().slice(0, 19) + 'Z';
 
 // ── round: đếm từ ## Iterations của evidence-report.md — KHÔNG đoán ────────
 let round;
+// `ts` của lần chấm bị chặn vì hạ tầng mà lần này thử lại CÙNG lượt (hồ sơ luot-cham-khong-xanh-gia AC-3) — đặt ở nhánh
+// BLOCKED của khối dưới, KHÔNG ở nhánh cây-đổi: lần chấm có tác tử ghi vào cây không phải nguồn mang sang.
+let nguonThuLai = null;
 if (flags.round) { round = parseInt(flags.round, 10); if (!Number.isFinite(round) || round < 1) usage('--round phải là số ≥ 1'); }
 else {
   const evPath = path.join(ws, 'evidence-report.md');
@@ -626,6 +629,7 @@ else {
       const findingTrong = !trieuHong && findingLuot.some(o => o.inContract === true && o.severity === 'high' && o.unverified !== true);
       if (haTang && !findingTrong && !cg.daThuLai) {
         round = base;
+        nguonThuLai = cuoi.ts || null;
         console.error(`s4-args: round ${base} BLOCKED vì hạ tầng (${cg.muc.map(m => m.nhan).join(', ')}) — thử lại CÙNG round, không đếm vào trần`);
       } else if (haTang && !findingTrong && cg.daThuLai) {
         console.error(`s4-args: round ${base} đã thử lại một lần vẫn chặn vì hạ tầng — trình thẻ Cổng Bằng chứng (cạnh gãy), không chấm tiếp`);
@@ -680,6 +684,13 @@ const runLogLines = fs.existsSync(runLogPath)
   : [];
 let carriedEvals;
 let carriedFindings;
+// Eval paths không chạm mà vẫn chạy lại vì ĐỊNH NGHĨA đổi (cham-lai-khong-tu-doi), vì sổ cũ mang run_id sai hình dạng
+// (run-id-danh-sach-cho-phep), hay vì tệp của nó đổi kể từ lượt gốc (luot-cham-khong-xanh-gia): nói ra từng eval một dòng —
+// không thì người đọc thấy một eval «đáng lẽ mang sang» chạy lại mà không biết vì sao.
+function inLyDoKhongMang(k) {
+  for (const [id, lyDo] of Object.entries((k && k.reason) || {}))
+    if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng|tệp .* đổi kể từ lượt gốc|không đọc được commit lượt gốc)/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
+}
 let deltaForArgs;
 if (round >= 2 && !flags['carry-anchor'] && !flags['no-carry']) {
   die(`round ${round} (≥2) phải khai tường minh: --carry-anchor <sha dòng round trước> (tính carry P1) hoặc --no-carry (full re-run) — «quên carry» đốt round là lớp lỗi có đo`);
@@ -696,17 +707,14 @@ if (flags['carry-anchor']) {
   deltaForArgs = deltaFiles;
   const cpArgs = ['--run-log', runLogPath, '--evals', path.join(ws, 'evals.yaml'), '--contract', contractPath, '--round', String(round), '--ag-root', agRoot];
   cpArgs.push(...(deltaFiles.length ? ['--delta-files', deltaFiles.join(',')] : ['--no-delta']));
+  if (nguonThuLai) cpArgs.push('--nguon-ts', nguonThuLai);
   // H2c: eval test/script khai `carry_inputs` đi nhánh băm, không vào kế hoạch P1 — s4-args đọc trường (carry-plan không đọc).
   { const { byId } = evalListsOf(evalsText, ['carry_inputs']); const ids = evals.filter(e => { const f = byId.get(e.id); return khaiDauVao({ ...e, carryInputs: f && f.carry_inputs }); }).map(e => e.id); if (ids.length) cpArgs.push('--theo-bam', ids.join(',')); }
   try {
     const out = execFileSync(process.execPath, [path.join(HERE, 'carry-plan.mjs'), ...cpArgs], { encoding: 'utf8' });
     const plan = JSON.parse(out);
     if (Array.isArray(plan.carriedEvals) && plan.carriedEvals.length) carriedEvals = plan.carriedEvals;
-    // Eval paths không chạm mà vẫn chạy lại vì ĐỊNH NGHĨA đổi (cham-lai-khong-tu-doi) hay vì sổ cũ mang run_id
-    // sai hình dạng (run-id-danh-sach-cho-phep): nói ra từng eval một dòng — không thì người đọc thấy một eval
-    // «đáng lẽ mang sang» chạy lại mà không biết vì sao.
-    for (const [id, lyDo] of Object.entries(plan.reason || {}))
-      if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng)/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
+    inLyDoKhongMang(plan);
     if (Array.isArray(plan.carriedFindings) && plan.carriedFindings.length) carriedFindings = plan.carriedFindings;  // T5
   } catch (e) {
     const code = e && typeof e.status === 'number' ? e.status : null;
@@ -723,6 +731,19 @@ if (flags['carry-anchor']) {
     }
     else die(`carry-plan.mjs lỗi (exit ${code}): ${String(e.stderr || e.message || '').split('\n')[0]}`);
   }
+}
+// Lượt 1 thử lại sau lần bị chặn vì hạ tầng (hồ sơ luot-cham-khong-xanh-gia AC-3): mang EVAL đã xanh của chính lần ấy.
+// Lệnh carry-plan chỉ nhận round ≥ 2, nên gọi thẳng plan() với nguồn là lần bị chặn; tệp đổi tính từ commit dòng gốc.
+// --no-carry thắng. Cây đổi trong lượt chấm không đặt nguồn — lượt ấy chấm lại trọn.
+if (round === 1 && nguonThuLai && !flags['no-carry']) {
+  const evalsPath = path.join(ws, 'evals.yaml');
+  const k = lapKeHoachMang({ runLogText: fs.readFileSync(runLogPath, 'utf8'), evalsText, contractText, deltaFiles: [], round: 1, agRoot,
+    dinhNghiaTai: boDocDinhNghiaGit(evalsPath, contractPath), nguonTs: nguonThuLai, tepDoiTu: tepDoiTuGit(evalsPath) });
+  if (!k.noCarry && Array.isArray(k.carriedEvals) && k.carriedEvals.length) {
+    carriedEvals = k.carriedEvals;
+    console.error(`s4-args: lượt 1 thử lại — mang ${carriedEvals.length} eval đã xanh của lần bị chặn: ${carriedEvals.map(c => c.id).join(', ')}`);
+  }
+  inLyDoKhongMang(k);
 }
 // Lượt 1 chạy lại (sau BLOCKED, hay cây đổi trong lượt chấm) — hồ sơ muc-trong-hop-dong-chan-pass AC-5. Lượt 1 không có
 // --carry-anchor nên khối trên không chạy, và lệnh carry-plan chỉ nhận round ≥ 2 vì mang EVAL cần sha lượt trước. Mang MỤC

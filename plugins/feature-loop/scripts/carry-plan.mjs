@@ -82,7 +82,7 @@ export function hinhRunId() {
 // Cờ được nhận DIỆN — một chỗ duy nhất. Cờ lạ (kể cả gõ lệch dấu gạch, vd
 // `--delta_files`) PHẢI nổ: bản trước im lặng nhận mọi tên, nên một lần gõ sai
 // biến thành "không có delta" = mang sang TOÀN BỘ với mã thoát 0 (S4-r3).
-const KNOWN_FLAGS = new Set(['run-log', 'evals', 'contract', 'delta-files', 'round', 'no-delta', 'ag-root', 'theo-bam']);
+const KNOWN_FLAGS = new Set(['run-log', 'evals', 'contract', 'delta-files', 'round', 'no-delta', 'ag-root', 'theo-bam', 'nguon-ts']);
 function parseArgs(argv) {
   const a = {}; const unknown = [];
   for (let i = 0; i < argv.length; i += 1) {
@@ -203,6 +203,24 @@ export function chuTieuChi(contractText, acId, R) {
 }
 // Đọc lại định nghĩa ở MỘT sha — cache theo sha, null khi không đọc được (sha không còn,
 // tệp vắng ở sha ấy). Dùng cho CLI; `plan()` nhận hàm này để test thuần không cần git.
+// Tệp đổi từ commit `sha` tới HEAD của kho chứa `evalsPath` — `null` khi không phải kho git, `sha` sai hình dạng hay
+// không có trong kho. Không lọc «ngoài vật»: tệp khớp `paths` của một eval không bao giờ bị bộ lọc ấy bỏ.
+export function tepDoiTuGit(evalsPath) {
+  let goc;
+  try { goc = execFileSync('git', ['-C', path.dirname(path.resolve(evalsPath)), 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
+  catch { return null; }
+  const cache = new Map();
+  return sha => {
+    if (!/^[0-9a-f]{7,64}$/i.test(String(sha || ''))) return null;
+    if (!cache.has(sha)) {
+      let ds = null;
+      try { ds = execFileSync('git', ['-C', goc, 'diff', '--name-only', `${sha}..HEAD`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 }).split('\n').filter(Boolean); }
+      catch { ds = null; }
+      cache.set(sha, ds);
+    }
+    return cache.get(sha);
+  };
+}
 export function boDocDinhNghiaGit(evalsPath, contractPath) {
   const thuMuc = path.dirname(path.resolve(evalsPath));
   let goc;
@@ -227,7 +245,17 @@ export function boDocDinhNghiaGit(evalsPath, contractPath) {
   };
 }
 
-export function plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot, dinhNghiaTai, theoBam = [] }) {
+// Hồ sơ luot-cham-khong-xanh-gia (AC-3, AC-4) thêm hai đầu vào, vắng thì hành vi như trước từng byte:
+//   · `nguonTs` — `ts` của dòng `round-tally` của lần chấm bị chặn vì hạ tầng mà lần này thử lại CÙNG lượt. Dòng eval
+//     nguồn là các dòng eval nằm GIỮA dòng tally liền trước và dòng tally ấy (theo thứ tự sổ): dòng eval mang giờ chạy
+//     của từng eval, không mang `ts` của lần chấm, nên chỉ vị trí phân được hai lần chấm cùng lượt. Có nguồn thì
+//     `deltaFiles` (tính từ mốc người truyền) không dùng cho eval: tệp đổi tính từ commit dòng gốc, vế dưới.
+//   · `tepDoiTu(sha)` — danh sách tệp đổi từ commit `sha` tới HEAD, `null` khi không đọc được commit. Mọi eval định mang
+//     sang được hỏi với sha của DÒNG GỐC (lượt eval thật sự chạy): mốc người truyền có thể bị dời sau lượt gốc, và
+//     tệp đổi giữa hai mốc ấy lọt khỏi `deltaFiles` (sự cố 156 mục 4).
+export const LY_DO_TEP_DOI = (f, r) => `tệp ${f} đổi kể từ lượt gốc r${r}`;
+export const LY_DO_KHONG_DOC_GOC = r => `không đọc được commit lượt gốc r${r}`;
+export function plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot, dinhNghiaTai, theoBam = [], nguonTs = null, tepDoiTu = null }) {
   const R = readers(agRoot);
   // Ô tự khai `status: not-run` không vào kế hoạch carry: CÙNG hàm với s4-args và làn
   // ghim lại (lib/evidence-core.cjs), không chép luật. null = eval-yaml.cjs vắng → dừng có tên.
@@ -239,7 +267,11 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   const lines = runLogText.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
   const evalLines = lines.filter(l => l.evalId && !l.kind);
   const lastOfPrev = new Map();
-  for (const l of evalLines) if (l.round === prevRound) lastOfPrev.set(l.evalId, l);
+  if (nguonTs) {
+    const cuoi = lines.map((l, i) => (l.kind === 'round-tally' && l.ts === nguonTs ? i : -1)).filter(i => i >= 0).pop();
+    const dau = cuoi === undefined ? -1 : lines.slice(0, cuoi).map((l, i) => (l.kind === 'round-tally' ? i : -1)).filter(i => i >= 0).pop() ?? -1;
+    if (cuoi !== undefined) for (let i = dau + 1; i < cuoi; i += 1) { const l = lines[i]; if (l.evalId && !l.kind) lastOfPrev.set(l.evalId, l); }
+  } else for (const l of evalLines) if (l.round === prevRound) lastOfPrev.set(l.evalId, l);
 
   // T5: MỌI finding NGOÀI hợp đồng ở lượt trước → mang sang, kể cả khi diff-fix chạm tệp
   // của nó (luot-sua-giu-du-dem-dung AC-1). Bản trước bỏ mục có tệp trong diff với giả định
@@ -257,8 +289,8 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   // (không có bảng) bị bỏ qua. Sổ không có lần nào như thế (đời cũ) → đọc theo `round − 1` như trước vòng.
   const tsCoBang = new Set(lines.filter(l => l.kind === 'bang-dieu-kien' && l.ts).map(l => l.ts));
   const lanCham = lines.filter(l => l.kind === 'round-tally' && typeof l.round === 'number' && l.round <= round && tsCoBang.has(l.ts));
-  const nguonTs = lanCham.length ? lanCham[lanCham.length - 1].ts : null;
-  const thuocNguon = l => (nguonTs ? l.ts === nguonTs : l.round === prevRound);
+  const tsBang = lanCham.length ? lanCham[lanCham.length - 1].ts : null;
+  const thuocNguon = l => (tsBang ? l.ts === tsBang : l.round === prevRound);
   const carriedFindings = lines
     .filter(l => l.kind === 'finding' && thuocNguon(l) && l.inContract === false
       && !l.unclassified && l.file)
@@ -285,7 +317,7 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
     if (!Array.isArray(e.paths) || !e.paths.length) { rerun.push(e.id); reason[e.id] = 'thiếu paths — luôn chạy lại'; continue; }
     if (prev.exit_code !== 0) { rerun.push(e.id); reason[e.id] = 'round trước không xanh'; continue; }
     const res = e.paths.map(globToRe);
-    const hit = deltaFiles.find(f => res.some(r => r.test(f)));
+    const hit = nguonTs ? null : deltaFiles.find(f => res.some(r => r.test(f)));
     if (hit) { rerun.push(e.id); reason[e.id] = `diff-fix chạm ${hit}`; continue; }
     const fromRound = typeof prev.carried_from_round === 'number' ? prev.carried_from_round : prev.round;
     let verifiedAt = prev.ts;
@@ -307,8 +339,15 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
       if (chuTieuChi(goc.contractText, e.criterion, R) !== chuTieuChi(contractText, e.criterion, R)) { rerun.push(e.id); reason[e.id] = `tiêu chí ${e.criterion} đổi chữ so với lượt gốc r${fromRound}`; continue; }
     }
     // DINH-NGHIA-DOI>>>
+    // Sau phép so định nghĩa: commit lượt gốc mất thì lý do có tên vẫn là lý do của khối trên (ca CL5).
+    if (typeof tepDoiTu === 'function') {
+      const doi = tepDoiTu(shaGoc);
+      if (!Array.isArray(doi)) { rerun.push(e.id); reason[e.id] = LY_DO_KHONG_DOC_GOC(fromRound); continue; }
+      const hitGoc = doi.find(f => res.some(r => r.test(f)));
+      if (hitGoc) { rerun.push(e.id); reason[e.id] = LY_DO_TEP_DOI(hitGoc, fromRound); continue; }
+    }
     carried.push({ id: e.id, runId: prev.run_id, fromRound, verifiedAt, cmd: prev.cmd || e.cmd || '' });
-    reason[e.id] = 'paths không chạm diff-fix, round trước xanh';
+    reason[e.id] = nguonTs ? 'paths không chạm tệp đổi kể từ lượt gốc, lần bị chặn xanh' : 'paths không chạm diff-fix, round trước xanh';
   }
 
   // Atomic-pair (AC-9): criterion (cross-layer) — một thành viên rerun → CẢ CẶP.
@@ -460,7 +499,8 @@ if (isMain) {
   const deltaFiles = (a['delta-files'] || '').split(',').map(s => s.trim()).filter(Boolean);
   const dinhNghiaTai = boDocDinhNghiaGit(a.evals, a.contract);
   if (!dinhNghiaTai) process.stderr.write('carry-plan: evals.yaml không nằm trong kho git — không so được định nghĩa eval với lượt gốc (chỉ paths quyết mang sang)\n');
-  const r = plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot: a['ag-root'], dinhNghiaTai, theoBam: String(a['theo-bam'] || '').split(',').map(s => s.trim()).filter(Boolean) });
+  const r = plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot: a['ag-root'], dinhNghiaTai, theoBam: String(a['theo-bam'] || '').split(',').map(s => s.trim()).filter(Boolean),
+    nguonTs: typeof a['nguon-ts'] === 'string' && a['nguon-ts'] ? a['nguon-ts'] : null, tepDoiTu: tepDoiTuGit(a.evals) });
   if (r.noCarry) {
     // Thông điệp phải nói ĐÚNG phạm vi: chỉ EVAL mất carry. Bản trước nói trống
     // «full re-run», đọc như thể mọi đường carry đều tắt.
