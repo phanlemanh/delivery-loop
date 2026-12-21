@@ -38,13 +38,13 @@ const WS = d => path.join(d, '_acceptance', SLUG);
 const commitAll = (d, msg) => { git(d, 'add', '-A'); git(d, 'commit', '-qm', msg, '--allow-empty'); return git(d, 'rev-parse', 'HEAD'); };
 // lenh: { k1: '<cmd>', … } — mỗi khoá một eval E<n> (n theo thứ tự), paths src/<chữ>.js; suite = khoá đầu.
 // Bộ test của kho là khoá riêng `ks` (lệnh `suite`), không trùng lệnh eval nào.
-function kho({ lenh = { k1: 'echo 1', k2: 'echo 2', k3: 'echo 3' }, suite = 'echo suite', truocCommit, evalThem = '', cfgThem = '' } = {}) {
+function kho({ lenh = { k1: 'echo 1', k2: 'echo 2', k3: 'echo 3' }, suite = 'echo suite', suitePaths = null, truocCommit, evalThem = '', cfgThem = '' } = {}) {
   const d = mkdtempSync(path.join(TMP, 'k-'));
   execFileSync('git', ['init', '-q', '-b', 'main', d]);
   git(d, 'config', 'user.email', 't@t.t'); git(d, 'config', 'user.name', 'T');
   const khoa = Object.keys(lenh);
   W(d, '_acceptance/config.yaml', ['schema_version: 1', 'executors:', '  test:', ...khoa.map(k => `    ${k}: ${JSON.stringify(lenh[k])}`), `    ks: ${JSON.stringify(suite)}`, cfgThem.replace(/\n$/, ''),
-    'feature_loop:', '  suite_keys:', '    - executors.test.ks', 'risk_tiers:', '  t1_skip_globs:', '    - "docs/**"', ''].filter(l => l !== '').join('\n') + '\n');
+    'feature_loop:', '  suite_keys:', '    - executors.test.ks', ...(suitePaths ? ['  suite_paths:', `    - "executors.test.ks ${suitePaths}"`] : []), 'risk_tiers:', '  t1_skip_globs:', '    - "docs/**"', ''].filter(l => l !== '').join('\n') + '\n');
   W(d, `_acceptance/${SLUG}/contract.md`, ['---', 'schema_version: 1', `slug: ${SLUG}`, 'risk_tier: T2', 'status: implemented', '---', '', `# Acceptance Contract: ${SLUG}`, '',
     '## Acceptance Criteria', '', ...khoa.map((_, i) => `- AC-${i + 1}: Given hồ sơ, When chạy, Then in ra x.`), ''].join('\n'));
   W(d, `_acceptance/${SLUG}/evals.yaml`, ['schema_version: 1', `feature_slug: ${SLUG}`, 'evals:',
@@ -52,6 +52,7 @@ function kho({ lenh = { k1: 'echo 1', k2: 'echo 2', k3: 'echo 3' }, suite = 'ech
     evalThem, ''].join('\n'));
   W(d, `_acceptance/${SLUG}/run-log.jsonl`, '');
   khoa.forEach((_, i) => W(d, `src/${'abcdefgh'[i]}.js`, `// ${i}\n`));
+  W(d, 'src/s.js', '// s\n');
   if (truocCommit) truocCommit(d);
   commitAll(d, 'goc');
   git(d, 'checkout', '-qb', 'vong');
@@ -415,4 +416,45 @@ test('XG-RF-4 hai lần chấm liền trong lượt 1 — nguồn chỉ là lầ
     deltaFiles: [], round: 1, agRoot: AG('moi'), nguonTs: tally.ts, tepDoiTu: cp.tepDoiTuGit(evalsPath) });
   assert.deepEqual(k.carriedEvals.map(x => x.id).sort(), ['E2', 'E3'], 'lần cuối: E1 hỏng, E2 E3 xanh');
   assert.equal(k.carriedEvals.find(x => x.id === 'E2').runId, l2.rid.get('E2'));
+});
+
+// ═════ Bộ test chung theo cùng hai luật (AC-5) ═════════════════════════════════════════════════════════════════
+const mangSuite = a => (a.carriedSuites || []).map(x => x.key);
+const ridSuite = d => (dongSo(d).filter(o => typeof o.evalId === 'string' && o.evalId.startsWith('SUITE-') && !o.kind).pop() || {}).run_id;
+test('XG-5 bộ test chung mang sang theo lần chấm và commit dòng gốc', async () => {
+  let hang = 0;
+  // (a) thử lại sau lần bị chặn: bộ test xanh của lần ấy được mang, lượt thử lại không gọi lệnh bộ test
+  const da = kho({ suitePaths: 'src/s.js' });
+  await lan('moi', da, [], { 2: 'chet' });
+  const rid = ridSuite(da);
+  assert.ok(rid, '(a) lần bị chặn phải có dòng SUITE- xanh');
+  const sa = s4Args('moi', da);
+  assert.deepEqual(mangSuite(sa.args), ['executors.test.ks'], `(a) carriedSuites — ${sa.stderr}`);
+  assert.equal(sa.args.carriedSuites[0].runId, rid);
+  const ra = await lan('moi', da);
+  assert.ok(!ra.calls.some(c => c.label === 'machine:echo suite'), '(a) lượt thử lại không gọi lệnh bộ test');
+  hang += 1;
+  // (b) tệp của khoá đổi ở S2, lượt 2 thường với mốc dời tới S2
+  const db = kho({ suitePaths: 'src/s.js' });
+  await lan('moi', db, [], { 1: 'do' });
+  W(db, 'src/s.js', '// s v2\n'); const s2 = commitAll(db, 'sua s');
+  const sb = s4Args('moi', db, ['--carry-anchor', s2]);
+  assert.equal(mangSuite(sb.args).length, 0, `(b) carriedSuites — ${sb.stderr}`);
+  assert.ok(sb.stderr.includes(`executors.test.ks không mang sang — ${LY_DO_DOI('src/s.js', 1)}`), `(b) lý do — ${sb.stderr}`);
+  hang += 1;
+  // (c) kho không khai suite_paths: không mang, ở cả hai bản
+  for (const goi of ['moi', 'goc']) {
+    const dc = kho();
+    await lan(goi, dc, [], { 2: 'chet' });
+    assert.equal(mangSuite(s4Args(goi, dc).args).length, 0, `(c) ${goi}`);
+  }
+  hang += 1;
+  // Chiều đỏ: bản trước vòng không mang ở (a), mang ở (b)
+  const ga = kho({ suitePaths: 'src/s.js' }); await lan('goc', ga, [], { 2: 'chet' });
+  assert.equal(mangSuite(s4Args('goc', ga).args).length, 0, 'bản trước vòng (a): không mang');
+  const gb = kho({ suitePaths: 'src/s.js' }); await lan('goc', gb, [], { 1: 'do' });
+  W(gb, 'src/s.js', '// s v2\n'); const gs2 = commitAll(gb, 'sua s');
+  assert.deepEqual(mangSuite(s4Args('goc', gb, ['--carry-anchor', gs2]).args), ['executors.test.ks'], 'bản trước vòng (b): mang bộ test đã đổi');
+  assert.equal(hang, 3);
+  console.log(`${hang}/3 hàng`);
 });
