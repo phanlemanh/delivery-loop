@@ -93,26 +93,46 @@ không» là phán đoán của phiên — răng chỉ là `s4-args` từ chối
 Khoá tắt `feature_loop.cung_luot_khi_vat_khong_doi: false` trả về hành vi cũ (làn `may-bat` theo luật M5: không tốn tiền,
 đảo bằng một dòng).
 
-### M5 — sổ khoá
-Ba trường mới mỗi dòng `SO_KHOA`: `gia_tri_bat` (giá trị ghi khi bật — `true`, `1`, `paths`…), `ton_tien` (đổi giá trị làm mỗi lượt tốn thêm token hay phút CI) và `kho_dao` (đổi giá
-trị cho phép một hành động không đảo rẻ được: gộp, tha ô đỏ). Luật `--kiem` giữ: `ton_tien || kho_dao` ⇒ làn
-`nguoi-quyet`; làn `may-bat` ⇒ cả hai false VÀ có phép đo giá trên kho (`gia`) trả 0. `--bat-san` gọi phép đo giá; giá > 0
-thì không bật và in số (đối chứng đỏ: `lo_trinh.chan` ở Inventory — 53/110 hồ sơ mới không có hàng lộ trình).
-CLI là `so-khoa.cjs` (`lenh-so-khoa.cjs` là mô-đun). Lệnh mới `--nang`: in mọi khoá làn `nguoi-quyet` và `chinh-sach` kho chưa khai, mỗi khoá một dòng «khoá · lợi · đánh đổi ·
-cách đảo · khuyến nghị», để vòng nâng kit trình ở Cổng Phạm vi của nó; `--nang --bat <khoá,…> --write` bật các khoá chủ kho
-chọn qua `config-patch.mjs` (lối «nâng và bật cùng lúc»), ghi `gia_tri_bat`; khoá có `tep` khác `_acceptance/config.yaml` (`gop_*` ở `dieu-phoi.config.json`, `auto_merge` ở `dieu-khien.json`) không ghi, in `sửa tay ở <tệp>`. Hai khoá `may-bat` sẵn có nhận `gia`: `route_out_of_contract` → 0; `repin_parallel_suites` → null («chưa đo được», không bật sẵn).
+### M5 — sổ khoá: làn «máy bật sẵn» là BẬT MẶC ĐỊNH (chủ kho lật ở Cổng Phạm vi, 21/12)
+Chủ kho: «Tôi muốn khóa bật mặc định như lý do có vòng này» — mảnh tiết kiệm để kho tự bật thì không kho nào bật (đo 21/12:
+bốn kho quỹ hàng, floorplan, policy-graph-hub, design-assembly chưa khai khoá nào; crm và Inventory tự bật phần lớn).
+
+- **Một hàm đọc chung** `docKhoa(configText, khoa)` trong `so-khoa.cjs`: kho khai khoá → giá trị kho khai; kho không khai và
+  khoá ở làn `may-bat` → `gia_tri_bat` của sổ khoá; còn lại → vắng như cũ. Mọi bộ đọc của khoá làn `may-bat` gọi hàm này
+  thay cho đọc thẳng. Tắt: khai `false` (hay `0`).
+- **Ba trường mới mỗi dòng `SO_KHOA`:** `gia_tri_bat`, `ton_tien`, `kho_dao`. Luật `--kiem`: `kho_dao` ⇒ làn `nguoi-quyet`;
+  `may-bat` ⇒ có `gia_tri_bat` và `kho_dao` false. `ton_tien` không còn tự đẩy khoá ra khỏi `may-bat` khi tiền ấy là phút
+  máy đổi lấy lượt người (theo lời chủ kho); khoá tốn TOKEN mỗi lượt (`review_skill`, `gap_probe`) vẫn ở `nguoi-quyet`.
+- **Bật mặc định ở vòng này (bộ đọc ở `scripts/`):** `repin_retry` (1), `duong_nen_doc_lai`, `suites_after_evals`,
+  `repin_parallel_suites`, `route_out_of_contract`, `cung_luot_khi_vat_khong_doi` (M4).
+- **Hỏi-4 — ba mảnh còn lại:** `red_on_base` và `risk_tiers.stale_scope: paths` đọc ở `lib/**` và `pre-merge-check.sh`
+  → bật mặc định đưa vòng lên T3; `repin_scope: diff` làm `s4-args` dừng eval khai `paths` phủ cả kho (Inventory 107 mục)
+  — giá trên kho khác 0, nên để vòng sau. Máy khuyên: bật hai khoá đầu ở vòng này (AC-11, T3).
+- `lo_trinh.chan` rời `may-bat` (bật mặc định sẽ chặn 53/110 hồ sơ mới ở Inventory) về làn `chinh-sach`.
+- **Lệnh `--nang`** (cho vòng nâng kit): in mọi khoá làn `nguoi-quyet` và `chinh-sach` kho chưa khai, mỗi dòng «khoá · lợi ·
+  đánh đổi · cách đảo · khuyến nghị», kèm giá đo trên kho khi khoá có phép đo (`lo_trinh.chan`: số hồ sơ mới thiếu hàng);
+  và một dòng «đang bật mặc định» cho mỗi khoá `may-bat` kho chưa khai, để kho biết mình vừa nhận gì. `--nang --bat
+  <khoá,…> --write` ghi `gia_tri_bat` qua `config-patch.mjs`; khoá `tep` khác `_acceptance/config.yaml` chỉ in chỗ sửa tay.
 
 Bảng làn trước → sau (chỉ dòng đổi):
 
 | Khoá | Trước | Sau | Vì sao |
 |---|---|---|---|
-| `review_skill` | khai-bao | nguoi-quyet | thêm một làn tìm lỗi mỗi lượt — tốn token |
-| `gap_probe` | chinh-sach | nguoi-quyet | một lượt đối kháng mỗi S1 — tốn token |
-| `gop_khong_chay_lai_ci` | chinh-sach | nguoi-quyet | gộp không chạy lại CI — khó đảo |
-| `gop_tha_o_do_san` | chinh-sach | nguoi-quyet | tha ô đỏ sẵn khi gộp — khó đảo |
-| `red_on_base` | chinh-sach | nguoi-quyet | tha eval đỏ sẵn ở lưới ghim lại — khó đảo |
+| `repin_retry` | khai-bao | may-bat (bật mặc định, 1) | chủ kho lật 21/12 |
+| `duong_nen_doc_lai` | chinh-sach | may-bat | chủ kho lật 21/12 |
+| `suites_after_evals` | chinh-sach | may-bat | chủ kho lật 21/12 |
+| `repin_parallel_suites` | may-bat (chỉ `--bat-san` ghi) | may-bat, bật mặc định | nghĩa mới của làn |
+| `route_out_of_contract` | may-bat (chỉ `--bat-san` ghi) | may-bat, bật mặc định | nghĩa mới của làn |
 | `cung_luot_khi_vat_khong_doi` (mới) | — | may-bat | M4 |
-| `lo_trinh.chan` | may-bat | may-bat, có `gia` | giá đo trên kho chặn `--bat-san` khi hồ sơ mới chưa có hàng |
+| `red_on_base`, `risk_tiers.stale_scope` | chinh-sach | may-bat nếu Hỏi-4 duyệt (T3) | Hỏi-4 |
+| `lo_trinh.chan` | may-bat | chinh-sach | bật mặc định chặn 48 % hồ sơ mới |
+| `review_skill` | khai-bao | nguoi-quyet | tốn token mỗi lượt |
+| `gap_probe` | chinh-sach | nguoi-quyet | tốn token mỗi lượt |
+| `gop_khong_chay_lai_ci`, `gop_tha_o_do_san` | chinh-sach | nguoi-quyet | khó đảo |
+
+Đo 21/12 — kho đã khai các khoá này: crm (`repin_retry: 1`, `repin_parallel_suites: true`, `do_san_tren_nen: true`,
+`stale_scope: paths`), Inventory (`repin_retry: 1`, `suites_after_evals: true`, `repin_scope: diff`, `red_on_base: true`,
+`stale_scope: paths`, `route_out_of_contract: true`), kit (`duong_nen_doc_lai: true`); bốn kho còn lại không khai khoá nào.
 
 ## 4. Mặc định hay theo lựa chọn — luật 26/09, bằng số
 
@@ -122,7 +142,7 @@ Bảng làn trước → sau (chỉ dòng đổi):
 | M2 origin trước | mặc định | Được: vùng vật đúng khi `main` cục bộ cũ. Mất: kho không fetch → `origin/main` cũ hơn cục bộ; vùng vật rộng hơn, không hẹp hơn | Không ai — nhãn cũ in «remote» kể cả khi cục bộ thắng | Vùng vật rộng hơn → làn tìm lỗi soi thêm tệp; vài phút token. Đảo: `--diff-base` |
 | M3 hai lỗ | mặc định | Được: không xanh giả (thước: Inv 4, kit 4, crm 1 ca; thư mục trần: 35 mục ở 4 kho). Mất: chạy lại thêm eval khi thước hồ sơ đổi | Không ai dựa xanh giả | Chạy lại thừa: thêm phút của eval hồ sơ, không gọi người |
 | M4 cùng lượt | mặc định, khoá tắt | Được: 10–22 % cặp lượt không còn đếm trần; Lối ra chỉ khi vật đổi mà vẫn đỏ. Mất: số «lượt» của `loop-health` nhỏ đi — so mốc cũ phải ghi chú | Thước đo vòng (`loop-health`) đếm lượt: số mới nhỏ hơn, đúng nghĩa hơn | Một lần chấm lại thêm mỗi lượt (chỉ eval chưa xanh + tổng hợp): ~5–15 phút máy, 0 lượt người. Đảo: khoá tắt, một dòng |
-| M5 làn | đổi làn, `--nang` mới | Được: chủ kho thấy khoá tốn tiền/khó đảo trước khi bật; `lo_trinh.chan` không còn bật sẵn khi chặn hồ sơ. Mất: khoá chỉ thêm `cung_luot_khi_vat_khong_doi` vào `may-bat` | Kho đã khai giá trị: giữ nguyên, sổ khoá không ghi đè | `--bat-san` bật khoá kho không muốn → đảo một dòng; khoá tốn tiền không bao giờ tự bật |
+| M5 bật mặc định | mặc định (chủ kho lật 21/12) | Được: bốn kho chưa khai nhận ngay mọi mảnh tiết kiệm. Mất: lượt xanh dài thêm nhánh eval (`suites_after_evals`); bộ test ghim lại chạy song song có thể giẫm nhau (`repin_parallel_suites`); máy tự định tuyến mục ngoài hợp đồng (`route_out_of_contract`) | crm, Inventory đã khai — giữ nguyên giá trị kho khai | Khai `false`/`0` một dòng; `--nang` in rõ khoá nào đang bật mặc định |
 | Chạy lại eval đỏ trong workflow (đề bài mục 2) | **không dựng** | Khe C đo 3,5–5,7 % và đã giảm sau luật «thử trước s4» của kho (18 → 3); M4 phủ ca chập chờn khi vật không đổi bằng một lần chấm lại | — | Ca chập chờn khi vật CÓ đổi vẫn tốn một lượt: hạt giống, ngưỡng ở Out of scope |
 | Băm `paths` mặc định (đề bài mục 4) | **không dựng** | 0/5 kho khai `carry_inputs`; `paths` làm đầu vào băm mở toang ở 35 mục thư mục trần và bỏ lỡ thước hồ sơ; M3 vá đúng hai lỗ ấy trên đường mang sang đang chạy | — | Hạt giống, ngưỡng ở Out of scope |
 
@@ -131,13 +151,13 @@ Bảng làn trước → sau (chỉ dòng đổi):
 | Dòng | Dự báo | Vì sao |
 |---|---|---|
 | 1 làm-xong→ký / ký→gộp | ↓ / = | Ít lượt hơn (M4), lượt ngắn hơn (M1); ký→gộp không chạm |
-| 2 lượt gọi người/vòng | ↓ | Thẻ «Lối ra» chỉ khi bước sửa chạm vật (chuỗi 18d dựng lại, đếm tay theo định nghĩa của AC-7: 4 → 2; AC-7 đo) |
+| 2 lượt gọi người/vòng | ↓ (vòng này: trần T3 = 4, Gate 1.5 vì AC-11) | Kho nhận mọi mảnh tiết kiệm không cần một vòng bật riêng; thẻ «Lối ra» chỉ khi bước sửa chạm vật (chuỗi 18d dựng lại, đếm tay theo định nghĩa của AC-7: 4 → 2; AC-7 đo) |
 | 3 vòng bị hạ tầng kit đốt lượt | ↓ | Đỏ không do vật không thành lượt |
 | 4 token máy/vòng | ↓ | Eval xanh mang sang; lần chấm lại chỉ chạy eval chưa xanh |
 | 5 phút máy/lượt chấm | ↓ | như dòng 4 |
 
 Điều kiện tin cậy: đường verdict (finder → refute trong hợp đồng → REJECT) không đổi thành phần — vòng không chạm
-`acceptance-verify.js`. Số lượt chấm sai giữa hai mốc: chưa tăng — M3 chặn hai đường xanh giả mà M1 sẽ mở rộng.
+`acceptance-verify.js`; AC-11 đổi mặc định của lưới trước-gộp, đo cả hai chiều (mặc định bật · khai `full`/`false` như cũ). Số lượt chấm sai giữa hai mốc: chưa tăng — M3 chặn hai đường xanh giả mà M1 sẽ mở rộng.
 
 ## 6. Còn hở sau vòng này (ngưỡng đang đếm)
 - H4 phần vật CÓ đổi: eval chập chờn khi vật có đổi vẫn tốn một lượt. Ngưỡng: ≥ 2 vòng trong một tuần chạm trần với lượt

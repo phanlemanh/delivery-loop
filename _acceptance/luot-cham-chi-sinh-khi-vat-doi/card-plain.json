@@ -1,42 +1,143 @@
 {
   "feature_plain": "Lượt chấm mới chỉ sinh ra khi sản phẩm đổi thật: sửa bộ đo hay hồ sơ thì máy chấm lại trong cùng lượt, tự mang sang những phép đo đã xanh, và chủ kho chỉ nhận thẻ «Lối ra» khi bước sửa chạm sản phẩm mà vẫn đỏ.",
   "will_do": [
-    {"id": "AC-1", "p": "Sẽ tự tìm mốc mang sang trong sổ chấm (AC-1, mốc tự tính) — phiên không phải khai mốc nữa; khai lệch thì máy dùng mốc đúng và báo một dòng; sổ đời cũ thì chạy lại hết, không chết."},
-    {"id": "AC-2", "p": "Sẽ bỏ qua lần chấm hỏng giữa chừng (cây đổi trong lượt, thước lệch) khi chọn chỗ mang kết quả sang (AC-2, nguồn sạch)."},
-    {"id": "AC-3", "p": "Sẽ so thay đổi với nhánh chính trên máy chủ trước, không với bản nhánh chính cũ trên máy — vùng sản phẩm của lượt chấm không còn phình vì việc của vòng khác (AC-3)."},
-    {"id": "AC-6", "p": "Sẽ chấm lại CÙNG lượt, một lần, khi lượt trước đỏ mà sản phẩm không đổi — lượt ấy không đếm vào trần ba lượt; tắt được bằng một dòng cấu hình (AC-6, cùng lượt)."},
-    {"id": "AC-7", "p": "Sẽ in số trước/sau trên chuỗi 18d dựng lại: số lượt, số thẻ «Lối ra», số lần có phép đo mang sang — sau phải ít lượt hơn, ít thẻ hơn, mang sang nhiều hơn (AC-7, đo trên ca thật)."},
-    {"id": "AC-8", "p": "Sẽ xếp mỗi khoá cấu hình theo hai câu hỏi «có tốn tiền không, có khó đảo không»: khoá tốn tiền hay khó đảo luôn chờ chủ kho; khoá máy bật sẵn phải đo được giá trên kho trước khi bật (AC-8, làn khoá)."},
-    {"id": "AC-9", "p": "Sẽ in cho vòng nâng kit danh sách khoá chủ kho cần quyết, mỗi khoá đủ lợi · đánh đổi · cách đảo · khuyến nghị, và bật được các khoá đã chọn cùng lúc nâng (AC-9, lệnh nâng)."},
-    {"id": "AC-10", "p": "Sẽ thay lời dặn bằng răng: luật đợt và hướng dẫn vòng nói đúng điều máy nay tự giữ, bốn hạt giống đã đóng ghi trạng thái (AC-10)."}
+    {
+      "id": "AC-1",
+      "p": "Sẽ tự tìm mốc mang sang trong sổ chấm (AC-1, mốc tự tính) — phiên không phải khai mốc nữa; khai lệch thì máy dùng mốc đúng và báo một dòng; sổ đời cũ thì chạy lại hết, không chết."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ bỏ qua lần chấm hỏng giữa chừng (cây đổi trong lượt, thước lệch) khi chọn chỗ mang kết quả sang (AC-2, nguồn sạch)."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ so thay đổi với nhánh chính trên máy chủ trước, không với bản nhánh chính cũ trên máy — vùng sản phẩm của lượt chấm không còn phình vì việc của vòng khác (AC-3)."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ chấm lại CÙNG lượt, một lần, khi lượt trước đỏ mà sản phẩm không đổi — lượt ấy không đếm vào trần ba lượt; tắt được bằng một dòng cấu hình (AC-6, cùng lượt)."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ in số trước/sau trên chuỗi 18d dựng lại: số lượt, số thẻ «Lối ra», số lần có phép đo mang sang — sau phải ít lượt hơn, ít thẻ hơn, mang sang nhiều hơn (AC-7, đo trên ca thật)."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ bật sẵn sáu khoá tiết kiệm cho mọi kho chưa khai — thử lại lệnh chập chờn một lần, đọc lại đường nền, chạy bộ test sau eval, chạy bộ test ghim lại song song, máy tự định tuyến mục ngoài hợp đồng, chấm lại cùng lượt — kho khai false thì tắt, kho đã khai giữ nguyên giá trị của mình (AC-8, bật mặc định)."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ in cho vòng nâng kit danh sách khoá chủ kho cần quyết, mỗi khoá đủ lợi · đánh đổi · cách đảo · khuyến nghị, kèm một dòng cho mỗi khoá vừa được bật sẵn và cách tắt nó; bật được các khoá đã chọn cùng lúc nâng (AC-9, lệnh nâng)."
+    },
+    {
+      "id": "AC-10",
+      "p": "Sẽ thay lời dặn bằng răng: luật đợt và hướng dẫn vòng nói đúng điều máy nay tự giữ, bốn hạt giống đã đóng ghi trạng thái (AC-10)."
+    }
   ],
   "wont_do": [
-    {"id": "AC-4", "p": "Chặn mang xanh cũ sang khi phép đo khai phạm vi bằng một thư mục trần mà tệp trong thư mục ấy đổi — máy đọc thư mục như «mọi tệp bên trong» và báo vàng (AC-4)."},
-    {"id": "AC-5", "p": "Chặn mang xanh cũ sang khi bộ đo của hồ sơ đổi hoặc lệnh đo trong cấu hình đổi; tệp sổ và báo cáo đổi thì vẫn mang sang (AC-5)."},
-    {"id": "OOS-1", "p": "KHÔNG dựng «chạy lại phép đo đỏ một lần ngay trong lượt chấm» và nhãn «đỏ sẵn trên nhánh chính» — ca này nhỏ (3,5–5,7 %) và đang giảm; mở lại khi ≥ 2 vòng một tuần chạm trần vì phép đo ngoài vùng sản phẩm."},
-    {"id": "OOS-2", "p": "KHÔNG đổi mặc định sang «mang sang theo dấu vân tay đầu vào» — chưa kho nào dùng khai báo này, và nó mở toang ở 35 mục khai thư mục trần."},
-    {"id": "OOS-3", "p": "KHÔNG gắn cờ trên thẻ Cổng Phạm vi cho phép đo chạy cả bộ thử hay dài ≥ 60 phút — để hạt giống."},
-    {"id": "OOS-4", "p": "KHÔNG sửa bộ chấm chính, thư viện lõi và lưới trước-gộp — giữ vòng ở hạng thường, không thêm cổng duyệt kế hoạch."}
+    {
+      "id": "AC-4",
+      "p": "Chặn mang xanh cũ sang khi phép đo khai phạm vi bằng một thư mục trần mà tệp trong thư mục ấy đổi — máy đọc thư mục như «mọi tệp bên trong» và báo vàng (AC-4)."
+    },
+    {
+      "id": "AC-5",
+      "p": "Chặn mang xanh cũ sang khi bộ đo của hồ sơ đổi hoặc lệnh đo trong cấu hình đổi; tệp sổ và báo cáo đổi thì vẫn mang sang (AC-5)."
+    },
+    {
+      "id": "OOS-1",
+      "p": "KHÔNG dựng «chạy lại phép đo đỏ một lần ngay trong lượt chấm» và nhãn «đỏ sẵn trên nhánh chính» — ca này nhỏ (3,5–5,7 %) và đang giảm; mở lại khi ≥ 2 vòng một tuần chạm trần vì phép đo ngoài vùng sản phẩm."
+    },
+    {
+      "id": "OOS-2",
+      "p": "KHÔNG đổi mặc định sang «mang sang theo dấu vân tay đầu vào» — chưa kho nào dùng khai báo này, và nó mở toang ở 35 mục khai thư mục trần."
+    },
+    {
+      "id": "OOS-3",
+      "p": "KHÔNG gắn cờ trên thẻ Cổng Phạm vi cho phép đo chạy cả bộ thử hay dài ≥ 60 phút — để hạt giống."
+    },
+    {
+      "id": "OOS-4",
+      "p": "KHÔNG sửa bộ chấm chính, thư viện lõi và lưới trước-gộp — giữ vòng ở hạng thường, không thêm cổng duyệt kế hoạch."
+    },
+    {
+      "id": "AC-11",
+      "p": "Sẽ KHÔNG để một tệp ngoài vùng đo của eval làm bằng chứng cũ, và KHÔNG để một đỏ có sẵn trên nhánh chính chặn hồ sơ không chạm nó — bật sẵn ở lưới trước-gộp cho kho chưa khai; kho khai full/false giữ y như cũ (AC-11)."
+    }
   ],
   "coverage_plain": [
-    {"i": 0, "p": "Mỗi hình dạng còn hở đã nổ trong bảng căn cứ có một tiêu chí: mốc khai sai (AC-1), nguồn hỏng (AC-2), mốc so cũ (AC-3), hai lỗ xanh giả (AC-4, AC-5), sản phẩm không đổi (AC-6, AC-7), làn khoá (AC-8, AC-9)."},
-    {"i": 1, "p": "Mỗi nhánh mới có cả chiều làm và chiều đối chứng: mang/không mang, khai lệch, sổ đời cũ, khoá tắt, lần chấm lại thứ hai (AC-1, AC-2, AC-4, AC-5, AC-6)."},
-    {"i": 2, "p": "Đo trên ca thật dựng lại: chuỗi 18d chạy bằng bản cũ rồi bản mới, so số (AC-7)."},
-    {"i": 3, "p": "Lời dặn nào nay có răng thì gỡ hoặc rút gọn, lời nào chưa có răng thì giữ nguyên là lời dặn (AC-10)."},
-    {"i": 4, "p": "Để sau: chạy lại trong lượt chấm, mang sang theo vân tay mặc định, cờ cho phép đo cả bộ thử. Không bao giờ: bỏ trần ba lượt."}
+    {
+      "i": 0,
+      "p": "Mỗi hình dạng còn hở đã nổ trong bảng căn cứ có một tiêu chí: mốc khai sai (AC-1), nguồn hỏng (AC-2), mốc so cũ (AC-3), hai lỗ xanh giả (AC-4, AC-5), sản phẩm không đổi (AC-6, AC-7), làn khoá (AC-8, AC-9)."
+    },
+    {
+      "i": 1,
+      "p": "Mỗi nhánh mới có cả chiều làm và chiều đối chứng: mang/không mang, khai lệch, sổ đời cũ, khoá tắt, lần chấm lại thứ hai (AC-1, AC-2, AC-4, AC-5, AC-6)."
+    },
+    {
+      "i": 2,
+      "p": "Đo trên ca thật dựng lại: chuỗi 18d chạy bằng bản cũ rồi bản mới, so số (AC-7)."
+    },
+    {
+      "i": 3,
+      "p": "Bật mặc định theo lời chủ kho: mọi khoá tiết kiệm không tốn token và không khó đảo bật sẵn cho kho chưa khai, đo cả ba chiều vắng · khai tắt · khai giá trị khác (AC-8), lệnh nâng nói rõ khoá nào vừa bật (AC-9), hai khoá của lưới trước-gộp cũng bật sẵn (AC-11)."
+    },
+    {
+      "i": 4,
+      "p": "Lời dặn nào nay có răng thì gỡ hoặc rút gọn, lời nào chưa có răng thì giữ nguyên là lời dặn (AC-10)."
+    },
+    {
+      "i": 5,
+      "p": "Để sau: chạy lại trong lượt chấm, mang sang theo vân tay mặc định, cờ cho phép đo cả bộ thử. Không bao giờ: bỏ trần ba lượt."
+    }
   ],
   "gap_probe_plain": [
-    {"i": 0, "p": "Bản đầu không làm thẻ «Lối ra» im được: hướng dẫn vòng trình thẻ ngay ở lượt 3 đỏ, trước khi biết bước sửa có chạm sản phẩm. Đã sửa: máy sinh lượt kế trước rồi mới quyết trình thẻ; tiêu chí đo định nghĩa rõ một thẻ là gì; phần «sửa có chạm sản phẩm không» khai là phán đoán của phiên."},
-    {"i": 1, "p": "Bản đầu đòi bước cuối chuỗi 18d không tăng lượt, trái với luật «chỉ chấm lại một lần». Đã sửa: tách ca của đề bài khỏi chuỗi 18d; «đã chấm lại» đếm bằng hai lần đỏ cùng lượt trong sổ."},
-    {"i": 2, "p": "Bản đầu gọi tệp luật chấm do máy tự ghi mỗi lượt là bộ đo — mọi phép đo trỏ vào hồ sơ sẽ không bao giờ được mang sang. Đã sửa: phân loại bằng đúng bộ phân lớp một nguồn của kit."},
-    {"i": 3, "p": "Thiếu lỗ thứ ba: lệnh đo trong cấu hình đổi mà phép đo vẫn mang xanh cũ. Đã thêm vào AC-5."},
-    {"i": 4, "p": "Ca «khai mốc lệch» chỉ đo dòng báo, không đo hiệu quả. Đã sửa: dùng mốc khai thì một phép đo phải chạy lại, nên ca bắt được mã chỉ báo mà không làm."},
-    {"i": 5, "p": "Hai chỗ chọn «lần chấm trước» theo hai luật khác nhau và thiếu ca thước lệch. Đã sửa: một hàm chung, thêm ca thước lệch."},
-    {"i": 6, "p": "Chưa chốt «sản phẩm đổi» nghĩa là gì: sửa test, sửa cấu hình có được chấm lại miễn phí không. Đã chốt: sửa test là sửa sản phẩm (lượt mới), sửa cấu hình là sửa bộ đo (chấm lại một lần); kho viết bộ đo trong hồ sơ hưởng nhiều hơn — đã khai."},
-    {"i": 7, "p": "Sau khi ghim lại và ở lần thử lại lượt 1, máy sẽ báo «khai lệch» oan. Đã sửa: mốc ghim lại là ứng viên, mốc khai mới hơn hợp lệ được nhận; thêm hai ca."},
-    {"i": 8, "p": "Lệnh nâng sẽ ghi sai kiểu giá trị và ghi nhầm tệp cho khoá sống ở tệp khác; hai khoá bị đẩy sang «máy bật sẵn» trái chính luật tốn tiền. Đã sửa: mỗi khoá khai giá trị khi bật, khoá tệp khác chỉ in chỗ sửa tay, hai khoá giữ làn cũ."},
-    {"i": 9, "p": "Bản gốc để so «trước/sau» tự tính điểm rẽ nhánh nên sau khi gộp sẽ so với chính mình. Đã sửa: ghim cứng commit gốc."},
-    {"i": 10, "p": "Tiêu chí gỡ lời dặn nói sai: điều 2, 3 chưa có răng. Đã sửa: chỉ điều 1 nêu răng mới, điều 2, 3 giữ là lời dặn; đòi thêm hướng dẫn trần lượt và bỏ luật khai mốc cũ."},
-    {"i": 11, "p": "Vài chỗ sai tên lệnh, thiếu phạm vi của một phép đo mẫu, thứ tự ca. Đã sửa hết."}
+    {
+      "i": 0,
+      "p": "Bản đầu không làm thẻ «Lối ra» im được: hướng dẫn vòng trình thẻ ngay ở lượt 3 đỏ, trước khi biết bước sửa có chạm sản phẩm. Đã sửa: máy sinh lượt kế trước rồi mới quyết trình thẻ; tiêu chí đo định nghĩa rõ một thẻ là gì; phần «sửa có chạm sản phẩm không» khai là phán đoán của phiên."
+    },
+    {
+      "i": 1,
+      "p": "Bản đầu đòi bước cuối chuỗi 18d không tăng lượt, trái với luật «chỉ chấm lại một lần». Đã sửa: tách ca của đề bài khỏi chuỗi 18d; «đã chấm lại» đếm bằng hai lần đỏ cùng lượt trong sổ."
+    },
+    {
+      "i": 2,
+      "p": "Bản đầu gọi tệp luật chấm do máy tự ghi mỗi lượt là bộ đo — mọi phép đo trỏ vào hồ sơ sẽ không bao giờ được mang sang. Đã sửa: phân loại bằng đúng bộ phân lớp một nguồn của kit."
+    },
+    {
+      "i": 3,
+      "p": "Thiếu lỗ thứ ba: lệnh đo trong cấu hình đổi mà phép đo vẫn mang xanh cũ. Đã thêm vào AC-5."
+    },
+    {
+      "i": 4,
+      "p": "Ca «khai mốc lệch» chỉ đo dòng báo, không đo hiệu quả. Đã sửa: dùng mốc khai thì một phép đo phải chạy lại, nên ca bắt được mã chỉ báo mà không làm."
+    },
+    {
+      "i": 5,
+      "p": "Hai chỗ chọn «lần chấm trước» theo hai luật khác nhau và thiếu ca thước lệch. Đã sửa: một hàm chung, thêm ca thước lệch."
+    },
+    {
+      "i": 6,
+      "p": "Chưa chốt «sản phẩm đổi» nghĩa là gì: sửa test, sửa cấu hình có được chấm lại miễn phí không. Đã chốt: sửa test là sửa sản phẩm (lượt mới), sửa cấu hình là sửa bộ đo (chấm lại một lần); kho viết bộ đo trong hồ sơ hưởng nhiều hơn — đã khai."
+    },
+    {
+      "i": 7,
+      "p": "Sau khi ghim lại và ở lần thử lại lượt 1, máy sẽ báo «khai lệch» oan. Đã sửa: mốc ghim lại là ứng viên, mốc khai mới hơn hợp lệ được nhận; thêm hai ca."
+    },
+    {
+      "i": 8,
+      "p": "Lệnh nâng sẽ ghi sai kiểu giá trị và ghi nhầm tệp cho khoá sống ở tệp khác; hai khoá bị đẩy sang «máy bật sẵn» trái chính luật tốn tiền. Đã sửa: mỗi khoá khai giá trị khi bật, khoá tệp khác chỉ in chỗ sửa tay, hai khoá giữ làn cũ."
+    },
+    {
+      "i": 9,
+      "p": "Bản gốc để so «trước/sau» tự tính điểm rẽ nhánh nên sau khi gộp sẽ so với chính mình. Đã sửa: ghim cứng commit gốc."
+    },
+    {
+      "i": 10,
+      "p": "Tiêu chí gỡ lời dặn nói sai: điều 2, 3 chưa có răng. Đã sửa: chỉ điều 1 nêu răng mới, điều 2, 3 giữ là lời dặn; đòi thêm hướng dẫn trần lượt và bỏ luật khai mốc cũ."
+    },
+    {
+      "i": 11,
+      "p": "Vài chỗ sai tên lệnh, thiếu phạm vi của một phép đo mẫu, thứ tự ca. Đã sửa hết."
+    }
   ]
 }

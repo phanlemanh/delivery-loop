@@ -73,10 +73,10 @@ evals:
     criterion: AC-8
     executor: test
     cmd: bash _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/chay.sh CM8
-    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/scripts/lenh-so-khoa.cjs, tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs, _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/**]
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/scripts/lenh-so-khoa.cjs, plugins/acceptance-gate/scripts/dinh-tuyen-may.cjs, plugins/feature-loop/scripts/lib/chay-lai.mjs, plugins/feature-loop/scripts/duong-nen.mjs, plugins/feature-loop/scripts/repin-lane.mjs, plugins/feature-loop/scripts/s4-args.mjs, tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs, _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/**]
     expected: >
-      exit 0; stdout có "PASS: [CM8]" và dòng "CM8 kiem xanh · ton-tien-kho-dao => nguoi-quyet <n>/<n> · may-bat co gia <m>/<m> · lo_trinh.chan gia 2 khong bat | 0 thi bat | null chua-do";
-      chiều đỏ: E11 nhát (g) chuyển review_skill về khai-bao → `so-khoa.cjs --kiem` thoát khác 0 và nêu "review_skill".
+      exit 0; stdout có "PASS: [CM8]" và dòng "CM8 kiem xanh · kho-dao => nguoi-quyet <n>/<n> · may-bat 6/6 vang=bat tat=tat khai=giu · doc-thang 0";
+      chiều đỏ: E11 nhát (g) cho một bộ đọc gọi thẳng resolveConfigKey với khoá may-bat → ca đỏ và nêu tên tệp ấy.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9
@@ -84,8 +84,8 @@ evals:
     cmd: bash _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/chay.sh CM9
     paths: [plugins/acceptance-gate/scripts/lenh-so-khoa.cjs, plugins/acceptance-gate/scripts/so-khoa.cjs, tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs, _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/**]
     expected: >
-      exit 0; stdout có "PASS: [CM9]" và dòng "CM9 nang <k> dong 5/5 o · bat 2 them 0 xoa gia-tri-bat · nang-lai bot 2 · tep-khac khong-ghi · khoa-la thoat 2";
-      <k> bằng số khoá chưa khai của làn nguoi-quyet và chinh-sach đếm từ SO_KHOA trong cùng lần chạy.
+      exit 0; stdout có "PASS: [CM9]" và dòng "CM9 nang <k> dong 5/5 o · mac-dinh <m> dong · bat 2 them 0 xoa gia-tri-bat · nang-lai bot 2 · tep-khac khong-ghi · khoa-la thoat 2";
+      <k> bằng số khoá chưa khai của làn nguoi-quyet và chinh-sach, <m> bằng số khoá may-bat, cả hai đếm từ SO_KHOA trong cùng lần chạy.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-10
@@ -100,9 +100,18 @@ evals:
     criterion: AC-6
     executor: test
     cmd: bash _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/chay.sh CM-DOT
-    paths: [plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/scripts/carry-plan.mjs, plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/scripts/lenh-so-khoa.cjs, plugins/dispatch/scripts/mau/LUAT.md, tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs, _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/**]
+    paths: [plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/scripts/carry-plan.mjs, plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/scripts/lenh-so-khoa.cjs, plugins/acceptance-gate/lib/do-san-tren-nen.cjs, plugins/acceptance-gate/lib/evidence-core.cjs, plugins/dispatch/scripts/mau/LUAT.md, tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs, _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/**]
     expected: >
-      exit 0; stdout có "PASS: [CM-DOT]" và dòng "CM-DOT nguyen-ven xanh · tiem 8/8 do dung thong-diep · kim 8/8 khop mot lan";
-      tám nhát (a)–(h) mỗi nhát chép trọn plugins/ của cây đang chấm bằng git archive HEAD vào thư mục tạm, kiểm kim khớp đúng một
+      exit 0; stdout có "PASS: [CM-DOT]" và dòng "CM-DOT nguyen-ven xanh · tiem 9/9 do dung thong-diep · kim 9/9 khop mot lan";
+      chín nhát (a)–(h) và (h2) mỗi nhát chép trọn plugins/ của cây đang chấm bằng git archive HEAD vào thư mục tạm, kiểm kim khớp đúng một
       lần trong nguồn rồi chạy ca tương ứng trên bản tiêm; bản chưa tiêm phải xanh trước.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-11
+    executor: test
+    cmd: bash _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/chay.sh CM11
+    paths: [plugins/acceptance-gate/lib/do-san-tren-nen.cjs, plugins/acceptance-gate/lib/evidence-core.cjs, plugins/acceptance-gate/scripts/pre-merge-check.sh, plugins/feature-loop/scripts/lib/vat-doi-sau-pin.mjs, plugins/acceptance-gate/scripts/so-khoa.cjs, tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs, _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/**]
+    expected: >
+      exit 0; stdout có "PASS: [CM11]" và dòng "CM11 vang: ngoai-paths khong-cu do-san khong-chan | full+false: nhu-cu | lib=so-khoa 2/2";
+      chiều đỏ: E11 nhát (h2) đổi mặc định ở lib khác gia_tri_bat → ca so hai nguồn đỏ và nêu tên khoá.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
