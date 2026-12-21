@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lượt đối chứng: dựng phụ thuộc và đọc nhãn</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f5f5f5;
+      --color-ink:    #2d3142;
+      --color-muted:  #4f5d75;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Lora', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    svg { width: 100%; min-width: 1000px; display: block; }
+    .colophon {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--color-muted);
+      border-top: 1px solid rgba(45,49,66,0.12);
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <svg viewBox="0 0 1200 968" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <style>
+          .nm { font-family: 'Geist', sans-serif; font-size: 12px; font-weight: 600; fill: #2d3142; }
+          .n4 { font-family: 'Geist', sans-serif; font-size: 14px; font-weight: 600; fill: #2d3142; }
+          .hd { font-family: 'Geist', sans-serif; font-size: 20px; font-weight: 600; fill: #2d3142; }
+          .qs { font-family: 'Geist', sans-serif; font-size: 14px; font-weight: 500; fill: #2d3142; }
+          .tx { font-family: 'Geist', sans-serif; font-size: 12px; font-weight: 400; fill: #2d3142; }
+          .tm { font-family: 'Geist', sans-serif; font-size: 12px; font-weight: 400; fill: #4f5d75; }
+          .nt { font-family: 'Geist', sans-serif; font-size: 11px; font-weight: 400; fill: #4f5d75; }
+          .sb { font-family: 'Geist', sans-serif; font-size: 10px; font-weight: 400; fill: #636b80; }
+          .mo { font-family: 'Geist Mono', monospace; font-size: 10px; font-weight: 400; fill: #4f5d75; }
+          .mk { font-family: 'Geist Mono', monospace; font-size: 12px; font-weight: 600; fill: #2d3142; }
+          .ch { font-family: 'Geist Mono', monospace; font-size: 10px; font-weight: 600; fill: #2d3142; }
+          .m  { font-family: 'Geist Mono', monospace; }
+          .b  { font-weight: 600; fill: #2d3142; }
+          .ey { font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.14em; fill: #4f5d75; }
+          .ea { font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.14em; fill: #ba4513; }
+          .al { font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 400; letter-spacing: 0.06em; fill: #4f5d75; }
+          .aa { font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.06em; fill: #ba4513; }
+          .tt { font-family: 'Instrument Serif', 'Lora', serif; font-size: 28px; font-weight: 400; fill: #2d3142; }
+          .lg { font-family: 'Geist', sans-serif; font-size: 10px; fill: #4f5d75; }
+          .cp { font-family: 'Geist Mono', monospace; font-size: 9px; fill: #4f5d75; }
+        </style>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      <text x="40" y="36" class="ey">LƯU ĐỒ · CỔNG PHẠM VI · AC-1 · AC-2 · AC-3</text>
+      <text x="40" y="76" class="tt">Lượt đối chứng: dựng phụ thuộc và đọc nhãn</text>
+      <text x="40" y="116" class="ey">BÊN VIẾT</text>
+      <text x="112" y="116" class="nt">kịch bản đối chứng, với mỗi thư mục <tspan class="m">node_modules</tspan></text>
+      <line x1="40" y1="496" x2="1160" y2="496" stroke="#bfc0c0" stroke-width="1" stroke-dasharray="2,4"/>
+      <text x="40" y="556" class="ey">BÊN ĐỌC</text>
+      <text x="40" y="576" class="nt">theo dấu ×</text>
+      <text x="40" y="592" class="nt">kết quả lệnh</text>
+      <path d="M112,320 V391" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M656,320 V352 Q656,360 648,360 H208 Q200,360 200,368 V391" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M804,320 V391" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M256,424 H351" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M568,424 H695" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M224,456 V535" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M384,456 V535" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M804,456 V535" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M912,424 H1040 Q1048,424 1048,432 V535" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M804,648 V695" fill="none" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <rect x="120" y="328" width="102" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="171" y="340" class="al" text-anchor="middle">LỐI A · MỌI KHO</text>
+      <rect x="362" y="338" width="132" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="428" y="350" class="al" text-anchor="middle">LỐI B · KHO BẬT KHOÁ</text>
+      <rect x="812" y="340" width="138" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="881" y="352" class="al" text-anchor="middle">LỐI B · KHO KHÔNG BẬT</text>
+      <rect x="268" y="402" width="72" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="304" y="414" class="al" text-anchor="middle">KHÔNG ĐƯỢC</text>
+      <rect x="578" y="386" width="108" height="32" rx="2" fill="#f5f5f5"/>
+      <text x="632" y="399" class="al" text-anchor="middle">KHÔNG ĐƯỢC</text>
+      <text x="632" y="413" class="al" text-anchor="middle">HOẶC QUÁ 60 GIÂY</text>
+      <rect x="232" y="464" width="36" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="250" y="476" class="al" text-anchor="middle">ĐƯỢC</text>
+      <rect x="340" y="464" width="36" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="358" y="476" class="al" text-anchor="middle">ĐƯỢC</text>
+      <rect x="812" y="464" width="60" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="842" y="476" class="al" text-anchor="middle">NỐI ĐƯỢC</text>
+      <rect x="926" y="402" width="108" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="980" y="414" class="al" text-anchor="middle">CẢ NỐI CŨNG HỎNG</text>
+      <rect x="40" y="128" width="1120" height="192" rx="8" fill="#f5f5f5"/>
+      <rect x="40" y="128" width="1120" height="192" rx="8" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="2"/>
+      <text x="56" y="162" class="hd">Hỏi-2 — chủ kho quyết</text>
+      <text x="56" y="186" class="qs">Sao thư viện cho mọi kho, hay chỉ kho bật khoá?</text>
+      <rect x="56" y="200" width="536" height="104" rx="6" fill="#f5f5f5"/>
+      <rect x="56" y="200" width="536" height="104" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+      <text x="72" y="222" class="ea">LỐI A · KHUYẾN NGHỊ</text>
+      <text x="72" y="246" class="n4">Mọi kho</text>
+      <text x="72" y="268" class="tm"><tspan class="b">Giá:</tspan> 11–32 giây mỗi lượt đối chứng;</text>
+      <text x="72" y="286" class="tm">kho rất lớn đốt đủ 60 giây rồi vẫn nối liên kết</text>
+      <rect x="608" y="200" width="536" height="104" rx="6" fill="#f5f5f5"/>
+      <rect x="608" y="200" width="536" height="104" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="624" y="222" class="ey">LỐI B</text>
+      <text x="624" y="246" class="n4">Chỉ khi kho bật khoá</text>
+      <text x="624" y="268" class="tm"><tspan class="b">Giá:</tspan> kho gặp sự cố chỉ nhận «không so được» tới khi bật;</text>
+      <text x="624" y="286" class="tm">kit thêm một khoá cấu hình</text>
+      <rect x="40" y="392" width="216" height="64" rx="6" fill="#f5f5f5"/>
+      <rect x="40" y="392" width="216" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="48" y="400" width="20" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="58.0" y="412" class="ey" text-anchor="middle">1</text>
+      <text x="148" y="422" class="nm" text-anchor="middle">Thử chép-khi-ghi</text>
+      <text x="148" y="440" class="mo" text-anchor="middle">cp -R --reflink=always</text>
+      <rect x="352" y="392" width="216" height="64" rx="6" fill="#f5f5f5"/>
+      <rect x="352" y="392" width="216" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="360" y="400" width="20" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="370.0" y="412" class="ey" text-anchor="middle">2</text>
+      <text x="460" y="422" class="nm" text-anchor="middle">macOS và cùng ổ đĩa?</text>
+      <text x="460" y="440" class="mo" text-anchor="middle">thử cp -cR</text>
+      <rect x="696" y="392" width="216" height="64" rx="6" fill="#f5f5f5"/>
+      <rect x="696" y="392" width="216" height="64" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <rect x="704" y="400" width="20" height="16" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+      <text x="714.0" y="412" class="ey" text-anchor="middle">3</text>
+      <text x="804" y="422" class="nm" text-anchor="middle">Nối liên kết như cũ</text>
+      <text x="804" y="440" class="mo" text-anchor="middle">ln -s</text>
+      <rect x="192" y="536" width="224" height="112" rx="6" fill="#f5f5f5"/>
+      <rect x="192" y="536" width="224" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="208" y="560" class="tm">dấu <tspan class="mk">sao</tspan></text>
+      <text x="208" y="578" class="sb">thư mục thật</text>
+      <line x1="192" y1="588" x2="416" y2="588" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+      <text x="208" y="610" class="tx">Lệnh đạt</text>
+      <text x="262" y="610" class="tm">→</text>
+      <rect x="282" y="596" width="44" height="20" rx="4" fill="#f5f5f5" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="304.0" y="609.5" class="ch" text-anchor="middle">green</text>
+      <text x="208" y="634" class="tx">Lệnh đỏ</text>
+      <text x="262" y="634" class="tm">→</text>
+      <rect x="282" y="620" width="32" height="20" rx="4" fill="#f5f5f5" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="298.0" y="633.5" class="ch" text-anchor="middle">red</text>
+      <rect x="692" y="536" width="224" height="112" rx="6" fill="#f5f5f5"/>
+      <rect x="692" y="536" width="224" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="708" y="560" class="tm">dấu <tspan class="mk">lien-ket</tspan></text>
+      <text x="708" y="578" class="sb">phụ thuộc nối liên kết</text>
+      <line x1="692" y1="588" x2="916" y2="588" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+      <text x="708" y="610" class="tx">Lệnh đạt</text>
+      <text x="762" y="610" class="tm">→</text>
+      <rect x="782" y="596" width="44" height="20" rx="4" fill="#f5f5f5" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="804.0" y="609.5" class="ch" text-anchor="middle">green</text>
+      <text x="708" y="634" class="tx">Lệnh đỏ</text>
+      <text x="762" y="634" font-family="'Geist', sans-serif" font-size="12" font-weight="600" fill="#ba4513">→ Hỏi-1</text>
+      <rect x="936" y="536" width="224" height="112" rx="6" fill="#f5f5f5"/>
+      <rect x="936" y="536" width="224" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="952" y="560" class="tm">dấu <tspan class="mk">vang</tspan></text>
+      <text x="952" y="578" class="sb">phụ thuộc không dựng được</text>
+      <line x1="936" y1="588" x2="1160" y2="588" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+      <text x="952" y="610" class="tx">Lệnh đạt</text>
+      <text x="1006" y="610" class="tm">→</text>
+      <rect x="1026" y="596" width="44" height="20" rx="4" fill="#f5f5f5" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="1048.0" y="609.5" class="ch" text-anchor="middle">green</text>
+      <text x="952" y="634" class="tx">Lệnh đỏ</text>
+      <text x="1006" y="634" class="tm">→</text>
+      <rect x="1026" y="620" width="32" height="20" rx="4" fill="#f5f5f5" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="1042.0" y="633.5" class="ch" text-anchor="middle">n-a</text>
+      <text x="1066" y="634" class="sb">«không so được»</text>
+      <line x1="440" y1="548" x2="440" y2="608" stroke="#bfc0c0" stroke-width="1.2"/>
+      <text x="452" y="562" class="nt">Nhiều thư mục có dấu khác nhau:</text>
+      <text x="452" y="580" class="nm">dấu xấu nhất quyết cho cả lượt</text>
+      <text x="452" y="600" class="nt"><tspan class="m">vang</tspan> trên <tspan class="m">lien-ket</tspan> trên <tspan class="m">sao</tspan></text>
+      <rect x="40" y="696" width="264" height="88" rx="6" fill="#f5f5f5"/>
+      <rect x="40" y="696" width="264" height="88" rx="6" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="56" y="720" class="ey">KHÔNG DẤU</text>
+      <text x="56" y="744" class="nm">Kịch bản bản trước</text>
+      <text x="56" y="764" class="tm">→ đọc như cũ</text>
+      <rect x="344" y="696" width="816" height="176" rx="8" fill="#f5f5f5"/>
+      <rect x="344" y="696" width="816" height="176" rx="8" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="2"/>
+      <text x="360" y="730" class="hd">Hỏi-1 — chủ kho quyết</text>
+      <text x="360" y="754" class="qs"><tspan class="m">lien-ket</tspan> + lệnh đỏ: ghi nhãn gì?</text>
+      <rect x="360" y="768" width="384" height="88" rx="6" fill="#f5f5f5"/>
+      <rect x="360" y="768" width="384" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+      <text x="376" y="790" class="ea">LỐI A · KHUYẾN NGHỊ</text>
+      <text x="376" y="814" class="n4"><tspan class="m">n-a</tspan> «không so được»</text>
+      <text x="376" y="836" class="tm"><tspan class="b">Giá:</tspan> mất nhãn đỏ ở máy không chép-khi-ghi được</text>
+      <rect x="760" y="768" width="384" height="88" rx="6" fill="#f5f5f5"/>
+      <rect x="760" y="768" width="384" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="776" y="790" class="ey">LỐI B</text>
+      <text x="776" y="814" class="n4">Giữ <tspan class="m">red</tspan> + dòng cờ</text>
+      <text x="776" y="836" class="tm"><tspan class="b">Giá:</tspan> đỏ giả còn ở máy ấy</text>
+      <text x="344" y="898" class="ey">GHI CHÚ</text>
+      <text x="408" y="898" class="tx">Nhãn này không vào phán quyết ở cả hai lối.</text>
+      <line x1="40" y1="920" x2="1160" y2="920" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="946" class="ey">CHÚ GIẢI</text>
+      <rect x="128" y="934" width="24" height="16" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="160" y="946" class="lg">Chủ kho quyết</text>
+      <rect x="264" y="934" width="24" height="16" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="296" y="946" class="lg">Bước kịch bản · thẻ dấu của bên đọc</text>
+      <rect x="504" y="934" width="24" height="16" rx="2" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.30)" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="536" y="946" class="lg">Đọc như bản trước</text>
+      <text x="1160" y="946" class="cp" text-anchor="end">căn cứ: design.md mục L1 · hợp đồng AC-1 · AC-2 · AC-3</text>
+    </svg>
+    <p class="colophon">nguồn chữ: ../design.md (L1a · L1b · Hỏi-1 · Hỏi-2) · ../contract.md (AC-1 · AC-2 · AC-3) · nền 526cad2b1</p>
+  </div>
+</body>
+</html>

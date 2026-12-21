@@ -1,0 +1,162 @@
+schema_version: 1
+feature_slug: va-loi-luot-cham-issue-156
+# Một tệp ca mới (tests/scripts/va-loi-luot-cham-issue-156.test.mjs, node:test), tên ca = mã tiêu chí («VL-01 …» đo AC-1).
+# Fixture do mã sinh trong lượt: kho git tạm, kịch bản đối chứng và lệnh chép khung RÚT TỪ LỜI GỌI THẬT của workflow (qua
+# tests/workflows/harness.mjs) rồi chạy bằng bash thật; sổ chạy do workflow ghi qua harness; args do s4-args thật sinh.
+# `rang/chay.sh AC-n` chạy đúng các ca của tiêu chí và ĐÒI từng tên ca có dòng TAP «ok» — mẫu lọc không khớp ca nào, ca bị
+# bỏ qua hay «todo» đều thoát 1. Mỗi ca «-do» chạy CHÍNH phép đo trên bản sao gói bị tiêm lỗi, SAU khi bản lành xanh trên
+# cùng fixture, kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm. Mọi đường dẫn suy từ vị trí tệp ca.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/va-loi-luot-cham-issue-156/rang/chay.sh AC-1
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/scripts/va-loi-luot-cham-issue-156.test.mjs, _acceptance/va-loi-luot-cham-issue-156/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VL-01 sao-gia-lap" (kho git tạm có node_modules/a/x.js và packages/p/node_modules/b/y.js;
+      `cp` thế trong PATH nhận `--reflink=always` rồi sao thật; kịch bản đối chứng chạy bằng bash: hai dòng `__BL_MT sao`,
+      lệnh eval `test ! -L node_modules && test -f node_modules/a/x.js` ra `__BL 1 xong 0`, lệnh thứ hai ghi vào
+      node_modules/a/x.js của worktree mà tệp nguồn không đổi, sau kịch bản không còn worktree agk-baseline nào của kho),
+      "VL-01 sao-that" (không `cp` thế: ca dò khả năng chép-khi-ghi của máy bằng một tệp tạm rồi đòi đúng kết cục — máy sao
+      được: `__BL_MT sao` và thư mục thật; máy không sao được: `__BL_MT lien-ket`; ca in dòng chẩn đoán «kha-nang: sao» hay
+      «kha-nang: lien-ket» — trên máy chấm macOS APFS phải là «sao»), "VL-01 khong-node-modules" (kho không có
+      node_modules: không dòng `__BL_MT` nào, `__BL 1 xong 0`), "VL-01-do bo-sao"; «# fail 0». Chiều đỏ: bản sao workflow
+      thay nhánh sao bằng `ln -s` trơn → ca sao-gia-lap đỏ nêu «node_modules của worktree đối chứng là liên kết».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/va-loi-luot-cham-issue-156/rang/chay.sh AC-2
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/scripts/va-loi-luot-cham-issue-156.test.mjs, _acceptance/va-loi-luot-cham-issue-156/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VL-02 lui-lien-ket" (`cp` thế ghi nửa chừng rồi thoát 1: dòng `__BL_MT lien-ket
+      node_modules`, đường node_modules của worktree là liên kết trỏ nguồn, bản sao dở nằm ở tên `.agk-mt-hong.*`, lệnh eval
+      `test -f node_modules/a/x.js` ra `xong 0`), "VL-02 qua-tran-sao" (`cp` thế ngủ lâu hơn trần; trần trong kịch bản
+      được ca hạ xuống 2 giây và ca kiểm phép thay đã đổi tệp: `__BL_MT lien-ket`, tiến trình `cp` thế không còn sống, các
+      lệnh eval vẫn có dòng kết quả), "VL-02 vang" (`cp` và `ln` thế cùng thoát 1: `__BL_MT vang node_modules`),
+      "VL-02 ngoai-darwin" (`uname` thế in Linux, `cp` thế ghi lại đối số rồi thoát 1: không lần gọi nào mang cờ `-c`;
+      đối chứng dương: `uname` thế in Darwin thì có lần gọi mang `-cR`), "VL-02 khong-rm" (kịch bản rút từ lời gọi thật
+      không có từ `rm` hay `rmdir` ở vị trí lệnh; đối chứng dương: phép dò bắt được `rm` khi ca chèn một dòng `rm -f x`),
+      "VL-02-do bo-lui"; «# fail 0». Chiều đỏ: bản sao workflow bỏ nhánh lùi về liên kết → ca lui-lien-ket đỏ nêu «không
+      có dòng __BL_MT lien-ket».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/va-loi-luot-cham-issue-156/rang/chay.sh AC-3
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, plugins/acceptance-gate/scripts/gate-card.js, tests/scripts/va-loi-luot-cham-issue-156.test.mjs, _acceptance/va-loi-luot-cham-issue-156/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VL-03 lien-ket-do" (workflow qua harness, đầu ra đối chứng có `__BL_MT lien-ket
+      node_modules` và `__BL 1 xong 1`, kỳ vọng 0: khối báo cáo của eval mang `baseline: n-a`, mục «Baseline khong do» và
+      dòng sổ chạy `baseline-khong-do` nêu «phụ thuộc của lượt đối chứng nối liên kết»), "VL-03 vang-do" (`vang` + `xong
+      1` → n-a nêu «phụ thuộc của lượt đối chứng không dựng được»), "VL-03 lien-ket-xanh" (`lien-ket` + `xong 0` →
+      green), "VL-03 sao-do" (`sao` + `xong 1` → red), "VL-03 doc-cu" (không dòng `__BL_MT`, `xong 1` → red), "VL-03
+      khu-hoi" (đầu ra do kịch bản thật in ở fixture của VL-02 lui-lien-ket với lệnh eval `false` đưa nguyên văn vào
+      workflow → n-a cùng lý do), "VL-03 hon-hop" (đầu ra do kịch bản thật in trên fixture hai node_modules của VL-01:
+      `cp` thế thành công lần một và thoát 1 lần hai → một dòng `sao`, một dòng `lien-ket`; lệnh eval `false` → n-a nêu
+      lý do liên kết; đảo thứ tự hai dòng dấu cho cùng kết quả), "VL-03 the" (gate-card --extract trên hồ sơ của ca lien-ket-do: số eval đối chứng đỏ
+      là 0 và mục không-so-được có 1; trên hồ sơ của ca sao-do: đỏ là 1), "VL-03-do bo-doc-dau", "VL-03-do chi-dau-dau"; «# fail 0». Chiều đỏ:
+      bản sao workflow để bộ đọc bỏ qua dấu phụ thuộc → ca lien-ket-do đỏ nêu «baseline: red»; bản sao để bộ đọc chỉ lấy
+      dòng dấu đầu tiên → ca hon-hop đỏ nêu «baseline: red».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/va-loi-luot-cham-issue-156/rang/chay.sh AC-4
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/scripts/va-loi-luot-cham-issue-156.test.mjs, _acceptance/va-loi-luot-cham-issue-156/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VL-04 cung-luot-mang" (sổ chạy do workflow ghi qua harness: lần chấm lượt 2 kết BLOCKED
+      vì hạ tầng, E1 thoát 0, E2 không chạy được; `carry-plan --round 2` không tệp đổi → E1 ở danh sách mang với run_id
+      gốc, E2 ở danh sách chạy lại), "VL-04 luot-1" (cùng ca ở lượt 1: CLI nhận `--round 1`, E1 mang), "VL-04
+      suite-va-inputs" (bộ test xanh và dòng đầu vào hội đồng của lần bị chặn cũng được mang), "VL-04 khong-lan-cham"
+      (lượt 2 chưa có lần chấm: nguồn là lần chấm cuối của lượt 1 — lượt 1 có hai lần chấm, kết quả lấy từ lần sau),
+      "VL-04 doc-cu" (sổ không có dòng round-tally và không có ts: kế hoạch cho lượt 2 lấy dòng lượt 1), "VL-04
+      s4-args" (kho git tạm, s4-args thật: lần gọi sau lần bị chặn in dòng «thử lại CÙNG round» có sha 40 ký tự của lần
+      bị chặn; gọi lại lượt 1 kèm `--carry-anchor <sha ấy>` → args mang E1 ở danh sách mang; lượt 1 không khai neo →
+      không eval nào được mang, thoát 0), "VL-04-do chi-luot-truoc"; «# fail 0». Chiều đỏ: bản sao carry-plan lấy nguồn
+      theo `round − 1` → ca cung-luot-mang đỏ nêu «E1 không được mang».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/va-loi-luot-cham-issue-156/rang/chay.sh AC-5
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, tests/scripts/va-loi-luot-cham-issue-156.test.mjs, _acceptance/va-loi-luot-cham-issue-156/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VL-05 doi-truoc-neo" (kho git tạm ba commit S → A → HEAD; src/a.js thuộc paths của E1 đổi ở
+      S→A; dòng nguồn của E1, E2 mang sha S; `carry-plan` với tệp đổi từ neo A → E1 chạy lại, lý do nêu «src/a.js» và 7
+      ký tự đầu của S; E2 có paths src/b.js được mang), "VL-05 neo-trung-goc" (neo = S, HEAD chỉ đổi tệp ngoài paths → E1
+      mang), "VL-05 ho-so-khong-tinh" (giữa S và A chỉ đổi `_acceptance/<slug>/evidence-report.md` → E1 mang), "VL-05
+      sha-khong-doc-duoc" (dòng nguồn mang sha 40 ký tự không có trong kho → E1 chạy lại, lý do nêu «không đọc được
+      commit gốc»), "VL-05 khong-sha" (dòng nguồn không có sha → E1 mang khi tệp đổi từ neo không chạm paths),
+      "VL-05 s4-args" (cùng kho ba commit, s4-args thật với `--carry-anchor A`: args đặt E1 ở danh sách chạy lại, lý do nêu
+      «src/a.js» và 7 ký tự đầu của S; đối chứng dương: neo = S thì E1 ở danh sách mang), "VL-05 bo-test" (bộ test có
+      suite_paths chứa src/a.js, dòng SUITE- mang sha S, neo A: bộ test chạy lại, lý do nêu tệp; bộ test có suite_paths
+      không chạm thì được mang), "VL-05-do chi-delta-neo", "VL-05-do s4-args-khong-truyen"; «# fail 0». Chiều đỏ: bản sao
+      carry-plan bỏ phép xét từ sha gốc → ca doi-truoc-neo đỏ nêu «E1 được mang dù src/a.js đổi sau sha gốc»; bản sao
+      s4-args không truyền tệp đổi từ sha gốc → ca s4-args đỏ nêu «E1 được mang».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/va-loi-luot-cham-issue-156/rang/chay.sh AC-6
+    paths: [plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, plugins/acceptance-gate/lib/evidence-core.cjs, tests/scripts/va-loi-luot-cham-issue-156.test.mjs, _acceptance/va-loi-luot-cham-issue-156/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VL-06 dat-ref" (cấu hình có executors.ui-check: eval ui-check không khai ref mang ref
+      `config:executors.ui-check`; isAuthenticVerifier thật nhận giá trị ấy trên cùng kho), "VL-06 thu-tu" (cấu hình chỉ
+      có executors.design.ui_check → ref ấy; chỉ có capture.ui → ref ấy; có cả ba → khoá thứ nhất), "VL-06 tu-khai" (eval
+      khai ref riêng → giữ nguyên), "VL-06 khong-khoa" (cấu hình không có khoá nào: eval không mang ref và không mang
+      refKhongNguon, stderr có đúng một dòng nêu mã eval và chữ «khai ref:», thoát 0), "VL-06 chot-verifier" (workflow qua
+      harness với args do s4-args sinh: tác tử tổng hợp giả ghi `verifier: ui-check`; khối báo cáo của eval mang
+      `verifier: config:executors.ui-check`; bộ kiểm bằng chứng của kit chạy trên hồ sơ ấy không in vi phạm nguồn cho
+      eval đó — đối chứng dương: cùng hồ sơ sửa verifier thành `ui-check` thì bộ kiểm in vi phạm nêu eval), "VL-06-do
+      bo-dat-ref", "VL-06-do khong-hoi-ben-doc"; «# fail 0». Chiều đỏ: bản sao s4-args bỏ bước đặt ref → ca chot-verifier
+      đỏ nêu «verifier: ui-check»; bản sao đặt cứng khoá thứ nhất không hỏi bên đọc → ca thu-tu đỏ nêu «ref trỏ khoá
+      không có trong cấu hình».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/va-loi-luot-cham-issue-156/rang/chay.sh AC-7
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/scripts/va-loi-luot-cham-issue-156.test.mjs, _acceptance/va-loi-luot-cham-issue-156/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VL-07 loi-giao" (lời giao của tác tử chấm giao diện rút từ lời gọi thật: có câu nêu tệp
+      chạy — kịch bản, cấu hình, tệp spec — phải nằm ở chỗ tạm của lượt và không nằm dưới `_acceptance/<slug>/`), "VL-07
+      tep-la" (lệnh chép khung rút từ lời gọi thật chạy bằng bash trên kho git tạm có
+      `_acceptance/<slug>/evidence/runner/x.spec.ts` chưa theo dõi, ghi sau lúc lượt bắt đầu: đầu ra có dòng dấu nêu đúng
+      đường ấy; đưa đầu ra vào workflow qua harness: kết quả giao diện mang nhãn tự xưng nêu tệp, log có một dòng, và
+      evidence-report.md do workflow ghi có đúng một dòng máy chèn nêu `evidence/runner/x.spec.ts` dù tác tử tổng hợp giả
+      không nhắc tới nó),
+      "VL-07 im" (không tệp lạ; có một tệp đã theo dõi dưới evidence/ và các khung vừa chép: không dòng dấu, không
+      nhãn, báo cáo không có dòng máy chèn ấy), "VL-07 tep-cu" (tệp chưa theo dõi có mtime trước lúc lượt bắt đầu: không bị nêu), "VL-07-do bo-soat", "VL-07-do nhan-khong-toi-bao-cao"; «#
+      fail 0». Chiều đỏ: bản sao workflow bỏ phép soát → ca tep-la đỏ nêu «không có dòng dấu tệp lạ»; bản sao bỏ bước
+      chèn dòng vào báo cáo → ca tep-la đỏ nêu «báo cáo không nêu tệp lạ».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/va-loi-luot-cham-issue-156/rang/chay.sh AC-8
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/scripts/va-loi-luot-cham-issue-156.test.mjs, _acceptance/va-loi-luot-cham-issue-156/rang/**]
+    expected: >
+      exit 0; TAP có «ok» cho "VL-08 phan-quyet" (workflow qua harness, cùng bộ kết quả đóng hộp của tác tử máy, hội đồng,
+      tìm lỗi, phản bác; bốn biến thể: đối chứng đỏ trên `sao` · đỏ trên `lien-ket` · không dấu phụ thuộc · kết quả giao
+      diện có nhãn tệp lạ; phán quyết và danh sách mục trong hợp đồng, ngoài hợp đồng của bốn lần chạy bằng nhau từng
+      byte; ca chạy ở hai bộ kết quả — một bộ ra PASS, một bộ ra REJECT — để phép so không xanh suông trên một phán
+      quyết), "VL-08-do nhan-doi-phan-quyet"; «# fail 0». Chiều đỏ: bản sao workflow tiêm một dòng cho nhãn tệp lạ hạ
+      phán quyết → ca đỏ nêu «phán quyết đổi theo nhãn».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: judgment
+    inputs: [CHANGELOG.md, plugins/feature-loop/skills/feature-loop/SKILL.md, plugins/acceptance-gate/skills/acceptance/references/evidence-report-template.md, _acceptance/va-loi-luot-cham-issue-156/contract.md, _acceptance/va-loi-luot-cham-issue-156/design.md]
+    paths: [CHANGELOG.md, plugins/feature-loop/skills/feature-loop/SKILL.md, plugins/acceptance-gate/skills/acceptance/references/evidence-report-template.md]
+    question: >
+      Đọc mục «Chưa phát hành» của CHANGELOG.md, đoạn nói về lượt BLOCKED vì hạ tầng trong SKILL.md và đoạn `baseline:`
+      của evidence-report-template.md, đối chiếu AC-9 của contract.md: chữ có nói đúng năm điều — lượt đối chứng dựng
+      phụ thuộc bằng bản sao chép-khi-ghi và lùi về liên kết khi không được; khi nào nhãn là n-a thay vì red; lần thử
+      lại cùng lượt dùng --carry-anchor với sha mà s4-args in ra; mang sang xét cả tệp đổi từ sha gốc; eval giao diện
+      không khai ref nhận nguồn theo thứ tự ba khoá — và mục CHANGELOG có nêu với từng bản sửa kho không gặp sự cố được
+      gì, mất gì, khớp với bảng «Kho không gặp sự cố: được gì, mất gì» và các con số của design.md không? Chỉ xét các
+      dòng của vòng va-loi-luot-cham-issue-156 trong mục «Chưa phát hành». Có câu nào trong ba tệp nói trái các điều ấy
+      không?
+    expected: PASS khi đủ năm điều, có phần được-mất cho từng bản sửa và không câu nào trái; nêu câu trái nếu có.
+    evidence_required: [panel, rationale]

@@ -1,0 +1,88 @@
+{
+  "feature_plain": "Lượt chấm của kit thôi tự làm hỏng mình ở bốn chỗ mà onehub-inventory báo trong issue 156: không còn nhãn đỏ giả ở bước chạy đối chứng trên mã cũ, không chạy lại điều đã xanh sau khi bị chặn vì hạ tầng, không dùng lại kết quả đã cũ, và phần chấm giao diện luôn có nguồn do máy chốt.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ chạy bước đối chứng trên mã cũ với thư viện là bản sao thật (không chiếm thêm đĩa) thay vì đường nối tắt — kho không có thư viện cài sẵn thì không gì đổi. (Bật cho mọi kho hay chỉ kho bật khoá: câu Hỏi-2 anh quyết.)"
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ lùi về đường nối tắt như hôm nay khi máy không sao kiểu ấy được hoặc sao quá lâu, và nói rõ trong kết quả là đã lùi; bước đối chứng vẫn chạy."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ ghi «không so được» kèm lý do thay cho nhãn đỏ khi bước đối chứng đỏ trên môi trường không đáng tin; đỏ trên bản sao thật vẫn là đỏ, kết quả đời cũ đọc như cũ; kho nhiều gói mà chỉ sao được một phần thì tính theo phần kém nhất. (Vế «đường nối tắt» theo câu Hỏi-1 anh quyết.)"
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ dùng lại các phần đã xanh của chính lần chấm vừa bị chặn vì hạ tầng khi thử lại, kể cả ở lượt chấm đầu — không chạy lại tất cả."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ chạy lại một phép kiểm hay một bộ test khi tệp nó kiểm đã đổi kể từ lúc nó thật sự chạy, dù điểm mốc dùng lại được khai muộn hơn — kết quả xanh dùng lại luôn chứng cho mã hiện tại."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ tự chốt nguồn cho phép kiểm giao diện không khai nguồn, theo đúng ba chỗ các kho đang khai trình chấm giao diện — báo cáo không còn bị lưới bằng chứng chặn vì nguồn do tác tử tự điền."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ dặn rõ tác tử chấm giao diện để tệp chạy của nó ở chỗ tạm, và gọi tên mọi tệp lạ nó lỡ ghi vào hồ sơ ngay trong báo cáo bằng chứng — không chặn lượt chấm."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ giữ nguyên phán quyết của lượt chấm: các nhãn mới chỉ để người đọc biết, không làm đổi đạt hay không đạt."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "OOS-1",
+      "p": "Sẽ KHÔNG làm mục 2 và mục 6 của issue 156 — hai mục ấy thêm hành vi mới, chờ anh duyệt riêng."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Sẽ KHÔNG chạm gói điều phối đợt."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Sẽ KHÔNG dựng cơ chế chạy lại riêng một lần, nhãn «đỏ sẵn trên nền», hay đổi cách đếm trần lượt chấm."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Sẽ KHÔNG sao đầy đủ thư viện (vài GB mỗi lượt) hay cài lại thư viện khi máy không sao nhẹ được."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Sẽ KHÔNG dò câu báo lỗi của riêng một công cụ đóng gói để đoán đỏ giả."
+    }
+  ],
+  "scope_plain": "Vòng chỉ sửa bốn lỗi đã có ca thật; mọi thứ thêm hành vi mới để ngoài.",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Không quét lưới chống sót tiêu chí vì issue và câu giao đã chốt sẵn bốn lỗi; thay vào đó mỗi lỗi được soát ở ba chiều — sự cố hết, kho không gặp sự cố không đổi, kết quả đời cũ vẫn đọc được: lỗi đối chứng ở AC-1 đến AC-3, thử lại ở AC-4, kết quả cũ ở AC-5, nguồn giao diện ở AC-6, tệp lạ ở AC-7, phán quyết không đổi ở AC-8, chữ hướng dẫn ở AC-9. Một ô để trống có tên: chưa chạy với công cụ đóng gói thật của onehub-inventory."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Mức nặng nhất: việc sao thư viện cho mọi kho là đánh đổi giờ máy của mọi kho, máy đã tự quyết thay anh. Đã xử: chuyển thành câu Hỏi-2 trên thẻ này, mỗi lối kèm giá bằng số; thêm dòng cho kho rất lớn vào bảng được-mất."
+    },
+    {
+      "i": 1,
+      "p": "Thiếu luật cho kho nhiều gói khi chỉ sao được một phần thư viện — đỏ giả có thể quay lại đúng ở dạng kho gửi issue. Đã sửa: tính theo phần kém nhất, có ca thử riêng và ca phá thử."
+    },
+    {
+      "i": 2,
+      "p": "Phép đo «kết quả cũ không được dùng lại» mới thử bộ lập kế hoạch, chưa thử đường lượt chấm thật đi qua; bộ test cũng chưa được đo. Đã sửa: thêm ca đi qua đúng đường ấy và ca cho bộ test."
+    },
+    {
+      "i": 3,
+      "p": "Hội đồng đọc chữ hướng dẫn không được đọc tệp chứa bảng được-mất và các con số, dễ chấm «chưa chắc» và làm kẹt lượt. Đã sửa: cho hội đồng đọc thêm tệp thiết kế, câu hỏi chỉ xét dòng của vòng này."
+    },
+    {
+      "i": 4,
+      "p": "Nhãn «tệp lạ trong hồ sơ» chỉ nằm trong máy, người đọc báo cáo không thấy. Đã sửa: máy chèn một dòng vào báo cáo bằng chứng, đo cả chiều có và chiều không."
+    }
+  ]
+}
