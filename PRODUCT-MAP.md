@@ -11,7 +11,7 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>32 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>185 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>98 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
@@ -27,6 +27,10 @@ flowchart TD
 - Phát hiện của làn rà soát đến được người ký — thẻ Cổng 2 và luật xanh-sạch đọc cùng một nguồn, và đọc được đúng chữ in trên nút (`phat-hien-den-duoc-nguoi-ky`)
 - Phép kiểm xanh-sạch đo theo vùng có cấu trúc, không quét trọn file (`phep-kiem-sach-do-theo-vung`)
 - Răng của hồ sơ mốc phát hành neo theo lúc hồ sơ ra đời, không theo số phiên bản ở cây — để hồ sơ mốc đã ký không đỏ giả ở mốc kế (`rang-moc-neo-theo-ho-so`)
+
+## Đang làm
+
+- Phát hành kit — Mốc I, mang tới onehub-inventory ba hồ sơ được ký sau thẻ v3.10.0 (lượt chấm chỉ sinh khi vật đổi với năm khoá bật mặc định và lệnh so-khoa --nang; bốn lỗi lượt chấm của issue 156; luật mẫu lượt chấm của dãy); chiến dịch ghim lại của mốc; số đặt lúc cắt (`release-3-11-0`)
 
 ## Đã giao — chờ phiên nghiệm thu
 

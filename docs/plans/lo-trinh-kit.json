@@ -297,6 +297,14 @@
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": []
+    },
+    {
+      "ten": "Mốc I — 3.11.0: lượt chấm chỉ sinh khi vật đổi (#165 — năm khoá bật mặc định, lệnh so-khoa --nang), bốn lỗi lượt chấm của issue 156 (#164), luật mẫu lượt chấm của dãy (#161); kho nhận: onehub-inventory (chủ kho «Cắt mốc phát hành kit cho Inventory», 22/12)",
+      "ngay": "2026-12-22",
+      "ly_do": "Mục thêm 22/12 ở S3 của vòng release-3-11-0. Ba vòng của cửa sổ đều có hồ sơ được ký và neo vào onehub-inventory (hồ sơ 18d nhan-can-va-doi-nguoi-giu, issue 156) — luat-mau-luot-cham-cua-day (#161), va-loi-luot-cham-issue-156 (#164), luot-cham-chi-sinh-khi-vat-doi (#165); #159 và #162 chỉ là hạt giống. Không vòng nào có hàng trên lộ trình, danh sách hàng để rỗng (tiền lệ mục 2.32.1). Mốc H (3.10.0) chưa được kho nào nhận: nhánh chính onehub-inventory còn ghim KIT_TAG v3.9.0, PR #374 nâng lên v3.10.0 chưa gộp (đo 22/12). Số 3.11.0 máy quyết theo nếp «minor cho bề mặt mới»; Cổng Phạm vi đi làn V, cửa phủ quyết mở.",
+      "loai": "phat-hanh",
+      "ai": "Owner",
+      "hang": []
     }
   ],
   "hang": [

@@ -11,7 +11,89 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
-## Chưa phát hành
+## 3.11.0 — 22/12/2026
+
+Mốc I: mang tới kho tiêu thụ ba vòng sinh từ hàng 18d và issue 156 của onehub-inventory — **lượt chấm chỉ sinh khi vật
+đổi** (#165), **bốn lỗi lượt chấm của issue 156** (#164) và **luật mẫu lượt chấm của dãy** (#161). Tập hồ sơ được ký sau
+thẻ `v3.10.0`, đối chiếu bằng `_acceptance/release-3-11-0/chay.sh cua-so` (AC-3 của hồ sơ mốc), bằng đúng ba hồ sơ:
+`luat-mau-luot-cham-cua-day` (máy thông), `va-loi-luot-cham-issue-156` và `luot-cham-chi-sinh-khi-vat-doi` (chủ kho ký).
+Hai PR còn lại của cửa sổ — #159, #162 — chỉ là tài liệu (hạt giống). Không PR nào đổi vật mà không kèm hồ sơ. Năm gói
+`acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` cùng lên `3.11.0` (`acceptance-gate`, `feature-loop`,
+`dispatch` đổi vật; `roadmap`, `knowledge` chỉ đổi số — AC-5); `diagram-design` giữ `3.0.0` (AC-4). Cửa sổ thêm năm hạt
+giống (sổ, chưa là ô). Thẻ `v3.11.0` gắn vào commit gộp của PR mốc.
+
+**#165 ĐỔI MẶC ĐỊNH — mọi kho trả giá.** Năm khoá làn «máy bật sẵn» nay **bật khi kho không khai**, giá trị lấy từ MỘT
+nguồn `plugins/acceptance-gate/lib/khoa-mac-dinh.cjs`: `feature_loop.repin_retry: 1` · `feature_loop.red_on_base: true` ·
+`risk_tiers.stale_scope: paths` · `feature_loop.suites_after_evals: true` · `feature_loop.cung_luot_khi_vat_khong_doi:
+true`. Trước mốc này, khoá vắng là hành vi cũ. **Kho muốn giữ hành vi cũ khai giá trị tắt tường minh** trong
+`_acceptance/config.yaml`: `repin_retry: 0`, `red_on_base: false`, `stale_scope: all`, `suites_after_evals: false`,
+`cung_luot_khi_vat_khong_doi: false`. Khoá kho đã khai — bật hay tắt — giữ đúng giá trị kho khai.
+
+**Vì sao 3.11.0** (minor, máy quyết theo nếp — Cổng Phạm vi đi làn V, cửa phủ quyết mở): theo nếp «minor cho bề mặt mới»,
+cửa sổ thêm lệnh `so-khoa.cjs --nang` (và `--bat <khoá,…> --write`), khoá `cung_luot_khi_vat_khong_doi`, tệp
+`lib/khoa-mac-dinh.cjs` trong lớp chép CI, và đổi giá trị mặc định của năm khoá. Kho không phải đổi gì để chạy tiếp — kho
+muốn giữ hành vi cũ khai thêm khoá, không sửa khuôn nào — nên không phải major (nếp «Vì sao 3.0.0»). Không gỡ bề mặt nào;
+không đổi khuôn hồ sơ.
+
+### Lượt chấm chỉ sinh khi vật đổi (hồ sơ `luot-cham-chi-sinh-khi-vat-doi`, #165)
+
+Gốc: hàng 18d ở onehub-inventory — chín lần chấm, 0 eval mang sang, bốn bước sửa không chạm vật mà vẫn đốt lượt.
+
+- **Đổi gì:**
+  - *Mốc mang sang máy tự tính* từ `run-log.jsonl` (sha của lần chấm sạch gần nhất, kể cả lần chấm BLOCKED hạ tầng khi thử
+    lại cùng lượt); stderr in `mốc mang sang <sha> — tự tính từ run-log (lượt N)`. `--carry-anchor` vẫn nhận; khai khác
+    mốc máy tính thì máy in một dòng và dùng mốc máy tính. Sổ không có `sha` thì chạy lại mọi eval. SKILL bỏ luật «lượt ≥ 2
+    PHẢI khai đường carry».
+  - *Lần chấm xấu không làm nguồn mang sang:* lần chấm mang dòng `cay-doi` hay `thuoc-lech` bị bỏ, nguồn là lần sạch cùng
+    lượt.
+  - *Nhánh chính giải bằng remote:* `diffBase` là merge-base với `origin/main` khi có, `main` cục bộ khi không; stderr nói
+    giải bằng nguồn nào.
+  - *Mục `paths` là thư mục trần* (`tests/thu-muc`) đọc như `tests/thu-muc/**`, kèm một dòng vàng.
+  - *Eval không mang sang khi thước của nó đổi:* tệp lệnh eval gọi, hay lệnh của khoá `config:` nó dùng.
+  - *Chấm lại CÙNG lượt khi vật không đổi* (khoá `cung_luot_khi_vat_khong_doi`): lượt REJECT mà bước sửa sau đó chỉ chạm
+    thước, hồ sơ hay cấu hình thì lần chấm kế giữ cùng lượt, một lần, không đếm vào trần ba lượt; không áp khi lượt ấy có
+    lỗi nặng trong hợp đồng. Vật = lớp `vat` của `scripts/lib/phan-loai.mjs`.
+  - *Sổ khoá:* làn «máy bật sẵn» đúng năm khoá trên, mỗi bộ đọc đọc qua `docKhoa` của `lib/khoa-mac-dinh.cjs`; lưới
+    trước-gộp (`pre-merge-check.sh`) và lệnh xét bằng chứng cũ (`pr-san-sang.mjs --chi-xet`) đọc mặc định mới của
+    `red_on_base` và `stale_scope`. Lệnh mới `so-khoa.cjs --nang`: mỗi khoá chờ quyết (làn người quyết hay chính sách, kho
+    chưa khai) một dòng năm ô «khoá · lợi · đánh đổi · cách đảo · khuyến nghị»; mỗi khoá máy bật kho chưa khai một dòng
+    «đang bật mặc định» kèm cách tắt; mỗi khai báo của lớp lượt chấm còn thiếu (`suite_paths`, `suites_from_ci`,
+    `model_carry_cmd`) một dòng nhắc. `--bat <khoá,…> --write` ghi giá trị bật qua `config-patch.mjs`, kiểm mọi khoá trước
+    khi ghi (khoá lạ thì thoát 2, không ghi khoá nào); khoá sống ở `dieu-phoi.config.json` chỉ in chỗ sửa tay. `--bat-san`
+    cũ còn chạy nhưng không ghi gì.
+  - *Làn sổ khoá xếp lại:* `repin_parallel_suites`, `route_out_of_contract`, `lo_trinh.chan` sang «chính sách rủi ro»;
+    `gap_probe`, `gop_khong_chay_lai_ci`, `gop_tha_o_do_san` sang «người quyết» (hai khoá gộp mang nhãn khó đảo). Sổ đòi
+    mọi khoá khó đảo ở làn người quyết.
+  - Khối `LUAT-LUOT-CHAM` của LUAT mẫu: điều 1 nay có răng `vat-khong-doi`; chỉ điều 2, 3 còn là lời dặn.
+- **Ai bị ảnh hưởng:** mọi kho nhận thẻ. Kho đã khai đủ năm khoá thấy thêm lượt chấm cùng lượt khi vật không đổi và mốc mang
+  sang tự tính; kho chưa khai khoá nào thấy cả năm bật cùng lúc.
+- **Làm gì khi update:** chạy `node <gốc gói acceptance-gate>/scripts/so-khoa.cjs --nang --root .`, đọc dòng «đang bật mặc
+  định», khai tắt khoá nào kho không muốn. Không phải khai `--carry-anchor` nữa.
+- **Giới hạn đã ký** (Known limits, Cổng Bằng chứng 22/12): ma trận LS-7 chưa có ô «kho không khai `stale_scope`», nên cảnh
+  báo đường dẫn sai ở mặc định mới chưa được bài kiểm nào đo trọn (Ngoài-1) · bản sửa chỉ thêm một tệp mã mới chưa commit có
+  thể bị coi là «vật không đổi» và chấm lại cùng lượt — trần ba lượt nới ra trong ca hẹp này (Ngoài-2, Ngoài-4) · ở môi
+  trường in cảnh báo phụ, lưới trước-gộp có thể đọc nhầm khoá xét bằng chứng cũ và chặn gộp giả (Ngoài-3) · kho chưa có tệp
+  cấu hình: bước sẵn sàng có thể báo «còn mới» trong khi lưới trước-gộp chặn — lệch về phía chặn (Ngoài-5) · dòng
+  `cay-doi`, `thuoc-lech`, dòng lỗi, dòng tổng kết lượt và dòng ghim lại trong bài thử dựng tay, nên khuôn ghi thật đổi
+  thì bài thử vẫn xanh (Ngoài-6, Ngoài-7) · phép quét «không tệp nào đọc thẳng năm khoá» mới chứng bắt được một trong bốn
+  cách đọc sai (Ngoài-8).
+
+### Luật mẫu của gói Điều phối về lượt chấm của dãy (hồ sơ `luat-mau-luot-cham-cua-day`, #161)
+
+Gốc: hàng 18d của onehub-inventory — mười hai lượt chấm trong hai ngày.
+
+- **Đổi gì:** LUAT mẫu của gói Điều phối thêm mục «Lượt chấm của dãy» (khối `LUAT-LUOT-CHAM`), đứng trước mục «Mời người ở
+  cuối lượt», ba điều: (1) **chạy thử trước khi xin khoá `s4`** — từng eval `test`/`script` đúng nguyên văn lệnh, trên đúng
+  commit sẽ chấm; `ui-check`, `judgment` và eval `long_running` không chạy thử; chạy thử không phải lượt chấm, không ghi
+  `run-log.jsonl` hay `evidence/` (khối `CHAY-THU-KHONG-CHAM`, cùng thân ở khối `TRONG-DOT` của SKILL feature-loop); (2)
+  **sau một lượt chấm đạt, mục ngoài hợp đồng lên thẻ trước** — chỉ câu «nâng phạm vi sửa ngay» sinh lượt mới, «ghi Known
+  limits» và «mở hợp đồng mới» không; (3) **giám sát không đổi một giới hạn thành việc**. Điều 1 thì luật riêng của đợt bỏ
+  được; điều 2, 3 chỉ lời chủ kho đổi được. Từ #165, điều 1 có răng `vat-khong-doi`; điều 2, 3 vẫn là lời dặn — số đo là số
+  lượt chấm sau một lượt đạt, đọc từ dòng `round-tally`. Câu «KHÔNG tự chạy evals» của SKILL nay nói rõ không cấm chạy thử.
+- **Ai bị ảnh hưởng:** đợt Điều phối. Không lệnh, hook hay khoá nào đổi hành vi — vòng chỉ đổi chữ của khuôn luật và một
+  gạch đầu dòng của SKILL.
+- **Làm gì khi update:** đợt mở sau khi nâng nhận khuôn mới. Đợt đang chạy: chép mục «Lượt chấm của dãy» của LUAT mẫu vào
+  LUAT của đợt; luật riêng của đợt muốn bỏ điều 1 thì nói ra ở đó.
 
 ### Vá bốn lỗi lượt chấm của issue 156 (hồ sơ `va-loi-luot-cham-issue-156`)
 
@@ -41,6 +123,88 @@ mục 6 thêm hành vi nên chờ chủ kho duyệt riêng. Với từng bản s
 - **Tệp chạy lạc vào hồ sơ được gọi tên (mục 4).** Lời giao tác tử chấm giao diện nêu đích danh tệp chạy phải ở chỗ
   tạm; tệp chưa theo dõi mới xuất hiện dưới `evidence/` lên nhãn, log và một dòng máy chèn vào báo cáo. *Được:* người
   ký thấy tệp lạ trước khi commit hồ sơ. *Mất:* không — nhãn không chặn lượt chấm.
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.11.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ
+  `v3.11.0` rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.11.0 --root <bản clone kit đã git
+  fetch --tags>` — `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Đợt Điều phối đang chạy: nâng gói trên MỌI máy của đợt trong một cửa
+  giữa hai lượt chấm, rồi mở lại đợt hay nối lại để bản lõi mới vào `<đợt>/loi/`.
+- **Lớp chép CI: chép lại bốn tệp** — `lib/do-san-tren-nen.cjs`, `lib/khoa-mac-dinh.cjs` (MỚI — bộ đọc của
+  `pre-merge-check.sh` nạp nó), `scripts/pre-merge-check.sh`, `scripts/so-khoa.cjs`. Khối INIT-CI-COPY-LIST lên 42 tệp;
+  các tệp còn lại không đổi từ `v3.10.0`. Kho mà CI kéo trọn cây kit theo thẻ không phải chép gì. Bản chép thiếu
+  `lib/khoa-mac-dinh.cjs` thì lưới trước-gộp đọc `stale_scope` như cũ (`all`) và in một dòng `NOTE [config]`.
+- **Năm khoá bật mặc định** (đoạn mở): chạy `so-khoa.cjs --nang` để thấy khoá nào đang bật vì kho không khai, kèm cách tắt.
+  Cái giá khi để bật: `repin_retry` — làn ghim lại chạy lại một lệnh đỏ một lần (thêm phút máy khi đỏ); `red_on_base` — đỏ
+  có sẵn trên nhánh chính ở ô hồ sơ không chạm không chặn gộp; `stale_scope: paths` — tệp ngoài `paths` của mọi eval không
+  làm bằng chứng cũ (eval thiếu `paths` thì luôn tính); `suites_after_evals` — bộ test chỉ chạy sau nhánh eval, không chạy
+  khi một eval đỏ (lượt REJECT sớm hơn, đường găng dài hơn khi xanh); `cung_luot_khi_vat_khong_doi` — lượt chấm lại khi vật
+  không đổi không đếm vào trần (Known limits Ngoài-2, Ngoài-4 ở trên).
+
+**Ghi chú nâng cho onehub-inventory** (nhánh chính `d1ddb5d94`, đọc 22/12; mốc không ghi gì vào kho ấy — nâng là vòng
+riêng bên đó):
+
+1. **Nâng `KIT_TAG`** từ `v3.9.0` thẳng lên `v3.11.0` (PR #374 nâng `v3.10.0` chưa gộp — đóng nó hay đổi số trong nó là việc
+   của kho). Bước này mang luôn phần của 3.10.0: hai tệp `hop-thu` của lớp chép chỉ cần khi kho khai `tin_hieu` — Inventory
+   không khai, và CI của nó kéo trọn cây kit theo thẻ (`git fetch … refs/tags/$KIT_TAG`), nên không chép tay tệp nào;
+   `may_phu` dạng danh sách và `loai` là tuỳ chọn. Đợt đang chạy: nâng gói trên mọi máy của đợt trong một cửa giữa hai lượt
+   chấm.
+2. **Chạy `so-khoa.cjs --nang`** ở gốc kho, đọc ba nhóm dòng nó in (khoá chờ quyết · khoá đang bật mặc định · nhắc khai báo).
+   Inventory đã khai bật `repin_retry: 1`, `red_on_base: true`, `stale_scope: paths`, `suites_after_evals: true`; khoá
+   duy nhất mới bật vì mặc định là `cung_luot_khi_vat_khong_doi`.
+3. **Tự khai ba mảnh khai báo của lớp lượt chấm** mà kit không đoán thay: `feature_loop.suite_paths` (glob của từng khoá bộ
+   test — vắng thì bộ test luôn chạy lại), `feature_loop.suites_from_ci` (khoá bộ test đọc từ CI thay vì chạy tại máy) và
+   `feature_loop.model_carry_cmd` (dấu vân tay môi trường model — vắng thì eval model không dùng lại theo băm). Inventory
+   chưa khai cả ba.
+4. **Khoá đang khai tắt giữ tắt** — mặc định mới không ghi đè giá trị kho khai. Hôm nay Inventory không khai tắt khoá nào
+   trong năm; muốn giữ hành vi cũ ở khoá nào thì khai giá trị tắt (đoạn mở) trước khi nâng.
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.11.0` (KC1).
+Đối chiếu tập hồ sơ của mốc sau bằng `_acceptance/release-3-11-0/chay.sh cua-so <mốc-trước>`. Khi HEAD đã chứa thẻ
+`v3.11.0`, bốn nhóm `cua-so`, `dd-giu`, `goi-doi`, `lop-chep` của hồ sơ mốc đo tới thẻ, không tới HEAD.
+
+**Kho nhận** (theo lời chủ kho 22/12, «Cắt mốc phát hành kit cho Inventory» — Cổng Phạm vi đi làn V, cửa phủ quyết mở):
+`onehub-inventory`, từ `v3.9.0`. Mốc H (3.10.0) chưa được kho nào nhận. `crm` và `onehub-quy-hang` không nhận mốc này. Mốc
+chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.11.0`.
+
+**Chiến dịch ghim lại của mốc** (GUIDE §7.1 — một chiến dịch mỗi release; giữ ở mốc này, cửa phủ quyết mở): một làn máy
+`--tung-ho-so` tại commit của mốc ghim **ba mươi sáu hồ sơ**: ba mươi ba trong ba mươi tư hồ sơ mốc 3.10.0 để lại «bằng
+chứng cũ tới chiến dịch của mốc kế» (`co-qua-timebox-nhom-da-xong` đã còn mới nhờ mặc định `stale_scope: paths`), hai hồ sơ
+của cửa sổ hoá cũ ở commit nâng số (`luat-mau-luot-cham-cua-day`, `va-loi-luot-cham-issue-156`) và `release-3-10-0`. Danh
+sách rút bằng vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) trên 290 hồ sơ đã ký (`_acceptance/release-3-11-0/chay.sh`,
+biến `GHIM`). Kho tiêu thụ không bị ảnh hưởng.
+
+**Năm dòng số của luật (c)** — BA vòng trong mẫu số; dòng 1 máy đo (`_acceptance/release-3-11-0/do-dong-1.md`), dòng 4–5
+từ bảng vai trò của `usage-report.md` mỗi hồ sơ, dòng 2–3 **đếm tay, chưa xác nhận** từ sổ quyết định và dòng `round-tally`:
+
+| Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
+|---|---|---|---|---|---|
+| `luat-mau-luot-cham-cua-day` (#161, T2) | 0 g 47 · 0 g 30 · 3 | 2 (3) | 2 | 226 964 · 20,9 / 67,6 / 11,5 | 33,6 · 10,6 · 4,2 |
+| `va-loi-luot-cham-issue-156` (#164, T2) | 1 g 53 · 0 g 17 · 2 | 2 (3) | 1 | 153 117 · 23,5 / 63,4 / 13,1 | 5,1 · 4,7 |
+| `luot-cham-chi-sinh-khi-vat-doi` (#165, T3) | 3 g 27 · 0 g 12 · 2 | 5 (4) | 0 | 109 600 · 19,5 / 64,9 / 15,6 | 8,4 · 1,6 |
+
+Vòng #165 vượt trần T3 một lượt gọi người: Cổng Phạm vi trình hai lần (13:03Z và 13:23Z, 21/12 — trình lại khi nghĩa đổi,
+hạt giống `2026-12-21-hat-giong-trinh-lai-cong-pham-vi-khi-nghia-doi`). Dòng 3: lượt bị đốt của #161 và #164 là ca P161 không
+dựng được thẻ của chính hồ sơ, và một lượt BLOCKED vì lệnh vượt giờ dưới tải máy. **Ký chưa gộp: 0.**
+
+**Khoá đã phát hành: k/N kho bật** (N = 3 kho tiêu thụ trên máy, nhánh chính 22/12, khai tường minh): `repin_retry` 2/3
+(Inventory, crm) · `red_on_base` 2/3 (Inventory; crm bằng tên cũ `do_san_tren_nen`) · `stale_scope: paths` 2/3 (Inventory,
+crm) · `suites_after_evals` 1/3 (Inventory) · `cung_luot_khi_vat_khong_doi` 0/3. Sau khi kho nhận thẻ, cả năm bật ở mọi kho
+không khai tắt — không kho nào khai tắt hôm nay. Thẻ kit đang ghim: Inventory `v3.9.0` · Quỹ hàng `v3.0.0` · crm không có
+biến `KIT_TAG` trên CI.
+
+**Điều kiện tin cậy:**
+- **(i)** Đường phán quyết KHÔNG đổi thành phần: không vòng nào của cửa sổ sửa `acceptance-verify.js` (Out of scope của
+  #165); thứ tự tìm lỗi → phản bác → REJECT giữ nguyên. #165 đổi mặc định của lưới trước-gộp, đo cả hai chiều (mặc định bật ·
+  khai `all`/`false` thì như trước vòng — AC-11 của hồ sơ ấy).
+- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được.
+
+**Dự báo năm dòng cho thay đổi của mốc này** (từ design của #165): dòng 1 — làm-xong→ký ↓, ký→gộp = · dòng 2 ↓ (thẻ «Lối
+ra» chỉ khi bước sửa chạm vật) · dòng 3 ↓ (đỏ không do vật không thành lượt) · dòng 4 ↓ và dòng 5 ↓ (eval xanh mang sang,
+lần chấm lại chỉ chạy eval chưa xanh). Kho khai tắt cả năm khoá: cả năm dòng =.
+
+**Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`, đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
+--root .` (22/12). N không tăng so mốc 3.10.0 — dòng vô hiệu cho cửa sổ này, cấm đọc thành «0 sự cố».
 
 ## 3.10.0 — 19/12/2026
 
