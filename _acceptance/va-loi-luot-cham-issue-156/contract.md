@@ -5,7 +5,7 @@ slug: va-loi-luot-cham-issue-156
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: approved
+status: implemented
 approved_by: Phan Le Manh
 approved_at: 2026-12-21
 design_doc: _acceptance/va-loi-luot-cham-issue-156/design.md
