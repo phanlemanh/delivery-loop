@@ -303,7 +303,10 @@ const HO_SO_6 = (rieng) => ({
   evals: ['E1', 'E2', 'E3', 'E4'].map(id => evalYaml({ id, cmd: `config:executors.test.${id.toLowerCase()}`, them: rieng[id] !== undefined ? `    chay_rieng: ${rieng[id]}\n` : '' })),
 });
 const BO_THOI_GIAN = new Set(['generated_at', 'invokedAt', 'thuocChup', 'cayChup']);
-const argsSo = (a) => JSON.stringify(Object.fromEntries(Object.entries(a).filter(([k]) => !BO_THOI_GIAN.has(k))));
+// Hồ sơ luot-cham-chi-sinh-khi-vat-doi (AC-3): nhãn nguồn nhánh chính đổi theo thiết kế (`fallback` → `cuc-bo`, không
+// bên đọc nào dùng nó); tên nhánh vẫn so từng byte.
+const boNhanNguon = ([k, v]) => (k === 'mainBranchInfo' && v ? [k, { ...v, source: '-' }] : [k, v]);
+const argsSo = (a) => JSON.stringify(Object.fromEntries(Object.entries(a).filter(([k]) => !BO_THOI_GIAN.has(k)).map(boNhanNguon)));
 test('EM-6 trường chay_rieng — hai eval khai chạy riêng tuần tự sau nhóm song song; giá trị sai dừng; không khai trùng gốc vòng', async () => {
   const s = s4(kho(HO_SO_6({ E1: 'true', E2: 'true' })));
   assert.equal(s.status, 0, s.stderr);
