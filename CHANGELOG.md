@@ -20,6 +20,8 @@
     làm được (macOS `cp -c` cùng ổ đĩa, hệ khác `cp --reflink=always`); không sao được thì vẫn nối liên kết, và lệnh đỏ
     trên worktree có liên kết đọc thành «không so được», không phải đỏ của mốc.
   - Thử lại cùng lượt sau lần bị chặn vì hạ tầng nay mang các eval đã xanh của chính lần ấy, cả ở lượt 1.
+    Không mang: eval có tệp trong `paths` đã đổi (kể cả sửa mà chưa commit), eval `carry_inputs` có băm đầu vào đã đổi, và
+    eval `runs: N` đạt không trọn (vd 4/5) — người vẫn quyết ngưỡng.
   - Eval mang sang được hỏi lại tệp đổi kể từ commit của lượt eval thật sự chạy, nên `--carry-anchor` dời sau lượt gốc
     không còn làm lọt eval có `paths` đã đổi. Lý do không mang in một dòng («tệp … đổi kể từ lượt gốc r<N>»).
   - Khoá bộ test (`feature_loop.suite_paths`) theo cùng hai luật trên.

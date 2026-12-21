@@ -2260,7 +2260,9 @@ const nonDiscriminating = runBaseline
 // Mục trong hợp đồng mang sang từ lần bị chặn (AC-6) đứng cạnh mục tươi; mục tươi cùng khoá đã bị lọc trước phân loại
 // (carriedKeys), phép trùng ở đây chỉ là chốt thứ hai.
 const carriedTrongMoi = carriedTrong.filter(c => !triaged.some(f => distinctKey(f) === `${relPath(c.file)} :: ${c.title}`))
-const rejectFindings = triageFailed ? [] : [...triaged.filter(f => f.inContract && !f.unverified), ...carriedTrongMoi]
+// Mục mang sang đã phân loại và qua bác bỏ ở lần bị chặn — bước phân loại của lần NÀY hỏng không làm nó thôi là mục trong
+// hợp đồng (nó không kéo REJECT: verdict đọc triageHighInContract).
+const rejectFindings = [...(triageFailed ? [] : triaged.filter(f => f.inContract && !f.unverified)), ...carriedTrongMoi]
 const triageHighInContract = triageFailed ? [] : triaged.filter(f => f.inContract && f.severity === 'high' && !f.unverified)
 
 // Tín hiệu cụm-ngoài-vùng-phủ: findings dồn vào file không eval nào đo = hợp đồng

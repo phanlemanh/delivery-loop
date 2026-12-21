@@ -1,7 +1,7 @@
 # Hạt giống — ý ngoài phạm vi gặp ở vòng `luot-cham-khong-xanh-gia`
 
 Gốc: `_acceptance/luot-cham-khong-xanh-gia/` — hồ sơ sửa sáu mục của lượt chấm S4 (issue 156 mục 1, 3, 4, 5 và issue
-138 mục 5). Ba ý dưới gặp trong lúc làm S3, nằm ngoài sáu mục, nên vào sổ thay vì vào vòng.
+138 mục 5). Các ý dưới gặp trong lúc làm S3 và sau lượt chấm 1, nằm ngoài sáu mục, nên vào sổ thay vì vào vòng.
 
 Đây là SỔ, không phải ô. Không ý nào dưới đây đã có neo ngoài; ô chỉ mở khi có.
 
@@ -32,3 +32,10 @@ Gốc: `_acceptance/luot-cham-khong-xanh-gia/` — hồ sơ sửa sáu mục c�
 - **Thấy gì:** dòng sổ `finding` không ghi `line` và `detail`, nên mục trong hợp đồng mang sang từ lần bị chặn in ở khối
   «Trong hợp đồng» với dòng `?` và chi tiết rỗng. Tên, tệp, AC đủ để người quyết.
 - **Ngưỡng mở:** ≥ 1 lần người ở Cổng Bằng chứng phải mở báo cáo của lần bị chặn để biết mục ở dòng nào.
+
+## 4. Lượt thường mang eval `runs: N` đạt không trọn như eval xanh
+
+- **Thấy gì:** eval `runs: 5` đạt 4/5 ghi mã đạt kèm `passes: 4`, lượt đứng ở PENDING-JUDGMENT để người quyết ngưỡng. Lượt
+  sau với `--carry-anchor` mang eval ấy như xanh và tín hiệu 4/5 mất. Có từ trước vòng. Vòng này chỉ chặn ở lần thử lại
+  sau lần bị chặn (AC-3); lượt thường giữ nguyên vì AC-9 đòi lượt thường không đổi.
+- **Ngưỡng mở:** ≥ 1 hồ sơ ở kho tiêu thụ có dòng mang sang trỏ về một dòng `passes < runs`.

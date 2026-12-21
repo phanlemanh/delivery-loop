@@ -246,7 +246,7 @@ for (const e of evals) {
     // `dev_server.start` của kho (eval-executors.md «Verifier value»). Máy chốt giá trị ấy vào `ref` để bước tổng hợp không
     // tự điền tệp chạy của nó (một đường spec dưới evidence/ — bên đọc L2 từ chối). Kho không khai khoá thì nói ra.
     if (resolveConfigKey(configText, 'dev_server.start')) e.ref = 'config:dev_server.start';
-    else console.error(`s4-args: cảnh báo: eval ${e.id} (ui-check) không có ref: và kho không khai dev_server.start — dòng verifier sẽ do bước tổng hợp điền`);
+    else console.error(`s4-args: cảnh báo: eval ${e.id} (ui-check) không có ref: và kho không khai dev_server.start — dòng verifier sẽ do bước tổng hợp điền; cách khai: thêm \`ref: config:<khoá lệnh>\` vào eval, hoặc khai dev_server.start trong _acceptance/config.yaml`);
   }
   // Răng hỏi-ngoài-inputs (hồ sơ thuoc-biet-truoc-khong-phan-duoc): hội đồng chỉ
   // đọc đúng các tệp trong `inputs` — không diff, không lệnh (lời giao việc ở
@@ -695,7 +695,12 @@ let carriedFindings;
 // không thì người đọc thấy một eval «đáng lẽ mang sang» chạy lại mà không biết vì sao.
 function inLyDoKhongMang(k) {
   for (const [id, lyDo] of Object.entries((k && k.reason) || {}))
-    if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng|tệp .* đổi kể từ lượt gốc|không đọc được commit lượt gốc)/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
+    if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng|tệp .* đổi kể từ lượt gốc|không đọc được commit lượt gốc|lần bị chặn đạt )/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
+}
+// Eval test/script khai `carry_inputs` — mang sang theo băm (planInputs), không theo `paths` (plan).
+function idTheoBam() {
+  const { byId } = evalListsOf(evalsText, ['carry_inputs']);
+  return evals.filter(e => { const f = byId.get(e.id); return khaiDauVao({ ...e, carryInputs: f && f.carry_inputs }); }).map(e => e.id);
 }
 let deltaForArgs;
 if (round >= 2 && !flags['carry-anchor'] && !flags['no-carry']) {
@@ -715,7 +720,7 @@ if (flags['carry-anchor']) {
   cpArgs.push(...(deltaFiles.length ? ['--delta-files', deltaFiles.join(',')] : ['--no-delta']));
   if (nguonThuLai) cpArgs.push('--nguon-ts', nguonThuLai);
   // H2c: eval test/script khai `carry_inputs` đi nhánh băm, không vào kế hoạch P1 — s4-args đọc trường (carry-plan không đọc).
-  { const { byId } = evalListsOf(evalsText, ['carry_inputs']); const ids = evals.filter(e => { const f = byId.get(e.id); return khaiDauVao({ ...e, carryInputs: f && f.carry_inputs }); }).map(e => e.id); if (ids.length) cpArgs.push('--theo-bam', ids.join(',')); }
+  { const ids = idTheoBam(); if (ids.length) cpArgs.push('--theo-bam', ids.join(',')); }
   try {
     const out = execFileSync(process.execPath, [path.join(HERE, 'carry-plan.mjs'), ...cpArgs], { encoding: 'utf8' });
     const plan = JSON.parse(out);
@@ -744,7 +749,7 @@ if (flags['carry-anchor']) {
 if (round === 1 && nguonThuLai && !flags['no-carry']) {
   const evalsPath = path.join(ws, 'evals.yaml');
   const k = lapKeHoachMang({ runLogText: fs.readFileSync(runLogPath, 'utf8'), evalsText, contractText, deltaFiles: [], round: 1, agRoot,
-    dinhNghiaTai: boDocDinhNghiaGit(evalsPath, contractPath), nguonTs: nguonThuLai, tepDoiTu: tepDoiTuGit(evalsPath) });
+    dinhNghiaTai: boDocDinhNghiaGit(evalsPath, contractPath), theoBam: idTheoBam(), nguonTs: nguonThuLai, tepDoiTu: tepDoiTuGit(evalsPath, { caCay: true }) });
   if (!k.noCarry && Array.isArray(k.carriedEvals) && k.carriedEvals.length) {
     carriedEvals = k.carriedEvals;
     console.error(`s4-args: lượt 1 thử lại — mang ${carriedEvals.length} eval đã xanh của lần bị chặn: ${carriedEvals.map(c => c.id).join(', ')}`);
@@ -821,7 +826,7 @@ let carriedSuites;
 // Mỗi eval test/script khai trường mang `carryInputsHash` trên phần tử evals[] của args (bamDauVao, carry-plan.mjs); workflow
 // ghi băm lên dòng run-log của eval. Glob khớp trên `git ls-files -co --exclude-standard` bằng globToRe, blob = `git
 // hash-object` NỘI DUNG trên đĩa; `git:<ref>` giải bằng `git rev-parse --verify <ref>^{commit}` — không giải được thì eval
-// không mang sang, lý do có tên. Từ lượt 2 (trừ --no-carry) planInputs chọn nguồn; hợp với carriedEvals của P1, rồi luật
+// không mang sang, lý do có tên. Từ lượt 2, và ở lần thử lại của lượt 1 (trừ --no-carry), planInputs chọn nguồn; hợp với carriedEvals của P1, rồi luật
 // cặp (cross-layer) áp trên HỢP hai nhánh. Không eval nào khai → không làm gì: args và stderr y như bản trước.
 {
   const { byId: dsDauVao } = evalListsOf(evalsText, ['carry_inputs']);
@@ -856,8 +861,8 @@ let carriedSuites;
       vao.push({ id: e.id, cmd: e.cmd, expectedExit: e.expectedExit, hash: e.carryInputsHash, refLoi });
     }
     for (const e of evals) delete e.carryInputs;
-    if (round >= 2) {
-      const ke = planInputs({ runLogText: fs.existsSync(runLogPath) ? fs.readFileSync(runLogPath, 'utf8') : '', evals: vao, round, invokedAt, noCarry: Boolean(flags['no-carry']) });
+    if (round >= 2 || nguonThuLai) {
+      const ke = planInputs({ runLogText: fs.existsSync(runLogPath) ? fs.readFileSync(runLogPath, 'utf8') : '', evals: vao, round, invokedAt, noCarry: Boolean(flags['no-carry']), nguonTs: nguonThuLai });
       for (const k of ke.khongMang) console.error(`s4-args: ${k.id} không mang sang — ${k.lyDo}`);
       const coBam = new Set(vao.map(v => v.id));
       let hop = [...(carriedEvals || []).filter(c => !coBam.has(c.id)), ...ke.carried];
