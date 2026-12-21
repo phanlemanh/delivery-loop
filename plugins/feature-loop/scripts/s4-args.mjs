@@ -778,9 +778,11 @@ let carriedSuites;
     const laTepLanGhi = f => TEP_LAN_GHI.some(t => f === `_acceptance/${flags.slug}/${t}`);
     let lanSua = [];
     let tepBan = [];
-    if (flags['carry-anchor']) {
-      const anchor = git('rev-parse', flags['carry-anchor']);
-      lanSua = git('diff', '--name-only', `${anchor}..HEAD`).split('\n').filter(f => f && !laTepLanGhi(f));
+    if (flags['carry-anchor'] || nguonThuLai) {
+      if (flags['carry-anchor']) {
+        const anchor = git('rev-parse', flags['carry-anchor']);
+        lanSua = git('diff', '--name-only', `${anchor}..HEAD`).split('\n').filter(f => f && !laTepLanGhi(f));
+      }
       let st = '';
       try { st = execFileSync('git', ['-C', root, 'status', '--porcelain', '-z', '--untracked-files=all'], { encoding: 'utf8' }); }
       catch (e) { die(`lệnh git thất bại: git status --porcelain — ${String((e && e.stderr) || (e && e.message) || '').split('\n')[0].trim() || 'không rõ nguyên nhân'}`); }
@@ -797,9 +799,11 @@ let carriedSuites;
       runLogText: fs.existsSync(runLogPath) ? fs.readFileSync(runLogPath, 'utf8') : '',
       suites: suiteKeys.map((key, i) => ({ key, cmd: suiteCommands[i] })),
       suitePaths, round, coAnchor: Boolean(flags['carry-anchor']), noCarry: Boolean(flags['no-carry']), lanSua, tepBan,
+      // Tệp đổi từ commit dòng gốc trừ đúng hai tệp lượt chấm tự ghi — cùng luật với `lanSua` ở trên.
+      nguonTs: nguonThuLai, tepDoiTu: (doiTu => (doiTu ? sha => { const ds = doiTu(sha); return ds && ds.filter(f => !laTepLanGhi(f)); } : null))(tepDoiTuGit(path.join(ws, 'evals.yaml'))),
     });
     if (ke.carriedSuites.length) carriedSuites = ke.carriedSuites;
-    if (round >= 2) for (const k of ke.khongMang) if (k.khai) console.error(`s4-args: ${k.key} không mang sang — ${k.lyDo}`);
+    if (round >= 2 || nguonThuLai) for (const k of ke.khongMang) if (k.khai) console.error(`s4-args: ${k.key} không mang sang — ${k.lyDo}`);
   }
 }
 // ── H2c (luot-cham-khong-chay-lai-dieu-da-biet): eval máy khai `carry_inputs: [<glob> | git:<ref>]` ─────────────────

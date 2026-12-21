@@ -253,6 +253,16 @@ export function boDocDinhNghiaGit(evalsPath, contractPath) {
 //   · `tepDoiTu(sha)` — danh sách tệp đổi từ commit `sha` tới HEAD, `null` khi không đọc được commit. Mọi eval định mang
 //     sang được hỏi với sha của DÒNG GỐC (lượt eval thật sự chạy): mốc người truyền có thể bị dời sau lượt gốc, và
 //     tệp đổi giữa hai mốc ấy lọt khỏi `deltaFiles` (sự cố 156 mục 4).
+// Dòng eval (kể cả dòng `SUITE-`) làm nguồn mang sang. Có `nguonTs` → các dòng eval nằm GIỮA dòng `round-tally` liền
+// trước và dòng `round-tally` mang `ts` ấy, theo thứ tự sổ (dòng eval không mang `ts` của lần chấm); không thấy dòng
+// tally ấy → rỗng. Vắng → mọi dòng eval của lượt `prevRound`, như trước vòng. `plan()` và `planSuites()` cùng dùng.
+export function dongCuaLan(lines, nguonTs, prevRound) {
+  if (!nguonTs) return lines.filter(l => l.evalId && !l.kind && l.round === prevRound);
+  const cuoi = lines.map((l, i) => (l.kind === 'round-tally' && l.ts === nguonTs ? i : -1)).filter(i => i >= 0).pop();
+  if (cuoi === undefined) return [];
+  const dau = lines.slice(0, cuoi).map((l, i) => (l.kind === 'round-tally' ? i : -1)).filter(i => i >= 0).pop() ?? -1;
+  return lines.slice(dau + 1, cuoi).filter(l => l.evalId && !l.kind);
+}
 export const LY_DO_TEP_DOI = (f, r) => `tệp ${f} đổi kể từ lượt gốc r${r}`;
 export const LY_DO_KHONG_DOC_GOC = r => `không đọc được commit lượt gốc r${r}`;
 export function plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot, dinhNghiaTai, theoBam = [], nguonTs = null, tepDoiTu = null }) {
@@ -267,11 +277,7 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   const lines = runLogText.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
   const evalLines = lines.filter(l => l.evalId && !l.kind);
   const lastOfPrev = new Map();
-  if (nguonTs) {
-    const cuoi = lines.map((l, i) => (l.kind === 'round-tally' && l.ts === nguonTs ? i : -1)).filter(i => i >= 0).pop();
-    const dau = cuoi === undefined ? -1 : lines.slice(0, cuoi).map((l, i) => (l.kind === 'round-tally' ? i : -1)).filter(i => i >= 0).pop() ?? -1;
-    if (cuoi !== undefined) for (let i = dau + 1; i < cuoi; i += 1) { const l = lines[i]; if (l.evalId && !l.kind) lastOfPrev.set(l.evalId, l); }
-  } else for (const l of evalLines) if (l.round === prevRound) lastOfPrev.set(l.evalId, l);
+  for (const l of dongCuaLan(lines, nguonTs, prevRound)) lastOfPrev.set(l.evalId, l);
 
   // T5: MỌI finding NGOÀI hợp đồng ở lượt trước → mang sang, kể cả khi diff-fix chạm tệp
   // của nó (luot-sua-giu-du-dem-dung AC-1). Bản trước bỏ mục có tệp trong diff với giả định
@@ -343,7 +349,9 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
     if (typeof tepDoiTu === 'function') {
       const doi = tepDoiTu(shaGoc);
       if (!Array.isArray(doi)) { rerun.push(e.id); reason[e.id] = LY_DO_KHONG_DOC_GOC(fromRound); continue; }
-      const hitGoc = doi.find(f => res.some(r => r.test(f)));
+      // Tệp `deltaFiles` đã xét ở trên (lượt thường) giữ lý do «diff-fix chạm»; phép này chỉ bắt phần mốc bị dời bỏ sót.
+      const daXet = nguonTs ? [] : deltaFiles;
+      const hitGoc = doi.find(f => !daXet.includes(f) && res.some(r => r.test(f)));
       if (hitGoc) { rerun.push(e.id); reason[e.id] = LY_DO_TEP_DOI(hitGoc, fromRound); continue; }
     }
     carried.push({ id: e.id, runId: prev.run_id, fromRound, verifiedAt, cmd: prev.cmd || e.cmd || '' });
@@ -381,10 +389,13 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
 // Đầu ra: { carriedSuites: [{ key, cmd, runId, fromRound, verifiedAt }], khongMang: [{ key, cmd, khai, lyDo }] } —
 // `khai` = khoá có dòng `suite_paths` (bên gọi chỉ nói ra lý do của khoá có khai).
 const CAU_HINH = '_acceptance/config.yaml';
-export function planSuites({ runLogText = '', suites = [], suitePaths = {}, round, coAnchor = false, noCarry = false, lanSua = [], tepBan = [] }) {
+// Hồ sơ luot-cham-khong-xanh-gia (AC-5): `nguonTs` và `tepDoiTu` theo đúng nghĩa của `plan()`. Có `nguonTs` (thử lại
+// cùng lượt sau lần bị chặn) thì không cần mốc: lượt ấy coi như có `--carry-anchor`, và lần sửa tính từ commit dòng gốc.
+export function planSuites({ runLogText = '', suites = [], suitePaths = {}, round, coAnchor = false, noCarry = false, lanSua = [], tepBan = [], nguonTs = null, tepDoiTu = null }) {
   const dong = String(runLogText).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
   const prevRound = round - 1;
-  const cuaLuotTruoc = dong.filter(l => l.evalId && !l.kind && l.round === prevRound);
+  const cuaLuotTruoc = dongCuaLan(dong, nguonTs, prevRound);
+  if (nguonTs && !noCarry) coAnchor = true;
   const shas = new Set(cuaLuotTruoc.map(l => l.sha));
   const shaThuanNhat = cuaLuotTruoc.length > 0 && !shas.has(undefined) && shas.size === 1;
   const laSuite = l => typeof l.evalId === 'string' && l.evalId.startsWith('SUITE-');
@@ -407,9 +418,19 @@ export function planSuites({ runLogText = '', suites = [], suitePaths = {}, roun
     if (tepBan.length) { bo(s, true, `cây có thay đổi chưa commit: ${tepBan.join(', ')}`); continue; }
     const fromRound = typeof prev.carried_from_round === 'number' ? prev.carried_from_round : prev.round;
     let verifiedAt = prev.ts;
+    let shaGoc = prev.sha;
     if (typeof prev.carried_from_round === 'number') {
       const goc = dong.find(l => laSuite(l) && !l.kind && l.round === prev.carried_from_round && l.run_id === prev.run_id && l.cmd === s.cmd);
       if (goc && goc.ts) verifiedAt = goc.ts;
+      if (goc && goc.sha) shaGoc = goc.sha;
+    }
+    if (typeof tepDoiTu === 'function') {
+      const doi = tepDoiTu(shaGoc);
+      if (!Array.isArray(doi)) { bo(s, true, LY_DO_KHONG_DOC_GOC(fromRound)); continue; }
+      // Tệp của lần sửa đã xét ở trên giữ lý do «lần sửa chạm»; phép này chỉ bắt phần mốc bị dời bỏ sót.
+      const hitGoc = doi.find(f => !lanSua.includes(f) && res.some(r => r.test(f)));
+      if (hitGoc) { bo(s, true, LY_DO_TEP_DOI(hitGoc, fromRound)); continue; }
+      if (doi.includes(CAU_HINH)) { bo(s, true, `${CAU_HINH} đổi kể từ lượt gốc r${fromRound}`); continue; }
     }
     carriedSuites.push({ key: s.key, cmd: s.cmd, runId: prev.run_id, fromRound, verifiedAt });
   }
