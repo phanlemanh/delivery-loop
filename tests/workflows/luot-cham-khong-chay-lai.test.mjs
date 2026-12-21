@@ -537,6 +537,9 @@ function chuanArgs(text, pluginsDir) {
   for (const g of [...new Set([realpathSync(pluginsDir), pluginsDir])]) t = t.split(g).join('<PLUGINS>');
   const o = JSON.parse(t);
   for (const k of TRUONG_GIO) delete o[k];
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (AC-3): nhãn nguồn nhánh chính `fallback` đổi tên thành `cuc-bo` (ref cục bộ) —
+  // cùng một nhánh, cùng một mốc; bản gốc vòng còn tên cũ nên so theo tên mới.
+  if (o.mainBranchInfo && o.mainBranchInfo.source === 'fallback') o.mainBranchInfo = { ...o.mainBranchInfo, source: 'cuc-bo' };
   return JSON.stringify(o, null, 2);
 }
 const khoaLech = (a, b) => {
