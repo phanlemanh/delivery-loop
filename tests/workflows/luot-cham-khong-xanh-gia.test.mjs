@@ -995,6 +995,11 @@ test('XG-10 lệnh của eval đổi trong cấu hình thì chạy lại, cấu 
     assert.deepEqual(idsMang(r.args), [...g.khac, 'E3'], `(d) ${g.nhan} — ${r.stderr}`);
     assert.ok(!lenhEvalGoi(r.calls).includes('echo 3'), `(d) ${g.nhan}: không gọi lại lệnh của E3`);
   }
+  // eval ui-check có khai cmd: sổ ghi nhãn «ui-check:E4», không phải lệnh — không bị đọc thành «lệnh đổi»
+  const du = kho({ evalThem: UI_E4('    cmd: config:executors.test.k3'), cfgThem: CFG_UI });
+  await lan('moi', du, [], { 2: 'chet' });
+  const su = s4Args('moi', du);
+  assert.deepEqual(idsMang(su.args), ['E1', 'E3', 'E4'], `(d) ui-check có cmd — ${su.stderr}`);
   hang += 1;
   // (e) dòng sổ lượt GỐC của E3 không ghi lệnh (dòng mang sang ở lượt 2 vẫn có) → chạy lại, lý do có tên
   for (const g of DUONG_10) {
