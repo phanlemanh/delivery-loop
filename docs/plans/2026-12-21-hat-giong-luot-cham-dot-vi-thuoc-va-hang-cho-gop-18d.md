@@ -101,6 +101,9 @@ từng kho. A, B, F gần TRỪ hơn. E thuộc gói điều phối.
 | F | một eval có `long_running` ≥ 60 phút đỏ hay hết trần ở ≥ 2 lượt của cùng hồ sơ |
 | G | một lượt REJECT mà nguyên nhân nằm trong tệp lệnh đo của chính hồ sơ |
 | H | một dòng sổ của phiên giám sát bác đề xuất ghi hạn chế rồi mở việc siết thước |
+| I (mục 14) | một kho thứ ba có phút lượt chấm trung vị tăng gấp đôi giữa hai mốc kit nó cài mà không thẻ nào nêu số ấy |
+| K (mục 14) | ở một đợt chạy luật mẫu ba điều: một lượt mà mọi eval đã chạy thử xanh nhưng không qua vì một lệnh suite |
+| L (mục 14) | thêm một lệnh máy đỏ vì hai khe chấm đụng nhau ở DB, trong một đợt không khai `lan_db` |
 
 ## 5. Giá nếu để nguyên
 
@@ -346,3 +349,105 @@ Lời «cả bốn đều có số trước và sau» là sai. Chỉ điều 1 c
 vào luật của đợt hôm nay, chưa có lượt nào sau nó. Điều 4 chỉ có một chuỗi ca (bốn lần trình lại trong hai ngày) và
 không có số sau. Điều 2 và 3 khớp sẵn với thiết kế của kit (khối «Ngoài hợp đồng» của sách vòng), nên rủi ro thấp dù
 chưa có số. Điều 4 là điều ít căn cứ nhất.
+
+## 14. Bổ sung từ đợt `msd-nam-vong` của `onehub-invest`: thừa số «phút mỗi lượt» (21/12, chủ kho gọi «Ghi vào»)
+
+Mục 1–13 đo SỐ LƯỢT và HÀNG CHỜ GỘP ở một kho. Mục này thêm thừa số còn lại — PHÚT MỖI LƯỢT — đo ở hai kho. Giá một
+kết quả gộp là tích của ba thứ ấy: phút mỗi lượt × số lượt, cộng hàng chờ gộp.
+
+Nguồn: phiên kit «Truy nguyên đợt MSD và inventory chạy chậm» ngày 21/12, chỉ đọc, không chạm đợt đang chạy. Nó đo 17
+giờ đầu của đợt `msd-nam-vong` (kit 3.10.0), đợt nền `dot0-cam-mau` cùng kho (23/10–20/12, kit đứng ở 2.37.0 từ 04/11)
+và `onehub-inventory` qua `gh`. Số trong bảng là của phiên ấy; phiên ghi hạt giống chỉ đối chiếu lại các dòng ở khối
+«Đã đối chiếu».
+
+### Số
+
+| Thước | MSD (3.10.0, 17 giờ đầu) | inventory (tuần 14–20/12) | Đợt nền (2.37.0) |
+|---|---|---|---|
+| Phút một lượt chấm, trung vị | khoảng 131 (sáu lượt có báo cáo: 71–157) | 41,3 (năm tuần trước: 7,5) | 3,9 cuối tháng 10 → 69,2 tuần 16–20/12 |
+| Phần của khối lệnh máy | 97–99 % | khoảng 95 % | 51 % → 97 % |
+| Lệnh dài nhất | `pipeline_that` 92–113 phút | `make e2e` 30,8 phút (trước: 5,4) | `pipeline_that` 38 phút (04/12) |
+| Khối tìm lỗi | 2–3 phút | 3 phút | 1–4 phút |
+| Lượt không qua | 22/24 (12 REJECT, 10 BLOCKED) | 41 % | 27 % → khoảng 50 % |
+| Lượt không qua mà mọi eval của hợp đồng đều đạt | 12/24 | 6 % | 4–17 % |
+| Kết quả gộp | 0/18 hàng | 58 PR mỗi tuần, mở→gộp 8,4 giờ (hai tuần trước: 3,4) | 15,4 → 3,4 hàng mỗi ngày |
+
+- Kit đứng yên ở 2.37.0 suốt 04/11–20/12 mà lượt chấm của đợt nền vẫn đi từ 20 lên 69 phút. Phần tăng là của bộ thử
+  của kho, không của một mốc kit nào. Ở inventory, số tệp e2e đi từ 9 (12/11) lên 123 (20/12).
+- MSD: năm khe chấm bận 97 % trong 17,1 giờ. `pipeline_that` khởi chạy 23 lần; 13 lần xong (20,2 giờ), 5 lần bị cắt
+  đúng trần 90 phút (7,5 giờ, thời lượng thật khoảng 94 phút). 10 lượt BLOCKED là 10 lượt lệnh ấy không trả mã thoát.
+- Một lượt mẫu 138 phút: bộ thử hồi quy 129, mười ba lệnh eval của hợp đồng 7,5, tìm lỗi 2,7. Tác tử ngồi chờ
+  `pipeline_that` tốn 58 nghìn trên 155 nghìn token ra của cả lượt.
+- 8 lượt chờ chủ kho; 3 trong đó chỉ là «cho mở lượt 4/5».
+
+**Đã đối chiếu ở phiên ghi hạt giống (mã kit ở nhánh chính sau PR 162, kho `onehub-invest` trên máy):**
+
+- Lệnh suite chạy nối đuôi và chạy lại ở mỗi lượt: `plugins/feature-loop/workflows/acceptance-verify.js`, hàm
+  `chuoiTuanTu`. `plugins/feature-loop/scripts/carry-plan.mjs` không mang sang kết quả suite nào khi kho chưa khai
+  `feature_loop.suite_paths`.
+- `CHANGELOG.md`, mốc 3.9.0, dòng «Khoá đã phát hành: k/N kho bật» (nhánh chính các kho ngày 15/12): `suite_paths` 0/3
+  · `suites_from_ci` 0/3 · `suites_after_evals` 1/3 (Inventory).
+- `_acceptance/config.yaml` của `onehub-invest` không khai khoá nào trong ba; nó khai `suite_long_running` cho
+  `pipeline_that`, trần 90 rồi 180 phút (commit `e88e9146d`, `31e063ef4`, cùng đêm 21/12).
+- Cấu hình đợt MSD khai bốn khe `s4` ở `may_phu` và không khai `lan_db`.
+- Trong `plugins/`, tệp `du-bao.json` chỉ được `acceptance-gate/scripts/lo-trinh.mjs` và `dispatch/scripts/tin-giao.mjs`
+  đọc.
+
+### Ba khe thêm
+
+**I. Không đồng hồ nào của kit báo phút mỗi lượt chấm giữa hai mốc.** Một lượt chấm đi từ 4 lên 131 phút trong hai tháng
+mà không thẻ, không báo cáo nào đổi màu; dòng 5 của năm dòng số chỉ đếm ở mốc phát hành. 18d tiêu 55 giờ máy so với dự
+báo 1,59–17,99 (mục 1) và không ai được hỏi. Ba khoá cắt chi phí này đã phát hành (hai khoá từ 3.5.0) nhưng kho không
+thấy số nào cho nó lý do để bật. Hướng nghĩ: thẻ Cổng Phạm vi in phút của lượt chấm gần nhất ở kho và gắn cờ vàng cho
+lệnh suite chưa khai `suite_paths`; thẻ Cổng Bằng chứng in giờ máy đã tiêu cạnh dự báo. Chỉ thêm chỗ đọc ở cổng đã có,
+không đổi phán quyết; kho không có sự cố này thấy thêm một dòng. Nối khe F (cùng hướng in phút) và
+`2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md` (ngân sách giờ máy cần đúng số này). CHƯA KIỂM: thẻ
+Cổng Phạm vi hôm nay in gì về giờ máy.
+
+**K. Luật «chạy thử trước khi xin khoá» không chạm thứ làm đỏ lượt ở MSD.** Điều 1 của khối `LUAT-LUOT-CHAM` (PR 161,
+gộp 21/12) chạy thử eval `test` và `script`, bỏ eval khai `long_running`, và không nhắc lệnh suite. Ở MSD 12/24 lượt
+REJECT dù mọi eval của hợp đồng đạt; ở inventory 7 trên 21 lượt lớp P1 đỏ ở lệnh suite (mục 8). Nới điều 1 cho phủ cả
+suite thì mỗi lượt trả gấp đôi (khoảng 94 phút ở MSD), nên hướng nghĩ không phải nới luật mà là để kết quả suite đã
+xanh trên đúng commit được dùng lại: `suites_from_ci` và `suite_paths`, cả hai đã có. CHƯA BIẾT vì sao hai kho chưa
+bật: không biết có khoá, hay bật không được ở kho ấy.
+
+**L. Đợt nhiều khe chấm mà không khai lane DB.** Đợt nền chỉ có một khoá `s4`; MSD là đợt đầu của kho chạy năm khe.
+Hai khe dựng DB cùng lúc đụng `ALTER ROLE` toàn cụm, `pipeline_a` đỏ; kho sửa ở PR #814 của `onehub-invest`. Kit có
+khoá `lan_db` (3.7.0) cho việc này và đợt không khai. Hướng nghĩ: thẻ khởi tạo đợt gắn cờ vàng khi `may_phu` có từ hai
+khe `s4` mà `lan_db` vắng. CHƯA BIẾT `lan_db` có chặn được đúng ca `ALTER ROLE` này không.
+
+Loại: I và L là CỘNG nhỏ (thêm một dòng trên thẻ đã có), cần chủ kho duyệt đích danh. K chưa là đề xuất nào; nó là
+một câu hỏi phải trả lời trước.
+
+### Ba khe cũ gặp lại ở MSD — chưa tính là ngưỡng nổ
+
+- **F.** Hình giống: một lệnh phủ cả bộ dữ liệu thật, hết trần ở 5 lần chạy. Nhưng thứ dài ở MSD là lệnh suite, còn
+  ngưỡng F viết cho eval khai `long_running`.
+- **A.** 12/24 lượt cùng hình «mọi eval đạt, REJECT chỉ vì lệnh suite». Nguyên nhân ở MSD là đụng DB, một ca treo và
+  một trần quá sát, không phải hồ sơ hay sổ như ngưỡng A viết. Chấm lại riêng lệnh suite đỏ ở đây bớt lượt đếm vào
+  trần và bớt lượt gọi chủ kho, không bớt bao nhiêu giờ máy vì chính lệnh suite là thứ dài.
+- **D.** 3 lượt chờ chủ kho «cho mở lượt 4/5». Thẻ của ba lượt ấy chưa được đọc, nên chưa biết mỗi thẻ có mấy lối sống.
+
+### Sửa hai câu đã nói với chủ kho ở phiên kit 21/12
+
+- «Ngưỡng D đã nổ thêm ở MSD» là nói quá: mới biết có ba lượt xin mở thêm lượt, chưa đọc thẻ nào.
+- «Vòng luật mẫu phải quyết có phủ suite không» nói lúc bản trên máy còn dừng ở PR 155. PR 161 đã gộp ba điều từ trước
+  đó; khe K là phần còn lại sau khi luật ấy đã có.
+
+### Giới hạn
+
+- Số 131 phút dựa trên 6 trên 24 lượt; 18 lượt còn lại không có khối `wf-usage` trong `usage-report.md`.
+- inventory chỉ đọc qua `gh` và một bản sao thưa; thư mục đợt và các phiên của nó ở máy khác.
+- Nửa ký→gộp chưa đo được ở cả ba cột: MSD chưa gộp hàng nào, kit 2.37.0 không ghi giờ ký.
+- Bước nhảy 70 → 94 phút của `pipeline_that` trùng cả lúc bản chép DB mới về lẫn lúc năm khe chạy cùng nhau; chưa tách.
+  Bước nhảy `make e2e` của inventory tuần 07–13/12 trùng lúc kho đổi máy chấm.
+- Chờ chủ kho chưa tách được khỏi chờ khe: sổ đợt không ghi giờ xin khoá.
+- Một phiên khác truy cùng đề từ phía kho `onehub-invest`; hai kết luận chưa đối chiếu.
+
+### Lệnh đếm lại
+
+Nguồn, đều chỉ đọc: `usage-report.md` và `run-log.jsonl` (dòng `round-tally`) của từng hồ sơ · `su-kien.jsonl` của thư
+mục đợt `.acceptance-runs/dieu-phoi-msd-nam-vong/` · nhật ký `s4-lenh-dai/*.log` kèm tệp `.bat-dau`, `.xong`,
+`.qua-han` của từng worktree · sổ đo làn cấp máy `~/.claude/dieu-phoi/may/do-lan.jsonl` · `gh pr list`, `gh run list`
+cho inventory. Kịch bản phân tích của phiên điều tra nằm ở thư mục tạm và không được giữ; ghi chú bàn giao của nó
+(`2026-12-21-truy-nguyen-msd-cham.md`) nằm ngoài kho này.
