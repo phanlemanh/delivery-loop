@@ -2332,6 +2332,11 @@ const nonDiscriminating = runBaseline
 // loại và qua bác bỏ ở lần bị chặn, nên bước phân loại của lần NÀY hỏng không làm nó thôi là mục trong hợp đồng.
 const rejectFindings = [...(triageFailed ? [] : triaged.filter(f => f.inContract && !f.unverified)), ...carriedTrong]
 const triageHighInContract = [...(triageFailed ? [] : triaged.filter(f => f.inContract && f.severity === 'high' && !f.unverified)), ...carriedTrong.filter(c => c.severity === 'high')]
+// Khối «Trong hợp đồng» người ký đọc ≠ tập kéo phán quyết (AC-12): bước phân loại trả thiếu thì mục tươi đã gắn hợp đồng
+// không kéo phán quyết, nhưng vẫn phải hiện — bỏ nó khỏi khối là giấu một lỗi đã tìm thấy khỏi mắt người. Mục tươi trùng
+// khoá một mục mang sang (thấy lại ở mức nặng hơn khi phân loại hỏng) nhường bản mang sang, để mỗi mục in đúng một lần.
+const khoaTrongMang = new Set(carriedTrong.map(c => `${relPath(c.file)} :: ${c.title}`))
+const mucTrongHopDongIn = [...triaged.filter(f => f.inContract && !f.unverified && !khoaTrongMang.has(distinctKey(f))), ...carriedTrong]
 
 // Tín hiệu cụm-ngoài-vùng-phủ: findings dồn vào file không eval nào đo = hợp đồng
 // đang hụt. Ngưỡng ≥2 — một finding lẻ không đẩy người vào quyết định mở-rộng-hay-rút.
@@ -2780,6 +2785,6 @@ return {
   runLogWriteFailed,
   report: chot.loi ? '' : chenDongTepLa(chenDongCoVangMoiTruong(chenDongMucChuaDinhDoat(chotVerifier(chuanHoaOMangSang(chot.text, carriedForReport), args.evals).text, verdict === 'PENDING-JUDGMENT' ? rejectFindings.length : 0), args.coVangMoiTruong === true && !EVAL_BLANK_ENV.length), uiTepLa),
   // Mục carry do MÁY chèn (AC-3) — chỉ khi tác tử trả bản findings; rỗng = tác tử chết, lượt chạy lại.
-  findings: chot.loi || !(report && report.findings) ? '' : dungMucTrongHopDong(chenMucCarry(report.findings, carriedFindings), rejectFindings),
+  findings: chot.loi || !(report && report.findings) ? '' : dungMucTrongHopDong(chenMucCarry(report.findings, carriedFindings), mucTrongHopDongIn),
   ...khoaLoaiVang(),
 }

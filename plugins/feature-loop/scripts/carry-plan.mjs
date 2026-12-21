@@ -148,22 +148,20 @@ export function globToRe(g) {
 export const khaiDauVao = e => Boolean(e && (e.executor === 'test' || e.executor === 'script')
   && Array.isArray(e.carryInputs) && e.carryInputs.length);
 function parseEvals(text, R) {
-  const evals = []; let cur = null;
-  for (const raw of text.split('\n')) {
-    const m = raw.match(/^\s*-\s+id:\s*(\S+)/);
-    if (m) { cur = { id: R.parseFlowValue(m[1]).value }; evals.push(cur); continue; }
-    if (!cur) continue;
-    let f;
-    if ((f = raw.match(/^\s+criterion:\s*(\S+)/))) cur.criterion = f[1];
-    else if ((f = raw.match(/^\s+executor:\s*(\S+)/))) cur.executor = f[1];
-    else if ((f = raw.match(/^\s+cmd:\s*(\S.*)$/))) cur.cmd = R.parseFlowValue(f[1]).value;
-  }
-  // `cmd` viết dạng khối: dòng quét ở trên chỉ thấy dấu khối, chữ lệnh nằm ở các dòng dưới.
-  const khoi = evals.filter(e => R.BLOCK_RE.test(e.cmd || ''));
-  if (khoi.length) {
-    const lenh = new Map(R.docTruongEval(text, ['cmd']).map(e => [R.parseFlowValue(e.id).value, e.cmd]));
-    for (const e of khoi) e.cmd = lenh.get(e.id) || e.cmd;
-  }
+  // Mọi khoá của eval đọc bằng bộ đọc chung (lib/eval-yaml.cjs): nó nuốt thân khối chữ (`expected: >`, `cmd: |`), nên một
+  // dòng «cmd:» hay «executor:» nằm trong thân mô tả không thay khoá của eval (hồ sơ luot-cham-khong-xanh-gia AC-10, lỗ
+  // lượt chấm 3 tìm ra). Giá trị một dòng giữ cách đọc cũ: token đầu cho id/criterion/executor, giá trị dòng cho cmd;
+  // `cmd` dạng khối lấy nguyên chữ thân khối.
+  const dau = s => (String(s).trim().match(/^\S+/) || [''])[0];
+  const lenh = R.docTruongEval(text, ['cmd'], v => R.parseFlowValue(v).value);
+  const khoa = R.docTruongEval(text, ['criterion', 'executor'], dau);
+  const evals = khoa.map((k, i) => {
+    const cur = { id: R.parseFlowValue(dau(k.id)).value };
+    if (k.criterion) cur.criterion = k.criterion;
+    if (k.executor) cur.executor = k.executor;
+    if (lenh[i] && lenh[i].cmd) cur.cmd = lenh[i].cmd;
+    return cur;
+  });
   const { byId } = R.evalListsOf(text, ['paths']);
   for (const e of evals) { const f = byId.get(e.id); if (f && Array.isArray(f.paths) && f.paths.length) e.paths = f.paths; }
   return evals;
@@ -277,7 +275,8 @@ export function docTepBanGit(cwd, boQua = () => false) {
   for (let i = 0; i < muc.length; i += 1) {
     if (!muc[i]) continue;
     ds.push(muc[i].slice(3));
-    if (/[RC]/.test(muc[i][0])) { i += 1; if (muc[i]) ds.push(muc[i]); }   // đổi tên/chép: mục kế là đường gốc
+    // đổi tên/chép: mục kế là đường gốc. Xét CẢ HAI cột — `mv` rồi `git add -N` cho chữ R ở cột cây làm việc.
+    if (/[RC]/.test(muc[i].slice(0, 2))) { i += 1; if (muc[i]) ds.push(muc[i]); }
   }
   return [...new Set(ds)].filter(f => !boQua(f));
 }
@@ -368,8 +367,11 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   // bỏ của lần ấy cũng mang sang — không ai sửa nó giữa hai lần, và làn tìm lỗi không tất định nên lần thử lại có thể không
   // thấy lại. Mức nặng cũng mang: lần bị chặn mà bước phân loại trả thiếu thì không ra REJECT, lần thử lại là chỗ nó kéo
   // REJECT. Mục chưa qua bác bỏ không bao giờ kéo cổng. Lượt sửa sau REJECT (nguồn ở lượt trước) giữ luật cũ ở trên.
-  // Nhãn cây đổi làm kết quả eval hết tin được, không làm lỗi đã tìm ra biến mất: mục của lần ấy vẫn mang.
-  const thuLai = Boolean(lanMuc) && lanMuc.round === round && String(lanMuc.verdict).toUpperCase() === 'BLOCKED';
+  // Nhãn cây đổi làm kết quả eval hết tin được, không làm lỗi đã tìm ra biến mất: mục của lần ấy vẫn mang — cả khi lần ấy
+  // không bị chặn mà ra REJECT hay PENDING-JUDGMENT: s4-args chấm lại CÙNG lượt (khối THU-LAI-CUNG-ROUND), không ai sửa
+  // mục giữa hai lần (AC-13).
+  const thuLai = Boolean(lanMuc) && lanMuc.round === round
+    && (String(lanMuc.verdict).toUpperCase() === 'BLOCKED' || coCayDoi(lines, lanMuc));
   const trongMang = l => thuLai && l.inContract === true && ['high', 'medium', 'low'].includes(l.severity) && l.unverified !== true;
   const carriedFindings = lines
     .filter(l => l.kind === 'finding' && thuocNguon(l) && (l.inContract === false || trongMang(l))
