@@ -13,7 +13,7 @@ flowchart TD
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>183 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>97 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>98 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
 
@@ -97,6 +97,7 @@ flowchart TD
 - Bộ lọc hoá cũ theo paths đóng mặc định — chỉ bớt tệp khi MỌI mục paths thuộc dạng đã chứng trên cây git đang kiểm; thư mục trần có thật thành thư-mục/**; mục không trỏ tới tệp nào giữ luật cũ; làn ghim lại đọc paths bằng một nguồn (`loc-paths-dong-mac-dinh`)
 - Lời gộp đi cùng lời ký trong một câu ở Cổng Bằng chứng — ô gộp điền sẵn «gộp khi CI xanh» trên thẻ của kho đã bật, lệnh ký ghi câu người gõ thành một dòng sổ máy đọc, lệnh gộp sẵn có nhận lối vào «theo lời ký» ngoài đợt; kho không bật không đổi một byte (`loi-gop-trong-cau-ky`)
 - Lời mời cổng thành vật máy sinh — thẻ in câu gộp khuyến nghị bấm được, khối VIỆC-CỦA-ANH chỉ chứa điều-chỉ-người-biết, vá các đường fail-quiet của thẻ (`loi-moi-cong-may-sinh`)
+- Luật mẫu của gói Điều phối dặn dãy và giám sát cách đi quanh một lượt chấm — chạy thử trước khi xin khoá, sau một lượt đạt thì mục ngoài hợp đồng lên thẻ trước, giám sát không đổi giới hạn thành việc — và sách vòng nói khớp với nó (`luat-mau-luot-cham-cua-day`)
 - Lưới chạy sau chữ ký không chặn oan hồ sơ đã ký — chỉ đỏ khi vật hay thước của hồ sơ thật sự lệch, và khi chặn thì lời chặn chỉ đúng lối ra máy tự đi được (`luoi-sau-chu-ky-chan-oan`)
 - Lượt chấm S4 không chạy lại điều đã biết — khoá bộ test mang sang theo paths của nó, eval đỏ thì bộ test không chạy, eval khai đầu vào mang sang theo băm; kho không khai gì chạy như bản trước từng byte (`luot-cham-khong-chay-lai-dieu-da-biet`)
 - Mỗi vòng thuộc một mốc — lộ trình cắm cờ vàng cho việc đang mở mà chưa thuộc mốc nào, và lúc mở vòng máy in tên phiên cùng nhóm thanh bên của mốc đó (`moc-la-chien-dich`)

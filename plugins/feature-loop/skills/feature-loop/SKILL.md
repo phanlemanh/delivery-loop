@@ -37,7 +37,13 @@ nguyên» của tệp `luat` trong JSON — khối này không chép cách ghi; 
   <!-- TRONG-DOT-VUNG>>> -->
 - **S4, ghim lại, đường nền:** xin lượt (`s4`, `ghim-lai`, `duong-nen`) rồi chờ bằng lệnh nền tới khi khoá ghi
   tên dãy; chạy; nhả khi verdict đã ghi. Lời chặn `chan-s4` là CHỜ LƯỢT: không phải BLOCKED, không hỏi người,
-  không tung lượt mới, không đếm round.
+  không tung lượt mới, không đếm round. Tệp `luat` dặn chạy thử lệnh eval trước khi xin lượt `s4` thì làm đúng điều ấy
+  trước khi xin.
+  <!-- <<<CHAY-THU-KHONG-CHAM -->
+  Chạy thử không phải lượt chấm và không phải bằng chứng: không ghi vào `run-log.jsonl`, không ghi vào `evidence/`,
+  thẻ không trích nó; lượt chấm vẫn do tác tử chấm làm sau khi dãy giữ khoá `s4`.
+  <!-- CHAY-THU-KHONG-CHAM>>> -->
+  Câu «KHÔNG tự chạy evals trong main loop» ở cuối S3 cấm phiên chính tự chấm thay Workflow S4, không cấm chạy thử.
 - **S5:** `tu_merge: true` → sau khi PR mở, xin lượt `merge`, chạy `node <thư mục đợt>/loi/dieu-phoi.mjs gop <số PR>`,
   nhả. Thoát 0 = đã gộp (CI xanh trên đúng đầu nhánh, và nhánh đã chứa đỉnh nhánh chính hoặc — kho bật
   `gop_khong_chay_lai_ci` — không tệp nào trùng commit vào nhánh chính từ base của CI); thoát 4 = gộp nhánh chính vào

@@ -1,0 +1,33 @@
+{
+  "feature_plain": "Bản luật mà mỗi đợt nhiều dãy nhận lúc mở sẽ có thêm một mục dặn dãy và giám sát cách đi quanh một lượt chấm: chạy thử lệnh của mình trước khi xin khoá, và sau một lượt đã đạt thì để chủ kho chọn việc trên thẻ trước khi ai sửa gì.",
+  "will_do": [
+    {"id": "AC-1", "p": "Sẽ có đúng một mục «Lượt chấm của dãy» trong bản luật của mọi đợt mở sau mốc, đứng trước mục mời người, mang ba điều và nói rõ: đây là lời dặn, đếm bằng số nào, và điều nào đợt bỏ được."},
+    {"id": "AC-2", "p": "Sẽ để sách hướng dẫn chạy vòng và bản luật đợt nói cùng một câu về chạy thử — chạy thử không phải lượt chấm, không phải bằng chứng — nên phiên thợ không còn đọc thấy hai lời trái nhau."},
+    {"id": "AC-3", "p": "Sẽ giữ cho điều 1 gọi đúng tên của kit: loại lệnh được chạy thử là đúng loại máy chấm chạy, và tên bộ chặn là tên bộ chặn tự in ra."},
+    {"id": "AC-4", "p": "Sẽ để điều 2 và 3 dùng đúng ba câu trả lời mà thẻ Cổng Bằng chứng dạy chủ kho gõ, và nói đúng câu nào sinh lượt chấm mới, câu nào không."},
+    {"id": "AC-5", "p": "Sẽ không để mục mới mang tên gọi riêng của một kho nào: mọi tên kỹ thuật trong mục đều đã có sẵn trong kit trước vòng này."},
+    {"id": "AC-6", "p": "Sẽ giữ nguyên xanh các bộ kiểm đang đọc bản luật mẫu; không bộ kiểm nào bị bỏ qua thêm."},
+    {"id": "AC-7", "p": "Sẽ có một lệnh đếm để biết lời dặn có được giữ không: bao nhiêu lượt chấm chạy sau một lượt đã đạt mà không ai chọn việc ở giữa, và bao nhiêu lượt đầu còn đỏ vì bộ đo — kèm dấu «chưa đủ mẫu»."},
+    {"id": "AC-8", "p": "Sẽ đọc được với một phiên thợ và một phiên giám sát chưa biết ca gốc: ai làm gì, khi nào, không làm gì; không giao giám sát việc ngoài quyền."}
+  ],
+  "wont_do": [
+    {"id": "OOS-1", "p": "Sẽ KHÔNG đổi hành vi của lệnh, bộ chặn, lượt chấm hay thẻ nào — vòng chỉ thêm chữ và bộ kiểm."},
+    {"id": "OOS-2", "p": "Sẽ KHÔNG đưa điều 4 (khi nào phải trình lại Cổng Phạm vi) vào bản luật mẫu — theo khuyến nghị ở Hỏi-2, nó được ghi lại để làm sau."},
+    {"id": "OOS-3", "p": "Sẽ KHÔNG dựng bộ chặn lượt chấm mới sau một lượt đã đạt — chỉ làm khi số đếm chạm ngưỡng và chủ kho duyệt."},
+    {"id": "OOS-4", "p": "Sẽ KHÔNG sửa câu cấm phiên chính tự chấm trong sách hướng dẫn chạy vòng; vòng chạy ngoài đợt không đổi gì."},
+    {"id": "OOS-5", "p": "Sẽ KHÔNG chạm bản luật của đợt đang chạy hay luật riêng của kho nào; chỉ đợt mở sau mốc nhận mục mới."},
+    {"id": "OOS-6", "p": "Sẽ KHÔNG đổi số phiên bản hay ghi nhật ký phát hành — đó là việc của mốc phát hành."},
+    {"id": "OOS-7", "p": "Sẽ KHÔNG sửa bốn lỗi lượt chấm đang mở ở một việc khác."}
+  ],
+  "scope_plain": "Vòng chỉ thêm chữ vào hai tệp hướng dẫn và thêm bộ kiểm giữ chữ ấy khớp với kit; mọi thứ sau đây ở ngoài.",
+  "coverage_plain": [
+    {"i": 0, "p": "Không quét thêm cho đủ: ba điều và chữ của chúng đã có sẵn từ bản nháp chủ kho đã đọc, nên không có vùng nào để dò sót."}
+  ],
+  "gap_probe_plain": [
+    {"i": 0, "p": "Bản đầu cho giám sát gạt được cả điều 2 và 3 bằng luật riêng của đợt — tức bên bị ràng tự tháo được ràng. Đã sửa: chỉ điều 1 đợt bỏ được; điều 2 và 3 chỉ lời chủ kho đổi được. Vế này nằm trong Hỏi-1 để anh thấy và đổi được."},
+    {"i": 1, "p": "Bản đầu ghi «mặc định có trong bản luật mẫu» như điều máy đã quyết, trong khi căn cứ thật là lời anh, và có một lối rẻ hơn cho các kho (đoạn mẫu, đợt nào muốn thì chép). Đã sửa: lựa chọn ấy thành Hỏi-1, kèm giá từng lối."},
+    {"i": 2, "p": "Lệnh đếm bản đầu đếm cả kho thay vì đúng các đợt dùng bản luật mới, không báo khi chưa đủ mẫu, và không ai được giao chạy. Đã sửa: đếm theo danh sách hàng của đợt, mười lượt đầu, có dấu «chưa đủ mẫu», giao cho phiên cắt mốc kế. Còn một giới hạn đã khai: số lượt sau đạt là trần trên."},
+    {"i": 3, "p": "Bộ kiểm của lệnh đếm bản đầu tự lấy số của chính lệnh làm đáp án. Đã sửa: đáp án là số đã đếm bằng cách khác trên kho kit trước khi lệnh tồn tại, và có thêm ca cắt theo ngày ở giữa."},
+    {"i": 4, "p": "Ba bộ kiểm bản đầu chỉ thấy chữ có mặt chứ không thấy chữ nói đúng. Đã sửa hai: kiểm câu nào sinh lượt chấm mới, và tra tên kỹ thuật trên bản kit trước vòng. Không nhận một đề nghị: chạy thêm bộ kiểm lớn của kho trong vòng — bộ ấy đã chạy trên máy kiểm chung ở đúng bản này."}
+  ]
+}
