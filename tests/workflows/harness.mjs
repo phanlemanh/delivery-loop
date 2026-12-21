@@ -121,6 +121,22 @@ export function kemGhiDung(call, bl) {
   return { ...bl, dauRa: `${dongGhiDung(call.prompt)}\n${bl.dauRa}` };
 }
 
+// ── Đổi có chủ đích của kịch bản đường nền SAU gốc vòng của các ca so-từng-byte ───────────────────────────────────
+// Ca chiều im (EM-2, MP-1) so TRỌN chữ lời gọi tác tử với workflow ở một sha cũ cố định; kịch bản đường nền nằm
+// trong lời gọi, nên một hồ sơ sau đổi kịch bản là mọi ca ấy đỏ dù khoá chúng đo không đổi. Mỗi mục dưới đây là MỘT
+// đổi đã duyệt, kèm hồ sơ của nó; hàm áp cho CẢ HAI phía rồi mới so. Dấu kiểm của kịch bản đổi theo mọi thay đổi ấy
+// nên được thay bằng chữ cố định. Không mục nào ở đây được nuốt thay đổi ngoài đúng chuỗi nó khai.
+const DOI_KICH_BAN_NEN = [
+  // hồ sơ luot-cham-khong-xanh-gia (AC-1/AC-2): node_modules của worktree sao kiểu clone khi máy làm được.
+  [/^sao\(\) \{ T="\$WT\/\$1\.agk-tam";.*\n/m, ''],
+  [/\{ if sao "\$m"; then echo "__BL_NOI ban-sao \$m"; else ln -s "\$R\/\$m" "\$WT\/\$m" && echo "__BL_NOI lien-ket \$m"; fi; \}/g, 'ln -s "$R/$m" "$WT/$m"'],
+];
+export function boDoiKichBanNen(prompt) {
+  let p = String(prompt);
+  for (const [re, thay] of DOI_KICH_BAN_NEN) p = p.replace(re, thay);
+  return p.replace(/\[ "\$C" = '\d+ \d+' \]/g, `[ "$C" = '<dau-kiem>' ]`);
+}
+
 // ── tiny assertion kit (same output style as the other suites) ──────────────
 let PASS = 0;
 let FAIL = 0;

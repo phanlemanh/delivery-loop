@@ -1205,7 +1205,14 @@ const LENH_BASELINE = (cmds) => [
   `for e in $(git -C "$R" worktree list --porcelain | awk '/^worktree /{if (w != "") print w "|" p; w = ""; p = ""; x = substr($0, 10); if (x ~ /\\/agk-baseline[^\\/]*$/) w = x} /^locked agk-baseline pid /{p = $4} END{if (w != "") print w "|" p}'); do w=\${e%|*}; P0=\${e##*|}; if [ -n "$P0" ] && kill -0 "$P0" 2>/dev/null; then :; else git -C "$R" worktree remove --force --force "$w" > /dev/null 2>&1; echo "${DAU_BL}_DON $w"; fi; done; git -C "$R" worktree prune > /dev/null 2>&1`,
   `P=; G=; WT=$(mktemp -d "\${TMPDIR:-/tmp}/agk-baseline.XXXXXX")`,
   `don() { if [ -n "$P" ]; then dung "$P"; fi; if [ -n "$G" ]; then kill "$G" 2>/dev/null; fi; if [ -n "$WT" ]; then git -C "$R" worktree remove --force --force "$WT" > /dev/null 2>&1; git -C "$R" worktree prune > /dev/null 2>&1; WT=; fi; }; trap don EXIT; trap 'don; exit 129' HUP; trap 'don; exit 130' INT; trap 'don; exit 143' TERM`,
-  `if git -C "$R" worktree add --detach --lock --reason "agk-baseline pid $$" "$WT" "$B" > "$D/worktree.log" 2>&1; then for m in $(cd "$R" && find . -maxdepth 3 -path ./.git -prune -o -type d -name node_modules -prune -print 2>/dev/null); do m=\${m#./}; [ -e "$WT/$m" ] || { [ -d "$(dirname "$WT/$m")" ] && ln -s "$R/$m" "$WT/$m"; }; done; for e in .env .env.local; do [ -e "$R/$e" ] && [ ! -e "$WT/$e" ] && ln -s "$R/$e" "$WT/$e"; done`,
+  // node_modules của worktree (hồ sơ luot-cham-khong-xanh-gia, AC-1/AC-2): sao kiểu clone khi máy làm được, không thì nối
+  // liên kết như trước. Công cụ không theo liên kết (Turbopack…) đỏ trên liên kết dù code cũ đúng — dấu `${DAU_BL}_NOI`
+  // cho bộ đọc biết lệnh đỏ chạy trên liên kết để đọc thành «không so được». Phép dò ĐI TRƯỚC lệnh sao: macOS `cp -c`
+  // không clone được thì lặng lẽ sao đầy đủ (đo 20/12), nên chỉ gọi nó khi nguồn và đích cùng thiết bị; hệ khác dùng
+  // `--reflink=always`, thoát khác 0 khi không clone được. Sao vào tên tạm rồi `mv` — sao hỏng thì `$WT/$m` chưa có, liên
+  // kết thay vào; tên tạm dở đi theo worktree khi gỡ (không `rm`).
+  `sao() { T="$WT/$1.agk-tam"; if [ "$(uname)" = Darwin ]; then S1=$(stat -f %d "$R/$1" 2>/dev/null); S2=$(stat -f %d "$(dirname "$WT/$1")" 2>/dev/null); [ -n "$S1" ] && [ "$S1" = "$S2" ] && cp -cR "$R/$1" "$T" 2>/dev/null && mv "$T" "$WT/$1"; else cp -R --reflink=always "$R/$1" "$T" 2>/dev/null && mv "$T" "$WT/$1"; fi; }`,
+  `if git -C "$R" worktree add --detach --lock --reason "agk-baseline pid $$" "$WT" "$B" > "$D/worktree.log" 2>&1; then for m in $(cd "$R" && find . -maxdepth 3 -path ./.git -prune -o -type d -name node_modules -prune -print 2>/dev/null); do m=\${m#./}; [ -e "$WT/$m" ] || { [ -d "$(dirname "$WT/$m")" ] && { if sao "$m"; then echo "${DAU_BL}_NOI ban-sao $m"; else ln -s "$R/$m" "$WT/$m" && echo "${DAU_BL}_NOI lien-ket $m"; fi; }; }; done; for e in .env .env.local; do [ -e "$R/$e" ] && [ ! -e "$WT/$e" ] && ln -s "$R/$e" "$WT/$e"; done`,
   ...cmds.map((c, k) => BL_KHOI(k + 1, c)),
   `else echo "${DAU_BL}_HA_TANG worktree-add"; fi; don; echo "${DAU_BL}_XONG"`,
 ].join('\n')
@@ -1267,6 +1274,10 @@ function docBaseline(dauRa, cmds) {
   // Không có dòng bắt đầu = kịch bản CHƯA chạy dòng nào (công cụ từ chối lời gọi, tệp không ghi được) —
   // khác với chạy dở. Đọc từ dấu, không từ chữ tác tử hay chữ công cụ (đổi theo bản Claude Code).
   const batDau = new RegExp(`^${DAU_BL}_BAT_DAU \\d+$`, 'm').test(s)
+  // `noi`: mỗi node_modules của worktree dựng bằng bản sao hay liên kết (dòng `${DAU_BL}_NOI`). Kịch bản đời trước
+  // không in dòng này → Map rỗng, bộ đọc như cũ.
+  const noi = new Map()
+  for (const mN of s.matchAll(new RegExp(`^${DAU_BL}_NOI (ban-sao|lien-ket) (.+)$`, 'gm'))) noi.set(mN[2].trim(), mN[1])
   const theoCmd = new Map()
   const re = new RegExp(`^${DAU_BL} (\\d+) (xong|qua-tran|het-tran-tong|bo-qua)(?: (.*))?$`, 'gm')
   let m
@@ -1279,7 +1290,7 @@ function docBaseline(dauRa, cmds) {
     else if (kq === 'het-tran-tong') theoCmd.set(cmd, { cmd, cannotRun: true, tran: true, reason: `het tran tong ${BL_TRAN_TONG_GIAY} giay cua lane baseline truoc khi toi lenh nay — khong chay` })
     else if (kq === 'bo-qua') theoCmd.set(cmd, { cmd, cannotRun: true, boQua: true, reason: `bo qua baseline: tep ${du3} co o cay dang kiem nhung chua co o merge-base ${args.diffBase} — eval moi, chay tren code cu khong phan biet gi` })
   }
-  return { du, batDau, haTang, ghiSai, ghiDung, theoCmd }
+  return { du, batDau, haTang, ghiSai, ghiDung, theoCmd, noi }
 }
 // BASELINE-LENH>>>
 
@@ -2174,6 +2185,12 @@ if (baselineCmds.length > 0) {
     else if (doc.haTang) baselineHaTang = `khong dung duoc worktree tren ${args.diffBase} (${doc.haTang})`
     else if (!doc.du) baselineHaTang = `dau ra thieu dong ${DAU_BL}_XONG — lenh baseline khong chay het (bi dung, cho hop xin quyen, dau ra bi cat, hoac lenh eval vo cu phap shell)`
     baselineKetQua = baselineCmds.map(c => doc.theoCmd.get(c) || { cmd: c, cannotRun: true, reason: 'khong co dong ket qua cho lenh nay trong dau ra baseline' })
+    // AC-2: worktree có node_modules nối bằng liên kết → lệnh trả KHÁC kỳ vọng trên code cũ không so được với mốc (công cụ
+    // không theo liên kết đỏ dù code cũ đúng). Lệnh trả đúng kỳ vọng giữ nguyên: xanh trên liên kết vẫn là xanh.
+    const lienKet = [...doc.noi].filter(([, k]) => k === 'lien-ket').map(([m]) => m)
+    if (lienKet.length) baselineKetQua = baselineKetQua.map(b => (b && !b.cannotRun && b.baselineExit !== expCmd(b.cmd))
+      ? { cmd: b.cmd, cannotRun: true, lienKet: true, reason: `đường nền nối ${lienKet.join(', ')} bằng liên kết (máy không sao kiểu clone được) — đỏ ở đây không so được với mốc` }
+      : b)
   } else {
     // Đường đọc-cũ: tác tử/harness đời cũ không trả `dauRa` — đọc results[] như 2.24.0, có cờ vàng.
     log('CO VANG: baseline khong tra dauRa (duong doc-cu) — doc results[] tac tu khai')
