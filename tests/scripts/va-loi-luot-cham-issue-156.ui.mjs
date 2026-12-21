@@ -108,3 +108,45 @@ export function verifierCua(report, id) {
   const m = String(report || '').match(new RegExp(`^- eval: ${id}\\s*\\n(?:[ \\t]+.*\\n)*?[ \\t]+verifier:\\s*(.*)$`, 'm'));
   return m ? m[1].trim() : null;
 }
+
+// ── AC-7: lượt chấm có eval giao diện trên kho git thật ────────────────────────
+// Kho của khoUi + một tệp ĐÃ THEO DÕI dưới evidence/ của hồ sơ. Vai giao diện giả chạy THẬT lệnh dựng chỗ tạm rút từ đề
+// bài của nó, lưu khung vào đường đề bài gọi tên, rồi gọi `lam(ctx)` để tạo tệp theo kịch bản của ca. Vai chép khung
+// chạy THẬT lệnh chép rút từ đề bài (`<<<AGK-CHEP-ANH`). `src` = bản nguồn workflow bị tiêm.
+export const lenhChepTu = prompt => {
+  const p = String(prompt), a = p.indexOf('<<<AGK-CHEP-ANH\n'), b = p.indexOf('\nAGK-CHEP-ANH>>>');
+  return a >= 0 && b > a ? p.slice(a + '<<<AGK-CHEP-ANH\n'.length, b) : '';
+};
+const duongKhung = (prompt, id, duoi) => (String(prompt).match(new RegExp(`(/[^\\s'"\`]+/${id}-${duoi})`)) || [])[1] || null;
+export const datMtime = (p, giayLech) => { const t = Date.now() / 1000 + giayLech; fs.utimesSync(p, t, t); };
+export async function chamUi({ lam = () => {}, src, khac, baseline } = {}) {
+  const kho = khoUi({ khoa: ['executors.ui-check'] });
+  ghi(kho.root, '_acceptance/mau/evidence/cu.txt', 'cu\n');
+  kho.g('add', '-A'); kho.g('commit', '-qm', 'bang chung cu');
+  const EVD = path.join(kho.root, '_acceptance/mau/evidence');
+  const evals = [
+    { id: 'E1', criterion: 'AC-1', executor: 'ui-check', ref: 'config:executors.ui-check', steps: ['mo trang /', 'chup man'], expected: 'thay bang' },
+    { id: 'E2', criterion: 'AC-2', executor: 'test', cmd: 'echo e2', ref: 'config:executors.test.e2', expected: 'x' },
+  ];
+  const ra = { dauRa: '', lenhChep: '', loiUi: null };
+  const ui = (call) => {
+    const tao = (String(call.prompt).match(/TRUOC khi luu, chay nguyen van `([^`]+)`/) || [])[1];
+    const p1 = duongKhung(call.prompt, 'E1', 'step1.png');
+    try {
+      if (tao) spawnSync('bash', ['-c', tao]);
+      if (p1) { fs.mkdirSync(path.dirname(p1), { recursive: true }); fs.writeFileSync(p1, 'PNG-gia'); datMtime(p1, 5); }
+      lam({ kho, EVD, prompt: call.prompt });
+    } catch (e) { ra.loiUi = String(e && e.message || e); }
+    return { exitCode: 0, outputTail: `asserted\nframes: ${p1}`, runId: '', cannotRun: false, screenshotPath: p1, observed: 'thay bang dung expected', networkObserved: 'clean' };
+  };
+  const chep = (call) => {
+    ra.lenhChep = lenhChepTu(call.prompt);
+    const r = spawnSync('bash', ['-c', ra.lenhChep], { encoding: 'utf8' });
+    ra.dauRa = r.stdout || '';
+    return { dauRa: ra.dauRa };
+  };
+  const out = await runWorkflow(WF, buildArgs({ repoRoot: kho.root, evals }), responderUi({ evals, ui, chep, khac, baseline }), src);
+  const pUi = (out.calls.find(c => c.label === 'ui:E1') || {}).prompt || '';
+  const pSyn = (out.calls.find(c => c.label === 'synthesize:report') || {}).prompt || '';
+  return { ...out, ...ra, kho, EVD, pUi, pSyn };
+}

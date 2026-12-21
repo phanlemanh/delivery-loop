@@ -19,7 +19,7 @@ import {
   goiPlan, goiSuites, chayCPCli, khoS4, ghiSo, chayS4, idMang, khoBaBuoc, soLuot1, CONFIG_S4,
 } from './va-loi-luot-cham-issue-156.carry.mjs';
 import {
-  TL_REL, S4_REL, banSaoGoi, khoUi, chayUi, CANH_BAO_UI, benDocNhan, responderUi, verifierCua, kiemBangChung,
+  TL_REL, S4_REL, banSaoGoi, khoUi, chayUi, CANH_BAO_UI, benDocNhan, responderUi, verifierCua, kiemBangChung, chamUi, datMtime,
 } from './va-loi-luot-cham-issue-156.ui.mjs';
 
 after(donTam);
@@ -669,4 +669,71 @@ test('VL-06-do khong-hoi-ben-doc', () => {
   const loi = kiemThuTu({ ag: path.join(goc, 'plugins/acceptance-gate') });
   assert.ok(loi.some(x => x.includes(`ref là ${UI1}`) && x.includes('ref trỏ khoá không có trong cấu hình')),
     `bản đặt cứng khoá thứ nhất phải đỏ «ref là ${UI1} — ref trỏ khoá không có trong cấu hình»: ${loi.join(' | ')}`);
+});
+
+// ═════ AC-7 — tệp chạy lạc vào hồ sơ được gọi tên ═══════════════════════════════
+// chamUi: workflow qua harness trên kho git thật; vai giao diện chạy thật lệnh dựng chỗ tạm, vai chép chạy thật lệnh chép.
+const TEP_LA = '_acceptance/mau/evidence/runner/x.spec.ts';
+const NHAN_LA = tep => `tac tu cham ui de tep chay trong ho so: ${tep}`;
+const DONG_LA = tep => `tác tử chấm giao diện để tệp lạ trong hồ sơ: ${tep} — dọn trước khi commit hồ sơ`;
+const dongBaoCaoLa = report => String(report || '').split('\n').filter(l => l.startsWith('tác tử chấm giao diện để tệp lạ trong hồ sơ:'));
+const taoTepLa = ({ EVD }) => { const p = path.join(EVD, 'runner/x.spec.ts'); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, 'test()\n'); datMtime(p, 5); };
+async function kiemTepLa(src) {
+  const r = await chamUi({ lam: taoTepLa, src });
+  const loi = [];
+  if (r.loiUi) loi.push(`vai giao diện giả lỗi: ${r.loiUi}`);
+  if (!r.lenhChep) return [...loi, 'không có lời gọi chép khung'];
+  if (!new RegExp(`^__ANH_LA ${TEP_LA.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm').test(r.dauRa)) loi.push(`không có dòng dấu tệp lạ: «${r.dauRa}»`);
+  if (soLan(r.pSyn, NHAN_LA(TEP_LA)) < 1) loi.push('kết quả giao diện không mang nhãn tệp lạ');
+  const log = r.logs.filter(l => l.includes(TEP_LA));
+  if (log.length !== 1) loi.push(`log có ${log.length} dòng nêu tệp lạ`);
+  const dong = dongBaoCaoLa(r.result.report);
+  if (!(dong.length === 1 && dong[0] === DONG_LA(TEP_LA))) loi.push(`báo cáo không nêu tệp lạ: ${JSON.stringify(dong)}`);
+  return loi;
+}
+function kiemIm(r) {
+  const loi = [];
+  if (r.loiUi) loi.push(`vai giao diện giả lỗi: ${r.loiUi}`);
+  if (!r.lenhChep) loi.push('không có lời gọi chép khung');
+  if (/^__ANH_LA /m.test(r.dauRa)) loi.push(`có dòng dấu tệp lạ: «${r.dauRa}»`);
+  if (!/^__ANH_CHEP E1-step1\.png$/m.test(r.dauRa)) loi.push(`khung không được chép: «${r.dauRa}»`);
+  if (r.pSyn.includes('tac tu cham ui de tep chay trong ho so')) loi.push('kết quả giao diện mang nhãn tệp lạ');
+  if (r.logs.some(l => /tep chay la/.test(l))) loi.push('log có dòng tệp lạ');
+  if (dongBaoCaoLa(r.result.report).length) loi.push('báo cáo có dòng tệp lạ');
+  return loi;
+}
+
+test('VL-07 loi-giao', async () => {
+  const r = await chamUi();
+  const tam = (r.pUi.match(/luu vao thu muc tam (\S+)/) || [])[1];
+  assert.ok(tam, `đề bài ui không nêu chỗ tạm:\n${r.pUi.slice(0, 400)}`);
+  const cau = r.pUi.split('\n').find(l => /kich ban/.test(l) && /cau hinh/.test(l) && /spec/.test(l)) || '';
+  assert.ok(cau.includes(tam), `câu về tệp chạy không nêu chỗ tạm của lượt ${tam}: «${cau}»`);
+  assert.ok(cau.includes(`KHONG dat duoi ${r.kho.root}/_acceptance/`), `câu về tệp chạy không cấm đặt dưới _acceptance/: «${cau}»`);
+});
+
+test('VL-07 tep-la', async () => {
+  assert.deepEqual(await kiemTepLa(), []);
+});
+
+test('VL-07 im', async () => {
+  const r = await chamUi({ lam: ({ EVD }) => { const p = path.join(EVD, 'cu.txt'); fs.writeFileSync(p, 'sua\n'); datMtime(p, 5); } });
+  assert.deepEqual(kiemIm(r), []);
+});
+
+test('VL-07 tep-cu', async () => {
+  const r = await chamUi({ lam: ({ EVD }) => { const p = path.join(EVD, 'runner/cu.spec.ts'); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, 'cu\n'); datMtime(p, -3600); } });
+  assert.deepEqual(kiemIm(r), []);
+});
+
+test('VL-07-do bo-soat', async () => {
+  assert.deepEqual(await kiemTepLa(), [], 'đối chứng dương: bản lành phải xanh');
+  const loi = await kiemTepLa(tiem('done; ${SOAT_TEP_LA}; true', 'done; true'));
+  assert.ok(loi.some(x => x.startsWith('không có dòng dấu tệp lạ')), `bản bỏ phép soát phải đỏ «không có dòng dấu tệp lạ»: ${loi.join(' | ')}`);
+});
+
+test('VL-07-do nhan-khong-toi-bao-cao', async () => {
+  assert.deepEqual(await kiemTepLa(), [], 'đối chứng dương: bản lành phải xanh');
+  const loi = await kiemTepLa(tiem('chenDongTepLa(chenDongCoVangMoiTruong(', '(x => x)(chenDongCoVangMoiTruong('));
+  assert.ok(loi.some(x => x.startsWith('báo cáo không nêu tệp lạ')), `bản bỏ bước chèn dòng phải đỏ «báo cáo không nêu tệp lạ»: ${loi.join(' | ')}`);
 });

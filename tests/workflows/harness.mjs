@@ -134,6 +134,15 @@ export function boPhuThuocDoiChung(prompt) {
     .replace(/\[ "\$C" = '\d+ \d+' \]/g, `[ "$C" = '<DAU-KIEM>' ]`);
 }
 
+// Tệp chạy của người chấm giao diện (hồ sơ va-loi-luot-cham-issue-156, L4b): vòng ấy đổi lời giao vai ui cho MỌI kho —
+// lệnh dựng chỗ tạm thêm chỗ tạm cho tệp chạy và tệp mốc của lượt, và thêm một dòng «TEP CHAY …». Bộ này gỡ ĐÚNG hai đoạn
+// ấy để ca của vòng TRƯỚC so lời gọi ui «trùng từng byte gốc vòng» được; mọi byte khác vẫn so. Áp cả hai phía.
+export function boTepChayUi(prompt) {
+  return String(prompt)
+    .replace(/^- TEP CHAY cua ban .*\n/gm, '')
+    .replace(/mkdir -p "([^"]+)" "\1-chay" && \{ \[ -e "\1\.bat-dau" \] \|\| : > "\1\.bat-dau"; \} && /g, 'mkdir -p "$1" && ');
+}
+
 // ── tiny assertion kit (same output style as the other suites) ──────────────
 let PASS = 0;
 let FAIL = 0;

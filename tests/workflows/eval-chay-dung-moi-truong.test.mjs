@@ -15,7 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
-import { runWorkflow, lenhGhiBaseline, kichBanTuLenhGhi, boPhuThuocDoiChung } from './harness.mjs';
+import { runWorkflow, lenhGhiBaseline, kichBanTuLenhGhi, boPhuThuocDoiChung, boTepChayUi } from './harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CAY = path.resolve(HERE, '..', '..');
@@ -372,7 +372,7 @@ test('EM-7 khoá dev_server.login — args mang đường tuyệt đối, lời 
     else {
       const sai = [];
       if ('devServerLogin' in s.args) sai.push('args mang devServerLogin');
-      const ui = async (src) => (await luot(s.args, { src })).calls.filter(c => c.label.startsWith('ui:')).map(c => c.prompt);
+      const ui = async (src) => (await luot(s.args, { src })).calls.filter(c => c.label.startsWith('ui:')).map(c => boTepChayUi(c.prompt));
       const [pm, pc] = [await ui(), await ui(SRC_TRUOC)];
       if (pm.length !== 1 || JSON.stringify(pm) !== JSON.stringify(pc)) sai.push('lời gọi ui lệch gốc vòng');
       if (sai.length) loi.push(`không khai: ${sai.join(', ')}`);
