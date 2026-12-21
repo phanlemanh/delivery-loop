@@ -71,6 +71,7 @@ async function cham(goi, d, a, o = {}) {
   const r = await runWorkflow(WF(goi), a, c => {
     calls.push(c);
     const l = c.label;
+    if (o.tuy) { const t = o.tuy(c); if (t !== undefined) return t; }   // lời đáp riêng của ca, trước mọi mặc định
     if (l.startsWith('machine:')) return (o.may && o.may(c)) || { exitCode: 0, outputTail: 'x\n__EXIT=0', runId: `rid-r${a.round}-${Math.random().toString(36).slice(2, 8)}`, cannotRun: false };
     if (l.startsWith('ui:') || l.startsWith('ui-check:')) return (o.ui && o.ui(c)) || { exitCode: 0, outputTail: 'ok', runId: `ui-r${a.round}-${Math.random().toString(36).slice(2, 8)}`, cannotRun: false, observed: 'thấy x trên màn hình', frames: [] };
     if (l.startsWith('review:')) return { findings: (o.review && o.review(c)) || [] };
@@ -581,4 +582,109 @@ test('XG-7 eval ui-check thiếu ref lấy config:dev_server.start làm verifier
   assert.equal(dongVerifierE4((await cham('goc', null, sg.args, { report: baoCaoSpec })).res.report), `verifier: ${SPEC}`, 'bản trước vòng: báo cáo giữ đường dẫn spec');
   assert.equal(hang, 3);
   console.log(`${hang}/3 hàng`);
+});
+
+// ═════ Tệp lạ trong evidence/ của hồ sơ (AC-8) ═══════════════════════════════════════════════════════════════
+const TV = goi => path.join(GOI[goi], 'feature-loop', 'scripts', 'thuoc-vat.mjs');
+const thuocVat = (goi, d) => spawnSync(process.execPath, [TV(goi), '--root', d, '--slug', SLUG, '--ag-root', AG(goi), '--write'], { encoding: 'utf8' });
+const EVD = `_acceptance/${SLUG}/evidence`;
+const dongLa = d => dongSo(d).filter(o => o.kind === 'tep-la-ho-so');
+const stderrLa = r => r.stderr.split('\n').filter(l => l.includes('tep la trong ho so'));
+// Lượt chấm có eval ui-check mà tác tử giả lưu khung vào chỗ tạm theo đề bài; lời gọi chép chạy NGUYÊN VĂN lệnh kit sinh.
+const uiThat = () => ({ tuy: c => {
+  if (c.label.startsWith('ui:') || c.label.startsWith('ui-check:')) {
+    const p = String(c.prompt);
+    const tao = p.match(/TRUOC khi luu, chay nguyen van `([^`]+)`/);
+    const tam = (p.match(/luu vao thu muc tam (\S+) —/) || [])[1];
+    if (tao) execFileSync('bash', ['-c', tao[1]], { stdio: 'ignore' });
+    const p1 = `${tam}/E4-step1.png`;
+    writeFileSync(p1, 'KHUNG-E4');
+    return { exitCode: 0, outputTail: `asserted\nframes: ${p1}`, runId: '', cannotRun: false, screenshotPath: p1, observed: 'thay x', networkObserved: 'clean' };
+  }
+  if (c.label.startsWith('chep-anh:')) {
+    const p = String(c.prompt), a = p.indexOf('<<<AGK-CHEP-ANH\n'), b = p.indexOf('\nAGK-CHEP-ANH>>>');
+    return { dauRa: execFileSync('bash', ['-c', p.slice(a + '<<<AGK-CHEP-ANH\n'.length, b)], { encoding: 'utf8' }) };
+  }
+  return undefined;
+} });
+test('XG-8 thuoc-vat gọi tên tệp lạ trong evidence/ của hồ sơ', async () => {
+  let hang = 0;
+  // (d) không ghi gì → im; mã thoát làm mốc cho các hàng khác
+  const dd = kho(); s4Args('moi', dd);
+  const rd = thuocVat('moi', dd);
+  assert.equal(dongLa(dd).length, 0, '(d) không dòng sổ'); assert.equal(stderrLa(rd).length, 0, '(d) không dòng stderr');
+  // (a) tệp lạ ghi sau khi sinh tham số
+  const da = kho(); s4Args('moi', da);
+  W(da, `${EVD}/runner/e4.spec.ts`, 'test()\n');
+  const ra = thuocVat('moi', da);
+  assert.equal(ra.status, rd.status, `(a) mã thoát bằng hàng (d) — ${ra.stderr.slice(-300)}`);
+  const la = stderrLa(ra);
+  assert.equal(la.length, 1, `(a) một dòng stderr — ${ra.stderr}`);
+  assert.ok(la[0].includes(`${EVD}/runner/e4.spec.ts`) && la[0].includes('.acceptance-runs/'), `(a) dòng stderr — ${la[0]}`);
+  assert.equal(dongLa(da).length, 1, '(a) đúng một dòng sổ');
+  assert.deepEqual([...dongLa(da)[0].tep], [`${EVD}/runner/e4.spec.ts`]);
+  hang += 1;
+  // (b) tệp trùng từng byte với một tệp ở chỗ tạm s4-ui của lượt → im
+  const db = kho(); const sb = s4Args('moi', db);
+  W(db, `.acceptance-runs/${SLUG}/s4-ui/${String(sb.args.invokedAt).replace(/\D/g, '')}/E4-step1.png`, 'KHUNG');
+  W(db, `${EVD}/E4-step1.png`, 'KHUNG');
+  const rb = thuocVat('moi', db);
+  assert.equal(dongLa(db).length, 0, '(b) không dòng sổ'); assert.equal(stderrLa(rb).length, 0, '(b) không dòng stderr');
+  hang += 1;
+  // (c) tệp có sẵn trước khi sinh tham số → im
+  const dc = kho({ truocCommit: x => W(x, `${EVD}/E1-step1.png`, 'CU') }); s4Args('moi', dc);
+  const rc = thuocVat('moi', dc);
+  assert.equal(dongLa(dc).length, 0, '(c) không dòng sổ'); assert.equal(stderrLa(rc).length, 0, '(c) không dòng stderr');
+  hang += 1;
+  hang += 1;   // (d) đã kiểm ở đầu ca
+  // Hàng năm: tệp tham số đời cũ không có khoá ảnh chụp evidence → im, không lỗi
+  const d5 = kho(); s4Args('moi', d5);
+  const ap = path.join(WS(d5), 's4-args.json'), a5 = JSON.parse(readFileSync(ap, 'utf8'));
+  delete a5.hoSoChup; writeFileSync(ap, JSON.stringify(a5));
+  W(d5, `${EVD}/runner/e4.spec.ts`, 'test()\n');
+  const r5 = thuocVat('moi', d5);
+  assert.equal(r5.status, rd.status, `hàng năm: mã thoát — ${r5.stderr.slice(-300)}`);
+  assert.equal(dongLa(d5).length, 0, 'hàng năm: không dòng sổ'); assert.equal(stderrLa(r5).length, 0, 'hàng năm: không dòng stderr');
+  hang += 1;
+  // Hàng sáu: lượt chấm thật có ui-check — khung kit tự chép vào evidence/ không bị gọi tên; tệp ghi tay thì bị
+  const d6 = kho({ evalThem: UI_E4(), cfgThem: CFG_DEV });
+  const s6 = s4Args('moi', d6);
+  assert.equal(s6.code, 0, s6.stderr);
+  const c6 = await cham('moi', d6, s6.args, uiThat());
+  assert.ok(c6.calls.some(c => c.label.startsWith('chep-anh:')), 'hàng sáu: lượt chấm phải gọi bước chép khung');
+  assert.equal(readFileSync(path.join(d6, EVD, 'E4-step1.png'), 'utf8'), 'KHUNG-E4', 'hàng sáu: khung đã vào evidence/');
+  const r6 = thuocVat('moi', d6);
+  assert.equal(dongLa(d6).length, 0, 'hàng sáu: khung do kit chép không bị gọi tên'); assert.equal(stderrLa(r6).length, 0, `hàng sáu: stderr — ${r6.stderr}`);
+  W(d6, `${EVD}/ghi-tay.txt`, 'tay\n');
+  const r6b = thuocVat('moi', d6);
+  assert.equal(dongLa(d6).length, 1, `hàng sáu đối chứng: đúng một dòng — ${r6b.stderr}`);
+  assert.deepEqual([...dongLa(d6)[0].tep], [`${EVD}/ghi-tay.txt`], 'hàng sáu đối chứng: chỉ nêu tệp ghi tay');
+  hang += 1;
+  // Hàng bảy: dòng tep-la-ho-so không đổi kết luận của recheck-evidence và cạnh gãy
+  const d7 = kho();
+  const l7 = await lan('moi', d7);
+  const r7 = recheck('moi', d7), g7 = canh('moi', d7, l7.res.verdict);
+  assert.equal(r7.code, 0, `hàng bảy đối chứng dương: hồ sơ phải qua recheck — ${r7.out.slice(-300)}`);
+  appendFileSync(path.join(WS(d7), 'run-log.jsonl'), JSON.stringify({ kind: 'tep-la-ho-so', ts: '2026-12-21T00:00:00Z', round: 1, luot_ts: l7.args.invokedAt, tep: [`${EVD}/x.spec.ts`] }) + '\n');
+  const r7b = recheck('moi', d7);
+  assert.equal(r7b.code, r7.code); assert.equal(r7b.vi, r7.vi);
+  assert.equal(canh('moi', d7, l7.res.verdict), g7, 'hàng bảy: trạng thái cạnh gãy');
+  hang += 1;
+  // Chiều đỏ: bản trước vòng im ở hàng (a)
+  const ga = kho(); s4Args('goc', ga);
+  W(ga, `${EVD}/runner/e4.spec.ts`, 'test()\n');
+  const rga = thuocVat('goc', ga);
+  assert.equal(stderrLa(rga).length + dongLa(ga).length, 0, 'bản trước vòng (a): không ai gọi tên tệp lạ');
+  assert.equal(hang, 7);
+  console.log(`${hang}/7 hàng`);
+});
+
+test('XG-RF-5 hồ sơ chưa có evidence/ lúc sinh tham số — tệp xuất hiện sau vẫn bị gọi tên', async () => {
+  const d = kho();
+  assert.ok(!existsSync(path.join(d, EVD)), 'đầu ca: hồ sơ chưa có evidence/');
+  const s = s4Args('moi', d);
+  assert.equal((s.args.hoSoChup || null) && s.args.hoSoChup.length, 0, 'ảnh chụp rỗng');
+  W(d, `${EVD}/moi.png`, 'x');
+  thuocVat('moi', d);
+  assert.deepEqual([...(dongLa(d)[0] || { tep: [] }).tep], [`${EVD}/moi.png`]);
 });
