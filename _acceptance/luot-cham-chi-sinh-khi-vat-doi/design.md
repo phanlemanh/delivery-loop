@@ -102,7 +102,7 @@ bốn kho quỹ hàng, floorplan, policy-graph-hub, design-assembly chưa khai k
   thay cho đọc thẳng. Tắt: khai `false` (hay `0`).
 - **Ba trường mới mỗi dòng `SO_KHOA`:** `gia_tri_bat`, `ton_tien`, `kho_dao`. Luật `--kiem`: `kho_dao` ⇒ làn `nguoi-quyet`;
   `may-bat` ⇒ có `gia_tri_bat` và `kho_dao` false. `ton_tien` không còn tự đẩy khoá ra khỏi `may-bat` khi tiền ấy là phút
-  máy đổi lấy lượt người (theo lời chủ kho); khoá tốn TOKEN mỗi lượt (`review_skill`, `gap_probe`) vẫn ở `nguoi-quyet`.
+  máy đổi lấy lượt người (theo lời chủ kho); khoá tốn TOKEN mỗi lượt (`gap_probe`) vẫn ở `nguoi-quyet`. `review_skill` giữ làn `khai-bao`: giá trị là đường tới SKILL soát riêng của từng kho, không có giá trị mặc định nào bật sẵn được.
 - **Bật mặc định ở vòng này (bộ đọc ở `scripts/`):** `repin_retry` (1), `duong_nen_doc_lai`, `suites_after_evals`,
   `repin_parallel_suites`, `route_out_of_contract`, `cung_luot_khi_vat_khong_doi` (M4).
 - **Hỏi-4 — ba mảnh còn lại:** `red_on_base` và `risk_tiers.stale_scope: paths` đọc ở `lib/**` và `pre-merge-check.sh`
@@ -126,7 +126,6 @@ Bảng làn trước → sau (chỉ dòng đổi):
 | `cung_luot_khi_vat_khong_doi` (mới) | — | may-bat | M4 |
 | `red_on_base`, `risk_tiers.stale_scope` | chinh-sach | may-bat nếu Hỏi-4 duyệt (T3) | Hỏi-4 |
 | `lo_trinh.chan` | may-bat | chinh-sach | bật mặc định chặn 48 % hồ sơ mới |
-| `review_skill` | khai-bao | nguoi-quyet | tốn token mỗi lượt |
 | `gap_probe` | chinh-sach | nguoi-quyet | tốn token mỗi lượt |
 | `gop_khong_chay_lai_ci`, `gop_tha_o_do_san` | chinh-sach | nguoi-quyet | khó đảo |
 
