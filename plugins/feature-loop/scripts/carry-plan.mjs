@@ -297,10 +297,16 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   const lanCham = lines.filter(l => l.kind === 'round-tally' && typeof l.round === 'number' && l.round <= round && tsCoBang.has(l.ts));
   const tsBang = lanCham.length ? lanCham[lanCham.length - 1].ts : null;
   const thuocNguon = l => (tsBang ? l.ts === tsBang : l.round === prevRound);
+  // Thử lại cùng lượt sau lần bị chặn (`nguonTs`, hồ sơ luot-cham-khong-xanh-gia AC-6): mục TRONG hợp đồng mức vừa/thấp đã
+  // qua bác bỏ của lần ấy cũng mang sang — lần bị chặn không ai sửa nó, và làn tìm lỗi không tất định nên lần thử lại có
+  // thể không thấy lại. Mức nặng thì lần ấy đã REJECT; mục chưa qua bác bỏ (refuter chết) không bao giờ kéo cổng. Lượt sửa
+  // sau REJECT (không `nguonTs`) giữ đúng luật cũ: mục trong hợp đồng là việc máy sửa ở lượt ấy, không mang.
+  const trongMang = l => Boolean(nguonTs) && l.inContract === true && (l.severity === 'medium' || l.severity === 'low') && l.unverified !== true;
   const carriedFindings = lines
-    .filter(l => l.kind === 'finding' && thuocNguon(l) && l.inContract === false
+    .filter(l => l.kind === 'finding' && thuocNguon(l) && (l.inContract === false || trongMang(l))
       && !l.unclassified && l.file)
     .map(l => ({ file: l.file, title: l.title, severity: l.severity || '', plain: l.plain || '',
+      ...(l.inContract === true ? { inContract: true, acRef: l.acRef || '' } : {}),
       can_cu: l.can_cu || '', proposal: l.proposal || '', fromRound: typeof l.carried_from_round === 'number' ? l.carried_from_round : l.round,
       tepDoi: deltaFiles.includes(l.file) }));
 
