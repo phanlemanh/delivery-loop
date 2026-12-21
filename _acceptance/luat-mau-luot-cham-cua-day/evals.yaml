@@ -97,6 +97,9 @@ evals:
     criterion: AC-6
     executor: test
     cmd: bash _acceptance/luat-mau-luot-cham-cua-day/rang/chay.sh AC-6
+    # Lượt chấm 1 BLOCKED: lệnh chạy quá 31 phút khi máy đang tải nhiều làn chấm (đo riêng: 10–12 phút). Khai lệnh dài
+    # để lượt chấm chạy nền và chờ bằng lệnh máy sinh; lệnh và điều nó đo giữ nguyên.
+    long_running: 60
     paths: [plugins/dispatch/**, plugins/feature-loop/skills/feature-loop/SKILL.md, tests/dieu-phoi/**, tests/scripts/moi-cong-khong-qua-nut.test.mjs, tests/scripts/cua-tin-hieu-giua-chien-dich.test.mjs, _acceptance/luat-mau-luot-cham-cua-day/rang/**]
     expected: >
       exit 0; ba lệnh chạy lần lượt và mỗi lệnh thoát 0: `node --test` trên trọn `tests/dieu-phoi/**/*.test.mjs` (TAP có

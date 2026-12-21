@@ -5,7 +5,7 @@ slug: luat-mau-luot-cham-cua-day
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: approved
+status: implemented
 design_doc: _acceptance/luat-mau-luot-cham-cua-day/design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-21T03:18:28Z
