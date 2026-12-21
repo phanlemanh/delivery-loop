@@ -750,8 +750,10 @@ if (carryAnchor) {
     // sai hình dạng (run-id-danh-sach-cho-phep), hay vì tệp trong paths đổi từ sha gốc tới HEAD / sha gốc không đọc
     // được (va-loi-luot-cham-issue-156 AC-5): nói ra từng eval một dòng — không thì người đọc thấy một eval
     // «đáng lẽ mang sang» chạy lại mà không biết vì sao.
+    // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (M3): thêm thước của hồ sơ đổi và lệnh config đổi; dòng vàng thư mục trần.
     for (const [id, lyDo] of Object.entries(plan.reason || {}))
-      if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng|tệp .+ đổi sau sha gốc|không đọc được sha gốc)/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
+      if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng|tệp .+ đổi sau sha gốc|không đọc được sha gốc|tệp thước .+ của hồ sơ đổi|lệnh đã đổi)/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
+    for (const v of plan.vang || []) console.error(`s4-args: cảnh báo: ${v}`);
     if (Array.isArray(plan.carriedFindings) && plan.carriedFindings.length) carriedFindings = plan.carriedFindings;  // T5
   } catch (e) {
     const code = e && typeof e.status === 'number' ? e.status : null;

@@ -660,3 +660,101 @@ test('CM3-do origin', () => {
   assert.ok(sai.includes('CM3 vùng vật chứa src/c/z.js'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
   console.log('CM3-do origin: CM3 vùng vật chứa src/c/z.js');
 });
+
+// ── CM4 (AC-4): mục paths là thư mục trần đọc như <thư mục>/** ─────────────────────────────────────────────────────────
+// Kho có thêm E4 `paths: [tests/thu-muc]` (thư mục có thật, không glob); lượt 1 ở sha A, E4 mã 0.
+const E4_THU_MUC = { id: 'E4', cmd: 'config:executors.test.api', paths: ['tests/thu-muc'] };
+function khoAc4() {
+  const k = FX.dungKhoMau({ evals: [...FX.EVALS_MAU, E4_THU_MUC] });
+  k.git('checkout', '-qb', 'vong');
+  k.ghi('tests/thu-muc/x.mjs', '// 1\n'); k.ghi('src/a/x.js', '// a1\n'); const A = k.commit('A');
+  FX.ghiLuot(k.dir, { round: 1, ts: T(1), sha: A, verdict: 'REJECT', evals: { E1: 0, E2: 1, E3: 0, E4: 0 } });
+  return { ...k, A };
+}
+const VANG_E4 = 'E4: mục paths «tests/thu-muc» là thư mục — đọc như tests/thu-muc/**';
+function doCm4(plugins) {
+  const sai = [];
+  const k = khoAc4();
+  k.ghi('tests/thu-muc/x.mjs', '// 2\n'); k.commit('cham thu muc');
+  const r = FX.sinhArgs(k.dir, [], { plugins });
+  if (r.status !== 0) return { sai: [`CM4 thu-muc: s4-args thoát ${r.status}: ${r.stderr.trim().split('\n').pop()}`] };
+  if (ids(r.args).includes('E4')) sai.push('CM4 E4 mang sang khi tệp trong thư mục đổi');
+  const vang = dongCo(r.stderr, VANG_E4).length;
+  if (vang !== 1) sai.push(`CM4 ${vang} dòng vàng thư mục trần, cần 1`);
+  const k2 = khoAc4();
+  k2.ghi('docs/khac.md', 'khac\n'); k2.commit('cham docs');
+  const r2 = FX.sinhArgs(k2.dir, [], { plugins });
+  if (r2.status !== 0) return { sai: [...sai, `CM4 doi-chung: s4-args thoát ${r2.status}: ${r2.stderr.trim().split('\n').pop()}`] };
+  if (!ids(r2.args).includes('E4')) sai.push('CM4 doi-chung: E4 không mang sang khi chỉ docs/khac.md đổi');
+  return { sai, vang };
+}
+test('CM4 thu-muc', () => {
+  const x = doCm4();
+  assert.deepEqual(x.sai, []);
+  console.log(`CM4 thu-muc cham: E4 chay · vang ${x.vang} | doi-chung docs: E4 mang`);
+});
+test('CM4-do thu-muc', () => {
+  assert.deepEqual(doCm4(FX.banSaoPlugins()).sai, [], 'đối chứng dương: bản sao nguyên vẹn phải xanh');
+  // Nhát (d) của E11: bỏ phép đọc thư mục trần — mục paths dùng nguyên văn như trước vòng.
+  const ban = FX.banSaoPlugins({ 'feature-loop/scripts/carry-plan.mjs': ['const pl = cay ? R.phanLoaiMucPaths(muc, cay) : null;', 'const pl = null;'] });
+  const sai = doCm4(ban).sai;
+  assert.ok(sai.includes('CM4 E4 mang sang khi tệp trong thư mục đổi'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
+  console.log('CM4-do thu-muc: CM4 E4 mang sang khi tệp trong thư mục đổi');
+});
+
+// ── CM5 (AC-5): thước của hồ sơ ngoài paths và lệnh config đã đổi thì không mang sang; tệp hồ sơ thì mang ─────────────────
+// Kho có E1 (config api, src/a/**), E3 (lệnh trỏ _acceptance/demo/rang/chay.sh, paths rang/**), E5 (config:executors.test.x,
+// src/**); lượt 1 ở sha A, ba eval mã 0. Mỗi vế (a)(b)(c) là MỘT commit trên kho riêng.
+const EVALS_AC5 = [FX.EVALS_MAU[0], FX.EVALS_MAU[2], { id: 'E5', cmd: 'config:executors.test.x', paths: ['src/**'] }];
+function khoAc5() {
+  const k = FX.dungKhoMau({ evals: EVALS_AC5 });
+  k.git('checkout', '-qb', 'vong');
+  const cfg = path.join(k.dir, '_acceptance', 'config.yaml');
+  fs.writeFileSync(cfg, fs.readFileSync(cfg, 'utf8').replace('    api: "node --version"\n', '    api: "node --version"\n    x: "node -e 1"\n'));
+  k.ghi('src/a/x.js', '// a1\n'); const A = k.commit('A');
+  FX.ghiLuot(k.dir, { round: 1, ts: T(1), sha: A, verdict: 'REJECT', evals: { E1: 0, E3: 0, E5: 0 } });
+  return { ...k, A, cfg };
+}
+const lyDo = (s, id) => (dongCo(s, `s4-args: ${id} không mang sang — `)[0] || '');
+function doCm5(plugins) {
+  const sai = [];
+  const sinh = (k) => FX.sinhArgs(k.dir, [], { plugins });
+  const ka = khoAc5(); ka.ghi('_acceptance/demo/kiem.mjs', '// kiem\n'); ka.commit('a');
+  const a = sinh(ka);
+  if (a.status !== 0) return { sai: [`CM5 a: s4-args thoát ${a.status}: ${a.stderr.trim().split('\n').pop()}`] };
+  if (ids(a.args).includes('E3')) sai.push('CM5 E3 mang sang khi thước hồ sơ đổi');
+  else if (!lyDo(a.stderr, 'E3').includes('kiem.mjs')) sai.push(`CM5 a: lý do chạy lại E3 không nêu kiem.mjs: «${lyDo(a.stderr, 'E3')}»`);
+  if (!ids(a.args).includes('E1')) sai.push('CM5 a: E1 không mang sang');
+  const kb = khoAc5(); fs.writeFileSync(kb.cfg, fs.readFileSync(kb.cfg, 'utf8').replace('    x: "node -e 1"\n', '    x: "node -e 2"\n')); kb.commit('b');
+  const b = sinh(kb);
+  if (b.status !== 0) return { sai: [...sai, `CM5 b: s4-args thoát ${b.status}: ${b.stderr.trim().split('\n').pop()}`] };
+  if (ids(b.args).includes('E5')) sai.push('CM5 E5 mang sang khi lệnh config đổi');
+  else if (!lyDo(b.stderr, 'E5').includes('lệnh đã đổi')) sai.push(`CM5 b: lý do chạy lại E5 không nêu «lệnh đã đổi»: «${lyDo(b.stderr, 'E5')}»`);
+  const kc = khoAc5();
+  kc.ghi('_acceptance/demo/luat-cham.json', '{}\n');
+  kc.ghi('_acceptance/demo/evidence-report.md', '# Evidence\n\n## Iterations\n\n- Round 1 — REJECT\n');
+  kc.commit('c');
+  const c = sinh(kc);
+  if (c.status !== 0) return { sai: [...sai, `CM5 c: s4-args thoát ${c.status}: ${c.stderr.trim().split('\n').pop()}`] };
+  if (JSON.stringify(ids(c.args)) !== '["E1","E3","E5"]') sai.push(`CM5 c: mang ${ids(c.args).join(',') || 'không eval nào'}, cần E1,E3,E5`);
+  return { sai };
+}
+test('CM5 a-b-c', () => {
+  assert.deepEqual(doCm5().sai, []);
+  console.log('CM5 a E3 chay ly-do kiem.mjs · E1 mang | b E5 chay ly-do lenh-doi | c E1,E3,E5 mang');
+});
+test('CM5-do thuoc-ho-so', () => {
+  assert.deepEqual(doCm5(FX.banSaoPlugins()).sai, [], 'đối chứng dương: bản sao nguyên vẹn phải xanh');
+  // Nhát (e) của E11: bỏ phép xét thước của hồ sơ.
+  const ban = FX.banSaoPlugins({ 'feature-loop/scripts/carry-plan.mjs': ['const tepThuoc = hoSo && troVaoHoSo(e)', 'const tepThuoc = false && hoSo && troVaoHoSo(e)'] });
+  const sai = doCm5(ban).sai;
+  assert.ok(sai.includes('CM5 E3 mang sang khi thước hồ sơ đổi'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
+  console.log('CM5-do thuoc-ho-so: CM5 E3 mang sang khi thước hồ sơ đổi');
+});
+test('CM5-do lenh-doi', () => {
+  // Phá vế (b) riêng: bỏ phép so lệnh đã giải — E5 phải mang sang và ca đỏ đúng thông điệp.
+  const ban = FX.banSaoPlugins({ 'feature-loop/scripts/carry-plan.mjs': ['if (truoc !== nay) {', 'if (false) {'] });
+  const sai = doCm5(ban).sai;
+  assert.ok(sai.includes('CM5 E5 mang sang khi lệnh config đổi'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
+  console.log('CM5-do lenh-doi: CM5 E5 mang sang khi lệnh config đổi');
+});
