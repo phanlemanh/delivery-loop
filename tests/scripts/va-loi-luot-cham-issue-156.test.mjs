@@ -402,6 +402,21 @@ test('VL-04 khong-lan-cham', async () => {
   assert.deepEqual(loi, []);
 });
 
+// Chiều im của bộ chọn nguồn với dòng `kind: finding` (ca đếm LỚP của finding-line-bo-doc, hằng 23): lần chấm chỉ có dòng
+// finding cùng `ts` — không dòng eval — không được thành nguồn. Đối chứng dương trên CÙNG sổ: thay dòng finding bằng một
+// dòng eval thì nguồn PHẢI đổi sang lần ấy — ca phân biệt được, không xanh suông.
+test('VL-04 dong-finding-im', async () => {
+  const m = await napCP();
+  const doc = t => t.split('\n').filter(Boolean).map(l => JSON.parse(l));
+  const L1 = [dongEval({ ts: T0, sha: S0, round: 1, id: 'E1' }), dongTally({ ts: T0, sha: S0, round: 1, verdict: 'REJECT' })];
+  const finding = JSON.stringify({ ts: T1, sha: S1, round: 1, kind: 'finding', evalId: 'E1', severity: 'high', title: 'x' });
+  const lan2 = dongTally({ ts: T1, sha: S1, round: 1, verdict: 'BLOCKED', blocked: 1 });
+  const duong = m.nguonLanCham(doc(so([...L1, dongEval({ ts: T1, sha: S1, round: 1, id: 'E1' }), lan2])), 1);
+  assert.equal(duong.ts, T1, `đối chứng dương: lần có dòng eval phải thành nguồn: ${JSON.stringify(duong)}`);
+  const im = m.nguonLanCham([...doc(so(L1)), JSON.parse(finding), ...doc(so([lan2]))], 1);
+  assert.equal(im.ts, T0, `dòng kind finding làm lần chấm không có dòng eval thành nguồn: ${JSON.stringify(im)}`);
+});
+
 test('VL-04 doc-cu', async () => {
   const moi = await napCP();
   const cu = await napCP(banTruocVong());
