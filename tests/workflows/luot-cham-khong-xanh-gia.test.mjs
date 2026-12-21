@@ -882,6 +882,75 @@ test('XG-RF-5 hồ sơ chưa có evidence/ lúc sinh tham số — tệp xuất 
   assert.deepEqual([...(dongLa(d)[0] || { tep: [] }).tep], [`${EVD}/moi.png`]);
 });
 
+// ═════ Mục nặng trong hợp đồng của lần bị chặn (AC-11) ═════════════════════════════════════════════════════════
+const MUC_SOT = { file: 'src/b.js', line: 2, title: 'muc ma buoc phan loai bo sot', severity: 'medium', detail: 'bo sot', source: 'bugs' };
+// Như timLoi, nhưng bước phân loại không bao giờ trả MUC_SOT (kể cả ở lần hỏi lại) — ca «phân loại trả thiếu một mục».
+const timLoiSot = (f, { refuterChet = false } = {}) => {
+  const g = timLoi(f, MUC_SOT);
+  return { ...g, triage: c => { const r = g.triage(c); return { ...r, triaged: r.triaged.filter(x => x.title !== MUC_SOT.title) }; }, ...(refuterChet ? { refute: () => null } : {}) };
+};
+test('XG-11 mục nặng trong hợp đồng của lần bị chặn không rơi khi bước phân loại trả thiếu', async () => {
+  let hang = 0;
+  const f = MUC('high');
+  // Lần bị chặn: bước phân loại hỏng một phần, mục nặng đã gắn AC-1 — dòng sổ là vật bên đọc nhận
+  const kiemLanChan = (d, r, chuaKiem) => {
+    assert.equal(r.res.verdict, 'BLOCKED'); assert.equal(r.res.triageFailed, true, 'lần bị chặn phải có bước phân loại trả thiếu');
+    const ds = dongSo(d).filter(o => o.kind === 'finding' && o.title === f.title);
+    assert.equal(ds.length, 1);
+    assert.deepEqual([ds[0].inContract, ds[0].severity, ds[0].unverified === true], [true, 'high', chuaKiem], 'dòng sổ của mục nặng ở lần bị chặn');
+  };
+  const kiemReject = (r, luot, nhan) => {
+    assert.equal(r.args.round, luot);
+    assert.equal(r.res.verdict, 'REJECT', `${nhan} verdict`);
+    const k = khoiTrong(r.res.findings);
+    assert.equal(k.split(f.title).length - 1, 1, `${nhan} khối «Trong hợp đồng» phải có đúng một mục — ${k}`);
+    assert.ok(k.includes(' · high · AC: AC-1'), `${nhan} khối phải in mức nặng và AC — ${k}`);
+    const ds = dongFinding(r.res).filter(o => o.title === f.title);
+    assert.equal(ds.length, 1, `${nhan} số dòng finding của mục`);
+    assert.deepEqual([ds[0].inContract, ds[0].acRef, ds[0].severity, ds[0].carried_from_round], [true, 'AC-1', 'high', luot]);
+    assert.equal(JSON.stringify(r.res.rejectFindings.map(x => x.title)), JSON.stringify([f.title]), `${nhan} danh sách máy phải sửa`);
+    assert.equal(goiPhanLoai(r.calls).filter(c => String(c.prompt).includes(f.title)).length, 0, `${nhan} không phân loại hay bác bỏ lại mục`);
+  };
+  // (a) lượt 1; kèm một lần thử lại mà bước phân loại của chính nó hỏng: mục nặng mang sang vẫn kéo REJECT
+  for (const o of [{}, { ...timLoi({ ...MUC(), file: 'src/c.js', title: 'mot loi khac han' }), triage: () => null }]) {
+    const d = kho();
+    kiemLanChan(d, await lan('moi', d, [], { 2: 'chet' }, timLoiSot(f)), false);
+    const r = await lan('moi', d, [], {}, o);
+    assert.equal(r.res.triageFailed, Boolean(o.triage));
+    kiemReject(r, 1, `(a)${o.triage ? ' phân loại của lần thử lại hỏng' : ''}`);
+  }
+  hang += 1;
+  // (b) lượt 2 với --carry-anchor
+  const db = kho();
+  const b1 = await lan('moi', db, [], { 1: 'do' });
+  W(db, 'src/a.js', '// a v2\n'); commitAll(db, 'sua a');
+  kiemLanChan(db, await lan('moi', db, ['--carry-anchor', b1.sha], { 1: 'chet' }, timLoiSot(f)), false);
+  kiemReject(await lan('moi', db, ['--carry-anchor', b1.sha]), 2, '(b)');
+  hang += 1;
+  // (c) chiều im: tác tử bác bỏ chết → mục chưa ai xác nhận, không mang, không kéo phán quyết
+  const dc = kho();
+  kiemLanChan(dc, await lan('moi', dc, [], { 2: 'chet' }, timLoiSot(f, { refuterChet: true })), true);
+  const c2 = await lan('moi', dc);
+  assert.ok(!(c2.args.carriedFindings || []).some(x => x.title === f.title), '(c) mục chưa qua bác bỏ không được mang');
+  assert.equal(c2.res.verdict, 'PASS', '(c) verdict');
+  hang += 1;
+  // (d) chiều im: lượt 1 REJECT vì mục nặng, sửa, lượt 2 thường → không mang mục trong hợp đồng, bằng bản trước vòng
+  const dd = kho();
+  const d1 = await lan('moi', dd, [], {}, timLoi(f, MUC_NGOAI));
+  assert.equal(d1.res.verdict, 'REJECT', '(d) mục nặng tươi kéo REJECT');
+  W(dd, 'src/a.js', '// a v2\n'); commitAll(dd, 'sua a');
+  const sm = s4Args('moi', dd, ['--carry-anchor', d1.sha]), sg = s4Args('goc', dd, ['--carry-anchor', d1.sha]);
+  assert.equal(JSON.stringify((sm.args.carriedFindings || []).map(x => x.title)), JSON.stringify([MUC_NGOAI.title]), '(d) chỉ mục ngoài hợp đồng được mang');
+  assert.equal(JSON.stringify(sm.args.carriedFindings), JSON.stringify(sg.args.carriedFindings), '(d) bằng bản trước vòng');
+  hang += 1;
+  // Chiều đỏ: bản trước vòng ra PASS ở hàng (a)
+  const ga = kho();
+  await lan('goc', ga, [], { 2: 'chet' }, timLoiSot(f));
+  assert.equal((await lan('goc', ga)).res.verdict, 'PASS', 'bản trước vòng (a): mục nặng rơi, lượt ra PASS');
+  assert.equal(hang, 4);
+  console.log(`${hang}/4 hàng`);
+});
+
 // ═════ Lệnh của eval đổi trong cấu hình (AC-10) ═══════════════════════════════════════════════════════════════
 const doiCauHinh = (d, cu, moi) => { const f = path.join(d, '_acceptance/config.yaml'); const t = readFileSync(f, 'utf8'); assert.equal(t.split(cu).length, 2, `mốc «${cu}» phải có đúng một chỗ trong cấu hình`); writeFileSync(f, t.replace(cu, moi)); commitAll(d, 'doi cau hinh'); };
 // Ba đường mang sang. `truoc` dựng kho tới ngay trước lúc sinh tham số và trả cờ của lần ấy; `khac` = các eval xanh khác
