@@ -550,6 +550,15 @@ test('XG-12 mục mới gắn hợp đồng ở lần thử lại không mất k
     assert.ok(dongFinding(r.res).some(o => o.title === m.title && o.inContract === true), `${nhan}: sổ có dòng của mục mới`);
     hang += 1;
   }
+  // (c) làn tìm lỗi thấy lại chính mục mang sang ở mức nặng hơn khi phân loại trả thiếu → mục vẫn in đúng một lần
+  const rc = await chay('moi', timLoiSot(MUC('high')));
+  assert.equal(rc.res.triageFailed, true);
+  motLan(rc, f.title, '(c) thấy lại nặng hơn');
+  // (d) mục mới mà tác tử bác bỏ chết (chưa qua bác bỏ) → không vào khối «Trong hợp đồng»
+  const rd = await chay('moi', timLoiSot(MUC_MOI, { refuterChet: true }));
+  assert.equal(rd.res.triageFailed, true);
+  motLan(rd, f.title, '(d) đối chứng dương');
+  assert.ok(!khoiTrong(rd.res.findings).includes(MUC_MOI.title), `(d) mục chưa qua bác bỏ không vào khối — ${khoiTrong(rd.res.findings)}`);
   // Chiều đỏ: bản trước vòng làm rơi mục mang sang
   const g = await chay('goc', timLoiSot(MUC_MOI));
   assert.ok(!khoiTrong(g.res.findings).includes(f.title), 'bản trước vòng: mục mang sang rơi');
@@ -584,6 +593,11 @@ test('XG-13 lần chấm không bị chặn mà có nhãn cây đổi: chấm l�
     // Array.from: mảng sổ sinh trong hộp chạy bộ chấm có nguyên mẫu khác, deepEqual chặt so cả nguyên mẫu
     assert.deepEqual(Array.from(ds, o => [o.inContract, o.severity, o.carried_from_round]), [[true, sev, 1]], `${nhan} dòng sổ của mục`);
     assert.equal(goiPhanLoai(l2.calls).filter(c => String(c.prompt).includes(f.title)).length, 0, `${nhan} không phân loại hay bác bỏ lại mục`);
+    // Chiều im: lần chấm lại cũng có nhãn cây đổi → lượt kế (s4-args không chấm lại lần hai), không mang mục trong hợp đồng
+    ghiCayDoi(d, l2);
+    const s3 = s4Args('moi', d, neo(l2));
+    assert.equal(s3.args.round, 2, `${nhan} nhãn cây đổi lần hai: lượt kế`);
+    assert.ok(!(s3.args.carriedFindings || []).some(x => x.inContract === true), `${nhan} lượt kế không mang mục trong hợp đồng`);
     // Chiều đỏ: bản trước vòng ra PASS
     const dg = kho();
     const g1 = await lan('goc', dg, [], {}, timLoi(f));
