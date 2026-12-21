@@ -5,7 +5,7 @@ slug: luot-cham-chi-sinh-khi-vat-doi
 owner: phanlemanh@gmail.com
 risk_tier: T3      # s4-args.mjs + carry-plan.mjs + so-khoa.cjs + lenh-so-khoa.cjs + bộ đọc khoá (chay-lai, lan-khoa) + lib/khoa-mac-dinh.cjs (mới) + lib/do-san-tren-nen.cjs + lib/tep-lenh.cjs + pre-merge-check.sh (AC-11) + tài liệu + test
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: _acceptance/luot-cham-chi-sinh-khi-vat-doi/design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-21
@@ -75,3 +75,19 @@ Không gian dựng từ bảng hình dạng (`bang-hinh-dang.md` §2) và năm m
 - Đường đọc cũ: sổ không có `sha` → chạy lại hết (AC-1c); `--carry-anchor` vẫn nhận (AC-1b); dòng sổ khoá cũ không có hai
   trường mới thì bộ đọc coi là `false` và `--kiem` gọi tên dòng thiếu.
 - Lệnh của hồ sơ: `bash _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/chay.sh <ca,…>` — đỏ khi thiếu dòng `PASS: [<ca>]`.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-22:
+  - Ngoài-1: Ma trận LS-7 chưa có ô «kho không khai stale_scope», nên cảnh báo đường dẫn sai ở mặc định mới chưa được bài
+    kiểm nào đo trọn; ai đổi lại mặc định thì cảnh báo có thể lệch mà không ai hay.
+  - Ngoài-2: Bản sửa sau một lần trả lại mà chỉ thêm một tệp mã mới chưa commit có thể bị coi là «vật không đổi» và chấm lại
+    cùng lượt, nên trần ba lượt có thể nới ra trong ca hẹp này.
+  - Ngoài-3: Ở môi trường in cảnh báo phụ, bước kiểm trước khi gộp có thể đọc nhầm khoá xét bằng chứng cũ và chặn gộp giả;
+    chạy lại hoặc dọn cảnh báo là gỡ được.
+  - Ngoài-4: Tệp mã hay tệp thử mới chưa commit không được tính khi quyết định chấm lại cùng lượt (cùng gốc với Ngoài-2).
+  - Ngoài-5: Ở kho chưa có tệp cấu hình, bước sẵn sàng có thể báo «bằng chứng còn mới» trong khi bước trước khi gộp chặn —
+    lệch về phía chặn; thêm tệp cấu hình là gỡ được.
+  - Ngoài-6: Dòng «cây đổi» và «thước lệch» trong bài thử dựng tay, nên khuôn ghi thật đổi thì bài thử vẫn xanh trong khi
+    luật bỏ lần chấm xấu có thể hỏng.
+  - Ngoài-7: Dòng lỗi, dòng tổng kết lượt và dòng ghim lại trong bài thử cũng dựng tay, nên luật chặn chấm lại cùng lượt khi
+    có lỗi nặng có thể hỏng âm thầm nếu khuôn dòng thật đổi.
+  - Ngoài-8: Phép quét «không tệp nào đọc thẳng năm khoá» mới chứng minh bắt được một trong bốn cách đọc sai; ba cách còn lại
+    chưa có chiều đỏ.
