@@ -301,6 +301,9 @@ test('XG-6 mục trong hợp đồng mức vừa/thấp của lần bị chặn 
     const k = khoiTrong(r.res.findings);
     assert.equal(k.split(f.title).length - 1, 1, `${nhan} khối «Trong hợp đồng» phải có đúng một mục — ${k}`);
     assert.ok(k.includes('AC-1'), `${nhan} mục thiếu AC`);
+    assert.equal(r.res.findings.split(f.title).length - 1, 1, `${nhan} mục chỉ được đứng ở khối «Trong hợp đồng» — ${r.res.findings}`);
+    const bang = r.res.runLog.map(l => JSON.parse(l)).filter(o => o.kind === 'bang-dieu-kien').pop().hang;
+    assert.deepEqual(bang.filter(h => h.loai === 'muc').map(h => [h.ma, h.so]), [[`muc:trong:${f.severity}`, 1]], `${nhan} hàng mục của bảng điều kiện`);
     const ds = dongFinding(r.res).filter(o => o.title === f.title);
     assert.equal(ds.length, 1, `${nhan} số dòng finding của mục`);
     assert.equal(ds[0].severity, f.severity, `${nhan} mức của mục phải bằng mức gốc`);

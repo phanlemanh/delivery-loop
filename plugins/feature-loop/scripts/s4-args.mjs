@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { plan as lapKeHoachMang, globToRe, planSuites, boDocTepDoiGit, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
+import { plan as lapKeHoachMang, globToRe, planSuites, boDocTepDoiGit, docTepBanGit, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
 import { TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
 import { DO_GLOBS, HO_SO_VAN_BAN_GLOBS } from './lib/phan-loai.mjs';
 import { demThuocVat } from './thuoc-vat.mjs';
@@ -714,10 +714,11 @@ if (flags['carry-anchor']) {
     if (Array.isArray(plan.carriedEvals) && plan.carriedEvals.length) carriedEvals = plan.carriedEvals;
     // Eval paths không chạm mà vẫn chạy lại vì ĐỊNH NGHĨA đổi (cham-lai-khong-tu-doi) hay vì sổ cũ mang run_id
     // sai hình dạng (run-id-danh-sach-cho-phep), hay vì tệp trong paths đổi từ sha gốc tới HEAD / sha gốc không đọc
-    // được (va-loi-luot-cham-issue-156 AC-5): nói ra từng eval một dòng — không thì người đọc thấy một eval
+    // được (va-loi-luot-cham-issue-156 AC-5), hay vì tệp chưa commit · lệnh đổi trong cấu hình · lần chấm nguồn không chắc
+    // (luot-cham-khong-xanh-gia AC-3, AC-4, AC-10): nói ra từng eval một dòng — không thì người đọc thấy một eval
     // «đáng lẽ mang sang» chạy lại mà không biết vì sao.
     for (const [id, lyDo] of Object.entries(plan.reason || {}))
-      if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng|tệp .+ đổi sau sha gốc|không đọc được sha gốc)/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
+      if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng|tệp .+ đổi sau sha gốc|không đọc được sha gốc|tệp .+ có thay đổi chưa commit$|lệnh đổi so với lượt gốc|dòng lượt gốc r\d+ không ghi lệnh|lần bị chặn đạt |lần chấm lượt \d+ có nhãn cây đổi)/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
     if (Array.isArray(plan.carriedFindings) && plan.carriedFindings.length) carriedFindings = plan.carriedFindings;  // T5
   } catch (e) {
     const code = e && typeof e.status === 'number' ? e.status : null;
@@ -737,13 +738,13 @@ if (flags['carry-anchor']) {
 }
 // Lượt 1 chạy lại (sau BLOCKED, hay cây đổi trong lượt chấm) — hồ sơ muc-trong-hop-dong-chan-pass AC-5. Lượt 1 KHÔNG khai
 // --carry-anchor thì khối trên không chạy (khai thì carry-plan nhận lượt 1 và mang cả eval — va-loi-luot-cham-issue-156
-// AC-4). Mang MỤC ngoài hợp đồng không cần sha: gọi thẳng plan() và CHỈ lấy carriedFindings. Sổ chưa có lần chấm nào tới bước phân loại
+// AC-4). Mang MỤC — ngoài hợp đồng, và trong hợp đồng khi lần trước bị chặn (luot-cham-khong-xanh-gia AC-6) — không cần sha: gọi thẳng plan() và CHỈ lấy carriedFindings. Sổ chưa có lần chấm nào tới bước phân loại
 // (không dòng bang-dieu-kien) → không làm gì, args y như trước.
 if (round === 1 && !flags['no-carry'] && !carriedFindings && runLogLines.some(o => o.kind === 'bang-dieu-kien')) {
   const k1 = lapKeHoachMang({ runLogText: fs.readFileSync(runLogPath, 'utf8'), evalsText, contractText, deltaFiles: [], round: 1, agRoot });
   if (Array.isArray(k1.carriedFindings) && k1.carriedFindings.length) {
     carriedFindings = k1.carriedFindings;
-    console.error(`s4-args: lượt 1 chạy lại — mang ${carriedFindings.length} mục ngoài hợp đồng của lần chấm trước`);
+    console.error(`s4-args: lượt 1 chạy lại — mang ${carriedFindings.length} mục ${carriedFindings.some(c => c.inContract === true) ? '' : 'ngoài hợp đồng '}của lần chấm trước`);
   }
 }
 // ── H2a (luot-cham-khong-chay-lai-dieu-da-biet): khoá bộ test mang sang theo `paths` của chính nó ──────────────
@@ -771,17 +772,8 @@ let carriedSuites;
     if (flags['carry-anchor']) {
       const anchor = git('rev-parse', flags['carry-anchor']);
       lanSua = git('diff', '--name-only', `${anchor}..HEAD`).split('\n').filter(f => f && !laTepLanGhi(f));
-      let st = '';
-      try { st = execFileSync('git', ['-C', root, 'status', '--porcelain', '-z', '--untracked-files=all'], { encoding: 'utf8' }); }
+      try { tepBan = docTepBanGit(root, laTepLanGhi); }
       catch (e) { die(`lệnh git thất bại: git status --porcelain — ${String((e && e.stderr) || (e && e.message) || '').split('\n')[0].trim() || 'không rõ nguyên nhân'}`); }
-      const muc = st.split('\0');
-      for (let i = 0; i < muc.length; i += 1) {
-        if (!muc[i]) continue;
-        const tt = muc[i].slice(0, 2);
-        tepBan.push(muc[i].slice(3));
-        if (/[RC]/.test(tt[0])) { i += 1; if (muc[i]) tepBan.push(muc[i]); }   // đổi tên/chép: mục kế là đường gốc
-      }
-      tepBan = [...new Set(tepBan)].filter(f => !laTepLanGhi(f));
     }
     const docTepDoi = boDocTepDoiGit(root);
     const ke = planSuites({

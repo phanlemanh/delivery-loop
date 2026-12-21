@@ -90,7 +90,7 @@ const theHtml = (kho, goi = GOI_LANH) => gateCard(kho, goi, []);
 const dongCo = (stderr) => String(stderr).split('\n').filter(l => l.includes('tự tính điểm rẽ nhánh'));
 
 // ── Lượt chấm thật qua harness (tác tử đóng hộp: mọi lệnh máy thoát 0) ─────────────────────────────────────────
-const { runWorkflow } = await import(path.join(KIT, 'tests', 'workflows', 'harness.mjs'));
+const { runWorkflow, boDoiDungBang } = await import(path.join(KIT, 'tests', 'workflows', 'harness.mjs'));
 const WF_REL = 'feature-loop/workflows/acceptance-verify.js';
 const VC = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
 // Khối giữa hai chú thích `// <<<TÊN` và `// TÊN>>>` (cùng cách cắt của xanh-phai-duoc-chung.test.mjs cho DUNG-BANG).
@@ -510,7 +510,7 @@ async function kiemPhanQuyet(goiCay, slugs, t) {
   if (t) t.diagnostic(`${m} hồ sơ khác ở merge_base_tu_tinh`);
   return loi;
 }
-const kiemDungBang = (srcCay) => (rutKhoi(srcCay, 'DUNG-BANG') === rutKhoi(readFileSync(path.join(goiGocVong(), WF_REL), 'utf8'), 'DUNG-BANG') ? [] : ['khối DUNG-BANG khác gốc vòng']);
+const kiemDungBang = (srcCay) => (boDoiDungBang(rutKhoi(srcCay, 'DUNG-BANG')) === rutKhoi(readFileSync(path.join(goiGocVong(), WF_REL), 'utf8'), 'DUNG-BANG') ? [] : ['khối DUNG-BANG khác gốc vòng']);
 test(`CD-7 phan-quyet-giu — ${DA_KY_SLUG.length}/${DA_KY_SLUG.length} hồ sơ`, async (t) => {
   assert.ok(DA_KY_SLUG.length >= 200, `bộ hồ sơ đã ký quá ít: ${DA_KY_SLUG.length}`);
   assert.deepEqual(await kiemPhanQuyet(GOI_LANH, DA_KY_SLUG, t), []);
