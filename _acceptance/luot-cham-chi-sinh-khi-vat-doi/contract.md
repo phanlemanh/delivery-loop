@@ -3,7 +3,7 @@ schema_version: 1
 feature: Lượt chấm chỉ sinh khi vật đổi — mốc mang sang do máy tính, mốc so lấy origin trước, vá hai lỗ xanh giả của mang sang theo paths, vật không đổi thì chấm lại cùng lượt một lần, sổ khoá xếp làn theo tốn tiền và khó đảo
 slug: luot-cham-chi-sinh-khi-vat-doi
 owner: phanlemanh@gmail.com
-risk_tier: T3      # s4-args.mjs + carry-plan.mjs + so-khoa.cjs + lenh-so-khoa.cjs + bộ đọc khoá (chay-lai, lan-khoa) + lib/do-san-tren-nen.cjs + lib/evidence-core.cjs + pre-merge-check.sh (AC-11) + tài liệu + test
+risk_tier: T3      # s4-args.mjs + carry-plan.mjs + so-khoa.cjs + lenh-so-khoa.cjs + bộ đọc khoá (chay-lai, lan-khoa) + lib/khoa-mac-dinh.cjs (mới) + lib/do-san-tren-nen.cjs + lib/tep-lenh.cjs + pre-merge-check.sh (AC-11) + tài liệu + test
 surfaces: [cli]
 status: approved
 design_doc: _acceptance/luot-cham-chi-sinh-khi-vat-doi/design.md
@@ -67,7 +67,7 @@ Không gian dựng từ bảng hình dạng (`bang-hinh-dang.md` §2) và năm m
 - Mang sang theo băm `paths` mặc định và hai lỗ của `carry_inputs` (đề bài mục 4): 0/5 kho khai `carry_inputs`; `paths` làm
   đầu vào băm mở toang ở 35 mục thư mục trần. Ngưỡng mở: ≥ 1 kho khai `carry_inputs` cho ≥ 3 eval.
 - Thẻ Cổng Phạm vi gắn cờ eval có `paths` phủ trọn bộ thử hoặc `long_running` ≥ 60 (đề bài mục 6): hạt giống 18d khe F.
-- `acceptance-verify.js`: không sửa. Ở `lib/**` và `pre-merge-check.sh` chỉ sửa đúng chỗ AC-11 cần — giá trị mặc định của `red_on_base` trong `lib/do-san-tren-nen.cjs` và của `risk_tiers.stale_scope` trong `lib/evidence-core.cjs` cùng `pre-merge-check.sh`; tệp khác của `lib/**` và `hooks/**` không sửa. Nhãn `cay-doi`/`lech` đọc qua `lib/nhan-canh-gay.cjs`, gọi không sửa.
+- `acceptance-verify.js`: không sửa. Ở `lib/**` và `pre-merge-check.sh` chỉ sửa đúng chỗ năm khoá cần — tệp mới `lib/khoa-mac-dinh.cjs` (nguồn duy nhất của giá trị mặc định), bộ đọc `red_on_base` trong `lib/do-san-tren-nen.cjs`, bộ đọc `risk_tiers.stale_scope` trong `lib/tep-lenh.cjs` và `pre-merge-check.sh` (chủ kho nhận ở Gate 1.5, 21/12); tệp khác của `lib/**` và `hooks/**` không sửa. Nhãn `cay-doi`/`lech` đọc qua `lib/nhan-canh-gay.cjs`, gọi không sửa.
 
 ## Notes
 
