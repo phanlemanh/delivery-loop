@@ -42,6 +42,24 @@ mục 6 thêm hành vi nên chờ chủ kho duyệt riêng. Với từng bản s
   tạm; tệp chưa theo dõi mới xuất hiện dưới `evidence/` lên nhãn, log và một dòng máy chèn vào báo cáo. *Được:* người
   ký thấy tệp lạ trước khi commit hồ sơ. *Mất:* không — nhãn không chặn lượt chấm.
 
+### Lần mang sang không nhận màu xanh hết đúng, không đánh rơi lỗi đã tìm ra (hồ sơ `luot-cham-khong-xanh-gia`)
+
+Tiếp bốn bản sửa trên, vòng này đóng phần còn hở của lần mang sang. Mỗi eval không được mang có một dòng `s4-args: <mã> không
+mang sang — <lý do>`.
+
+- **Lỗi trong hợp đồng của lần bị chặn không rơi ở lần thử lại.** Mục đã qua bác bỏ được mang sang khi thử lại cùng lượt, có
+  hay không có `--carry-anchor`: mức vừa/thấp giữ lượt ở `PENDING-JUDGMENT`, mức nặng cho `REJECT`. *Được:* làn tìm lỗi không
+  thấy lại mục thì lượt không còn ra `PASS`. *Mất:* không. `--no-carry` vẫn bỏ mọi thứ mang sang, kể cả mục.
+- **Lệnh của eval đổi trong cấu hình thì eval chạy lại.** So lệnh `config:<khoá>` hôm nay với lệnh dòng sổ lượt gốc ghi; chỉ eval
+  `test`/`script`. *Được:* lệnh mới luôn được chạy. *Mất:* sổ đời cũ không ghi lệnh thì eval chạy lại một lần.
+- **Tệp chưa commit và tệp tên có dấu tính là tệp đổi.** *Được:* eval có `paths` khớp tệp sửa dở, tệp chưa theo dõi hay tệp
+  tên tiếng Việt không còn giữ màu xanh cũ. *Mất:* cây còn tệp dở khớp `paths` thì eval ấy chạy lại; hai tệp lượt chấm tự
+  ghi không tính.
+- **Kết quả không chắc không được mang.** Ở lần thử lại, eval nhiều lần chạy chỉ đạt một phần (vd 4/5) chạy lại; lần chấm có
+  nhãn «cây đổi trong lượt chấm» không cho mang eval hay khoá bộ test nào. *Mất:* lần thử lại sau hai ca ấy chạy lâu hơn.
+- **Ai bị ảnh hưởng:** kho gặp một trong các ca trên. Kho khác cho tham số và kết quả lượt chấm như bản trước (ca XG-9 so hai
+  bản trên ba kho mẫu). **Làm gì khi update:** không gì.
+
 ## 3.10.0 — 19/12/2026
 
 Mốc H: mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm chạy ở máy phụ (#153), cùng bản sửa chẩn đoán

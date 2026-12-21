@@ -112,6 +112,6 @@ nguyên số cũ để dòng sổ và phát hiện của hai lượt chấm trư
      `unclassified: true`.
   2. Phép so lệnh chỉ so chữ của lệnh. Nội dung tệp lệnh gọi mà eval không khai trong `paths`, và khoá
      `feature_loop.eval_blank_env`, đổi thì eval vẫn được mang. Ngưỡng: ≥ 1 lượt xanh giả vì một trong hai được báo.
-- Vòng này đóng giới hạn «Ngoài-4» của hồ sơ `muc-trong-hop-dong-chan-pass` (mục vừa/thấp trong hợp đồng rơi ở lần chạy
+- Vòng này đóng giới hạn «Ngoài-3» của hồ sơ `muc-trong-hop-dong-chan-pass` (mục vừa/thấp trong hợp đồng rơi ở lần chạy
   lại).
 - Bảng dự báo năm dòng số và điều kiện tin cậy: design doc, mục «Rút gọn 21/12».

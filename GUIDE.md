@@ -475,7 +475,8 @@ Cả ba đều tuỳ chọn. Kho không khai gì thì args và lượt chấm gi
   `--carry-anchor` (`--no-carry` tắt); (3) lượt trước có dòng `SUITE-…` của đúng lệnh ấy, mã 0, không `cannot_run`,
   `run_id` đúng hình, mọi dòng lượt trước cùng một sha; (4) không tệp nào của `git diff <anchor>..HEAD` khớp glob của khoá
   — trừ ĐÚNG hai tệp lượt chấm tự ghi (`run-log.jsonl`, `evidence-report.md` của hồ sơ đang chấm), tệp hồ sơ khác vẫn tính;
-  (5) `_acceptance/config.yaml` không đổi; (6) cây không có thay đổi chưa commit (trừ hai tệp ấy). Thiếu điều kiện nào thì
+  (5) `_acceptance/config.yaml` không đổi; (6) cây không có thay đổi chưa commit (trừ hai tệp ấy). Lần chấm nguồn có nhãn «cây
+  đổi trong lượt chấm» thì không khoá nào được mang. Thiếu điều kiện nào thì
   khoá chạy lại và `s4-args` in `<khoá> không mang sang — <lý do>`. Chuỗi nhiều lượt luôn trỏ lượt nơi bộ test thật sự chạy.
   Giới hạn: glob thiếu một tệp mà bộ test thật sự đọc thì lượt mang xanh cũ sang — lưới là CI chạy trọn bộ test trên PR.
   Kho kit khai `**` cho mọi khoá (chỉ lượt mà lần sửa duy nhất là hai tệp lượt chấm tự ghi mới mang sang).
