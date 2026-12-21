@@ -471,8 +471,8 @@ Cả ba đều tuỳ chọn. Kho không khai gì thì args và lượt chấm gi
 
 - **`feature_loop.suite_paths`** — danh sách dòng `"<khoá bộ test> <glob>"`, một glob mỗi dòng, khoá phải có trong
   `suite_keys`. Khoá có khai được **mang sang** (lệnh không chạy, dòng `SUITE-…` ghi `run_id` gốc + `carried_from_round`,
-  bảng điều kiện ghi hàng `lenh` `mang-sang`) khi đủ sáu điều kiện: (1) khoá có ít nhất một glob; (2) lượt chạy với
-  `--carry-anchor` (`--no-carry` tắt); (3) lượt trước có dòng `SUITE-…` của đúng lệnh ấy, mã 0, không `cannot_run`,
+  bảng điều kiện ghi hàng `lenh` `mang-sang`) khi đủ sáu điều kiện: (1) khoá có ít nhất một glob; (2) lượt có mốc mang sang —
+  `s4-args` tự tính từ `run-log.jsonl`, không cần khai (`--no-carry` tắt); (3) lượt trước có dòng `SUITE-…` của đúng lệnh ấy, mã 0, không `cannot_run`,
   `run_id` đúng hình, mọi dòng lượt trước cùng một sha; (4) không tệp nào của `git diff <anchor>..HEAD` khớp glob của khoá
   — trừ ĐÚNG hai tệp lượt chấm tự ghi (`run-log.jsonl`, `evidence-report.md` của hồ sơ đang chấm), tệp hồ sơ khác vẫn tính;
   (5) `_acceptance/config.yaml` không đổi; (6) cây không có thay đổi chưa commit (trừ hai tệp ấy). Thiếu điều kiện nào thì
@@ -487,7 +487,7 @@ Cả ba đều tuỳ chọn. Kho không khai gì thì args và lượt chấm gi
   đầu vào**, không theo `paths`: sha256 của phiên bản Node · lệnh đã giải · khối định nghĩa eval · chữ tiêu chí · mỗi tệp
   khớp glob kèm blob nội dung trên đĩa · mỗi `git:<ref>` kèm sha đã giải. Nguồn = dòng mới nhất của chính hồ sơ nơi eval
   chạy thật với cùng băm, mã đúng mong đợi, không `cannot_run`, **không quá 7 ngày** — phép đo dài chạy lại ít nhất mỗi
-  tuần. Không cần `--carry-anchor`; `--no-carry` tắt; ref không giải được → chạy lại, lý do có tên. Dòng eval chạy thật
+  tuần. Không phụ thuộc mốc mang sang; `--no-carry` tắt; ref không giải được → chạy lại, lý do có tên. Dòng eval chạy thật
   ghi `carry_inputs_hash`. Giới hạn: phép đo phụ thuộc thứ ngoài tệp đã khai và ngoài phiên bản Node thì mang xanh cũ sang
   — lưới là làn ghim lại, nơi eval máy luôn chạy thật.
 
@@ -2234,7 +2234,7 @@ tường minh. Khoá các làn khác vắng là hành vi cũ. Bảng dưới rú
 | `design_pass.host_embed.route` (config.yaml) | — | Khai báo của kho | Đường nhúng bản mẫu trong bản chạy. |
 | `design_pass.host_embed.dev_flag` (config.yaml) | — | Khai báo của kho | Cờ bật chế độ nhúng bản mẫu. |
 | `feature_loop.suite_keys` (config.yaml) | — | Khai báo của kho | Danh sách khoá executors chạy ở mỗi lượt chấm và mỗi lượt ghim lại. |
-| `feature_loop.suite_paths` (config.yaml) | — | Khai báo của kho | Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có --carry-anchor mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại. |
+| `feature_loop.suite_paths` (config.yaml) | — | Khai báo của kho | Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có mốc mang sang (máy tự tính từ run-log) mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại. |
 | `feature_loop.suite_long_running` (config.yaml) | — | Khai báo của kho | Thời lượng tối đa (phút, 1..240) của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, số phút: lượt chấm chạy lệnh của khoá ấy theo đường lệnh dài (chạy nền, chờ bằng lệnh máy sinh, hạn = số phút) thay vì để công cụ cắt ở trần 600 giây; vắng = bộ test đi đường thường. |
 | `feature_loop.suites_after_evals` (config.yaml) | — | Máy bật sẵn | Chuỗi lệnh bộ test chỉ mở sau nhánh eval, và không mở khi một lệnh eval đỏ (lượt REJECT, dòng suite-bo-qua); vắng = bật; false = hai nhánh chạy đồng thời. |
 | `feature_loop.suites_from_ci` (config.yaml) | — | Chính sách rủi ro | Khoá bộ test đọc từ CI, mỗi dòng là tên khoá, một dấu cách, một mẫu tên job (* là đại diện): lượt chấm không chạy các khoá này tại máy, doc-ci.mjs đọc kết luận từng job khớp mẫu trên đúng commit lượt chấm; thẻ Cổng Bằng chứng và bước máy đã thông chờ tới khi đã đọc; vắng hay rỗng = như trước từng byte. |

@@ -3,7 +3,7 @@
 Gốc: delivery-loop/_acceptance/bang-chung-cu-theo-dau-vao/ — vấp ở bước chuẩn bị lượt chấm 1 của vòng DL2, 26/11/2026;
 sổ quyết định của hồ sơ có dòng ghi cách lách.
 
-Trạng thái: SỔ, không phải cam kết. Chưa thiết kế, chưa có ô.
+Trạng thái: đã đóng — luot-cham-chi-sinh-khi-vat-doi
 
 ## Chuyện đã xảy ra
 

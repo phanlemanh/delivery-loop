@@ -7,6 +7,9 @@
 // Một nguồn cho từng phần: lần chấm dùng được = `lanChamDungDuoc` (moc-mang-sang.mjs, đọc nhãn qua lib/nhan-canh-gay.cjs);
 // lớp của tệp = `phanLoai` (lib/phan-loai.mjs); finding «sửa được» = đúng tập bộ chấm dùng để REJECT (inContract ∧ high ∧
 // ¬unverified), như khối THU-LAI-CUNG-ROUND của s4-args.
+//
+// Tên răng: `vat-khong-doi` — điều 1 của khối LUAT-LUOT-CHAM trong khuôn luật đợt (dispatch/scripts/mau/LUAT.md) trỏ về
+// đúng tệp này.
 import { lanChamDungDuoc } from './moc-mang-sang.mjs';
 
 // Bộ đọc khoá `feature_loop.cung_luot_khi_vat_khong_doi` (làn may-bat): đọc qua `kmd.docKhoa` — vắng = gia_tri_bat của sổ

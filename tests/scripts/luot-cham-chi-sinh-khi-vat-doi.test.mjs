@@ -857,3 +857,63 @@ test('CM7 de-bai', () => {
   assert.equal(x.loiRa, null, 'lần chấm lại PASS thì không có thẻ «Lối ra»');
   console.log(`CM7 de-bai: round ${x.round} · mang ${x.mang.length}/${x.khac.length} · loi-ra ${x.loiRa}`);
 });
+
+// ── CM10 (AC-10): lời đã có răng thì gỡ khỏi chữ ───────────────────────────────────────────────────────────────────────
+// Đọc khuôn luật của đợt và SKILL từ MỘT cây plugins (cây đang chấm, hay bản sao bị tiêm), hạt giống và GUIDE từ gốc kho,
+// bảng sổ khoá từ `so-khoa.cjs --bang` của CÙNG cây plugins. → { sai: [] (rỗng = xanh), phan: [vế đạt] }
+const HAT_GIONG_DONG = ['2026-12-21-hat-giong-carry-bo-lan-cham-cay-doi.md', '2026-10-11-hat-giong-s4-args-nhanh-chinh-cuc-bo.md',
+  '2026-10-17-hat-giong-s4-args-moc-so-main-cuc-bo-cu.md', '2026-11-27-hat-giong-s4-args-goc-so-nhanh-cuc-bo.md'];
+const DONG_DONG = 'Trạng thái: đã đóng — luot-cham-chi-sinh-khi-vat-doi';
+const CAU_KHAI = 'Round ≥ 2 PHẢI khai đường carry tường minh';
+const khoiMarker = (s, ten) => {
+  const m = new RegExp(`<!-- <<<${ten} -->\\n([\\s\\S]*?)\\n[ \\t]*<!-- ${ten}>>> -->`).exec(s);
+  return m ? m[1] : null;
+};
+const phangChu = (s) => s.replace(/\s+/g, ' ');
+function kiemCm10({ plugins = path.join(ROOT, 'plugins'), root = ROOT } = {}) {
+  const sai = [];
+  const luat = khoiMarker(fs.readFileSync(path.join(plugins, 'dispatch', 'scripts', 'mau', 'LUAT.md'), 'utf8'), 'LUAT-LUOT-CHAM');
+  const luatP = phangChu(luat || '');
+  if (!luatP.includes('Điều 1 có răng `vat-khong-doi`')) sai.push('CM10 luật: điều 1 không nêu răng vat-khong-doi');
+  if (!luatP.includes('Chỉ điều 2 và điều 3 còn là lời dặn')) sai.push('CM10 luật: không nói chỉ điều 2, 3 còn là lời dặn');
+  const skill = fs.readFileSync(path.join(plugins, 'feature-loop', 'skills', 'feature-loop', 'SKILL.md'), 'utf8');
+  const tran = phangChu(khoiMarker(skill, 'TRAN-LUOT-LOI-RA') || '');
+  const iHoi = tran.indexOf('sinh args trước (`s4-args`');
+  const iThe = tran.indexOf('/acceptance-gate:acceptance-card');
+  if (iHoi < 0 || !tran.includes('chấm lại CÙNG lượt') || iThe < 0 || iHoi > iThe) sai.push('CM10 trần lượt: không nêu bước sinh args hỏi «cùng lượt» trước thẻ');
+  if (phangChu(skill).includes(CAU_KHAI)) sai.push('CM10 skill còn câu khai');
+  const dongVc = skill.split('\n').filter((l) => l.includes('verified_commit') && /carry-anchor|làm anchor/.test(l));
+  if (dongVc.length) sai.push(`CM10 skill còn luật khai --carry-anchor <verified_commit> (${dongVc.length} dòng)`);
+  const s4 = phangChu(skill.slice(skill.indexOf('## S4 — VERIFY'), skill.indexOf('2. Invoke:')));
+  if (!s4.includes('Mốc mang sang do MÁY tính từ `run-log.jsonl`') || !s4.includes('cờ tuỳ chọn')) sai.push('CM10 skill: đoạn chuẩn bị args không nói mốc do máy tính, --carry-anchor tuỳ chọn');
+  let dong = 0;
+  for (const f of HAT_GIONG_DONG) {
+    const t = fs.readFileSync(path.join(root, 'docs', 'plans', f), 'utf8');
+    if (t.split('\n').includes(DONG_DONG)) dong++; else sai.push(`CM10 hạt giống ${f} thiếu dòng «${DONG_DONG}»`);
+  }
+  const bang = spawnSync(process.execPath, [path.join(plugins, 'acceptance-gate', 'scripts', 'so-khoa.cjs'), '--bang'], { encoding: 'utf8' });
+  const guide = fs.readFileSync(path.join(root, 'GUIDE.md'), 'utf8');
+  const a = guide.indexOf('<!-- <<<GUIDE-SO-KHOA -->'); const b = guide.indexOf('<!-- GUIDE-SO-KHOA>>> -->');
+  const khoiGuide = a >= 0 && b > a ? guide.slice(guide.indexOf('\n', a) + 1, b) : null;
+  if (bang.status !== 0 || khoiGuide !== bang.stdout) sai.push('CM10 GUIDE: bảng sổ khoá lệch đầu ra so-khoa.cjs --bang');
+  return { sai, dong };
+}
+test('CM10 tu-luat', () => {
+  const x = kiemCm10();
+  assert.deepEqual(x.sai, []);
+  console.log(`CM10 luat dieu1 vat-khong-doi · loi-dan 2,3 · tran-luot hoi-s4-args · skill bo-cau-khai · skill bo-verified-commit · hat-giong ${x.dong}/${HAT_GIONG_DONG.length} dong · guide bang`);
+});
+// Kim của nhát (h) — dùng chung cho CM10-do và CM-DOT.
+const KIM_H = ['   Mốc mang sang do MÁY tính từ `run-log.jsonl`', `   ${CAU_KHAI}. Mốc mang sang do MÁY tính từ \`run-log.jsonl\``];
+test('CM10-do skill', () => {
+  const d = path.join(fs.mkdtempSync(path.join(FX.TMP, 'cm10-')), 'plugins');
+  fs.cpSync(path.join(ROOT, 'plugins'), d, { recursive: true });
+  assert.deepEqual(kiemCm10({ plugins: d }).sai, [], 'đối chứng dương: bản sao nguyên vẹn phải xanh');
+  const f = path.join(d, 'feature-loop', 'skills', 'feature-loop', 'SKILL.md');
+  const s = fs.readFileSync(f, 'utf8');
+  assert.equal(s.split(KIM_H[0]).length - 1, 1, 'kim phải khớp đúng một lần');
+  fs.writeFileSync(f, s.replace(KIM_H[0], KIM_H[1]));
+  const sai = kiemCm10({ plugins: d }).sai;
+  assert.ok(sai.includes('CM10 skill còn câu khai'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
+  console.log('CM10-do skill: CM10 skill còn câu khai');
+});

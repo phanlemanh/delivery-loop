@@ -1,6 +1,8 @@
 # Hạt giống — bước chuẩn bị lượt chấm lấy mốc so từ nhánh chính CỤC BỘ đã cũ
 
-**Ngày:** 2026-10-17 · **Trạng thái:** hạt giống (SỔ, chưa là ô) · **Loại:** TRỪ (bớt phần vật soi nhầm và phút máy của làn tìm-lỗi).
+Trạng thái: đã đóng — luot-cham-chi-sinh-khi-vat-doi
+
+**Ngày:** 2026-10-17 · **Loại:** TRỪ (bớt phần vật soi nhầm và phút máy của làn tìm-lỗi).
 Gốc: `_acceptance/du-bao-dong-bang-theo-ma-moc/` — RM6b, lượt chấm 1 ngày 16/10 trên máy còn `main` cục bộ = `cf2fe012`.
 **Chân VC8 (cơ học, KHÔNG phải neo):** `_acceptance/o-chi-mo-khi-co-neo-ngoai/` trích lại tệp này.
 
