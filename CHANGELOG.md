@@ -50,11 +50,18 @@ mang sang — <lý do>`.
 - **Lỗi trong hợp đồng của lần bị chặn không rơi ở lần thử lại.** Mục đã qua bác bỏ được mang sang khi thử lại cùng lượt, có
   hay không có `--carry-anchor`: mức vừa/thấp giữ lượt ở `PENDING-JUDGMENT`, mức nặng cho `REJECT`. *Được:* làn tìm lỗi không
   thấy lại mục thì lượt không còn ra `PASS`. *Mất:* không. `--no-carry` vẫn bỏ mọi thứ mang sang, kể cả mục.
+- **Chấm lại cùng lượt vì cây đổi cũng giữ lỗi trong hợp đồng.** Lần chấm ra `REJECT` hay `PENDING-JUDGMENT` mà mang nhãn
+  «cây đổi trong lượt chấm» thì lần chấm lại cùng lượt mang mục của nó, như sau lần bị chặn. *Được:* lần chấm lại không còn
+  ra `PASS` vì làn tìm lỗi không thấy lại mục. *Mất:* không.
+- **Danh sách «Trong hợp đồng» không giấu lỗi mới khi bước phân loại trả thiếu.** Khối ấy của bản findings liệt mục mang sang
+  cùng mục mới đã gắn hợp đồng và đã qua bác bỏ, mỗi mục một lần; phán quyết giữ luật cũ (phân loại trả thiếu thì mục mới
+  không kéo phán quyết). *Được:* người ký thấy mọi lỗi đã tìm ra. *Mất:* không.
 - **Lệnh của eval đổi trong cấu hình thì eval chạy lại.** So lệnh `config:<khoá>` hôm nay với lệnh dòng sổ lượt gốc ghi; chỉ eval
-  `test`/`script`. *Được:* lệnh mới luôn được chạy. *Mất:* sổ đời cũ không ghi lệnh thì eval chạy lại một lần.
+  `test`/`script`. Khoá của eval đọc bằng bộ đọc eval chung, nên dòng «cmd:» trong thân một khối chữ mô tả không
+  thay lệnh của eval. *Được:* lệnh mới luôn được chạy. *Mất:* sổ đời cũ không ghi lệnh thì eval chạy lại một lần.
 - **Tệp chưa commit và tệp tên có dấu tính là tệp đổi.** *Được:* eval có `paths` khớp tệp sửa dở, tệp chưa theo dõi hay tệp
-  tên tiếng Việt không còn giữ màu xanh cũ. *Mất:* cây còn tệp dở khớp `paths` thì eval ấy chạy lại; hai tệp lượt chấm tự
-  ghi không tính.
+  tên tiếng Việt không còn giữ màu xanh cũ; tệp đổi tên rồi khai `git add -N` tính cả đường gốc. *Mất:* cây còn tệp dở
+  khớp `paths` thì eval ấy chạy lại; hai tệp lượt chấm tự ghi không tính.
 - **Kết quả không chắc không được mang.** Ở lần thử lại, eval nhiều lần chạy chỉ đạt một phần (vd 4/5) chạy lại; lần chấm có
   nhãn «cây đổi trong lượt chấm» không cho mang eval hay khoá bộ test nào. *Mất:* lần thử lại sau hai ca ấy chạy lâu hơn.
 - **Ai bị ảnh hưởng:** kho gặp một trong các ca trên. Kho khác cho tham số và kết quả lượt chấm như bản trước (ca XG-9 so hai
