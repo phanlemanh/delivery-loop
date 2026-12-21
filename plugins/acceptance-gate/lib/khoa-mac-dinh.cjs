@@ -12,7 +12,9 @@
 // (`feature_loop.do_san_tren_nen`) vẫn nhận; nạp muộn trong hàm vì evidence-core nạp sổ khoá, sổ khoá nạp tệp này.
 //
 //   node khoa-mac-dinh.cjs --doc <khoá> <đường config.yaml>   in giá trị đọc được (rỗng khi vắng), thoát 0;
-//                                                             tên cũ và tên mới khác giá trị → stderr, thoát 3
+//                                                             tên cũ và tên mới khác giá trị → stderr, thoát 3;
+//                                                             thiếu evidence-core.cjs cạnh tệp (bản chép CI chỉ có
+//                                                             một phần lib/) → stderr, thoát 4
 'use strict';
 const fs = require('fs');
 
@@ -40,6 +42,13 @@ if (require.main === module) {
   if (i < 0 || !a[i + 1]) {
     process.stderr.write('khoa-mac-dinh: dùng --doc <khoá> <đường config.yaml>\n');
     process.exit(2);
+  }
+  try { require('./evidence-core.cjs'); } catch (e) {
+    if (e && e.code === 'MODULE_NOT_FOUND' && /evidence-core\.cjs/.test(String(e.message))) {
+      process.stderr.write('khoa-mac-dinh: thiếu lib/evidence-core.cjs cạnh tệp này — không đọc được khoá\n');
+      process.exit(4);
+    }
+    throw e;
   }
   let text = null;
   try { text = a[i + 2] ? fs.readFileSync(a[i + 2], 'utf8') : null; } catch { text = null; } // tệp vắng = kho chưa khai khoá nào
