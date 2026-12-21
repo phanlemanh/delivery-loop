@@ -19,7 +19,7 @@ ca_cua() {
     CM6) CA=() ;;
     CM7) CA=() ;;
     CM8) CA=("CM8 kiem" "CM8-do kiem" "CM8 mac-dinh-mot-nguon" "CM8 bo-doc" "CM8 doc-thang" "CM8-do doc-thang" "CM8 tong") ;;
-    CM9) CA=() ;;
+    CM9) CA=("CM9 nang" "CM9 bat" "CM9-do bat" "CM9 tep-khac" "CM9 khoa-la" "CM9 tong") ;;
     CM10) CA=() ;;
     CM11) CA=("CM11 mac-dinh" "CM11 khai-cu" "CM11 sai-kieu" "CM11 kho-kit" "CM11 hai-nguon" "CM11-do hai-nguon" "CM11 tong") ;;
     CM-DOT) CA=() ;;

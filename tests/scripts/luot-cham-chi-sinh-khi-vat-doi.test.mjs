@@ -317,3 +317,109 @@ test('CM11 tong', () => {
   for (const k of ['vang', 'cu', 'haiNguon']) assert.ok(KQ.CM11[k], `ca CM11 chưa chạy đủ: thiếu ${k}`);
   console.log(`CM11 ${KQ.CM11.vang} | ${KQ.CM11.cu} | ${KQ.CM11.haiNguon}`);
 });
+
+// ── CM9 (AC-9): lệnh --nang của vòng nâng kit ──────────────────────────────────────────────────────────────────────
+const KHAI_BAO_LOP = ['feature_loop.suite_paths', 'feature_loop.suites_from_ci', 'feature_loop.model_carry_cmd'];
+const nangCli = (agDir, dir, them = []) => spawnSync(process.execPath, [path.join(agDir, 'scripts', 'so-khoa.cjs'), '--nang', '--root', dir, ...them], { encoding: 'utf8' });
+const cfgCua = (dir) => fs.readFileSync(path.join(dir, '_acceptance', 'config.yaml'), 'utf8');
+const dongNam = (out, khoa) => out.split('\n').filter((l) => l.startsWith(`${khoa} · `));
+// Đọc một lần --nang trên kho: trả sai (rỗng = xanh) và số đếm. Khoá chờ quyết = làn nguoi-quyet/chinh-sach của
+// config.yaml mà kho chưa khai, đếm từ SO_KHOA của chính bản đang đo.
+function xetNang(agDir, dir) {
+  const sk = napSo(agDir);
+  const r = nangCli(agDir, dir);
+  const sai = r.status === 0 ? [] : [`--nang thoát ${r.status}: ${r.stderr.trim()}`];
+  const cfg = cfgCua(dir);
+  const khai = (k) => CORE.resolveConfigKey(cfg, k) != null || CORE.resolveConfigList(cfg, k).length > 0;
+  const cho = sk.SO_KHOA.filter((d) => d.tep === 'config.yaml' && ['nguoi-quyet', 'chinh-sach'].includes(d.lan) && !khai(d.khoa));
+  let du = 0;
+  for (const d of cho) {
+    const ls = dongNam(r.stdout, d.khoa);
+    if (ls.length !== 1) { sai.push(`${d.khoa}: ${ls.length} dòng năm ô, cần 1`); continue; }
+    const o = ls[0].split(' · ');
+    if (o.length === 5 && o[4].startsWith('khuyến nghị: ') && o.slice(1).every((x) => x.trim())) du++;
+    else sai.push(`${d.khoa}: dòng không đủ năm ô «khoá · lợi · đánh đổi · cách đảo · khuyến nghị»: ${ls[0]}`);
+  }
+  for (const d of sk.SO_KHOA.filter((x) => !cho.includes(x))) if (dongNam(r.stdout, d.khoa).length) sai.push(`${d.khoa}: có dòng năm ô mà không chờ quyết`);
+  const mayBat = sk.SO_KHOA.filter((d) => d.lan === 'may-bat' && !khai(d.khoa));
+  const dongMd = r.stdout.split('\n').filter((l) => l.startsWith('đang bật mặc định:'));
+  for (const d of mayBat) {
+    const ls = dongMd.filter((l) => l.includes(` ${d.khoa} `));
+    if (ls.length !== 1 || !ls[0].includes('tắt:')) sai.push(`${d.khoa}: cần đúng một dòng «đang bật mặc định» kèm cách tắt, có ${ls.length}`);
+  }
+  if (dongMd.length !== mayBat.length) sai.push(`dòng «đang bật mặc định»: ${dongMd.length}, cần ${mayBat.length}`);
+  const nhac = KHAI_BAO_LOP.filter((k) => !khai(k));
+  const dongNhac = r.stdout.split('\n').filter((l) => l.startsWith('nhắc khai báo:'));
+  for (const k of nhac) if (dongNhac.filter((l) => l.includes(` ${k} `)).length !== 1) sai.push(`${k}: thiếu dòng nhắc khai báo`);
+  if (dongNhac.length !== nhac.length) sai.push(`dòng nhắc khai báo: ${dongNhac.length}, cần ${nhac.length}`);
+  return { sai, k: cho.length, du, m: dongMd.length, nhac: dongNhac.length, out: r.stdout };
+}
+
+test('CM9 nang', () => {
+  const kho = FX.dungKhoMau({ coOrigin: false });
+  const truoc = cfgCua(kho.dir);
+  const x = xetNang(AG, kho.dir);
+  assert.deepEqual(x.sai, []);
+  assert.equal(cfgCua(kho.dir), truoc, '--nang không --bat không được ghi');
+  assert.equal(x.nhac, 3);
+  KQ.CM9.nang = `CM9 nang ${x.k} dong ${x.du === x.k ? '5/5' : `${x.du}/${x.k}`} o · mac-dinh ${x.m} dong · khai-bao-lop ${x.nhac} dong`;
+});
+
+const HAI = ['gap_probe', 'feature_loop.repin_scope'];
+// --bat trên kho mẫu: đúng hai dòng thêm, 0 dòng xoá, giá trị = gia_tri_bat; --nang lần sau bớt đúng hai dòng.
+function xetBat(agDir) {
+  const sk = napSo(agDir);
+  const kho = FX.dungKhoMau({ coOrigin: false });
+  const k0 = xetNang(agDir, kho.dir).k;
+  const r = nangCli(agDir, kho.dir, ['--bat', HAI.join(','), '--write']);
+  const sai = r.status === 0 ? [] : [`--bat thoát ${r.status}: ${r.stderr.trim()}`];
+  const ns = kho.git('diff', '--numstat', '--', '_acceptance/config.yaml').split(/\s+/);
+  const [them, xoa] = [Number(ns[0]), Number(ns[1])];
+  if (them !== 2 || xoa !== 0) sai.push(`config.yaml: ${them} dòng thêm, ${xoa} dòng xoá — cần 2 thêm, 0 xoá`);
+  const cfg = cfgCua(kho.dir);
+  for (const k of HAI) {
+    const can = sk.dongCua(k).gia_tri_bat;
+    const co = CORE.resolveConfigKey(cfg, k);
+    if (can == null || co !== can) sai.push(`${k}: ghi ${co}, cần gia_tri_bat ${can}`);
+  }
+  const lai = xetNang(agDir, kho.dir);
+  for (const k of HAI) if (dongNam(lai.out, k).length) sai.push(`${k}: --nang lần sau còn dòng`);
+  return { sai, them, xoa, bot: k0 - lai.k };
+}
+test('CM9 bat', () => {
+  const x = xetBat(AG);
+  assert.deepEqual(x.sai, []);
+  KQ.CM9.bat = `bat 2 them ${x.xoa} xoa gia-tri-bat · nang-lai bot ${x.bot}`;
+});
+test('CM9-do bat', () => {
+  assert.deepEqual(xetBat(FX.banSaoAg()).sai, [], 'đối chứng dương: bản sao nguyên vẹn phải xanh');
+  const ban = FX.banSaoAg({ 'scripts/lenh-so-khoa.cjs': ["'--value', d.gia_tri_bat,", "'--value', 'true',"] });
+  const sai = xetBat(ban).sai;
+  assert.ok(sai.includes('gap_probe: ghi true, cần gia_tri_bat required'), `bản tiêm phải đỏ đúng khoá: ${sai.join(' | ')}`);
+  console.log('CM9-do bat: gap_probe: ghi true, cần gia_tri_bat required');
+});
+
+test('CM9 tep-khac', () => {
+  const kho = FX.dungKhoMau({ coOrigin: false });
+  const truoc = cfgCua(kho.dir);
+  const r = nangCli(AG, kho.dir, ['--bat', 'gop_tha_o_do_san', '--write']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(cfgCua(kho.dir), truoc, 'khoá của tệp khác không được ghi vào config.yaml');
+  assert.ok(r.stdout.split('\n').includes('gop_tha_o_do_san sống ở dieu-phoi.config.json — sửa tay ở tệp ấy'), r.stdout);
+  KQ.CM9.tepKhac = 'tep-khac khong-ghi';
+});
+
+test('CM9 khoa-la', () => {
+  const kho = FX.dungKhoMau({ coOrigin: false });
+  const truoc = cfgCua(kho.dir);
+  const r = nangCli(AG, kho.dir, ['--bat', 'khong_co', '--write']);
+  assert.equal(r.status, 2, r.stdout);
+  assert.match(r.stderr, /so-khoa: --bat khong_co: khoá không có trong sổ khoá/);
+  assert.equal(cfgCua(kho.dir), truoc);
+  KQ.CM9.khoaLa = `khoa-la thoat ${r.status}`;
+});
+
+test('CM9 tong', () => {
+  for (const k of ['nang', 'bat', 'tepKhac', 'khoaLa']) assert.ok(KQ.CM9[k], `ca CM9 chưa chạy đủ: thiếu ${k}`);
+  console.log(`${KQ.CM9.nang} · ${KQ.CM9.bat} · ${KQ.CM9.tepKhac} · ${KQ.CM9.khoaLa}`);
+});

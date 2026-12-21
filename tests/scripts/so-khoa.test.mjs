@@ -480,21 +480,21 @@ function xetBatSan(skJs) {
     a: khoBat(nen), b: khoBat(`${nen}  route_out_of_contract: false\n`),
     c: khoBat(`${nen}lo_trinh:\n  tep: docs/plan/lo-trinh.json\n`, roadmap), d: khoBat(`${nen}lo_trinh:\n  tep: docs/plan/lo-trinh.json\n`),
   };
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: làn may-bat nay bật mặc định — `--bat-san` là đường đọc cũ: không ghi byte nào
+  // (cả với --write, cả khi điều kiện lộ trình đạt), in đúng một dòng «bật mặc định» cho mỗi khoá may-bat.
+  const mayBat = sk.SO_KHOA.filter((x) => x.lan === 'may-bat' && x.tep === 'config.yaml').map((x) => `${x.khoa}: bật mặc định — không cần ghi`);
   for (const [ten, d] of Object.entries(ca)) {
     const truoc = docCfg(d);
     const thu = batSan(skJs, d, false);
     if (docCfg(d) !== truoc) sai.push(`${ten}: chạy thử đổi byte`);
-    if (!/feature_loop\.repin_parallel_suites · chưa kiểm được điều kiện/.test(thu.stdout)) sai.push(`${ten}: thiếu «chưa kiểm được điều kiện» cho repin_parallel_suites`);
     const w = batSan(skJs, d, true);
     const sau = docCfg(d);
-    if (ten === 'b' && (w.status !== 0 || sau !== truoc || !/route_out_of_contract · đã có — không đụng/.test(w.stdout))) sai.push('bat-san · ghi đè route_out_of_contract: false');
-    const r = require(path.join(AG, 'lib', 'evidence-core.cjs'));
-    if (ten !== 'b' && r.resolveConfigKey(sau, 'feature_loop.route_out_of_contract') !== 'true') sai.push(`${ten}: không thêm route_out_of_contract`);
-    const chan = r.resolveConfigKey(sau, 'lo_trinh.chan');
-    if (ten === 'c' && chan !== 'true') sai.push('c: không thêm lo_trinh.chan');
-    if (ten !== 'c' && chan != null) sai.push(`${ten}: thêm lo_trinh.chan khi điều kiện không đạt`);
-    const lan2 = batSan(skJs, d, true);
-    if (docCfg(d) !== sau || lan2.status !== 0) sai.push(`${ten}: chạy lần hai đổi byte`);
+    if (sau !== truoc) sai.push(ten === 'b' ? 'bat-san · ghi đè route_out_of_contract: false' : `${ten}: --bat-san --write đổi byte`);
+    for (const r of [thu, w]) {
+      if (r.status !== 0) sai.push(`${ten}: --bat-san thoát ${r.status}`);
+      const ls = r.stdout.split('\n').filter(Boolean);
+      if (JSON.stringify(ls) !== JSON.stringify(mayBat)) sai.push(`${ten}: đầu ra khác ${mayBat.length} dòng «bật mặc định»: ${ls.join(' | ')}`);
+    }
   }
   return { sai, ca };
 }
@@ -506,10 +506,15 @@ test('SK-07 vang-la-cu', () => {
 });
 test('SK-07-do ghi-de', () => {
   assert.deepEqual(xetBatSan(SK_JS).sai, [], 'đối chứng dương');
-  const d = banSao({ 'scripts/lenh-so-khoa.cjs': (s) => s.replace('if (giaTriKhoa(text, d.khoa) != null)', 'if (false)') });
+  // Mutant: --bat-san quay về ghi (đi đường --nang --bat của route_out_of_contract) — kho chưa khai phải đỏ vì đổi byte.
+  const KIM = 'ma = batSan(root);';
+  const d = banSao({ 'scripts/lenh-so-khoa.cjs': (s) => {
+    assert.equal(s.split(KIM).length, 2, `kim «${KIM}» phải khớp đúng một lần`);
+    return s.replace(KIM, "ma = nang(root, { bat: ['feature_loop.route_out_of_contract'], write: laCo(a, '--write') }).ma;");
+  } });
   const { sai } = xetBatSan(path.join(d, 'scripts', 'so-khoa.cjs'));
-  assert.ok(sai.includes('bat-san · ghi đè route_out_of_contract: false'), `mutant phải đỏ, nhận: ${sai.join(' | ')}`);
-  console.log('bat-san · ghi đè route_out_of_contract: false');
+  assert.ok(sai.includes('a: --bat-san --write đổi byte'), `mutant phải đỏ, nhận: ${sai.join(' | ')}`);
+  console.log('a: --bat-san --write đổi byte');
 });
 
 // ── SK-08 ────────────────────────────────────────────────────────────────────────────────────────────────────────

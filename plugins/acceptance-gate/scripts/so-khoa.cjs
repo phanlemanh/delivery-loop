@@ -10,8 +10,9 @@
 //
 // Tệp KHÔNG nạp evidence-core ở đầu (evidence-core nạp tệp này) — nạp lười trong hàm khi cần.
 //
-// Ba trường mỗi dòng (hồ sơ luot-cham-chi-sinh-khi-vat-doi, mảnh M5): `gia_tri_bat` — giá trị khoá mang khi kho không
-// khai (chỉ làn `may-bat` có; lấy từ MAC_DINH của lib/khoa-mac-dinh.cjs, nguồn duy nhất), `ton_tien` — bật khoá làm tốn
+// Ba trường mỗi dòng (hồ sơ luot-cham-chi-sinh-khi-vat-doi, mảnh M5): `gia_tri_bat` — giá trị khoá mang khi BẬT (làn
+// `may-bat`: giá trị khi kho không khai, lấy từ MAC_DINH của lib/khoa-mac-dinh.cjs, nguồn duy nhất; làn khác: giá trị
+// `--nang --bat` ghi; null = sổ không có giá trị bật, khai tay), `ton_tien` — bật khoá làm tốn
 // thêm token hay giờ máy, `kho_dao` — hệ quả khi bật khó đảo. Luật `--kiem`: `kho_dao` ⇒ làn `nguoi-quyet`; `may-bat` ⇒
 // có `gia_tri_bat` (bằng MAC_DINH) và không `kho_dao`. Làn `may-bat` nghĩa là BẬT MẶC ĐỊNH: kho không khai thì bật.
 'use strict';
@@ -48,7 +49,7 @@ const SO_KHOA_THO = [
     cach_dao: 'đổi giá trị thành warn hay off', so_do: null,
   },
   {
-    khoa: 'gap_probe', tep: 'config.yaml', ten_cu: [], lan: 'nguoi-quyet', ton_tien: true, dieu_kien: null, thuoc: 'lượt gọi người/vòng',
+    khoa: 'gap_probe', tep: 'config.yaml', ten_cu: [], lan: 'nguoi-quyet', gia_tri_bat: 'required', ton_tien: true, dieu_kien: null, thuoc: 'lượt gọi người/vòng',
     giai_thich: 'Luật phản biện context sạch ở lưới trước-gộp: required chặn, advisory chỉ ghi chú, off tắt (vắng = advisory).',
     loi_ich: 'hồ sơ T2/T3 không lên Cổng Phạm vi khi chưa được phản biện', danh_doi: 'required thêm một bước máy ở mỗi vòng',
     cach_dao: 'đổi giá trị hay xoá dòng (về advisory)', so_do: null,
@@ -142,7 +143,7 @@ const SO_KHOA_THO = [
     khuon: '#   review_skill: <đường tới SKILL.md quy trình soát của kho>   # có thì lượt chấm thiếu nó không qua',
   },
   {
-    khoa: 'feature_loop.repin_parallel_suites', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach',
+    khoa: 'feature_loop.repin_parallel_suites', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', gia_tri_bat: 'true',
     dieu_kien: 'các suite cho cùng mã thoát khi chạy song song — máy chưa kiểm được rẻ', thuoc: 'phút máy/lượt chấm',
     giai_thich: 'Làn ghim lại chạy các suite song song (eval vẫn tuần tự).',
     loi_ich: 'lượt ghim lại ngắn hơn khi kho có nhiều suite', danh_doi: 'suite giẫm chân nhau thì đỏ vì hạ tầng',
@@ -162,7 +163,7 @@ const SO_KHOA_THO = [
   kb('feature_loop.repin_budget_min', 'Trần phút của làn ghim lại (đặt dưới trần công cụ); vượt thì thoát 4.', { khuon: '#   repin_budget_min: 80     # trần phút của làn ghim lại' }),
   kb('feature_loop.repin_cost_cmd', 'Lệnh in một số tăng theo chi phí; dòng tổng kết của làn ghi phần chênh.', { khuon: '#   repin_cost_cmd: "<lệnh>"  # in một số tăng theo chi phí' }),
   {
-    khoa: 'feature_loop.repin_scope', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
+    khoa: 'feature_loop.repin_scope', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', gia_tri_bat: 'diff', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
     giai_thich: 'Phạm vi làn ghim lại: diff chỉ chạy lại eval có paths giao phần đổi từ pin cũ (suite chung luôn chạy), eval khác giữ kết quả đạt kèm vết; full (vắng) chạy mọi eval.',
     loi_ich: 'lượt ghim lại sau chữ ký ngắn hơn khi main dời mà không chạm vùng của eval', danh_doi: 'eval khai paths thiếu thì giữ kết quả mà vật nó đo đã đổi',
     cach_dao: 'xoá dòng (về full), hoặc chạy làn với --tron-bo', so_do: null,
@@ -193,7 +194,7 @@ const SO_KHOA_THO = [
     cach_dao: 'khai false', so_do: null,
   },
   {
-    khoa: 'feature_loop.route_out_of_contract', tep: 'config.yaml', ten_cu: ['feature_loop.ngoai_n_tu_dinh_tuyen'], lan: 'chinh-sach',
+    khoa: 'feature_loop.route_out_of_contract', tep: 'config.yaml', ten_cu: ['feature_loop.ngoai_n_tu_dinh_tuyen'], lan: 'chinh-sach', gia_tri_bat: 'true',
     dieu_kien: 'luôn', thuoc: 'lượt gọi người/vòng',
     giai_thich: 'Máy tự ghi định tuyến cho mục ngoài hợp đồng mà chính máy đề xuất ghi-giới-hạn hay chấp-nhận (hồ sơ T2 · PASS · 0 UNCERTAIN).',
     loi_ich: 'Cổng Bằng chứng bớt mục người phải chọn tay', danh_doi: 'một đề xuất sai của máy đi qua tới khi người đảo bằng lệnh ở khoá dao',
@@ -202,7 +203,7 @@ const SO_KHOA_THO = [
     khuon: '  route_out_of_contract: true  # máy bật sẵn: máy tự định tuyến mục ngoài hợp đồng nó đề xuất; xoá dòng là tắt',
   },
   {
-    khoa: 'feature_loop.merge_on_signoff', tep: 'config.yaml', ten_cu: ['feature_loop.gop_theo_loi_ky'], lan: 'nguoi-quyet',
+    khoa: 'feature_loop.merge_on_signoff', tep: 'config.yaml', ten_cu: ['feature_loop.gop_theo_loi_ky'], lan: 'nguoi-quyet', gia_tri_bat: 'true',
     kho_dao: true, dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
     giai_thich: 'Lời gộp trong câu ký: thẻ Cổng Bằng chứng in ô «gộp: khi CI xanh»; câu ký mang lời gộp thì máy gộp khi CI xanh.',
     loi_ich: 'bớt một lượt gọi người giữa ký và gộp', danh_doi: 'gộp diễn ra không có người bấm nút', cach_dao: 'xoá dòng khoá hay đổi thành false',
@@ -226,7 +227,7 @@ const SO_KHOA_THO = [
   // ── ổ cắm ────────────────────────────────────────────────────────────────────────────────────────────────────
   kb('lo_trinh.tep', 'Tệp ý định (lộ trình) của kho — một tệp hay danh sách; bật trang LO-TRINH.html.', { doi_ten_sau: 'roadmap.file' }),
   {
-    khoa: 'lo_trinh.chan', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach',
+    khoa: 'lo_trinh.chan', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', gia_tri_bat: 'true',
     dieu_kien: 'kho khai lo_trinh.tep và bật gói road-map ở .claude/settings.json', thuoc: 'lượt gọi người/vòng',
     giai_thich: 'Chặn hồ sơ mới ngoài lộ trình: lưới trước-gộp đòi mỗi hồ sơ mới có hàng ở tệp ý định.',
     loi_ich: 'mọi việc mở ra đều thuộc một hàng lộ trình', danh_doi: 'PR mở việc ngoài lộ trình bị chặn tới khi thêm hàng',
@@ -330,7 +331,7 @@ function kiemSo(so = SO_KHOA, macDinh = MAC_DINH) {
       if (d.kho_dao) sai.push(`${d.khoa}: làn may-bat mà kho_dao`);
       if (d.gia_tri_bat == null) sai.push(`${d.khoa}: làn may-bat mà không có gia_tri_bat`);
       else if (d.gia_tri_bat !== macDinh[d.khoa]) sai.push(`${d.khoa}: gia_tri_bat «${d.gia_tri_bat}» khác giá trị mặc định ở lib/khoa-mac-dinh.cjs «${macDinh[d.khoa]}»`);
-    } else if (d.gia_tri_bat != null) sai.push(`${d.khoa}: có gia_tri_bat mà không ở làn may-bat`);
+    }
   }
   for (const k of Object.keys(macDinh)) {
     const d = so.find((x) => x.khoa === k);

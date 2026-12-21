@@ -2179,17 +2179,24 @@ của hook). Sửa tay thì được — nhưng CI lint sẽ chặn tab/indent l
 
 **Sổ khoá — mọi khoá kit đọc, một nguồn** (hồ sơ so-khoa-mot-nguon). `plugins/acceptance-gate/scripts/so-khoa.cjs`
 giữ mỗi khoá một dòng: tên, tên cũ còn đọc được, làn (máy bật sẵn · chính sách rủi ro · người quyết · khai báo của kho),
-lợi · mất · cách đảo. Ba lệnh:
+lợi · mất · cách đảo, kèm giá trị khi bật, có tốn thêm giờ máy không, có khó đảo không. Ba lệnh:
 
 ```bash
 node <acceptance-gate>/scripts/so-khoa.cjs --kiem --root .          # chỉ đọc: khoá nào bật, lợi gì, mất gì, đảo sao
-node <acceptance-gate>/scripts/so-khoa.cjs --bat-san --root .       # chạy thử: khoá làn máy bật còn vắng mà đủ điều kiện
-node <acceptance-gate>/scripts/so-khoa.cjs --bat-san --root . --write   # ghi qua config-patch.mjs (PR nâng kit)
+node <acceptance-gate>/scripts/so-khoa.cjs --nang --root .          # vòng nâng kit: khoá chờ quyết, khoá đang bật mặc định, nhắc khai báo
+node <acceptance-gate>/scripts/so-khoa.cjs --nang --root . --bat gap_probe,feature_loop.repin_scope --write   # ghi giá trị bật qua config-patch.mjs
 ```
+
+`--nang` in mỗi khoá chờ quyết (làn người quyết hay chính sách, kho chưa khai) một dòng năm ô «khoá · lợi · đánh đổi ·
+cách đảo · khuyến nghị»; mỗi khoá làn máy bật kho chưa khai một dòng «đang bật mặc định» kèm cách tắt; mỗi khai báo của lớp
+lượt chấm còn thiếu một dòng nhắc. `--bat` kiểm mọi khoá trước khi ghi — khoá lạ, khoá khai báo hay khoá sổ chưa có giá
+trị bật thì thoát 2 và không ghi khoá nào; khoá sống ở tệp khác (`dieu-phoi.config.json`) chỉ in chỗ sửa tay.
+`--bat-san` cũ còn chạy nhưng không ghi gì (hồ sơ luot-cham-chi-sinh-khi-vat-doi).
 
 Tên cũ (`ngoai_n_tu_dinh_tuyen`, `gop_theo_loi_ky`, `do_san_tren_nen`; `tu_merge` của tệp điều khiển đợt) vẫn đọc được
 — lệnh kiểm in một cờ vàng mỗi tên, không chặn gì. Viết cả tên cũ lẫn tên mới mà khác giá trị là đỏ, gọi tên cả hai. Khoá
-vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hình kho, xoá dòng là tắt. Bảng dưới rút từ sổ bằng
+làn máy bật **bật mặc định**: kho không khai thì bật, giá trị lấy từ `lib/khoa-mac-dinh.cjs`; tắt bằng khai giá trị tắt
+tường minh. Khoá các làn khác vắng là hành vi cũ. Bảng dưới rút từ sổ bằng
 `so-khoa.cjs --bang` — không sửa tay (ca SK-06 giữ hai bên khớp từng byte):
 
 <!-- <<<GUIDE-SO-KHOA -->
