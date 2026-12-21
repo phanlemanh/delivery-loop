@@ -175,8 +175,8 @@ task dưới chờ duyệt lại phạm vi; duyệt phạm vi là duyệt luôn 
 - Produces: tham số `giaiLenh` của `plan()`; vắng thì hành vi như trước từng byte. Chỉ xét eval có `cmd` mở đầu `config:`; so với `cmd` của dòng lượt GỐC, không phải của dòng mang.
 - Chữ lý do: `lệnh đổi so với lượt gốc r<n>: «<cũ>» → «<mới>»` · `dòng lượt gốc r<n> không ghi lệnh`.
 
-- [ ] **Step 1:** viết XG-10 năm hàng theo E10. **Step 2:** đỏ ở (a)(b)(c)(e). **Step 3: Commit ca.**
-- [ ] **Step 4:** sửa như Interfaces. **Step 5:** XG-10, XG-3, XG-4, XG-9 và `tests/workflows/carry-plan.test.mjs` xanh; phá thử: bỏ phép so → (a)(b)(c) đỏ; so cả tệp cấu hình thay vì lệnh → (d) đỏ. **Step 6: Commit vật.**
+- [x] **Step 1:** viết XG-10 năm hàng theo E10. **Step 2:** đỏ ở (a)(b)(c)(e). **Step 3: Commit ca.**
+- [x] **Step 4:** sửa như Interfaces. **Step 5:** XG-10, XG-3, XG-4, XG-9 và `tests/workflows/carry-plan.test.mjs` xanh; phá thử: bỏ phép so → (a)(b)(c) đỏ; so cả tệp cấu hình thay vì lệnh → (d) đỏ. **Step 6: Commit vật.**
 
 ### Task 9: Mục nặng trong hợp đồng không rơi ở lần thử lại (AC-11 · E11)
 
@@ -185,7 +185,7 @@ task dưới chờ duyệt lại phạm vi; duyệt phạm vi là duyệt luôn 
 - Modify: `plugins/feature-loop/workflows/acceptance-verify.js` (`triageHighInContract` cộng mục nặng của `carriedTrongMoi`, kể cả khi bước phân loại của lần này hỏng)
 - Test: XG-11
 
-- [ ] **Step 1:** viết XG-11 bốn hàng theo E11. **Step 2:** đỏ ở (a)(b). **Step 3: Commit ca.**
-- [ ] **Step 4:** sửa. **Step 5:** XG-11, XG-6, `tests/scripts/htkd.test.mjs`, ca của `muc-trong-hop-dong-chan-pass` xanh; phá thử: bỏ vế bộ chấm → (a) không còn `REJECT`; bỏ điều kiện «đã qua bác bỏ» → (c) đỏ. **Step 6: Commit vật**, kèm dòng `CHANGELOG.md`.
+- [x] **Step 1:** viết XG-11 bốn hàng theo E11. **Step 2:** đỏ ở (a)(b). **Step 3: Commit ca.**
+- [x] **Step 4:** sửa. **Step 5:** XG-11, XG-6, `tests/scripts/htkd.test.mjs`, ca của `muc-trong-hop-dong-chan-pass` xanh; phá thử: bỏ vế bộ chấm → (a) không còn `REJECT`; bỏ điều kiện «đã qua bác bỏ» → (c) đỏ. **Step 6: Commit vật**, kèm dòng `CHANGELOG.md`.
 
 Rồi chạy trọn bộ ca XG, bốn mảnh bộ test của kho, đẩy, chấm lượt 3 (lượt cuối) và trình lại Cổng Bằng chứng.
