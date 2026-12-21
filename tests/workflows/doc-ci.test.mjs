@@ -86,6 +86,9 @@ function cauHinh({ ci = null } = {}) {
     '    - executors.test.a',
     '    - executors.test.b',
     '    - executors.test.c',
+    // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: suites_after_evals vắng nay = bật — kho mẫu khai tắt tường minh để args so
+    // được từng byte với gốc vòng.
+    '  suites_after_evals: false',
     ...(ci === null ? [] : ci.length ? ['  suites_from_ci:', ...ci.map(k => `    - "${k}"`)] : ['  suites_from_ci: []']),
     '',
   ].join('\n');

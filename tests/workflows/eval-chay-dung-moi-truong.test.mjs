@@ -62,7 +62,9 @@ const evalYaml = ({ id, executor = 'test', cmd, them = '' }) => `  - id: ${id}\n
 // evals = [evalYaml] · tracked = {tệp: nội dung} commit vào nhánh việc · files = {tệp: nội dung} để ngoài git (gitignore).
 function kho({ fl = '', top = '', execs = {}, evals, tracked = {}, files = {} }) {
   const d = tam('em-kho-');
-  W(d, '_acceptance/config.yaml', `schema_version: 1\n${top}executors:\n  test:\n    suite: "node -e 0"\n${Object.entries(execs).map(([k, v]) => `    ${k}: ${v}\n`).join('')}feature_loop:\n  suite_keys:\n    - executors.test.suite\n${fl}`);
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: suites_after_evals vắng nay = bật — kho mẫu khai tắt tường minh để args so
+  // được từng byte với gốc vòng.
+  W(d, '_acceptance/config.yaml', `schema_version: 1\n${top}executors:\n  test:\n    suite: "node -e 0"\n${Object.entries(execs).map(([k, v]) => `    ${k}: ${v}\n`).join('')}feature_loop:\n  suite_keys:\n    - executors.test.suite\n  suites_after_evals: false\n${fl}`);
   W(d, '_acceptance/demo/contract.md', '---\nschema_version: 1\nslug: demo\nrisk_tier: T2\nstatus: implemented\n---\n');
   W(d, '_acceptance/demo/evals.yaml', `schema_version: 1\nfeature_slug: demo\nevals:\n${evals.join('')}`);
   W(d, '.gitignore', '.env\n.env.local\n.acceptance-runs/\n.tmp-khoa/\n');
