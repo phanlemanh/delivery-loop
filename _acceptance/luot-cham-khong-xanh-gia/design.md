@@ -218,3 +218,24 @@ Dự báo năm dòng số của phần còn lại: 1 (làm-xong → gộp) = · 
 lượt chấm) = · 4 (token) = , tăng nhẹ ở lần thử lại có eval không chắc · 5 (phút máy) = , cùng lý do. Kho không gặp các tình
 huống trên không đổi gì (AC-9). Điều kiện tin cậy: đường phán quyết đổi thành phần ở AC-6 và AC-11, kèm răng cả chiều đỏ lẫn
 chiều im.
+
+## Mở lại 22/12 — trả lại sau lượt chấm 3
+
+Lượt chấm 3 ra `PENDING-JUDGMENT` với hai mục trong hợp đồng và mười một mục ngoài. Chủ kho trả lại bốn mục; cả bốn đã
+tái hiện bằng ca đỏ trên cây của vòng, commit trước vật (`c07a90b9b`):
+
+| Mục | Tình huống | Cây lượt 3 · `main` | Cách sửa (một chỗ) |
+|---|---|---|---|
+| AC-10 | Thân khối chữ của eval có dòng bắt đầu bằng «cmd:» | lệnh đổi mà vẫn mang · cũng mang | `carry-plan.mjs` lấy `cmd`, `executor` từ bộ đọc eval chung, không từ dòng quét |
+| AC-4 | `mv` rồi `git add -N`: git báo đổi tên ở cột cây làm việc | đường gốc không được tính · cũng mang | `docTepBanGit` xét chữ đổi tên ở cả hai cột |
+| AC-12 (Ngoài-4) | Thử lại có mục mang sang, phân loại trả thiếu, thêm mục mới gắn hợp đồng | mục mới mất khỏi bản findings · mục mang sang mất | khối «Trong hợp đồng» dựng từ mục mang sang cộng mục tươi đã gắn hợp đồng, tách khỏi tập kéo phán quyết |
+| AC-13 (Ngoài-1) | Lần chấm REJECT/PENDING có nhãn cây đổi, chấm lại cùng lượt | mục rơi, ra `PASS` · như nhau | `carry-plan.mjs` coi lần nguồn cùng lượt có nhãn cây đổi là lần thử lại |
+
+Lối đã cân cho AC-12: **cho mục mới kéo phán quyết khi bước phân loại trả thiếu** — bác, vì luật «phân loại hỏng thì không
+tin nhãn của nó» là của kit, đổi nó nằm ngoài lời trả lại; vòng chỉ sửa chỗ mục biến khỏi mắt người ký. Lối đã cân cho
+AC-13: **mang mục từ mọi lần chấm có nhãn cây đổi, kể cả lượt trước** — bác, vì lượt sửa sau `REJECT` đã có luật riêng.
+
+Dự báo năm dòng số không đổi so với mục trên, trừ dòng 2: thêm một lượt gọi người trong thiết kế (duyệt lại phạm vi), tổng
+vòng này vượt trần T3 = 4 — ghi vào hồ sơ mốc như lượt ngoài mục tiêu do chủ kho chọn. Lượt chấm 4 vượt trần ba lượt.
+Điều kiện tin cậy: đường phán quyết đổi thành phần ở AC-13 (thêm một nguồn mang sang), kèm răng đỏ (bản trước vòng ra
+`PASS`) và im (lần chấm không nhãn: lượt kế không mang).

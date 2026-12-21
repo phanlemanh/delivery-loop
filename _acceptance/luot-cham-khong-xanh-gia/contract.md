@@ -5,10 +5,10 @@ slug: luot-cham-khong-xanh-gia
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, docs]
-status: verified
+status: draft
 design_doc: _acceptance/luot-cham-khong-xanh-gia/design.md
-approved_by: Mạnh
-approved_at: 2026-12-21
+approved_by:
+approved_at:
 ---
 
 # Acceptance Contract: luot-cham-khong-xanh-gia
@@ -69,6 +69,17 @@ https://github.com/phanlemanh/delivery-loop/issues/138
   với AC và mức nặng của nó, và phán quyết là `REJECT` (máy sửa rồi chấm lượt kế, không gọi người), không phải `PASS`.
   Mục nặng chưa qua bác bỏ thì không được mang và không kéo phán quyết; lượt sửa sau `REJECT` không mang mục nặng của
   lượt trước, như trước vòng.
+- **AC-12:** Given lần thử lại cùng lượt sau lần bị chặn vì hạ tầng, có mục trong hợp đồng mang sang từ lần ấy, và bước
+  phân loại của lần thử lại trả thiếu một mục, When làn tìm lỗi của lần thử lại thấy thêm một mục mới mà bước phân loại
+  đã gắn vào một AC và đã qua bác bỏ, Then khối «Trong hợp đồng» của bản findings liệt cả mục mang sang lẫn mục mới, mỗi
+  mục đúng một lần, kèm AC và mức của nó; mục bị bỏ sót không vào khối ấy; phán quyết giữ luật hiện có (bước phân loại
+  trả thiếu thì mục mới không kéo phán quyết, mục mang sang vẫn kéo). Bước phân loại trả đủ thì mục mới kéo phán quyết
+  như trước vòng. Trên bản trước vòng mục mang sang rơi khỏi khối; trên bản của lượt chấm 3, mục mới rơi.
+- **AC-13:** Given lần chấm không bị chặn — ra `REJECT` vì một mục trong hợp đồng mức nặng, hay `PENDING-JUDGMENT` vì
+  một mục mức vừa — và mang nhãn «cây đổi trong lượt chấm», When chấm lại cùng lượt mà làn tìm lỗi không thấy lại mục
+  ấy, Then mục có mặt ở lần chấm lại với AC và mức của nó, sổ có dòng `finding` mang `inContract: true` và lượt gốc, mục
+  không bị phân loại hay bác bỏ lại, và phán quyết như lần trước, không phải `PASS`. Lần chấm không có nhãn thì lượt kế
+  không mang mục trong hợp đồng, như trước vòng. Trên bản trước vòng mục rơi và lần chấm lại ra `PASS`.
 
 ## Coverage
 
@@ -78,11 +89,14 @@ nguyên số cũ để dòng sổ và phát hiện của hai lượt chấm trư
 - Trục «điều làm màu xanh cũ hết đúng»: tệp đổi mà phép so không thấy | lệnh đổi trong cấu hình | kết quả không ổn định |
   lần chấm có cây đổi [thước CE: các phép kiểm của `plan()` trong `carry-plan.mjs`] — AC-4, AC-10, AC-3. Tệp đổi đã
   commit và định nghĩa đổi: `main` đã lo.
-- Trục mức của mục trong hợp đồng: nặng | vừa | thấp [thước CE: ba mức của bộ chấm] — AC-11, AC-6.
+- Trục mức của mục trong hợp đồng: nặng | vừa | thấp [thước CE: ba mức của bộ chấm] — AC-11, AC-6, AC-13.
+- Trục lần nguồn của mục mang sang: bị chặn vì hạ tầng | có nhãn cây đổi mà không bị chặn [thước CE: hai nhánh «cùng
+  round» của khối `THU-LAI-CUNG-ROUND`] — AC-6, AC-11, AC-13. Trục bước phân loại của lần thử lại: trả đủ | trả thiếu
+  [thước CE: cờ `triageFailed` của bộ chấm] — AC-11, AC-12.
 - Trục lượt: lượt 1 thử lại | lượt ≥ 2 thử lại | lượt sửa sau REJECT | thử lại vì cây đổi [thước CE: bốn nhánh của khối
   `THU-LAI-CUNG-ROUND` trong `s4-args.mjs`] — AC-3, AC-6, AC-9, AC-10, AC-11.
 - Trục chiều đo: đỏ (bản trước vòng tái hiện lỗi) | im (kho không dính sự cố ra như cũ) [thước CE: luật «răng cả hai
-  chiều» của `CLAUDE.md`] — đỏ ở AC-3, 4, 6, 10, 11; im ở AC-9 và các vế «vẫn được mang», «như trước vòng».
+  chiều» của `CLAUDE.md`] — đỏ ở AC-3, 4, 6, 10, 11, 12, 13; im ở AC-9 và các vế «vẫn được mang», «như trước vòng».
 
 ## Out of scope
 
@@ -96,6 +110,12 @@ nguyên số cũ để dòng sổ và phát hiện của hai lượt chấm trư
 
 ## Notes
 
+- **Mở lại 22/12/2026 sau lượt chấm 3.** Chủ kho trả lại ở Cổng Bằng chứng: «Trả lại: sửa AC-10, AC-4, Ngoài-4,
+  Ngoài-1». AC-10 và AC-4 giữ nguyên chữ: lượt 3 tìm thêm hai lỗ nằm trong chính hai tiêu chí ấy (dòng «cmd:» trong thân
+  khối chữ của eval; đổi tên rồi `git add -N`). Ngoài-4 thành AC-12, Ngoài-1 thành AC-13. Bốn lỗi đã tái hiện bằng ca đỏ
+  commit trước vật (`c07a90b9b`). Lượt chấm kế là lượt 4, vượt trần ba lượt — giá chủ kho đã thấy khi chọn trả lại
+  (lượt 3 tốn khoảng 8,4 phút máy).
+
 - **Hỏi-1 (sổ S1) — vế «cây đổi trong lượt chấm» của AC-3 làm luôn ở vòng này, hay để ở hạt giống?** Ngày 21/12, ở Cổng Bằng chứng
   của hồ sơ `va-loi-luot-cham-issue-156`, chủ kho đã chọn ghi nó thành hạt giống
   (`docs/plans/2026-12-21-hat-giong-carry-bo-lan-cham-cay-doi.md`), mở khi có một lượt thật hoặc khi chủ kho gọi tên.
@@ -103,7 +123,7 @@ nguyên số cũ để dòng sổ và phát hiện của hai lượt chấm trư
   vế (b), lỗ ấy còn trên `main` tới khi có ca thật.
 - Hai câu hỏi của bản trước (gọi tên tệp lạ, sao `node_modules` ở mọi kho) hết hiệu lực: `main` đã có cách làm riêng.
 - AC-6, AC-10, AC-11 giữ nguyên chữ đã duyệt 21/12. AC-3, AC-4, AC-9 viết lại trên nền `main` mới.
-- Hai lượt chấm đã dùng đo bản cũ của vòng. Lượt kế là lượt 3, lượt cuối, chấm trên cây đã gộp `main`.
+- Hai lượt chấm đầu đo bản cũ của vòng; lượt 3 chấm trên cây đã gộp `main` và ra `PENDING-JUDGMENT`.
 - Phản biện context sạch (`gap-probe.md`) chạy trên bản đầu; không chạy lại cho bản rút gọn, vì mọi tiêu chí còn lại đều
   là lỗi đã tái hiện được bằng mã thật trên `main` tại `b51865e5a`.
 - **Giới hạn đã khai, mỗi dòng một ngưỡng:**

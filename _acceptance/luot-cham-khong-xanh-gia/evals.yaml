@@ -5,7 +5,7 @@ feature_slug: luot-cham-khong-xanh-gia
 # với tác tử đóng hộp. Bản «trước vòng» = main tại b51865e5a (đã có hồ sơ va-loi-luot-cham-issue-156), lấy bằng git
 # archive trọn thư mục kit: ca chiều đỏ chứng trên bản ấy rằng fixture tái hiện lỗi, ca chiều im so bằng nhau với bản ấy.
 # Mỗi khẳng định âm tính có đối chứng dương cùng fixture và ghim thông điệp. rang/chay.sh ghim dòng TAP
-# «ok … - XG-<n> »; tên không khớp ca nào là ĐỎ. E1, E2, E5, E7, E8 đã rút cùng AC của chúng (21/12).
+# «ok … - XG-<n> »; tên không khớp ca nào là ĐỎ. E1, E2, E5, E7, E8 đã rút cùng AC của chúng (21/12); E12, E13 thêm 22/12.
 evals:
   - id: E3
     criterion: AC-3
@@ -30,6 +30,9 @@ evals:
       khớp paths của E3 đổi và đã commit, mốc nằm ở commit ấy → E3 không được mang, lý do nêu đúng tên tệp có dấu;
       (d) chiều im: tệp chưa commit ngoài mọi paths → E1, E3 được mang; (e) chiều im: run-log.jsonl và evidence-report.md
       của hồ sơ chưa commit → E1, E3 được mang. Trên bản trước vòng (a)(b)(c) mang E3 (chiều đỏ). Ca in «5/5 hàng».
+      Ca thứ ba (lượt chấm 3 tìm ra): src/c.js đổi tên bằng mv rồi git add -N — git báo đổi tên ở cột cây làm việc →
+      E3 không được mang, lý do nêu src/c.js; đối chứng cùng kho: mv chưa khai gì → E3 không được mang; bản trước
+      vòng mang E3.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -74,6 +77,9 @@ evals:
       stderr có dòng «E3 không mang sang» nêu lệnh cũ và lệnh mới, lượt chấm gọi «echo 9». (d) chiều im: cấu hình đổi ở
       khoá khác → E3 được mang ở cả ba đường, không lời gọi «echo 3»; (e) dòng sổ lượt gốc bỏ khoá cmd → E3 chạy lại,
       lý do có tên. Trên bản trước vòng hàng (c) mang E3 và lượt ra PASS không gọi «echo 9» (chiều đỏ). Ca in «5/5 hàng».
+      Ca «dòng cmd: trong thân khối chữ» (lượt chấm 3 tìm ra): thân khối expected của E3 có một dòng bắt đầu bằng
+      «cmd:» → sau khi k3 đổi, E3 không được mang, lý do nêu «echo 3» → «echo 9»; đối chứng: thân khối không có dòng ấy
+      → cùng kết quả; bản trước vòng mang E3.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-11
@@ -88,4 +94,30 @@ evals:
       mục không được mang, verdict PASS; (d) chiều im: lượt 1 REJECT vì mục nặng trong hợp đồng, sửa, lượt 2 thường →
       carriedFindings không có mục inContract true, bằng bản trước vòng. Trên bản trước vòng hàng (a) ra PASS (chiều
       đỏ). Ca in «4/4 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-12
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-12
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-12 …»: lần bị chặn có một mục vừa trong hợp đồng; thử lại với --carry-anchor, làn tìm lỗi
+      thấy một mục mới. Đối chứng dương: bước phân loại trả đủ → khối «Trong hợp đồng» có cả hai mục, verdict REJECT.
+      Hai hàng viết trước, bước phân loại trả thiếu một mục khác: mục mới (a) mức nặng, (b) mức vừa → khối có cả hai
+      mục, mỗi mục đúng một lần, mục mới in đúng mức và AC; mục bị bỏ sót không vào khối; triageFailed true; verdict
+      PENDING-JUDGMENT; rejectFindings chỉ có mục mang sang; sổ có dòng finding của mục mới. Trên bản trước vòng mục mang
+      sang không có trong khối (chiều đỏ). Ca in «2/2 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-13
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-13
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-13 …»: hai hàng viết trước, lần chấm lượt 1 không bị chặn: (a) REJECT vì mục nặng trong
+      hợp đồng, (b) PENDING-JUDGMENT vì mục vừa. Đối chứng mỗi hàng: không nhãn cây đổi → s4-args cho lượt 2 và không
+      mang mục trong hợp đồng. Có dòng cay-doi → chấm lại lượt 1, làn tìm lỗi im → verdict như lần trước, khối «Trong
+      hợp đồng» có đúng một mục với mức và AC của nó, sổ có đúng một dòng finding mang inContract true và
+      carried_from_round 1, không lời gọi phân loại hay bác bỏ nào cho mục. Trên bản trước vòng lần chấm lại ra PASS
+      (chiều đỏ). Ca in «2/2 hàng».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

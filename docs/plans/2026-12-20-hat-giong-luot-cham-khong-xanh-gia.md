@@ -58,6 +58,8 @@ và issue 138 mục 5). Các ý dưới gặp trong lúc làm, nằm ngoài sáu
 
 ## 8. Mục nặng mới tìm bị che ở lần thử lại khi bước phân loại trả thiếu — LỖI DO VÒNG NÀY GÂY RA
 
+- **Đã vào hợp đồng 22/12/2026 (AC-12)** — chủ kho trả lại ở Cổng Bằng chứng sau lượt chấm 3. Mục này đóng khi hồ sơ được ký.
+
 - **Thấy gì:** ba điều cùng lúc — lần thử lại có mục mang sang trong hợp đồng, làn tìm lỗi thấy thêm một mục nặng trong hợp đồng, và
   bước phân loại trả thiếu một mục khác. Khối «Trong hợp đồng» của `review-findings.md` khi ấy chỉ còn mục mang sang; mục
   nặng mới chỉ nằm ở `run-log.jsonl`. Lượt vẫn chờ người quyết, không ra `PASS`. Bản `b51865e5a` in mục mới nhưng rơi mục
@@ -67,6 +69,8 @@ và issue 138 mục 5). Các ý dưới gặp trong lúc làm, nằm ngoài sáu
 - **Ngưỡng mở:** trước mốc phát hành kế tiếp, hoặc khi chủ kho gọi tên.
 
 ## 9. Lần chấm không bị chặn mà cây đổi giữa chừng: chấm lại cùng lượt vẫn rơi mục trong hợp đồng
+
+- **Đã vào hợp đồng 22/12/2026 (AC-13)** — chủ kho trả lại ở Cổng Bằng chứng sau lượt chấm 3. Mục này đóng khi hồ sơ được ký.
 
 - **Thấy gì:** lượt ra `REJECT` hay `PENDING-JUDGMENT` vì một mục trong hợp đồng và có nhãn cây đổi. Chấm lại cùng lượt không mang mục;
   làn tìm lỗi không thấy lại thì ra `PASS`. Có từ trước vòng (`b51865e5a` cũng vậy). Chú thích ở `carry-plan.mjs` ngay trên biến
