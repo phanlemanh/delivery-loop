@@ -126,6 +126,9 @@ function chuanArgs(text, pluginsDir) {
   for (const g of [...new Set([realpathSync(pluginsDir), pluginsDir])]) t = t.split(g).join('<PLUGINS>');
   const o = JSON.parse(t);
   for (const k of TRUONG_GIO) delete o[k];
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (AC-3): nhãn nguồn nhánh chính đổi theo thiết kế (`fallback` → `cuc-bo`, không
+  // bên đọc nào dùng nó); tên nhánh vẫn so từng byte.
+  if (o.mainBranchInfo) delete o.mainBranchInfo.source;
   return JSON.stringify(o, null, 2);
 }
 const khoaLech = (a, b) => {
