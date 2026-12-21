@@ -1199,13 +1199,28 @@ const BL_KHOI = (i, cmd) => {
     : ''
   return `KQ=; ${kiemTep}CON=$((HAN - $(date +%s))); if [ -n "$KQ" ]; then echo "${DAU_BL} ${i} $KQ"; elif [ "$CON" -le 0 ]; then echo "${DAU_BL} ${i} het-tran-tong"; else L="$D/${i}.log"; : > "$L.qua-tran"; HL=$TRAN_LENH; [ "$CON" -lt "$HL" ] && HL=$CON; ( ${CD_GUARD('"$WT"')} && ${ENV_TRONG}${cmd}\n) > "$L" 2>&1 < /dev/null & P=$!; ( sleep "$HL"; echo 1 > "$L.qua-tran"; dung "$P" ) > /dev/null 2>&1 < /dev/null & G=$!; wait "$P"; rc=$?; P=; kill "$G" $(pgrep -P "$G") 2>/dev/null; wait "$G" 2>/dev/null; if [ -s "$L.qua-tran" ]; then echo "${DAU_BL} ${i} qua-tran $HL"; else echo "${DAU_BL} ${i} xong $rc"; fi; fi`
 }
+// PHỤ THUỘC (hồ sơ va-loi-luot-cham-issue-156, L1a). Bản trước nối mọi `node_modules` của cây đang kiểm vào worktree
+// đối chứng bằng `ln -s` và nuốt lỗi của `ln`: trình đóng gói không theo liên kết ra ngoài gốc (Turbopack, một kho tiêu
+// thụ 20/12) dừng ngay, lệnh đỏ, và bộ đọc gọi đó là «eval phân biệt». Nay mỗi `node_modules` thử theo thứ tự:
+// (1) `cp -R --reflink=always` — GNU: chép-khi-ghi hoặc lỗi ngay; BSD: cờ lạ, lỗi ngay; (2) CHỈ khi `uname -s` là
+// Darwin và nguồn cùng ổ đĩa với worktree (`stat -f %d`): `cp -cR` — trên GNU `-c` là cờ khác (sao thường 2,7 GB
+// mỗi lượt), nên ngoài Darwin không bao giờ gọi; (3) `ln -s` như trước. Bước sao có trần RIÊNG cho cả lượt
+// (BL_TRAN_SAO_GIAY), tính TRONG trần tổng — thời gian tường tối đa của làn không đổi; mỗi lần `cp` chạy nền có canh
+// trần theo đúng khuôn của BL_KHOI. Sao hỏng hay quá trần thì bản dở đổi tên sang `.agk-mt-hong.<k>` trong chính
+// worktree (không `rm` — xem trên; bước dọn sẵn có xoá cả worktree), để đường `node_modules` trống cho liên kết.
+// Mỗi thư mục in MỘT dòng dấu `__BL_MT <sao|lien-ket|vang> <đường>` — `vang` khi cả sao lẫn nối đều hỏng. Bên đọc:
+// docBaseline. Số đo 21/12 (APFS): 61 223 tệp · 1,0 GB → 11 giây; 155 142 tệp · 2,7 GB → 32 giây, không thêm đĩa.
+const BL_TRAN_SAO_GIAY = 60
+const BL_SAO_MT = `sao_mt() { CON=$((MT_HAN - $(date +%s))); [ "$CON" -gt 0 ] || return 1; if [ "$1" = clone ]; then ( cp -cR "$R/$2" "$WT/$2" ) > /dev/null 2>&1 < /dev/null & P=$!; else ( cp -R --reflink=always "$R/$2" "$WT/$2" ) > /dev/null 2>&1 < /dev/null & P=$!; fi; ( sleep "$CON"; dung "$P" ) > /dev/null 2>&1 < /dev/null & G=$!; wait "$P"; rc=$?; P=; kill "$G" $(pgrep -P "$G") 2>/dev/null; wait "$G" 2>/dev/null; G=; if [ "$rc" -ne 0 ] && { [ -e "$WT/$2" ] || [ -L "$WT/$2" ]; }; then k=$((k + 1)); mv "$WT/$2" "$WT/.agk-mt-hong.$k" > /dev/null 2>&1; fi; return "$rc"; }`
+const BL_PHU_THUOC = `MT_HAN=$(( $(date +%s) + TRAN_SAO )); [ "$MT_HAN" -gt "$HAN" ] && MT_HAN=$HAN; k=0; DV=; [ "$(uname -s 2>/dev/null)" = Darwin ] && DV=$(stat -f %d "$WT" 2>/dev/null); for m in $(cd "$R" && find . -maxdepth 3 -path ./.git -prune -o -type d -name node_modules -prune -print 2>/dev/null); do m=\${m#./}; [ -e "$WT/$m" ] && continue; [ -d "$(dirname "$WT/$m")" ] || continue; if sao_mt reflink "$m" || { [ -n "$DV" ] && [ "$(stat -f %d "$R/$m" 2>/dev/null)" = "$DV" ] && sao_mt clone "$m"; }; then echo "${DAU_BL}_MT sao $m"; elif [ ! -e "$WT/$m" ] && [ ! -L "$WT/$m" ] && ln -s "$R/$m" "$WT/$m" 2>/dev/null; then echo "${DAU_BL}_MT lien-ket $m"; else echo "${DAU_BL}_MT vang $m"; fi; done`
 const LENH_BASELINE = (cmds) => [
-  `R=${sq(args.repoRoot)}; B=${sq(args.diffBase)}; D=${sq(BL_DIR)}; TRAN_LENH=${BL_TRAN_LENH_GIAY}; TRAN_TONG=${BL_TRAN_TONG_GIAY}; ${DUNG_CAY}`,
+  `R=${sq(args.repoRoot)}; B=${sq(args.diffBase)}; D=${sq(BL_DIR)}; TRAN_LENH=${BL_TRAN_LENH_GIAY}; TRAN_TONG=${BL_TRAN_TONG_GIAY}; TRAN_SAO=${BL_TRAN_SAO_GIAY}; ${DUNG_CAY}`,
   `HAN=$(( $(date +%s) + TRAN_TONG )); mkdir -p "$D"; [ -f "$R/.acceptance-runs/.gitignore" ] || printf '*\\n' > "$R/.acceptance-runs/.gitignore"; echo "${DAU_BL}_BAT_DAU ${cmds.length}"`,
   `for e in $(git -C "$R" worktree list --porcelain | awk '/^worktree /{if (w != "") print w "|" p; w = ""; p = ""; x = substr($0, 10); if (x ~ /\\/agk-baseline[^\\/]*$/) w = x} /^locked agk-baseline pid /{p = $4} END{if (w != "") print w "|" p}'); do w=\${e%|*}; P0=\${e##*|}; if [ -n "$P0" ] && kill -0 "$P0" 2>/dev/null; then :; else git -C "$R" worktree remove --force --force "$w" > /dev/null 2>&1; echo "${DAU_BL}_DON $w"; fi; done; git -C "$R" worktree prune > /dev/null 2>&1`,
   `P=; G=; WT=$(mktemp -d "\${TMPDIR:-/tmp}/agk-baseline.XXXXXX")`,
   `don() { if [ -n "$P" ]; then dung "$P"; fi; if [ -n "$G" ]; then kill "$G" 2>/dev/null; fi; if [ -n "$WT" ]; then git -C "$R" worktree remove --force --force "$WT" > /dev/null 2>&1; git -C "$R" worktree prune > /dev/null 2>&1; WT=; fi; }; trap don EXIT; trap 'don; exit 129' HUP; trap 'don; exit 130' INT; trap 'don; exit 143' TERM`,
-  `if git -C "$R" worktree add --detach --lock --reason "agk-baseline pid $$" "$WT" "$B" > "$D/worktree.log" 2>&1; then for m in $(cd "$R" && find . -maxdepth 3 -path ./.git -prune -o -type d -name node_modules -prune -print 2>/dev/null); do m=\${m#./}; [ -e "$WT/$m" ] || { [ -d "$(dirname "$WT/$m")" ] && ln -s "$R/$m" "$WT/$m"; }; done; for e in .env .env.local; do [ -e "$R/$e" ] && [ ! -e "$WT/$e" ] && ln -s "$R/$e" "$WT/$e"; done`,
+  BL_SAO_MT,
+  `if git -C "$R" worktree add --detach --lock --reason "agk-baseline pid $$" "$WT" "$B" > "$D/worktree.log" 2>&1; then ${BL_PHU_THUOC}; for e in .env .env.local; do [ -e "$R/$e" ] && [ ! -e "$WT/$e" ] && ln -s "$R/$e" "$WT/$e"; done`,
   ...cmds.map((c, k) => BL_KHOI(k + 1, c)),
   `else echo "${DAU_BL}_HA_TANG worktree-add"; fi; don; echo "${DAU_BL}_XONG"`,
 ].join('\n')
@@ -1252,7 +1267,8 @@ const LENH_GHI_BASELINE = (cmds) => {
     `C=$(cksum < ${sq(BL_TEP)} 2>&1 | tr -s ' \\t' ' '); if [ "$C" = ${sq(blCksum(kb + '\n'))} ]; then echo "${DAU_BL}_GHI dung $C"; else mv -f ${sq(BL_TEP)} ${sq(BL_TEP + '.sai')} 2>/dev/null; echo "${DAU_BL}_GHI sai $C"; fi`,
   ].join('\n')
 }
-// Bộ đọc dấu — MỘT nguồn với bên viết (DAU_BL). Trả { du, batDau, haTang, ghiSai, ghiDung, theoCmd: Map(cmd → kết quả) }.
+// Bộ đọc dấu — MỘT nguồn với bên viết (DAU_BL). Trả { du, batDau, haTang, ghiSai, ghiDung, theoCmd: Map(cmd → kết quả), mt,
+// mtDong } — hai khoá cuối là dấu phụ thuộc `__BL_MT` (xem dưới).
 // `du` = có `__BL_XONG` và không `__BL_HA_TANG`; lệnh vắng dòng dấu → cannotRun có tên. `ghiSai`/`ghiDung` = chữ sau
 // `__BL_GHI sai`/`__BL_GHI dung` (dấu kiểm tệp vừa ghi), `null` khi không có dòng ấy — bên dùng so `ghiDung` với số kit
 // tính và mặc định KHÔNG tin: tác tử bỏ hay viết lại dòng so dấu kiểm thì không có dòng đúng số (gap-probe F1).
@@ -1279,7 +1295,21 @@ function docBaseline(dauRa, cmds) {
     else if (kq === 'het-tran-tong') theoCmd.set(cmd, { cmd, cannotRun: true, tran: true, reason: `het tran tong ${BL_TRAN_TONG_GIAY} giay cua lane baseline truoc khi toi lenh nay — khong chay` })
     else if (kq === 'bo-qua') theoCmd.set(cmd, { cmd, cannotRun: true, boQua: true, reason: `bo qua baseline: tep ${du3} co o cay dang kiem nhung chua co o merge-base ${args.diffBase} — eval moi, chay tren code cu khong phan biet gi` })
   }
-  return { du, batDau, haTang, ghiSai, ghiDung, theoCmd }
+  // Dấu phụ thuộc (L1b): `mt` = dấu XẤU NHẤT của cả lượt — bộ đọc không đoán lệnh nào dùng thư mục nào; `null` khi
+  // không có dòng `__BL_MT` nào (kịch bản bản trước, hoặc kho không có node_modules) → đọc như trước vòng.
+  const mtDong = []
+  const reMt = new RegExp(`^${DAU_BL}_MT (sao|lien-ket|vang) (.+)$`, 'gm')
+  while ((m = reMt.exec(s))) mtDong.push({ dau: m[1], duong: m[2].trim() })
+  const mt = mtDong.reduce((x, d) => (x === null || BL_MT_HANG.indexOf(d.dau) > BL_MT_HANG.indexOf(x)) ? d.dau : x, null)
+  return { du, batDau, haTang, ghiSai, ghiDung, theoCmd, mt, mtDong }
+}
+// Thứ tự xấu dần của dấu phụ thuộc, và lý do «không so được» khi lệnh thoát khác kỳ vọng trên phụ thuộc không phải
+// bản sao (Hỏi-1, lối A — chủ kho chọn ở Cổng Phạm vi): kit không khai «eval phân biệt» trên môi trường nó biết là
+// khác cây thật. Phụ thuộc là bản sao thì đỏ vẫn là đỏ; xanh luôn là xanh.
+const BL_MT_HANG = ['sao', 'lien-ket', 'vang']
+const BL_MT_KHONG_SO = {
+  'lien-ket': 'lệnh đỏ trên code cũ khi phụ thuộc của lượt đối chứng nối liên kết — không so được',
+  vang: 'lệnh đỏ trên code cũ khi phụ thuộc của lượt đối chứng không dựng được — không so được',
 }
 // BASELINE-LENH>>>
 
@@ -2161,10 +2191,13 @@ const baselineRaw = await baselineP
 let baselineHaTang = ''
 let baselineChuaChay = false
 let baselineKetQua = []
+// Dấu phụ thuộc xấu nhất của lượt đối chứng (docBaseline) — null ở đầu ra đời cũ hay đường đọc results[].
+let baselineMt = null
 if (baselineCmds.length > 0) {
   if (!baselineRaw || typeof baselineRaw !== 'object') baselineHaTang = 'tac tu baseline chet hoac bi dung — khong co ket qua'
   else if (typeof baselineRaw.dauRa === 'string') {
     const doc = docBaseline(baselineRaw.dauRa, baselineCmds)
+    baselineMt = doc.mt
     const ckBaseline = blCksum(LENH_BASELINE(baselineCmds) + '\n')
     if (baselineRaw.killedByTool === true) baselineHaTang = 'lenh baseline bi cong cu dung giua chung'
     else if (doc.ghiSai !== null) baselineChuaChay = true, baselineHaTang = `tac tu chep kich ban doi chung sai (dau kiem tep vua ghi: «${doc.ghiSai.slice(0, 120)}», kit tinh ${ckBaseline}) — tep da doi ten .sai, kich ban khong chay`
@@ -2209,14 +2242,25 @@ const baselineByCmd = new Map(baselineKetQua
 //       nonDiscriminating. currentExit thieu (khong truyen) -> chi con duong
 //       (1), khong tu suy dien hetHan.
 // Lệnh baseline KHÔNG đo được + lý do — lên báo cáo (section Analyst), không im lặng thành «n-a».
-const baselineKhongDo = runBaseline
-  ? [...baselineByCmd.values()].filter(b => b.cannotRun).map(b => ({ cmd: b.cmd, ly_do: b.reason || 'khong chay duoc tren baseline' }))
-  : []
-const baselineStatus = (cmd, currentExit) => {
+const baselineDoc = (cmd, currentExit) => {
   const b = baselineByCmd.get(cmd)
   if (!b || b.cannotRun) return 'n-a'
   const bothHetHan = typeof currentExit === 'number' && isHetHan(b.baselineExit, cmd) && isHetHan(currentExit, cmd)
   return (b.baselineExit === expCmd(cmd) || bothHetHan) ? 'green' : 'red'
+}
+// L1b (hồ sơ va-loi-luot-cham-issue-156): lệnh mà phép đọc trên ra `red` trong khi phụ thuộc của lượt đối chứng nối
+// liên kết hay không dựng được → `n-a` «không so được», có tên ở «Baseline khong do» và ở dòng sổ chạy dưới. Mã thoát
+// HEAD lấy từ CÙNG kết quả máy mà báo cáo dùng (machineForReportB), nên danh sách và cột của báo cáo nói một chuyện.
+const lyDoMt = BL_MT_KHONG_SO[baselineMt] || ''
+const baselineKhongSo = runBaseline && lyDoMt
+  ? [...baselineByCmd.values()].filter(b => !b.cannotRun && baselineDoc(b.cmd, (machine.find(m => m.cmd === b.cmd) || {}).exitCode) === 'red').map(b => ({ cmd: b.cmd, ly_do: lyDoMt }))
+  : []
+const baselineKhongDo = runBaseline
+  ? [...baselineByCmd.values()].filter(b => b.cannotRun).map(b => ({ cmd: b.cmd, ly_do: b.reason || 'khong chay duoc tren baseline' })).concat(baselineKhongSo)
+  : []
+const baselineStatus = (cmd, currentExit) => {
+  const kq = baselineDoc(cmd, currentExit)
+  return kq === 'red' && lyDoMt ? 'n-a' : kq
 }
 // Eval không-phân-biệt: lệnh-CÓ-eval pass trên CẢ HEAD lẫn baseline (green-on-both) → chứng minh harness, không phải feature
 // P2: round không đo baseline → Analyst carry nguyên từ round có baseline gần nhất (carriedAnalyst).
@@ -2322,6 +2366,11 @@ if (typeof args.evalsHash === 'string' && args.evalsHash && (!runBaseline || bas
 if (baselineHaTang && runBaseline) runLogLines.push(JSON.stringify({
   ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, kind: 'baseline-khong-do',
   ly_do: baselineHaTang, chua_chay: baselineChuaChay, so_lenh: baselineCmds.length,
+}))
+// L1b: làn chạy trọn nhưng có lệnh «không so được» vì phụ thuộc → CÙNG dòng máy-đọc cho thẻ Cổng 2, so_lenh = số lệnh ấy.
+else if (runBaseline && baselineKhongSo.length) runLogLines.push(JSON.stringify({
+  ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, kind: 'baseline-khong-do',
+  ly_do: lyDoMt, chua_chay: false, so_lenh: baselineKhongSo.length,
 }))
 
 // ---- verdict routing (kit rules) ----
