@@ -1,10 +1,36 @@
-# Review findings: luat-mau-luot-cham-cua-day (round 2)
-
 ## Trong hợp đồng
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
+
+- **Điều 2 và điều 3 của khối LUAT-LUOT-CHAM trái với lối máy tự định tuyến mục ngoài hợp đồng (khối DINH-TUYEN-MAY)**
+  Người dùng thấy gì: Ở những kho bật lối máy tự định tuyến, bản luật đợt có thể làm giám sát tưởng mục ngoài hợp đồng vẫn phải chờ chủ kho định tuyến. Khi đó có thể phát sinh một lượt gọi người thừa dù máy đã định tuyến xong.
+  Căn cứ: Chỉ ảnh hưởng một phần kho bật lối tự định tuyến, hậu quả là chờ thừa chứ không mất dữ liệu, và chủ kho gỡ được bằng một lời dặn; ghi thành giới hạn đã biết là đủ cho đến khi có kho vấp thật.
+  file: `plugins/dispatch/scripts/mau/LUAT.md`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Lệnh đếm nhận một --root không tồn tại mà không báo, in toàn số 0 và thoát 0**
+  Người dùng thấy gì: Nếu người chạy lệnh đếm gõ sai đường dẫn kho, họ nhận kết quả toàn số 0 như một kho trống và có thể đọc nhầm thành chưa đủ mẫu.
+  Căn cứ: Hậu quả nhẹ và tự gỡ được bằng cách chạy lại đúng đường dẫn; lệnh chỉ là bộ đọc ngưỡng cho phiên cắt mốc, nên ghi giới hạn là đủ.
+  file: `_acceptance/luat-mau-luot-cham-cua-day/rang/dem-luot-sau-dat.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Với --tu, một hồ sơ mà mọi dòng round-tally đều sai khuôn bị bỏ im lặng: thoát 0 và dong_hong=0**
+  Người dùng thấy gì: Khi đếm theo ngày, một hồ sơ mà toàn bộ dòng ghi lượt chấm đều hỏng sẽ không được báo, lệnh vẫn báo sạch. Người đọc số có thể tưởng không có dòng hỏng nào.
+  Căn cứ: Chỉ xảy ra với hồ sơ hỏng hoàn toàn cộng với lọc theo ngày, và chạy lại không lọc ngày sẽ lộ ra; sửa không cấp bách nên ghi giới hạn đã biết.
+  file: `_acceptance/luat-mau-luot-cham-cua-day/rang/dem-luot-sau-dat.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Đo CHỈ DẪN thay vì ĐẦU RA — AC-4 rút câu định tuyến thứ ba bằng regex trên mã nguồn gate-card.js, không từ thẻ dựng ra**
+  Người dùng thấy gì: Bộ đo có thể vẫn xanh dù thẻ Cổng Bằng chứng một ngày nào đó không còn dạy câu nâng phạm vi sửa ngay. Khi đó bản luật có thể dặn người một câu thẻ không còn nói.
+  Căn cứ: Giới hạn đã được khai công khai, khả năng xảy ra thấp vì dòng thẻ ít đổi, và hậu quả chỉ là lời dặn lệch nhẹ; sửa sâu hơn tốn nhiều so với hậu quả.
+  file: `tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs`
+  severity: low
+  Đề xuất: known-limits
 
 - **Lệnh đếm không kiểm --root: đường dẫn không tồn tại vẫn in mọi số 0 và thoát 0 (r1)**
   Người dùng thấy gì: Nếu người chạy lệnh đếm gõ sai đường dẫn kho, lệnh vẫn báo toàn số 0 như thể kho không có lượt vi phạm nào, và không báo lỗi. Người đọc số có thể tin nhầm là mọi thứ đều ổn.

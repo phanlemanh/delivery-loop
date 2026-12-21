@@ -5,7 +5,7 @@ slug: luat-mau-luot-cham-cua-day
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: machine-cleared
 design_doc: _acceptance/luat-mau-luot-cham-cua-day/design.md
 approved_by: Phan Le Manh
 approved_at: 2026-12-21T03:18:28Z
@@ -118,3 +118,14 @@ và design doc, không phải bài toán liệt kê cho đủ.
   chấm) · phút máy/lượt chấm = (chạy thử nằm ngoài lượt; phút máy ngoài lượt ↑ một lần chạy mỗi lệnh eval máy). Điều
   kiện tin cậy: đường phán quyết không đổi thành phần — vòng không chạm lượt chấm.
 - Đường đảo: hoàn commit sửa khuôn và sách vòng; đợt đã mở bằng khuôn mới thì giám sát xoá mục khỏi bản luật của đợt.
+- Ngoài-1 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Ở những kho bật lối máy tự định tuyến, bản luật đợt có thể làm giám sát tưởng mục ngoài hợp đồng vẫn phải chờ chủ kho định tuyến. Khi đó có thể phát sinh một lượt gọi người thừa dù máy đã định tuyến xong. — `plugins/dispatch/scripts/mau/LUAT.md`
+- Ngoài-2 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu người chạy lệnh đếm gõ sai đường dẫn kho, họ nhận kết quả toàn số 0 như một kho trống và có thể đọc nhầm thành chưa đủ mẫu. — `_acceptance/luat-mau-luot-cham-cua-day/rang/dem-luot-sau-dat.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Khi đếm theo ngày, một hồ sơ mà toàn bộ dòng ghi lượt chấm đều hỏng sẽ không được báo, lệnh vẫn báo sạch. Người đọc số có thể tưởng không có dòng hỏng nào. — `_acceptance/luat-mau-luot-cham-cua-day/rang/dem-luot-sau-dat.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Bộ đo có thể vẫn xanh dù thẻ Cổng Bằng chứng một ngày nào đó không còn dạy câu nâng phạm vi sửa ngay. Khi đó bản luật có thể dặn người một câu thẻ không còn nói. — `tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu người chạy lệnh đếm gõ sai đường dẫn kho, lệnh vẫn báo toàn số 0 như thể kho không có lượt vi phạm nào, và không báo lỗi. Người đọc số có thể tin nhầm là mọi thứ đều ổn. — `_acceptance/luat-mau-luot-cham-cua-day/rang/dem-luot-sau-dat.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu sau này kit thêm một loại kiểm tra chạy bằng máy, số liệu của lệnh đếm sẽ lặng lẽ tính theo danh sách cũ và đọc lệch. Hiện chưa có sai lệch nào xảy ra. — `_acceptance/luat-mau-luot-cham-cua-day/rang/dem-luot-sau-dat.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Ở kho bật tự định tuyến, con số «lượt chạy sau một lượt đã đạt» có thể thấp hơn thực tế vì dòng máy ghi cũng bị tính là đã có người xem. Người đọc số có thể thấy ít vi phạm hơn thật. — `_acceptance/luat-mau-luot-cham-cua-day/rang/dem-luot-sau-dat.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Gõ nhầm đường dẫn kho thì lệnh vẫn báo toàn số 0 như thể kho sạch, không cảnh báo. Người đọc có thể hiểu nhầm là không có vi phạm nào. — `_acceptance/luat-mau-luot-cham-cua-day/rang/dem-luot-sau-dat.mjs`
+- Ngoài-9 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Một số dòng sổ viết hoa khác kiểu bị bỏ sót nên số lượt vi phạm có thể cao hơn thực tế vài đơn vị. Có thể làm một kho chạm ngưỡng sớm hơn đáng lẽ. — `_acceptance/luat-mau-luot-cham-cua-day/rang/dem-luot-sau-dat.mjs`
+- Ngoài-10 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu sau này ai đó làm hỏng phần đếm lượt 1 có eval máy đỏ thì bộ kiểm không báo, và con số ngưỡng đọc ở mốc phát hành có thể sai mà không ai biết. — `tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs`
+- Ngoài-11 (máy định tuyến 2026-12-21, đề xuất S4 known-limits): Nếu thẻ ngừng in dòng dạy người trả lời «nâng phạm vi sửa ngay» thì bộ kiểm vẫn báo xanh. Người ký có thể không còn thấy lời dạy đó trên thẻ. — `tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs`
