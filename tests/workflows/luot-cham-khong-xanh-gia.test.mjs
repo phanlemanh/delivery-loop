@@ -459,3 +459,83 @@ test('XG-5 bộ test chung mang sang theo lần chấm và commit dòng gốc', 
   assert.equal(hang, 3);
   console.log(`${hang}/3 hàng`);
 });
+
+// ═════ Mục trong hợp đồng của lần bị chặn (AC-6) ═══════════════════════════════════════════════════════════════
+const MUC = (severity = 'medium') => ({ file: 'src/a.js', line: 1, title: 'sai lam tron so tien', severity, detail: 'lam tron sai', source: 'bugs' });
+const timLoi = f => ({
+  review: c => (c.label.includes('bugs') ? [f] : []),
+  refute: () => ({ refuted: false, reason: 'that' }),
+  triage: c => ({ triaged: [{ id: ([...String(c.prompt).matchAll(/\b(t\d+)\b/g)][0] || [])[1] || 't1', title: f.title, file: f.file, inContract: true, acRef: 'AC-1', rationale: 'r', proposal: '', plain: '', can_cu: '' }], contractUnreadable: false }),
+});
+const khoiTrong = txt => { const ds = String(txt || '').split('\n'); const a = ds.findIndex(l => /^## Trong hợp đồng/.test(l)); if (a < 0) return ''; let b = a + 1; while (b < ds.length && !/^## /.test(ds[b])) b += 1; return ds.slice(a + 1, b).join('\n'); };
+const dongFinding = res => res.runLog.map(l => JSON.parse(l)).filter(o => o.kind === 'finding');
+const goiPhanLoai = calls => calls.filter(c => c.label.startsWith('triage') || c.label.startsWith('refute:'));
+const theG2 = d => {
+  const r = spawnSync(process.execPath, [path.join(AG('moi'), 'scripts', 'gate-card.js'), '--root', d, '--slug', SLUG, '--gate', '2', '--extract'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, `gate-card --extract: ${r.stderr.slice(-300)}`);
+  return JSON.parse(r.stdout);
+};
+function hoSoDaChamXong(d, res) {
+  writeFileSync(path.join(WS(d), 'review-findings.md'), res.findings);
+  const c = path.join(WS(d), 'contract.md');
+  writeFileSync(c, readFileSync(c, 'utf8').replace(/^status: .*$/m, 'status: verified'));
+  commitAll(d, 'ho so');
+}
+test('XG-6 mục trong hợp đồng mức vừa/thấp của lần bị chặn không rơi ở lần thử lại', async () => {
+  let hang = 0;
+  const kiemThuLai = (r, f, nhan) => {
+    assert.equal(r.res.verdict, 'PENDING-JUDGMENT', `${nhan} verdict`);
+    const k = khoiTrong(r.res.findings);
+    assert.equal(k.split(f.title).length - 1, 1, `${nhan} khối «Trong hợp đồng» phải có đúng một mục — ${k}`);
+    assert.ok(k.includes('AC-1'), `${nhan} mục thiếu AC`);
+    const ds = dongFinding(r.res).filter(o => o.title === f.title);
+    assert.equal(ds.length, 1, `${nhan} số dòng finding của mục`);
+    assert.equal(ds[0].inContract, true); assert.equal(ds[0].acRef, 'AC-1'); assert.equal(ds[0].carried_from_round, 1);
+    assert.equal(goiPhanLoai(r.calls).filter(c => String(c.prompt).includes(f.title)).length, 0, `${nhan} không phân loại hay bác bỏ lại mục`);
+  };
+  // (a) lần bị chặn có mục vừa trong hợp đồng; thử lại, làn tìm lỗi im
+  const fa = MUC();
+  const da = kho();
+  const a1 = await lan('moi', da, [], { 2: 'chet' }, timLoi(fa));
+  assert.equal(a1.res.verdict, 'BLOCKED');
+  const a2 = await lan('moi', da);
+  kiemThuLai(a2, fa, '(a)');
+  assert.equal(goiPhanLoai(a2.calls).length, 0, '(a) không lời gọi phân loại hay bác bỏ nào');
+  hang += 1;
+  // (b) làn tìm lỗi trả lại đúng mục ấy
+  const db = kho();
+  await lan('moi', db, [], { 2: 'chet' }, timLoi(fa));
+  kiemThuLai(await lan('moi', db, [], {}, timLoi(fa)), fa, '(b)');
+  hang += 1;
+  // (c) mục mức thấp
+  const fc = MUC('low');
+  const dc = kho();
+  await lan('moi', dc, [], { 2: 'chet' }, timLoi(fc));
+  kiemThuLai(await lan('moi', dc), fc, '(c)');
+  hang += 1;
+  // (d) lượt 1 REJECT kèm mục vừa trong hợp đồng; lượt 2 thường không mang mục trong hợp đồng — như bản trước vòng
+  const dd = kho();
+  const d1 = await lan('moi', dd, [], { 1: 'do' }, timLoi(fa));
+  assert.equal(d1.res.verdict, 'REJECT');
+  W(dd, 'src/a.js', '// a v2\n'); commitAll(dd, 'sua a');
+  const sm = s4Args('moi', dd, ['--carry-anchor', d1.sha]), sg = s4Args('goc', dd, ['--carry-anchor', d1.sha]);
+  assert.ok(!(sm.args.carriedFindings || []).some(c => c.inContract === true), '(d) lượt thường không mang mục trong hợp đồng');
+  assert.equal(JSON.stringify(sm.args.carriedFindings), JSON.stringify(sg.args.carriedFindings), '(d) bằng bản trước vòng');
+  hang += 1;
+  // (e) thẻ Cổng Bằng chứng đọc hồ sơ của hàng (a); đối chứng dương: hồ sơ không mục nào
+  hoSoDaChamXong(da, a2.res);
+  const ta = theG2(da).trong_hop_dong_vua || [];
+  assert.equal(ta.length, 1, `(e) khối mục trong hợp đồng — ${JSON.stringify(ta)}`);
+  assert.equal(ta[0].title, fa.title); assert.equal(ta[0].ac, 'AC-1');
+  const de = kho();
+  const e1 = await lan('moi', de);
+  hoSoDaChamXong(de, e1.res);
+  assert.equal((theG2(de).trong_hop_dong_vua || []).length, 0, '(e) đối chứng: hồ sơ không mục thì khối rỗng');
+  hang += 1;
+  // Chiều đỏ: bản trước vòng ra PASS ở hàng (a)
+  const ga = kho();
+  await lan('goc', ga, [], { 2: 'chet' }, timLoi(fa));
+  assert.equal((await lan('goc', ga)).res.verdict, 'PASS', 'bản trước vòng (a): mục rơi, lượt ra PASS');
+  assert.equal(hang, 5);
+  console.log(`${hang}/5 hàng`);
+});
