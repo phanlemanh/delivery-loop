@@ -575,6 +575,47 @@ test('XG-5 bộ test chung mang sang theo lần chấm và commit dòng gốc', 
   console.log(`${hang}/3 hàng`);
 });
 
+test('XG-5 bộ test chung ở lần thử lại của lượt sau, và tệp của khoá đổi sau lần bị chặn', async () => {
+  let hang = 0;
+  // (d) lượt 2 sau một lần sửa chạm tệp của khoá: bộ test chạy thật và xanh, rồi lượt bị chặn; thử lại không chạy lại nó
+  const dd = kho({ suitePaths: 'src/s.js' });
+  const d1 = await lan('moi', dd, [], { 1: 'do' });
+  W(dd, 'src/a.js', '// a v2\n'); W(dd, 'src/s.js', '// s v2\n'); commitAll(dd, 'sua a s');
+  const d2 = await lan('moi', dd, ['--carry-anchor', d1.sha], { 1: 'chet' });
+  assert.equal(d2.res.verdict, 'BLOCKED');
+  assert.ok(d2.calls.some(c => c.label === 'machine:echo suite'), '(d) lần bị chặn phải chạy thật bộ test');
+  const sd = s4Args('moi', dd, ['--carry-anchor', d1.sha]);
+  assert.equal(sd.args.round, 2);
+  assert.deepEqual(mangSuite(sd.args), ['executors.test.ks'], `(d) carriedSuites — ${sd.stderr}`);
+  assert.equal(sd.args.carriedSuites[0].runId, ridSuite(dd));
+  hang += 1;
+  // (e) tệp của khoá, hay cấu hình, đổi SAU lần bị chặn: khoá chạy lại — lượt 1 và lượt 2, đã commit và chưa commit
+  const doi = [
+    ['tệp đổi đã commit', d => { W(d, 'src/s.js', '// s v3\n'); commitAll(d, 'sua s'); }, r => LY_DO_DOI('src/s.js', r)],
+    ['tệp đổi chưa commit', d => W(d, 'src/s.js', '// s v3\n'), () => 'cây có thay đổi chưa commit: src/s.js'],
+    ['cấu hình đổi', d => { const f = path.join(d, '_acceptance/config.yaml'); writeFileSync(f, readFileSync(f, 'utf8') + '# ghi chu\n'); commitAll(d, 'sua config'); }, r => `_acceptance/config.yaml đổi kể từ lượt gốc r${r}`],
+  ];
+  for (const [nhan, sua, lyDo] of doi) for (const luot of [1, 2]) {
+    const d = kho({ suitePaths: 'src/s.js' });
+    let co = [];
+    if (luot === 2) {
+      const l1 = await lan('moi', d, [], { 1: 'do' });
+      W(d, 'src/a.js', '// a v2\n'); W(d, 'src/s.js', '// s v2\n'); commitAll(d, 'sua a s');
+      co = ['--carry-anchor', l1.sha];
+    }
+    await lan('moi', d, co, luot === 1 ? { 2: 'chet' } : { 1: 'chet' });
+    assert.deepEqual(mangSuite(s4Args('moi', d, co).args), ['executors.test.ks'], `(e) ${nhan}, lượt ${luot}: đối chứng dương trước khi đổi`);
+    sua(d);
+    const s = s4Args('moi', d, co);
+    assert.equal(s.args.round, luot);
+    assert.equal(mangSuite(s.args).length, 0, `(e) ${nhan}, lượt ${luot} — ${s.stderr}`);
+    assert.ok(s.stderr.includes(`executors.test.ks không mang sang — ${lyDo(luot)}`), `(e) ${nhan}, lượt ${luot}: lý do — ${s.stderr}`);
+  }
+  hang += 1;
+  assert.equal(hang, 2);
+  console.log(`${hang}/2 hàng bổ sung`);
+});
+
 // ═════ Mục trong hợp đồng của lần bị chặn (AC-6) ═══════════════════════════════════════════════════════════════
 const MUC = (severity = 'medium') => ({ file: 'src/a.js', line: 1, title: 'sai lam tron so tien', severity, detail: 'lam tron sai', source: 'bugs' });
 const MUC_NGOAI = { file: 'src/z.js', line: 3, title: 'thieu ghi chu o tep z', severity: 'medium', detail: 'thieu ghi chu', source: 'bugs' };
