@@ -125,6 +125,21 @@ export function khoS4({ buoc = [], config = CONFIG_S4 } = {}) {
   return { root, g, base, sha };
 }
 export const ghiSo = (root, text) => ghi(root, '_acceptance/mau/run-log.jsonl', text);
+// Kho ba commit trên nhánh vòng: S (sha gốc của lần chấm, đổi src/d.js) → A (neo, đổi `doiA`) → HEAD (đổi src/c.js).
+// `doiA` mặc định src/a.js — tệp trong `paths` của E1; đổi nó thành tệp khác cho đối chứng dương.
+export function khoBaBuoc({ doiA = { 'src/a.js': 'a2\n' }, config } = {}) {
+  const kho = khoS4({ config, buoc: [{ 'src/d.js': 'd2\n' }, doiA, { 'src/c.js': 'c2\n' }] });
+  const [S, A, H] = kho.sha;
+  const diff = (tu, den = 'HEAD') => kho.g('diff', '--name-only', tu, den).split('\n').filter(Boolean);
+  return { ...kho, S, A, H, diff };
+}
+// Sổ một lần chấm lượt 1 (REJECT) ở sha `sha`: E1, E2 xanh (+ dòng SUITE- cho từng lệnh trong `suites`).
+export const soLuot1 = (sha, { suites = [], ts = T0 } = {}) => so([
+  dongEval({ ts, sha, round: 1, id: 'E1', cmd: 'echo e1' }),
+  dongEval({ ts, sha, round: 1, id: 'E2', cmd: 'echo e2' }),
+  ...suites.map(c => dongEval({ ts, sha, round: 1, id: `SUITE-${c.replace(/\W+/g, '-')}`, cmd: c })),
+  dongTally({ ts, sha, round: 1, verdict: 'REJECT' }),
+]);
 // Chạy s4-args (bản của `goc`, mặc định cây đang kiểm) — args ghi NGOÀI kho để không thành tệp chưa commit của cây.
 export function chayS4(root, them = [], goc) {
   const out = path.join(fs.mkdtempSync(path.join(TMP, 's4out-')), 'args.json');

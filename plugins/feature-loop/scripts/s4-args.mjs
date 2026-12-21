@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { plan as lapKeHoachMang, globToRe, planSuites, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
+import { plan as lapKeHoachMang, globToRe, planSuites, boDocTepDoiGit, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
 import { TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
 import { DO_GLOBS, HO_SO_VAN_BAN_GLOBS } from './lib/phan-loai.mjs';
 import { demThuocVat } from './thuoc-vat.mjs';
@@ -706,10 +706,11 @@ if (flags['carry-anchor']) {
     const plan = JSON.parse(out);
     if (Array.isArray(plan.carriedEvals) && plan.carriedEvals.length) carriedEvals = plan.carriedEvals;
     // Eval paths không chạm mà vẫn chạy lại vì ĐỊNH NGHĨA đổi (cham-lai-khong-tu-doi) hay vì sổ cũ mang run_id
-    // sai hình dạng (run-id-danh-sach-cho-phep): nói ra từng eval một dòng — không thì người đọc thấy một eval
+    // sai hình dạng (run-id-danh-sach-cho-phep), hay vì tệp trong paths đổi từ sha gốc tới HEAD / sha gốc không đọc
+    // được (va-loi-luot-cham-issue-156 AC-5): nói ra từng eval một dòng — không thì người đọc thấy một eval
     // «đáng lẽ mang sang» chạy lại mà không biết vì sao.
     for (const [id, lyDo] of Object.entries(plan.reason || {}))
-      if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng)/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
+      if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng|tệp .+ đổi sau sha gốc|không đọc được sha gốc)/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
     if (Array.isArray(plan.carriedFindings) && plan.carriedFindings.length) carriedFindings = plan.carriedFindings;  // T5
   } catch (e) {
     const code = e && typeof e.status === 'number' ? e.status : null;
@@ -775,10 +776,13 @@ let carriedSuites;
       }
       tepBan = [...new Set(tepBan)].filter(f => !laTepLanGhi(f));
     }
+    const docTepDoi = boDocTepDoiGit(root);
     const ke = planSuites({
       runLogText: fs.existsSync(runLogPath) ? fs.readFileSync(runLogPath, 'utf8') : '',
       suites: suiteKeys.map((key, i) => ({ key, cmd: suiteCommands[i] })),
       suitePaths, round, coAnchor: Boolean(flags['carry-anchor']), noCarry: Boolean(flags['no-carry']), lanSua, tepBan,
+      // L3 (va-loi-luot-cham-issue-156 AC-5): tệp đổi từ sha của dòng gốc — trừ CÙNG hai tệp lượt chấm tự ghi như lần sửa.
+      tepDoiTu: docTepDoi ? sha => { const d = docTepDoi(sha); return d && d.filter(f => !laTepLanGhi(f)); } : undefined,
     });
     if (ke.carriedSuites.length) carriedSuites = ke.carriedSuites;
     if (round >= 2 || flags['carry-anchor']) for (const k of ke.khongMang) if (k.khai) console.error(`s4-args: ${k.key} không mang sang — ${k.lyDo}`);

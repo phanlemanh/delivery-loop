@@ -16,7 +16,7 @@ import {
 } from './va-loi-luot-cham-issue-156.fixture.mjs';
 import {
   CP_REL, banSao, banTruocVong, napCP, S0, S1, T0, T1, T2, INVOKED_CARRY, rid, dongEval, dongTally, so, SUITE, SUITE_ID,
-  goiPlan, goiSuites, chayCPCli, khoS4, ghiSo, chayS4, idMang,
+  goiPlan, goiSuites, chayCPCli, khoS4, ghiSo, chayS4, idMang, khoBaBuoc, soLuot1, CONFIG_S4,
 } from './va-loi-luot-cham-issue-156.carry.mjs';
 
 after(donTam);
@@ -451,4 +451,117 @@ test('VL-04-do chi-luot-truoc', async () => {
   const goc = banSao([{ tep: CP_REL, kim: 'return cuoi ? { ts: cuoi.ts, round: cuoi.round } : { ts: null, round: round - 1 };', thay: 'return { ts: null, round: round - 1 };' }]);
   const loi = await kiemCungLuot(goc);
   assert.ok(loi.some(x => x.includes('E1 không được mang')), `bản chỉ đọc lượt trước phải đỏ «E1 không được mang»: ${loi.join(' | ')}`);
+});
+
+// ═════ AC-5 — mang sang xét cả tệp đổi từ sha gốc ═══════════════════════════════
+// Kho ba commit S → A → HEAD (khoBaBuoc): lần chấm lượt 1 chạy ở S, E1 có `paths: [src/a.js]`, E2 `paths: [src/b.js]`.
+const S7 = s => s.slice(0, 7);
+const keHoachBaBuoc = (m, kho, { neo = kho.A, log = soLuot1(kho.S) } = {}) =>
+  goiPlan(m, { runLogText: log, round: 2, deltaFiles: kho.diff(neo), tepDoiTu: typeof m.boDocTepDoiGit === 'function' ? m.boDocTepDoiGit(kho.root) : undefined });
+const mang = (k, id) => (k.carriedEvals || []).some(c => c.id === id);
+async function kiemDoiTruocNeo(goc) {
+  const m = await napCP(goc);
+  if (typeof m.boDocTepDoiGit !== 'function') return ['carry-plan.mjs không xuất boDocTepDoiGit'];
+  const kho = khoBaBuoc();
+  const k = keHoachBaBuoc(m, kho);
+  const loi = [];
+  if (mang(k, 'E1') || !(k.rerun || []).includes('E1')) loi.push('E1 được mang dù src/a.js đổi sau sha gốc');
+  else if (!k.reason.E1.includes('src/a.js') || !k.reason.E1.includes(S7(kho.S))) loi.push(`lý do chạy lại E1 không nêu tệp và sha gốc: «${k.reason.E1}»`);
+  if (!mang(k, 'E2')) loi.push(`E2 không được mang (${(k.reason || {}).E2})`);
+  return loi;
+}
+
+test('VL-05 doi-truoc-neo', async () => {
+  assert.deepEqual(await kiemDoiTruocNeo(), []);
+});
+
+test('VL-05 neo-trung-goc', async () => {
+  const m = await napCP();
+  const kho = khoBaBuoc();
+  const k = keHoachBaBuoc(m, kho, { neo: kho.S });
+  assert.ok(!mang(k, 'E1') && k.reason.E1 === 'diff-fix chạm src/a.js', `neo = sha gốc: E1 phải chạy lại vì delta neo như cũ — ${JSON.stringify(k.reason)}`);
+  assert.ok(mang(k, 'E2'), `neo = sha gốc: E2 không được mang — ${JSON.stringify(k.reason)}`);
+  const kho2 = khoBaBuoc({ doiA: { 'src/d.js': 'd3\n' } });
+  const k2 = keHoachBaBuoc(m, kho2, { neo: kho2.S });
+  assert.ok(mang(k2, 'E1') && mang(k2, 'E2'), `không gì trong paths đổi giữa S và HEAD mà eval không được mang — ${JSON.stringify(k2.reason)}`);
+});
+
+test('VL-05 ho-so-khong-tinh', async () => {
+  const m = await napCP();
+  const kho = khoBaBuoc({ doiA: { '_acceptance/x/notes.md': 'ghi chu\n' } });
+  assert.ok(kho.diff(kho.S).includes('_acceptance/x/notes.md'), 'fixture: tệp hồ sơ không đổi giữa S và HEAD');
+  const k = keHoachBaBuoc(m, kho);
+  assert.ok(mang(k, 'E1') && mang(k, 'E2'), `chỉ tệp hồ sơ đổi giữa S và A mà eval không được mang — ${JSON.stringify(k.reason)}`);
+});
+
+test('VL-05 sha-khong-doc-duoc', async () => {
+  const m = await napCP();
+  const kho = khoBaBuoc();
+  const MAT = 'deadbeef'.repeat(5);
+  const k = keHoachBaBuoc(m, kho, { log: soLuot1(MAT) });
+  assert.ok(!mang(k, 'E1') && (k.rerun || []).includes('E1'), `sha gốc không có trong kho mà E1 vẫn được mang — ${JSON.stringify(k)}`);
+  assert.ok(String(k.reason.E1).includes('không đọc được sha gốc') && k.reason.E1.includes(S7(MAT)), `lý do không nêu sha gốc không đọc được: «${k.reason.E1}»`);
+});
+
+test('VL-05 khong-sha', async () => {
+  const moi = await napCP();
+  const cu = await napCP(banTruocVong());
+  const kho = khoBaBuoc();
+  const boSha = t => so(t.split('\n').filter(Boolean).map(l => { const o = JSON.parse(l); delete o.sha; return JSON.stringify(o); }));
+  const loi = [];
+  for (const [ten, log] of Object.entries({ 'không sha': boSha(soLuot1(kho.S)), 'không sha, có bộ test': boSha(soLuot1(kho.S, { suites: [SUITE.cmd] })) })) {
+    const a = keHoachBaBuoc(moi, kho, { log }); const b = goiPlan(cu, { runLogText: log, round: 2, deltaFiles: kho.diff(kho.A) });
+    if (JSON.stringify(a) !== JSON.stringify(b)) loi.push(`plan · ${ten}: ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`);
+    const sa = goiSuites(moi, { runLogText: log, round: 2, tepDoiTu: moi.boDocTepDoiGit(kho.root) }); const sb = goiSuites(cu, { runLogText: log, round: 2 });
+    if (JSON.stringify(sa) !== JSON.stringify(sb)) loi.push(`planSuites · ${ten}: ${JSON.stringify(sa)} ≠ ${JSON.stringify(sb)}`);
+  }
+  assert.deepEqual(loi, [], 'sổ không ghi sha cho kết quả khác bản trước vòng');
+});
+
+function kiemS4(goc) {
+  const loi = [];
+  const kho = khoBaBuoc();
+  ghiSo(kho.root, soLuot1(kho.S));
+  const r = chayS4(kho.root, ['--round', '2', '--carry-anchor', kho.A], goc);
+  if (r.code !== 0) return [`s4-args thoát ${r.code}: ${r.err}`];
+  if (idMang(r.args).includes('E1')) loi.push('E1 được mang');
+  if (!idMang(r.args).includes('E2')) loi.push('E2 không được mang');
+  const dong = r.err.split('\n').find(l => /E1 không mang sang/.test(l)) || '';
+  if (!dong.includes('src/a.js') || !dong.includes(S7(kho.S))) loi.push(`stderr không nêu src/a.js và sha gốc: «${dong}»`);
+  // Đối chứng dương: cùng khuôn kho, A đổi tệp ngoài paths, neo = sha gốc → cả hai eval được mang.
+  const kho2 = khoBaBuoc({ doiA: { 'src/d.js': 'd3\n' } });
+  ghiSo(kho2.root, soLuot1(kho2.S));
+  const r2 = chayS4(kho2.root, ['--round', '2', '--carry-anchor', kho2.S], goc);
+  if (r2.code !== 0 || idMang(r2.args).sort().join(',') !== 'E1,E2') loi.push(`đối chứng dương: mang ${JSON.stringify(idMang(r2.args))} (thoát ${r2.code}) ${r2.err}`);
+  return loi;
+}
+
+test('VL-05 s4-args', () => {
+  assert.deepEqual(kiemS4(), []);
+});
+
+test('VL-05 bo-test', () => {
+  const config = CONFIG_S4 + '  suite_paths:\n    - "executors.test.x src/a.js"\n    - "executors.test.y src/b.js"\n';
+  const kho = khoBaBuoc({ config });
+  ghiSo(kho.root, soLuot1(kho.S, { suites: ['echo x', 'echo y'] }));
+  const r = chayS4(kho.root, ['--round', '2', '--carry-anchor', kho.A]);
+  assert.equal(r.code, 0, r.err);
+  const khoa = ((r.args && r.args.carriedSuites) || []).map(c => c.key);
+  assert.deepEqual(khoa, ['executors.test.y'], `bộ test mang sang: ${JSON.stringify(khoa)}\n${r.err}`);
+  const dong = r.err.split('\n').find(l => l.includes('executors.test.x không mang sang')) || '';
+  assert.ok(dong.includes('src/a.js') && dong.includes(S7(kho.S)), `lý do của khoá chạy lại không nêu src/a.js và sha gốc: «${dong}»`);
+});
+
+test('VL-05-do chi-delta-neo', async () => {
+  assert.deepEqual(await kiemDoiTruocNeo(), [], 'đối chứng dương: bản lành phải xanh');
+  const goc = banSao([{ tep: CP_REL, kim: 'const doiTuGoc = typeof tepDoiTu === \'function\' ? tepDoiTu(shaGoc) : undefined;', thay: 'const doiTuGoc = undefined;' }]);
+  const loi = await kiemDoiTruocNeo(goc);
+  assert.ok(loi.includes('E1 được mang dù src/a.js đổi sau sha gốc'), `bản bỏ phép xét tệp đổi từ sha gốc phải đỏ: ${loi.join(' | ')}`);
+});
+
+test('VL-05-do s4-args-khong-truyen', () => {
+  assert.deepEqual(kiemS4(), [], 'đối chứng dương: bản lành phải xanh');
+  const goc = banSao([{ tep: CP_REL, kim: 'dinhNghiaTai, tepDoiTu, theoBam:', thay: 'dinhNghiaTai, theoBam:' }]);
+  const loi = kiemS4(goc);
+  assert.ok(loi.includes('E1 được mang'), `bản CLI không truyền tepDoiTu phải đỏ «E1 được mang»: ${loi.join(' | ')}`);
 });
