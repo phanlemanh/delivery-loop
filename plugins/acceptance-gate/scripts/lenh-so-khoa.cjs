@@ -2,7 +2,9 @@
 // chỉ đọc và in, trừ `--bat-san --write` (ghi qua config-patch.mjs — đường ghi cấu hình duy nhất của kit).
 //
 //   node so-khoa.cjs --chuan-hoa <tệp>            in văn bản đã chuẩn hoá (bộ đọc bash dùng); đỏ → stderr từng câu, thoát 3
-//   node so-khoa.cjs --kiem --root <kho> [--json] trạng thái từng khoá của kho; thoát 0 · 1 khi có đỏ · 2 không đọc được
+//   node so-khoa.cjs --kiem --root <kho> [--json] trạng thái từng khoá của kho, sau khi kiểm luật của chính sổ (kiemSo:
+//                                                 khó đảo ⇒ nguoi-quyet; may-bat ⇒ gia_tri_bat, không khó đảo); thoát 0 ·
+//                                                 1 khi có đỏ (luật sổ hay tên cũ ≠ tên mới) · 2 không đọc được
 //   node so-khoa.cjs --bang                       bảng markdown cho GUIDE (khối GUIDE-SO-KHOA)
 //   node so-khoa.cjs --khuon                      khối YAML cho khuôn acceptance-init (khối INIT-FEATURE-LOOP-KEYS)
 //   node so-khoa.cjs --bat-san --root <kho> [--write]  thêm khoá làn máy bật còn vắng mà điều kiện đạt (mặc định chạy thử)
@@ -41,8 +43,8 @@ function giaTriKhoa(text, khoa) {
   return p.length && re.test(text) && (p.length === 1 || new RegExp(`^${p[0]}\\s*:`, 'm').test(text)) ? '(khối)' : null;
 }
 
-function trangThai(v) {
-  if (v == null) return 'vắng — hành vi cũ';
+function trangThai(v, d = null) {
+  if (v == null) return d && d.lan === 'may-bat' && d.gia_tri_bat != null ? `vắng — bật mặc định (${d.gia_tri_bat})` : 'vắng — hành vi cũ';
   const s = String(v).trim().toLowerCase();
   if (s === 'true') return 'bật';
   if (s === 'false') return 'tắt';
@@ -70,13 +72,16 @@ function khoaLa(text) {
 }
 
 function kiem(root, { json = false } = {}) {
+  const saiSo = sk.kiemSo();
+  for (const c of saiSo) process.stderr.write(`so-khoa: ${c}\n`);
+  if (saiSo.length) return 1;
   const tho = docTep(path.join(root, '_acceptance', 'config.yaml'));
   if (tho == null) { process.stderr.write(`so-khoa: không đọc được ${path.join(root, '_acceptance', 'config.yaml')}\n`); return 2; }
   const r = sk.chuanHoa(tho);
   const dong = sk.SO_KHOA.filter((d) => d.tep === 'config.yaml').map((d) => ({ ...d, gia_tri: giaTriKhoa(r.text, d.khoa) }));
   const la = khoaLa(r.text);
   if (json) {
-    fs.writeSync(1, `${JSON.stringify({ kho: root, khoa: dong.map((d) => ({ khoa: d.khoa, ten_cu: d.ten_cu, lan: d.lan, trang_thai: trangThai(d.gia_tri), giai_thich: d.giai_thich, loi_ich: loiIch(d), danh_doi: d.danh_doi, cach_dao: d.cach_dao })), vang: r.vang, do: r.do.map((x) => x.cau), khoa_la: la }, null, 2)}\n`);
+    fs.writeSync(1, `${JSON.stringify({ kho: root, khoa: dong.map((d) => ({ khoa: d.khoa, ten_cu: d.ten_cu, lan: d.lan, trang_thai: trangThai(d.gia_tri, d), giai_thich: d.giai_thich, loi_ich: loiIch(d), danh_doi: d.danh_doi, cach_dao: d.cach_dao })), vang: r.vang, do: r.do.map((x) => x.cau), khoa_la: la }, null, 2)}\n`);
     return r.do.length ? 1 : 0;
   }
   const out = [`Sổ khoá — ${path.basename(path.resolve(root))} · ${dong.length} khoá · đọc lúc ${new Date().toISOString()}`];
@@ -85,7 +90,7 @@ function kiem(root, { json = false } = {}) {
     if (!ds.length) continue;
     out.push(`── ${sk.NHAN_LAN[lan]} ${'─'.repeat(Math.max(3, 40 - sk.NHAN_LAN[lan].length))}`);
     for (const d of ds) {
-      out.push(`${d.khoa} · ${trangThai(d.gia_tri)}`);
+      out.push(`${d.khoa} · ${trangThai(d.gia_tri, d)}`);
       if (lan === 'khai-bao') continue;
       out.push(`  ${d.giai_thich}`);
       out.push(`  Lợi: ${loiIch(d)} · Mất: ${d.danh_doi} · Đảo: ${d.cach_dao}.`);

@@ -444,15 +444,19 @@ test('SK-06-do bo-model-carry', () => {
 });
 
 // ── SK-07 ────────────────────────────────────────────────────────────────────────────────────────────────────────
-const LAN_DA_PHE = ['feature_loop.repin_parallel_suites', 'feature_loop.route_out_of_contract', 'lo_trinh.chan'];
+// Hồ sơ luot-cham-chi-sinh-khi-vat-doi (M5, chủ kho lật ở Cổng Phạm vi 21/12): làn máy bật nay nghĩa là BẬT MẶC ĐỊNH,
+// đúng năm khoá của lớp lượt chấm; ba khoá cũ của làn (repin_parallel_suites, route_out_of_contract, lo_trinh.chan) về
+// chinh-sach.
+const LAN_DA_PHE = ['feature_loop.cung_luot_khi_vat_khong_doi', 'feature_loop.red_on_base', 'feature_loop.repin_retry', 'feature_loop.suites_after_evals', 'risk_tiers.stale_scope'];
 const lanMay = (s) => s.SO_KHOA.filter((d) => d.lan === 'may-bat').map((d) => d.khoa).sort();
 function xetLan(s) { return lanMay(s).filter((k) => !LAN_DA_PHE.includes(k)).map((k) => `làn máy bật ngoài danh sách đã phê: ${k}`); }
 test('SK-07 lan-da-phe', () => { assert.deepEqual(lanMay(sk), LAN_DA_PHE); });
 test('SK-07-do them-lan', () => {
   assert.deepEqual(xetLan(sk), [], 'đối chứng dương');
-  const ban = napBan(banSao({ 'scripts/so-khoa.cjs': (s) => s.replace("ten_cu: ['feature_loop.do_san_tren_nen'], lan: 'chinh-sach'", "ten_cu: ['feature_loop.do_san_tren_nen'], lan: 'may-bat'") }));
+  // red_on_base đã ở làn máy bật (hồ sơ luot-cham-chi-sinh-khi-vat-doi) — mutant đẩy một khoá chinh-sach khác sang.
+  const ban = napBan(banSao({ 'scripts/so-khoa.cjs': (s) => s.replace("khoa: 'feature_loop.duong_nen_doc_lai', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach'", "khoa: 'feature_loop.duong_nen_doc_lai', tep: 'config.yaml', ten_cu: [], lan: 'may-bat'") }));
   const sai = xetLan(ban.sk);
-  assert.deepEqual(sai, ['làn máy bật ngoài danh sách đã phê: feature_loop.red_on_base']);
+  assert.deepEqual(sai, ['làn máy bật ngoài danh sách đã phê: feature_loop.duong_nen_doc_lai']);
   console.log(sai[0]);
 });
 function khoBat(cfgText, settings = null) {
