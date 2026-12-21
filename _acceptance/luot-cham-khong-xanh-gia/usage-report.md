@@ -89,3 +89,41 @@ wall: 583s
 - **claude-sonnet-5-5**: 4 agent · 9 calls · out 15,305 · in 18 · cache_read 152,555 · cache_create 159,158
 - **claude-haiku-5-5**: 10 agent · 20 calls · out 5,856 · in 40 · cache_read 270,297 · cache_create 250,616
 
+### S4 round 3 — wf_d8dd08a4-fda (16 agent, 72,172 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-5 | 9 | 18,803 | 18 | 942,476 | 161 |
+| review:conventions | claude-opus-5-5 | 7 | 13,082 | 14 | 664,570 | 110 |
+| review:measurement | claude-opus-5-5 | 6 | 12,955 | 12 | 388,578 | 394 |
+| synthesize:report | claude-sonnet-5-5 | 2 | 8,536 | 4 | 46,784 | 48 |
+| baseline:diffBase | claude-sonnet-5-5 | 3 | 6,784 | 6 | 71,662 | 38 |
+| triage | claude-sonnet-5-5 | 2 | 5,680 | 4 | 36,831 | 38 |
+| refute:carry-plan.mjs | claude-sonnet-5-5 | 3 | 900 | 6 | 51,852 | 10 |
+| refute:carry-plan.mjs | claude-sonnet-5-5 | 3 | 863 | 6 | 55,095 | 9 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 706 | 4 | 27,445 | 22 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 693 | 4 | 27,445 | 19 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 631 | 4 | 27,445 | 10 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 595 | 4 | 23,792 | 6 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 540 | 4 | 27,445 | 12 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 533 | 4 | 27,445 | 23 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 518 | 4 | 27,445 | 16 |
+| capture:provenance | claude-sonnet-5-5 | 2 | 353 | 4 | 22,533 | 6 |
+
+
+wall: 503s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 44,840 | 1,995,624 | 400 | 16:21:17 | 16:27:57 |
+| baseline | 1 | 6,784 | 71,662 | 38 | 16:21:17 | 16:21:55 |
+| machine | 7 | 4,216 | 188,462 | 24 | 16:21:17 | 16:21:40 |
+| triage | 1 | 5,680 | 36,831 | 38 | 16:27:57 | 16:28:35 |
+| refute | 2 | 1,763 | 106,947 | 10 | 16:28:35 | 16:28:46 |
+| capture | 1 | 353 | 22,533 | 6 | 16:28:46 | 16:28:52 |
+| synthesize | 1 | 8,536 | 46,784 | 48 | 16:28:52 | 16:29:40 |
+
+- **claude-opus-5-5**: 3 agent · 22 calls · out 44,840 · in 44 · cache_read 1,995,624 · cache_create 501,701
+- **claude-sonnet-5-5**: 6 agent · 15 calls · out 23,116 · in 30 · cache_read 284,757 · cache_create 213,983
+- **claude-haiku-5-5**: 7 agent · 14 calls · out 4,216 · in 28 · cache_read 188,462 · cache_create 177,098
+

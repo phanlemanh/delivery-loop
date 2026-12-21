@@ -55,3 +55,21 @@ và issue 138 mục 5). Các ý dưới gặp trong lúc làm, nằm ngoài sáu
 - **Thấy gì:** tệp sửa dở lúc chấm, eval xanh trên bản dở, rồi người bỏ bản dở và thử lại: eval được mang dù nội dung ở commit
   chưa từng được chấm. Phép kiểm chỉ nhìn cây hôm nay; dòng sổ không ghi cây lúc chấm có sạch không. Có từ trước vòng.
 - **Ngưỡng mở:** ≥ 1 lượt chấm chạy trên cây còn tệp dở rồi có lần thử lại mang eval.
+
+## 8. Mục nặng mới tìm bị che ở lần thử lại khi bước phân loại trả thiếu — LỖI DO VÒNG NÀY GÂY RA
+
+- **Thấy gì:** ba điều cùng lúc — lần thử lại có mục mang sang trong hợp đồng, làn tìm lỗi thấy thêm một mục nặng trong hợp đồng, và
+  bước phân loại trả thiếu một mục khác. Khối «Trong hợp đồng» của `review-findings.md` khi ấy chỉ còn mục mang sang; mục
+  nặng mới chỉ nằm ở `run-log.jsonl`. Lượt vẫn chờ người quyết, không ra `PASS`. Bản `b51865e5a` in mục mới nhưng rơi mục
+  cũ. Tái hiện 21/12 ở cả hai bản, có đối chứng.
+- **Cách sửa:** `acceptance-verify.js`, lời gọi `dungMucTrongHopDong` nhận mục mang sang cộng mục tươi `inContract` đã qua bác bỏ, tách
+  khỏi tập kéo phán quyết (`rejectFindings`). Ca: hàng mới của XG-6 dùng `timLoiSot` ở lần thử lại.
+- **Ngưỡng mở:** trước mốc phát hành kế tiếp, hoặc khi chủ kho gọi tên.
+
+## 9. Lần chấm không bị chặn mà cây đổi giữa chừng: chấm lại cùng lượt vẫn rơi mục trong hợp đồng
+
+- **Thấy gì:** lượt ra `REJECT` hay `PENDING-JUDGMENT` vì một mục trong hợp đồng và có nhãn cây đổi. Chấm lại cùng lượt không mang mục;
+  làn tìm lỗi không thấy lại thì ra `PASS`. Có từ trước vòng (`b51865e5a` cũng vậy). Chú thích ở `carry-plan.mjs` ngay trên biến
+  `thuLai` nói mục «vẫn mang»: câu ấy chỉ đúng khi lần chấm bị chặn.
+- **Cách sửa:** `thuLai` nhận cả lần nguồn cùng lượt có nhãn cây đổi. Ca: hàng mới của XG-6 «nhãn cây đổi».
+- **Ngưỡng mở:** ≥ 1 hồ sơ có dòng `cay-doi` ở lần `REJECT` hay `PENDING-JUDGMENT` rồi lần cùng lượt sau đó ra `PASS`; hoặc sửa cùng mục 8.

@@ -210,4 +210,4 @@ Duyệt phạm vi bản rút gọn là duyệt luôn ba task này. Làm tuần t
 ### Task 12: Chiều im, tài liệu, bộ test (AC-9 · E9)
 
 - [x] XG-9 so với `b51865e5a`; `CHANGELOG.md`, `SKILL.md`, `GUIDE.md` chỉ nói phần còn lại; hạt giống cây đổi ghi đã làm.
-- [ ] Trọn bộ test của kho, đẩy, chấm lượt 3 (lượt cuối), trình Cổng Bằng chứng.
+- [x] Trọn bộ test của kho, đẩy, chấm lượt 3 (lượt cuối), trình Cổng Bằng chứng.

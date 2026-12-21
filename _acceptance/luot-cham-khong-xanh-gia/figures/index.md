@@ -1,5 +1,9 @@
 # Hình tại điểm quyết định — luot-cham-khong-xanh-gia (Cổng Phạm vi)
 
+> **Hết hiệu lực từ 21/12/2026.** Hai hình và bảng dưới vẽ bản hợp đồng ĐẦU TIÊN, trước khi rút AC-1, 2, 5, 7, 8 và thêm AC-10,
+> AC-11. Hình 1 nói sai với bản hiện hành ở nhánh «cây đổi» (nay eval chạy lại, AC-3) và thiếu mục nặng (AC-11); hình 2
+> thuộc phần PR 164 đã làm. Bản hiện hành: `contract.md`. Giữ lại làm sử liệu, không dùng để quyết.
+
 | Điểm | Đếm | Hình |
 |------|-----|------|
 | Lần chấm lại đọc dòng nào của sổ để mang sang (mục 2, 3, 4 — AC-3, AC-4, AC-5, AC-6) | 4 nhánh rẽ · 3 bước nối tiếp | cần hình → `mang-sang-theo-lan-cham` |
