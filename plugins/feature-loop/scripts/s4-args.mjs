@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { plan as lapKeHoachMang, tepDoiTuGit, boDocDinhNghiaGit, globToRe, planSuites, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
+import { plan as lapKeHoachMang, boGiaiLenh, tepDoiTuGit, boDocDinhNghiaGit, globToRe, planSuites, planInputs, bamDauVao, khaiDauVao, khoiEval, chuTieuChi, crossLayerACs } from './carry-plan.mjs';
 import { TEP_LAN_GHI } from './lib/dung-lai-model.mjs';
 import { DO_GLOBS, HO_SO_VAN_BAN_GLOBS } from './lib/phan-loai.mjs';
 import { demThuocVat } from './thuoc-vat.mjs';
@@ -691,11 +691,11 @@ const runLogLines = fs.existsSync(runLogPath)
 let carriedEvals;
 let carriedFindings;
 // Eval paths không chạm mà vẫn chạy lại vì ĐỊNH NGHĨA đổi (cham-lai-khong-tu-doi), vì sổ cũ mang run_id sai hình dạng
-// (run-id-danh-sach-cho-phep), hay vì tệp của nó đổi kể từ lượt gốc (luot-cham-khong-xanh-gia): nói ra từng eval một dòng —
+// (run-id-danh-sach-cho-phep), hay vì tệp hoặc lệnh của nó đổi kể từ lượt gốc (luot-cham-khong-xanh-gia): nói ra từng eval một dòng —
 // không thì người đọc thấy một eval «đáng lẽ mang sang» chạy lại mà không biết vì sao.
 function inLyDoKhongMang(k) {
   for (const [id, lyDo] of Object.entries((k && k.reason) || {}))
-    if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng|tệp .* đổi kể từ lượt gốc|không đọc được commit lượt gốc|lần bị chặn đạt )/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
+    if (/^(định nghĩa eval đổi|tiêu chí .* đổi chữ|không đọc được định nghĩa|run_id lượt trước sai hình dạng|tệp .* đổi kể từ lượt gốc|không đọc được commit lượt gốc|lệnh đổi so với lượt gốc|dòng lượt gốc r\d+ không ghi lệnh|lần bị chặn đạt )/.test(lyDo)) console.error(`s4-args: ${id} không mang sang — ${lyDo}`);
 }
 // Eval test/script khai `carry_inputs` — mang sang theo băm (planInputs), không theo `paths` (plan).
 function idTheoBam() {
@@ -749,7 +749,7 @@ if (flags['carry-anchor']) {
 if (round === 1 && nguonThuLai && !flags['no-carry']) {
   const evalsPath = path.join(ws, 'evals.yaml');
   const k = lapKeHoachMang({ runLogText: fs.readFileSync(runLogPath, 'utf8'), evalsText, contractText, deltaFiles: [], round: 1, agRoot,
-    dinhNghiaTai: boDocDinhNghiaGit(evalsPath, contractPath), theoBam: idTheoBam(), nguonTs: nguonThuLai, tepDoiTu: tepDoiTuGit(evalsPath, { caCay: true }) });
+    dinhNghiaTai: boDocDinhNghiaGit(evalsPath, contractPath), theoBam: idTheoBam(), nguonTs: nguonThuLai, tepDoiTu: tepDoiTuGit(evalsPath, { caCay: true }), giaiLenh: boGiaiLenh(evalsPath, agRoot) });
   if (!k.noCarry && Array.isArray(k.carriedEvals) && k.carriedEvals.length) {
     carriedEvals = k.carriedEvals;
     console.error(`s4-args: lượt 1 thử lại — mang ${carriedEvals.length} eval đã xanh của lần bị chặn: ${carriedEvals.map(c => c.id).join(', ')}`);

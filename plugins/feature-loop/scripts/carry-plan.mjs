@@ -9,7 +9,8 @@
 // stdout JSON: { anchorSha, carriedEvals:[{id,runId,fromRound,verifiedAt,cmd}], carriedFindings:[{…,tepDoi}],
 //               rerun:[id...], reason:{id:"vì sao"} }
 // Mang sang khi ĐỦ: paths không chạm diff-fix · lượt trước xanh · định nghĩa (khối eval + chữ
-// tiêu chí) ở lượt gốc BẰNG hôm nay — đọc lại bằng `git show <sha lượt gốc>` (cham-lai-khong-tu-doi).
+// tiêu chí) ở lượt gốc BẰNG hôm nay — đọc lại bằng `git show <sha lượt gốc>` (cham-lai-khong-tu-doi) · lệnh giải từ cấu
+// hình BẰNG lệnh dòng lượt gốc ghi (luot-cham-khong-xanh-gia AC-10).
 // exit 0 = có kế hoạch carry; exit 3 = KHÔNG carry (dòng round trước thiếu
 // field sha, hoặc sha không thuần nhất — lịch sử cũ, full re-run là mặc định
 // an toàn); exit 2 = usage/file lỗi. Lệnh bộ test KHÔNG đi qua CLI này: kho khai
@@ -270,11 +271,23 @@ export function dongCuaLan(lines, nguonTs, prevRound) {
   const dau = lines.slice(0, cuoi).map((l, i) => (l.kind === 'round-tally' ? i : -1)).filter(i => i >= 0).pop() ?? -1;
   return lines.slice(dau + 1, cuoi).filter(l => l.evalId && !l.kind);
 }
+// Lệnh một eval giải ra HÔM NAY từ cấu hình của kho (AC-10): `(cmd) => lệnh | null` cho `cmd: config:<khoá>`. Khối eval chỉ
+// ghi tên khoá nên phép so định nghĩa không thấy lệnh đổi. Đọc `_acceptance/config.yaml` cạnh hồ sơ; không đọc được → null,
+// `plan()` bỏ phép so như trước (s4-args đã dừng từ sớm khi thiếu tệp này, chỉ fixture thuần chạm).
+export function boGiaiLenh(evalsPath, agRoot) {
+  const { resolveConfigKey } = readers(agRoot);
+  if (typeof resolveConfigKey !== 'function') return null;
+  let cfg;
+  try { cfg = fs.readFileSync(path.join(path.dirname(path.resolve(evalsPath)), '..', 'config.yaml'), 'utf8'); } catch { return null; }
+  return cmd => { try { return resolveConfigKey(cfg, String(cmd).slice('config:'.length)); } catch { return null; } };
+}
+export const LY_DO_LENH_DOI = (cu, moi, r) => `lệnh đổi so với lượt gốc r${r}: «${cu}» → «${moi}»`;
+export const LY_DO_KHONG_GHI_LENH = r => `dòng lượt gốc r${r} không ghi lệnh`;
 export const LY_DO_TEP_DOI = (f, r) => `tệp ${f} đổi kể từ lượt gốc r${r}`;
 export const LY_DO_KHONG_DOC_GOC = r => `không đọc được commit lượt gốc r${r}`;
 const khongOnDinh = l => typeof l.runs === 'number' && typeof l.passes === 'number' && l.passes < l.runs;
 const LY_DO_KHONG_ON_DINH = l => `lần bị chặn đạt ${l.passes}/${l.runs} lần, không phải xanh`;
-export function plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot, dinhNghiaTai, theoBam = [], nguonTs = null, tepDoiTu = null }) {
+export function plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot, dinhNghiaTai, theoBam = [], nguonTs = null, tepDoiTu = null, giaiLenh = null }) {
   const R = readers(agRoot);
   // Ô tự khai `status: not-run` không vào kế hoạch carry: CÙNG hàm với s4-args và làn
   // ghim lại (lib/evidence-core.cjs), không chép luật. null = eval-yaml.cjs vắng → dừng có tên.
@@ -349,9 +362,10 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
     // (DA3b: E10 mang ở lượt 3 từ lượt 2), so với lượt mang thì nhầm ấy được hợp thức hoá mãi.
     // Sổ thiếu dòng lượt gốc (cắt cụt) → so với sha của dòng mang: yếu hơn nhưng không mù.
     let shaGoc = prev.sha;
+    let lenhGoc = prev.cmd;
     if (typeof prev.carried_from_round === 'number') {
       const origin = evalLines.find(l => l.evalId === e.id && l.round === prev.carried_from_round && l.run_id === prev.run_id);
-      if (origin) { verifiedAt = origin.ts; if (origin.sha) shaGoc = origin.sha; }
+      if (origin) { verifiedAt = origin.ts; if (origin.sha) shaGoc = origin.sha; lenhGoc = origin.cmd; }
     }
     // <<<DINH-NGHIA-DOI
     if (typeof dinhNghiaTai === 'function') {
@@ -362,6 +376,12 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
       if (chuTieuChi(goc.contractText, e.criterion, R) !== chuTieuChi(contractText, e.criterion, R)) { rerun.push(e.id); reason[e.id] = `tiêu chí ${e.criterion} đổi chữ so với lượt gốc r${fromRound}`; continue; }
     }
     // DINH-NGHIA-DOI>>>
+    // AC-10: eval trỏ lệnh qua cấu hình — so lệnh hôm nay với lệnh lượt gốc THẬT SỰ chạy, không so cả tệp cấu hình.
+    if (typeof giaiLenh === 'function' && /^config:/.test(e.cmd || '')) {
+      if (typeof lenhGoc !== 'string' || !lenhGoc) { rerun.push(e.id); reason[e.id] = LY_DO_KHONG_GHI_LENH(fromRound); continue; }
+      const lenhNay = giaiLenh(e.cmd);
+      if (lenhNay !== lenhGoc) { rerun.push(e.id); reason[e.id] = LY_DO_LENH_DOI(lenhGoc, lenhNay, fromRound); continue; }
+    }
     // Sau phép so định nghĩa: commit lượt gốc mất thì lý do có tên vẫn là lý do của khối trên (ca CL5).
     if (typeof tepDoiTu === 'function') {
       const doi = tepDoiTu(shaGoc);
@@ -544,7 +564,8 @@ if (isMain) {
   const dinhNghiaTai = boDocDinhNghiaGit(a.evals, a.contract);
   if (!dinhNghiaTai) process.stderr.write('carry-plan: evals.yaml không nằm trong kho git — không so được định nghĩa eval với lượt gốc (chỉ paths quyết mang sang)\n');
   const r = plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot: a['ag-root'], dinhNghiaTai, theoBam: String(a['theo-bam'] || '').split(',').map(s => s.trim()).filter(Boolean),
-    nguonTs: typeof a['nguon-ts'] === 'string' && a['nguon-ts'] ? a['nguon-ts'] : null, tepDoiTu: tepDoiTuGit(a.evals, { caCay: typeof a['nguon-ts'] === 'string' && Boolean(a['nguon-ts']) }) });
+    nguonTs: typeof a['nguon-ts'] === 'string' && a['nguon-ts'] ? a['nguon-ts'] : null, tepDoiTu: tepDoiTuGit(a.evals, { caCay: typeof a['nguon-ts'] === 'string' && Boolean(a['nguon-ts']) }),
+    giaiLenh: boGiaiLenh(a.evals, a['ag-root']) });
   if (r.noCarry) {
     // Thông điệp phải nói ĐÚNG phạm vi: chỉ EVAL mất carry. Bản trước nói trống
     // «full re-run», đọc như thể mọi đường carry đều tắt.
