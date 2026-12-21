@@ -581,7 +581,8 @@ test('XG-13 lần chấm không bị chặn mà có nhãn cây đổi: chấm l�
     assert.equal(dongCua(k, f.title).length, 1, `${nhan} mục đúng một lần — ${k}`);
     assert.ok(dongCua(k, f.title)[0].includes(` · ${sev} · AC: AC-1`), `${nhan} mức và AC — ${k}`);
     const ds = dongFinding(l2.res).filter(o => o.title === f.title);
-    assert.deepEqual(ds.map(o => [o.inContract, o.severity, o.carried_from_round]), [[true, sev, 1]], `${nhan} dòng sổ của mục`);
+    // Array.from: mảng sổ sinh trong hộp chạy bộ chấm có nguyên mẫu khác, deepEqual chặt so cả nguyên mẫu
+    assert.deepEqual(Array.from(ds, o => [o.inContract, o.severity, o.carried_from_round]), [[true, sev, 1]], `${nhan} dòng sổ của mục`);
     assert.equal(goiPhanLoai(l2.calls).filter(c => String(c.prompt).includes(f.title)).length, 0, `${nhan} không phân loại hay bác bỏ lại mục`);
     // Chiều đỏ: bản trước vòng ra PASS
     const dg = kho();
