@@ -73,9 +73,9 @@ evals:
     criterion: AC-8
     executor: test
     cmd: bash _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/chay.sh CM8
-    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/scripts/lenh-so-khoa.cjs, plugins/acceptance-gate/scripts/dinh-tuyen-may.cjs, plugins/feature-loop/scripts/lib/chay-lai.mjs, plugins/feature-loop/scripts/duong-nen.mjs, plugins/feature-loop/scripts/repin-lane.mjs, plugins/feature-loop/scripts/s4-args.mjs, tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs, _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/**]
+    paths: [plugins/acceptance-gate/scripts/so-khoa.cjs, plugins/acceptance-gate/scripts/lenh-so-khoa.cjs, plugins/feature-loop/scripts/lib/chay-lai.mjs, plugins/feature-loop/scripts/lib/lan-khoa.mjs, plugins/feature-loop/scripts/repin-lane.mjs, plugins/feature-loop/scripts/s4-args.mjs, tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs, _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/**]
     expected: >
-      exit 0; stdout có "PASS: [CM8]" và dòng "CM8 kiem xanh · kho-dao => nguoi-quyet <n>/<n> · may-bat 6/6 vang=bat tat=tat khai=giu · doc-thang 0";
+      exit 0; stdout có "PASS: [CM8]" và dòng "CM8 kiem xanh · kho-dao => nguoi-quyet <n>/<n> · may-bat 5 dung-ten · doc 3/3 vang=bat tat=tat khai=giu · doc-thang 0";
       chiều đỏ: E11 nhát (g) cho một bộ đọc gọi thẳng resolveConfigKey với khoá may-bat → ca đỏ và nêu tên tệp ấy.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
@@ -84,7 +84,7 @@ evals:
     cmd: bash _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/chay.sh CM9
     paths: [plugins/acceptance-gate/scripts/lenh-so-khoa.cjs, plugins/acceptance-gate/scripts/so-khoa.cjs, tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs, _acceptance/luot-cham-chi-sinh-khi-vat-doi/rang/**]
     expected: >
-      exit 0; stdout có "PASS: [CM9]" và dòng "CM9 nang <k> dong 5/5 o · mac-dinh <m> dong · bat 2 them 0 xoa gia-tri-bat · nang-lai bot 2 · tep-khac khong-ghi · khoa-la thoat 2";
+      exit 0; stdout có "PASS: [CM9]" và dòng "CM9 nang <k> dong 5/5 o · mac-dinh <m> dong · khai-bao-lop 3 dong · bat 2 them 0 xoa gia-tri-bat · nang-lai bot 2 · tep-khac khong-ghi · khoa-la thoat 2";
       <k> bằng số khoá chưa khai của làn nguoi-quyet và chinh-sach, <m> bằng số khoá may-bat, cả hai đếm từ SO_KHOA trong cùng lần chạy.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10

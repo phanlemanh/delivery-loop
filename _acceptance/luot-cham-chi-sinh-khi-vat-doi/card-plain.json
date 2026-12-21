@@ -23,11 +23,11 @@
     },
     {
       "id": "AC-8",
-      "p": "Sẽ bật sẵn sáu khoá tiết kiệm cho mọi kho chưa khai — thử lại lệnh chập chờn một lần, đọc lại đường nền, chạy bộ test sau eval, chạy bộ test ghim lại song song, máy tự định tuyến mục ngoài hợp đồng, chấm lại cùng lượt — kho khai false thì tắt, kho đã khai giữ nguyên giá trị của mình (AC-8, bật mặc định)."
+      "p": "Sẽ bật sẵn năm khoá của lớp lỗi này cho mọi kho chưa khai — chấm lại cùng lượt khi sản phẩm không đổi, thử lại lệnh chập chờn một lần, chạy bộ test sau eval, và (AC-11) đỏ sẵn trên nhánh chính không chặn, tệp ngoài vùng đo không làm bằng chứng cũ; kho khai tắt thì tắt, kho đã khai giữ nguyên; khoá tiết kiệm ngoài lớp không đổi (AC-8)."
     },
     {
       "id": "AC-9",
-      "p": "Sẽ in cho vòng nâng kit danh sách khoá chủ kho cần quyết, mỗi khoá đủ lợi · đánh đổi · cách đảo · khuyến nghị, kèm một dòng cho mỗi khoá vừa được bật sẵn và cách tắt nó; bật được các khoá đã chọn cùng lúc nâng (AC-9, lệnh nâng)."
+      "p": "Sẽ in cho vòng nâng kit danh sách khoá chủ kho cần quyết, mỗi khoá đủ lợi · đánh đổi · cách đảo · khuyến nghị, một dòng cho mỗi khoá vừa bật sẵn kèm cách tắt, và nhắc các mảnh của lớp chỉ kho tự khai được (glob bộ test, job CI, vân tay model) (AC-9, lệnh nâng)."
     },
     {
       "id": "AC-10",
@@ -79,7 +79,7 @@
     },
     {
       "i": 3,
-      "p": "Bật mặc định theo lời chủ kho: mọi khoá tiết kiệm không tốn token và không khó đảo bật sẵn cho kho chưa khai, đo cả ba chiều vắng · khai tắt · khai giá trị khác (AC-8), lệnh nâng nói rõ khoá nào vừa bật (AC-9), hai khoá của lưới trước-gộp cũng bật sẵn (AC-11)."
+      "p": "Bật mặc định theo lời chủ kho: đúng các khoá của lớp «lượt chấm không do vật» đang theo lựa chọn, đo ba chiều vắng · khai tắt · khai giá trị khác (AC-8, AC-11); lệnh nâng nói rõ khoá nào vừa bật và mảnh nào kho phải tự khai (AC-9)."
     },
     {
       "i": 4,
