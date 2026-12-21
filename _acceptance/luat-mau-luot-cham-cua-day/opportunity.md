@@ -21,6 +21,9 @@ nhánh chính) và trả lời «Đưa vào luật mẫu». Ô này là cam kế
 Hạt giống sinh từ Cổng Phạm vi của vòng này (chủ kho nêu ý định «điều phối chủ động», 21/12 — sổ, chưa phải cam kết):
 `docs/plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md`.
 
+Hạt giống của điều thứ tư trong bản nháp (chủ kho trả lời «để sau» ở Cổng Phạm vi, 21/12 — sổ, chưa phải cam kết):
+`docs/plans/2026-12-21-hat-giong-trinh-lai-cong-pham-vi-khi-nghia-doi.md`.
+
 ## Vấn đề & ai gặp
 
 Gốc: onehub-inventory/_acceptance/nhan-can-va-doi-nguoi-giu/
