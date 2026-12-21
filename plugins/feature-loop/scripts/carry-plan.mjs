@@ -599,7 +599,8 @@ if (isMain) {
     catch (e) { process.stderr.write(`carry-plan: không đọc được tệp chưa commit: ${String((e && (e.stderr || e.message)) || e).split('\n')[0]}\n`); process.exit(2); }
   }
   if (!dinhNghiaTai) process.stderr.write('carry-plan: evals.yaml không nằm trong kho git — không so được định nghĩa eval với lượt gốc (chỉ paths quyết mang sang)\n');
-  const r = plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot: a['ag-root'], dinhNghiaTai, tepDoiTu, tepBan, giaiLenh: boGiaiLenh(a.evals, a['ag-root']), theoBam: String(a['theo-bam'] || '').split(',').map(s => s.trim()).filter(Boolean) });
+  const r = plan({ runLogText, evalsText, contractText, deltaFiles, round, agRoot: a['ag-root'], dinhNghiaTai, tepDoiTu, theoBam: String(a['theo-bam'] || '').split(',').map(s => s.trim()).filter(Boolean),
+    tepBan, giaiLenh: boGiaiLenh(a.evals, a['ag-root']) });
   if (r.noCarry) {
     // Thông điệp phải nói ĐÚNG phạm vi: chỉ EVAL mất carry. Bản trước nói trống
     // «full re-run», đọc như thể mọi đường carry đều tắt.
