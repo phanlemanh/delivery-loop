@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hỏi-1 và Hỏi-2: ba điều vào khuôn luật đợt, và điều 4</title>
+  <!-- Hình tầng 2 — chiếu của figures/index.md (đề bài hoi-1-2-ba-dieu-va-dieu-4) và
+       _acceptance/luat-mau-luot-cham-cua-day/design.md (mục «Chữ sẽ vào khuôn», «Lựa chọn», «Điều 4»).
+       AC chở: AC-1 (số điều trong khối), Out of scope (điều 4).
+       Hình không phải nguồn — sửa chữ trước, vẽ lại sau. -->
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-rule:    rgba(45,49,66,0.12);
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Lora', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 900px; display: block; }
+    .footer {
+      margin-top: 1.25rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-rule);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--color-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Hình · Cổng Phạm vi · hai câu hỏi cho chủ kho</p>
+    <h1>Hỏi-1 và Hỏi-2: ba điều vào khuôn luật đợt, và điều 4</h1>
+
+    <svg viewBox="0 0 1280 768" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
+        </marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/>
+        </marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/>
+        </marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- Vạch chia hai khung -->
+      <line x1="640" y1="40" x2="640" y2="660" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+
+      <!-- ================= KHUNG TRÁI — HỎI-1 ================= -->
+      <text x="40" y="52" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CỔNG PHẠM VI · BA NHÁNH RẼ</text>
+      <text x="40" y="76" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif">Hỏi-1 — ba điều thêm vào khuôn luật đợt</text>
+
+      <!-- Nối (vẽ trước nút) -->
+      <line x1="60" y1="144" x2="60" y2="166" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- thân cây: từ khối ba điều xuống nhánh cuối -->
+      <path d="M 60 352 L 60 612 Q 60 620 68 620 L 86 620" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- nhánh máy khuyên -->
+      <line x1="60" y1="428" x2="86" y2="428" stroke="#eb6c36" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+      <line x1="264" y1="428" x2="294" y2="428" stroke="#eb6c36" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+      <!-- hai nhánh khác -->
+      <line x1="60" y1="524" x2="86" y2="524" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="264" y1="524" x2="294" y2="524" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="264" y1="620" x2="294" y2="620" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+      <!-- Nút gốc -->
+      <rect x="40" y="96" width="344" height="48" rx="6" fill="#f5f5f5"/>
+      <rect x="40" y="96" width="344" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+      <text x="56" y="124" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Khuôn luật đợt thêm mục «Lượt chấm của dãy»</text>
+
+      <!-- Ba điều — ba ô nhỏ trong một khối; vế phải của mỗi ô: ai bỏ được điều ấy -->
+      <rect x="40" y="168" width="568" height="184" rx="8" fill="#ececec" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+
+      <rect x="52" y="180" width="544" height="48" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.20)" stroke-width="1"/>
+      <text x="68" y="200" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">1 · Chạy thử lệnh eval trước khi xin khoá s4</text>
+      <text x="580" y="200" fill="#2d3142" font-size="10" font-weight="500" font-family="'Geist', sans-serif" text-anchor="end">luật riêng của đợt bỏ được</text>
+      <text x="68" y="216" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">số: lượt trả lại vì hạ tầng 19,6 % → 11,8 % ở một kho; lượt 1 có eval máy đỏ 15–40 % ở ba kho</text>
+
+      <rect x="52" y="236" width="544" height="48" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.20)" stroke-width="1"/>
+      <text x="68" y="256" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">2 · Sau lượt đạt, mục ngoài hợp đồng lên thẻ trước</text>
+      <text x="580" y="256" fill="#2d3142" font-size="10" font-weight="500" font-family="'Geist', sans-serif" text-anchor="end">chỉ lời chủ kho đổi được</text>
+      <text x="68" y="272" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">số: 15–20 % lượt chấm chạy sau một lượt đã đạt ở năm kho</text>
+
+      <rect x="52" y="292" width="544" height="48" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.20)" stroke-width="1"/>
+      <text x="68" y="312" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">3 · Giám sát không đổi giới hạn thành việc</text>
+      <text x="580" y="312" fill="#2d3142" font-size="10" font-weight="500" font-family="'Geist', sans-serif" text-anchor="end">chỉ lời chủ kho đổi được</text>
+      <text x="68" y="328" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">không có số riêng</text>
+
+      <!-- Đầu cột -->
+      <text x="88" y="376" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CHỌN MỘT NHÁNH</text>
+      <text x="296" y="376" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">HỆ QUẢ</text>
+
+      <!-- Nhánh 1 — máy khuyên -->
+      <rect x="88" y="400" width="176" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="88" y="400" width="176" height="56" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.6"/>
+      <text x="176" y="424" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Duyệt cả ba, mặc định</text>
+      <text x="176" y="440" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">có trong khuôn <tspan fill="#ba4513">(khuyên)</tspan></text>
+
+      <rect x="296" y="388" width="312" height="80" rx="6" fill="#f5f5f5"/>
+      <rect x="296" y="388" width="312" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <circle cx="314" cy="410" r="1.6" fill="#4f5d75"/>
+      <text x="324" y="414" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">đợt mở sau mốc nhận ba lời dặn</text>
+      <circle cx="314" cy="430" r="1.6" fill="#4f5d75"/>
+      <text x="324" y="434" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">mỗi lệnh eval máy chạy hai lần ở mọi đợt mới</text>
+      <circle cx="314" cy="450" r="1.6" fill="#4f5d75"/>
+      <text x="324" y="454" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">không lệnh nào đổi</text>
+
+      <!-- Nhánh 2 -->
+      <rect x="88" y="496" width="176" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="88" y="496" width="176" height="56" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+      <text x="176" y="520" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Đoạn mẫu,</text>
+      <text x="176" y="536" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">bật theo lựa chọn</text>
+
+      <rect x="296" y="484" width="312" height="80" rx="6" fill="#f5f5f5"/>
+      <rect x="296" y="484" width="312" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <circle cx="314" cy="506" r="1.6" fill="#4f5d75"/>
+      <text x="324" y="510" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">ba điều vào sách hướng dẫn của gói</text>
+      <circle cx="314" cy="526" r="1.6" fill="#4f5d75"/>
+      <text x="324" y="530" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">không kho nào trả giá khi không chọn</text>
+      <circle cx="314" cy="546" r="1.6" fill="#4f5d75"/>
+      <text x="324" y="550" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">không tới phiên thợ nếu giám sát không chép</text>
+
+      <!-- Nhánh 3 -->
+      <rect x="88" y="592" width="176" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="88" y="592" width="176" height="56" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+      <text x="176" y="616" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Bỏ một điều, hoặc cho</text>
+      <text x="176" y="632" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">luật riêng bỏ được cả ba</text>
+
+      <rect x="296" y="580" width="312" height="80" rx="6" fill="#f5f5f5"/>
+      <rect x="296" y="580" width="312" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <circle cx="314" cy="604" r="1.6" fill="#4f5d75"/>
+      <text x="324" y="608" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">điều bị bỏ ở lại hạt giống</text>
+      <circle cx="314" cy="624" r="1.6" fill="#4f5d75"/>
+      <text x="324" y="628" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">luật riêng bỏ được điều 2–3 thì giám sát</text>
+      <text x="324" y="644" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">tự tháo được ràng của mình</text>
+
+      <!-- ================= KHUNG PHẢI — HỎI-2 ================= -->
+      <text x="672" y="52" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CỔNG PHẠM VI · BA NHÁNH RẼ</text>
+      <text x="672" y="76" fill="#2d3142" font-size="16" font-weight="600" font-family="'Geist', sans-serif">Hỏi-2 — điều 4: chỉ trình lại Cổng Phạm vi khi nghĩa đổi</text>
+
+      <!-- Nối (vẽ trước nút) -->
+      <!-- thân cây: từ nút gốc xuống nhánh cuối -->
+      <path d="M 692 144 L 692 484 Q 692 492 700 492 L 718 492" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- nhánh máy khuyên -->
+      <line x1="692" y1="252" x2="718" y2="252" stroke="#eb6c36" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+      <line x1="896" y1="252" x2="926" y2="252" stroke="#eb6c36" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+      <!-- hai nhánh khác -->
+      <line x1="692" y1="372" x2="718" y2="372" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="896" y1="372" x2="926" y2="372" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <line x1="896" y1="492" x2="926" y2="492" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+      <!-- Nút gốc -->
+      <rect x="672" y="96" width="344" height="48" rx="6" fill="#f5f5f5"/>
+      <rect x="672" y="96" width="344" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+      <text x="688" y="124" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Điều 4 — ít căn cứ nhất, chạm nghĩa chữ ký</text>
+
+      <!-- Đầu cột -->
+      <text x="720" y="200" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CHỌN MỘT NHÁNH</text>
+      <text x="928" y="200" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">HỆ QUẢ</text>
+
+      <!-- Nhánh 1 — máy khuyên -->
+      <rect x="720" y="224" width="176" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="720" y="224" width="176" height="56" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.6"/>
+      <text x="808" y="248" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Để sau — ghi hạt giống</text>
+      <text x="808" y="264" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">kèm ngưỡng <tspan fill="#ba4513">(khuyên)</tspan></text>
+
+      <rect x="928" y="212" width="312" height="80" rx="6" fill="#f5f5f5"/>
+      <rect x="928" y="212" width="312" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <circle cx="946" cy="234" r="1.6" fill="#4f5d75"/>
+      <text x="956" y="238" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">khuôn mang ba điều</text>
+      <circle cx="946" cy="254" r="1.6" fill="#4f5d75"/>
+      <text x="956" y="258" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">chữ còn đang đổi không thành mốc phát hành</text>
+      <circle cx="946" cy="274" r="1.6" fill="#4f5d75"/>
+      <text x="956" y="278" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">các đợt giữ cách đang làm</text>
+
+      <!-- Nhánh 2 -->
+      <rect x="720" y="344" width="176" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="720" y="344" width="176" height="56" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+      <text x="808" y="376" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Đưa vào khuôn</text>
+
+      <rect x="928" y="324" width="312" height="96" rx="6" fill="#f5f5f5"/>
+      <rect x="928" y="324" width="312" height="96" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <circle cx="946" cy="346" r="1.6" fill="#4f5d75"/>
+      <text x="956" y="350" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">khuôn mang bốn điều</text>
+      <circle cx="946" cy="366" r="1.6" fill="#4f5d75"/>
+      <text x="956" y="370" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">mỗi lần sửa chữ là một mốc mọi kho nhận</text>
+      <circle cx="946" cy="386" r="1.6" fill="#4f5d75"/>
+      <text x="956" y="390" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">dãy tự xếp loại phép đo của mình, lưới là</text>
+      <text x="956" y="406" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">khối chưa duyệt trên thẻ Cổng Bằng chứng</text>
+
+      <!-- Nhánh 3 -->
+      <rect x="720" y="464" width="176" height="56" rx="6" fill="#f5f5f5"/>
+      <rect x="720" y="464" width="176" height="56" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+      <text x="808" y="496" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Bật theo lựa chọn</text>
+
+      <rect x="928" y="452" width="312" height="80" rx="6" fill="#f5f5f5"/>
+      <rect x="928" y="452" width="312" height="80" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <circle cx="946" cy="474" r="1.6" fill="#4f5d75"/>
+      <text x="956" y="478" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">nguyên văn vào sách hướng dẫn của gói</text>
+      <circle cx="946" cy="494" r="1.6" fill="#4f5d75"/>
+      <text x="956" y="498" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">đợt nào muốn thì chép vào luật riêng</text>
+      <circle cx="946" cy="514" r="1.6" fill="#4f5d75"/>
+      <text x="956" y="518" fill="#2d3142" font-size="12" font-family="'Geist', sans-serif">không tới phiên thợ nếu giám sát không chép</text>
+
+      <!-- ================= Chú giải — dải dưới ================= -->
+      <line x1="40" y1="692" x2="1240" y2="692" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="712" fill="#4f5d75" font-size="9" font-weight="500" font-family="'Geist Mono', monospace" letter-spacing="0.18em">CHÚ GIẢI</text>
+      <rect x="40" y="724" width="28" height="16" rx="4" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.6"/>
+      <text x="76" y="736" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">nhánh máy khuyên — mang nhãn «(khuyên)»</text>
+      <rect x="320" y="724" width="28" height="16" rx="4" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+      <text x="356" y="736" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">nhánh khác — chủ kho vẫn chọn được</text>
+      <rect x="576" y="724" width="28" height="16" rx="4" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="612" y="736" fill="#4f5d75" font-size="10" font-family="'Geist', sans-serif">hệ quả nếu chọn nhánh ấy</text>
+    </svg>
+    <div class="footer">
+      <span>Hình tầng 2 · chiếu của figures/index.md (đề bài hình) và design.md · AC-1 · Out of scope (điều 4)</span>
+      <span>hồ sơ luat-mau-luot-cham-cua-day · nền 526cad2b · vẽ 21/12/2026</span>
+    </div>
+  </div>
+</body>
+</html>
