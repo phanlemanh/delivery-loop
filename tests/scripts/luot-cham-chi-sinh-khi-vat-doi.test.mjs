@@ -618,3 +618,45 @@ test('CM2 tong', () => {
   for (const c of ['a', 'b', 'c', 'sha']) assert.ok(KQ_M.CM2[c], `ca CM2 ${c} chưa chạy`);
   console.log(`CM2 ${['a', 'b', 'c', 'sha'].map((c) => KQ_M.CM2[c]).join(' · ')}`);
 });
+
+// ── CM3 (AC-3): mốc so lấy origin/<nhánh> trước ref cục bộ ─────────────────────────────────────────────────────────────
+// Kho có origin: `main` cục bộ đứng ở commit gốc, `origin/main` tiến thêm commit Z chạm src/c/z.js (Z là tổ tiên của HEAD).
+// Đối chứng: cùng hình dạng mà không có origin — mốc so là merge-base với `main` cục bộ.
+function khoAc3(coOrigin) {
+  const k = FX.dungKhoMau({ coOrigin });
+  k.git('checkout', '-qb', 'vong');
+  k.ghi('src/c/z.js', '// z\n'); const Z = k.commit('Z');
+  if (coOrigin) { k.git('push', '-q', 'origin', 'vong:main'); k.git('fetch', '-q', 'origin'); }
+  k.ghi('src/a/x.js', '// a1\n'); k.commit('V');
+  return { ...k, Z };
+}
+function doCm3(plugins) {
+  const sai = [];
+  const k = khoAc3(true);
+  const r = FX.sinhArgs(k.dir, [], { plugins });
+  if (r.status !== 0) return { sai: [`CM3 origin: s4-args thoát ${r.status}: ${r.stderr.trim().split('\n').pop()}`] };
+  const mb = k.git('merge-base', 'origin/main', 'HEAD');
+  if (r.args.diffBase !== mb) sai.push(`CM3 diffBase ${s12(r.args.diffBase)} khác merge-base(origin/main) ${s12(mb)}`);
+  if (r.args.vungVat.includes('src/c/z.js')) sai.push('CM3 vùng vật chứa src/c/z.js');
+  if (r.args.mainBranchInfo.source !== 'remote') sai.push(`CM3 nhãn ${r.args.mainBranchInfo.source}, cần remote`);
+  if (!dongCo(r.stderr, 'nhánh chính «origin/main» giải bằng remote').length) sai.push('CM3 stderr thiếu «nhánh chính «origin/main» giải bằng remote»');
+  const k2 = khoAc3(false);
+  const r2 = FX.sinhArgs(k2.dir, [], { plugins });
+  if (r2.status !== 0) return { sai: [...sai, `CM3 khong-origin: s4-args thoát ${r2.status}: ${r2.stderr.trim().split('\n').pop()}`] };
+  if (r2.args.diffBase !== k2.git('merge-base', 'main', 'HEAD')) sai.push('CM3 khong-origin: diffBase khác merge-base(main)');
+  if (r2.args.mainBranchInfo.source !== 'cuc-bo') sai.push(`CM3 khong-origin: nhãn ${r2.args.mainBranchInfo.source}, cần cuc-bo`);
+  if (!dongCo(r2.stderr, 'giải bằng cuc-bo').length) sai.push('CM3 khong-origin: stderr thiếu «giải bằng cuc-bo»');
+  return { sai };
+}
+test('CM3 origin', () => {
+  assert.deepEqual(doCm3().sai, []);
+  console.log('CM3 origin: diffBase=merge-base(origin/main) · vung-vat khong z.js · nhan remote | khong-origin: nhan cuc-bo');
+});
+test('CM3-do origin', () => {
+  assert.deepEqual(doCm3(FX.banSaoPlugins()).sai, [], 'đối chứng dương: bản sao nguyên vẹn phải xanh');
+  // Nhát (c) của E11: đảo thứ tự ứng viên — ref cục bộ đứng trước origin/<nhánh>.
+  const ban = FX.banSaoPlugins({ 'feature-loop/scripts/s4-args.mjs': ['for (const cand of [`origin/${m[1]}`, m[1]])', 'for (const cand of [m[1], `origin/${m[1]}`])'] });
+  const sai = doCm3(ban).sai;
+  assert.ok(sai.includes('CM3 vùng vật chứa src/c/z.js'), `bản tiêm phải đỏ đúng thông điệp: ${sai.join(' | ')}`);
+  console.log('CM3-do origin: CM3 vùng vật chứa src/c/z.js');
+});

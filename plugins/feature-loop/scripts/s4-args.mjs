@@ -381,10 +381,13 @@ let remoteDeclared = null;
   // single-branch/shallow (mặc định của nhiều bộ CI) chỉ có ref nhánh feature:
   // `refs/heads/main` vắng dù remote vẫn khai «HEAD branch: main». Đưa thẳng tên
   // đó vào phép đọc bắt buộc là chết với ĐÚNG thông điệp mà AC-2 gọi là sai loại.
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (M2 · AC-3): `origin/<tên>` thử TRƯỚC ref cục bộ. Ref cục bộ cũ (không kéo về từ
+  // lâu) làm merge-base lùi xa, vùng vật phình ra mọi tệp nhánh chính đã gộp (PR 164: 280 tệp). Nhãn nguồn nói đúng ref đã
+  // dùng: `remote` cho `origin/<tên>`, `cuc-bo` cho ref cục bộ.
   if (m && m[1] !== '(unknown)') {
     remoteDeclared = m[1];
-    for (const cand of [m[1], `origin/${m[1]}`]) {
-      if (gitTry('rev-parse', '--verify', '--quiet', cand) !== null) { mainBranch = cand; mainBranchSource = 'remote'; break; }
+    for (const cand of [`origin/${m[1]}`, m[1]]) {
+      if (gitTry('rev-parse', '--verify', '--quiet', cand) !== null) { mainBranch = cand; mainBranchSource = cand.startsWith('origin/') ? 'remote' : 'cuc-bo'; break; }
     }
   }
 }
@@ -394,7 +397,10 @@ let remoteDeclared = null;
 // lượt chấm chạy trên diff sai. Hồi quy do chính S4-r1/r2 đẻ ra, đóng ở S4-r4.
 if (!mainBranch && !remoteDeclared) {
   for (const b of MAIN_BRANCH_CANDIDATES) {
-    if (gitTry('rev-parse', '--verify', '--quiet', b) !== null) { mainBranch = b; mainBranchSource = 'fallback'; break; }
+    for (const cand of [`origin/${b}`, b]) {
+      if (gitTry('rev-parse', '--verify', '--quiet', cand) !== null) { mainBranch = cand; mainBranchSource = cand.startsWith('origin/') ? 'remote' : 'cuc-bo'; break; }
+    }
+    if (mainBranch) break;
   }
 }
 // PROBE-REGION>>>

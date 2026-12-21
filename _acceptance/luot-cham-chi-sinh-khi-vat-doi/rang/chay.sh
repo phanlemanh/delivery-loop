@@ -13,7 +13,7 @@ ca_cua() {
   case "$1" in
     CM1) CA=("CM1 a" "CM1 b" "CM1-do b" "CM1 c" "CM1 d" "CM1 e" "CM1 khong-to-tien" "CM1 tron-doi" "CM1 tong") ;;
     CM2) CA=("CM2 a" "CM2-do a" "CM2 b" "CM2 c" "CM2 sha40" "CM2 tong") ;;
-    CM3) CA=() ;;
+    CM3) CA=("CM3 origin" "CM3-do origin") ;;
     CM4) CA=() ;;
     CM5) CA=() ;;
     CM6) CA=() ;;
