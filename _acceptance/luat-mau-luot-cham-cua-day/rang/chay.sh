@@ -8,9 +8,9 @@ AC="${1:?cách dùng: chay.sh AC-<n>}"
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 TEP="$ROOT/tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs"
 
-# Số ca «# skipped» của `node --test tests/dieu-phoi/**/*.test.mjs` trên cây gốc vòng 526cad2b1 (đo 21/12/2026, trước
-# khi vòng sửa tệp nào). AC-6 đòi số sau vòng không lớn hơn số này.
-BO_QUA_GOC=__BO_QUA_GOC__
+# Số ca «# skipped» của `node --test tests/dieu-phoi/**/*.test.mjs` ở gốc vòng 526cad2b1: lượt đo 21/12/2026 (bắt đầu
+# trước khi vòng sửa tệp nào) in «# tests 1072 · # pass 1072 · # skipped 0». AC-6 đòi số sau vòng không lớn hơn số này.
+BO_QUA_GOC=0
 
 if [ "$AC" = "AC-6" ]; then
   cd "$ROOT" || exit 1
