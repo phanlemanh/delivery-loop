@@ -60,13 +60,13 @@ function readers(agRoot) {
   let ac = null;
   try { ac = req(acPath); } catch (e) { die3(`không nạp được ${acPath}: ${String(e.message).split('\n')[0]}`); }
   if (typeof ac.parseACBlock !== 'function') die3('acceptance-gate quá cũ: lib/ac-line.cjs không có parseACBlock');
-  // `cmd` và `executor` đọc bằng CÙNG bộ đọc với s4-args (lib/eval-yaml.cjs) — bộ quét dòng của tệp này không hiểu khối `>-`
-  // hay `|`, nên lệnh viết dạng khối từng lọt phép so lệnh (hồ sơ luot-cham-khong-xanh-gia AC-10).
+  // `cmd` viết dạng khối (`>-`, `|`) đọc bằng CÙNG bộ đọc với s4-args (lib/eval-yaml.cjs) — bộ quét dòng của tệp này không
+  // hiểu khối, nên lệnh ấy từng lọt phép so lệnh (hồ sơ luot-cham-khong-xanh-gia AC-10).
   const eyPath = path.join(path.dirname(corePath), 'eval-yaml.cjs');
   let ey = null;
   try { ey = req(eyPath); } catch (e) { die3(`không nạp được ${eyPath}: ${String(e.message).split('\n')[0]}`); }
-  if (typeof ey.parseEvals !== 'function') die3('acceptance-gate quá cũ: lib/eval-yaml.cjs không có parseEvals');
-  SHARED = { ...core, parseACBlock: ac.parseACBlock, docTruongEval: ey.parseEvals };
+  if (typeof ey.parseEvals !== 'function' || !ey.BLOCK_RE) die3('acceptance-gate quá cũ: lib/eval-yaml.cjs không có parseEvals hay BLOCK_RE');
+  SHARED = { ...core, parseACBlock: ac.parseACBlock, docTruongEval: ey.parseEvals, BLOCK_RE: ey.BLOCK_RE };
   return SHARED;
 }
 function die3(msg) { process.stderr.write(`carry-plan: ${msg}\n`); process.exit(2); }
@@ -153,13 +153,16 @@ function parseEvals(text, R) {
     const m = raw.match(/^\s*-\s+id:\s*(\S+)/);
     if (m) { cur = { id: R.parseFlowValue(m[1]).value }; evals.push(cur); continue; }
     if (!cur) continue;
-    const f = raw.match(/^\s+criterion:\s*(\S+)/);
-    if (f) cur.criterion = f[1];
+    let f;
+    if ((f = raw.match(/^\s+criterion:\s*(\S+)/))) cur.criterion = f[1];
+    else if ((f = raw.match(/^\s+executor:\s*(\S+)/))) cur.executor = f[1];
+    else if ((f = raw.match(/^\s+cmd:\s*(\S.*)$/))) cur.cmd = R.parseFlowValue(f[1]).value;
   }
-  const truong = new Map(R.docTruongEval(text, ['executor', 'cmd']).map(e => [R.parseFlowValue(e.id).value, e]));
-  for (const e of evals) {
-    const t = truong.get(e.id) || {};
-    for (const k of ['executor', 'cmd']) if (t[k]) e[k] = R.parseFlowValue(t[k]).value;
+  // `cmd` viết dạng khối: dòng quét ở trên chỉ thấy dấu khối, chữ lệnh nằm ở các dòng dưới.
+  const khoi = evals.filter(e => R.BLOCK_RE.test(e.cmd || ''));
+  if (khoi.length) {
+    const lenh = new Map(R.docTruongEval(text, ['cmd']).map(e => [R.parseFlowValue(e.id).value, e.cmd]));
+    for (const e of khoi) e.cmd = lenh.get(e.id) || e.cmd;
   }
   const { byId } = R.evalListsOf(text, ['paths']);
   for (const e of evals) { const f = byId.get(e.id); if (f && Array.isArray(f.paths) && f.paths.length) e.paths = f.paths; }

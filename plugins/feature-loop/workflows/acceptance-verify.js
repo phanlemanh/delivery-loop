@@ -2000,7 +2000,7 @@ if (boNgoaiVat.length) log(`Vung vat: bo ${boNgoaiVat.length} finding ngoai vat 
 // Mục ngoài hợp đồng ở lượt trước mà tệp của nó không chạm diff-fix thì phân loại cũ
 // còn nguyên giá trị; chấm lại là trả tiền hai lần cho cùng một câu trả lời. Minh bạch
 // như P1/P3: lượt nào carry gì đều hiện ở `result.carried` và trên bản findings.
-const carriedFindings = (Array.isArray(args.carriedFindings) ? args.carriedFindings : [])
+let carriedFindings = (Array.isArray(args.carriedFindings) ? args.carriedFindings : [])
   .filter(c => c && typeof c.file === 'string' && typeof c.title === 'string')
 const carriedKeys = new Set(carriedFindings.map(c => `${relPath(c.file)} :: ${c.title}`))
 // Hồ sơ luot-cham-khong-xanh-gia (AC-6, AC-11): lần thử lại cùng lượt mang cả mục TRONG hợp đồng của lần bị chặn (carry-plan
@@ -2200,7 +2200,8 @@ const triaged = triagedRaw.flatMap(f => {
 const confirmedFindings = triaged
 if (carriedTrong.length && !triageFailed) {
   const thayBoi = new Set(triaged.filter(f => f.inContract && !f.unverified).map(distinctKey))
-  carriedTrong = carriedTrong.filter(c => !thayBoi.has(`${relPath(c.file)} :: ${c.title}`))
+  carriedFindings = carriedFindings.filter(c => c.inContract !== true || !thayBoi.has(`${relPath(c.file)} :: ${c.title}`))
+  carriedTrong = carriedFindings.filter(c => c.inContract === true)
 }
 
 // ── T5: FINDING CÓ SỔ ────────────────────────────────────────────────────────
@@ -2226,7 +2227,7 @@ for (const f of triaged) runLogLines.push(findingLine(f))
 // (dòng `carried_from_round` trỏ về gốc). Thiếu nó thì chuỗi carry đứt sau đúng một
 // lượt: lượt 3 không thấy mục đó trong sổ của lượt 2 nên triage lại từ đầu, và nhãn
 // «(r1)» biến mất khỏi bản findings. Lượt chấm 1 của hồ sơ này bắt (hai lane).
-for (const c of carriedFindings.filter(c => c.inContract !== true || carriedTrong.includes(c))) runLogLines.push(findingLine(
+for (const c of carriedFindings) runLogLines.push(findingLine(
   { file: c.file, title: c.title, severity: c.severity, source: 'carried',
     inContract: c.inContract === true, acRef: c.inContract === true ? String(c.acRef || '') : '', plain: c.plain, can_cu: c.can_cu, proposal: c.proposal, khongBacBo: true },
   typeof c.fromRound === 'number' ? c.fromRound : args.round - 1))
