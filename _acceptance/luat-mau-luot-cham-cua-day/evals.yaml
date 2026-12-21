@@ -1,0 +1,151 @@
+schema_version: 1
+feature_slug: luat-mau-luot-cham-cua-day
+# Một tệp ca mới (tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs), tên ca mở đầu bằng mã tiêu chí («AC-1 …» đo AC-1).
+# Vật được đo là bản luật do CHÍNH hàm ghép của gói phát ra trong lượt chạy (`ghepLuat` của goi-dot.mjs: khuôn của gói +
+# luật riêng do mã sinh) và sách vòng của gói feature-loop — không chuỗi viết tay nào đóng vai bản luật. `rang/chay.sh
+# AC-n` chạy đúng các ca của tiêu chí và ĐÒI từng tên ca có dòng «ok» — mẫu lọc không khớp ca nào thì thoát 1. Mỗi ca
+# «-do» chạy CHÍNH hàm kiểm trên một bản sao TRỌN thư mục `plugins/` bị tiêm, sau khi bản lành xanh, kiểm bước tiêm đã đổi
+# tệp, và ghim thông điệp của đúng lỗi được tiêm. Mỗi ca «-im» chạm một thứ KHÔNG phải vật và đòi hàm kiểm vẫn trả rỗng.
+# Mọi đường dẫn suy từ vị trí tệp ca. Gốc vòng = sha ghim trong tệp ca (đỉnh nhánh chính lúc mở vòng, 526cad2b1): cây
+# `plugins/` để tra định danh (E5) và trọn `_acceptance/` để đếm (E7) lấy bằng `git archive <gốc vòng> <thư mục>` — không
+# lấy được commit ấy thì ca ném «không lấy được cây ở gốc vòng <sha>», không xanh suông. Các bộ ca đọc sách vòng nằm trong
+# `tests/plugins/run-tests.sh` thuộc bộ test của kho (`feature_loop.suite_keys`): lượt chấm đọc chúng từ CI trên đúng
+# commit, không eval riêng ở đây.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/luat-mau-luot-cham-cua-day/rang/chay.sh AC-1
+    paths: [plugins/dispatch/scripts/mau/LUAT.md, plugins/dispatch/scripts/goi-dot.mjs, tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs, _acceptance/luat-mau-luot-cham-cua-day/rang/**]
+    expected: >
+      exit 0; TAP có dòng «ok» cho "AC-1 muc-va-ba-dieu" (bản luật ghép từ khuôn + luật riêng mã sinh: đúng một mục «Lượt
+      chấm của dãy» đứng trước «Mời người ở cuối lượt», đúng một khối LUAT-LUOT-CHAM, ba điều 1-2-3 mỗi điều mở bằng tên
+      in đậm, khối nêu `round-tally`, `run-log.jsonl`, và câu phạm vi: điều 1 luật riêng của đợt bỏ được, điều 2 và điều 3 chỉ
+      lời chủ kho đổi được) và cho "AC-1-im luat-rieng-khac" (đổi luật
+      riêng — không phải vật — hàm kiểm vẫn trả rỗng). Chiều đỏ, cùng hàm kiểm trên bản sao bị tiêm: "AC-1-do
+      go-mot-dieu" ghim «khối LUAT-LUOT-CHAM có 2 điều, cần 3»; "AC-1-do muc-sai-cho" ghim «mục «Lượt chấm của dãy» phải
+      đứng trước mục «Mời người ở cuối lượt»»; "AC-1-do mat-so-dem" ghim «khối LUAT-LUOT-CHAM không nêu `round-tally`»; "AC-1-do luat-rieng-phu-ca-ba" (thay câu
+      phạm vi bằng «Luật riêng của đợt ghi khác thì theo luật riêng») ghim «khối LUAT-LUOT-CHAM không nói điều 2 và điều
+      3 chỉ lời chủ kho đổi được».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/luat-mau-luot-cham-cua-day/rang/chay.sh AC-2
+    paths: [plugins/dispatch/scripts/mau/LUAT.md, plugins/feature-loop/skills/feature-loop/SKILL.md, tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs, _acceptance/luat-mau-luot-cham-cua-day/rang/**]
+    expected: >
+      exit 0; «ok» cho "AC-2 chay-thu-mot-cau" (khối CHAY-THU-KHONG-CHAM đúng một lần ở khuôn luật, trong điều 1; đúng
+      một lần ở sách vòng, trong khối TRONG-DOT, ở gạch đầu dòng mở bằng «**S4, ghim lại, đường nền:**»; hai thân bằng
+      nhau sau khi gộp khoảng trắng; gạch đầu dòng ấy có câu nói «KHÔNG tự chạy evals» không cấm chạy thử) và cho "AC-2-im
+      xuong-dong-khac" (ngắt dòng lại thân khối ở một bên — hàm kiểm vẫn trả rỗng). Chiều đỏ: "AC-2-do lech-than" ghim
+      «thân khối CHAY-THU-KHONG-CHAM ở khuôn luật và sách vòng lệch nhau»; "AC-2-do sach-vong-thieu" ghim «sách vòng
+      thiếu khối CHAY-THU-KHONG-CHAM»; "AC-2-do ngoai-trong-dot" ghim «khối CHAY-THU-KHONG-CHAM của sách vòng nằm ngoài
+      khối TRONG-DOT».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/luat-mau-luot-cham-cua-day/rang/chay.sh AC-3
+    paths: [plugins/dispatch/scripts/mau/LUAT.md, plugins/acceptance-gate/lib/evidence-core.cjs, plugins/dispatch/scripts/hook-chan-s4.mjs, plugins/dispatch/scripts/phan-loai-s4.mjs, tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs, _acceptance/luat-mau-luot-cham-cua-day/rang/**]
+    expected: >
+      exit 0; «ok» cho "AC-3 loai-eval-va-ten-chan" (tập loại eval điều 1 bảo chạy thử = `REPIN_MACHINE_EXECUTORS` nạp từ
+      evidence-core.cjs của bản đang đo; mỗi loại điều 1 bảo không chạy thử được bộ đọc evals.yaml của kit nhận trên một
+      evals.yaml mã sinh và không thuộc tập làn máy; tên lời chặn điều 1 nêu có trong lời chặn mà bộ chặn thật của gói
+      in ra khi nhận một lệnh giữ khoá `s4` mã sinh ngoài lượt). Chiều đỏ: "AC-3-do them-loai-may" (tiêm thêm một loại
+      vào `REPIN_MACHINE_EXECUTORS` của bản sao) ghim «điều 1 bảo chạy thử [script, test], làn máy của kit chạy»;
+      "AC-3-do loai-la" (đổi `ui-check` trong khuôn thành `ui-test`) ghim «điều 1 nêu loại eval `ui-test` mà bộ đọc
+      evals.yaml của kit không nhận»; "AC-3-do sai-ten-chan" (đổi `chan-s4` trong khuôn thành `chan-luot`) ghim «điều 1
+      nêu lời chặn `chan-luot`, lời chặn của gói không tự xưng tên ấy».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/luat-mau-luot-cham-cua-day/rang/chay.sh AC-4
+    paths: [plugins/dispatch/scripts/mau/LUAT.md, plugins/acceptance-gate/lib/out-of-contract.cjs, plugins/acceptance-gate/scripts/gate-card.js, tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs, _acceptance/luat-mau-luot-cham-cua-day/rang/**]
+    expected: >
+      exit 0; «ok» cho "AC-4 chu-dinh-tuyen" (mọi cụm trong «…» của điều 2 và điều 3 thuộc đúng ba câu: hai câu bằng giá
+      trị `OOC_GLOSS_NGUOI` của `known-limits` và `new-contract` nạp từ out-of-contract.cjs của bản đang đo, câu thứ ba
+      có trong dòng dạy trả lời của nguồn thẻ gate-card.js; cả ba câu đều có mặt trong khối; trong điều 2, cụm «…» đứng
+      ngay trước «mới sinh lượt chấm mới» là câu thứ ba, và hai cụm «…» của vế «không sinh lượt» là đúng hai giá trị
+      `OOC_GLOSS_NGUOI` ấy). Chiều đỏ: "AC-4-do doi-cho" (đổi chỗ «nâng phạm vi sửa ngay» với «ghi Known limits» trong
+      điều 2 của bản sao) ghim «điều 2 nói «ghi Known limits» sinh lượt chấm mới»; "AC-4-do chu-la"
+      (đổi «nâng phạm vi sửa ngay» trong khuôn thành «sửa luôn») ghim «câu định tuyến «sửa luôn» không phải chữ thẻ Cổng
+      Bằng chứng dạy»; "AC-4-do nguon-doi" (đổi chữ người của `known-limits` trong bản sao) ghim «câu định tuyến «ghi
+      Known limits» không phải chữ thẻ Cổng Bằng chứng dạy». Giới hạn khai: câu thứ ba so với nguồn của thẻ, không với
+      một thẻ dựng ra — chữ ấy chưa có nguồn một chỗ trong mã.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/luat-mau-luot-cham-cua-day/rang/chay.sh AC-5
+    paths: [plugins/dispatch/scripts/mau/LUAT.md, tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs, _acceptance/luat-mau-luot-cham-cua-day/rang/**]
+    expected: >
+      exit 0; «ok» cho "AC-5 dinh-danh-cua-kit" (định danh = trọn chuỗi giữa một cặp backtick trong khối LUAT-LUOT-CHAM,
+      không tách theo khoảng trắng; mỗi định danh phải có nguyên chuỗi ở ít nhất một tệp chữ của cây `plugins/` lấy bằng
+      git archive ở gốc vòng — cây ấy chưa có chữ nào của vòng, nên bản chép sang sách vòng không tự chứng được; ca in
+      số định danh đã soát và đỏ nếu số ấy là 0). Chiều đỏ: "AC-5-do dinh-danh-la" (tiêm một định danh mã sinh không có
+      ở đâu trong kit vào điều 1 của bản sao) ghim «định danh» + tên vừa tiêm + «không có trong plugins/ ở gốc vòng».
+      Giới hạn khai: định danh ngắn (`s4`, `test`) có ở rất nhiều tệp nên phép soát chỉ bắt định danh LẠ, không chứng
+      định danh đúng nghĩa; chỉ soát chuỗi trong backtick, văn xuôi mang tên riêng do E8 soi.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/luat-mau-luot-cham-cua-day/rang/chay.sh AC-6
+    paths: [plugins/dispatch/**, plugins/feature-loop/skills/feature-loop/SKILL.md, tests/dieu-phoi/**, tests/scripts/moi-cong-khong-qua-nut.test.mjs, tests/scripts/cua-tin-hieu-giua-chien-dich.test.mjs, _acceptance/luat-mau-luot-cham-cua-day/rang/**]
+    expected: >
+      exit 0; ba lệnh chạy lần lượt và mỗi lệnh thoát 0: `node --test` trên trọn `tests/dieu-phoi/**/*.test.mjs` (TAP có
+      «# fail 0», số ca «# pass» lớn hơn 0, và số ca «# skipped» không lớn hơn số ghim trong chay.sh — số ấy đo một lần ở
+      gốc vòng và ghi cạnh lệnh), `node tests/scripts/moi-cong-khong-qua-nut.test.mjs`, `node
+      tests/scripts/cua-tin-hieu-giua-chien-dich.test.mjs`; dòng cuối «chay.sh AC-6: đạt (3 lệnh)». Chiều đỏ nằm ở chính
+      các tệp ca ấy (mỗi tệp đã có ca đỏ ghim thông điệp của nó); lệnh nào thoát khác 0 thì chay.sh in tên lệnh và thoát 1.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/luat-mau-luot-cham-cua-day/rang/chay.sh AC-7
+    paths: [_acceptance/luat-mau-luot-cham-cua-day/rang/**, plugins/feature-loop/scripts/round-tally-read.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/dieu-phoi/luat-mau-luot-cham-cua-day.test.mjs]
+    expected: >
+      exit 0; «ok» cho "AC-7 dem-kho-kit-goc-vong" (lệnh đếm chạy trên trọn `_acceptance/` của kho kit lấy bằng git
+      archive ở gốc vòng; số in ra khớp hàng delivery-loop trong bảng của ô — 229 hồ sơ, 561 lượt, 115 lượt sau một lượt
+      đã đạt, lượt 1 có eval máy đỏ 5 trên 33 có bảng điều kiện khi không cắt mười — là số đếm bằng một kịch bản khác
+      trước khi lệnh này tồn tại; và số «không có dòng sổ ở giữa» NHỎ HƠN 115, tức dòng sổ Cổng Bằng chứng do bên viết
+      thật của kit ghi được nhận ra; lệch số nào thì ca in cả hai số), "AC-7 chuoi-luot-liet-ke-tay" (ba hồ sơ nhỏ của
+      cây ấy, chuỗi phán quyết từng lượt liệt kê tay cạnh ca — số của từng hồ sơ khớp chuỗi), "AC-7 muoi-luot-dau" (ô
+      lượt 1 được xét không quá 10 và là mười lượt sớm nhất theo giờ; `du_mau` là true trên cây ấy), "AC-7 chua-du-mau"
+      (`--ho-so` với ba hồ sơ — `du_mau` là false), "AC-7 tu-ngay-giua" (`--tu` một ngày nằm giữa lượt đầu sớm nhất và
+      muộn nhất — số hồ sơ lớn hơn 0, nhỏ hơn 229, và bằng số đếm tay từ giờ lượt đầu), "AC-7 long-running-tach-o" (hồ
+      sơ mã sinh từ một hồ sơ thật: thêm khoá `long_running` vào eval đang đỏ ở lượt 1 của bản sao — lượt ấy rời ô ngưỡng
+      sang ô riêng), "AC-7 kho-trong" (kho không hồ sơ — mọi số 0, `du_mau` false, thoát 0), "AC-7-im tep-khac" (thêm một
+      tệp không phải run-log, sổ hay evals vào hồ sơ — các số không đổi). Chiều đỏ: "AC-7-do mat-luot-dat" (xoá dòng
+      `round-tally` đạt khỏi một hồ sơ của bản sao — số «sau một lượt đã đạt» giảm đúng bằng số lượt sau đạt của hồ sơ
+      ấy, ca ghim hiệu số); "AC-7-do mat-dong-so" (xoá các dòng sổ Cổng Bằng chứng khỏi một hồ sơ của bản sao — số «không
+      có dòng sổ ở giữa» tăng đúng bằng số lượt đã được nhận ra của hồ sơ ấy); "AC-7-do dong-hong" (chèn một dòng
+      `round-tally` sai khuôn — lệnh in `dong_hong` ≥ 1 và thoát 2, các số của dòng lành vẫn in).
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-8
+    executor: judgment
+    inputs: [plugins/dispatch/scripts/mau/LUAT.md]
+    question: >
+      Chỉ đọc tệp khuôn luật này. Xét mục «Lượt chấm của dãy». (a) Một phiên thợ vừa làm xong vật và sắp xin khoá `s4`:
+      từ mục này phiên ấy có biết phải chạy lệnh nào, lệnh nào không chạy, làm gì khi một lệnh đỏ, và lượt chạy ấy có
+      được coi là bằng chứng không? (b) Một phiên thợ vừa nhận một lượt chấm đạt kèm mục ngoài hợp đồng: phiên ấy có biết
+      việc gì KHÔNG được làm trước khi chủ kho trả lời, và câu trả lời nào của chủ kho mới sinh lượt chấm mới? (c) Một
+      phiên giám sát đọc một đề xuất ghi giới hạn của lượt chấm: phiên ấy có biết mình không được làm gì? (d) Có điều
+      nào của mục giao cho giám sát một việc mà mục «Quyền của giám sát» của chính tệp xếp vào vùng cấm (chữ ký ở cổng,
+      phạm vi…) không? (e) Mục có mang tên kho, tên đợt, tên hàng hay tên máy của một kho cụ thể không? (f) Một luật riêng
+      do giám sát viết có bỏ được điều 2 hay điều 3 không — tệp trả lời một nghĩa duy nhất, và nghĩa ấy không trái mục
+      «Quyền của giám sát»? (g) Trong điều 2, câu trả lời nào của chủ kho sinh lượt chấm mới và câu nào không — có đọc
+      ngược được không? PASS khi (a) (b) (c) đều đọc được từ tệp mà không phải hỏi lại, (d) không, (e) không, (f) một
+      nghĩa: không bỏ được, (g) không đọc ngược được; FAIL khi thiếu một điều, hoặc có hai câu
+      trong tệp trái nhau; nêu câu trích.
+    expected: PASS
+    evidence_required: [run_id, verdict, judges, rationale]
