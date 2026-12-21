@@ -378,7 +378,8 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
     }
     // DINH-NGHIA-DOI>>>
     // AC-10: eval trỏ lệnh qua cấu hình — so lệnh hôm nay với lệnh lượt gốc THẬT SỰ chạy, không so cả tệp cấu hình.
-    if (typeof giaiLenh === 'function' && /^config:/.test(e.cmd || '')) {
+    // Chỉ eval test/script: `cmd` của ui-check không phải lệnh được chạy, sổ ghi nhãn `ui-check:<id>` ở chỗ ấy.
+    if (typeof giaiLenh === 'function' && (e.executor === 'test' || e.executor === 'script') && /^config:/.test(e.cmd || '')) {
       if (typeof lenhGoc !== 'string' || !lenhGoc) { rerun.push(e.id); reason[e.id] = LY_DO_KHONG_GHI_LENH(fromRound); continue; }
       const lenhNay = giaiLenh(e.cmd);
       if (lenhNay !== lenhGoc) { rerun.push(e.id); reason[e.id] = LY_DO_LENH_DOI(lenhGoc, lenhNay, fromRound); continue; }
