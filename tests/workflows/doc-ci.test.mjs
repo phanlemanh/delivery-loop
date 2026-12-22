@@ -6,7 +6,7 @@
 // từ DOC_CI_GH_KICH_BAN và ghi mọi lời gọi vào DOC_CI_GH_NHAT_KY. Mọi script chạy từ một «bản dựng» (`ban.goc` chứa
 // `plugins/`): mặc định là cây này; DC1/DC3 dùng thêm bản gốc vòng (git archive trọn plugins/ của merge-base); DC9 dùng
 // bản sao có tiêm. Mọi đường dẫn suy từ vị trí tệp này.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, existsSync, realpathSync, cpSync, chmodSync, symlinkSync, unlinkSync } from 'node:fs';

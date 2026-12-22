@@ -10,7 +10,7 @@
 // bản mới = cây đang chạy; đột biến = bản sao trọn lib/ vendor/ scripts/ của cây đang chạy, gỡ đúng một dòng có
 // nhãn. Mọi bản nạp jsdom từ chính thư mục của tệp này (--jsdom), nên nơi đứng chạy không đổi kết quả.
 
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -304,7 +304,6 @@ CA.push(
     const goc = path.join(c.tam, 'thieu-jsdom');
     for (const d of ['plugins/acceptance-gate/lib', 'plugins/acceptance-gate/vendor', 'plugins/acceptance-gate/scripts']) fs.cpSync(path.join(ROOT, d), path.join(goc, d), { recursive: true });
     fs.cpSync(HERE, path.join(goc, 'tests', 'design-eval'), { recursive: true, filter: (p) => !p.includes(`${path.sep}node_modules`) });
-    for (const t of ['thu-muc-tam.mjs', 'bin-tam']) fs.cpSync(path.join(HERE, '..', t), path.join(goc, 'tests', t), { recursive: true });
     const sh = path.join(goc, 'tests', 'design-eval', 'run-tests.sh');
     const env = { ...process.env, NODE_PATH: '' };
     const co = chayLenh('bash', [sh], { cwd: goc, env: { ...env, DESIGN_EVAL_CAN_DOM: '1' } });

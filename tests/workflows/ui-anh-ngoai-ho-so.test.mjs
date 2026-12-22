@@ -14,7 +14,7 @@
 // «mọi tên khớp» → kết quả chép lệch vẫn khai evidence/; (4) nhóm chạy riêng không được chờ → bước chép chạy khi lệnh
 // máy cuối còn treo; (5) gỡ điều kiện «kết quả nhắc chỗ tạm» → bước chép bị gọi ở lượt kiểu cũ.
 // (Phản biện context sạch 07/12 của hồ sơ anh-ui-cho-lenh-may-xong đòi (3)–(5) và các ca UA-3..UA-5.)
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';

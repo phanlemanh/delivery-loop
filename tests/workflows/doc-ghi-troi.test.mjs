@@ -11,7 +11,7 @@
 // Đột biến chạy trên bản sao trong bộ nhớ / thư mục tạm; kim khớp đúng một lần trước khi tin màu đỏ.
 // GIỚI HẠN ĐÃ KHAI: báo cáo bằng chứng của DR2–DR4 là chuỗi viết tay — bên viết thật của báo cáo là tác tử tổng
 // hợp (LLM), không có code path nào sinh nó để rút; phía máy của cùng lỗi (DR1/DR6) đo trên đầu ra thật.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { readFileSync, mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';

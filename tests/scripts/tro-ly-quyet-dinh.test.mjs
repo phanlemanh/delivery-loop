@@ -3,7 +3,7 @@
 // do CHÍNH bộ ghi (`--write`) sinh rồi bộ đọc (can-cu-s1, thẻ) đọc — không viết tay dòng máy. Giá trị mong đợi viết sẵn
 // trong ca, không rút từ đầu ra mô-đun. Mọi ca âm tính có đối chứng dương cùng kho và ghim đúng thông điệp.
 // Đường dẫn suy từ vị trí tệp này.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

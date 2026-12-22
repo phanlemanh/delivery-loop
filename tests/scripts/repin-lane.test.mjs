@@ -4,7 +4,7 @@
 // mà eval của hồ sơ đo → làn ĐỎ, KHÔNG ghi gì — đúng ca crm-onehub 07/09 mà
 // nghi thức cũ (chỉ suite) đã cho qua. Writer ↔ khuôn SKILL ↔ reader ghim
 // bằng tập khoá của dòng repin.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

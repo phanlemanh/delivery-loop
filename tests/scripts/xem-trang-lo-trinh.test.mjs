@@ -6,7 +6,7 @@
 // `_nguon.ho_so`). Ca đỏ chạy CHÍNH hàm đo trên BẢN SAO bộ vẽ bị tiêm (nhát tiêm phải khớp đúng một
 // lần), SAU khi bản lành xanh trên cùng kho, và so TẬP thước bị phá với tập mong đợi. Không có Chrome
 // thì mọi ca ĐỎ nêu tên — không bỏ qua. Mọi đường dẫn suy từ vị trí tệp này.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

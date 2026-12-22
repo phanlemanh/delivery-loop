@@ -2,7 +2,7 @@
 // Fixture CODE-SINH trong chính lần chạy, chạy start-scan.mjs THẬT; đường dẫn suy từ vị
 // trí file; mỗi ca có đối chứng dương + chiều đỏ ghim thông điệp.
 //   BDK_CASES=BDK1,BDK2 node tests/plugins/bang-dieu-khien.test.mjs
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

@@ -5,7 +5,7 @@
 //
 // Mọi kho do MÃ SINH dưới một thư mục tạm dọn khi thoát; mọi đường dẫn suy từ vị trí
 // script. ETB_ROOT trỏ sang một bản sao bộ máy khi ca cần phá vật thật (mutant).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

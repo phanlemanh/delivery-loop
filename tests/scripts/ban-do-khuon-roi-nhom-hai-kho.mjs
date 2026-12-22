@@ -8,7 +8,7 @@
 // `chamKho` trên CÙNG bản sao. Kho thứ nhất khai nhóm bằng sổ đăng ký nên bộ chấm «không đo được»; ca giả lập hai cấu hình
 // `nhan_dien.tep` (thư mục mẫu phẳng · cả cây thư mục mẫu) trong một commit của bản sao để phép so không rỗng.
 // Chỉ in số — không in tên tệp của hai kho (kho kit công khai). Kỳ vọng VIẾT SẴN từ finding 03/11 §5.2.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

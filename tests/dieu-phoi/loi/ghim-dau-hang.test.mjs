@@ -2,7 +2,7 @@
 // Mỗi ca chặn có đối chứng dương: cùng đơn, khoá cấu hình tắt (hoặc dãy là đầu hàng) thì được cấp — để «không cấp» không
 // lẫn với «bộ phát lịch không chạy». Thông điệp ghim đúng chữ.
 //   node --test tests/dieu-phoi/loi/ghim-dau-hang.test.mjs
-import '../../thu-muc-tam.mjs';
+await import('../../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

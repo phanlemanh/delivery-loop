@@ -4,7 +4,7 @@
 // của chính hồ sơ, không dời theo các vòng sau (hồ sơ dieu-phoi-doi-tai-khoan, dòng sổ revisit; cùng khuôn DP7-10).
 // Chưa gộp: merge-base của HEAD và origin/main (vắng → main) với cây chứa tệp này. Mỗi phép so có chiều đỏ trên cùng
 // bản SKILL: đổi một chữ trong GOAL-TEMPLATE → hàm so phải nêu «GOAL-TEMPLATE».
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

@@ -5,7 +5,7 @@
 // DF-CHAN-THEO-BAC của chính hợp đồng. Mỗi nhãn chạy chiều xanh trên cây thật rồi đột biến cùng nhãn trên bản sao lệnh —
 // đột biến phải làm đúng ca đỏ với đúng thông điệp ghim.
 // Dùng: node tests/design-floor/moc-s3-s4.mjs [--chi S3-AUTOFIX,S3-SINH-LAI,S3-VIEC-DO,S4-HEX,S4-CHU-THICH,S4-TC,S4-BAC,S4-CHI-DOC,GATE,VONG-MAU,SKILL-S3,BAC-FLOOR]
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';

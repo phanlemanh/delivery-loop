@@ -4,7 +4,7 @@
 // bằng `tho` / `trong-dot.mjs` thật. Mọi đường suy từ vị trí tệp này. Mỗi phép đo có cặp hai chiều trên
 // cùng fixture: bản lành xanh trước, bản bị tiêm đỏ sau, ghim thông điệp. Đường viết theo bố cục phẳng giải ở cây đang
 // chạy hoặc ở mốc cũ qua bộ dịch tests/bo-cuc.mjs (hồ sơ phan-du-bo-cuc-moi).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

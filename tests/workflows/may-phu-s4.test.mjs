@@ -5,7 +5,7 @@
 // qua harness.mjs với tác tử đóng hộp. Khung lệnh rút từ lời gọi đã ghi rồi chạy bằng bash thật với may-phu.mjs THẬT
 // của cây (ngoài đợt → rơi về máy chính và in dòng xuất xứ) — bên VIẾT dòng xuất xứ là may-phu.mjs, bên ĐỌC là workflow.
 // «Trước vòng» = b79207ccf (main lúc mở nhánh): tệp workflow lấy bằng `git show`. Mọi đường suy từ vị trí tệp.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

@@ -10,7 +10,11 @@ sửa, mỗi tệp chạy với `TMPDIR` riêng, tất cả xanh: `gop-theo-loi`
 
 - Một mô-đun `tests/thu-muc-tam.mjs`. Nạp nó là tạo gốc riêng `<thư mục tạm>/kit-tam/run-XXXXXX`, trỏ `TMPDIR` vào đó và
   xoá gốc khi tiến trình thoát. Mọi `mkdtemp` của ca, của tiến trình con và của git rơi vào gốc mà không phải sửa từng ca.
-- Tệp ca nạp mô-đun ở dòng import đầu tiên, vì hằng của mô-đun khác có thể đọc `os.tmpdir()` ngay lúc nạp.
+- Tệp ca nạp mô-đun ở dòng import đầu tiên bằng `await import(…)`, và chỉ bỏ qua lỗi «không có tệp». Nhiều ca tiêm lỗi chép riêng
+  tệp ca sang cây khác, không kèm mô-đun: bản chép ấy vẫn chạy, và `TMPDIR` nó thừa hưởng đã là gốc của lượt gọi nó. Lỗi khác
+  (đĩa đầy) vẫn làm ca đỏ.
+- Import tĩnh chạy trước mọi `await import` của tệp ca. Vì thế thư viện dùng chung tạo thư mục ngay lúc được nạp phải tự mang
+  dòng nạp; TMT-1 đòi điều đó.
 - Bốn bộ chạy bash gọi `bc_tam_mo` trong `tests/bo-chay.sh`; phần dọn nằm ở trap EXIT.
 - `mktemp` của macOS bỏ qua `TMPDIR` khi không có khuôn tên, nên `tests/bin-tam/mktemp` đứng đầu `PATH` và thêm khuôn.
 - Lượt bị giết không kịp dọn. Gốc ghi số tiến trình chủ ở `.chu`; lượt nào đóng sau thì xoá gốc có chủ đã chết. Gốc không có
@@ -23,6 +27,9 @@ sửa, mỗi tệp chạy với `TMPDIR` riêng, tất cả xanh: `gop-theo-loi`
 - Thêm `rmSync` vào từng tệp ca: ca ném lỗi giữa chừng vẫn để lại rác, và tệp mới lại quên.
 - Chỉ dọn ở bộ chạy: người và lượt chấm thường chạy thẳng `node tests/scripts/<ca>.test.mjs`, không qua bộ chạy.
 - `node --import` toàn cục: mỗi khoá executor trong cấu hình phải đổi lệnh, và chạy thẳng một tệp vẫn không được dọn.
+
+- Nạp bằng `import` tĩnh và đòi ca nào chép tệp ca thì chép kèm mô-đun: lượt CI đầu tiên (22/12) đỏ ở chín tệp ca vì lối này, và
+  mỗi ca tiêm lỗi mới lại phải nhớ luật ấy.
 
 ## Giới hạn
 

@@ -4,7 +4,7 @@
 // bằng chứng; danh sách không đọc được lên cờ có tên. Mỗi ca ghim MỘT vế của một AC, có đối chứng
 // dương và chiều đỏ trên CÙNG fixture (do mã sinh), thông điệp ghim. Bản base = git archive của
 // hằng BASE_DIRS (evals-sat-le-lib.mjs). Đường dẫn suy từ vị trí tệp này.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { realpathSync, writeFileSync, readFileSync, mkdirSync, cpSync, statSync, readdirSync } from 'node:fs';

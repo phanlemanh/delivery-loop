@@ -6,7 +6,7 @@
 //   node tests/scripts/lo-trinh-do-trang.mjs [--hom-nay 2026-10-03] [--kho 1440x900,375x812]
 //        [--khong-script] [--chup <thư mục>] [--ghi-anh <tệp.json>] <tệp.html>...
 // In một dòng JSON mỗi ô. Không tìm thấy Chrome → exit 3 nêu tên (bên gọi coi là ĐỎ, không bỏ qua).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';

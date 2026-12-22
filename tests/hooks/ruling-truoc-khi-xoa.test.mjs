@@ -1,6 +1,6 @@
 // ruling-truoc-khi-xoa.test.mjs — hồ sơ mot-so-ba-ve, làn hook (AC-6). Chạy CHÍNH lệnh ghi trong hooks.json
 // (gồm bộ lọc shell) với CLAUDE_PLUGIN_ROOT = gốc kho, payload đúng hình PreToolUse. Tên ca = tên AC.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

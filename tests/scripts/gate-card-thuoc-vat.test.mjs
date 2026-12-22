@@ -3,7 +3,7 @@
 // --write ghi trên kho git code-sinh (tests/scripts/thuoc-vat-fixture.mjs); số mong đợi đọc
 // ĐỘC LẬP qua `thuoc-vat.mjs --json`, không qua bên đọc của thẻ. Dòng là dòng BÁO: bản ghi
 // định tuyến (routingLine) của hồ sơ đã ký không được đổi.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

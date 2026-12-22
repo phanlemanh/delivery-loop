@@ -9,7 +9,7 @@
 // hồ sơ của vòng chưa ký, ca còn đòi bản SAU bằng đúng cây đang kiểm. Mọi đường suy từ vị trí tệp này.
 // Chọn ca: LGCK_CASES=<tên,…>; ca được gọi tên mà không in PASS/FAIL → «ca không chạy», thoát 1.
 // Không gọi tên: chạy mọi ca TRỪ các ca quét trọn hồ sơ thật (LG-AC2-im và hai nhát của nó).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync, execFile } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, existsSync, cpSync, appendFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';

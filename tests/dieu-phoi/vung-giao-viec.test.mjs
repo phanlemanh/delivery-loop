@@ -3,7 +3,7 @@
 // worktree và kho tạm do code sinh trong lượt; bản phát lại ẩn danh ở tests/dieu-phoi/fixtures/dot-chong-vung/ là ĐẦU VÀO
 // như một lượt cắt viết — ca đưa nó qua răng phủ thật và bộ đọc gói thật trước khi chạy lịch. Ca đỏ («-do») tiêm vào bản
 // sao TRỌN thư mục dieu-phoi (hoặc bản phát lại) SAU khi bản sao lành xanh, và ghim thông điệp. Đường suy từ vị trí tệp.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

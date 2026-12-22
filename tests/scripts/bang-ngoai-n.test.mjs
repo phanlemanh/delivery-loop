@@ -10,7 +10,7 @@
 // Bản base = `git archive 6ed3e410` trọn thư mục vào thư mục tạm (không danh sách tệp tay). Mỗi ca đỏ chạy
 // CHÍNH phép đo trên bản base hoặc bản sao bị tiêm SAU khi bản lành xanh trên cùng fixture; nhát tiêm phải
 // khớp đúng một lần; mọi đường dẫn suy từ vị trí tệp này.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

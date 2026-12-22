@@ -8,7 +8,7 @@
 // .git. Mọi đường suy từ vị trí tệp này.
 //
 //   node tests/workflows/tac-tu-cham-hep.test.mjs [--only AT1,AT2]
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';

@@ -1,7 +1,7 @@
 // Hồ sơ bang-chung-cu-theo-dau-vao (vòng DL2) — một vị từ «vật đổi sau pin» cho mọi bên đọc JS, khớp luật lưới trước-gộp.
 // Tên ca là hợp đồng với `_acceptance/bang-chung-cu-theo-dau-vao/rang/chay.sh` (BC-<n> ghim theo tên và số ca);
 // ca phụ dùng tiền tố VT-. Mọi kho đo sinh trong thư mục tạm ngay trong lượt; mọi đường suy từ vị trí tệp này.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

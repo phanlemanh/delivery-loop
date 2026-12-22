@@ -3,7 +3,7 @@
 // lane verifier máy/UI ghim `cd <repoRoot> && <cmd>`; lane baseline giữ
 // worktree `cd "$WT"` — nướng cd repoRoot vào lane baseline là mọi eval
 // baseline mất khả năng phân biệt (chạy nhầm cây làm việc).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

@@ -6,7 +6,7 @@
 // tiền tố — tiền tố rút bằng mã từ dòng ca đỏ của bản ghi. Mỗi ca chạy CÙNG một hàm kiểm trên vật lành
 // (phải xanh), trên bản sao nguyên vẹn (đối chứng: bản sao chạy được) và trên bản sao bị phá (phải đỏ
 // với thông điệp ghim). Bản sao phải khác bản gốc trước khi tin màu đỏ. Đường dẫn suy từ vị trí tệp.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import path from 'node:path';
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

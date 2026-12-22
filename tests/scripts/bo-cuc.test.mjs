@@ -14,7 +14,7 @@
 // chỗ (`tests/`, `_acceptance/config.yaml`); commit trước #503 = cha của commit thêm `lib/ho-goi.cjs`; bản sao gốc gói =
 // `gocGoi(kho mới, 'lo-trinh')` chép ra ngoài (và bản phẳng của nó). Mọi đường suy từ vị trí tệp này; không ca nào ghi
 // vào cây kit. Hạ tầng hỏng (git archive, dựng kho mới) → «HẠ TẦNG: …», mã 3, không in PASS.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';

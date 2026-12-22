@@ -2,7 +2,7 @@
 // móc PostToolUse của kho kit làm P179 thôi đốt lượt chấm. Gốc tạm mang bản sao mọi `_acceptance/*/review-findings.md` và
 // sổ thật, đưa về trạng thái KHỚP (số hàng = số mục, đo trong lượt — không hằng nào rút từ sổ thật). Khối P179 rút
 // NGUYÊN VĂN từ heredoc P179PY của tests/plugins/run-tests.sh. Gốc đang kiểm suy từ vị trí tệp, `TCG_GOC` ghi đè.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

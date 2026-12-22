@@ -13,7 +13,7 @@
 // Mỗi AC là MỘT hàm kiểm trả danh sách lỗi; cùng hàm chạy trên (i) cây đang kiểm — phải rỗng,
 // (ii) bản sao bị phá — phải chứa thông điệp ghim, (iii) bản base `7b1afe1e` (main trước vòng,
 // mốc bất biến) cho chiều đỏ lịch sử. Bản sao chỉ được tin khi chuỗi tiêm ĐỔI được nó.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -4,7 +4,7 @@
 // (LaunchAgent của máy không lọt vào), so `kiemChuyen` của gói lúc này (cây đang kiểm, suy từ vị trí tệp) với
 // `kiemChuyen` của gói v2.27.0 (bản crm đang cài, `git archive`), rồi chạy `phanLopChuyen` và CLI thật.
 // Kho hay sha vắng → thoát 2 «không đọc được ở đây: …» (tiền lệ esl_vi_phan_bay_kho).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

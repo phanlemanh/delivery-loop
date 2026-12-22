@@ -8,7 +8,7 @@
 //    vì hạ tầng ca), thông điệp ghim; bản nguyên vẹn cùng kho là đối chứng dương.
 //  - Đường dẫn suy từ vị trí tệp này. Tên ca = mã AC; HP_CASES chọn ca; mã lạ → thoát 2.
 //  - Mặc định (không HP_CASES) chạy mọi ca TRỪ ca chỉ-chạy-khi-gọi-tên (chạy cổng trên chính cây kit — chậm).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

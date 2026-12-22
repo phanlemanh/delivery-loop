@@ -10,7 +10,7 @@
 //   node tests/scripts/dai-tom-tat-sau-kho.mjs                          → DD-7, DD-7-base, DD-7-do, DD-9, DD-9-do, DD-9-do-tran2
 //   node tests/scripts/dai-tom-tat-sau-kho.mjs --hien-tai crm=<gốc kho>  → đường đo của ngưỡng nghiệm thu (mục Đường
 //       đo của hợp đồng): đọc cây HIỆN TẠI của kho, in bốn số (i)–(iv), thoát 0 khi cả bốn bằng 0.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, readdirSync, existsSync, statSync, cpSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';

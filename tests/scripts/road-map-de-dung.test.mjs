@@ -5,7 +5,7 @@
 // chụp từ git của crm vào fixtures/lo-trinh/crm-onehub-1017/ (sha ghi ở nguon.json). BỘ MÁY CŨ = `git archive v2.32.0 scripts lib
 // skills` (trọn thư mục). Mỗi ca đỏ chạy CHÍNH hàm đo trên BẢN SAO của vật (trọn scripts lib skills) với nhát tiêm khớp ĐÚNG một
 // lần, SAU khi bản lành xanh, và ghim thông điệp. Mọi đường dẫn suy từ vị trí tệp này. Chọn ca: RD_CASES=RD-1,RD-1-do.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

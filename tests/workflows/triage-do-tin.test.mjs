@@ -6,7 +6,7 @@
 // đi thật — rút mảng Findings khỏi lời nhắc (AC-10) — không gõ tay mã.
 //
 // Chạy trọn: node triage-do-tin.test.mjs · một chân: --chan <tên> (mã thoát của chân).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

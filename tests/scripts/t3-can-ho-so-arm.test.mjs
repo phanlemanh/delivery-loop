@@ -8,7 +8,7 @@
 //   cho kết quả mong đợi — bản đồ ca và kỳ vọng viết trước, không tính từ mã sản phẩm.
 // Fixture do CODE SINH trong lượt: hợp đồng rút CONTRACT-FRONTMATTER-TEMPLATE; đường dẫn suy từ vị trí tệp.
 // Chọn ca: đối số dòng lệnh (`node t3-can-ho-so-arm.test.mjs HA2-do`) hoặc HA_CASES=a,b.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, rmSync, cpSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';

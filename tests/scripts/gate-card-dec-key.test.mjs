@@ -7,7 +7,7 @@
 //     trùng bị bỏ qua (đường đọc-cũ: in chữ gốc của sổ, không in câu sai chỗ).
 //   · bên VIẾT: khuôn id rút qua marker DEC-ID-RECIPE của SKILL feature-loop.
 // Khai sinh phép đo: đối chứng dương + phá vật thật trên CÙNG fixture, thông điệp ghim.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';

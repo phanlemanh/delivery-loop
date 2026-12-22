@@ -5,7 +5,7 @@
 // Đo bằng CỜ THỨ TỰ (khuôn suite-tuan-tu.test.mjs): agent giả ghi `start` khi nhận lời gọi và `end` sau một nhịp
 // setTimeout — chồng hay không là quan hệ thứ tự trên mảng sự kiện, không phụ thuộc máy nhanh hay chậm. Chiều đỏ: đột biến
 // trên BẢN SAO TRONG BỘ NHỚ (`srcOverride`), kim khẳng định khớp ĐÚNG MỘT lần trong nguồn thật trước khi tin màu đỏ.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

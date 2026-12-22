@@ -10,7 +10,7 @@
 // lại lệnh kiểm. Ca đỏ chạy sau đối chứng dương cùng fixture và ghim thông điệp; mutant là bản sao lệnh bị tiêm — tiêm
 // không áp được thì ca FAIL «tiêm không áp», không xanh im. Mỗi ca in đúng một dòng «PASS: LS-…» hoặc «FAIL: LS-… —
 // <vì sao>»; có FAIL thì thoát 1.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';

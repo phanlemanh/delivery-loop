@@ -7,7 +7,7 @@
 // vị trí tệp; đường viết theo bố cục phẳng giải ở cây đang chạy hoặc ở sha ghim qua bộ dịch tests/bo-cuc.mjs (hồ sơ
 // phan-du-bo-cuc-moi).
 //   node --test --test-name-pattern=TC2-01 tests/dieu-phoi/lenh-dot-ghi-dung-hang.test.mjs
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

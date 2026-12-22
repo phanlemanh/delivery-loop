@@ -6,7 +6,7 @@
 // Kho thử do mã sinh trong lượt; tín hiệu và bản gom dựng từ khối TIN-HIEU-MAU / GOM-MAU của khuôn tín hiệu (rút lúc
 // chạy). Giá trị mong đợi viết sẵn trong ca. Chiều đỏ: bản lành xanh trước, rồi CHÍNH ca chạy trên bản sao cây bị
 // tiêm (nhát tiêm khớp đúng một lần) hoặc trên bản base `git archive 3c88d138`.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, cpSync } from 'node:fs';
 import { createRequire } from 'node:module';

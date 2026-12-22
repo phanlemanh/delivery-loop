@@ -2,7 +2,7 @@
 // args khi round ≥2 khai `--carry-anchor`, để làn review «conventions» của workflow biết
 // file CHỮ nào đã đổi so round trước. Không anchor (round 1 / --no-carry) → không khoá.
 // Fixture git do CODE SINH trong chính lần chạy; đường dẫn suy từ vị trí file.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';

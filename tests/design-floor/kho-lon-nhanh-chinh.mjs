@@ -7,7 +7,7 @@
 // git ghi. Mỗi nhãn chạy chiều xanh trên bản sửa, chiều đỏ trên bản gốc với thông điệp ghim, rồi đột biến cùng nhãn trên
 // bản sao lệnh — đột biến phải làm đúng ca đỏ với đúng thông điệp ghim.
 // Dùng: node tests/design-floor/kho-lon-nhanh-chinh.mjs [--chi LON,HONG,KHAC,CU,NHO,LOP]
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';

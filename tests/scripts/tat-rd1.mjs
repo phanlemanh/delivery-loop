@@ -4,7 +4,7 @@
 // gốc (phần còn lại không đổi) giữ nguyên nghĩa; khối mới do tests/scripts/road-map-de-dung.test.mjs đo. Ca RD-tat tự kiểm: bản
 // tắt cho trang, khối dữ liệu, bản xem chữ và thẻ khởi động giống từng byte bộ máy v2.32.0 trên dữ liệu crm thật.
 // Sinh MỘT lần từ diff lúc dựng vòng; sửa khúc nào của vòng thì sửa nhát tương ứng (RD-tat đỏ nêu nhát lệch).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { cpSync, readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

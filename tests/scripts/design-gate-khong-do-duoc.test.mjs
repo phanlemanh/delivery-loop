@@ -11,7 +11,7 @@
 //   DG-KDD1  mã thoát hai bản bằng nhau ở mọi ô                       (AC-6)
 //   DG-KDD2  cờ vàng: HTML im, không-HTML đúng một dòng + do_duoc     (AC-7)
 //   DG-KDD3  ba đột biến trên bản sao → CHÍNH phép đo đỏ, ghim ô       (AC-8)
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';

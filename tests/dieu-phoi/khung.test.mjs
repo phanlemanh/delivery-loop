@@ -2,7 +2,7 @@
 // `khung.mjs` và `chuXem`. Kho thử do code sinh: kho git tạm + đợt chép từ fixture dot-crm-0910 (đợt thật crm,
 // 8 đơn chờ, khoá s4 của P5) — cùng cách dựng `dungDotCu` của mo-dot.test. Mỗi phép đo là một hàm trả danh sách
 // lỗi trên MỘT gốc gói, nên ca đỏ chạy CHÍNH phép đo đó trên bản sao bị tiêm, sau khi gói thật xanh trên cùng fixture.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

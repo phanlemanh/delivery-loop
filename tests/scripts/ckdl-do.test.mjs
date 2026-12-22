@@ -1,6 +1,6 @@
 // ckdl-do.test.mjs — hồ sơ cham-khong-tu-dot-luot, làn C (đo chi phí). Tên ca = tên AC.
 // Thư mục transcript do CODE sinh trong chính lần chạy; wf-usage thật đọc nó.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

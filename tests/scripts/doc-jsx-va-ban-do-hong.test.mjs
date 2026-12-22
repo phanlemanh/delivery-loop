@@ -10,7 +10,7 @@
 //  - Chiều đỏ: mỗi ca «-do» và mỗi nhát của DJ-2 chạy CHÍNH hàm kiểm trên bản sao TRỌN thư mục bị tiêm một nhát (khớp đúng
 //    một lần), SAU khi bản lành xanh trên cùng fixture; bản sao phải chạy được; ghim thông điệp của đúng lỗi được tiêm.
 //  - Tên ca = mã ca của evals.yaml; DJ_CASES chọn ca; mã lạ → thoát 2.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

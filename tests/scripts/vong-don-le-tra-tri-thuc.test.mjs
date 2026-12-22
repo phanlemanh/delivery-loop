@@ -6,7 +6,7 @@
 // mở ô. «Bộ máy trước vòng» = git archive GOC_VONG scripts lib skills feature-loop commands. Bản tiêm là bản sao trọn các
 // thư mục ấy của cây, nhát tiêm khớp đúng một lần. Đường dẫn suy từ vị trí tệp. Mỗi ca đỏ chạy đối chứng xanh trước trên
 // cùng đầu vào; ma trận viết sẵn, số hàng in ra. Chuỗi kỳ vọng chép từ hợp đồng, không rút từ mô-đun được đo.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, realpathSync, existsSync, appendFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

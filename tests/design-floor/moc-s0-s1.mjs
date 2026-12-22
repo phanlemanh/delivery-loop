@@ -4,7 +4,7 @@
 // rút từ bên VIẾT thật (khoiTriThuc của lib/khoa.mjs). Mỗi nhãn chạy chiều xanh trên cây thật rồi đột biến cùng nhãn trên
 // bản sao lệnh — đột biến phải làm đúng ca đỏ với đúng thông điệp ghim.
 // Dùng: node tests/design-floor/moc-s0-s1.mjs [--chi BAC,BAC-HONG,TT,TT-LECH,RP,FL,THE,GHI,SKILL,TT-THAT]
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';

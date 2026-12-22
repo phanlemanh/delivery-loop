@@ -3,7 +3,7 @@
 // Ngưỡng rút từ chính khuôn), chạy start-scan.mjs THẬT và renderProductMap THẬT; đường
 // dẫn suy từ vị trí file; mỗi ca có đối chứng dương + chiều đỏ trên bản sao, ghim thông điệp.
 //   VC_CASES=VC1,VC6 node tests/plugins/vao-co-o.test.mjs
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, readdirSync, utimesSync, rmSync, renameSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

@@ -8,7 +8,7 @@
 //   HT-AC7*  thẻ Cổng 1 hồ sơ đã khép
 // Fixture do CODE SINH trong lượt; đường dẫn suy từ vị trí tệp này; bản «đời trước» neo tag v2.18.2.
 // Chọn ca: đối số dòng lệnh (`node htkd.test.mjs HT-AC1 HT-AC2`) hoặc HTKD_CASES=a,b.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

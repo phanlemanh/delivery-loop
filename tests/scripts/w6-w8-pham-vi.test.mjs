@@ -6,7 +6,7 @@
 //   PV5 suite bash: ca L47 đã gỡ, L42m chứng bản sao ĐÃ CHẠY bằng token_la
 // Fixture code-sinh; đường dẫn suy từ import.meta.url; mỗi luật có cặp hai chiều.
 //   PV_CASES=PV2 node tests/scripts/w6-w8-pham-vi.test.mjs
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

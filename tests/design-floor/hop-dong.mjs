@@ -9,7 +9,7 @@
 //
 // Dùng: node tests/design-floor/hop-dong.mjs [--hop-dong <md>] [--goc <gốc kit>] [--ui <bản gói>] [--chi DF-01,DF-07]
 // Thoát 0 khi mọi phép đo PASS/XFAIL; 1 khi có FAIL/XPASS; 2 khi thiếu bản gói.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';

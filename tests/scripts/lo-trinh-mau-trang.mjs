@@ -5,7 +5,7 @@
 //   node tests/scripts/lo-trinh-mau-trang.mjs            ghi lại trang mẫu
 //   node tests/scripts/lo-trinh-mau-trang.mjs --chup     ghi trang + chụp hai ảnh (1440, 375) + anh.json
 //   node tests/scripts/lo-trinh-mau-trang.mjs --check    trang == bản vẽ lại, ảnh chụp từ đúng trang
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

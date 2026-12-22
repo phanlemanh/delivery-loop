@@ -13,7 +13,7 @@
 // LC6: nhánh H2c — eval khai `carry_inputs` mang sang theo băm đầu vào, không theo `paths`.
 // LC7: kho không khai gì → args và lượt chấm bằng commit gốc vòng (git archive trọn plugins/ của merge-base).
 // LC8: chiều đỏ của LC1–LC6 — bảy kim tiêm trên bản sao trọn gói feature-loop / srcOverride của harness.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, appendFileSync, realpathSync, cpSync } from 'node:fs';

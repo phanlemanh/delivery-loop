@@ -7,7 +7,7 @@
 // Bản thẻ «trước vòng» lấy trọn `scripts lib skills` bằng `git archive` ở cha của commit đầu đưa
 // chuỗi `loi-ra-tran-luot` vào plugins/acceptance-gate/scripts/gate-card.js — sha là đầu ra lệnh; không tìm ra → ca đỏ có tên.
 // Chọn ca: LMTL_CASES=<tên,…>; ca được gọi tên mà không in PASS/FAIL → «ca không chạy», thoát 1.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, cpSync, appendFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

@@ -4,7 +4,7 @@
 // nguồn hàng là một tệp JSON trong cây của kho. Nhịp là motNhip thật với đồng hồ giả (cả `io.nowMs` lẫn `Date`); `io.chay`
 // chạy git THẬT trong kho cho show/grep và ghi lại từng lệnh git. Mỗi ca «-do» chạy CHÍNH hàm kiểm trên bản lành (phải
 // xanh) rồi trên bản sao trọn gói bị tiêm đúng một chỗ (banSaoTiem kiểm bước tiêm đã đổi tệp), và ghim thông điệp.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

@@ -14,7 +14,7 @@
 //   DG-CC6  vị trí cờ không nuốt đối số kế bên; vòng `|| exit 1` nuốt mã 5      (AC-6)
 //   DG-CC7  năm đột biến trên bản sao → CHÍNH phép đo đỏ, ghim ô                (AC-7)
 //   DG-CC8  quan hệ trên trọn ma trận: cờ chỉ đổi ô không đo được              (AC-8)
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync, symlinkSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

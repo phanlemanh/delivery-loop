@@ -1,6 +1,6 @@
 // tests/thu-muc-tam.mjs — một chỗ dọn thư mục tạm cho mọi lượt kiểm của kit.
 //
-// Tệp ca nạp tệp này ở dòng import ĐẦU TIÊN; bộ chạy bash gọi nó qua bc_tam_mo (tests/bo-chay.sh). Mỗi tiến trình có một
+// Tệp ca nạp tệp này ở dòng nạp ĐẦU TIÊN; bộ chạy bash gọi nó qua bc_tam_mo (tests/bo-chay.sh). Mỗi tiến trình có một
 // gốc tạm riêng `<thư mục tạm>/kit-tam/run-XXXXXX`, TMPDIR trỏ vào đó, và gốc bị xoá khi tiến trình thoát — ca đỏ, ném lỗi
 // hay process.exit cũng vậy. Nhờ thế mkdtemp của ca, của kịch bản được đo và của git đều được dọn mà không phải sửa từng ca.
 //

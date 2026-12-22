@@ -12,7 +12,7 @@
 //    CÙNG hàm trên bản sao trọn `lib/ scripts/ feature-loop/` bị tiêm đúng một kim (kim khớp đúng
 //    một lần) và phải ra đúng thông điệp ghim.
 //  - Đường dẫn suy từ vị trí tệp này. Mỗi ca in ĐÚNG MỘT dòng `PASS: GTx …` / `FAIL: GTx … (DO: …)`.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

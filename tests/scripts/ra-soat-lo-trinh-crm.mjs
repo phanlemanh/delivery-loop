@@ -5,7 +5,7 @@
 // Bản sao bung bằng `git archive <sha> _acceptance docs/plan(s)` vào thư mục tạm (không phải kho git → không có tuổi hàng;
 // hai kho không khai chính sách nên chỉ ba luật sự thật chạy). Danh sách viết sẵn từ phép đếm độc lập 14/10 (bộ máy gốc
 // + luật viết riêng, hồ sơ ra-soat-lo-trinh — ô cơ hội «Số đo trước»). Mọi đường dẫn suy từ vị trí tệp này.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, existsSync, rmSync, realpathSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';

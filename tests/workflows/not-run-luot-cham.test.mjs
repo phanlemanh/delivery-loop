@@ -5,7 +5,7 @@
 // Fixture là args dựng bằng code trong lượt chạy, đi qua CHÍNH tệp workflow thật
 // (harness nạp nguồn, không bản chép). Tên ca là hợp đồng với khoá executor
 // `tcc_wf_not_run` trong _acceptance/config.yaml — dòng in phải là `PASS: <TÊN CA> `.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { runWorkflow, check, summary } from './harness.mjs';

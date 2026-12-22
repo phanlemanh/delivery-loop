@@ -3,7 +3,7 @@
 // `taoVong`/`motNhip` thật với đồng hồ giả; nhịp sống do hook thật ghi. Đường suy từ vị trí tệp. Mỗi ca đỏ chạy
 // CHÍNH hàm đo trên bản sao gói bị tiêm, SAU khi bản lành xanh trên cùng fixture, kiểm bước tiêm đã áp, và ghim
 // dấu hiệu của đúng lỗi được tiêm. Ma trận viết sẵn: số assert = số hàng, in ra.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';

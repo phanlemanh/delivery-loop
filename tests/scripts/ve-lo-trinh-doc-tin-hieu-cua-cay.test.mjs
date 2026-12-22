@@ -6,7 +6,7 @@
 // ca trên BẢN SAO của vật (nhát tiêm khớp ĐÚNG một lần), SAU khi bản lành xanh, và ghim thông điệp. Tập id trên trang đọc
 // từ khối dữ liệu của trang (bộ đọc `docDuLieu` của chính kit), so BẰNG tập mong đợi — không đo chuỗi có mặt. Mọi đường
 // dẫn suy từ vị trí tệp này. Không ca nào ghi vào cây kit.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -9,7 +9,7 @@
 // Chỉ in SỐ và nguyên nhân gộp: kho kit công khai, tên hồ sơ và đường máy của kho tiêu thụ không vào báo cáo.
 //   KHO_DO=<kho> node tests/scripts/anh-co-that-kho.mjs [--goc <gốc kit>]
 // Thoát: 0 khớp · 1 lệch · 2 không có kho để đo / không dựng được bản cũ.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { cpus, tmpdir } from 'node:os';

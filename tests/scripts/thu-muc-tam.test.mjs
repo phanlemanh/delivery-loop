@@ -1,7 +1,7 @@
 // Ca kiểm: mọi lượt kiểm của kit dọn thư mục tạm nó tạo (vật: tests/thu-muc-tam.mjs, tests/bin-tam/mktemp, bc_tam_mo của
-// tests/bo-chay.sh, dòng import đầu tệp ca). Mỗi phép đo chạy một lượt thật với TMPDIR trỏ vào một thư mục rỗng rồi đếm
+// tests/bo-chay.sh, dòng nạp đầu tệp ca). Mỗi phép đo chạy một lượt thật với TMPDIR trỏ vào một thư mục rỗng rồi đếm
 // thứ còn lại ở đó; chiều đỏ chạy lại CÙNG phép đo trên bản sao đã gỡ đúng phần dọn và phải thấy rác.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawn, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,20 +20,23 @@ const ca = async (ten, f) => {
 const thay = (src, kim, moi) => { if (src.split(kim).length !== 2) die(`kim «${kim}» phải khớp đúng một lần trong vật`); return src.replace(kim, moi); };
 
 // ── Tệp ca nào phải nạp mô-đun dọn ──
-const NAP = /^import '(?:\.\.?\/)+thu-muc-tam\.mjs';$/;
+// Nạp động, bỏ qua ĐÚNG lỗi «không có tệp»: ca tiêm lỗi chép riêng tệp ca sang cây khác, ở đó TMPDIR đã là gốc của lượt gọi nó.
+const DUOI = ").catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi";
+const dongNap = (ten) => { const r = path.relative(path.dirname(ten), 'thu-muc-tam.mjs'); return `await import('${r.startsWith('.') ? r : `./${r}`}'${DUOI}`; };
+const DONG_NAP = /^(?:import[ {'"*]|await import\()/;
 const lietKe = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
   if (d.name === 'node_modules' || d.name === 'fixtures') return [];
   const p = path.join(dir, d.name);
   return d.isDirectory() ? lietKe(p) : d.name.endsWith('.mjs') ? [p] : [];
 });
-// Miễn: hồ sơ đã ký chép riêng tệp ấy sang cây khác nên dòng nạp sẽ không giải được. TMT-6 chạy thật từng tệp được miễn.
-const MIEN = [path.join('scripts', 'so-man.test.mjs')]; // tự xoá ở process.on('exit'); bên chép: dac-ta-ux-doc-so-man/rang/dot-bien.mjs
-// Tệp chạy thẳng = tệp ca, hoặc tệp tự tạo thư mục tạm mà không tệp nào khác nạp (thư viện dùng chung thì tiến trình nạp nó lo).
+// Tệp chạy thẳng = tệp ca, hoặc tệp tự tạo thư mục tạm mà không tệp nào khác nạp. Thư viện dùng chung thì tiến trình nạp nó lo,
+// TRỪ khi nó tạo ngay lúc được nạp: import tĩnh chạy trước mọi await import của tệp ca, nên nó phải tự mang dòng nạp.
+const taoLucNap = (src) => src.split('\n').some((l) => /^[^\s/*].*(?:mkdtemp|tmpdir\()/.test(l) && !l.startsWith('import') && !l.includes('=>'));
 function thieuDong(tep) {
   const duocNap = new Set(tep.flatMap(({ src }) => [...src.matchAll(/(?:from|import)\s*\(?\s*['"][^'"]*\/([^'"/]+\.mjs)['"]/g)].map((m) => m[1])));
   return tep.filter(({ ten, src }) => {
     const chayThang = /\.(test|ca)\.mjs$/.test(ten) || (/tmpdir\(|mkdtemp/.test(src) && !duocNap.has(path.basename(ten)));
-    return chayThang && !MIEN.includes(ten) && !NAP.test(src.split('\n').find((l) => /^import[ {'"*]/.test(l)) ?? '');
+    return (chayThang || taoLucNap(src)) && src.split('\n').find((l) => DONG_NAP.test(l)) !== dongNap(ten);
   }).map(({ ten }) => ten);
 }
 const TEP = lietKe(TESTS).map((p) => ({ ten: path.relative(TESTS, p), src: readFileSync(p, 'utf8') })).filter((t) => t.ten !== 'thu-muc-tam.mjs');
@@ -42,16 +45,19 @@ await ca('TMT-1 moi-tep-ca-nap', () => {
   const soCa = TEP.filter((t) => t.ten.endsWith('.test.mjs')).length;
   if (soCa < 200) die(`chỉ quét thấy ${soCa} tệp ca — bước quét hỏng`);
   const thieu = thieuDong(TEP);
-  if (thieu.length) die(`thiếu «import '…/thu-muc-tam.mjs';» ở dòng import đầu tiên: ${thieu.join(', ')}`);
-  return `${soCa} tệp ca, miễn ${MIEN.join(', ')}`;
+  if (thieu.length) die(`dòng nạp đầu tiên phải là «${dongNap('x/y')}»: ${thieu.join(', ')}`);
+  return `${soCa} tệp ca; miễn: không tệp nào`;
 });
 await ca('TMT-1-do', () => {
   const ten = path.join('hooks', 'ruling-truoc-khi-xoa.test.mjs');
-  const go = (moi) => thieuDong(TEP.map((t) => (t.ten === ten ? { ten, src: thay(t.src, "import '../thu-muc-tam.mjs';\n", moi) } : t)));
-  for (const [cach, moi] of [['gỡ dòng nạp', ''], ['nạp sau tệp khác', "import 'node:fs';\nimport '../thu-muc-tam.mjs';\n"]]) {
-    if (go(moi).join() !== ten) die(`${cach}: phải nêu đúng ${ten}, được «${go(moi).join()}»`);
+  const DUNG = `${dongNap(ten)}\n`;
+  const THU_VIEN = path.join('scripts', 'va-loi-luot-cham-issue-156.fixture.mjs');
+  for (const [cach, t0, moi] of [['gỡ dòng nạp', ten, ''], ['nạp sau tệp khác', ten, `import 'node:fs';\n${DUNG}`],
+    ['nuốt mọi lỗi', ten, "await import('../thu-muc-tam.mjs').catch(() => {});\n"], ['thư viện tạo lúc nạp', THU_VIEN, '']]) {
+    const ra = thieuDong(TEP.map((t) => (t.ten === t0 ? { ten: t0, src: thay(t.src, `${dongNap(t0)}\n`, moi) } : t))).join();
+    if (ra !== t0) die(`${cach}: phải nêu đúng ${t0}, được «${ra}»`);
   }
-  return `gỡ dòng nạp · nạp sau tệp khác, đều nêu ${ten}`;
+  return `gỡ dòng nạp · nạp sau tệp khác · nuốt mọi lỗi, đều nêu ${ten}; thư viện tạo lúc nạp, nêu ${THU_VIEN}`;
 });
 
 // ── Lượt thật trong một cây giả chỉ có vật ──
@@ -63,7 +69,7 @@ function dungCay({ sua = (s) => s, suaBoChay = (s) => s } = {}) {
   writeFileSync(path.join(t, 'bo-chay.sh'), suaBoChay(readFileSync(path.join(TESTS, 'bo-chay.sh'), 'utf8')));
   return goc;
 }
-const DAU = `import '../thu-muc-tam.mjs';
+const DAU = `${dongNap('ca/a.mjs')}
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process'; import { test } from 'node:test';
 const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rac-')); fs.writeFileSync(path.join(d, 'x'), 'x'); console.log('TAO ' + d);
@@ -206,6 +212,23 @@ await ca('TMT-8 nhieu-luot-cung-luc', async () => {
   return `${SO_LUOT} tiến trình, mỗi tiến trình ${SO_LAN} lần mở và đóng`;
 });
 
+// Ca tiêm lỗi chép riêng tệp ca sang cây không có mô-đun dọn: bản chép vẫn phải chạy, và rác của nó nằm trong gốc của lượt gọi.
+function doBanChep(dau) {
+  const goc = dungCay(); const nen = nenRong(); const ngoai = mkdtempSync(path.join(TMP, 'chep-'));
+  writeFileSync(path.join(ngoai, 'b.mjs'), dau);
+  const f = path.join(goc, 'tests', 'ca', 'goi.mjs');
+  writeFileSync(f, `${DAU}const r = spawnSync(process.execPath, [${JSON.stringify(path.join(ngoai, 'b.mjs'))}], { encoding: 'utf8' });\nconsole.log(r.stdout); console.error(r.stderr); process.exit(r.status);\n`);
+  const r = spawnSync(process.execPath, [f], { encoding: 'utf8', env: envLuot(nen) });
+  if (r.status !== 0) return `bản chép không chạy: ${r.stderr.match(/ERR_\w+/)?.[0]}`;
+  if ([...r.stdout.matchAll(/TAO /g)].length !== 2) die('đối chứng: cả lượt gọi và bản chép phải tạo thư mục');
+  return readdirSync(nen).length ? `còn ${readdirSync(nen).join(', ')}` : null;
+}
+await ca('TMT-9 ban-chep-ngoai-cay', () => { const l = doBanChep(DAU); if (l) die(l); });
+await ca('TMT-9-do', () => {
+  const l = doBanChep(thay(DAU, dongNap('ca/a.mjs'), "import '../thu-muc-tam.mjs';"));
+  if (l !== 'bản chép không chạy: ERR_MODULE_NOT_FOUND') die(`nạp tĩnh mà được «${l}»`);
+});
+
 // ── Một tệp ca thật từng để lại rác (gop-theo-loi: 54 thư mục mỗi lượt, đo 22/12) ──
 await ca('TMT-6 tep-ca-that', () => {
   const chay = (ten, doi) => {
@@ -216,8 +239,7 @@ await ca('TMT-6 tep-ca-that', () => {
   };
   const that = path.join('dieu-phoi', 'loi', 'gop-theo-loi.test.mjs');
   chay(that, ['--test']);
-  for (const ten of MIEN) chay(ten, []);
-  return [that, ...MIEN].join(' · ');
+  return that;
 });
 
 console.log(`\nthu-muc-tam: ${passed} đạt, ${failed} trượt`);

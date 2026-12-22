@@ -4,7 +4,7 @@
 // nguon.md SINH từ khối marker rút từ khuôn tri-thuc-template.md thật; bản phạm vi là bản sao của bản phạm vi thật
 // docs/plans/pham-vi-tri-thuc-2410.md. Đường dẫn suy từ vị trí tệp. Mỗi ca đỏ: kho lành xanh trước trên cùng đầu vào,
 // rồi bản tiêm (bản sao bộ máy, nhát tiêm khớp đúng một lần) đỏ với thông điệp ghim.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, cpSync, realpathSync, existsSync, appendFileSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';

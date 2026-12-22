@@ -2,7 +2,7 @@
 // _acceptance/giam-sat-doc-ban-uy-quyen/rang/chay.sh. Kho thử do mã sinh trong lượt: origin trần + bản clone, ngày commit
 // và danh tính ghim. Đường suy từ vị trí tệp. Mỗi ca «-do» chạy CHÍNH hàm đo trên bản sao trọn `plugins/dispatch` bị tiêm,
 // sau khi bản lành xanh trên cùng loại kho thử, kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

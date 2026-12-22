@@ -9,7 +9,7 @@
 // tay). Mỗi ca «-do» chạy CHÍNH hàm kiểm trên bản lành (phải xanh) rồi trên bản sao trọn gói bị tiêm đúng một chỗ
 // (`banSaoTiem` kiểm bước tiêm đã đổi tệp), và ghim thông điệp của đúng lỗi được tiêm. Bản gói gốc vòng lấy TRỌN thư mục
 // qua `git archive` (luật bản base của kho). Mọi đường dẫn suy từ vị trí tệp này.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

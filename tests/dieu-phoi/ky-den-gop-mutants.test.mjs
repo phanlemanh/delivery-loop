@@ -2,7 +2,7 @@
 // `plugins/feature-loop/scripts/` + SKILL.md cho hạng H) trong thư mục tạm: (a) bản sao CHƯA tiêm xanh trên cùng tệp ca;
 // (b) chuỗi gốc có mặt trước khi tiêm, chuỗi tiêm có mặt và chuỗi gốc vắng sau khi tiêm; (c) tệp ca đỏ và ĐÚNG các ca
 // được nêu tên đỏ — không chỉ «mã thoát khác 0».
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

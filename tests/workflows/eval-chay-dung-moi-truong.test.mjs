@@ -7,7 +7,7 @@
 // bash thật, bộ nạp `.env` là `node --env-file-if-exists` thật. «Trước vòng» = gốc vòng d3b22c467 (commit Gate 1): tệp
 // workflow lấy bằng `git show`, s4-args/repin-lane lấy TRỌN thư mục bằng `git archive` (không danh sách tay). Mỗi ma trận
 // viết trước (số ô = số assert), mỗi ca có đối chứng trên CÙNG fixture và ghim thông điệp. Mọi đường suy từ vị trí tệp.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync, spawn } from 'node:child_process';

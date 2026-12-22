@@ -4,7 +4,7 @@
 // không xanh). Mỗi kho: `git archive HEAD` + `.claude/` đang có → thư mục tạm; ở mọi kho KHÔNG bật chặn: hook với bốn lệnh
 // ghi cho stdout + stderr + mã giống bộ máy gốc (`git archive <goc-so>`), bộ đọc `--base HEAD` im, `--them-hang` thoát 1
 // và cây giữ nguyên. Đường dẫn suy từ vị trí tệp này; không ghi vào kho thật nào.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, cpSync, realpathSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';

@@ -3,7 +3,7 @@
 // lines, provenance sanitize, model routing) exercised through the real file
 // with deterministic canned agents. These pin behavior BEFORE any routing
 // change (Đợt 2 rule: tách logic thuần + unit test trước, đổi routing sau).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

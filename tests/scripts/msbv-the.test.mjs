@@ -1,5 +1,5 @@
 // msbv-the.test.mjs — hồ sơ mot-so-ba-ve, làn thẻ (AC-2, AC-3, AC-4, AC-9 + tệp đầu vào AC-8). Tên ca = tên AC.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

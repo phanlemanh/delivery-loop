@@ -5,7 +5,7 @@
 // Mỗi ca «-do» chạy CHÍNH hàm kiểm trên bản sao trọn `plugins/dispatch` bị tiêm, sau khi bản lành xanh trên cùng loại kho
 // thử, kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm. Bản gói gốc vòng lấy TRỌN thư mục qua
 // `git archive` (luật bản base của kho). Trạng thái ký người viết ghép chuỗi để tệp ca không mang chuỗi ấy (lưới RT13).
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

@@ -9,7 +9,7 @@
 //   PL3 một nguồn: bộ sinh args nạp CHÍNH module — bản sao cây với module rỗng mẫu thì
 //       vùng vật và danh sách tệp đo của tệp args đổi theo.
 // Fixture code-sinh; bản sao chép TRỌN thư mục; mọi đường dẫn suy từ vị trí tệp này.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, cpSync } from 'node:fs';

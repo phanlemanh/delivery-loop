@@ -11,7 +11,7 @@
 // Hồ sơ thử mang `status: implemented` (cùng lối dai-tom-tat.test.mjs — tệp ca không là bộ đọc trạng thái ký).
 // Đường kit đi qua bộ dịch `tests/bo-cuc.mjs` theo cây nó nói tới (cây đang đứng hay bản sao: `{ thuMuc }`, danh sách
 // thư mục chép qua `boPhan`); đường của kho thử và hồ sơ thử không phải đường kit — không dịch.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, rmSync, unlinkSync } from 'node:fs';

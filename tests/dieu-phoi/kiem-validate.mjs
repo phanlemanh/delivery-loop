@@ -5,7 +5,7 @@
 // Không có CLI `claude` → FAIL (không bao giờ xanh khi chưa chạy). CI của kit không có CLI này,
 // nên eval chỉ chạy ở lượt chấm trên máy.
 // Dùng: node tests/dieu-phoi/kiem-validate.mjs [--root <gốc kho>]
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

@@ -3,7 +3,7 @@
 // OKR thật cộng một cây hồ sơ do CODE sinh theo `_nguon.ho_so` của fixture (mỗi slug một hồ sơ ở một
 // ô; ít nhất một hàng tự khai lệch). Trang hội đồng đọc là VẬT MÁY SINH: `--check` so bản đã commit
 // với bản vẽ lại trong lượt (LT-06-mau). Không ghi gì ngoài tệp mẫu; kho tạm xoá khi xong.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

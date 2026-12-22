@@ -2,7 +2,7 @@
 // args guards, result demotion, null-safety, and the routing facts (executors
 // inherit the session model + worktree isolation) pinned before Đợt 2 touches
 // routing.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { runWorkflow, check, summary } from './harness.mjs';

@@ -9,7 +9,7 @@
 // Đột biến trên bản sao TRỌN thư mục feature-loop (không chép danh sách tệp tay); mỗi mũi
 // tiêm khẳng định kim khớp đúng MỘT lần trong nguồn thật trước khi tin màu đỏ.
 // Dấu vết suite nằm NGOÀI kho đang đo — để trong kho thì chính nó làm cây khác pin.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, existsSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -4,7 +4,7 @@
 // ghi bằng CLI thật; tệp chờ người do hook thật ghi rồi bộ phát lịch thật dựng trạng thái. Mỗi phép đo là một hàm trả
 // danh sách lỗi trên MỘT gốc gói, nên ca đỏ chạy CHÍNH phép đo đó trên bản sao trọn thư mục dieu-phoi bị tiêm, sau khi
 // gói thật xanh trên cùng fixture, và bước tiêm phải áp được.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

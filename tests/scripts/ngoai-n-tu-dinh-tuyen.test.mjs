@@ -10,7 +10,7 @@
 //
 // Chạy một phần: NT_CASES=NT1,NT4 node tests/scripts/ngoai-n-tu-dinh-tuyen.test.mjs
 // Bộ lọc có SÀN ĐẾM: tên không khớp ca nào → exit 1.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, copyFileSync, existsSync, readdirSync, symlinkSync, cpSync } from 'node:fs';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

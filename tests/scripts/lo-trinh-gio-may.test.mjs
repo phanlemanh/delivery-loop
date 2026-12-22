@@ -7,7 +7,7 @@
 // gốc» = `git archive <gốc so> scripts lib skills commands road-map`, gốc so đọc từ _acceptance/lo-trinh-gio-may/goc-so. Ca đỏ
 // chạy CHÍNH hàm đo trên BẢN SAO của vật (nhát tiêm khớp đúng một lần), SAU khi bản lành xanh trên cùng dữ liệu, và ghim
 // thông điệp. Mọi đường dẫn suy từ vị trí tệp này. Không ca nào ghi vào cây kit.
-import '../thu-muc-tam.mjs';
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, realpathSync, statSync, utimesSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
