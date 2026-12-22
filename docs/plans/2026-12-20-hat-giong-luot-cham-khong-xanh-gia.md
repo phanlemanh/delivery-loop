@@ -48,6 +48,10 @@ và issue 138 mục 5). Các ý dưới gặp trong lúc làm, nằm ngoài sáu
 
 - **Đo lại 22/12/2026 trên bản đã gộp 3.11.0:** hai chuỗi còn ra `PASS` ở lượt 2 khi làn tìm lỗi im — «bị chặn, bị chặn, lượt kế» và
   «`REJECT`, chấm lại vẫn `REJECT`, lượt kế». Đã khai thành giới hạn 5 của hợp đồng.
+- **Ca thứ tư, mức NẶNG, chạy thử 22/12/2026:** lượt 1 `REJECT` vì một mục nặng trong hợp đồng, bước sửa chỉ chạm một tệp thước, lượt
+  kế không mang mục và làn tìm lỗi im → `PASS` ở lượt 2, mục không có trong bản findings. Ra như nhau trên v3.11.0, trên nhánh và
+  trên bản sao có nghiệm AC-14. Đối chứng: làn tìm lỗi thấy lại thì lượt 2 `REJECT`. Giới hạn 5 của hợp đồng chưa liệt ca này; nêu ở
+  thẻ Cổng Bằng chứng. Hướng sửa: khi không tệp lớp `vat` nào đổi từ lượt trước thì lượt kế cũng mang mục trong hợp đồng.
 
 - **Thấy gì:** lần thử lại vẫn bị chặn thì `s4-args` in «trình thẻ, không chấm tiếp» nhưng vẫn sinh tham số cho lượt kế, và
   lượt kế không mang mục trong hợp đồng. Có từ trước vòng.
