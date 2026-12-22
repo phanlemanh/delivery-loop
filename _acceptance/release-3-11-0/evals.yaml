@@ -1,7 +1,7 @@
 # evals — release-3-11-0 (khuôn release-3-10-0; mốc v3.10.0 = 526cad2b)
 # Không có bộ răng riêng (nếp từ 2.2.0 → 3.10.0, luật «mốc phát hành KHÔNG dựng răng»): thứ cần canh ở mọi lần cắt số là ca
-# vĩnh viễn P200 (vùng 3 của suite plugins), các bộ kiểm chung, cửa sổ hồ sơ, chiến dịch ghim lại (E7 — mốc này giữ chiến
-# dịch, cửa phủ quyết mở), cổng kiểm bản cài và hội đồng đọc mục CHANGELOG cạnh nguồn nó chép. Lệnh riêng của hồ sơ đi qua
+# vĩnh viễn P200 (vùng 3 của suite plugins), các bộ kiểm chung, cửa sổ hồ sơ, cổng kiểm bản cài và hội đồng đọc mục CHANGELOG cạnh nguồn nó chép (chủ kho bỏ chiến
+# dịch ghim lại khỏi mốc này — AC-7/E7 rút, mã để trống). Lệnh riêng của hồ sơ đi qua
 # `_acceptance/release-3-11-0/chay.sh` (luật lệnh hồ sơ) — không thêm khoá vào `_acceptance/config.yaml`. Chiều đỏ của các
 # lệnh ghi ngay trong `expected`. E1/E2h chấm MÃ THOÁT của vùng 3 — không hứa dòng P200 trong bằng chứng.
 # Thẻ của mốc gắn vào commit gộp PR mốc. E3, E4, E5, E6 đo tới thẻ `v3.11.0` khi HEAD đã chứa nó, không thì tới HEAD; các eval
@@ -134,16 +134,6 @@ evals:
       `lib/khoa-mac-dinh.cjs` mới, `scripts/pre-merge-check.sh`, `scripts/so-khoa.cjs`). Chiều đỏ đo 22/12: trước khi viết
       mục, lệnh thoát 2 «mục «## 3.11.0» của CHANGELOG không có gạch «- **Lớp chép CI:…»».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
-  - id: E7
-    criterion: AC-7
-    executor: script
-    cmd: bash _acceptance/release-3-11-0/chay.sh ghim-lai
-    long_running: 30
-    expected: >
-      Exit 0 và dòng «XANH: 36/36 hồ sơ của chiến dịch ghim lại còn mới ở HEAD». Chiều đỏ đo 22/12 trước chiến dịch, ở commit
-      nâng số 0be17a7b5: cả ba mươi sáu hồ sơ trả mã 2 «bằng chứng cũ: …» và lệnh thoát 1 với «ĐỎ: bằng chứng của <hồ sơ>
-      không còn mới ở HEAD».
-    evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
     executor: judgment
@@ -158,8 +148,8 @@ evals:
       tự khai suite_paths, suites_from_ci, model_carry_cmd · khoá đang khai tắt giữ tắt) và có khớp mục «onehub-inventory ở
       nhánh chính» trong Notes của hợp đồng (ghim v3.9.0, PR #374 chưa gộp, các khoá đã khai, CI kéo trọn cây kit) không?
       (iv) Năm dòng số có khớp bảng ở Notes và do-dong-1.md, và nói rõ ô nào đếm tay hay chưa xác nhận không? (v) Dòng «khoá
-      đã phát hành» và dòng hiệu chuẩn có khớp Notes không? (vi) Căn cứ chọn số, câu kho nhận và chiến dịch ghim lại có đúng
-      các dòng S1 của decisions.jsonl không? Trả PASS khi cả sáu vế đúng; FAIL nêu đúng vế và câu sai.
+      đã phát hành» và dòng hiệu chuẩn có khớp Notes không? (vi) Căn cứ chọn số, câu kho nhận có đúng các dòng S1, và đoạn «Không có chiến dịch ghim
+      lại» có đúng hai dòng gate1 của decisions.jsonl không? Trả PASS khi cả sáu vế đúng; FAIL nêu đúng vế và câu sai.
     evidence_required: [run_id, verdict, rationale]
   - id: E9
     criterion: AC-9

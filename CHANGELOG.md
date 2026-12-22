@@ -167,12 +167,13 @@ riêng bên đó):
 `onehub-inventory`, từ `v3.9.0`. Mốc H (3.10.0) chưa được kho nào nhận. `crm` và `onehub-quy-hang` không nhận mốc này. Mốc
 chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.11.0`.
 
-**Chiến dịch ghim lại của mốc** (GUIDE §7.1 — một chiến dịch mỗi release; giữ ở mốc này, cửa phủ quyết mở): một làn máy
-`--tung-ho-so` tại commit của mốc ghim **ba mươi sáu hồ sơ**: ba mươi ba trong ba mươi tư hồ sơ mốc 3.10.0 để lại «bằng
-chứng cũ tới chiến dịch của mốc kế» (`co-qua-timebox-nhom-da-xong` đã còn mới nhờ mặc định `stale_scope: paths`), hai hồ sơ
-của cửa sổ hoá cũ ở commit nâng số (`luat-mau-luot-cham-cua-day`, `va-loi-luot-cham-issue-156`) và `release-3-10-0`. Danh
-sách rút bằng vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) trên 290 hồ sơ đã ký (`_acceptance/release-3-11-0/chay.sh`,
-biến `GHIM`). Kho tiêu thụ không bị ảnh hưởng.
+**Không có chiến dịch ghim lại ở mốc này** — chủ kho bỏ nó 22/12 để có thẻ sớm (cửa phủ quyết của Cổng Phạm vi; giá đo lại
+6–9 giờ máy). **Ba mươi sáu hồ sơ** của kho kit ở lại «bằng chứng cũ» tới chiến dịch của mốc kế: ba mươi ba trong ba mươi tư
+hồ sơ mốc 3.10.0 để lại (`co-qua-timebox-nhom-da-xong` đã còn mới nhờ mặc định `stale_scope: paths`), hai hồ sơ của cửa sổ
+hoá cũ ở commit nâng số (`luat-mau-luot-cham-cua-day`, `va-loi-luot-cham-issue-156`) và `release-3-10-0`. Danh sách rút bằng
+vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) trên 290 hồ sơ đã ký, giữ ở biến `GHIM` của
+`_acceptance/release-3-11-0/chay.sh`. Kho tiêu thụ không bị ảnh hưởng; PR kit sau chạm một hồ sơ trong danh sách thì ghim lại
+riêng hồ sơ ấy.
 
 **Năm dòng số của luật (c)** — BA vòng trong mẫu số; dòng 1 máy đo (`_acceptance/release-3-11-0/do-dong-1.md`), dòng 4–5
 từ bảng vai trò của `usage-report.md` mỗi hồ sơ, dòng 2–3 **đếm tay, chưa xác nhận** từ sổ quyết định và dòng `round-tally`:

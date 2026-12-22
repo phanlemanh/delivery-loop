@@ -1,9 +1,9 @@
 ---
 schema_version: 1
-feature: Phát hành kit — Mốc I, mang tới onehub-inventory ba hồ sơ được ký sau thẻ v3.10.0 (lượt chấm chỉ sinh khi vật đổi với năm khoá bật mặc định và lệnh so-khoa --nang; bốn lỗi lượt chấm của issue 156; luật mẫu lượt chấm của dãy); chiến dịch ghim lại của mốc; số đặt lúc cắt
+feature: Phát hành kit — Mốc I, mang tới onehub-inventory ba hồ sơ được ký sau thẻ v3.10.0 (lượt chấm chỉ sinh khi vật đổi với năm khoá bật mặc định và lệnh so-khoa --nang; bốn lỗi lượt chấm của issue 156; luật mẫu lượt chấm của dãy); số đặt lúc cắt (chủ kho bỏ chiến dịch ghim lại của mốc)
 slug: release-3-11-0
 owner: phanlemanh@gmail.com
-risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + sổ chạy và báo cáo của hồ sơ được ghim lại + bản đồ — KHÔNG dính t3_paths
+risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
 status: approved
 approved_by:
@@ -54,12 +54,11 @@ chép lên 42 tệp); `--bat-san` thành đường đọc cũ (còn chạy, khô
    minor, đổi mặc định, kho tiêu thụ làm gì khi nhận — kèm **ghi chú nâng cho onehub-inventory**, lớp chép CI, năm dòng số,
    dòng «khoá đã phát hành», dự báo, điều kiện tin cậy, dòng hiệu chuẩn). Mục con của #164 đã có giữ nguyên chữ; thêm mục con
    cho #165 và #161 (hai vòng ấy không viết mục CHANGELOG — hợp đồng của chúng dời việc này cho mốc).
-3. **Chiến dịch ghim lại của mốc** (GUIDE §7.1): một làn máy `--tung-ho-so` tại commit đã nâng số. Danh sách chốt bằng vị từ
-   «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) theo luật mốc 3.6.0 — hồ sơ của cửa sổ + hồ sơ còn mới ở thẻ trước mà
-   hoá cũ trong cửa sổ — CỘNG ba mươi tư hồ sơ mà mốc 3.10.0 để «bằng chứng cũ tới chiến dịch của mốc kế». Đo ở Notes.
+3. ~~Chiến dịch ghim lại của mốc~~ — **chủ kho bỏ khỏi mốc này** ở cửa phủ quyết của Cổng Phạm vi (22/12, nguyên văn ở Out
+   of scope). Danh sách đã rút (36 hồ sơ, Notes) ở lại «bằng chứng cũ» tới chiến dịch của mốc kế.
 4. Mục Mốc I mới trên `docs/plans/lo-trinh-kit.json` (`loai: phat-hanh`, `hang: []`); `PRODUCT-MAP.md` và `LO-TRINH.html`
    vẽ lại bằng máy.
-5. Hồ sơ này với `chay.sh` (bản của release-3-10-0, đổi mốc, tập cửa sổ, tập ghim lại; nhóm `lop-chep` gọi bản sao có tham
+5. Hồ sơ này với `chay.sh` (bản của release-3-10-0, đổi mốc, tập cửa sổ; danh sách ghim lại giữ làm đầu vào cho mốc kế; nhóm `lop-chep` gọi bản sao có tham
    số đỉnh của release-3-9-0) và `do-dong-1.md` (dòng 1 của luật (c), máy đo).
 
 Số **3.11.0** (minor): cửa sổ thêm bề mặt mới (lệnh `--nang`/`--bat`, khoá `cung_luot_khi_vat_khong_doi`, tệp chép CI mới)
@@ -77,8 +76,7 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.11.0` gắn vào commit g
 - AC-4: Given mốc `526cad2b` (thẻ `v3.10.0`), When so `plugins/diagram-design/` và số của nó với HEAD (`chay.sh dd-giu`), Then thư mục KHÔNG có dòng đổi VÀ số bằng số ở mốc.
 - AC-5: Given mốc `526cad2b`, When liệt tệp đổi dưới `plugins/roadmap/`, `plugins/knowledge/` tới HEAD (`chay.sh goi-doi`), Then tập tệp đổi BẰNG đúng hai tệp khai VÀ mọi dòng đổi là dòng `"version"`.
 - AC-6: Given khối INIT-CI-COPY-LIST của `acceptance-init`, gạch «Lớp chép CI» của mục mới trong CHANGELOG và mốc `526cad2b`, When so tệp nào của lớp chép đổi byte hay mới có tới HEAD (`chay.sh lop-chep`), Then tập tệp đổi BẰNG tập ghi chú kể.
-- AC-7: Given các hồ sơ mà chiến dịch ghim lại đã ghim, kể trong Notes «Chiến dịch ghim lại», When hỏi vị từ «bằng chứng còn mới» cho từng hồ sơ ở HEAD (`chay.sh ghim-lai`), Then mọi hồ sơ trả «còn mới» và lệnh thoát 0 với «XANH: <n>/<n> hồ sơ của chiến dịch ghim lại còn mới ở HEAD».
-- AC-8: Given mục mới của `CHANGELOG.md` cùng nguồn nó chép, When đọc từng phần, Then (i) mục con của #165 và #161 nói đúng điều hợp đồng, GUIDE, sổ khoá và khối LUAT-LUOT-CHAM nói, không rộng hơn, kèm Known limits đã ký của hồ sơ ấy; (ii) đoạn mở nói thẳng #165 ĐỔI MẶC ĐỊNH của năm khoá, kể đủ năm khoá với giá trị bật, và nói kho muốn giữ hành vi cũ thì khai giá trị tắt tường minh; (iii) ghi chú nâng cho onehub-inventory có đủ bốn bước — nâng `KIT_TAG`, chạy `so-khoa.cjs --nang`, tự khai `suite_paths`, `suites_from_ci`, `model_carry_cmd`, khoá đang khai tắt giữ tắt — và khớp cấu hình nhánh chính của kho ấy ghi ở Notes; (iv) năm dòng số khớp `do-dong-1.md` và Notes, ô nào đếm tay hay chưa xác nhận nói rõ; (v) dòng «khoá đã phát hành» và dòng hiệu chuẩn khớp Notes; (vi) căn cứ chọn số, câu kho nhận và chiến dịch ghim lại đúng sổ quyết định của vòng. (judgment)
+- AC-8: Given mục mới của `CHANGELOG.md` cùng nguồn nó chép, When đọc từng phần, Then (i) mục con của #165 và #161 nói đúng điều hợp đồng, GUIDE, sổ khoá và khối LUAT-LUOT-CHAM nói, không rộng hơn, kèm Known limits đã ký của hồ sơ ấy; (ii) đoạn mở nói thẳng #165 ĐỔI MẶC ĐỊNH của năm khoá, kể đủ năm khoá với giá trị bật, và nói kho muốn giữ hành vi cũ thì khai giá trị tắt tường minh; (iii) ghi chú nâng cho onehub-inventory có đủ bốn bước — nâng `KIT_TAG`, chạy `so-khoa.cjs --nang`, tự khai `suite_paths`, `suites_from_ci`, `model_carry_cmd`, khoá đang khai tắt giữ tắt — và khớp cấu hình nhánh chính của kho ấy ghi ở Notes; (iv) năm dòng số khớp `do-dong-1.md` và Notes, ô nào đếm tay hay chưa xác nhận nói rõ; (v) dòng «khoá đã phát hành» và dòng hiệu chuẩn khớp Notes; (vi) căn cứ chọn số, câu kho nhận và việc chủ kho bỏ chiến dịch ghim lại đúng sổ quyết định của vòng. (judgment)
 - AC-9: Given số trong tệp khai `acceptance-gate` ở HEAD khác gốc vòng, When chạy khoá `kiem_ban_cai_moc`, Then lệnh chạy TRỌN kiểm bản cài trên HEAD và thoát 0 với «TỔNG KẾT: ĐẠT … — HEAD (<sha>) cài đúng tag»; đỏ thì KHÔNG cắt mốc.
 - AC-10: Given cây ở commit lượt chấm, When chạy ca VC8 (`chay.sh vc8`) ở máy trước khi mời Cổng Bằng chứng và trong lượt chấm, Then ca VC8 (mọi tệp `docs/plans/*-hat-giong-*.md` được một hồ sơ trích tên) xanh — cửa sổ thêm năm hạt giống.
 
@@ -88,7 +86,7 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.11.0` gắn vào commit g
   khớp-phiên-bản | mô tả người-dùng-nhận-gì | phạm vi diff | gói đổi/không đổi | lớp chép CI | bản cài khớp thẻ) `[thước
   CE: bốn mươi tám mốc trước đã dùng thật]` · Trục B · hành trình hồ sơ (bằng chứng | biên merge | chiến dịch ghim lại)
   `[thước CE: xanh_sach_check + ADR 0012 + GUIDE mục 7.1]`. Ô Core → AC-1 · AC-2 · AC-3; gói giữ số → AC-4; gói chỉ đổi số
-  → AC-5; lớp chép CI → AC-6; ghim lại → AC-7; ghi chú nhận → AC-8 (judgment); bản cài khớp thẻ → AC-9; hạt giống ↔ hồ sơ
+  → AC-5; lớp chép CI → AC-6; ghim lại — chủ kho bỏ khỏi mốc này (AC-7 rút, Out of scope); ghi chú nhận → AC-8 (judgment); bản cài khớp thẻ → AC-9; hạt giống ↔ hồ sơ
   → AC-10. Ô mới của mốc này: **đổi mặc định** (#165) — AC-8 (ii)(iii) đòi ghi chú nói thẳng giá và đường giữ hành vi cũ;
   **kho nhận bỏ qua một mốc** (Inventory chưa gộp v3.10.0) — AC-8 (iii) đòi ghi chú nâng cộng cả phần của 3.10.0.
 
@@ -98,12 +96,15 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.11.0` gắn vào commit g
 
 ## Out of scope
 
+- Chiến dịch ghim lại của mốc (GUIDE §7.1) — chủ kho bỏ ở cửa phủ quyết 22/12 («Bỏ chiến dịch ghim lại ở mốc 3.11.0, dừng
+  chuỗi làn đang chạy và đi tiếp tới lượt chấm»); mã AC-7 để trống, không đánh số lại. Ba mươi sáu hồ sơ của danh sách ở lại
+  «bằng chứng cũ» tới mốc kế.
 - Nâng onehub-inventory (hay kho tiêu thụ nào khác) lên số mới: đổi `KIT_TAG`, chạy `so-khoa.cjs --nang` ở kho ấy, gộp hay
   đóng PR #374 và PR #388 của kho ấy — vòng riêng bên đó. Mốc chỉ viết ghi chú nâng.
 - Đổi dòng mã cổng hay mã gói — mốc không dựng răng mới và không sửa engine; thấy lỗi engine thì dừng và báo.
 - PR đổi vật gộp vào nhánh chính SAU gốc vòng `676728b0b` — vào mốc sau, tiền lệ 3.1.1 (#27).
 - Mở vòng sửa kit mới cho năm hạt giống của cửa sổ — luật chiều rộng (b); chỉ ghi chỗ cắt ở Notes.
-- Sửa sử cũ: mục CHANGELOG 3.10.0 trở về trước giữ nguyên. Sửa hồ sơ đã ký nào ngoài sổ chạy và báo cáo mà làn ghim lại tự ghi.
+- Sửa sử cũ: mục CHANGELOG 3.10.0 trở về trước giữ nguyên. Sửa bất kỳ hồ sơ đã ký nào.
 
 > Out of scope = scope-truth (Gate 1 duyệt mục này). Rationale/trade-off từng mục → 1 entry `descope` trong `decisions.jsonl`.
 
@@ -111,19 +112,24 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.11.0` gắn vào commit g
 
 - Hạng T2: không tệp nào của PR mốc khớp `t3_paths`. Trần 3 lượt gọi người; dự kiến 1 (Cổng Bằng chứng). Cổng Phạm vi đi làn
   V: kho nhận và lệnh cắt đến từ chủ kho (22/12), số 3.11.0 máy quyết theo nếp «minor cho bề mặt mới», chiến dịch ghim lại
-  giữ theo luật «một chiến dịch mỗi release» — cả ba ở sổ, cửa phủ quyết mở.
+  giữ theo luật «một chiến dịch mỗi release» — cả ba ở sổ, cửa phủ quyết mở. Chủ kho dùng cửa ấy 22/12: bỏ chiến dịch ghim
+  lại, sau khi máy báo giá đo lại là 6–9 giờ máy chứ không phải một đến hai giờ.
 - **Thẻ gắn vào đâu.** Thẻ `v3.11.0` có chú thích, gắn TAY vào commit gộp PR mốc sau khi CI trên chính commit gộp ấy xanh. PR
   mốc gộp bằng commit gộp, không squash, không bật tự gộp. Gắn thẻ là cam kết ra ngoài kho — chỉ sau chữ ký Cổng Bằng chứng.
   Sau thẻ: `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.11.0` (GUIDE §7.2).
 - **PR mốc mở sớm:** nhánh đẩy và PR nháp mở cuối S3; PR chỉ chuyển sẵn sàng ở Cổng Bằng chứng. Lượt chấm đọc bộ test từ CI
   (`suites_from_ci`); E2k (bộ test gói Điều phối) chạy tại máy.
-- **Chiến dịch ghim lại** — đo 22/12 bằng `pr-san-sang.mjs --chi-xet` trên mọi hồ sơ đã ký: ở thẻ `v3.10.0` (287 hồ sơ, 1 còn
+- **Chiến dịch ghim lại — CHỦ KHO BỎ khỏi mốc này** (22/12, cửa phủ quyết; hai dòng sổ gate1). Ba lần chạy trước đó đều
+  «bị ngắt» ở `efdce645a`, không ghim hồ sơ nào: lần một 104 phút, 11/11 suite xanh và 11 eval đầu xanh, ngắt vì phiên tắt;
+  lần hai dưới một phút, máy khởi động nhầm Node 26; lần ba 4 phút, dừng theo lời chủ kho. Các dòng `repin-do` chưa commit của
+  ba lần ấy đã gỡ khỏi 36 sổ chạy: đưa chúng vào PR là chạm 36 hồ sơ đã ký. Danh sách giữ lại làm đầu vào cho chiến dịch của
+  mốc kế (`chay.sh ghim-lai`) — đo 22/12 bằng `pr-san-sang.mjs --chi-xet` trên mọi hồ sơ đã ký: ở thẻ `v3.10.0` (287 hồ sơ, 1 còn
   mới: `release-3-10-0` — mốc 3.10.0 không ghim lại nên chỉ chính nó mới), ở gốc vòng `676728b0b` (290 hồ sơ, 3 còn mới) và ở
   commit nâng số `0be17a7b5` (290 hồ sơ, 3 còn mới: `co-qua-timebox-nhom-da-xong`, `kich-ban-chuyen-nha`,
   `luot-cham-chi-sinh-khi-vat-doi`). Hai hồ sơ đầu còn mới nhờ chính mặc định `stale_scope: paths` của #165 (kho kit không
   khai khoá ấy): diff của cửa sổ không chạm `paths` của eval nào của chúng. Danh sách = **ba mươi sáu hồ sơ**: hai hồ sơ cửa sổ
   hoá cũ ở commit nâng số (`luat-mau-luot-cham-cua-day`, `va-loi-luot-cham-issue-156`), `release-3-10-0`, và ba mươi ba trong
-  ba mươi tư hồ sơ mốc 3.10.0 để lại (`co-qua-timebox-nhom-da-xong` đã còn mới, không ghim). Bốn hồ sơ mốc ghim SAU cùng theo
+  ba mươi tư hồ sơ mốc 3.10.0 để lại (`co-qua-timebox-nhom-da-xong` đã còn mới, không ghim). Khi chạy, `release-3-7-0`, `release-3-8-0`, `release-3-9-0` phải ghim ở ba làn RIÊNG nối tiếp, sau mọi hồ sơ khác — làn chỉ ghi ghim ở cuối. Bốn hồ sơ mốc ghim SAU cùng theo
   thứ tự `release-3-7-0`, `release-3-8-0`, `release-3-9-0`, `release-3-10-0` (E7 của mỗi hồ sơ mốc đọc độ mới của danh sách nó
   kể). Không hồ sơ nào trong danh sách có eval máy chạy trình duyệt (eval `ui-check` không chạy ở làn ghim lại). Ca đã biết: hai
   hồ sơ đọc ô CI của đúng commit (`lenh-gop-khong-chan-vi-do-san`, `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh`) chỉ ghim được

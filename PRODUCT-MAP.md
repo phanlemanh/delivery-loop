@@ -30,7 +30,7 @@ flowchart TD
 
 ## Đang làm
 
-- Phát hành kit — Mốc I, mang tới onehub-inventory ba hồ sơ được ký sau thẻ v3.10.0 (lượt chấm chỉ sinh khi vật đổi với năm khoá bật mặc định và lệnh so-khoa --nang; bốn lỗi lượt chấm của issue 156; luật mẫu lượt chấm của dãy); chiến dịch ghim lại của mốc; số đặt lúc cắt (`release-3-11-0`)
+- Phát hành kit — Mốc I, mang tới onehub-inventory ba hồ sơ được ký sau thẻ v3.10.0 (lượt chấm chỉ sinh khi vật đổi với năm khoá bật mặc định và lệnh so-khoa --nang; bốn lỗi lượt chấm của issue 156; luật mẫu lượt chấm của dãy); số đặt lúc cắt (chủ kho bỏ chiến dịch ghim lại của mốc) (`release-3-11-0`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
