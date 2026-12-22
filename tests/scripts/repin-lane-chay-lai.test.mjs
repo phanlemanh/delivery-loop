@@ -86,8 +86,9 @@ await ca('AC1-model-dung-chung', 'lệnh dùng chung với eval model thật —
 await ca('AC1-model-dung-chung-ci', 'lệnh dùng chung với eval model thật — suite nối đuôi, env CI', () => modelDungChung({ songSong: false, ci: true }));
 await ca('AC1-model-dung-chung-song-song', 'lệnh dùng chung với eval model thật — suite song song, env full', () => modelDungChung({ songSong: true, ci: false }));
 await ca('AC1-model-dung-chung-song-song-ci', 'lệnh dùng chung với eval model thật — suite song song, env CI', () => modelDungChung({ songSong: true, ci: true }));
-await ca('AC1-khoa-vang', 'khoá vắng → đỏ ngay, chạy đúng một lần (hành vi cũ)', async () => {
-  const k = mkKho({ suiteCmd: lenhChapChon('dem.txt') });
+// Hồ sơ luot-cham-chi-sinh-khi-vat-doi: repin_retry vắng nay = 1 (bật mặc định); ca giữ hành vi cũ bằng khai 0 tường minh.
+await ca('AC1-khoa-vang', 'khoá khai 0 → đỏ ngay, chạy đúng một lần (hành vi cũ)', async () => {
+  const k = mkKho({ suiteCmd: lenhChapChon('dem.txt'), config: '  repin_retry: 0\n' });
   const r = k.lane([]);
   ok(r.status === 1, `mã ${r.status}`);
   ok(k.docDau('dem.txt').trim() === '1', `chạy ${k.docDau('dem.txt').trim()} lần`);

@@ -454,11 +454,14 @@ test('VL-04 s4-args', () => {
     dongEval({ ts: T1, sha: S, round: 1, id: 'E2', cmd: 'echo e2', cannot: true }),
     dongTally({ ts: T1, sha: S, round: 1, verdict: 'BLOCKED', blocked: 1 }),
   ]));
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (AC-1e, AC-2): mốc mang sang do máy tính từ sổ — lượt 1 thử lại KHÔNG cờ cũng mang
+  // eval đã xanh của lần bị chặn; dòng «thử lại CÙNG round» in sha đủ 40 ký tự, không còn dặn khai --carry-anchor.
   const r0 = chayS4(kho.root);
   assert.equal(r0.code, 0, `lượt 1 không cờ thoát ${r0.code}: ${r0.err}`);
-  assert.ok(!(r0.args && 'carriedEvals' in r0.args), `lượt 1 không cờ mà có carriedEvals: ${JSON.stringify(r0.args && r0.args.carriedEvals)}`);
+  assert.equal(r0.args.round, 1, 'lần thử lại không cờ không ở lượt 1');
+  assert.deepEqual(idMang(r0.args), ['E1'], `lượt 1 không cờ mang ${JSON.stringify(idMang(r0.args))}\n${r0.err}`);
   const dong = r0.err.split('\n').find(l => l.includes('thử lại CÙNG round')) || '';
-  assert.ok(dong.includes(S.slice(0, 7)) && dong.includes('--carry-anchor'), `dòng «thử lại CÙNG round» không nêu sha và --carry-anchor: «${dong}»\n${r0.err}`);
+  assert.ok(dong.includes(S), `dòng «thử lại CÙNG round» không nêu sha đủ 40 ký tự: «${dong}»\n${r0.err}`);
   const r1 = chayS4(kho.root, ['--carry-anchor', S]);
   assert.equal(r1.code, 0, `lượt 1 với --carry-anchor thoát ${r1.code}: ${r1.err}`);
   assert.equal(r1.args.round, 1, 'lần thử lại không ở lượt 1');
@@ -467,7 +470,8 @@ test('VL-04 s4-args', () => {
 
 test('VL-04-do chi-luot-truoc', async () => {
   assert.deepEqual(await kiemCungLuot(), [], 'đối chứng dương: bản lành phải xanh');
-  const goc = banSao([{ tep: CP_REL, kim: 'return cuoi ? { ts: cuoi.ts, round: cuoi.round } : { ts: null, round: round - 1 };', thay: 'return { ts: null, round: round - 1 };' }]);
+  // Kim theo nguonLanCham sau hồ sơ luot-cham-chi-sinh-khi-vat-doi (bộ chọn lần chấm dùng chung): bỏ nhánh trả lần chấm.
+  const goc = banSao([{ tep: CP_REL, kim: 'if (cuoi) return { ts: cuoi.ts, round: cuoi.round };', thay: 'if (false) return cuoi;' }]);
   const loi = await kiemCungLuot(goc);
   assert.ok(loi.some(x => x.includes('E1 không được mang')), `bản chỉ đọc lượt trước phải đỏ «E1 không được mang»: ${loi.join(' | ')}`);
 });

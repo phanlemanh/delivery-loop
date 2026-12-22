@@ -2,7 +2,7 @@
 
 > Đọc nhanh 5 phút → [QUICKSTART.md](QUICKSTART.md). Tài liệu này là **bản đầy đủ**:
 > kiến trúc, cài đặt, vận hành hằng ngày, tra cứu enforcement, xử lý sự cố và tinh chỉnh.
-> Khớp phiên bản: acceptance-gate 3.10.0 · feature-loop 3.10.0 · diagram-design 3.0.0 · dieu-phoi 3.10.0.
+> Khớp phiên bản: acceptance-gate 3.11.0 · feature-loop 3.11.0 · diagram-design 3.0.0 · dieu-phoi 3.11.0.
 
 ## Mục lục
 
@@ -471,12 +471,11 @@ Cả ba đều tuỳ chọn. Kho không khai gì thì args và lượt chấm gi
 
 - **`feature_loop.suite_paths`** — danh sách dòng `"<khoá bộ test> <glob>"`, một glob mỗi dòng, khoá phải có trong
   `suite_keys`. Khoá có khai được **mang sang** (lệnh không chạy, dòng `SUITE-…` ghi `run_id` gốc + `carried_from_round`,
-  bảng điều kiện ghi hàng `lenh` `mang-sang`) khi đủ sáu điều kiện: (1) khoá có ít nhất một glob; (2) lượt chạy với
-  `--carry-anchor` (`--no-carry` tắt); (3) lượt trước có dòng `SUITE-…` của đúng lệnh ấy, mã 0, không `cannot_run`,
+  bảng điều kiện ghi hàng `lenh` `mang-sang`) khi đủ sáu điều kiện: (1) khoá có ít nhất một glob; (2) lượt có mốc mang sang —
+  `s4-args` tự tính từ `run-log.jsonl`, không cần khai (`--no-carry` tắt); (3) lượt trước có dòng `SUITE-…` của đúng lệnh ấy, mã 0, không `cannot_run`,
   `run_id` đúng hình, mọi dòng lượt trước cùng một sha; (4) không tệp nào của `git diff <anchor>..HEAD` khớp glob của khoá
   — trừ ĐÚNG hai tệp lượt chấm tự ghi (`run-log.jsonl`, `evidence-report.md` của hồ sơ đang chấm), tệp hồ sơ khác vẫn tính;
-  (5) `_acceptance/config.yaml` không đổi; (6) cây không có thay đổi chưa commit (trừ hai tệp ấy). Lần chấm nguồn có nhãn «cây
-  đổi trong lượt chấm» thì không khoá nào được mang. Thiếu điều kiện nào thì
+  (5) `_acceptance/config.yaml` không đổi; (6) cây không có thay đổi chưa commit (trừ hai tệp ấy). Thiếu điều kiện nào thì
   khoá chạy lại và `s4-args` in `<khoá> không mang sang — <lý do>`. Chuỗi nhiều lượt luôn trỏ lượt nơi bộ test thật sự chạy.
   Giới hạn: glob thiếu một tệp mà bộ test thật sự đọc thì lượt mang xanh cũ sang — lưới là CI chạy trọn bộ test trên PR.
   Kho kit khai `**` cho mọi khoá (chỉ lượt mà lần sửa duy nhất là hai tệp lượt chấm tự ghi mới mang sang).
@@ -488,7 +487,7 @@ Cả ba đều tuỳ chọn. Kho không khai gì thì args và lượt chấm gi
   đầu vào**, không theo `paths`: sha256 của phiên bản Node · lệnh đã giải · khối định nghĩa eval · chữ tiêu chí · mỗi tệp
   khớp glob kèm blob nội dung trên đĩa · mỗi `git:<ref>` kèm sha đã giải. Nguồn = dòng mới nhất của chính hồ sơ nơi eval
   chạy thật với cùng băm, mã đúng mong đợi, không `cannot_run`, **không quá 7 ngày** — phép đo dài chạy lại ít nhất mỗi
-  tuần. Không cần `--carry-anchor`; `--no-carry` tắt; ref không giải được → chạy lại, lý do có tên. Dòng eval chạy thật
+  tuần. Không phụ thuộc mốc mang sang; `--no-carry` tắt; ref không giải được → chạy lại, lý do có tên. Dòng eval chạy thật
   ghi `carry_inputs_hash`. Giới hạn: phép đo phụ thuộc thứ ngoài tệp đã khai và ngoài phiên bản Node thì mang xanh cũ sang
   — lưới là làn ghim lại, nơi eval máy luôn chạy thật.
 
@@ -1218,7 +1217,7 @@ thể ghim `KIT_SHA` bằng sha hoặc lấy kit bằng tag — `git fetch --dep
 sửa riêng của cổng: đo trước bằng cách chạy hai gate cạnh nhau trên vài merge
 gần nhất (`--base <cha thứ nhất>`), như đã làm cho oneflow.
 
-**Đường cũ — còn chạy, không còn khuyến nghị, sẽ xoá ở mốc kế:** Copy **đủ 41 file**
+**Đường cũ — còn chạy, không còn khuyến nghị, sẽ xoá ở mốc kế:** Copy **đủ 42 file**
 từ plugin vào repo, giữ đúng layout (re-check `require ../lib`; đuôi `.cjs` là cố
 ý — repo khai `"type": "module"` sẽ đọc file `.js` chép sang thành ESM và
 `require()` bên trong nổ ReferenceError, lớp cưỡng chế chết câm). Danh sách này
@@ -1240,6 +1239,7 @@ DANH SÁCH, không theo con số «thêm N tệp» của CHANGELOG. Thiếu mộ
 - `lib/lop-nhin-thay.cjs` — MỘT nguồn cho «bề mặt người nhìn thấy» (`ui`/`web`/`web-ui`) và nghĩa vụ ui-observed; làn NOTE của pre-merge đọc nó qua `classify`; thiếu → làn đó in «không kiểm được» và không bao giờ chặn
 - `lib/nhan-canh-gay.cjs` — MỘT nguồn cho cạnh gãy ở Cổng Bằng chứng (đỏ vì bàn đo · đỏ vì vật · hệ thống chết) và cho «ký trên cạnh gãy có tên»; lưới trước-merge và re-check cùng gọi; thiếu → báo cáo BLOCKED có chữ ký vẫn là VIOLATION (cổng đóng, không mở)
 - `lib/do-san-tren-nen.cjs` — MỘT luật cho nhãn trạng thái «đỏ sẵn trên nền»: dòng ghim mang `do_san` chỉ được nhận khi luật này thấy đúng cái đỏ ấy đã ghi trên nhánh chính; `checkRepinEvals` nạp nó lúc cần; thiếu → mọi dòng ghim mang nhãn vẫn là VIOLATION (cổng đóng, không mở)
+- `lib/khoa-mac-dinh.cjs` — MỘT nguồn giá trị mặc định của năm khoá lớp lượt chấm bật khi kho chưa khai (`red_on_base`, `risk_tiers.stale_scope`, …); lưới trước-gộp đọc `stale_scope` qua nó, `do-san-tren-nen.cjs` nạp nó; thiếu → lưới in một dòng NOTE và đọc `stale_scope` là `all`, mọi dòng ghim mang nhãn vẫn là VIOLATION (cổng đóng, không mở)
 - `scripts/product-map.mjs` — bước CI `product_map:` của khuôn config chạy THẲNG tệp này; thiếu → bước đó không chạy được
 - `scripts/trang-thai-ho-so.cjs` — bảng nhãn trạng thái MỘT nguồn mà `product-map.mjs` `require`; chép bản đồ mà thiếu nó là `MODULE_NOT_FOUND` ngay lượt CI đầu của kho tiêu thụ (crm, 22/09/2026)
 - `scripts/khong-can-nguoi.mjs` — vị từ làn V «không cần người» mà `product-map.mjs` nạp để từ chối hồ sơ tự khai máy-thông không có vật
@@ -2179,17 +2179,24 @@ của hook). Sửa tay thì được — nhưng CI lint sẽ chặn tab/indent l
 
 **Sổ khoá — mọi khoá kit đọc, một nguồn** (hồ sơ so-khoa-mot-nguon). `plugins/acceptance-gate/scripts/so-khoa.cjs`
 giữ mỗi khoá một dòng: tên, tên cũ còn đọc được, làn (máy bật sẵn · chính sách rủi ro · người quyết · khai báo của kho),
-lợi · mất · cách đảo. Ba lệnh:
+lợi · mất · cách đảo, kèm giá trị khi bật, có tốn thêm giờ máy không, có khó đảo không. Ba lệnh:
 
 ```bash
 node <acceptance-gate>/scripts/so-khoa.cjs --kiem --root .          # chỉ đọc: khoá nào bật, lợi gì, mất gì, đảo sao
-node <acceptance-gate>/scripts/so-khoa.cjs --bat-san --root .       # chạy thử: khoá làn máy bật còn vắng mà đủ điều kiện
-node <acceptance-gate>/scripts/so-khoa.cjs --bat-san --root . --write   # ghi qua config-patch.mjs (PR nâng kit)
+node <acceptance-gate>/scripts/so-khoa.cjs --nang --root .          # vòng nâng kit: khoá chờ quyết, khoá đang bật mặc định, nhắc khai báo
+node <acceptance-gate>/scripts/so-khoa.cjs --nang --root . --bat gap_probe,feature_loop.repin_scope --write   # ghi giá trị bật qua config-patch.mjs
 ```
+
+`--nang` in mỗi khoá chờ quyết (làn người quyết hay chính sách, kho chưa khai) một dòng năm ô «khoá · lợi · đánh đổi ·
+cách đảo · khuyến nghị»; mỗi khoá làn máy bật kho chưa khai một dòng «đang bật mặc định» kèm cách tắt; mỗi khai báo của lớp
+lượt chấm còn thiếu một dòng nhắc. `--bat` kiểm mọi khoá trước khi ghi — khoá lạ, khoá khai báo hay khoá sổ chưa có giá
+trị bật thì thoát 2 và không ghi khoá nào; khoá sống ở tệp khác (`dieu-phoi.config.json`) chỉ in chỗ sửa tay.
+`--bat-san` cũ còn chạy nhưng không ghi gì (hồ sơ luot-cham-chi-sinh-khi-vat-doi).
 
 Tên cũ (`ngoai_n_tu_dinh_tuyen`, `gop_theo_loi_ky`, `do_san_tren_nen`; `tu_merge` của tệp điều khiển đợt) vẫn đọc được
 — lệnh kiểm in một cờ vàng mỗi tên, không chặn gì. Viết cả tên cũ lẫn tên mới mà khác giá trị là đỏ, gọi tên cả hai. Khoá
-vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hình kho, xoá dòng là tắt. Bảng dưới rút từ sổ bằng
+làn máy bật **bật mặc định**: kho không khai thì bật, giá trị lấy từ `lib/khoa-mac-dinh.cjs`; tắt bằng khai giá trị tắt
+tường minh. Khoá các làn khác vắng là hành vi cũ. Bảng dưới rút từ sổ bằng
 `so-khoa.cjs --bang` — không sửa tay (ca SK-06 giữ hai bên khớp từng byte):
 
 <!-- <<<GUIDE-SO-KHOA -->
@@ -2197,13 +2204,13 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 |---|---|---|---|
 | `schema_version` (config.yaml) | — | Khai báo của kho | Phiên bản khuôn của tệp cấu hình; hôm nay là 1. |
 | `enforcement` (config.yaml) | — | Chính sách rủi ro | Mức chặn của móc ghi tệp và sổ luật trước-gộp: strict chặn, warn chỉ cảnh báo, off tắt cả hai. |
-| `gap_probe` (config.yaml) | — | Chính sách rủi ro | Luật phản biện context sạch ở lưới trước-gộp: required chặn, advisory chỉ ghi chú, off tắt (vắng = advisory). |
+| `gap_probe` (config.yaml) | — | Người quyết | Luật phản biện context sạch ở lưới trước-gộp: required chặn, advisory chỉ ghi chú, off tắt (vắng = advisory). |
 | `recheck` (config.yaml) | — | Chính sách rủi ro | Mức kiểm lại bằng chứng đã commit ở CI: strict, warn hay off. |
 | `tep_chu_ho_so` (config.yaml) | — | Chính sách rủi ro | Tên tệp chữ riêng của kho ở gốc thư mục hồ sơ (tệp đo, tệp ghi chép) — PR chỉ đổi chúng không kéo hồ sơ vào xét bằng chứng cũ, như opportunity.md và decisions.jsonl. Lưới đọc khoá ở nhánh chính; mục phải là tên tệp trơn (không /, không glob) và không trùng tệp khuôn vật của kit, mục sai bị bỏ kèm một dòng NOTE; eval có paths phủ tệp thì tệp vẫn là vật; vắng = như trước từng byte. |
 | `executors.*` (config.yaml) | — | Khai báo của kho | Lệnh chạy được của kho, theo loại và tên (executors.<loại>.<tên>); eval trỏ tới bằng cmd: config:<khoá>. |
 | `risk_tiers.t1_skip_globs` (config.yaml) | — | Khai báo của kho | Mẫu tệp thuộc hạng T1 (tài liệu, cấu hình thuần) — vòng chỉ chạm chúng thì thoát vòng lặp. |
 | `risk_tiers.t3_paths` (config.yaml) | — | Khai báo của kho | Mẫu tệp nhạy cảm — chạm một tệp khớp là hạng T3 (thêm Gate 1.5). |
-| `risk_tiers.stale_scope` (config.yaml) | — | Chính sách rủi ro | Phạm vi «bằng chứng cũ»: paths chỉ coi là cũ khi diff chạm paths của eval; all (vắng) là luật cũ — mọi tệp vật. |
+| `risk_tiers.stale_scope` (config.yaml) | — | Máy bật sẵn | Phạm vi «bằng chứng cũ»: paths (vắng) chỉ coi là cũ khi diff chạm paths của eval; all là luật cũ — mọi tệp vật. |
 | `signoff.required_for` (config.yaml) | — | Khai báo của kho | Hạng cần chữ ký người ở Cổng Bằng chứng (mặc định T2, T3). |
 | `signoff.approvers` (config.yaml) | — | Khai báo của kho | Danh sách người ký — chỉ để thông tin, lưới không cưỡng chế; nấc cuối khi suy tên người ký. |
 | `signoff.require_human_commit` (config.yaml) | — | Khai báo của kho | Khoá đời trước (hết hiệu lực từ 2.1, ADR 0012); lưới chỉ in ghi chú khi còn khai. |
@@ -2227,9 +2234,9 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `design_pass.host_embed.route` (config.yaml) | — | Khai báo của kho | Đường nhúng bản mẫu trong bản chạy. |
 | `design_pass.host_embed.dev_flag` (config.yaml) | — | Khai báo của kho | Cờ bật chế độ nhúng bản mẫu. |
 | `feature_loop.suite_keys` (config.yaml) | — | Khai báo của kho | Danh sách khoá executors chạy ở mỗi lượt chấm và mỗi lượt ghim lại. |
-| `feature_loop.suite_paths` (config.yaml) | — | Khai báo của kho | Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có --carry-anchor mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại. |
+| `feature_loop.suite_paths` (config.yaml) | — | Khai báo của kho | Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có mốc mang sang (máy tự tính từ run-log) mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại. |
 | `feature_loop.suite_long_running` (config.yaml) | — | Khai báo của kho | Thời lượng tối đa (phút, 1..240) của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, số phút: lượt chấm chạy lệnh của khoá ấy theo đường lệnh dài (chạy nền, chờ bằng lệnh máy sinh, hạn = số phút) thay vì để công cụ cắt ở trần 600 giây; vắng = bộ test đi đường thường. |
-| `feature_loop.suites_after_evals` (config.yaml) | — | Chính sách rủi ro | Chuỗi lệnh bộ test chỉ mở sau nhánh eval, và không mở khi một lệnh eval đỏ (lượt REJECT, dòng suite-bo-qua); vắng = hai nhánh chạy đồng thời. |
+| `feature_loop.suites_after_evals` (config.yaml) | — | Máy bật sẵn | Chuỗi lệnh bộ test chỉ mở sau nhánh eval, và không mở khi một lệnh eval đỏ (lượt REJECT, dòng suite-bo-qua); vắng = bật; false = hai nhánh chạy đồng thời. |
 | `feature_loop.suites_from_ci` (config.yaml) | — | Chính sách rủi ro | Khoá bộ test đọc từ CI, mỗi dòng là tên khoá, một dấu cách, một mẫu tên job (* là đại diện): lượt chấm không chạy các khoá này tại máy, doc-ci.mjs đọc kết luận từng job khớp mẫu trên đúng commit lượt chấm; thẻ Cổng Bằng chứng và bước máy đã thông chờ tới khi đã đọc; vắng hay rỗng = như trước từng byte. |
 | `feature_loop.pre_push_premerge` (config.yaml) | — | Chính sách rủi ro | Mỗi lần đẩy nhánh ở phiên (móc PreToolUse của feature-loop) và mỗi lần pr-san-sang.mjs đẩy, chạy lưới trước-gộp tại máy trên cây đã gộp nhánh chính: khối tránh được thì chặn và gọi tên hồ sơ, khối dở theo thiết kế (vòng chưa chấm, chờ ký) thì in ra mà đi; sổ chạy ở <git-common-dir>/truoc-khi-day.jsonl; vắng hay khác true = như trước từng byte. |
 | `feature_loop.suites_from_ci_workflow` (config.yaml) | — | Khai báo của kho | Tên workflow CI mà doc-ci.mjs đọc lượt của nó; vắng = mọi workflow chạy trên commit. |
@@ -2237,8 +2244,8 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `feature_loop.ship_default` (config.yaml) | — | Khai báo của kho | Cách S5 giao vật: pr (vắng = pr), merge, branch hay ask. |
 | `feature_loop.ui_standards_skill` (config.yaml) | — | Khai báo của kho | Skill chuẩn giao diện của kho mà S1 nạp làm đối trọng chuẩn nội. |
 | `feature_loop.review_skill` (config.yaml) | — | Khai báo của kho | Đường tới SKILL.md quy trình soát của kho; s4-args đưa nó vào lượt chấm, lượt chấm thiếu nó không qua được. |
-| `feature_loop.repin_parallel_suites` (config.yaml) | — | Máy bật sẵn | Làn ghim lại chạy các suite song song (eval vẫn tuần tự). |
-| `feature_loop.repin_retry` (config.yaml) | — | Khai báo của kho | Chạy lại một lệnh đỏ của làn ghim lại một lần, riêng lẻ; gọi tên ca chập chờn. |
+| `feature_loop.repin_parallel_suites` (config.yaml) | — | Chính sách rủi ro | Làn ghim lại chạy các suite song song (eval vẫn tuần tự). |
+| `feature_loop.repin_retry` (config.yaml) | — | Máy bật sẵn | Chạy lại một lệnh đỏ của làn ghim lại một lần, riêng lẻ; gọi tên ca chập chờn (không bao giờ eval model); vắng = 1. |
 | `feature_loop.model_evals` (config.yaml) | — | Khai báo của kho | Các eval gọi model thật — không bao giờ chạy lại, đếm riêng; lượt chấm chạy chúng sau cùng. |
 | `feature_loop.model_carry_cmd` (config.yaml) | — | Khai báo của kho | Lệnh in dấu vân tay môi trường model — bật dùng lại kết quả eval model theo băm đầu vào. |
 | `feature_loop.repin_budget_min` (config.yaml) | — | Khai báo của kho | Trần phút của làn ghim lại (đặt dưới trần công cụ); vượt thì thoát 4. |
@@ -2246,9 +2253,10 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `feature_loop.repin_scope` (config.yaml) | — | Chính sách rủi ro | Phạm vi làn ghim lại: diff chỉ chạy lại eval có paths giao phần đổi từ pin cũ (suite chung luôn chạy), eval khác giữ kết quả đạt kèm vết; full (vắng) chạy mọi eval. |
 | `feature_loop.repin_ci_blank_env` (config.yaml) | — | Khai báo của kho | Biến môi trường đặt RỖNG cho suite của làn ghim lại (như CI); eval theo khoá eval_blank_env. |
 | `feature_loop.eval_blank_env` (config.yaml) | — | Khai báo của kho | Biến môi trường gán RỖNG (không xoá — xoá thì bộ nạp .env điền lại) cho lệnh eval test/script ở lượt chấm (thường · lệnh dài · đường nền) và ở làn ghim lại; run-log mang env_trong, dòng repin mang evals_env_trong; bộ test không đổi; vắng = eval chạy với môi trường của phiên chấm, và s4-args in một dòng cờ vàng khi gốc kho có .env hay .env.local. |
-| `feature_loop.red_on_base` (config.yaml) | `feature_loop.do_san_tren_nen` | Chính sách rủi ro | Nhận nhãn «đỏ sẵn trên nền»: dòng ghim lại mang do_san chỉ được nhận khi cùng chỗ đỏ đã ghi trên nhánh chính. |
+| `feature_loop.red_on_base` (config.yaml) | `feature_loop.do_san_tren_nen` | Máy bật sẵn | Nhận nhãn «đỏ sẵn trên nền»: dòng ghim lại mang do_san chỉ được nhận khi cùng chỗ đỏ đã ghi trên nhánh chính; vắng = bật. |
 | `feature_loop.duong_nen_doc_lai` (config.yaml) | — (đề nghị đổi: `feature_loop.baseline_reuse`) | Chính sách rủi ro | Đường nền đọc lại kết quả bộ test XANH đã có cho đúng commit gốc (mọi worktree của bản clone) thay vì chạy lại; vắng = chạy mỗi lần. |
-| `feature_loop.route_out_of_contract` (config.yaml) | `feature_loop.ngoai_n_tu_dinh_tuyen` | Máy bật sẵn | Máy tự ghi định tuyến cho mục ngoài hợp đồng mà chính máy đề xuất ghi-giới-hạn hay chấp-nhận (hồ sơ T2 · PASS · 0 UNCERTAIN). |
+| `feature_loop.cung_luot_khi_vat_khong_doi` (config.yaml) | — | Máy bật sẵn | Lượt REJECT mà từ đó tới nay vật không đổi (chỉ thước, hồ sơ hay cấu hình đổi) thì lần chấm kế giữ CÙNG lượt, một lần, không đếm vào trần ba lượt; vắng = bật. |
+| `feature_loop.route_out_of_contract` (config.yaml) | `feature_loop.ngoai_n_tu_dinh_tuyen` | Chính sách rủi ro | Máy tự ghi định tuyến cho mục ngoài hợp đồng mà chính máy đề xuất ghi-giới-hạn hay chấp-nhận (hồ sơ T2 · PASS · 0 UNCERTAIN). |
 | `feature_loop.merge_on_signoff` (config.yaml) | `feature_loop.gop_theo_loi_ky` | Người quyết | Lời gộp trong câu ký: thẻ Cổng Bằng chứng in ô «gộp: khi CI xanh»; câu ký mang lời gộp thì máy gộp khi CI xanh. |
 | `tro_ly_quyet_dinh.mac_ky` (config.yaml) | — (đề nghị đổi: `decision_assistant.default_sign`) | Người quyết | Mặc-ký có phủ quyết: câu chỉ-người đảo được, có tiền lệ thì máy đi theo khuyến nghị, người phủ quyết trước khi gộp. |
 | `tro_ly_quyet_dinh.nguong_hoi` (config.yaml) | — (đề nghị đổi: `decision_assistant.*`) | Khai báo của kho | Ngưỡng của trợ lý quyết định: số lần hỏi trước khi một loại câu được mặc-ký. |
@@ -2260,7 +2268,7 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `tro_ly_quyet_dinh.thang_cap` (config.yaml) | — (đề nghị đổi: `decision_assistant.*`) | Khai báo của kho | Loại câu chủ kho đã ký thăng cấp. |
 | `tro_ly_quyet_dinh.khong_bao_gio` (config.yaml) | — (đề nghị đổi: `decision_assistant.*`) | Khai báo của kho | Vùng không bao giờ tự quyết. |
 | `lo_trinh.tep` (config.yaml) | — (đề nghị đổi: `roadmap.file`) | Khai báo của kho | Tệp ý định (lộ trình) của kho — một tệp hay danh sách; bật trang LO-TRINH.html. |
-| `lo_trinh.chan` (config.yaml) | — (đề nghị đổi: `roadmap.block`) | Máy bật sẵn | Chặn hồ sơ mới ngoài lộ trình: lưới trước-gộp đòi mỗi hồ sơ mới có hàng ở tệp ý định. |
+| `lo_trinh.chan` (config.yaml) | — (đề nghị đổi: `roadmap.block`) | Chính sách rủi ro | Chặn hồ sơ mới ngoài lộ trình: lưới trước-gộp đòi mỗi hồ sơ mới có hàng ở tệp ý định. |
 | `tin_hieu.nguon` (config.yaml) | — (đề nghị đổi: `signals.sources`) | Khai báo của kho | Nguồn tín hiệu của cửa tín hiệu (danh sách). |
 | `tin_hieu.gom` (config.yaml) | — (đề nghị đổi: `signals.collect_dir`) | Khai báo của kho | Thư mục gom nhóm tín hiệu. |
 | `tri_thuc.noi` (config.yaml) | — (đề nghị đổi: `knowledge.*`) | Khai báo của kho | Nơi đặt kho tri thức của kho (trong cây hay kho riêng). |
@@ -2286,8 +2294,8 @@ vắng luôn là hành vi cũ: «bật sẵn» là máy GHI khoá vào cấu hì
 | `nguon_hang` (dieu-phoi.config.json) | — | Khai báo của kho | Nguồn hàng của đợt (tệp lộ trình). |
 | `kiem_moi_truong` (dieu-phoi.config.json) | — | Khai báo của kho | Lệnh kiểm môi trường trước khi chạy đợt. |
 | `han_muc` (dieu-phoi.config.json) | — | Khai báo của kho | Ngưỡng hạn mức (báo trước, bàn giao) của đợt. |
-| `gop_khong_chay_lai_ci` (dieu-phoi.config.json) | — | Chính sách rủi ro | Gộp PR không trùng tệp với nhánh chính mà không chạy lại CI. |
-| `gop_tha_o_do_san` (dieu-phoi.config.json) | — | Chính sách rủi ro | Lệnh gộp tha ô kiểm KHÔNG bắt buộc đã đỏ thật cùng tên ở đỉnh nhánh chính; mỗi lần tha ghi tên ô vào dòng sự kiện. |
+| `gop_khong_chay_lai_ci` (dieu-phoi.config.json) | — | Người quyết | Gộp PR không trùng tệp với nhánh chính mà không chạy lại CI. |
+| `gop_tha_o_do_san` (dieu-phoi.config.json) | — | Người quyết | Lệnh gộp tha ô kiểm KHÔNG bắt buộc đã đỏ thật cùng tên ở đỉnh nhánh chính; mỗi lần tha ghi tên ô vào dòng sự kiện. |
 | `luoi_gop_nhanh` (dieu-phoi.config.json) | — | Chính sách rủi ro | Tên các luồng CI của nhánh chính là lưới của lối gộp nhanh: chỉ luồng này đỏ mới đưa về lối cũ; luồng lưới vắng ở đỉnh cũng về lối cũ. |
 | `chuyen_gop` (dieu-phoi.config.json) | — | Chính sách rủi ro | Chuyến gộp: gom PR đã đạt bằng chứng trong một cửa sổ, kiểm một lần trên ngọn. |
 | `ghim_lai_chi_dau_hang_gop` (dieu-phoi.config.json) | — | Chính sách rủi ro | Hàng đã ký chỉ được cấp lượt ghim lại khi đứng đầu hàng gộp, rồi gộp ngay sau lượt ghim. |

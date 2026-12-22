@@ -353,7 +353,9 @@ const WF_REL = 'feature-loop/workflows/acceptance-verify.js';
 const rutKhoi = (src, ten) => { const m = src.match(new RegExp(`// <<<${ten}\\n([\\s\\S]*?)\\n// ${ten}>>>`)); if (!m) throw new Error(`thiếu marker ${ten}`); return m[1]; };
 
 // Kho thử cho s4-args (args THẬT do bên viết của kit sinh, rồi mỗi ô vá đúng phần của nó).
-const CONFIG_KHO = 'schema_version: 1\nexecutors:\n  test:\n    suite: "true"\nfeature_loop:\n  suite_keys:\n    - executors.test.suite\n';
+// Hồ sơ luot-cham-chi-sinh-khi-vat-doi: suites_after_evals vắng nay = bật — kho mẫu khai tắt tường minh; hàng nào cần
+// bật thì tự thêm trường vào args (hàng `lenh-chung-khong-chay`).
+const CONFIG_KHO = 'schema_version: 1\nexecutors:\n  test:\n    suite: "true"\nfeature_loop:\n  suite_keys:\n    - executors.test.suite\n  suites_after_evals: false\n';
 const EVALS_KHO = 'schema_version: 1\nfeature_slug: x\nevals:\n'
   + '  - id: E1\n    criterion: AC-1\n    executor: test\n    cmd: bash scripts/a.sh\n    expected: thoat 0\n'
   + '  - id: E2\n    criterion: AC-2\n    executor: test\n    cmd: bash scripts/b.sh\n    expected: thoat 0\n';

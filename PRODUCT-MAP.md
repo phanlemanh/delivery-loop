@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>chưa có"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>184 việc"]
+  GB --> DG["Đã giao<br/>186 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>98 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>7 việc"]
 ```
@@ -205,6 +205,7 @@ flowchart TD
 - Ba tài liệu đầu-tay (QUICKSTART · README · GUIDE) vào vũ trụ quét lệnh — 52 token trần đổi sang dạng bấm được, cùng bảng COMMAND-NAMES và cùng ca LB2 (`lenh-tran-tai-lieu-dau-tay`)
 - Lời mời ở trần lượt là vật máy sinh — thẻ Cổng Bằng chứng CHƯA-ký-được in khối «Lối ra» (lối sống, có giá, khuyến nghị tất định) khi vòng chạm trần lượt hoặc một eval hỏng lặp lại (`loi-moi-tran-luot-loi-song-co-gia`)
 - Lớp bằng chứng nhìn-thấy — hợp đồng có mặt người nhìn phải có ≥1 eval ui-check (`layer: ui-observed`); răng W8 ba tầng (lint · thẻ · pre-merge NOTE), một nguồn cho surfaces, đường bỏ có tên (`lop-bang-chung-nhin-thay`)
+- Lượt chấm chỉ sinh khi vật đổi — mốc mang sang do máy tính, mốc so lấy origin trước, vá hai lỗ xanh giả của mang sang theo paths, vật không đổi thì chấm lại cùng lượt một lần, sổ khoá xếp làn theo tốn tiền và khó đảo (`luot-cham-chi-sinh-khi-vat-doi`)
 - lượt chấm ghi vào cây — bộ chấm S4 phát hiện cây đổi trong lượt chấm (commit lạ, tệp vật/thước bị sửa) và lượt ấy không dùng được, chấm lại cùng vòng (`luot-cham-ghi-vao-cay`)
 - Lượt kiểm tự động của kho kit nhẹ đi mà vẫn tin được — bộ kiểm chạy theo mảnh song song trên PR, giữ một lượt chạy trọn trên nhánh chính; bộ chạy kiểm tự xưng và tự so phiên bản Node với lời khai của kho; bảng thời gian từng ca do máy sinh trong chính lượt chạy; ba ca chậm nhất chạy nhanh hơn mà giữ nguyên điều chúng khẳng định (`luot-kiem-nhe`) — đã giao — không đo, khai ở Cổng Đáng
 - Lượt sửa giữ đủ, đếm đúng — mục ngoài hợp đồng lượt trước không rụng khi tệp bị sửa; khối ui-check carry giữ khung lượt gốc; thước-vật không đếm nội dung nhập từ nhánh nền (`luot-sua-giu-du-dem-dung`)
@@ -282,6 +283,7 @@ flowchart TD
 - Phát hành kit 3.1.0 — mốc «Trợ lý quyết định»: mang bốn hồ sơ được ký sau 3.0.0 (lời gộp trong câu ký, ba tệp chung thôi chặn gộp, mặc-ký có phủ quyết, chuyến gộp); kho chờ nhận onehub-inventory (`release-3-1-0`)
 - Phát hành kit 3.1.1 — bản vá mang «chữ ký giữ chỗ không còn qua vế chữ ký của lệnh gộp theo lời» (PR (`release-3-1-1`)
 - Phát hành kit — Mốc H, mang tới kho tiêu thụ việc nhiều máy phụ và bộ suite của lượt chấm trên máy phụ (#153) cùng bản sửa chẩn đoán lệnh chờ bọc lại (#154), cả hai gộp không kèm hồ sơ theo lời chủ kho; số đặt lúc cắt (chủ kho bỏ chiến dịch ghim lại của mốc) (`release-3-10-0`)
+- Phát hành kit — Mốc I, mang tới onehub-inventory ba hồ sơ được ký sau thẻ v3.10.0 (lượt chấm chỉ sinh khi vật đổi với năm khoá bật mặc định và lệnh so-khoa --nang; bốn lỗi lượt chấm của issue 156; luật mẫu lượt chấm của dãy); số đặt lúc cắt (chủ kho bỏ chiến dịch ghim lại của mốc) (`release-3-11-0`)
 - Phát hành kit 3.2.0 — Mốc A, mang sáu hồ sơ được ký sau thẻ v3.1.1 (đặc tả UX đọc sổ màn, đối soát bàn giao, nâng repo-setup, bằng chứng cũ theo đầu vào, giám sát đọc bản uỷ quyền, đổi tên bản uỷ quyền) tới kho tiêu thụ; chiến dịch ghim lại của mốc; kho chờ nhận onehub-inventory (`release-3-2-0`)
 - Phát hành kit 3.3.0 — mốc gom, mang hai hồ sơ được ký sau thẻ v3.2.0 (vòng vá va-loi-dot-nen và vòng gốc xanh-phai-duoc-chung) tới kho tiêu thụ; chiến dịch ghim lại của mốc; kho chờ nhận onehub-inventory (`release-3-3-0`)
 - Phát hành kit 3.4.0 — Mốc B, mang bốn hồ sơ được ký sau thẻ v3.3.0 của đợt moc-b-2911 (AN1 ảnh ui-check trên thẻ ký, DP9 vá điều phối sau đợt nen, V2a sổ khoá một nguồn, DL5 sổ giới hạn có ngưỡng) tới kho tiêu thụ; chiến dịch ghim lại của mốc; kho chờ nhận onehub-inventory (`release-3-4-0`)

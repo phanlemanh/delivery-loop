@@ -1,5 +1,7 @@
 # Hạt giống — s4-args giải nhánh chính bằng ref cục bộ trước origin/<nhánh>
 
+Trạng thái: đã đóng — luot-cham-chi-sinh-khi-vat-doi
+
 Gốc: `_acceptance/dieu-phoi-doi-tai-khoan/` (S4 lượt 1, 11/10/2026 — dòng `kind:"baseline"` của `run-log.jsonl`
 ghi mốc so `68951cef`). Hạt giống là SỔ, không phải ô: chỉ mở thành ô khi có neo ngoài (ngưỡng ở cuối).
 

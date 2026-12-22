@@ -108,9 +108,11 @@ phụ, việc mới vẫn lên giám sát như cũ.
 ## Lượt chấm của dãy
 
 <!-- <<<LUAT-LUOT-CHAM -->
-Ba điều dưới là lời dặn: gói chưa có phép kiểm nào giữ chúng. Số để biết chúng có được giữ: số lượt chấm chạy sau một
-lượt đã đạt, đọc từ dòng `round-tally` trong `run-log.jsonl` của hồ sơ. Điều 1 thì luật riêng của đợt bỏ được; điều 2
-và điều 3 thì không — chỉ lời chủ kho đổi được.
+Điều 1 có răng `vat-khong-doi`: lượt chấm REJECT mà bước sửa sau đó không chạm vật thì `s4-args` chấm lại CÙNG lượt,
+một lần, không đếm vào trần (khoá `feature_loop.cung_luot_khi_vat_khong_doi`, bật mặc định) — một eval đỏ mà chạy thử
+đã bỏ sót không còn đốt lượt. Chỉ điều 2 và điều 3 còn là lời dặn: gói chưa có phép kiểm nào giữ chúng. Số để biết
+chúng có được giữ: số lượt chấm chạy sau một lượt đã đạt, đọc từ dòng `round-tally` trong `run-log.jsonl` của hồ sơ.
+Điều 1 thì luật riêng của đợt bỏ được; điều 2 và điều 3 thì không — chỉ lời chủ kho đổi được.
 
 1. **Chạy thử trước khi xin khoá `s4`.** Trước `xin s4`, dãy chạy từng eval loại `test` và `script` của hồ sơ, đúng
    nguyên văn lệnh trong `evals.yaml` (lệnh dạng `config:<khoá>` là lệnh của khoá ấy trong `_acceptance/config.yaml`),

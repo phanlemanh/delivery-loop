@@ -112,8 +112,10 @@ function mkRepo() {
   const R = mk('repo-');
   const g = (...a) => execFileSync('git', ['-C', R, '-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   fs.mkdirSync(path.join(R, '_acceptance'), { recursive: true });
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: stale_scope, red_on_base, repin_retry vắng nay = bật — kho mẫu khai tắt tường
+  // minh để ma trận lớp cũ đo đúng các hàng như trước vòng.
   fs.writeFileSync(path.join(R, '_acceptance', 'config.yaml'),
-    'schema_version: 1\nenforcement: strict\nrecheck: strict\ngap_probe: off\nfeature_loop:\n  suite_keys:\n    - executors.test.suite\nexecutors:\n  test:\n    suite: "sh suite.sh"\n  script:\n    rang_z: "sh rang-z.sh"\n    rang_h: "sh rang-h.sh"\n');
+    'schema_version: 1\nenforcement: strict\nrecheck: strict\ngap_probe: off\nrisk_tiers:\n  stale_scope: all\nfeature_loop:\n  suite_keys:\n    - executors.test.suite\n  red_on_base: false\n  repin_retry: 0\nexecutors:\n  test:\n    suite: "sh suite.sh"\n  script:\n    rang_z: "sh rang-z.sh"\n    rang_h: "sh rang-h.sh"\n');
   fs.writeFileSync(path.join(R, 'suite.sh'), '[ -n "$GLLC_MARKER" ] && : > "$GLLC_MARKER"\nexit 0\n');
   fs.writeFileSync(path.join(R, 'rang-z.sh'), 'exit 0\n');
   fs.writeFileSync(path.join(R, 'rang-h.sh'), 'exit 2\n');

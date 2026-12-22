@@ -38,3 +38,13 @@ lại). Mất: một lần chạy lại mỗi ca ngoài vùng đỏ — phút m�
 ## Ngưỡng mở thành ô
 
 Owner gọi tên ở mốc 05/11, hoặc ≥ 2 vòng trong một tuần chạm trần lượt mà có lượt đỏ chỉ vì ca ngoài vùng.
+
+## Ghi 21/12 — vòng `luot-cham-chi-sinh-khi-vat-doi`
+
+Vòng ấy đóng phần «vật không đổi mà sinh lượt mới»: lượt REJECT mà bước sửa không chạm vật thì `s4-args` chấm lại
+CÙNG lượt, một lần, không đếm vào trần (khoá `feature_loop.cung_luot_khi_vat_khong_doi`, bật mặc định). Đề xuất 1–2
+ở trên (chạy lại MỘT lần trong `acceptance-verify.js`, nhãn «chập chờn ngoài vùng») vẫn ngoài phạm vi; đề xuất 3 đã có
+ở nhãn «đỏ sẵn trên nền» (`red_on_base`, nay bật mặc định).
+
+**Ngưỡng hành vi 2 (chạy lại eval đỏ một lần trong lượt chấm):** ≥ 2 vòng trong một tuần chạm trần lượt mà có lượt
+đỏ chỉ vì eval ngoài vùng vật mà chạy riêng thì xanh. Đếm từ dòng `round-tally` trong `run-log.jsonl` của kho nhận.

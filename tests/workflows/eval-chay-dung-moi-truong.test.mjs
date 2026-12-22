@@ -62,7 +62,9 @@ const evalYaml = ({ id, executor = 'test', cmd, them = '' }) => `  - id: ${id}\n
 // evals = [evalYaml] · tracked = {tệp: nội dung} commit vào nhánh việc · files = {tệp: nội dung} để ngoài git (gitignore).
 function kho({ fl = '', top = '', execs = {}, evals, tracked = {}, files = {} }) {
   const d = tam('em-kho-');
-  W(d, '_acceptance/config.yaml', `schema_version: 1\n${top}executors:\n  test:\n    suite: "node -e 0"\n${Object.entries(execs).map(([k, v]) => `    ${k}: ${v}\n`).join('')}feature_loop:\n  suite_keys:\n    - executors.test.suite\n${fl}`);
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: suites_after_evals vắng nay = bật — kho mẫu khai tắt tường minh để args so
+  // được từng byte với gốc vòng.
+  W(d, '_acceptance/config.yaml', `schema_version: 1\n${top}executors:\n  test:\n    suite: "node -e 0"\n${Object.entries(execs).map(([k, v]) => `    ${k}: ${v}\n`).join('')}feature_loop:\n  suite_keys:\n    - executors.test.suite\n  suites_after_evals: false\n${fl}`);
   W(d, '_acceptance/demo/contract.md', '---\nschema_version: 1\nslug: demo\nrisk_tier: T2\nstatus: implemented\n---\n');
   W(d, '_acceptance/demo/evals.yaml', `schema_version: 1\nfeature_slug: demo\nevals:\n${evals.join('')}`);
   W(d, '.gitignore', '.env\n.env.local\n.acceptance-runs/\n.tmp-khoa/\n');
@@ -301,7 +303,10 @@ const HO_SO_6 = (rieng) => ({
   evals: ['E1', 'E2', 'E3', 'E4'].map(id => evalYaml({ id, cmd: `config:executors.test.${id.toLowerCase()}`, them: rieng[id] !== undefined ? `    chay_rieng: ${rieng[id]}\n` : '' })),
 });
 const BO_THOI_GIAN = new Set(['generated_at', 'invokedAt', 'thuocChup', 'cayChup']);
-const argsSo = (a) => JSON.stringify(Object.fromEntries(Object.entries(a).filter(([k]) => !BO_THOI_GIAN.has(k))));
+// Hồ sơ luot-cham-chi-sinh-khi-vat-doi (AC-3): nhãn nguồn nhánh chính đổi theo thiết kế (`fallback` → `cuc-bo`, không
+// bên đọc nào dùng nó); tên nhánh vẫn so từng byte.
+const boNhanNguon = ([k, v]) => (k === 'mainBranchInfo' && v ? [k, { ...v, source: '-' }] : [k, v]);
+const argsSo = (a) => JSON.stringify(Object.fromEntries(Object.entries(a).filter(([k]) => !BO_THOI_GIAN.has(k)).map(boNhanNguon)));
 test('EM-6 trường chay_rieng — hai eval khai chạy riêng tuần tự sau nhóm song song; giá trị sai dừng; không khai trùng gốc vòng', async () => {
   const s = s4(kho(HO_SO_6({ E1: 'true', E2: 'true' })));
   assert.equal(s.status, 0, s.stderr);

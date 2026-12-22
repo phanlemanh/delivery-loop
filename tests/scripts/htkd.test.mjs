@@ -283,9 +283,12 @@ await ca('HT-AC4-tran', () => {
   const fx = { baoCao: BAO_CAO([1, 2, 3]), runLog: [tally(T1, 1, 'REJECT'), tally(T1, 2, 'REJECT'), chet(T2, 3), tally(T2, 3, 'BLOCKED', 1)] };
   const x = chayS4(khoS4(fx));
   assert(x.round === 3, `tran: tally round 3 BLOCKED chet lan dau + --no-carry ra ${x.round} (rc ${x.rc}: ${x.err.split('\n').filter(Boolean).pop()}), ky vong 3`);
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (AC-1): mốc mang sang do máy tính — thiếu cờ carry không còn dừng; s4-args ra
+  // cùng lượt và nói một dòng về mốc (sổ của ca này không mang sha → chạy lại mọi eval).
   const y = chayS4(khoS4(fx), { carry: false });
-  assert(y.rc !== 0 && y.err.includes('phải khai tường minh'), `tran khong co co carry: rc ${y.rc}, stderr thieu «phải khai tường minh»`);
-  return '(3; thieu co carry → thong diep carry)';
+  assert(y.rc === 0 && y.round === 3, `tran khong co co carry: rc ${y.rc}, round ${y.round} (ky vong 0, 3): ${y.err.split('\n').filter(Boolean).pop()}`);
+  assert(/mốc mang sang|chạy lại mọi eval/.test(y.err), `tran khong co co carry: stderr thieu dong moc mang sang: ${y.err.slice(-300)}`);
+  return '(3; thieu co carry → moc may tinh)';
 });
 await ca('HT-AC4-dot-bien', () => {
   const src = readFileSync(S4ARGS, 'utf8');

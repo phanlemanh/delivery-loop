@@ -716,7 +716,8 @@ test('AC-8 so-khoa', () => {
     assert.equal(ds.length, 1, `sổ khoá phải có đúng một dòng ${khoa}`);
     const [x] = ds;
     assert.equal(x.tep, 'dieu-phoi.config.json');
-    assert.equal(x.lan, 'chinh-sach');
+    // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (M5): tha ô đỏ sẵn khi gộp là khó đảo → làn người quyết.
+    assert.equal(x.lan, khoa === 'gop_tha_o_do_san' ? 'nguoi-quyet' : 'chinh-sach');
     for (const t of ['loi_ich', 'danh_doi', 'cach_dao']) assert.ok(String(x[t] ?? '').trim().length > 10, `${khoa}.${t} rỗng`);
   }
   const ra = execFileSync(process.execPath, [path.join(AG, 'scripts', 'so-khoa.cjs'), '--bang'], { encoding: 'utf8' });

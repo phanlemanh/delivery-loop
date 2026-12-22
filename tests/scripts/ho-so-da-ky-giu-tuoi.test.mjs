@@ -75,8 +75,9 @@ await ca('GT0-bam — cùng ca khác lỗi khác băm · cùng lỗi khác giờ
   return '8 cặp so + trích';
 });
 
-await ca('GT0-khoa — vắng/false tắt, true bật, giá trị sai ném gọi tên khoá', () => {
-  assert.equal(DS.khoaTuText('schema_version: 1\nfeature_loop:\n  suite_keys: []\n'), false);
+await ca('GT0-khoa — vắng bật, false tắt, true bật, giá trị sai ném gọi tên khoá', () => {
+  // Hồ sơ luot-cham-chi-sinh-khi-vat-doi: red_on_base vắng nay = bật (giá trị ở lib/khoa-mac-dinh.cjs).
+  assert.equal(DS.khoaTuText('schema_version: 1\nfeature_loop:\n  suite_keys: []\n'), true);
   assert.equal(DS.khoaTuText('feature_loop:\n  red_on_base: false\n'), false);
   assert.equal(DS.khoaTuText('feature_loop:\n  red_on_base: true\n'), true);
   assert.throws(() => DS.khoaTuText('feature_loop:\n  red_on_base: co\n'), (e) => /feature_loop\.red_on_base/.test(e.message) && /true \| false/.test(e.message));
