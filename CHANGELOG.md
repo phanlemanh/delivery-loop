@@ -65,12 +65,13 @@ Gốc: hàng 18d ở onehub-inventory — chín lần chấm, 0 eval mang sang, 
     `gap_probe`, `gop_khong_chay_lai_ci`, `gop_tha_o_do_san` sang «người quyết» (hai khoá gộp mang nhãn khó đảo). Sổ đòi
     mọi khoá khó đảo ở làn người quyết.
   - Khối `LUAT-LUOT-CHAM` của LUAT mẫu: điều 1 nay có răng `vat-khong-doi`; chỉ điều 2, 3 còn là lời dặn.
-- **Ai bị ảnh hưởng:** mọi kho nhận thẻ. Kho đã khai đủ năm khoá thấy thêm lượt chấm cùng lượt khi vật không đổi và mốc mang
-  sang tự tính; kho chưa khai khoá nào thấy cả năm bật cùng lúc.
+- **Ai bị ảnh hưởng:** mọi kho nhận thẻ. Khoá kho đã khai — bật hay tắt — giữ nguyên; kho đã khai bật bốn khoá cũ mà chưa
+  khai `cung_luot_khi_vat_khong_doi` thấy thêm lượt chấm cùng lượt khi vật không đổi; kho chưa khai khoá nào thấy cả năm bật
+  cùng lúc. Mốc mang sang tự tính ở mọi kho.
 - **Làm gì khi update:** chạy `node <gốc gói acceptance-gate>/scripts/so-khoa.cjs --nang --root .`, đọc dòng «đang bật mặc
   định», khai tắt khoá nào kho không muốn. Không phải khai `--carry-anchor` nữa.
 - **Giới hạn đã ký** (Known limits, Cổng Bằng chứng 22/12): ma trận LS-7 chưa có ô «kho không khai `stale_scope`», nên cảnh
-  báo đường dẫn sai ở mặc định mới chưa được bài kiểm nào đo trọn (Ngoài-1) · bản sửa chỉ thêm một tệp mã mới chưa commit có
+  báo đường dẫn sai ở mặc định mới chưa được bài kiểm nào đo trọn (Ngoài-1) · bản sửa chỉ thêm một tệp mã hay tệp thử mới chưa commit có
   thể bị coi là «vật không đổi» và chấm lại cùng lượt — trần ba lượt nới ra trong ca hẹp này (Ngoài-2, Ngoài-4) · ở môi
   trường in cảnh báo phụ, lưới trước-gộp có thể đọc nhầm khoá xét bằng chứng cũ và chặn gộp giả (Ngoài-3) · kho chưa có tệp
   cấu hình: bước sẵn sàng có thể báo «còn mới» trong khi lưới trước-gộp chặn — lệch về phía chặn (Ngoài-5) · dòng
@@ -84,16 +85,16 @@ Gốc: hàng 18d của onehub-inventory — mười hai lượt chấm trong hai
 
 - **Đổi gì:** LUAT mẫu của gói Điều phối thêm mục «Lượt chấm của dãy» (khối `LUAT-LUOT-CHAM`), đứng trước mục «Mời người ở
   cuối lượt», ba điều: (1) **chạy thử trước khi xin khoá `s4`** — từng eval `test`/`script` đúng nguyên văn lệnh, trên đúng
-  commit sẽ chấm; `ui-check`, `judgment` và eval `long_running` không chạy thử; chạy thử không phải lượt chấm, không ghi
-  `run-log.jsonl` hay `evidence/` (khối `CHAY-THU-KHONG-CHAM`, cùng thân ở khối `TRONG-DOT` của SKILL feature-loop); (2)
+  commit sẽ chấm; `ui-check` và `judgment` không chạy thử, eval `long_running` không chạy thử trừ khi giám sát bảo; chạy
+  thử không phải lượt chấm, không ghi `run-log.jsonl` hay `evidence/` (khối `CHAY-THU-KHONG-CHAM`, cùng thân ở khối `TRONG-DOT` của SKILL feature-loop); (2)
   **sau một lượt chấm đạt, mục ngoài hợp đồng lên thẻ trước** — chỉ câu «nâng phạm vi sửa ngay» sinh lượt mới, «ghi Known
   limits» và «mở hợp đồng mới» không; (3) **giám sát không đổi một giới hạn thành việc**. Điều 1 thì luật riêng của đợt bỏ
   được; điều 2, 3 chỉ lời chủ kho đổi được. Từ #165, điều 1 có răng `vat-khong-doi`; điều 2, 3 vẫn là lời dặn — số đo là số
   lượt chấm sau một lượt đạt, đọc từ dòng `round-tally`. Câu «KHÔNG tự chạy evals» của SKILL nay nói rõ không cấm chạy thử.
 - **Ai bị ảnh hưởng:** đợt Điều phối. Không lệnh, hook hay khoá nào đổi hành vi — vòng chỉ đổi chữ của khuôn luật và một
   gạch đầu dòng của SKILL.
-- **Làm gì khi update:** đợt mở sau khi nâng nhận khuôn mới. Đợt đang chạy: chép mục «Lượt chấm của dãy» của LUAT mẫu vào
-  LUAT của đợt; luật riêng của đợt muốn bỏ điều 1 thì nói ra ở đó.
+- **Làm gì khi update:** không phải làm gì. Chỉ đợt mở sau khi nâng nhận khuôn mới; đợt đang chạy giữ bản luật cũ. Đợt mới
+  muốn bỏ điều 1 thì nói ra ở luật riêng của đợt.
 
 ### Vá bốn lỗi lượt chấm của issue 156 (hồ sơ `va-loi-luot-cham-issue-156`)
 
@@ -112,7 +113,8 @@ mục 6 thêm hành vi nên chờ chủ kho duyệt riêng. Với từng bản s
 - **Thử lại cùng lượt mang eval xanh của lần bị chặn (mục 5a).** Nguồn mang sang là lần chấm gần nhất có dòng eval;
   `carry-plan` nhận `--round` từ 1; dòng «thử lại CÙNG round» của `s4-args` in sha để khai `--carry-anchor`.
   *Được:* lần thử lại sau BLOCKED hạ tầng không chạy lại eval và bộ test đã xanh. *Mất:* không — không khai
-  `--carry-anchor` thì như trước.
+  `--carry-anchor` thì như trước. *Trong cùng bản 3.11.0, #165 đã thay phần khai tay này:* máy tự tính mốc mang sang, không
+  phải khai `--carry-anchor`.
 - **Mang sang xét cả tệp đổi từ sha gốc (mục 5b).** Eval và bộ test chỉ được mang khi `paths` (hay `suite_paths`)
   không chạm tệp đổi từ neo lẫn từ sha nơi kết quả thật sự chạy. *Được:* xanh mang sang luôn chứng cho cây hiện tại.
   *Mất:* lượt delta sau ghim lại chạy lại eval có `paths` đổi giữa sha gốc và neo.
@@ -167,8 +169,8 @@ riêng bên đó):
 `onehub-inventory`, từ `v3.9.0`. Mốc H (3.10.0) chưa được kho nào nhận. `crm` và `onehub-quy-hang` không nhận mốc này. Mốc
 chỉ tính là «được kho nhận» khi có một commit ở nhánh chính kho ấy kéo kit ở thẻ `v3.11.0`.
 
-**Không có chiến dịch ghim lại ở mốc này** — chủ kho bỏ nó 22/12 để có thẻ sớm (cửa phủ quyết của Cổng Phạm vi; giá đo lại
-6–9 giờ máy). **Ba mươi sáu hồ sơ** của kho kit ở lại «bằng chứng cũ» tới chiến dịch của mốc kế: ba mươi ba trong ba mươi tư
+**Không có chiến dịch ghim lại ở mốc này** — chủ kho bỏ nó 22/12 ở cửa phủ quyết của Cổng Phạm vi (giá đo lại 6–9 giờ
+máy). **Ba mươi sáu hồ sơ** của kho kit ở lại «bằng chứng cũ» tới chiến dịch của mốc kế: ba mươi ba trong ba mươi tư
 hồ sơ mốc 3.10.0 để lại (`co-qua-timebox-nhom-da-xong` đã còn mới nhờ mặc định `stale_scope: paths`), hai hồ sơ của cửa sổ
 hoá cũ ở commit nâng số (`luat-mau-luot-cham-cua-day`, `va-loi-luot-cham-issue-156`) và `release-3-10-0`. Danh sách rút bằng
 vị từ «bằng chứng còn mới» (`pr-san-sang.mjs --chi-xet`) trên 290 hồ sơ đã ký, giữ ở biến `GHIM` của
@@ -195,8 +197,10 @@ không khai tắt — không kho nào khai tắt hôm nay. Thẻ kit đang ghim:
 biến `KIT_TAG` trên CI.
 
 **Điều kiện tin cậy:**
-- **(i)** Đường phán quyết KHÔNG đổi thành phần: không vòng nào của cửa sổ sửa `acceptance-verify.js` (Out of scope của
-  #165); thứ tự tìm lỗi → phản bác → REJECT giữ nguyên. #165 đổi mặc định của lưới trước-gộp, đo cả hai chiều (mặc định bật ·
+- **(i)** Đường phán quyết KHÔNG đổi thành phần: thứ tự tìm lỗi → phản bác → REJECT giữ nguyên. #164 CÓ sửa
+  `acceptance-verify.js` — cách dựng phụ thuộc của lượt đối chứng, nhãn «không so được», và lời nêu tên tệp lạ trong hồ sơ —
+  chỉ chạm nhãn, sổ chạy và chữ của báo cáo; phán quyết và danh sách mục giống nhau ở mọi biến thể đo (AC-8 của
+  `va-loi-luot-cham-issue-156`). #165 và #161 không sửa tệp ấy. #165 đổi mặc định của lưới trước-gộp, đo cả hai chiều (mặc định bật ·
   khai `all`/`false` thì như trước vòng — AC-11 của hồ sơ ấy).
 - **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được.
 

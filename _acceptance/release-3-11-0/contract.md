@@ -52,7 +52,7 @@ chép lên 42 tệp); `--bat-san` thành đường đọc cũ (còn chạy, khô
    `diagram-design` giữ `3.0.0`. Câu «Khớp phiên bản» của GUIDE đổi theo.
 2. Mục `## Chưa phát hành` của `CHANGELOG.md` thành `## 3.11.0 — <ngày cắt>`, mang đoạn mở như mục 3.10.0 (cửa sổ, vì sao
    minor, đổi mặc định, kho tiêu thụ làm gì khi nhận — kèm **ghi chú nâng cho onehub-inventory**, lớp chép CI, năm dòng số,
-   dòng «khoá đã phát hành», dự báo, điều kiện tin cậy, dòng hiệu chuẩn). Mục con của #164 đã có giữ nguyên chữ; thêm mục con
+   dòng «khoá đã phát hành», dự báo, điều kiện tin cậy, dòng hiệu chuẩn). Mục con của #164 đã có giữ nguyên chữ, chỉ thêm một câu nói #165 thay phần khai `--carry-anchor`; thêm mục con
    cho #165 và #161 (hai vòng ấy không viết mục CHANGELOG — hợp đồng của chúng dời việc này cho mốc).
 3. ~~Chiến dịch ghim lại của mốc~~ — **chủ kho bỏ khỏi mốc này** ở cửa phủ quyết của Cổng Phạm vi (22/12, nguyên văn ở Out
    of scope). Danh sách đã rút (36 hồ sơ, Notes) ở lại «bằng chứng cũ» tới chiến dịch của mốc kế.
