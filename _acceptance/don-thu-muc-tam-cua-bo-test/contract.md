@@ -3,7 +3,7 @@ schema_version: 1
 feature: Mọi lượt kiểm của kho kit tự dọn thư mục tạm nó tạo, kể cả khi ca đỏ hay bị giết giữa chừng
 slug: don-thu-muc-tam-cua-bo-test
 owner: phanlemanh@gmail.com
-risk_tier: T2      # tests/**, khoá executor trong _acceptance/config.yaml và một kịch bản đo của hồ sơ cũ — không tệp nào khớp t3_paths
+risk_tier: T2      # chỉ tests/** và khoá executor trong _acceptance/config.yaml — không tệp nào khớp t3_paths
 surfaces: [ci]
 design_doc: _acceptance/don-thu-muc-tam-cua-bo-test/design.md
 status: implemented
@@ -26,7 +26,8 @@ Source input: chủ kho đặt việc dọn đĩa Mac Studio ngày 22/12 · ti�
 ## Criteria
 
 - AC-1: Given mọi tệp ca dưới `tests/` và mọi kịch bản chạy thẳng tự tạo thư mục tạm, When quét dòng import đầu tiên, Then
-  tệp nào cũng nạp `thu-muc-tam.mjs` ở đó. Chiều đỏ: gỡ dòng nạp, hay đặt nó sau một import khác, thì phép quét nêu đúng tên tệp.
+  tệp nào cũng nạp `thu-muc-tam.mjs` ở đó, trừ tệp trong danh sách miễn có tên; tệp được miễn chạy thật và không để lại gì.
+  Chiều đỏ: gỡ dòng nạp, hay đặt nó sau một import khác, thì phép quét nêu đúng tên tệp.
 - AC-2: Given thư mục tạm rỗng, When chạy một lượt Node xanh · ném lỗi · `process.exit(1)` · `node:test` đỏ · gọi `mktemp` của
   bash · có tiến trình con bị giết, và chạy tệp ca thật `gop-theo-loi` qua `node --test`, Then mã thoát giữ nguyên, mọi thứ lượt
   tạo nằm trong thư mục tạm của lượt, và thư mục ấy lại rỗng. Chiều đỏ: bản sao gỡ phần dọn thì cả sáu lượt còn rác; trên macOS,

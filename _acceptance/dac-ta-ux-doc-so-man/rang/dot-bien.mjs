@@ -22,7 +22,7 @@ const SM = 'plugins/acceptance-gate/scripts/so-man.cjs';
 const GC = 'plugins/acceptance-gate/scripts/gate-card.js';
 const KHUON = 'plugins/acceptance-gate/skills/acceptance/references/ux-spec-template.md';
 const SAO_CHEP = ['plugins/acceptance-gate/scripts', 'plugins/acceptance-gate/lib', 'plugins/acceptance-gate/skills',
-  'plugins/feature-loop/skills', 'tests/scripts/so-man.test.mjs', 'tests/scripts/fixtures/so-man', 'tests/thu-muc-tam.mjs', 'tests/bin-tam',
+  'plugins/feature-loop/skills', 'tests/scripts/so-man.test.mjs', 'tests/scripts/fixtures/so-man',
   'docs/superpowers/specs/2026-11-22-dac-ta-ux-doc-so-man-design.md', '_acceptance/dac-ta-ux-doc-so-man/contract.md'];
 const TAM = mkdtempSync(path.join(os.tmpdir(), 'so-man-dot-bien-'));
 process.on('exit', () => rmSync(TAM, { recursive: true, force: true }));

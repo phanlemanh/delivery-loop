@@ -26,12 +26,14 @@ const lietKe = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
   const p = path.join(dir, d.name);
   return d.isDirectory() ? lietKe(p) : d.name.endsWith('.mjs') ? [p] : [];
 });
+// Miễn: hồ sơ đã ký chép riêng tệp ấy sang cây khác nên dòng nạp sẽ không giải được. TMT-6 chạy thật từng tệp được miễn.
+const MIEN = [path.join('scripts', 'so-man.test.mjs')]; // tự xoá ở process.on('exit'); bên chép: dac-ta-ux-doc-so-man/rang/dot-bien.mjs
 // Tệp chạy thẳng = tệp ca, hoặc tệp tự tạo thư mục tạm mà không tệp nào khác nạp (thư viện dùng chung thì tiến trình nạp nó lo).
 function thieuDong(tep) {
   const duocNap = new Set(tep.flatMap(({ src }) => [...src.matchAll(/(?:from|import)\s*\(?\s*['"][^'"]*\/([^'"/]+\.mjs)['"]/g)].map((m) => m[1])));
   return tep.filter(({ ten, src }) => {
     const chayThang = /\.(test|ca)\.mjs$/.test(ten) || (/tmpdir\(|mkdtemp/.test(src) && !duocNap.has(path.basename(ten)));
-    return chayThang && !NAP.test(src.split('\n').find((l) => /^import[ {'"*]/.test(l)) ?? '');
+    return chayThang && !MIEN.includes(ten) && !NAP.test(src.split('\n').find((l) => /^import[ {'"*]/.test(l)) ?? '');
   }).map(({ ten }) => ten);
 }
 const TEP = lietKe(TESTS).map((p) => ({ ten: path.relative(TESTS, p), src: readFileSync(p, 'utf8') })).filter((t) => t.ten !== 'thu-muc-tam.mjs');
@@ -41,7 +43,7 @@ await ca('TMT-1 moi-tep-ca-nap', () => {
   if (soCa < 200) die(`chỉ quét thấy ${soCa} tệp ca — bước quét hỏng`);
   const thieu = thieuDong(TEP);
   if (thieu.length) die(`thiếu «import '…/thu-muc-tam.mjs';» ở dòng import đầu tiên: ${thieu.join(', ')}`);
-  return `${soCa} tệp ca`;
+  return `${soCa} tệp ca, miễn ${MIEN.join(', ')}`;
 });
 await ca('TMT-1-do', () => {
   const ten = path.join('hooks', 'ruling-truoc-khi-xoa.test.mjs');
@@ -206,10 +208,16 @@ await ca('TMT-8 nhieu-luot-cung-luc', async () => {
 
 // ── Một tệp ca thật từng để lại rác (gop-theo-loi: 54 thư mục mỗi lượt, đo 22/12) ──
 await ca('TMT-6 tep-ca-that', () => {
-  const nen = nenRong();
-  const r = spawnSync(process.execPath, ['--test', path.join(TESTS, 'dieu-phoi', 'loi', 'gop-theo-loi.test.mjs')], { encoding: 'utf8', env: { ...envLuot(nen), NODE_TEST_CONTEXT: undefined } });
-  if (r.status !== 0) die(`tệp ca đỏ: ${r.stdout.slice(-400)}`);
-  if (readdirSync(nen).length) die(`còn ${readdirSync(nen).join(', ')}`);
+  const chay = (ten, doi) => {
+    const nen = nenRong();
+    const r = spawnSync(process.execPath, [...doi, path.join(TESTS, ten)], { encoding: 'utf8', env: { ...envLuot(nen), NODE_TEST_CONTEXT: undefined } });
+    if (r.status !== 0) die(`${ten} đỏ: ${r.stdout.slice(-400)}`);
+    if (readdirSync(nen).length) die(`${ten}: còn ${readdirSync(nen).join(', ')}`);
+  };
+  const that = path.join('dieu-phoi', 'loi', 'gop-theo-loi.test.mjs');
+  chay(that, ['--test']);
+  for (const ten of MIEN) chay(ten, []);
+  return [that, ...MIEN].join(' · ');
 });
 
 console.log(`\nthu-muc-tam: ${passed} đạt, ${failed} trượt`);
