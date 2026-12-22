@@ -84,9 +84,9 @@ const CA_MJS = {
 };
 const BI_GIET = "process.kill(process.pid, 'SIGKILL');";
 const CA_BASH = { 'bộ chạy xanh': ['exit 0', 0], 'bộ chạy đỏ': ['exit 1', 1] };
-// Bỏ bin-tam của chính tệp này khỏi PATH: để lại thì mktemp trong cây giả luôn được dọn hộ và phép đo mù.
+// Bỏ bin-tam và biến Chrome của chính tệp này: để lại thì cây giả luôn được dọn hộ và phép đo mù.
 const PATH_NGOAI = process.env.PATH.split(path.delimiter).filter((p) => p !== path.join(TESTS, 'bin-tam')).join(path.delimiter);
-const envLuot = (nen) => ({ ...process.env, PATH: PATH_NGOAI, TMPDIR: nen });
+const envLuot = (nen) => ({ ...process.env, PATH: PATH_NGOAI, TMPDIR: nen, MAC_CHROMIUM_TMPDIR: undefined });
 const nenRong = () => mkdtempSync(path.join(TMP, 'nen-'));
 // Chạy một lượt; trả lý do nếu còn rác. Đối chứng: lượt phải thật sự tạo thư mục, và tạo dưới nền đang đếm.
 function chayMot(ten, lenh, doi, maMong) {
@@ -131,6 +131,21 @@ if (process.platform === 'darwin') await ca('TMT-2-do mktemp', () => {
   const loi = doMjs(dungCay({ sua: (s) => thay(s, 'process.env.PATH = [BIN_TAM, ', 'process.env.PATH = [') }));
   if (loi.length !== 1 || !loi[0].startsWith('mktemp của bash: tạo ngoài gốc tạm: ')) die(`phải đỏ đúng ca mktemp, được «${loi.join(' | ')}»`);
 });
+// Chrome trên macOS bỏ qua TMPDIR; nó đọc MAC_CHROMIUM_TMPDIR rồi mới tới thư mục tạm của hệ điều hành. Ca này chọn đường
+// dẫn theo đúng thứ tự ấy, không mở Chrome thật: Chrome của người dùng cũng ghi vào thư mục tạm thật nên đếm ở đó sẽ báo nhầm.
+if (process.platform === 'darwin') {
+  const CHROME = 'mktemp -d "${MAC_CHROMIUM_TMPDIR:-$(getconf DARWIN_USER_TEMP_DIR)}/com.google.Chrome.XXXXXX"';
+  const doChrome = (goc) => {
+    const f = path.join(goc, 'tests', 'ca', 'chrome.mjs');
+    writeFileSync(f, `${DAU}console.log('TAO ' + execFileSync('bash', ['-c', ${JSON.stringify(CHROME)}], { encoding: 'utf8' }).trim());\n`);
+    return chayMot('Chrome', process.execPath, [f], 0);
+  };
+  await ca('TMT-10 chrome-khong-de-lai', () => { const l = doChrome(dungCay()); if (l) die(l); });
+  await ca('TMT-10-do', () => {
+    const l = doChrome(dungCay({ sua: (s) => thay(s, '  process.env.MAC_CHROMIUM_TMPDIR = goc;', '') }));
+    if (!l?.startsWith('Chrome: tạo ngoài gốc tạm: ')) die(`gỡ biến của Chrome mà được «${l}»`);
+  });
+}
 await ca('TMT-3 bo-chay-bash-khong-de-lai', () => { phaiSach(doBash(dungCay())); return Object.keys(CA_BASH).join(' · '); });
 await ca('TMT-3-do', () => phaiRac(doBash(dungCay({ suaBoChay: (s) => thay(s, '  trap bc_tam_dong EXIT\n', '') })), Object.keys(CA_BASH).length));
 

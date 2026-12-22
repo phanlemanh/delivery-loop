@@ -83,6 +83,7 @@ if (laLenh) {
 } else if (isMainThread) {
   const goc = moGoc();
   process.env.TMPDIR = goc;
+  process.env.MAC_CHROMIUM_TMPDIR = goc; // Chrome trên macOS bỏ qua TMPDIR, chỉ đọc biến này
   process.env.PATH = [BIN_TAM, ...(process.env.PATH ?? '').split(path.delimiter).filter((p) => p !== BIN_TAM)].join(path.delimiter);
   process.on('exit', () => dongGoc(goc));
 }

@@ -17,6 +17,8 @@ sửa, mỗi tệp chạy với `TMPDIR` riêng, tất cả xanh: `gop-theo-loi`
   dòng nạp; TMT-1 đòi điều đó.
 - Bốn bộ chạy bash gọi `bc_tam_mo` trong `tests/bo-chay.sh`; phần dọn nằm ở trap EXIT.
 - `mktemp` của macOS bỏ qua `TMPDIR` khi không có khuôn tên, nên `tests/bin-tam/mktemp` đứng đầu `PATH` và thêm khuôn.
+- Chrome trên macOS cũng bỏ qua `TMPDIR`; nó đọc `MAC_CHROMIUM_TMPDIR`, nên mô-đun đặt cả biến ấy. Lượt trọn bộ đầu tiên trên
+  macOS (22/12) lộ ra điều này: `xem-trang-lo-trinh` để lại bốn mục mỗi lượt ở thư mục tạm thật. Linux không thấy được.
 - Lượt bị giết không kịp dọn. Gốc ghi số tiến trình chủ ở `.chu`; lượt nào đóng sau thì xoá gốc có chủ đã chết. Gốc không có
   `.chu` chỉ bị xoá sau một giờ; ghi `.chu` hỏng (đĩa đầy) thì lượt dừng ngay. Lượt đóng cuối cùng gỡ luôn `kit-tam` khi rỗng,
   và lượt đang mở gặp cảnh ấy thì dựng lại.
