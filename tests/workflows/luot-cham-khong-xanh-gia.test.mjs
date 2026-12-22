@@ -1,7 +1,7 @@
-// luot-cham-khong-xanh-gia.test.mjs — hồ sơ luot-cham-khong-xanh-gia (bản rút gọn 21/12: AC-3, 4, 6, 9, 10, 11). Tên ca =
-// «XG-<n> <tên>» theo AC-n. Lượt chấm chạy acceptance-verify.js THẬT qua harness với tác tử đóng hộp; s4-args.mjs chạy
-// bản thật bằng tiến trình con trên kho git mã sinh. «Bản trước vòng» = TRỌN thư mục plugins/ của main ở sha `GOC` (git
-// archive), không chép danh sách tệp tay. Mang eval ở lần thử lại cần `--carry-anchor` là sha của lần bị chặn (`neo`).
+// luot-cham-khong-xanh-gia.test.mjs — hồ sơ luot-cham-khong-xanh-gia. Tên ca = «XG-<n> <tên>» theo AC-n. Lượt chấm chạy
+// acceptance-verify.js THẬT qua harness với tác tử đóng hộp; s4-args.mjs chạy bản thật bằng tiến trình con trên kho git mã
+// sinh. «Bản trước vòng» = TRỌN thư mục plugins/ của thẻ v3.11.0 (sha `GOC`, git archive), không chép danh sách tệp tay. Mốc
+// mang sang do s4-args tự tính như phiên thật; hàng nào khai `--carry-anchor` thì nói rõ.
 // Mỗi ma trận viết trước: số hàng in ra bằng số hàng khai. Chạy:
 //   node --test --test-reporter=tap tests/workflows/luot-cham-khong-xanh-gia.test.mjs
 import { test } from 'node:test';
@@ -18,8 +18,8 @@ const KIT = path.resolve(HERE, '..', '..');
 const TMP = mkdtempSync(path.join(tmpdir(), 'xg-'));
 const SLUG = 'demo';
 
-// ── Bản trước vòng: plugins/ trọn thư mục của `main` ngay trước vòng (đã có hồ sơ va-loi-luot-cham-issue-156) ─────
-const GOC = 'b51865e5a';
+// ── Bản trước vòng: plugins/ trọn thư mục của `main` ở thẻ v3.11.0 ──────────────────────────────────────────────
+const GOC = 'cf27e6075';
 mkdirSync(path.join(TMP, 'goc'), { recursive: true });
 execFileSync('bash', ['-c', `git -C "${KIT}" archive ${GOC} plugins | tar -x -C "${path.join(TMP, 'goc')}"`]);
 const GOI = { moi: path.join(KIT, 'plugins'), goc: path.join(TMP, 'goc', 'plugins') };
@@ -119,12 +119,10 @@ async function lan(goi, d, co = [], hong = {}, o = {}, { khongCommit = false } =
 const idsMang = a => (a.carriedEvals || []).map(x => x.id).sort();
 const lenhEvalGoi = calls => calls.filter(c => /^machine:echo \d\b/.test(c.label)).map(c => c.label.slice('machine:'.length)).sort();
 const dongSo = d => readFileSync(path.join(WS(d), 'run-log.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
-// Lối kit khuyên ở lần thử lại: khai sha của lần bị chặn.
-const neo = l => ['--carry-anchor', l.sha];
 const themVaoE1 = dong => x => { const f = path.join(WS(x), 'evals.yaml'); const t = readFileSync(f, 'utf8'); const m = '    paths: [src/a.js]\n'; assert.ok(t.includes(m)); writeFileSync(f, t.replace(m, m + dong + '\n')); };
-// Kho có E1 khai `runs: 5` đạt `dat`/5 và E2 không chạy được — lần chấm bị chặn vì hạ tầng.
-function khoDat(dat) {
-  const goc = mayEcho({ 2: 'chet' });
+// Kho có E1 khai `runs: 5` đạt `dat`/5 và E2 không chạy được (`chet` — lần chấm bị chặn vì hạ tầng) hay đỏ (`do`).
+function khoDat(dat, e2 = 'chet') {
+  const goc = mayEcho({ 2: e2 });
   const dem = { goi: 0 };
   const may = c => { const r = goc(c); if (!/^machine:echo 1\b/.test(c.label)) return r; dem.goi += 1; return dem.goi > dat ? { ...r, exitCode: 1, outputTail: 'do\n__EXIT=1' } : r; };
   return { d: kho({ truocCommit: themVaoE1('    runs: 5') }), o: { may }, dem };
@@ -135,81 +133,55 @@ function ghiCayDoi(d, l) {
   appendFileSync(path.join(WS(d), 'run-log.jsonl'), JSON.stringify({ kind: 'cay-doi', ts: tally.ts, round: l.args.round, luot_ts: tally.ts, sha: l.sha, tep: [], commit: [], moi: [] }) + '\n');
   commitAll(d, 'cay doi');
 }
-const LY_DO_CAY = r => `lần chấm lượt ${r} có nhãn cây đổi trong lượt chấm`;
+const LY_DO_45 = 'E1 không mang sang — lần chấm trước đạt 4/5 lần, không phải xanh';
+// Chỉ thước của hồ sơ đổi sau lần chấm — 3.11.0 chấm lại CÙNG lượt (lib/cung-luot.mjs), không cần cờ nào.
+const suaThuoc = d => { W(d, `_acceptance/${SLUG}/rang/x.sh`, 'echo 1\n'); return commitAll(d, 'sua thuoc'); };
+const CUNG_LUOT = 'vật không đổi từ lượt 1 — chấm lại CÙNG lượt, không đếm vào trần';
 
-test('XG-3 kết quả không chắc của lần bị chặn không được mang sang', async () => {
+test('XG-3 kết quả đạt không trọn không được mang khi chấm lại cùng lượt', async () => {
+  // [nhãn, E2 ở lần đầu, verdict, việc giữa hai lần]: hai đường chấm lại cùng lượt của s4-args
+  const HANG = [
+    ['(a) lần bị chặn vì hạ tầng', 'chet', 'BLOCKED', () => {}],
+    ['(b) REJECT rồi chỉ sửa thước', 'do', 'REJECT', suaThuoc],
+  ];
   let hang = 0;
-  // (a) E1 đạt 4/5; đối chứng dương: đạt 5/5 thì mang
-  for (const dat of [5, 4]) {
-    const { d, o, dem } = khoDat(dat);
-    const k1 = await lan('moi', d, [], {}, o);
-    assert.equal(k1.res.verdict, 'BLOCKED'); assert.equal(dem.goi, 5, '(a) E1 phải chạy năm lần');
-    const dong = dongSo(d).filter(x => x.evalId === 'E1' && !x.kind).pop();
-    assert.deepEqual([dong.exit_code, dong.runs, dong.passes], [0, 5, dat], '(a) dòng sổ của E1');
-    const s = s4Args('moi', d, neo(k1));
-    assert.equal(s.args.round, 1);
-    assert.deepEqual(idsMang(s.args), dat === 5 ? ['E1', 'E3'] : ['E3'], `(a) đạt ${dat}/5 — ${s.stderr}`);
-    if (dat === 5) continue;
-    assert.ok(s.stderr.includes('s4-args: E1 không mang sang — lần bị chặn đạt 4/5 lần, không phải xanh'), `(a) lý do — ${s.stderr}`);
-    const r = await lan('moi', d, neo(k1));
-    assert.deepEqual([...new Set(lenhEvalGoi(r.calls).map(x => x.slice(0, 6)))], ['echo 1', 'echo 2'], '(a) lần thử lại phải gọi lệnh của E1, không gọi lệnh của E3');
+  for (const [nhan, e2, v, sua] of HANG) {
+    // đối chứng dương: đạt 5/5 thì mang; 4/5 thì chạy lại
+    for (const dat of [5, 4]) {
+      const { d, o, dem } = khoDat(dat, e2);
+      const k1 = await lan('moi', d, [], {}, o);
+      assert.equal(k1.res.verdict, v, nhan); assert.equal(dem.goi, 5, `${nhan} E1 phải chạy năm lần`);
+      const dong = dongSo(d).filter(x => x.evalId === 'E1' && !x.kind).pop();
+      assert.deepEqual([dong.exit_code, dong.runs, dong.passes], [0, 5, dat], `${nhan} dòng sổ của E1`);
+      sua(d);
+      const s = s4Args('moi', d);
+      assert.equal(s.args.round, 1, `${nhan} chấm lại cùng lượt — ${s.stderr}`);
+      assert.deepEqual(idsMang(s.args), dat === 5 ? ['E1', 'E3'] : ['E3'], `${nhan} đạt ${dat}/5 — ${s.stderr}`);
+      if (dat === 5) continue;
+      assert.ok(s.stderr.includes(`s4-args: ${LY_DO_45}`), `${nhan} lý do — ${s.stderr}`);
+      // Chiều đỏ: bản trước vòng mang E1 đạt 4/5 trên cùng kho
+      assert.deepEqual(idsMang(s4Args('goc', d).args), ['E1', 'E3'], `${nhan} bản trước vòng: mang E1 đạt 4/5`);
+      const r = await lan('moi', d);
+      assert.deepEqual([...new Set(lenhEvalGoi(r.calls).map(x => x.slice(0, 6)))], ['echo 1', 'echo 2'], `${nhan} lần chấm lại phải gọi lệnh của E1, không gọi lệnh của E3`);
+    }
+    hang += 1;
   }
-  hang += 1;
-  // (b) lần chấm có nhãn cây đổi · (c) đối chứng: cùng kho, không có dòng cay-doi. Hai dạng: lần bị chặn và lần xanh trọn.
-  const dang = [{ hong: { 2: 'chet' }, mang: ['E1', 'E3'] }, { hong: {}, mang: ['E1', 'E2', 'E3'] }];
-  for (const x of dang) {
-    const d = kho();
-    const l1 = await lan('moi', d, [], x.hong);
-    const c = s4Args('moi', d, neo(l1));
-    assert.deepEqual(idsMang(c.args), x.mang, `(c) đối chứng dương — ${c.stderr}`);
-    ghiCayDoi(d, l1);
-    const b = s4Args('moi', d, neo(l1));
-    assert.equal(b.code, 0, b.stderr); assert.equal(b.args.round, 1, '(b) cây đổi thì thử lại cùng lượt');
-    assert.deepEqual(idsMang(b.args), [], `(b) carriedEvals — ${b.stderr}`);
-    for (const id of ['E1', 'E3']) assert.ok(b.stderr.includes(`s4-args: ${id} không mang sang — ${LY_DO_CAY(1)}`), `(b) lý do của ${id} — ${b.stderr}`);
-    assert.deepEqual(lenhEvalGoi((await lan('moi', d, neo(l1))).calls), ['echo 1', 'echo 2', 'echo 3'], '(b) lần thử lại gọi lệnh của mọi eval');
-  }
-  hang += 2;
-  // Chiều đỏ: bản trước vòng (a) mang E1, (b) mang cả ba
-  const g = khoDat(4);
-  const g1 = await lan('goc', g.d, [], {}, g.o);
-  assert.deepEqual(idsMang(s4Args('goc', g.d, neo(g1)).args), ['E1', 'E3'], 'bản trước vòng (a): mang E1 đạt 4/5');
-  const gb = kho(); const gb1 = await lan('goc', gb); ghiCayDoi(gb, gb1);
-  assert.deepEqual(idsMang(s4Args('goc', gb, neo(gb1)).args), ['E1', 'E2', 'E3'], 'bản trước vòng (b): mang cả ba');
-  assert.equal(hang, 3);
-  console.log(`${hang}/3 hàng`);
+  assert.equal(hang, 2);
+  console.log(`${hang}/2 hàng`);
 });
 
 const mangSuite = a => (a.carriedSuites || []).map(x => x.key);
-test('XG-3 cùng luật cho eval khai carry_inputs, khoá bộ test và lượt sau', async () => {
-  // E3 khai carry_inputs (đi nhánh băm) và kho có một khoá bộ test khai paths: cả hai đọc cùng một lần chấm
-  const KH = { evalThem: '    carry_inputs: [src/c.js]', suitePaths: 'src/s.js' };
-  const d = kho(KH);
-  const l1 = await lan('moi', d, [], { 2: 'chet' });
-  const c = s4Args('moi', d, neo(l1));
-  assert.deepEqual([idsMang(c.args), mangSuite(c.args)], [['E1', 'E3'], ['executors.test.ks']], `đối chứng dương — ${c.stderr}`);
-  ghiCayDoi(d, l1);
-  const b = s4Args('moi', d, neo(l1));
-  assert.deepEqual([idsMang(b.args), mangSuite(b.args)], [[], []], `cây đổi — ${b.stderr}`);
-  for (const id of ['E3', 'executors.test.ks']) assert.ok(b.stderr.includes(`s4-args: ${id} không mang sang — ${LY_DO_CAY(1)}`), `lý do của ${id} — ${b.stderr}`);
-  // E1 đạt 4/5 mà khai carry_inputs: nhánh băm cũng không nhận
-  const goc = khoDat(4);
-  const dk = kho({ truocCommit: themVaoE1('    runs: 5\n    carry_inputs: [src/a.js]') });
-  const k1 = await lan('moi', dk, [], {}, goc.o);
-  const ks = s4Args('moi', dk, neo(k1));
-  assert.deepEqual(idsMang(ks.args), ['E3'], ks.stderr);
-  assert.ok(ks.stderr.includes('s4-args: E1 không mang sang — lần bị chặn đạt 4/5 lần, không phải xanh'), ks.stderr);
-  // Cây đổi ở lượt 2, sau khi lượt ấy mang E3 từ lượt 1: lần thử lại của lượt 2 không mang gì
-  const d2 = kho();
-  const r1 = await lan('moi', d2, [], { 1: 'do' });
-  W(d2, 'src/a.js', '// a v2\n'); commitAll(d2, 'sua a');
-  const r2 = await lan('moi', d2, neo(r1));
-  assert.ok(idsMang(r2.args).includes('E3'));
-  ghiCayDoi(d2, r2);
-  const s2 = s4Args('moi', d2, neo(r2));
-  assert.equal(s2.args.round, 2);
-  assert.deepEqual(idsMang(s2.args), [], s2.stderr);
-  assert.ok(s2.stderr.includes(`s4-args: E3 không mang sang — ${LY_DO_CAY(2)}`), s2.stderr);
+test('XG-3 cùng luật cho eval khai carry_inputs', async () => {
+  for (const dat of [5, 4]) {
+    const goc = khoDat(dat);
+    const d = kho({ truocCommit: themVaoE1('    runs: 5\n    carry_inputs: [src/a.js]') });
+    await lan('moi', d, [], {}, goc.o);
+    const s = s4Args('moi', d);
+    assert.deepEqual(idsMang(s.args), dat === 5 ? ['E1', 'E3'] : ['E3'], `đạt ${dat}/5 — ${s.stderr}`);
+    if (dat === 5) continue;
+    assert.ok(s.stderr.includes(`s4-args: ${LY_DO_45}`), s.stderr);
+    assert.deepEqual(idsMang(s4Args('goc', d).args), ['E1', 'E3'], 'bản trước vòng: mang E1 đạt 4/5');
+  }
 });
 
 test('XG-3 eval đạt không trọn ở lượt gốc rồi được mang vào lần bị chặn cũng chạy lại', async () => {
@@ -220,9 +192,9 @@ test('XG-3 eval đạt không trọn ở lượt gốc rồi được mang vào 
     const l1 = await lan('moi', d, [], {}, { may: c => { const r = goc(c); if (!/^machine:echo 1\b/.test(c.label)) return r; goi += 1; return goi > dat ? { ...r, exitCode: 1, outputTail: 'do\n__EXIT=1' } : r; } });
     assert.equal(l1.res.verdict, 'REJECT');
     W(d, 'src/b.js', '// b v2\n'); commitAll(d, 'sua b');
-    const l2 = await lan('moi', d, neo(l1), { 2: 'chet' });
+    const l2 = await lan('moi', d, [], { 2: 'chet' });
     assert.ok(l2.res.verdict === 'BLOCKED' && idsMang(l2.args).includes('E1'), 'lần bị chặn của lượt 2 mang E1 từ lượt 1');
-    const s = s4Args('moi', d, neo(l2));
+    const s = s4Args('moi', d);
     assert.equal(s.args.round, 2);
     assert.deepEqual(idsMang(s.args), dat === 5 ? ['E1', 'E3'] : ['E3'], `đạt ${dat}/5 ở lượt gốc — ${s.stderr}`);
     if (dat === 4) assert.ok(s.stderr.includes('s4-args: E1 không mang sang — lượt gốc r1 đạt 4/5 lần, không phải xanh'), s.stderr);
@@ -247,11 +219,11 @@ test('XG-4 tệp chưa commit và tệp tên có dấu tính là tệp đổi', 
     // Lượt chấm commit sổ của nó: ở hàng (e) commit ấy là «tệp đổi» với E3, nên giữ sổ chưa commit như phiên thật.
     const d = kho({ truocCommit: ma === 'e' ? khaiHoSo : doiPathsE3 });
     const l1 = await lan('moi', d, [], { 2: 'chet' }, {}, { khongCommit: ma === 'e' });
-    const truoc = s4Args('moi', d, neo(l1));
+    const truoc = s4Args('moi', d);
     assert.deepEqual(idsMang(truoc.args), ['E1', 'E3'], `(${ma}) đối chứng dương trước khi sửa — ${truoc.stderr}`);
     const moc = sua(d);
     // (c): mốc nằm ở chính commit đổi — phép so tính từ mốc không thấy tệp
-    const co = moc ? ['--carry-anchor', moc] : neo(l1);
+    const co = moc ? ['--carry-anchor', moc] : [];
     const s = s4Args('moi', d, co);
     assert.deepEqual(idsMang(s.args), mang, `(${ma}) carriedEvals — ${s.stderr}`);
     if (lyDo) assert.ok(s.stderr.includes(`s4-args: E3 không mang sang — ${lyDo}`), `(${ma}) lý do — ${s.stderr}`);
@@ -264,19 +236,19 @@ test('XG-4 tệp chưa commit và tệp tên có dấu tính là tệp đổi', 
   console.log(`${hang}/5 hàng`);
 });
 
-test('XG-4 lượt thường với --carry-anchor theo cùng luật', async () => {
+test('XG-4 lượt thường theo cùng luật', async () => {
   const d = kho({ truocCommit: doiPathsE3 });
   const l1 = await lan('moi', d, [], { 1: 'do' });
   W(d, 'src/a.js', '// a v2\n'); commitAll(d, 'sua a');
-  assert.deepEqual(idsMang(s4Args('moi', d, neo(l1)).args), ['E2', 'E3'], 'đối chứng dương: cây sạch');
+  assert.deepEqual(idsMang(s4Args('moi', d).args), ['E2', 'E3'], 'đối chứng dương: cây sạch');
   W(d, 'src/c.js', '// c do dang\n');
-  const s = s4Args('moi', d, neo(l1));
+  const s = s4Args('moi', d);
   assert.equal(s.args.round, 2);
   assert.deepEqual(idsMang(s.args), ['E2'], s.stderr);
   assert.ok(s.stderr.includes('s4-args: E3 không mang sang — tệp src/c.js có thay đổi chưa commit'), s.stderr);
   // Tệp xoá hay đổi tên mà chưa commit: đường CŨ là đường nằm trong paths
   git(d, 'checkout', '--', 'src/c.js'); git(d, 'mv', 'src/c.js', 'src/zz.js');
-  const s2 = s4Args('moi', d, neo(l1));
+  const s2 = s4Args('moi', d);
   assert.deepEqual(idsMang(s2.args), ['E2'], s2.stderr);
   assert.ok(s2.stderr.includes('s4-args: E3 không mang sang — tệp src/c.js có thay đổi chưa commit'), s2.stderr);
 });
@@ -285,18 +257,18 @@ test('XG-4 đổi tên chưa commit rồi khai git add -N vẫn tính đường 
   const d = kho({ truocCommit: doiPathsE3 });
   const l1 = await lan('moi', d, [], { 1: 'do' });
   W(d, 'src/a.js', '// a v2\n'); commitAll(d, 'sua a');
-  assert.deepEqual(idsMang(s4Args('moi', d, neo(l1)).args), ['E2', 'E3'], 'đối chứng dương: cây sạch');
+  assert.deepEqual(idsMang(s4Args('moi', d).args), ['E2', 'E3'], 'đối chứng dương: cây sạch');
   execFileSync('mv', [path.join(d, 'src/c.js'), path.join(d, 'src/zz.js')]);
   // Đối chứng: đổi tên bằng mv, chưa khai gì → git báo xoá + tệp lạ, phép so đã thấy
-  const s0 = s4Args('moi', d, neo(l1));
+  const s0 = s4Args('moi', d);
   assert.deepEqual(idsMang(s0.args), ['E2'], `mv chưa khai — ${s0.stderr}`);
   git(d, 'add', '-N', 'src/zz.js');
   const tho = execFileSync('git', ['-C', d, 'status', '--porcelain'], { encoding: 'utf8' });
   assert.ok(tho.startsWith(' R '), `git phải báo đổi tên ở cột cây làm việc — ${JSON.stringify(tho)}`);
-  const s = s4Args('moi', d, neo(l1));
+  const s = s4Args('moi', d);
   assert.deepEqual(idsMang(s.args), ['E2'], `mv + add -N — ${s.stderr}`);
   assert.ok(s.stderr.includes('s4-args: E3 không mang sang — tệp src/c.js có thay đổi chưa commit'), s.stderr);
-  assert.ok(idsMang(s4Args('goc', d, neo(l1)).args).includes('E3'), 'bản trước vòng: E3 mang sang');
+  assert.ok(idsMang(s4Args('goc', d).args).includes('E3'), 'bản trước vòng: E3 mang sang');
 });
 
 
@@ -353,7 +325,7 @@ test('XG-6 mục trong hợp đồng mức vừa/thấp của lần bị chặn 
   assert.equal(a1.res.verdict, 'BLOCKED');
   const daNeo = kho();
   const n1 = await lan('moi', daNeo, [], { 2: 'chet' }, timLoi(fa));
-  const n2 = await lan('moi', daNeo, neo(n1));
+  const n2 = await lan('moi', daNeo, ['--carry-anchor', n1.sha]);
   assert.deepEqual(idsMang(n2.args), ['E1', 'E3'], '(a) có mốc: đường mang eval của main còn nguyên');
   kiemThuLai(n2, fa, '(a) có --carry-anchor');
   const a2 = await lan('moi', da);
@@ -395,7 +367,7 @@ test('XG-6 mục trong hợp đồng mức vừa/thấp của lần bị chặn 
   for (const coNeo of [false, true]) {
     const ga = kho();
     const g1 = await lan('goc', ga, [], { 2: 'chet' }, timLoi(fa));
-    assert.equal((await lan('goc', ga, coNeo ? neo(g1) : [])).res.verdict, 'PASS', 'bản trước vòng (a): mục rơi, lượt ra PASS');
+    assert.equal((await lan('goc', ga, coNeo ? ['--carry-anchor', g1.sha] : [])).res.verdict, 'PASS', 'bản trước vòng (a): mục rơi, lượt ra PASS');
   }
   assert.equal(hang, 5);
   console.log(`${hang}/5 hàng`);
@@ -407,7 +379,7 @@ test('XG-6 nhãn cây đổi không làm rơi mục trong hợp đồng của l�
   const da = kho();
   const a1 = await lan('moi', da, [], { 2: 'chet' }, timLoi(f));
   assert.equal(a1.res.verdict, 'BLOCKED'); ghiCayDoi(da, a1);
-  conMuc(await lan('moi', da, neo(a1)), '(a)');
+  conMuc(await lan('moi', da), '(a)');
 });
 
 test('XG-6 làn tìm lỗi thấy lại mục ở mức nặng hơn thì mức nặng thắng, bác bỏ thì bản mang sang giữ nguyên', async () => {
@@ -420,7 +392,7 @@ test('XG-6 làn tìm lỗi thấy lại mục ở mức nặng hơn thì mức n
   ]) {
     const d = kho();
     const l1 = await lan('moi', d, [], { 2: 'chet' }, timLoi(f));
-    const l2 = await lan('moi', d, neo(l1), {}, o);
+    const l2 = await lan('moi', d, [], {}, o);
     assert.equal(l2.args.round, 1, nhan);
     assert.equal(l2.res.verdict, verdict, `${nhan} verdict`);
     const k = khoiTrong(l2.res.findings);
@@ -487,13 +459,13 @@ test('XG-11 mục nặng trong hợp đồng của lần bị chặn không rơi
     kiemReject(r, 1, `(a)${o.triage ? ' phân loại của lần thử lại hỏng' : ''}`);
   }
   hang += 1;
-  // (b) lượt 2 với --carry-anchor
+  // (b) lượt 2
   const db = kho();
   const b1 = await lan('moi', db, [], { 1: 'do' });
   W(db, 'src/a.js', '// a v2\n'); commitAll(db, 'sua a');
-  const b2 = await lan('moi', db, neo(b1), { 1: 'chet' }, timLoiSot(f));
+  const b2 = await lan('moi', db, [], { 1: 'chet' }, timLoiSot(f));
   kiemLanChan(db, b2, false);
-  kiemReject(await lan('moi', db, neo(b2)), 2, '(b)');
+  kiemReject(await lan('moi', db), 2, '(b)');
   hang += 1;
   // (c) chiều im: tác tử bác bỏ chết → mục chưa ai xác nhận, không mang, không kéo phán quyết
   const dc = kho();
@@ -528,7 +500,7 @@ test('XG-12 mục mới gắn hợp đồng ở lần thử lại không mất k
     const d = kho();
     const l1 = await lan(goi, d, [], { 2: 'chet' }, timLoi(f));
     assert.equal(l1.res.verdict, 'BLOCKED');
-    return lan(goi, d, neo(l1), {}, o);
+    return lan(goi, d, [], {}, o);
   };
   const motLan = (r, t, nhan) => assert.equal(dongCua(khoiTrong(r.res.findings), t).length, 1, `${nhan}: «${t}» đúng một lần dưới «Trong hợp đồng» — ${r.res.findings}`);
   let hang = 0;
@@ -576,14 +548,14 @@ test('XG-13 lần chấm không bị chặn mà có nhãn cây đổi: chấm l�
     const dk = kho();
     const k1 = await lan('moi', dk, [], {}, timLoi(f));
     assert.equal(k1.res.verdict, v, `${nhan} lần chấm gốc`);
-    const sk = s4Args('moi', dk, neo(k1));
+    const sk = s4Args('moi', dk);
     assert.equal(sk.args.round, 2, `${nhan} không nhãn: lượt kế`);
     assert.ok(!(sk.args.carriedFindings || []).some(x => x.inContract === true), `${nhan} không nhãn: không mang mục trong hợp đồng`);
     // Có nhãn cây đổi → chấm lại cùng lượt; làn tìm lỗi im
     const d = kho();
     const l1 = await lan('moi', d, [], {}, timLoi(f));
     ghiCayDoi(d, l1);
-    const l2 = await lan('moi', d, neo(l1));
+    const l2 = await lan('moi', d);
     assert.equal(l2.args.round, 1, `${nhan} chấm lại cùng lượt`);
     assert.equal(l2.res.verdict, v, `${nhan} phán quyết như lần trước, không phải PASS`);
     const k = khoiTrong(l2.res.findings);
@@ -595,14 +567,14 @@ test('XG-13 lần chấm không bị chặn mà có nhãn cây đổi: chấm l�
     assert.equal(goiPhanLoai(l2.calls).filter(c => String(c.prompt).includes(f.title)).length, 0, `${nhan} không phân loại hay bác bỏ lại mục`);
     // Chiều im: lần chấm lại cũng có nhãn cây đổi → lượt kế (s4-args không chấm lại lần hai), không mang mục trong hợp đồng
     ghiCayDoi(d, l2);
-    const s3 = s4Args('moi', d, neo(l2));
+    const s3 = s4Args('moi', d);
     assert.equal(s3.args.round, 2, `${nhan} nhãn cây đổi lần hai: lượt kế`);
     assert.ok(!(s3.args.carriedFindings || []).some(x => x.inContract === true), `${nhan} lượt kế không mang mục trong hợp đồng`);
     // Chiều đỏ: bản trước vòng ra PASS
     const dg = kho();
     const g1 = await lan('goc', dg, [], {}, timLoi(f));
     ghiCayDoi(dg, g1);
-    const g2 = await lan('goc', dg, neo(g1));
+    const g2 = await lan('goc', dg);
     assert.equal(g2.args.round, 1); assert.equal(g2.res.verdict, 'PASS', `${nhan} bản trước vòng: mục rơi, lượt ra PASS`);
     hang += 1;
   }
@@ -610,97 +582,32 @@ test('XG-13 lần chấm không bị chặn mà có nhãn cây đổi: chấm l�
   console.log(`${hang}/2 hàng`);
 });
 
-const UI_E4 = (them = '') => ['  - id: E4', '    criterion: AC-3', '    executor: ui-check', '    layer: ui-observed', '    paths: [src/c.js]', them, '    steps:', '      - mo trang', '    expected: thay x'].filter(Boolean).join('\n');
-const CFG_UI = '  ui-check: "playwright (mcp)"\n';
-// ═════ Lệnh của eval đổi trong cấu hình (AC-10) ═══════════════════════════════════════════════════════════════
+// ═════ Lệnh của eval viết dạng khối khi cấu hình đổi (AC-10) ══════════════════════════════════════════════════
 const doiCauHinh = (d, cu, moi) => { const f = path.join(d, '_acceptance/config.yaml'); const t = readFileSync(f, 'utf8'); assert.equal(t.split(cu).length, 2, `mốc «${cu}» phải có đúng một chỗ trong cấu hình`); writeFileSync(f, t.replace(cu, moi)); commitAll(d, 'doi cau hinh'); };
-// Ba đường mang sang. `truoc` dựng kho tới ngay trước lúc sinh tham số và trả cờ của lần ấy; `khac` = các eval xanh khác
-// phải được mang (đối chứng dương cùng lần chạy). E3 xanh ở lượt 1 trên cả ba đường.
-const KHO_10 = () => kho({ cfgThem: '    kx: "echo 7"\n' });
-const DUONG_10 = [
-  { nhan: 'thử lại lượt 1', luot: 1, khac: ['E1'], truoc: async (goi, d) => { const l1 = await lan(goi, d, [], { 2: 'chet' }); assert.equal(l1.res.verdict, 'BLOCKED'); return neo(l1); } },
-  { nhan: 'thử lại lượt 2', luot: 2, khac: ['E2'], truoc: async (goi, d) => {
-    const l1 = await lan(goi, d, [], { 1: 'do' });
-    W(d, 'src/a.js', '// a v2\n'); commitAll(d, 'sua a');
-    const l2 = await lan(goi, d, ['--carry-anchor', l1.sha], { 1: 'chet' });
-    assert.ok(l2.res.verdict === 'BLOCKED' && idsMang(l2.args).includes('E3'), 'lần bị chặn của lượt 2 phải mang E3 từ lượt 1');
-    return neo(l2);
-  } },
-  { nhan: 'lượt 2 thường', luot: 2, khac: ['E2'], truoc: async (goi, d) => {
-    const l1 = await lan(goi, d, [], { 1: 'do' });
-    W(d, 'src/a.js', '// a v2\n'); commitAll(d, 'sua a');
-    return ['--carry-anchor', l1.sha];
-  } },
-];
-test('XG-10 lệnh của eval đổi trong cấu hình thì chạy lại, cấu hình đổi chỗ khác thì vẫn mang', async () => {
+const LY_DO_LENH = 's4-args: E3 không mang sang — lệnh đã đổi (executors.test.k3)';
+test('XG-10 lệnh viết dạng khối cũng được so khi cấu hình đổi', async () => {
+  const DONG = '    cmd: config:executors.test.k3';
   let hang = 0;
-  // (a) (b) (c): khoá của E3 đổi từ «echo 3» sang «echo 9»
-  for (const g of DUONG_10) {
-    const d = KHO_10();
-    const co = await g.truoc('moi', d);
-    assert.deepEqual(idsMang(s4Args('moi', d, co).args), [...g.khac, 'E3'], `${g.nhan}: đối chứng dương trước khi đổi lệnh`);
+  for (const [nhan, thanh] of [
+    ['khối gấp', '    cmd: >-\n      config:executors.test.k3'],
+    ['khối giữ dòng', '    cmd: |\n      config:executors.test.k3'],
+  ]) {
+    const d = kho({ cfgThem: '    kx: "echo 7"\n', truocCommit: x => { const f = path.join(WS(x), 'evals.yaml'); const t = readFileSync(f, 'utf8'); assert.equal(t.split(DONG).length, 2); writeFileSync(f, t.replace(DONG, thanh)); } });
+    await lan('moi', d, [], { 2: 'chet' });
+    // Chiều im: khoá không eval nào trỏ đổi → E3 vẫn được mang
+    doiCauHinh(d, '"echo 7"', '"echo 8"');
+    const im = s4Args('moi', d);
+    assert.deepEqual(idsMang(im.args), ['E1', 'E3'], `${nhan}: cấu hình đổi chỗ khác — ${im.stderr}`);
     doiCauHinh(d, '"echo 3"', '"echo 9"');
-    const r = await lan('moi', d, co);
-    assert.equal(r.args.round, g.luot);
-    assert.deepEqual(idsMang(r.args), g.khac, `${g.nhan}: E3 không được mang — ${r.stderr}`);
-    assert.ok(r.stderr.includes('s4-args: E3 không mang sang — lệnh đổi so với lượt gốc r1: «echo 3» → «echo 9»'), `${g.nhan}: lý do — ${r.stderr}`);
-    assert.ok(lenhEvalGoi(r.calls).includes('echo 9'), `${g.nhan}: lượt chấm phải gọi lệnh mới — ${lenhEvalGoi(r.calls)}`);
+    assert.ok(idsMang(s4Args('goc', d).args).includes('E3'), `${nhan}: bản trước vòng mang E3`);
+    const r = await lan('moi', d);
+    assert.deepEqual(idsMang(r.args), ['E1'], `${nhan} — ${r.stderr}`);
+    assert.ok(r.stderr.includes(LY_DO_LENH), `${nhan}: lý do — ${r.stderr}`);
+    assert.ok(lenhEvalGoi(r.calls).includes('echo 9'), `${nhan}: lượt chấm phải gọi lệnh mới — ${lenhEvalGoi(r.calls)}`);
     hang += 1;
   }
-  // (d) chiều im: khoá không eval nào trỏ đổi → E3 vẫn được mang ở cả ba đường
-  for (const g of DUONG_10) {
-    const d = KHO_10();
-    const co = await g.truoc('moi', d);
-    doiCauHinh(d, '"echo 7"', '"echo 8"');
-    const r = await lan('moi', d, co);
-    assert.deepEqual(idsMang(r.args), [...g.khac, 'E3'], `(d) ${g.nhan} — ${r.stderr}`);
-    assert.ok(!lenhEvalGoi(r.calls).includes('echo 3'), `(d) ${g.nhan}: không gọi lại lệnh của E3`);
-  }
-  // eval ui-check có khai cmd: sổ ghi nhãn «ui-check:E4», không phải lệnh — không bị đọc thành «lệnh đổi»
-  const du = kho({ evalThem: UI_E4('    cmd: config:executors.test.k3'), cfgThem: CFG_UI });
-  const su = s4Args('moi', du, neo(await lan('moi', du, [], { 2: 'chet' })));
-  assert.deepEqual(idsMang(su.args), ['E1', 'E3', 'E4'], `(d) ui-check có cmd — ${su.stderr}`);
-  hang += 1;
-  // (e) dòng sổ lượt GỐC của E3 không ghi lệnh (dòng mang sang ở lượt 2 vẫn có) → chạy lại, lý do có tên
-  for (const g of DUONG_10) {
-    const d = KHO_10();
-    const co = await g.truoc('moi', d);
-    const rl = path.join(WS(d), 'run-log.jsonl');
-    let bo = 0;
-    writeFileSync(rl, readFileSync(rl, 'utf8').split('\n').map(l => { if (!l) return l; const o = JSON.parse(l); if (o.evalId !== 'E3' || o.kind || typeof o.carried_from_round === 'number') return l; bo += 1; delete o.cmd; return JSON.stringify(o); }).join('\n'));
-    assert.equal(bo, 1, `(e) ${g.nhan}: đúng một dòng gốc của E3 bị bỏ lệnh`);
-    commitAll(d, 'so thieu lenh');
-    const s = s4Args('moi', d, co);
-    assert.deepEqual(idsMang(s.args), g.khac, `(e) ${g.nhan} — ${s.stderr}`);
-    assert.ok(s.stderr.includes('s4-args: E3 không mang sang — dòng lượt gốc r1 không ghi lệnh'), `(e) ${g.nhan}: lý do — ${s.stderr}`);
-  }
-  hang += 1;
-  // Chiều đỏ: bản trước vòng, cả ba đường — mang E3 và ra PASS mà không gọi lệnh mới
-  for (const g of DUONG_10) {
-    const dg = KHO_10();
-    const cog = await g.truoc('goc', dg);
-    doiCauHinh(dg, '"echo 3"', '"echo 9"');
-    const rg = await lan('goc', dg, cog);
-    assert.ok(idsMang(rg.args).includes('E3') && rg.res.verdict === 'PASS' && !lenhEvalGoi(rg.calls).includes('echo 9'), `bản trước vòng, ${g.nhan}: E3 mang sang, PASS không gọi lệnh mới`);
-  }
-  assert.equal(hang, 5);
-  console.log(`${hang}/5 hàng`);
-});
-
-test('XG-10 lệnh viết dạng khối cũng được so', async () => {
-  const DONG = '    cmd: config:executors.test.k3';
-  for (const [nhan, tu, thanh] of [
-    ['khối gấp', DONG, '    cmd: >-\n      config:executors.test.k3'],
-    ['khối giữ dòng', DONG, '    cmd: |\n      config:executors.test.k3'],
-  ]) {
-    const d = kho({ truocCommit: x => { const f = path.join(WS(x), 'evals.yaml'); const t = readFileSync(f, 'utf8'); assert.equal(t.split(tu).length, 2); writeFileSync(f, t.replace(tu, thanh)); } });
-    const l1 = await lan('moi', d, [], { 2: 'chet' });
-    assert.deepEqual(idsMang(s4Args('moi', d, neo(l1)).args), ['E1', 'E3'], `${nhan}: đối chứng dương`);
-    doiCauHinh(d, '"echo 3"', '"echo 9"');
-    const s = s4Args('moi', d, neo(l1));
-    assert.deepEqual(idsMang(s.args), ['E1'], `${nhan} — ${s.stderr}`);
-    assert.ok(s.stderr.includes('s4-args: E3 không mang sang — lệnh đổi so với lượt gốc r1: «echo 3» → «echo 9»'), `${nhan}: lý do — ${s.stderr}`);
-  }
+  assert.equal(hang, 2);
+  console.log(`${hang}/2 hàng`);
 });
 
 test('XG-10 dòng «cmd:» trong thân khối chữ của eval không thay lệnh của eval', async () => {
@@ -709,12 +616,12 @@ test('XG-10 dòng «cmd:» trong thân khối chữ của eval không thay lện
   for (const [nhan, dong] of [['thân khối có dòng «cmd:»', '      cmd: echo 3'], ['đối chứng: thân khối không có dòng ấy', '      lenh echo 3']]) {
     const d = kho({ truocCommit: thanKhoi(dong) });
     const l1 = await lan('moi', d, [], { 2: 'chet' });
-    assert.deepEqual(idsMang(s4Args('moi', d, neo(l1)).args), ['E1', 'E3'], `${nhan}: đối chứng dương trước khi đổi lệnh`);
+    assert.deepEqual(idsMang(s4Args('moi', d).args), ['E1', 'E3'], `${nhan}: đối chứng dương trước khi đổi lệnh`);
     doiCauHinh(d, '"echo 3"', '"echo 9"');
-    const s = s4Args('moi', d, neo(l1));
+    const s = s4Args('moi', d);
     assert.deepEqual(idsMang(s.args), ['E1'], `${nhan} — ${s.stderr}`);
-    assert.ok(s.stderr.includes('s4-args: E3 không mang sang — lệnh đổi so với lượt gốc r1: «echo 3» → «echo 9»'), `${nhan}: lý do — ${s.stderr}`);
-    if (dong.includes('cmd:')) assert.ok(idsMang(s4Args('goc', d, neo(l1)).args).includes('E3'), 'bản trước vòng: E3 mang sang');
+    assert.ok(s.stderr.includes(LY_DO_LENH), `${nhan}: lý do — ${s.stderr}`);
+    if (dong.includes('cmd:')) assert.ok(idsMang(s4Args('goc', d).args).includes('E3'), 'bản trước vòng: E3 mang sang');
   }
 });
 
@@ -728,40 +635,63 @@ async function soHaiBan(d, co, nhan) {
   assert.equal(chieuArgs(m.args), chieuArgs(g.args), `${nhan}: tham số lệch giữa hai bản`);
   return { m, g };
 }
-test('XG-9 chiều im — ba kho không dính sự cố cho cùng tham số và cùng kết quả ở hai bản', async () => {
+test('XG-9 chiều im — năm kho không dính sự cố cho cùng tham số và cùng kết quả ở hai bản', async () => {
   let so = 0;
-  const chamHai = async (d, m, g, nhan) => {
+  const chamHai = async (m, g, nhan) => {
     const cm = await cham('moi', null, m.args), cg = await cham('goc', null, g.args);
     assert.equal(cm.res.verdict, cg.res.verdict, `${nhan}: verdict`);
     assert.equal(JSON.stringify(dongEvalSach(cm.res)), JSON.stringify(dongEvalSach(cg.res)), `${nhan}: dòng eval của sổ`);
   };
+  const soMuc = a => (a.carriedFindings || []).length;
+  const soSuite = d => dongSo(d).filter(x => /^SUITE-/.test(x.evalId || '') && !x.kind).length;
+  const KH = { suitePaths: 'src/s.js' };
   // (a) lượt 1 lần đầu
-  const da = kho({ suitePaths: 'src/s.js' });
+  const da = kho(KH);
   const a = await soHaiBan(da, [], '(a)');
-  await chamHai(da, a.m, a.g, '(a)');
+  await chamHai(a.m, a.g, '(a)');
   so += 1;
-  // (b) lượt 2 sau REJECT, mốc = commit lượt 1
-  const db = kho({ suitePaths: 'src/s.js' });
-  const b1 = await lan('moi', db, [], { 1: 'do' }, timLoi(null, MUC_NGOAI));
-  assert.equal(b1.res.verdict, 'REJECT');
+  // (b) lượt 2 sau REJECT vì mục nặng: mọi eval xanh nên bộ test có chạy → có eval, bộ test VÀ mục để mang
+  const db = kho(KH);
+  const b1 = await lan('moi', db, [], {}, timLoi(MUC('high'), MUC_NGOAI));
+  assert.deepEqual([b1.res.verdict, soSuite(db)], ['REJECT', 1], '(b) lần đầu');
   W(db, 'src/a.js', '// a v2\n'); commitAll(db, 'sua a');
-  const b = await soHaiBan(db, ['--carry-anchor', b1.sha], '(b)');
-  assert.ok(idsMang(b.m.args).length > 0 && (b.m.args.carriedSuites || []).length > 0 && (b.m.args.carriedFindings || []).length > 0, '(b) kho phải có eval, bộ test VÀ mục để mang — phép so không mù');
-  await chamHai(db, b.m, b.g, '(b)');
+  const b = await soHaiBan(db, [], '(b)');
+  assert.deepEqual([b.m.args.round, idsMang(b.m.args), mangSuite(b.m.args), soMuc(b.m.args)], [2, ['E2', 'E3'], ['executors.test.ks'], 1], `(b) phép so không mù — ${b.m.stderr}`);
+  await chamHai(b.m, b.g, '(b)');
   so += 1;
-  // (c) sổ không có dòng round-tally, dòng eval thiếu sha
-  const dc = kho({ truocCommit: x => {
+  // (c) lượt 2 sau REJECT vì eval đỏ: mặc định suites_after_evals của 3.11.0 không chạy bộ test khi một eval đỏ → không
+  // dòng SUITE nào, không khoá nào để mang; eval và mục vẫn mang. Đối chứng dương của vế bộ test là (b).
+  const dc = kho(KH);
+  const c1 = await lan('moi', dc, [], { 1: 'do' }, timLoi(null, MUC_NGOAI));
+  assert.deepEqual([c1.args.suitesAfterEvals, c1.res.verdict, soSuite(dc)], [true, 'REJECT', 0], '(c) lần đầu');
+  W(dc, 'src/a.js', '// a v2\n'); commitAll(dc, 'sua a');
+  const c = await soHaiBan(dc, [], '(c)');
+  assert.deepEqual([c.m.args.round, idsMang(c.m.args), mangSuite(c.m.args), soMuc(c.m.args)], [2, ['E2', 'E3'], [], 1], `(c) phép so không mù — ${c.m.stderr}`);
+  await chamHai(c.m, c.g, '(c)');
+  so += 1;
+  // (d) lượt 2 có nhãn cây đổi: nguồn của eval lùi về lượt 1 sạch (AC-2 của hồ sơ luot-cham-chi-sinh-khi-vat-doi)
+  const dd = kho();
+  const d1 = await lan('moi', dd, [], { 1: 'do' });
+  W(dd, 'src/a.js', '// a v2\n'); commitAll(dd, 'sua a');
+  const d2 = await lan('moi', dd);
+  ghiCayDoi(dd, d2);
+  const dx2 = await soHaiBan(dd, [], '(d)');
+  assert.equal(dx2.m.args.round, 2, '(d) chấm lại cùng lượt');
+  assert.deepEqual((dx2.m.args.carriedEvals || []).map(x => [x.id, x.fromRound, x.runId === d1.rid.get(x.id)]), [['E2', 1, true], ['E3', 1, true]], `(d) mang từ lượt 1 sạch — ${dx2.m.stderr}`);
+  await chamHai(dx2.m, dx2.g, '(d)');
+  so += 1;
+  // (e) sổ không có dòng round-tally, dòng eval thiếu sha
+  const de = kho({ truocCommit: x => {
     W(x, `_acceptance/${SLUG}/run-log.jsonl`, ['E1', 'E2', 'E3'].map((id, i) => JSON.stringify({ ts: '2026-12-01T00:00:00Z', round: 1, evalId: id, run_id: `rid-cu-${i}`, exit_code: 0, cmd: `echo ${i + 1}` })).join('\n') + '\n');
     W(x, `_acceptance/${SLUG}/evidence-report.md`, '# r\n\n## Iterations\n\n- Round 1: REJECT\n');
   } });
-  const c = await soHaiBan(dc, ['--carry-anchor', git(dc, 'rev-parse', 'HEAD~1')], '(c)');
-  assert.equal(c.m.args.round, 2);
-  assert.equal(idsMang(c.m.args).length, 0, '(c) bản sau không mang'); assert.equal(idsMang(c.g.args).length, 0, '(c) bản trước không mang');
+  const e = await soHaiBan(de, ['--carry-anchor', git(de, 'rev-parse', 'HEAD~1')], '(e)');
+  assert.deepEqual([e.m.args.round, idsMang(e.m.args), idsMang(e.g.args)], [2, [], []], '(e) hai bản không mang');
   so += 1;
   // Đối chứng dương: kho của XG-3 hàng (a) — cùng phép so phải KHÁC giữa hai bản
   const dx = khoDat(4);
-  const x1 = await lan('moi', dx.d, [], {}, dx.o);
-  assert.notEqual(chieuArgs(s4Args('moi', dx.d, neo(x1)).args), chieuArgs(s4Args('goc', dx.d, neo(x1)).args), 'đối chứng: phép so phải thấy hai bản khác nhau trên kho dính sự cố');
-  assert.equal(so, 3);
-  console.log(`${so}/3 kho`);
+  await lan('moi', dx.d, [], {}, dx.o);
+  assert.notEqual(chieuArgs(s4Args('moi', dx.d).args), chieuArgs(s4Args('goc', dx.d).args), 'đối chứng: phép so phải thấy hai bản khác nhau trên kho dính sự cố');
+  assert.equal(so, 5);
+  console.log(`${so}/5 kho`);
 });
