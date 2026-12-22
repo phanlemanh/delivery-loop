@@ -16,6 +16,7 @@
 // `{ kho, ref }`: bố cục của CHÍNH commit ấy, chốt chống rỗng). Kho fixture không phải đường kit — không dịch.
 //
 //   node tests/scripts/cham-lai-khong-tu-doi.test.mjs [--only CL1,CL6]   (hoặc CL_CASES=…)
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

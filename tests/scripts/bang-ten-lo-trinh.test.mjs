@@ -20,6 +20,7 @@
 // phẳng: cây cũ = chính nó, kho mới = `dungKhoMoi` của hồ sơ gọi chéo trên `layCay` của nó. Cây đang đứng đã dọn nhà: hai
 // cây lấy qua `haiCay` (tests/hai-bo-cuc.mjs) — kho mới = bản bung HEAD, cây cũ = bản bung cha commit dọn nhà. Cột bản gốc:
 // `dungKhoMoi` trên bản gốc. Mọi đường kit đi qua bộ dịch `tests/bo-cuc.mjs`. Mọi đường suy từ vị trí tệp này; không ca nào ghi vào cây kit. Hạ tầng hỏng → «HẠ TẦNG: …», mã 3.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

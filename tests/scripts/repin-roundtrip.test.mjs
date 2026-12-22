@@ -2,6 +2,7 @@
 // [context-ladder#F1]): fixture dòng repin + section Re-pin RÚT TỪ khuôn giữa
 // marker REPIN-TEMPLATE trong SKILL (không chép tay) → parse bằng CHÍNH
 // recheck-evidence.cjs. Writer/reader không thể trôi mà test vẫn xanh.
+import '../thu-muc-tam.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

@@ -16,6 +16,7 @@
 //   BW5 — đột biến: gỡ từng mảnh → ca của mảnh đó đỏ (đối chứng: bản lành xanh trên cùng fixture)
 //   BW6 — tệp kiểm mới nằm trong chuỗi nháy KHÔNG toán tử (`bash -c 'bash t/moi.sh'`) → bỏ qua
 // Fixture run-log do workflow THẬT sinh (qua harness), thẻ dựng bằng gate-card.js thật; đường suy từ vị trí tệp.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import os from 'node:os';

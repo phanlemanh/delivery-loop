@@ -2,6 +2,7 @@
 // args guards, result demotion, null-safety, and the routing facts (executors
 // inherit the session model + worktree isolation) pinned before Đợt 2 touches
 // routing.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { runWorkflow, check, summary } from './harness.mjs';

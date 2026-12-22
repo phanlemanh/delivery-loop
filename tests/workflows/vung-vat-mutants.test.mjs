@@ -7,6 +7,7 @@
 // kỳ phép đo nào đang chạy — phá `rang-moc.sh` thì finder cũng đỏ, nên nó vẫn «qua»
 // nghi thức cũ. Tệp này đóng chiều đó, và tự chứng mình sống bằng mutant: gỡ bộ lọc
 // trong một BẢN SAO TRONG BỘ NHỚ (không ghi đè tệp thật) thì chiều im phải ĐỎ.
+import '../thu-muc-tam.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

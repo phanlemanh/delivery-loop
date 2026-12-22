@@ -4,6 +4,7 @@
 //   U03 totals per model + --md shape
 //   U04 --latest chọn run mtime mới nhất (HOME + cwd giả)
 //   U05 dir không tồn tại → exit 2
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

@@ -6,6 +6,7 @@
 // viết sẵn trong ca, không rút từ đầu ra của bộ vẽ. «Bộ máy gốc» = `git archive f4e717bf scripts lib skills` (gốc vòng)
 // bung trong lượt. Ca đỏ chạy CHÍNH hàm đo trên BẢN SAO của vật (nhát tiêm khớp đúng một lần), SAU khi bản lành xanh
 // trên cùng kho thử, và ghim thông điệp. Mọi đường dẫn suy từ vị trí tệp này. Không ca nào ghi vào cây kit.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, rmSync, readdirSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -7,6 +7,7 @@
 // kiện theo trần; Việc–Dự án: DA6–DA8 tự khai xếp lại; Kho tài liệu: không. Ngày 16 áp tối đa 5 hàng mỗi tệp, theo thứ tự hàng —
 // CHỈ ở tệp mà chiến dịch đang chạy ngày 16 vẫn là mốc mang chính sách: mốc Việc–Dự án mang chính sách là 15/10, sang 16/10
 // chiến dịch đang chạy là mốc 24/10 chưa khai → máy ngừng áp, DA6–DA8 ở lại báo trước, tệp Việc–Dự án không đổi ngày 16.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';

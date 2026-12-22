@@ -4,6 +4,7 @@
 // từ ma trận (không gõ số). Ma trận viết sẵn: số assert = số ô, in ra. Helpers chép theo khuôn
 // tiep-tuc.test.mjs — không import tệp test DP3 (import sẽ đăng ký lại các ca DP3). Đường viết theo bố cục phẳng giải ở
 // cây đang chạy hoặc ở mốc cũ qua bộ dịch tests/bo-cuc.mjs (hồ sơ phan-du-bo-cuc-moi).
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

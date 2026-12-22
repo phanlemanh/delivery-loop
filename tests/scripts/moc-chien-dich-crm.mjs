@@ -5,6 +5,7 @@
 // Bản sao bung bằng `git archive <sha> _acceptance docs/plan` vào thư mục tạm TÊN `crm` (không phải kho git → tên kho
 // là tên thư mục). So bộ máy gốc vòng (git archive f4e717bf scripts lib skills) với cây. Tập cờ mới viết sẵn từ số
 // đo 14/10 (hạt giống #350 + design doc của hồ sơ). Mọi đường dẫn suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, existsSync, rmSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';

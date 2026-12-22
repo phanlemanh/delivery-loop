@@ -1,6 +1,7 @@
 // ckdl-the.test.mjs — hồ sơ cham-khong-tu-dot-luot, làn B (thẻ người ký). Tên ca = tên AC.
 // Fixture do code sinh (tests/scripts/gate-fixture.mjs — cùng khuôn gate-card đòi); bản sao để
 // phá thử chép TRỌN scripts/ + lib/ (P150), không chép tay danh sách tệp.
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

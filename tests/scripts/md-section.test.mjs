@@ -1,6 +1,7 @@
 // Luật ranh giới section markdown — bảng marker phải là thứ code THẬT SỰ đọc.
 // Fixture code-sinh; mọi assertion âm tính có đối chứng dương cùng harness +
 // ghim thông điệp nguyên văn (luật CLAUDE.md + 2 P0 của gap-probe S1).
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

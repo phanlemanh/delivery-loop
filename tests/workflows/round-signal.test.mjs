@@ -3,6 +3,7 @@
 // round-tally máy-đọc-được (round-trip qua bộ đọc THẬT round-tally-read.mjs),
 // và hạ-tầng-hỏng (cd-fail / exit 127) đi nhánh BLOCKED chứ không giả dạng FAIL
 // sản phẩm — trong khi exit 1 thường vẫn là FAIL thật (phân loại không nuốt lỗi).
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';

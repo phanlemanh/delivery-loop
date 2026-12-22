@@ -3,6 +3,7 @@
 // Ca NMP-<n> (nhiều máy) và S4P-<n> (s4 trên máy phụ). Mỗi ca «không cấp / không chạy» có đối chứng dương ngay trong ca:
 // cùng đơn, cấu hình cũ (một object, không `loai`) thì đi đường cũ. Thông điệp ghim đúng chữ.
 //   node --test tests/dieu-phoi/loi/nhieu-may-phu.test.mjs
+import '../../thu-muc-tam.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';

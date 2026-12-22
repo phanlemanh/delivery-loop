@@ -3,6 +3,7 @@
 // ghi trên kho fixture code-sinh (tests/scripts/duong-nen-fixture.mjs) — không tệp nào viết tay
 // theo khuôn bên đọc. Ca GN5 đổi khuôn dòng đỏ ở BÊN VIẾT (bản sao khuôn, truyền qua --ag-root)
 // và đòi phép kiểm GN2 đỏ: dòng đỏ trên thẻ được ghim bằng chữ độc lập, không chép từ tệp.
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import { writeFileSync, readFileSync, cpSync, mkdirSync } from 'node:fs';
 import path from 'node:path';

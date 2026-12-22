@@ -17,6 +17,7 @@
 //  - Mọi đường dẫn suy từ vị trí tệp này.
 //  - Mỗi ca in ĐÚNG MỘT dòng kết quả `PASS: CNxx …` / `FAIL: CNxx … (DO: …)`;
 //    chi tiết in bằng tiền tố `    · `. Bộ chọn CNDN_CASES khớp 0 ca → exit 1.
+import '../thu-muc-tam.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

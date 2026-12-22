@@ -8,6 +8,7 @@
 // không suy từ thời gian.
 // Pin `verified_commit` do CHÍNH `repin-lane.mjs --write` ghi trong lần chạy này
 // (writer thật), không dựng tay theo khuôn bên đọc.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

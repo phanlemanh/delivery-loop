@@ -4,6 +4,7 @@
 // ghim nên sha tất định — tệp mẫu chữ so được từng byte. Đường suy từ vị trí tệp. Mỗi ca «-do» chạy CHÍNH hàm đo trên bản
 // sao trọn gói bị tiêm, sau khi bản lành xanh trên cùng loại kho thử, kiểm bước tiêm đã đổi tệp, và ghim thông điệp.
 // Khung kho thử chép từ doi-tai-khoan.test.mjs (không import tệp đã ký: import chạy lại mọi ca của nó).
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

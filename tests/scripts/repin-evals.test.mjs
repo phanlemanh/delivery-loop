@@ -8,6 +8,7 @@
 // Luật kit: âm tính có đối chứng dương + ghim ĐÚNG thông điệp; hai bên đọc
 // (recheck-evidence.cjs · pre-merge-check.sh) phải cùng đỏ cùng thông điệp;
 // mutant phá phần mã bị canh → ca đổi màu (phép đo sống, không phải trang trí).
+import '../thu-muc-tam.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

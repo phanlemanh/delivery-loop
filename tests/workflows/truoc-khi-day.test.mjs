@@ -3,6 +3,7 @@
 // rồi «PASS: [TKn]» chỉ khi MỌI khẳng định của ca đạt (rang/chay.sh đỏ khi thiếu dòng ấy).
 // Kho mẫu do mã sinh trong thư mục tạm (remote trần làm origin), lưới là bản THẬT của cây này (trừ TK6: lưới giả tự host);
 // `gh` giả đặt đầu PATH. Mọi đường suy từ vị trí tệp ca.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

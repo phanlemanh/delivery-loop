@@ -5,6 +5,7 @@
 //   node tests/scripts/lo-trinh-mau-trang.mjs            ghi lại trang mẫu
 //   node tests/scripts/lo-trinh-mau-trang.mjs --chup     ghi trang + chụp hai ảnh (1440, 375) + anh.json
 //   node tests/scripts/lo-trinh-mau-trang.mjs --check    trang == bản vẽ lại, ảnh chụp từ đúng trang
+import '../thu-muc-tam.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

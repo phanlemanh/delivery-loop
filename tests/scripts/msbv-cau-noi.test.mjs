@@ -1,4 +1,5 @@
 // msbv-cau-noi.test.mjs — hồ sơ mot-so-ba-ve, làn cầu nối (AC-5). Tên ca = tên AC.
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, cpSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

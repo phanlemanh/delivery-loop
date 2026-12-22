@@ -5,6 +5,7 @@
 // BẢN SAO trọn ba thư mục scripts · lib · skills của kit (chép từ cây đang kiểm), SAU khi bản sao lành xanh, tiêm đúng
 // một nhát (nhát không áp → ca đỏ tự FAIL) và ghim thông điệp. Kho thử cho lệnh răng do code sinh (git init trong thư
 // mục tạm). Mọi đường suy từ vị trí tệp này; không ca nào ghi vào cây kit.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

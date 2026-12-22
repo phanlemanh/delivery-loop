@@ -11,6 +11,7 @@
 //    nguyên vẹn là đối chứng dương.
 //  - Đường dẫn suy từ vị trí tệp này. Tên ca = mã AC; CHD_CASES chọn ca; mã lạ → thoát 2.
 //  - Mặc định (không CHD_CASES) chạy mọi ca, kể cả AC-4-kho-that (thẻ cho mọi hồ sơ thật ≥ 11 tiêu chí — đo 4 s).
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

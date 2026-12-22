@@ -9,6 +9,7 @@
 // Chỉ in SỐ và nguyên nhân gộp: kho kit công khai, tên hồ sơ và đường máy của kho tiêu thụ không vào báo cáo.
 //   KHO_DO=<kho> node tests/scripts/anh-co-that-kho.mjs [--goc <gốc kit>]
 // Thoát: 0 khớp · 1 lệch · 2 không có kho để đo / không dựng được bản cũ.
+import '../thu-muc-tam.mjs';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { cpus, tmpdir } from 'node:os';

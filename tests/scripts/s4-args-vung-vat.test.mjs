@@ -13,6 +13,7 @@
 //         trong khi fixture đã đổi — chiều FAIL-OPEN.
 //
 // Fixture git do CODE SINH trong chính lần chạy; mọi đường dẫn suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, appendFileSync, cpSync } from 'node:fs';

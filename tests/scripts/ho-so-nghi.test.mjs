@@ -3,6 +3,7 @@
 // Fixture do CODE SINH trong chính lần chạy; mọi đường dẫn suy từ vị trí tệp
 // này, không hardcode gốc kho. Bản sao cây để tiêm mutant lấy TRỌN `scripts lib`
 // bằng `git archive`, không chép danh sách tệp tay (P150).
+import '../thu-muc-tam.mjs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';

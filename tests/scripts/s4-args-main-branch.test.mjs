@@ -8,6 +8,7 @@
 // khác → mốc so sánh sai, exit 0) cần lưới sống lâu hơn hồ sơ.
 //
 // Fixture do CODE SINH trong chính lần chạy; đường dẫn suy từ vị trí file.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';

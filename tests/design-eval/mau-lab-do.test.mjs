@@ -5,6 +5,7 @@
 //
 //   node tests/design-eval/mau-lab-do.test.mjs [--chi MD-1,MD-2]
 
+import '../thu-muc-tam.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -21,6 +22,7 @@ function banSao() {
   const dich = fs.mkdtempSync(path.join(os.tmpdir(), 'mau-lab-do-'));
   for (const d of ['plugins/acceptance-gate/scripts', 'plugins/acceptance-gate/lib', 'plugins/acceptance-gate/vendor']) fs.cpSync(path.join(ROOT, d), path.join(dich, d), { recursive: true });
   fs.cpSync(HERE, path.join(dich, 'tests', 'design-eval'), { recursive: true, filter: (p) => !p.includes(`${path.sep}node_modules`) });
+  for (const t of ['thu-muc-tam.mjs', 'bin-tam']) fs.cpSync(path.join(HERE, '..', t), path.join(dich, 'tests', t), { recursive: true });
   fs.symlinkSync(path.join(HERE, 'node_modules'), path.join(dich, 'tests', 'design-eval', 'node_modules'));
   return dich;
 }

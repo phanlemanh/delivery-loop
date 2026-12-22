@@ -3,6 +3,7 @@
 //   GG_CASES=AC5-do-o-ci node tests/scripts/repin-lane-env-ci.test.mjs
 // Bộ nạp .env thật (`node --env-file`) — xoá biến thì nó điền lại từ .env, chỉ chuỗi rỗng mới thắng
 // (đo 06/10, Bun 1.3.12 và Node --env-file cùng hành vi).
+import '../thu-muc-tam.mjs';
 import { mkKho, boKiem, ok, lenhChapChon } from './gia-lan-fixture.mjs';
 
 const ALL = ['AC5-do-o-ci', 'AC5-eval-rieng', 'AC5-xanh-ghi-env', 'AC5-chay-lai-cung-env', 'AC5-ten-sai', 'AC5-khoa-vang', 'AC5-bien-vang-env'];

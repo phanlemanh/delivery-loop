@@ -1,5 +1,6 @@
 // Hồ sơ ky-den-gop, hạng I — gộp không chạy lại CI khi PR không trùng tệp với nhánh chính. Kho git THẬT dựng trong lượt
 // (origin trần + bản clone); chỉ gh là giả (trả JSON của `gh pr view`, ghi lại lời gọi `gh pr merge`).
+import '../../thu-muc-tam.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

@@ -7,6 +7,7 @@
 //
 //   node tests/design-eval/mau-lab.test.mjs [--ca <tiền tố>]
 
+import '../thu-muc-tam.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -11,6 +11,7 @@
 //   KH-09 — `claude plugin validate --strict --json` + kiemKhungMod + kiemChiVe (răng «mod chỉ vẽ»).
 // Mỗi ca đỏ chạy CHÍNH phép đo trên bản sao bị tiêm, SAU khi bản lành xanh, và kiểm bước tiêm đã áp.
 // Dùng: node tests/dieu-phoi/kiem-khung.mjs [--root <gốc kho>]
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

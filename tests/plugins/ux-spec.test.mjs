@@ -3,6 +3,7 @@
 // bỏ-ngoặc {{x}}→x); đường dẫn suy từ vị trí
 // file; mỗi ca có đối chứng dương + chiều đỏ trên bản sao, ghim thông điệp.
 //   UX_CASES=UX1,UX4 node tests/plugins/ux-spec.test.mjs
+import '../thu-muc-tam.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

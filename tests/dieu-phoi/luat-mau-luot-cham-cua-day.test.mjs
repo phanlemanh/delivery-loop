@@ -5,6 +5,7 @@
 // nào gõ lại ở đây. Mỗi ca «-do» chạy CHÍNH hàm kiểm trên một bản sao TRỌN `plugins/` bị tiêm, sau khi bản lành xanh,
 // kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm. Cây ở gốc vòng lấy TRỌN thư mục qua
 // `git archive` (luật bản base của kho). Mọi đường dẫn suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

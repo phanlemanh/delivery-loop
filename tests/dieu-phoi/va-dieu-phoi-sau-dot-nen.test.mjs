@@ -3,6 +3,7 @@
 // thật. Hook chạy bằng CHÍNH lệnh rút từ hooks/hooks.json. Mỗi ca mang đối chứng trên cùng kho thử và ghim thông điệp.
 // Chiều đỏ nằm trong lịch sử: commit ca đứng trước commit vật. Đường suy từ vị trí tệp.
 //   node --test --test-name-pattern='^VD-2 ' tests/dieu-phoi/va-dieu-phoi-sau-dot-nen.test.mjs
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';

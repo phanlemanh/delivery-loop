@@ -4,6 +4,7 @@
 // Đường suy từ vị trí tệp. Mỗi ca đỏ chạy CHÍNH hàm đo trên bản sao bị tiêm, SAU khi bản lành xanh trên cùng
 // fixture, kiểm bước tiêm đã áp, và ghim dấu hiệu của đúng lỗi được tiêm. Tệp tự mang hàm dựng kho như các tệp
 // ca khác của gói (không nạp chéo tệp ca — nạp là chạy lại ca của tệp ấy).
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

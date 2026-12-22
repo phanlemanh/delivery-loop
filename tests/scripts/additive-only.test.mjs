@@ -3,6 +3,7 @@
 // 3 răng chống 0-hit-giả: (a) base suy từ git lúc chạy, không hardcode sha;
 // (b) sanity counter — số dòng luật cũ nhận diện được phải > 0;
 // (c) mutant sửa 1 luật cũ → phép đo phải ĐỎ đích danh.
+import '../thu-muc-tam.mjs';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

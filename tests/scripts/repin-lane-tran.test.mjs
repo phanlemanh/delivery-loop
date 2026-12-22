@@ -2,6 +2,7 @@
 // (AC-2 thư viện + làn), bị ngắt để dấu (AC-3), tổng kết cuối lượt (AC-4).
 //   GG_CASES=AC2-B1,AC3-TERM node tests/scripts/repin-lane-tran.test.mjs
 // Mỗi ca chờ DẤU DƯƠNG (tệp pid cháu đã có) trước khi kết luận «cháu đã chết» — vắng tệp pid là đỏ.
+import '../thu-muc-tam.mjs';
 import path from 'node:path';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

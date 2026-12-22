@@ -9,6 +9,7 @@
 //
 // Mọi fixture (kho, báo cáo đã ký, verifier giả) do mã sinh trong lần chạy, ở os.tmpdir(). Bộ kiểm chạy với cwd = kho
 // fixture: ứng viên cwd của bộ giải không được rơi về cây kit (cây kit CÓ scripts/product-map.mjs — xanh giả).
+import '../thu-muc-tam.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

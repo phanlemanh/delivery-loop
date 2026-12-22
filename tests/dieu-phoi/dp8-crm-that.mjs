@@ -4,6 +4,7 @@
 // (LaunchAgent của máy không lọt vào), so `kiemChuyen` của gói lúc này (cây đang kiểm, suy từ vị trí tệp) với
 // `kiemChuyen` của gói v2.27.0 (bản crm đang cài, `git archive`), rồi chạy `phanLopChuyen` và CLI thật.
 // Kho hay sha vắng → thoát 2 «không đọc được ở đây: …» (tiền lệ esl_vi_phan_bay_kho).
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

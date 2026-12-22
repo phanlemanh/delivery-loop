@@ -1,4 +1,5 @@
 // msbv-so.test.mjs — hồ sơ mot-so-ba-ve, làn sổ + văn bản (AC-1, AC-7). Tên ca = tên AC.
+import '../thu-muc-tam.mjs';
 import { mkdtempSync, readFileSync, writeFileSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

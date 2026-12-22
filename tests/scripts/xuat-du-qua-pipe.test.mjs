@@ -8,6 +8,7 @@
 // code sinh trong lượt; mọi đường suy từ vị trí tệp này; bản sao lấy TRỌN thư mục.
 //
 // Tên tệp xếp CUỐI glob của tests/scripts — chỉ số mảnh mjs:i/3 của mọi tệp khác giữ nguyên.
+import '../thu-muc-tam.mjs';
 import { spawnSync, spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

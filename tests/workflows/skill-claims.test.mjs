@@ -1,5 +1,6 @@
 // SKILL.md là VẬT ĐƯỢC GIAO của tích hợp S1#7 — assert 4 mệnh đề + 3 ràng
 // buộc prompt, kèm đối chứng đột biến (xoá mệnh đề → detector phải đỏ).
+import '../thu-muc-tam.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

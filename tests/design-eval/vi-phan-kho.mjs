@@ -12,6 +12,7 @@
 // mà một bản không đo được (BLOCKED vì thiếu jsdom, sập, hết giờ) — «đổi 0» khi cổng chưa chạy không phải kết quả.
 // VI_PHAN_JSDOM=<thư mục> đổi chỗ nạp jsdom (mặc định thư mục của tệp này) — ca KD9-vi-phan-mu trỏ một thư mục rỗng.
 
+import '../thu-muc-tam.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

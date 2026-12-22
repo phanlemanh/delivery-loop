@@ -5,6 +5,7 @@
 //   DS-3 không CỘNG trường — eval ui-check trong args không có khoá `target`
 // Kho thử do code sinh trong lượt (khuôn s4-args-not-run.test.mjs); đường dẫn suy từ vị trí tệp. Chiều đỏ nằm trong lịch
 // sử: commit ca đứng trước commit vật.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';

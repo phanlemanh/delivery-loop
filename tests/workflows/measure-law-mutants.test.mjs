@@ -2,6 +2,7 @@
 // MM7 — ma trận mutation toàn phần viết-trước 20 phần tử (6 shape + 7 câu
 // SKILL feature-loop). Chính là hình dạng 5 áp cho bản
 // thân feature (số mutant = số phần tử, không mutant gộp).
+import '../thu-muc-tam.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

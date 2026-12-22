@@ -13,6 +13,7 @@
 // Mọi đường suy từ vị trí tệp này.
 //
 //   node tests/scripts/run-id-danh-sach-cho-phep.test.mjs [RH1 RH4 …]   (hoặc RH_CASES=RH1,RH4)
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

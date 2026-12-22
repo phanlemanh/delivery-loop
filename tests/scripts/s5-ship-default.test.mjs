@@ -3,6 +3,7 @@
 //   S5D1 khối S5-SHIP-DEFAULT nói đủ luật     S5D2 bốn giá trị SKILL == khuôn config (một nguồn)
 //   S5D3 mutant: gỡ khối → đỏ; đổi mặc định thành ask → đỏ
 //   S5_CASES=S5D2 node tests/scripts/s5-ship-default.test.mjs
+import '../thu-muc-tam.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

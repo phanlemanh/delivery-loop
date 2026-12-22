@@ -9,6 +9,7 @@
 // ĐẦU/CUỐI của vòng (dấu slug trong thông điệp) — cố định trong lịch sử, không neo HEAD.
 // Chọn ca: NLVH_CASES=<tên,…>; ca được gọi tên mà không in PASS/FAIL → «ca không chạy», thoát 1.
 // Không gọi tên: chạy mọi ca TRỪ hai ca quét trọn hồ sơ thật (NL-AC3-im và đột biến của nó).
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync, execFile } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, existsSync, cpSync, appendFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';

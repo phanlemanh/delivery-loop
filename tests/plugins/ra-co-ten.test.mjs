@@ -3,6 +3,7 @@
 // product-map / pre-merge / hook; đường dẫn suy từ vị trí file; mỗi ca có đối chứng dương
 // + chiều đỏ ghim thông điệp (MEASURE-BIRTH-CLAUSE).
 //   RT_CASES=RT1,RT2 node tests/plugins/ra-co-ten.test.mjs
+import '../thu-muc-tam.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, copyFileSync, cpSync, existsSync } from 'node:fs';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

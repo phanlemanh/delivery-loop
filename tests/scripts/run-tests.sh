@@ -7,9 +7,10 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 if [ -f "$HERE/../bo-chay.sh" ]; then
   . "$HERE/../bo-chay.sh"
   if [ -n "${SCRIPTS_SHARD_LIST:-}" ]; then bc_node "$HERE/../.." >&2 || exit 3; else bc_node "$HERE/../.." || exit 3; fi
+  bc_tam_mo "$(cd "$HERE/../.." && pwd)"
 else
   echo "bo-chay: không thấy tests/bo-chay.sh cạnh bộ chạy (bản chép?) — không kiểm Node, không đo thời gian" >&2
-  bc_tg_mo() { :; }; bc_tg_ca() { :; }; bc_tg_dong() { :; }
+  bc_tg_mo() { :; }; bc_tg_ca() { :; }; bc_tg_dong() { :; }; bc_tam_dong() { :; }
 fi
 # BO-CHAY>>>
 CHECK="$HERE/../../plugins/acceptance-gate/scripts/pre-merge-check.sh"
@@ -50,7 +51,7 @@ mk_feature() { # <root> <slug> <tier> <status> [verdict] [signoff]
 # mà răng T1-escape của pre-merge coi mọi path khớp `*/_acceptance/*` là "PR có
 # kèm gate artifact" — để trong repo là tự mở đường vòng qua chính cái răng đó.
 T="${PREMERGE_FIXTURE_DIR:-$(mktemp -d)}"
-[ -n "${PREMERGE_FIXTURE_DIR:-}" ] || trap 'rm -rf "$T"' EXIT
+[ -n "${PREMERGE_FIXTURE_DIR:-}" ] || trap 'rm -rf "$T"; bc_tam_dong' EXIT
 mkdir -p "$T"
 
 # <<<SCRIPTS-SHARD — hồ sơ ha-tang-khong-dot-luot AC-1..3. Suite này từng chạy 601 s dưới tải,

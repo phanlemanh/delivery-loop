@@ -9,6 +9,7 @@
 // Ca đỏ («-do-…») chạy CHÍNH hàm so trên BẢN SAO (thư mục tạm chứa đúng các tệp hai răng đọc, chép từ cây đang kiểm),
 // SAU khi bản sao lành xanh, tiêm đúng một nhát (nhát không áp → ca tự FAIL) và ghim thông điệp. Mọi đường suy từ vị trí
 // tệp này; không ca nào ghi vào cây kit.
+import '../thu-muc-tam.mjs';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';

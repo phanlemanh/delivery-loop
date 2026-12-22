@@ -8,6 +8,7 @@
 // khi bản lành xanh; thông điệp ghim rút từ đầu ra hàm đo. Mọi đường dẫn suy từ vị trí tệp này; không ca
 // nào ghi vào cây kit. `kiemYeuCau` gọi THẬT từ scripts/hop-thu/hinh-dang.mjs (bản chép nguyên văn của gói điều phối) của cây đang kiểm — khuôn
 // yêu cầu của gói Điều phối đổi thì ca đỏ ngay (lời phiên điều phối 11/10).
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';

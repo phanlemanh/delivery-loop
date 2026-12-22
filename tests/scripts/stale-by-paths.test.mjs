@@ -1,4 +1,5 @@
 // Đường dẫn suy từ vị trí tệp (không hardcode ROOT).
+import '../thu-muc-tam.mjs';
 import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);

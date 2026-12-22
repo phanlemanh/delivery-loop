@@ -4,6 +4,7 @@
 // Fixture do CODE SINH trong lượt: thư mục tạm, tệp `node` giả đặt đầu PATH, bản sao đột biến của vật. Mỗi kim đột
 // biến khẳng định khớp ĐÚNG MỘT lần trong nguồn thật trước khi tiêm; mỗi phép đo có đối chứng dương trên vật lành.
 // Đường dẫn suy từ vị trí tệp này. LKN_CASES=<tiền tố,…> chạy riêng vài ca.
+import '../thu-muc-tam.mjs';
 import { spawnSync, spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, copyFileSync, rmSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';

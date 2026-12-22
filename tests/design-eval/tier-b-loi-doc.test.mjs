@@ -13,6 +13,7 @@
 //   TB5     báo cáo dựng từ từng hàng đi qua bộ kiểm cổng bằng chứng thật                           (AC-6)
 //   TB-do-* phá từng vế trên bản sao trong bộ nhớ → CHÍNH phép đo đỏ, ghim thông điệp              (AC-3)
 
+import '../thu-muc-tam.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

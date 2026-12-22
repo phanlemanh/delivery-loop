@@ -10,6 +10,7 @@
 //   LK5  quét lớp trên các tệp shell của kit — ma trận hình dạng viết trước
 // Fixture do CODE SINH trong lượt: hợp đồng rút CONTRACT-FRONTMATTER-TEMPLATE; đường dẫn suy từ vị trí tệp.
 // Chọn ca: đối số dòng lệnh (`node pre-merge-doc-lib-theo-kit.test.mjs LK1 LK3`) hoặc LK_CASES=a,b.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

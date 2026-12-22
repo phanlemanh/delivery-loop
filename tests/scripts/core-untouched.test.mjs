@@ -2,6 +2,7 @@
 // đọc-cũ: lib/** và hooks/** không đổi so với base; recheck strict trên corpus
 // thật == baseline viết-trước (0 fail); đối chứng dương: tiêm 1 vi phạm biết
 // trước vào BẢN SAO → recheck ĐỎ đúng thông điệp — lưới thật sự chạy.
+import '../thu-muc-tam.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, readdirSync, existsSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

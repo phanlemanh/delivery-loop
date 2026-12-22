@@ -12,6 +12,7 @@
 // Đường kit đi qua bộ dịch `tests/bo-cuc.mjs` theo đúng cây nó nói tới: cây đang đứng / bản bung (`{ thuMuc }`), hai
 // commit lịch sử (`boPhan` + `pathspec` ở `{ kho, ref }` — bố cục của CHÍNH commit ấy, chốt chống rỗng). Kho thử và
 // `_acceptance/` (hồ sơ, không phải gói) không dịch.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, cpSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

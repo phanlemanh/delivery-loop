@@ -3,6 +3,7 @@
 // SAU khi bản lành xanh trên cùng fixture; bước tiêm phải đổi được tệp, và thông điệp ghim nguyên văn.
 // Fixture do mã sinh trong lượt (kho git tạm); đường dẫn suy từ vị trí tệp này; không ca nào so với bản kit cũ ghim cứng.
 // Chạy: `node --test --test-reporter=tap tests/scripts/va-loi-dot-nen.test.mjs` (lọc bằng --test-name-pattern).
+import '../thu-muc-tam.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

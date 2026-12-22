@@ -13,6 +13,7 @@
 // CHÍNH bộ kiểm mà chiều xanh dùng — cùng hàm, khác input. Đường dẫn suy từ vị trí file này.
 // Ma trận mutant là HỢP ĐỒNG, khai ở đầu evals.yaml của hồ sơ; số mutant = số vế được khẳng định.
 //   DP_CASES=DP1,DP3 node tests/plugins/design-pass-nac.test.mjs
+import '../thu-muc-tam.mjs';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, cpSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

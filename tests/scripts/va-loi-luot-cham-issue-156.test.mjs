@@ -4,6 +4,7 @@
 // `describe` in thụt lề. Mỗi ca «-do» chạy CHÍNH phép đo trên bản nguồn bị tiêm lỗi SAU khi bản lành xanh trên cùng
 // fixture, kiểm bước tiêm đã đổi chuỗi, và ghim thông điệp của đúng lỗi được tiêm. Fixture do mã sinh trong lượt
 // (va-loi-luot-cham-issue-156.fixture.mjs); đường suy từ vị trí tệp.
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

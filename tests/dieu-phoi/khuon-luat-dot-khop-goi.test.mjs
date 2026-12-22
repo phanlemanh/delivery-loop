@@ -5,6 +5,7 @@
 // bản sao TRỌN `plugins/dispatch` bị tiêm, sau khi bản lành xanh, kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng
 // lỗi được tiêm. Bản gói ở gốc vòng lấy TRỌN thư mục qua `git archive` (luật bản base của kho). Trạng thái ký người viết
 // ghép chuỗi để tệp ca không mang chuỗi ấy (lưới RT13).
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

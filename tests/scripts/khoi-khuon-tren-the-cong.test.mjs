@@ -10,6 +10,7 @@
 //    sách thư mục chép qua `boPhan`), bản gốc merge-base (`boPhan` + `pathspec` ở `{ kho, ref }` — bố cục của CHÍNH
 //    commit ấy, chốt chống rỗng). Đường của kho mẫu và hồ sơ mẫu không phải đường kit — không dịch.
 //  - KK_CASES chọn ca; mã lạ → thoát 2.
+import '../thu-muc-tam.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

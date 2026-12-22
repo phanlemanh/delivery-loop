@@ -4,6 +4,7 @@
 // tri-thuc-template.md thật lúc chạy; kết quả bên ghi được đọc bằng lint TT1 thật (plugins/acceptance-gate/scripts/tri-thuc.mjs). Đường dẫn suy
 // từ vị trí tệp. Mỗi ca đỏ: chiều xanh trên cùng đầu vào trước; mutant là bản sao bộ máy với nhát tiêm khớp đúng một lần.
 // «Ảnh cây» = băm mọi tệp (trừ .git) + git status --porcelain + HEAD, chụp trước và sau.
+import '../thu-muc-tam.mjs';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, cpSync, realpathSync, existsSync, readdirSync, statSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';

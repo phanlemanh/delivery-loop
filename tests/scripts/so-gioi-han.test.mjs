@@ -3,6 +3,7 @@
 // bên viết (workflow acceptance-verify.js). Thẻ dựng bằng gate-card.js thật. Mỗi ca «-do» chạy CHÍNH phép đo trên bản sao gói
 // acceptance-gate (chép trọn thư mục) bị tiêm, SAU khi bản lành xanh trên cùng fixture, và ghim thông điệp. Đường dẫn suy từ
 // vị trí tệp; `SG_GOC` ghi đè gốc kho đang kiểm.
+import '../thu-muc-tam.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync, execFileSync } from 'node:child_process';

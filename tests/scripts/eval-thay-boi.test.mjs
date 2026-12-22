@@ -5,6 +5,7 @@
 //
 // Mọi kho do MÃ SINH dưới một thư mục tạm dọn khi thoát; mọi đường dẫn suy từ vị trí
 // script. ETB_ROOT trỏ sang một bản sao bộ máy khi ca cần phá vật thật (mutant).
+import '../thu-muc-tam.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

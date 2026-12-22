@@ -1,3 +1,4 @@
+import '../../thu-muc-tam.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { veBang } from '../../../plugins/dispatch/scripts/bang.mjs';

@@ -7,6 +7,7 @@
 // git ghi. Mỗi nhãn chạy chiều xanh trên bản sửa, chiều đỏ trên bản gốc với thông điệp ghim, rồi đột biến cùng nhãn trên
 // bản sao lệnh — đột biến phải làm đúng ca đỏ với đúng thông điệp ghim.
 // Dùng: node tests/design-floor/kho-lon-nhanh-chinh.mjs [--chi LON,HONG,KHAC,CU,NHO,LOP]
+import '../thu-muc-tam.mjs';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';

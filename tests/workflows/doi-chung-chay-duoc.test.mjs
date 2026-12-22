@@ -21,6 +21,7 @@
 //   DC8 — lệnh eval mang một dòng trùng dấu kết heredoc → kit đổi dấu; tệp vẫn đúng từng byte
 //   DC9 — bản ghi đầu ra của tác tử cham-lenh THẬT (evidence/tac-tu-that.json) qua bộ đọc thật: đề bài mới đo trọn,
 //         đề bài cũ ra đúng chữ lỗi Write
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import os from 'node:os';

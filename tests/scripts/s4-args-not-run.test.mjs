@@ -8,6 +8,7 @@
 //   NRS3 chiều im (không ô nào khai → khoá VẮNG HẲN) · NRS4 một nguồn (thay hàm của
 //   lib trong bản sao cây → kết luận lật).
 // Mọi đường dẫn suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, cpSync } from 'node:fs';

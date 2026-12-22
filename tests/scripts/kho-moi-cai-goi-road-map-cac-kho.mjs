@@ -3,6 +3,7 @@
 // Dò KHO_GOC (mặc định ~/dev) lấy mọi thư mục có _acceptance/config.yaml; không dò được kho nào → thoát 2 nêu đường (mù,
 // không xanh). Mỗi kho: `git archive HEAD` + `.claude/` đang có → thư mục tạm, chạy lệnh rút NGUYÊN VĂN từ khối
 // INIT-LO-TRINH. Đường dẫn suy từ vị trí tệp này; không ghi vào kho thật nào.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, cpSync, realpathSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';

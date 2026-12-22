@@ -3,6 +3,7 @@
 // Fixture CODE-SINH từ khuôn (CONTRACT-FRONTMATTER-TEMPLATE), chạy gate-card.js / lint THẬT;
 // hằng chuỗi RÚT từ nguồn (lib + gate-card), không literal; chiều đỏ trên bản sao, ghim thông điệp.
 //   LNT_CASES=LNT1,LNT3 node tests/plugins/lop-nhin-thay.test.mjs
+import '../thu-muc-tam.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, copyFileSync, statSync, realpathSync, symlinkSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -514,7 +515,7 @@ if (want('LNT10')) {
   // chiều đỏ của phép so: bản sao lệnh đếm du-kien cả hồ sơ trộn → thoát 1, in «doi 1 · du-kien 2»
   const goc = 'if (cu && !coAnh) duKien++;'; const src = readFileSync(KHO_CMD, 'utf8');
   if (src.split(goc).length !== 2) fail(id, 'nhát tiêm du-kien không khớp đúng một chỗ');
-  else { const m = tmp(); const f = path.join(m, 'anh-co-that-kho.mjs'); writeFileSync(f, src.replace(goc, 'if (cu && (!coAnh || coThieu)) duKien++;'));
+  else { const m = tmp(); const f = path.join(m, 'anh-co-that-kho.mjs'); writeFileSync(f, src.replace(goc, 'if (cu && (!coAnh || coThieu)) duKien++;').replace("import '../thu-muc-tam.mjs';\n", '')); // bản sao là tiến trình con, đã nằm trong gốc tạm của tệp này
     const r3 = chay(f, { KHO_DO: kho }); console.log('LNT10 tiem ' + (r3.stdout || '').trim().split('\n')[0]);
     if (r3.status !== 1 || !(r3.stdout || '').includes('doi 1 · du-kien 2')) fail(id, `tiêm du-kien: phải thoát 1 + «doi 1 · du-kien 2» — exit ${r3.status}`); }
   if (failures === before) pass(id, 'lệnh đo kho: kho tổng hợp đổi 1 = dự kiến 1, đủ ảnh 2/2 không đổi; không khai kho thoát 2; tiêm du-kien đỏ');

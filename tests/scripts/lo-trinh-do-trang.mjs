@@ -6,6 +6,7 @@
 //   node tests/scripts/lo-trinh-do-trang.mjs [--hom-nay 2026-10-03] [--kho 1440x900,375x812]
 //        [--khong-script] [--chup <thư mục>] [--ghi-anh <tệp.json>] <tệp.html>...
 // In một dòng JSON mỗi ô. Không tìm thấy Chrome → exit 3 nêu tên (bên gọi coi là ĐỎ, không bỏ qua).
+import '../thu-muc-tam.mjs';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';

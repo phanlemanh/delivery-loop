@@ -2,6 +2,7 @@
 // hàm trả {loi, hang} trên MỘT gốc gói; ca đỏ chạy CHÍNH hàm ấy trên bản sao bị tiêm (banSao kiểm bước tiêm áp) hoặc trên
 // bản gói trước GT2 (git archive sha ghim), SAU khi gói thật xanh trên cùng fixture, và ghim thông điệp của đúng hàng.
 // Mọi tin do lệnh `tin` sinh trong lượt; dấu máy do hook thật (lệnh rút từ hooks.json) ghi; kênh là gh giả.
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import { spawn, execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';

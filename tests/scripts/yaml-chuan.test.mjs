@@ -6,6 +6,7 @@
 // Fixture do mã sinh trong lượt; ma trận rút từ module dùng chung yaml-chuan-ma-tran.mjs. Chiều đỏ: bản lành xanh
 // trước, rồi CHÍNH ca đo chạy trên bản sao bị tiêm (nhát tiêm khớp đúng một lần — kiểm trước khi tin) hoặc trên bản
 // base `git archive 3c88d138`, ghim thông điệp.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, cpSync } from 'node:fs';
 import { createRequire } from 'node:module';

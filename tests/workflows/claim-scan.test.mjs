@@ -1,5 +1,6 @@
 // Tests for plugins/feature-loop/scripts/claim-scan.mjs — fixture SINH BẰNG CODE,
 // assertion âm tính luôn có đối chứng dương + ghim thông điệp (CLAUDE.md).
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

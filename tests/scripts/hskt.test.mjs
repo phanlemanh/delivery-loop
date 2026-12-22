@@ -10,6 +10,7 @@
 // (NGHI_VE ngầm qua hoSoNghi, THUC_TE_VE tường minh); mục ngoài hợp đồng rút từ khối marker
 // OOC-ITEM-TEMPLATE của feature-loop/workflows/acceptance-verify.js. Đường dẫn suy từ vị trí tệp.
 // Chọn ca: đối số dòng lệnh (`node hskt.test.mjs HK-AC1 HK-AC2-quet`) hoặc HSKT_CASES=a,b.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';

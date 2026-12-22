@@ -10,6 +10,7 @@
 // Luật sau sửa: MỘT gốc = gốc kho (cùng gốc với `paths`); input vắng trên đĩa
 // → exit 2 gọi tên file, KHÔNG sinh tệp — đúng nếp fail-closed của các trường
 // khác trong cùng script. Fixture do CODE SINH trong chính lần chạy.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { execFileSync, spawnSync } from 'node:child_process';

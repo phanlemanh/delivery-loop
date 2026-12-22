@@ -7,6 +7,7 @@
 // Dùng: node tests/design-floor/tu-thu.mjs [--chi <nhãn,nhãn>]   nhãn: VA-01 FN-01 BG-01 BO-VA BAN-VA-A C LUAT VO MANG DONG-BO FN
 // Đối chứng dương luôn chạy. Ca DONG-BO cần bản ghim upstream (mạng hay cache) — dưới DESIGN_FLOOR_KHONG_MANG=1
 // chúng in SKIP và không tính; executor df_dong_bo chạy chúng không có biến đó.
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -8,6 +8,7 @@
 // tiêm dựng từ `git archive HEAD` TRONG lượt; đường dẫn suy từ vị trí tệp này. Ca đỏ chỉ tính khi đối chứng
 // dương (KB-2) xanh trong cùng lượt, và ghim thông điệp chứ không chỉ mã thoát. Mỗi ca in đúng một dòng
 // «PASS: KB-…» hoặc «FAIL: KB-… — <vì sao>»; có FAIL thì thoát 1.
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

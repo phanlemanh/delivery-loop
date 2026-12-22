@@ -11,6 +11,7 @@
 // plugins/acceptance-gate/lib/eval-yaml.cjs) không được rò vào bất kỳ bộ đọc nào khác — đó là cách kit
 // chứng "không bộ đọc nào tự đọc trường", tên đã đổi dạng thành `expectedExit`
 // ở mọi nơi khác.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';

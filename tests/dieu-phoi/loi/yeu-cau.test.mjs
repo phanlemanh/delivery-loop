@@ -1,3 +1,4 @@
+import '../../thu-muc-tam.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { xetYeuCau } from '../../../plugins/dispatch/scripts/yeu-cau.mjs';

@@ -1,6 +1,7 @@
 // DV2 (nửa pre-merge) + DV3 (fraud HEAD-đổi → luật stale HIỆN HÀNH) + DV4
 // (grandfather trên corpus THẬT + mutant retro-enforce). Luật kit: âm tính có
 // đối chứng dương + ghim thông điệp; sanity counter chống 0-hit-giả.
+import '../thu-muc-tam.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, appendFileSync, readdirSync, existsSync, copyFileSync, chmodSync } from 'node:fs';
 import path from 'node:path';

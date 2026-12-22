@@ -4,6 +4,7 @@
 // TERM. Mỗi ca «dừng được» có đối chứng: cùng cây ấy mà chỉ gửi TERM cho tiến trình con trực tiếp (cách cũ) thì còn sống
 // — để màu xanh không lẫn với «cây giả vốn tự thoát».
 //   node --test tests/dieu-phoi/loi/dung-cay.test.mjs
+import '../../thu-muc-tam.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';

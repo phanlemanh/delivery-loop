@@ -3,6 +3,7 @@
 // «còn chờ» là đã kiểm rồi, không phải chưa kịp chạy. Chiều đỏ: commit ca đứng trước commit vật, cộng các ca «-do» dựng bản
 // sao lich.mjs bị phá. Đường dẫn suy từ vị trí tệp.
 //   node --test --test-name-pattern=KN-3 tests/dieu-phoi/lenh-cho-khoa-nhay-duong-dan.test.mjs
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';

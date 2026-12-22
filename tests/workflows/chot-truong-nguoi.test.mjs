@@ -10,6 +10,7 @@
 // UI-CHECK / JUDGMENT; run_id rút từ result.runLog của lượt chạy cùng args. Mỗi cặp hai-chiều
 // dùng CÙNG fixture: bản nguyên vẹn XANH trước, bản sao phá vật (srcOverride trong bộ nhớ) ĐỎ
 // với thông điệp ghim. Mọi đường dẫn suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';

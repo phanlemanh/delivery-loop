@@ -17,6 +17,7 @@
 // Dòng finding do CODE SINH trong chính lần chạy — rút khuôn `FINDING-LINE` từ bên
 // VIẾT (acceptance-verify.js) rồi dựng dòng bằng đúng danh sách khoá của nó; gõ tay
 // một dòng mẫu ở đây là dựng fixture theo khuôn bên đọc, đúng lớp lỗi kit hay dẫm.
+import '../thu-muc-tam.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';

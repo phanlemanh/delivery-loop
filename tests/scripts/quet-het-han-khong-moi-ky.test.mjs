@@ -4,6 +4,7 @@
 // Chiều đỏ chạy CHÍNH hàm kiểm trên bản sao trọn `scripts/`, `lib/`, `skills/` của cây đang kiểm bị tiêm một nhát, SAU
 // khi bản lành xanh trên cùng fixture (MEASURE-BIRTH-CLAUSE). Đường dẫn suy từ vị trí tệp.
 //   QH_CASES=QH-1,QH-1-do node tests/scripts/quet-het-han-khong-moi-ky.test.mjs
+import '../thu-muc-tam.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, cpSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

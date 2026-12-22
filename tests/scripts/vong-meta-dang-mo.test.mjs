@@ -8,6 +8,7 @@
 // Mọi ca chạy CHÍNH bộ quét thật trên kho git do code sinh trong lần chạy này;
 // chiều đỏ chạy bản sao TRỌN `scripts/` + `lib/` của cây đang kiểm, bỏ đúng một
 // chỗ đếm. Mọi đường dẫn suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

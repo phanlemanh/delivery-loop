@@ -10,6 +10,7 @@
 //
 // Mutant: srcOverride (bản sao workflow trong bộ nhớ) — chuỗi tiêm phải ĐỔI được nguồn.
 // Mọi đường dẫn suy từ vị trí tệp này; kho fixture code-sinh dưới thư mục tạm.
+import '../thu-muc-tam.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

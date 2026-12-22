@@ -6,6 +6,7 @@
 //
 // Kho tiêu thụ dựng bằng code trong lần chạy: danh sách chép rút từ marker INIT-CI-COPY-LIST thật (không chép tay),
 // lọc theo nhãn `[only-if-declared: …]` như kho nhận đọc; bản phạm vi và tệp lộ trình là tệp thật của kit.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

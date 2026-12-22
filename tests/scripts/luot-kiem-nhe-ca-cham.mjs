@@ -4,8 +4,9 @@
 // điệp. Không phải *.test.mjs: chạy bản cũ tốn vài phút nên không vào bộ kiểm thường trực — chỉ chạy ở lượt chấm.
 // Fixture: một worktree tạm của HEAD (dùng chung lịch sử git — P161 cần commit mốc của nó), xoá khi xong.
 // Dùng: node tests/scripts/luot-kiem-nhe-ca-cham.mjs [--ca p161,lm,do-p161,do-khoa,do-lm13,do-lm20]
+import '../thu-muc-tam.mjs';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, symlinkSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, cpSync, symlinkSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,6 +72,7 @@ const guongLm = (ten, src) => {
   const g = path.join(TMP, `guong-${ten}`);
   mkdirSync(path.join(g, 'tests', 'scripts'), { recursive: true });
   for (const f of ['gate-fixture.mjs', 'routing-baseline.mjs']) copyFileSync(path.join(ROOT, 'tests', 'scripts', f), path.join(g, 'tests', 'scripts', f));
+  for (const t of ['thu-muc-tam.mjs', 'bin-tam']) cpSync(path.join(ROOT, 'tests', t), path.join(g, 'tests', t), { recursive: true });
   for (const d of ['plugins/acceptance-gate/scripts', 'plugins/acceptance-gate/lib']) if (!existsSync(path.join(g, d))) symlinkSync(path.join(ROOT, d), path.join(g, d));
   const f = path.join(g, 'tests', 'scripts', 'lmcms.mjs');
   writeFileSync(f, src);

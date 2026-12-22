@@ -1,6 +1,7 @@
 // ntr-hieu-chuan.test.mjs — hồ sơ nhan-trang-thai-va-reality, AC-13 (E13): dòng hiệu chuẩn
 // «ĐẠT đã ký → prod đỏ: k / N» (ADR 0020 Đ9). Dòng quan sát của fixture sinh từ khuôn RÚT
 // từ khối THUC-TE-LINE của plugins/acceptance-gate/commands/observed.md (bên viết) — không dựng tay.
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

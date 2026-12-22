@@ -3,6 +3,7 @@
 // Một vị từ (acceptance-gate/scripts/vung-phu-kho.cjs), hai bên gọi: lệnh CLI cho CI / kiem-vung của kho tiêu thụ và
 // s4-args.mjs (lượt chấm không sinh args cho eval mới mang vùng phủ cả kho). Mỗi ca đỏ có đối chứng dương trên cùng kho
 // và ghim đúng thông điệp. Kho git dựng bằng mã trong lượt chạy; đường dẫn suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

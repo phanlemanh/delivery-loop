@@ -16,6 +16,7 @@
 //   4. Chiều ĐỎ: cùng NỘI DUNG file nhưng mang đuôi .js (đúng layout trước vá)
 //      phải nổ ReferenceError "require is not defined" — đối chứng dương là
 //      chính bản .cjs cùng nội dung, cùng repo, đã xanh ở (3).
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';

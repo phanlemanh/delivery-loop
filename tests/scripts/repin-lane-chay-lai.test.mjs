@@ -1,6 +1,7 @@
 // repin-lane-chay-lai.test.mjs — ca bền của hồ sơ gia-lan-ghim-lai cho Đ4 (AC-1): chạy lại lệnh đỏ
 // đúng một lần, một mình, gọi tên ca chập chờn; không chạy lại eval model thật.
 //   GG_CASES=AC1-suite-chap-chon node tests/scripts/repin-lane-chay-lai.test.mjs
+import '../thu-muc-tam.mjs';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { mkKho, boKiem, ok, lenhChapChon, ROOT } from './gia-lan-fixture.mjs';

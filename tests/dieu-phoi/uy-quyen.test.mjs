@@ -2,6 +2,7 @@
 // _acceptance/giam-sat-doc-ban-uy-quyen/rang/chay.sh. Kho thử do mã sinh trong lượt: origin trần + bản clone, ngày commit
 // và danh tính ghim. Đường suy từ vị trí tệp. Mỗi ca «-do» chạy CHÍNH hàm đo trên bản sao trọn `plugins/dispatch` bị tiêm,
 // sau khi bản lành xanh trên cùng loại kho thử, kiểm bước tiêm đã đổi tệp, và ghim thông điệp của đúng lỗi được tiêm.
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

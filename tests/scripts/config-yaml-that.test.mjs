@@ -10,6 +10,7 @@
 // đọc riêng của tác giả thay vì vào vật được giao».
 //
 // Luật ở đây đo VẬT ĐƯỢC GIAO (tệp cấu hình), bằng một bộ đọc ĐỘC LẬP với kit.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

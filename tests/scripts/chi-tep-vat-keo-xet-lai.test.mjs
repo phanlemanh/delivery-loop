@@ -12,6 +12,7 @@
 // cây nó nói tới: cây đang đứng / bản sao (`{ thuMuc }`, danh sách thư mục chép qua `boPhan`), bản gốc GOC_SHA
 // (`boPhan` + `pathspec` ở `{ kho, ref }` — bố cục của CHÍNH commit ấy, chốt chống rỗng). Kho thử không dịch.
 // Chọn ca: đối số dòng lệnh (`node chi-tep-vat-keo-xet-lai.test.mjs TV1 TV4`) hoặc TV_CASES=a,b.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

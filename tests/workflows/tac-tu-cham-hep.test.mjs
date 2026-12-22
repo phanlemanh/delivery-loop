@@ -8,6 +8,7 @@
 // .git. Mọi đường suy từ vị trí tệp này.
 //
 //   node tests/workflows/tac-tu-cham-hep.test.mjs [--only AT1,AT2]
+import '../thu-muc-tam.mjs';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';

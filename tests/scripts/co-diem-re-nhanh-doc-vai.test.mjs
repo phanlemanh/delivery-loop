@@ -7,6 +7,7 @@
 // Fixture do mã sinh trong lượt (kho git tạm); đường dẫn suy từ vị trí tệp này; không đọc kho tiêu thụ nào lúc chạy —
 // dòng ca thật (CD-8) đã trích MỘT lần lúc viết và dán thành hằng, sha nguồn nằm trong tên hàng.
 // Chạy: `bash _acceptance/co-diem-re-nhanh-doc-vai/rang/chay.sh CD-<n>`.
+import '../thu-muc-tam.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync, spawn } from 'node:child_process';

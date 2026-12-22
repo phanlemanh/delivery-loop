@@ -3,6 +3,7 @@
 // opportunity-template: frontmatter + section Ngưỡng), chạy gate-card.js THẬT (--extract + HTML);
 // hằng heading/tiền tố RÚT từ nguồn gate-card, không literal; chiều đỏ trên bản sao, ghim thông điệp.
 //   DD_CASES=DD1,DD5 node tests/plugins/duong-do.test.mjs
+import '../thu-muc-tam.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

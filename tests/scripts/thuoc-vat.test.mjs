@@ -10,6 +10,7 @@
 //   TV6 sha không thuần nhất trong một lượt → «khong liet ke duoc», mã 3.
 // Kho do code sinh (thuoc-vat-fixture.mjs); bản sao chép TRỌN thư mục scripts; đường dẫn
 // suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, cpSync, appendFileSync, mkdirSync } from 'node:fs';

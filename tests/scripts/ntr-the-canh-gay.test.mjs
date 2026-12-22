@@ -7,6 +7,7 @@
 // đều là đầu ra của bên viết thật (round-trip), không dựng tay. Bản thẻ «trước vòng» lấy TRỌN
 // scripts/ lib/ skills/ bằng `git archive` ở cha của commit đầu đưa chuỗi NHAN-CANH-GAY vào
 // plugins/acceptance-gate/scripts/gate-card.js — sha là đầu ra lệnh; không tìm ra → ca ĐỎ có tên.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';

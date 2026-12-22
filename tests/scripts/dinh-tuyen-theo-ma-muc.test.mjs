@@ -14,6 +14,7 @@
 // khoá round-tally rút ROUND-TALLY-SCHEMA cùng tệp, hợp đồng rút CONTRACT-FRONTMATTER-TEMPLATE, dòng sổ người
 // rút NGOAI-N-GATE2-LINE của commands/signoff.md. Đường dẫn suy từ vị trí tệp.
 // Chọn ca: đối số dòng lệnh (`node dinh-tuyen-theo-ma-muc.test.mjs DM3 DM1`) hoặc DM_CASES=a,b.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';

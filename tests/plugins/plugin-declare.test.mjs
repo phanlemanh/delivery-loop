@@ -2,6 +2,7 @@
 // Fixture CODE-SINH trong mkdtemp; đường dẫn suy từ vị trí file; mỗi ca có đối
 // chứng dương + chiều đỏ trên bản sao, ghim thông điệp. Chạy một phần:
 //   PD_CASES=PD1,PD6 node tests/plugins/plugin-declare.test.mjs
+import '../thu-muc-tam.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

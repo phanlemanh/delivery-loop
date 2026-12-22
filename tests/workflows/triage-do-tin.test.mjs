@@ -6,6 +6,7 @@
 // đi thật — rút mảng Findings khỏi lời nhắc (AC-10) — không gõ tay mã.
 //
 // Chạy trọn: node triage-do-tin.test.mjs · một chân: --chan <tên> (mã thoát của chân).
+import '../thu-muc-tam.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

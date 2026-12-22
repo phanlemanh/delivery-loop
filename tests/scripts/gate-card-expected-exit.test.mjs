@@ -3,6 +3,7 @@
 // mã 0, nên một eval trả đúng giới hạn đã khai bị gọi «CHƯA đủ trường» — nói ngược
 // `failed_evals` của chính báo cáo, đúng khoảnh khắc người ký (crm 16/09).
 // Fixture CODE-SINH trong lượt chạy; ca đỏ dùng CHUNG fixture với ca xanh, chỉ khác mã.
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

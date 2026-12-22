@@ -8,6 +8,7 @@
 //    bản lành xanh trên cùng fixture; bản sao phải chạy được trước khi tin màu đỏ; ghim thông điệp lỗi.
 //  - Tên ca = mã ca của evals.yaml; KD_CASES chọn ca; mã lạ → thoát 2.
 //  - Kho mẫu hình dạng thật (KD-7) dựng lại HÌNH DẠNG tệp bản đồ của kho thứ nhất; tên tệp và tên khối giả.
+import '../thu-muc-tam.mjs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { KIT, taoKhoMau, nhanh, banSaoTiem, ghi, git, chay, BAN_DO } from './khuon-loi-kho-mau.mjs';

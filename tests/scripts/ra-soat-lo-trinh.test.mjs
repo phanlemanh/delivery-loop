@@ -7,6 +7,7 @@
 // Ca gác RS-0 chạy trước: commit chạm mã sau gốc so phải thuộc vòng — không thì mọi ca so với bộ máy gốc không được tính.
 // Ca đỏ chạy CHÍNH hàm đo trên BẢN SAO của vật (nhát tiêm khớp đúng một lần), SAU khi bản lành xanh trên cùng kho thử,
 // và ghim thông điệp. Mọi đường dẫn suy từ vị trí tệp này. Không ca nào ghi vào cây kit.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, realpathSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';

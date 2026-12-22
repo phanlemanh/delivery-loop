@@ -3,6 +3,7 @@
 // OOC-ITEM-TEMPLATE trong plugins/feature-loop/workflows/acceptance-verify.js — không
 // viết tay khuôn của bên đọc (luật round-trip rút-từ-writer, mẫu P55).
 // Mọi assertion âm tính có đối chứng dương cùng harness.
+import '../thu-muc-tam.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

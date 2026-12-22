@@ -4,6 +4,7 @@
 //   chỉ-đọc trong lượt chấm — chụp trước, so sau.
 // Tên ca = mã AC (khối ĐỊNH VỊ CLAUDE.md). Mọi đường suy từ vị trí tệp này; fixture là kho git
 // do code sinh trong thư mục tạm; bản sao đột biến lấy TRỌN thư mục bằng `git archive`.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, cpSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';

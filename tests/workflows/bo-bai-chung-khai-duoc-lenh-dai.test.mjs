@@ -9,6 +9,7 @@
 // gói); kim bên đọc đi qua srcOverride của harness. Mỗi kim phải khớp ĐÚNG MỘT lần trong nguồn thật trước khi tin màu đỏ.
 // Gốc vòng = commit 65b4ce4a1 (đỉnh nhánh chính lúc mở vòng): `git archive` trọn plugins/ cho bên viết, `git show` cho bên
 // đọc — không lấy được commit ấy thì phép kiểm ĐỎ với tên hạ tầng. Mọi đường dẫn suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, cpSync, appendFileSync, realpathSync } from 'node:fs';

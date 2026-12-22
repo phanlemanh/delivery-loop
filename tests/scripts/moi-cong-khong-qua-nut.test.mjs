@@ -10,6 +10,7 @@
 // Chế độ đếm cho Đường đo của hồ sơ: `node tests/scripts/moi-cong-khong-qua-nut.test.mjs --dem <bản ghi .jsonl…>` — đếm
 // lượt cổng (lượt có lời gọi Bash chạy gate-card.js) và lượt hỏng (hộp «bước kế» cùng lượt có câu hỏi, có nút, hay nút sai
 // luật bỏ nút của app).
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

@@ -1,0 +1,9 @@
+#!/bin/sh
+# mktemp của macOS bỏ qua TMPDIR khi lời gọi không mang khuôn tên, nên tệp tạm rơi ra ngoài gốc tạm của lượt kiểm.
+# tests/thu-muc-tam.mjs đặt thư mục này đầu PATH: hai dạng không khuôn được thêm khuôn trỏ vào TMPDIR, dạng khác giữ nguyên.
+that=/usr/bin/mktemp
+[ -x "$that" ] || that=/bin/mktemp
+case "$#:$*" in
+  0:|1:-d) khuon="${TMPDIR:-/tmp}"; exec "$that" "$@" "${khuon%/}/tmp.XXXXXXXXXX" ;;
+esac
+exec "$that" "$@"

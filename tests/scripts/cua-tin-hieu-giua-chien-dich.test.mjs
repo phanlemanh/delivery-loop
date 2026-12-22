@@ -5,6 +5,7 @@
 // so> scripts lib skills commands road-map dieu-phoi feature-loop`, gốc so đọc từ _acceptance/<hồ sơ>/goc-so. Ca đỏ chạy
 // CHÍNH hàm ca trên BẢN SAO của vật (nhát tiêm khớp ĐÚNG một lần), SAU khi bản lành xanh trên cùng fixture, và ghim
 // thông điệp. Mọi đường dẫn suy từ vị trí tệp này. Không ca nào ghi vào cây kit.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, realpathSync, readdirSync, rmSync, statSync,

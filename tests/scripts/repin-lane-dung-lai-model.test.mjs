@@ -3,6 +3,7 @@
 // AC<n>-* chạy CHÍNH repin-lane.mjs --write trên kho thử code-sinh (gia-lan-fixture.mjs). Bộ đếm số lần chạy
 // mỗi lệnh ghi ra thư mục NGOÀI kho. Bảng lớp và bảng lý do RÚT từ khối marker của bên viết.
 //   GG_CASES=AC1-im node tests/scripts/repin-lane-dung-lai-model.test.mjs
+import '../thu-muc-tam.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
 import { boKiem, ok, ROOT, mkKho, lenhChau, choPid, choChet } from './gia-lan-fixture.mjs';

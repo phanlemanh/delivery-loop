@@ -19,6 +19,7 @@
 // BG5 dựng bản sao bằng `git archive HEAD` TRỌN cây và chạy lại CHÍNH tệp này
 // trong bản sao với BG_NO_RED=1 (chống đệ quy).
 
+import '../thu-muc-tam.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

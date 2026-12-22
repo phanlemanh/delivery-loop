@@ -8,6 +8,7 @@
 // .claude-plugin` (danh sách dịch theo bố cục của commit ấy qua bộ dịch tests/bo-cuc.mjs) bung trong lượt, gốc so đọc từ _acceptance/kho-cam-ket-co-lo-trinh/goc-so. Ca đỏ chạy CHÍNH hàm đo trên
 // BẢN SAO của vật (mỗi nhát tiêm khớp đúng một lần), SAU khi bản lành xanh trên cùng kho thử, và ghim thông điệp. Mọi
 // đường dẫn suy từ vị trí tệp này. Không ca nào ghi vào cây kit.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, realpathSync, readdirSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';

@@ -7,6 +7,7 @@
 // Kho git fixture dựng bằng code trong lượt chạy (khuôn s4-args-not-run.test.mjs). Chiều đỏ chạy trên
 // BẢN SAO trọn thư mục feature-loop/ (cpSync), mỗi kim khẳng định khớp ĐÚNG MỘT lần trong nguồn thật.
 // Mọi đường dẫn suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, existsSync, cpSync } from 'node:fs';

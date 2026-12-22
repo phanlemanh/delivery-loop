@@ -6,6 +6,7 @@
 // Mọi đường dẫn suy từ vị trí file này. Ma trận mutant là HỢP ĐỒNG, khai giữa mốc neo
 // MUTANT-MATRIX ở đầu evals.yaml của hồ sơ; số mutant = số vế được khẳng định.
 //   LM_CASES=LM1,LM2 node tests/plugins/lan-may-classifier.test.mjs
+import '../thu-muc-tam.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';

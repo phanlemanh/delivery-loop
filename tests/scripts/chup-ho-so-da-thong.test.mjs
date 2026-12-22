@@ -9,6 +9,7 @@
 // Hai trạng thái «đã thông cổng» của fixture RÚT từ plugins/acceptance-gate/lib/workspace-record.cjs —
 // một nguồn, không chép (owner veto 17/09 lối khai gạch hai tệp này trong hồ sơ
 // đã ký ra-co-ten-lam-va-trao). Mọi đường dẫn suy từ vị trí tệp này.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, existsSync, utimesSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -2,6 +2,7 @@
 // đo là một hàm trả danh sách lỗi trên MỘT gốc gói; ca đỏ chạy CHÍNH hàm ấy trên bản sao bị tiêm (bước tiêm phải áp
 // đúng một chỗ), SAU khi gói thật xanh trên cùng fixture, và ghim thông điệp của đúng lỗi được tiêm. Bên viết là CLI
 // tin.mjs thật qua gh giả; bên đọc là docDongDau thật — không fixture nào viết tay đúng khuôn bên đọc.
+import '../thu-muc-tam.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

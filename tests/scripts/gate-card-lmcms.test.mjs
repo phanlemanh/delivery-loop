@@ -2,6 +2,7 @@
 // thẻ, cột SẼ/KHÔNG, luật rơi bậc, câu gộp máy-sinh, bảng định tuyến.
 // Fixture CODE-SINH trong chính lần chạy; mọi chuỗi ghim RÚT từ hằng của
 // plugins/acceptance-gate/scripts/gate-card.js (khuôn gmpick) — không gõ literal ở phía test.
+import '../thu-muc-tam.mjs';
 import { spawnSync, spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir, cpus } from 'node:os';

@@ -14,6 +14,7 @@
 //   HC dọn nhà hai lần    haiCay(c4) → refPhang = c3 (lần MỚI NHẤT) — bản chọn lần đầu (c1) là sai
 //   HC cha không phẳng    haiCay(c6) → ném «hai-bo-cuc: cha của commit dọn nhà <c5> không phẳng»
 // Hạ tầng hỏng (git, archive) → «HẠ TẦNG: …», mã 3, không in PASS.
+import '../thu-muc-tam.mjs';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

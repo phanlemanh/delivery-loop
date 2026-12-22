@@ -4,6 +4,7 @@
 //   LH3 mốc cùng hạng theo tier khớp số DỰNG (round · token · repin · fix)
 //   LH4 --json == text; mutant xoá một section S4 → round/token đổi (phép đo phân biệt được)
 //   LH_CASES=LH3 node tests/scripts/loop-health.test.mjs
+import '../thu-muc-tam.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

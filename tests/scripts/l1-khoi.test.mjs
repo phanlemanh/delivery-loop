@@ -16,6 +16,7 @@
 // không ba: mọi thứ khác mang hình dạng mã thoát khác 0 (ngoài khối, lệch
 // định dạng, hay lẫn trong ghi chú tự do) đều là VI PHẠM như nhau — không
 // còn rổ "malformed" hay rổ "ghi chú được tha" riêng.
+import '../thu-muc-tam.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';

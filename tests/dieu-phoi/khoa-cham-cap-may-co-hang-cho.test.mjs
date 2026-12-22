@@ -4,6 +4,7 @@
 // `io.nowMs` lẫn `Date` toàn cục, để giờ dòng sổ là giờ của kịch bản. Dấu chờ luôn do bộ phát lịch ghi; ca chỉ đổi đồng hồ,
 // gỡ thư mục đợt, đổi liên kết, hay cắt tệp dấu đã ghi. Mỗi ca «-do» chạy CHÍNH hàm kiểm trên bản lành (phải xanh) rồi trên
 // bản sao trọn gói bị tiêm đúng một chỗ (banSaoTiem kiểm bước tiêm đã đổi tệp), và ghim thông điệp của đúng lỗi được tiêm.
+import '../thu-muc-tam.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

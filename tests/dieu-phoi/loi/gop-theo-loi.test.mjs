@@ -1,6 +1,7 @@
 // Hồ sơ loi-gop-trong-cau-ky — bên đọc lời gộp và lối vào `--theo-loi` của lệnh gộp (E6, E7, E8; phần bên đọc của E5).
 // Kho git THẬT dựng trong lượt (origin trần + bản kéo); chỉ `gh` là giả. Danh sách đóng, khuôn dòng sổ và khối dòng lệnh
 // RÚT bằng marker từ tệp thật của cây đang kiểm (đường suy từ vị trí tệp ca) — không chép tay.
+import '../../thu-muc-tam.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

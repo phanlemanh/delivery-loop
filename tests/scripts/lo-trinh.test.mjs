@@ -12,6 +12,7 @@
 // khối `_nguon` ghi số đo của nguồn). Ca đỏ chạy trên BẢN SAO của vật (`banSao`) với nhát tiêm
 // được kiểm đúng một lần thay, SAU khi bản lành xanh trên cùng fixture; thông điệp ghim.
 // Mọi đường dẫn suy từ vị trí tệp này. Không ca nào ghi vào cây kit.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync, readFileSync, existsSync, cpSync, rmSync, statSync, readdirSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';

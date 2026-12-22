@@ -2,6 +2,7 @@
 // Cổng 1 in ra. Fixture CODE-SINH trong chính lần chạy; khuôn goal RÚT qua marker
 // GOAL-TEMPLATE của gate-card.js (không gõ literal); phép thay <slug> ĐỘC LẬP với
 // bên viết; đẳng thức, không phép chứa; đột biến trong ca; đối chứng ba chiều.
+import '../thu-muc-tam.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

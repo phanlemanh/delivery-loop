@@ -13,6 +13,7 @@
 //
 // Chạy một phần: LV_CASES=LV1,LV4 node tests/plugins/lan-v.test.mjs
 // Bộ lọc có SÀN ĐẾM: tên không khớp ca nào → exit 1 (không xanh với 0 assertion).
+import '../thu-muc-tam.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync, readFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

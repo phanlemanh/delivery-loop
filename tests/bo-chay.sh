@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tests/bo-chay.sh — phần dùng chung của bốn bộ chạy kiểm (hồ sơ luot-kiem-nhe).
 #
-# Hai việc, không gọi tiến trình con nào trên mỗi ca (chỉ lúc mở và lúc đóng):
+# Ba việc, không gọi tiến trình con nào trên mỗi ca (chỉ lúc mở và lúc đóng):
 #
 # 1. bc_node <gốc kho> — bộ chạy TỰ XƯNG phiên bản Node nó đang chạy và TỰ SO với lời khai của kho
 #    (dòng đầu `<gốc>/.nvmrc`, bỏ tiền tố `v`). So theo đúng độ chính xác người khai: khai `24` → so số
@@ -16,6 +16,8 @@
 #    thoi-gian-ca}/<bộ>-<mảnh>.tsv, cột «giây<TAB>ca», ghi dần (lượt chết giữa chừng vẫn còn số). Cuối
 #    lượt in mười ca chậm nhất; trên lượt kiểm tự động (GITHUB_ACTIONS=true) in thêm trọn bảng trong một
 #    nhóm thu gọn và nối 15 ca chậm nhất vào $GITHUB_STEP_SUMMARY.
+#
+# 3. bc_tam_mo <gốc> · bc_tam_dong — gốc tạm riêng của lượt: TMPDIR trỏ vào đó, xoá khi bộ chạy thoát.
 
 bc_node() {
   local goc="${1:-.}" tep khai chay sach k
@@ -144,6 +146,23 @@ bc_tg_dong() { # trả stdout về chỗ cũ, chờ bộ lọc in xong bảng (t
   local i=0
   while [ ! -f "$bc__tep.xong" ] && [ "$i" -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
   rm -f "$bc__tep.xong"
+}
+
+bc_tam_mo() { # <gốc kho> — gốc tạm riêng cho cả lượt, xoá khi bộ chạy thoát (tests/thu-muc-tam.mjs)
+  bc__tam_ma="$1/tests/thu-muc-tam.mjs"
+  if [ ! -f "$bc__tam_ma" ]; then
+    echo "bo-chay: không thấy tests/thu-muc-tam.mjs dưới gốc $1 (bản chép?) — không gom thư mục tạm" >&2
+    return 0
+  fi
+  bc__tam="$(node "$bc__tam_ma" mo "$$")" || { echo "bo-chay: không tạo được gốc tạm của lượt" >&2; exit 3; }
+  export TMPDIR="$bc__tam" PATH="$1/tests/bin-tam:$PATH"
+  trap bc_tam_dong EXIT
+}
+
+bc_tam_dong() { # bộ chạy đặt trap EXIT riêng thì gọi hàm này trong trap ấy
+  [ -n "${bc__tam:-}" ] || return 0
+  node "$bc__tam_ma" dong "$bc__tam"
+  bc__tam=""
 }
 
 # Chạy độc lập: `bash tests/bo-chay.sh node [<gốc>]` — gốc mặc định là gốc kho suy từ vị trí tệp này.

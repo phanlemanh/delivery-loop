@@ -7,6 +7,7 @@
 // bung trong lượt, gốc so đọc từ _acceptance/kho-moi-cai-goi-road-map/goc-so. Ca đỏ chạy CHÍNH hàm đo trên BẢN SAO của vật
 // (mỗi nhát tiêm khớp đúng một lần), SAU khi bản lành xanh trên cùng khuôn kho thử, và ghim thông điệp. Mọi đường dẫn suy
 // từ vị trí tệp này. Không ca nào ghi vào cây kit.
+import '../thu-muc-tam.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, realpathSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
