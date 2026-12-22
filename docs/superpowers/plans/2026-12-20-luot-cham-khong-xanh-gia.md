@@ -211,3 +211,35 @@ Duyệt phạm vi bản rút gọn là duyệt luôn ba task này. Làm tuần t
 
 - [x] XG-9 so với `b51865e5a`; `CHANGELOG.md`, `SKILL.md`, `GUIDE.md` chỉ nói phần còn lại; hạt giống cây đổi ghi đã làm.
 - [x] Trọn bộ test của kho, đẩy, chấm lượt 3 (lượt cuối), trình Cổng Bằng chứng.
+
+## Sửa kế hoạch 22/12 — thu về phần 3.11.0 chưa có, thêm AC-14
+
+Phạm vi chín tiêu chí duyệt 22/12. Mã của tám tiêu chí cũ đã có trên nhánh và xanh trên bản đã gộp 3.11.0; phần còn phải viết là
+AC-14. Hai task dưới làm tuần tự (`independent: false`), chờ duyệt ở Gate 1.5.
+
+### Task 13: Lần chấm lại cùng lượt nào cũng giữ lỗi trong hợp đồng (AC-14 · E14; giữ AC-6, 11, 13 · E6, E11, E13)
+
+**Files:**
+- Modify: `plugins/feature-loop/scripts/carry-plan.mjs` (`thuLai` trong `plan()`; bỏ hàm `coCayDoi` vì hết nơi gọi; chú thích)
+- Modify: `plugins/feature-loop/skills/feature-loop/SKILL.md` (câu «Lần thử lại CÙNG round còn mang mục trong hợp đồng»: nói đủ ba lối —
+  bị chặn, cây đổi, `REJECT` mà chỉ thước đổi)
+- Modify: `CHANGELOG.md` (một gạch trong mục của hồ sơ này, có *Được* và *Mất*)
+- Test: XG-14 đã commit trước (`f3b881ecc`, `fa09915f5`), đang đỏ đúng lý do
+
+**Interfaces:**
+- `thuLai` = `lanMuc` có và `lanMuc.round === round`; không xét phán quyết hay nhãn của lần ấy. Vế mức nặng, vế «đã qua bác bỏ»,
+  `--no-carry` và luật «sang lượt kế không mang» giữ nguyên.
+
+- [ ] **Step 1:** chạy `rang/chay.sh XG-14` trên cây chưa sửa: ca hai đỏ, thực tế `[1,'PASS']`, mong `[1,'PENDING-JUDGMENT']`.
+- [ ] **Step 2:** sửa `thuLai`, bỏ `coCayDoi`. Chạy trọn tệp ca XG: 20/20 xanh.
+- [ ] **Step 3:** phá thử trên bản sao tạm, mỗi nhát một bản: trả lại điều kiện cũ → XG-14 hàng (a)(b)(f) đỏ; bỏ vế cùng lượt → XG-14
+  hàng (d) đỏ. Nhát nào không đỏ thì dừng, sửa ca trước.
+- [ ] **Step 4:** sửa `SKILL.md`, `CHANGELOG.md`; chạy các ca đọc chữ của `SKILL.md`. **Step 5: Commit.**
+
+### Task 14: Kiểm rộng, đẩy, chấm lượt 5 (AC-9 · E9, E15)
+
+- [ ] **Step 1:** `rang/hai-ho-so.sh` thoát 0 (ca của hai hồ sơ đã ký cùng vùng), cùng các ca `carry-plan`, `s4-args`, bộ chấm.
+- [ ] **Step 2:** gộp `origin/main` nếu nó đã đi tiếp; vẽ lại bản đồ; đẩy nhánh, để CI chạy trọn bộ test.
+- [ ] **Step 3:** chấm lượt 5 bằng bản kit của nhánh, không đụng bản 3.10.0 đã cài. Kết quả của lượt này quyết: xanh hay chờ người phán
+  → thẻ Cổng Bằng chứng; đỏ vì vật → sửa một lần rồi chấm lượt 6; lượt 6 vẫn đỏ → dừng, trình chủ kho, không chấm lượt 7.
+- [ ] **Step 4:** thẻ Cổng Bằng chứng nêu bốn ca của giới hạn 5, gồm ca lỗi nặng rơi khi lượt kế chỉ đổi thước (hạt giống mục 6).
