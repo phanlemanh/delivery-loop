@@ -6,11 +6,9 @@ owner: phanlemanh@gmail.com
 risk_tier: T2      # chỉ tests/** và khoá executor trong _acceptance/config.yaml — không tệp nào khớp t3_paths
 surfaces: [ci]
 design_doc: _acceptance/don-thu-muc-tam-cua-bo-test/design.md
-status: implemented
-approved_by:
-approved_at:
-veto_state: mo
-veto_opened_at: 2026-12-22T10:01:23Z
+status: approved
+approved_by: Phan Le Manh
+approved_at: 2026-12-22T10:17:06Z
 ---
 
 # Acceptance Contract: don-thu-muc-tam-cua-bo-test
