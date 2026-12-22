@@ -239,3 +239,39 @@ Dự báo năm dòng số không đổi so với mục trên, trừ dòng 2: th�
 vòng này vượt trần T3 = 4 — ghi vào hồ sơ mốc như lượt ngoài mục tiêu do chủ kho chọn. Lượt chấm 4 vượt trần ba lượt.
 Điều kiện tin cậy: đường phán quyết đổi thành phần ở AC-13 (thêm một nguồn mang sang), kèm răng đỏ (bản trước vòng ra
 `PASS`) và im (lần chấm không nhãn: lượt kế không mang).
+
+## Thu về 22/12 — phần `main` 3.11.0 chưa có, kèm một lỗ mới
+
+Mốc 3.11.0 (PR 165) sửa cùng vùng mang sang. Chủ kho chọn thu PR 160 về phần còn riêng. Đo lại trên `cf27e6075`:
+
+| Tình huống | 3.11.0 cho ra | Giữ ở vòng này? |
+|---|---|---|
+| Lần chấm có nhãn cây đổi, eval và bộ test | lùi về lần sạch trước đó | Rút |
+| Lệnh `config:` viết một dòng đổi | chạy lại | Rút |
+| Eval đạt 4/5, chấm lại cùng lượt | vẫn mang | Giữ — AC-3 |
+| Tệp chưa commit · tên có dấu · đổi tên khai `git add -N` | vẫn mang | Giữ — AC-4 |
+| Lệnh dạng khối · dòng «cmd:» trong thân khối chữ | vẫn mang | Giữ — AC-10 |
+| Mục trong hợp đồng sau lần bị chặn hay lần có nhãn cây đổi | mất, ra `PASS` | Giữ — AC-6, 11, 12, 13 |
+| Mục vừa/thấp, `REJECT`, chỉ sửa thước, chấm lại cùng lượt | mất, ra `PASS` | Thêm — AC-14 |
+
+**Vì sao có lỗ mới.** Trước 3.11.0, `REJECT` luôn sang lượt kế, nên hai lối chấm lại cùng lượt chỉ là «bị chặn» và «cây đổi».
+3.11.0 thêm lối thứ ba, còn điều kiện mang mục của nhánh này liệt đúng hai lối cũ.
+
+**Cách sửa:** điều kiện mang mục trong hợp đồng ở `carry-plan.mjs` thành «lần chấm gần nhất có bảng điều kiện (`lanMuc`) cùng lượt với lần
+đang chuẩn bị», không liệt từng lối. Nguồn của MỤC tách khỏi nguồn của EVAL: khi lần gần nhất có nhãn cây đổi, eval lùi về lần
+sạch trước đó (AC-2 đã ký của hồ sơ `luot-cham-chi-sinh-khi-vat-doi`), còn mục vẫn lấy từ chính lần có nhãn. Ca XG-13 ở lượt 2 đo
+đúng chỗ giao ấy. Bất biến: chấm lại cùng lượt nghĩa là vật không đổi, nên lỗi của vật chưa thể hết.
+
+Lối đã cân:
+- **Thêm riêng lối thứ ba vào danh sách** — bác: lối thứ tư xuất hiện thì hở lại đúng lớp này.
+- **Có mục vừa/thấp thì không cho chấm lại cùng lượt** — bác: trái AC-6 đã ký của hồ sơ `luot-cham-chi-sinh-khi-vat-doi`.
+- **Mang mục sang cả lượt kế** — bác: trái vế «lượt sửa sau `REJECT` không mang» đã duyệt ở AC-6, AC-11, AC-13.
+
+**Cân trên mọi kho.** Kho không có mục trong hợp đồng ở lần `REJECT`: không đổi gì (AC-9, chiều im của AC-14). Kho có mục: mất một
+`PASS` tự động, được một câu hỏi ở Cổng Bằng chứng về đúng mục ấy. Kho tắt `cung_luot_khi_vat_khong_doi`: không đổi gì.
+
+**Dự báo năm dòng số:** 1 (làm-xong → gộp) = · 2 (lượt gọi người) ↑ nhẹ ở lượt có mục vừa/thấp, vì trước đó lượt ấy ra xanh
+giả · 3 (lượt bị hạ tầng đốt) = · 4 (token) = · 5 (phút máy) = , thêm một eval chạy lại ở ca 4/5. Riêng vòng này vượt trần T3
+bốn lượt gọi người, và lượt chấm 5 vượt trần ba lượt.
+
+**Điều kiện tin cậy:** đường phán quyết đổi thành phần ở AC-6, 11, 12, 13, 14; mỗi chỗ có răng đỏ (v3.11.0 ra `PASS`) và răng im.

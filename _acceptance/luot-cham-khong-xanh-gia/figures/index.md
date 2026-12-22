@@ -2,7 +2,8 @@
 
 > **Hết hiệu lực từ 21/12/2026.** Hai hình và bảng dưới vẽ bản hợp đồng ĐẦU TIÊN, trước khi rút AC-1, 2, 5, 7, 8 và thêm AC-10,
 > AC-11. Hình 1 nói sai với bản hiện hành ở nhánh «cây đổi» (nay eval chạy lại, AC-3) và thiếu mục nặng (AC-11); hình 2
-> thuộc phần PR 164 đã làm. Bản hiện hành: `contract.md`. Giữ lại làm sử liệu, không dùng để quyết.
+> thuộc phần PR 164 đã làm. Bản hiện hành: `contract.md`. Từ 22/12 nhánh «cây đổi» theo 3.11.0: eval lùi về lần sạch trước
+> đó, mục lấy từ chính lần có nhãn (AC-13). Giữ lại làm sử liệu, không dùng để quyết.
 
 | Điểm | Đếm | Hình |
 |------|-----|------|

@@ -44,13 +44,19 @@ và issue 138 mục 5). Các ý dưới gặp trong lúc làm, nằm ngoài sáu
 - **Vì sao để lại:** sai về phía chấm thêm, không báo xanh sai. SKILL dặn lần thử lại không sửa mục trong hợp đồng.
 - **Ngưỡng mở:** ≥ 1 lượt chấm bị đốt vì một mục đã sửa trước lần thử lại.
 
-## 6. Bị chặn hai lần liền rồi sang lượt kế thì mục trong hợp đồng rơi
+## 6. Sang lượt kế mà vật không đổi thì mục trong hợp đồng rơi
+
+- **Đo lại 22/12/2026 trên bản đã gộp 3.11.0:** hai chuỗi còn ra `PASS` ở lượt 2 khi làn tìm lỗi im — «bị chặn, bị chặn, lượt kế» và
+  «`REJECT`, chấm lại vẫn `REJECT`, lượt kế». Đã khai thành giới hạn 5 của hợp đồng.
 
 - **Thấy gì:** lần thử lại vẫn bị chặn thì `s4-args` in «trình thẻ, không chấm tiếp» nhưng vẫn sinh tham số cho lượt kế, và
   lượt kế không mang mục trong hợp đồng. Có từ trước vòng.
 - **Ngưỡng mở:** ≥ 1 hồ sơ chấm tiếp sau hai lần bị chặn liền và ra PASS khi lần bị chặn có mục trong hợp đồng.
 
 ## 7. Cây sửa dở lúc chấm rồi bỏ
+
+- **Khai thành giới hạn 4 của hợp đồng 22/12/2026**, gồm cả cấu hình sửa dở. Lối sửa: sổ chạy ghi cây lúc chấm có sạch không, lần
+  chấm lại không mang eval của lần chấm trên cây dở.
 
 - **Thấy gì:** tệp sửa dở lúc chấm, eval xanh trên bản dở, rồi người bỏ bản dở và thử lại: eval được mang dù nội dung ở commit
   chưa từng được chấm. Phép kiểm chỉ nhìn cây hôm nay; dòng sổ không ghi cây lúc chấm có sạch không. Có từ trước vòng.
@@ -77,3 +83,15 @@ và issue 138 mục 5). Các ý dưới gặp trong lúc làm, nằm ngoài sáu
   `thuLai` nói mục «vẫn mang»: câu ấy chỉ đúng khi lần chấm bị chặn.
 - **Cách sửa:** `thuLai` nhận cả lần nguồn cùng lượt có nhãn cây đổi. Ca: hàng mới của XG-6 «nhãn cây đổi».
 - **Ngưỡng mở:** ≥ 1 hồ sơ có dòng `cay-doi` ở lần `REJECT` hay `PENDING-JUDGMENT` rồi lần cùng lượt sau đó ra `PASS`; hoặc sửa cùng mục 8.
+
+## 10. Eval khai `carry_inputs` lấy kết quả của lần chấm có cây đổi
+
+- **Thấy gì:** đường mang theo băm đầu vào không bỏ lần chấm có nhãn cây đổi như đường mang theo `paths` của 3.11.0. Khai thành giới
+  hạn 3 của hợp đồng; hồ sơ `luot-cham-chi-sinh-khi-vat-doi` cũng để ngoài phạm vi.
+- **Ngưỡng mở:** ≥ 1 kho khai `carry_inputs` (22/12/2026: 0/5 kho).
+
+## 11. Thẻ Cổng Phạm vi trình lại còn in dòng sổ thi công đã bị thay
+
+- **Thấy gì:** hồ sơ quay lại Cổng Phạm vi sau khi đã thi công thì khối «Quyết định & trade-off» in cả dòng `S3`, `S4` đã có dòng mới
+  mang `supersedes` trỏ tới; chỉ dòng `S1` bị thay là được ẩn. Người duyệt đọc hai câu ngược nhau.
+- **Ngưỡng mở:** ≥ 2 hồ sơ trình lại Cổng Phạm vi mà thẻ in dòng đã bị thay.

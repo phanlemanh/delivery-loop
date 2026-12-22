@@ -6,11 +6,6 @@ Gốc: `_acceptance/va-loi-luot-cham-issue-156/` — các mục Ngoài-1, Ngoài
 chấm 2, mức nặng, cả ba trỏ `plugins/feature-loop/scripts/carry-plan.mjs`). Máy đề xuất «mở hợp đồng mới»; chủ kho chọn
 đúng lối ấy ở Cổng Bằng chứng ngày 21/12/2026.
 
-**ĐÃ LÀM phần «cây đổi» 21/12/2026** ở hồ sơ `_acceptance/luot-cham-khong-xanh-gia/` (AC-3): chủ kho gọi tên ở Cổng Phạm vi của
-hồ sơ ấy. Eval, eval khai `carry_inputs` và khoá bộ test của lần chấm có nhãn cây đổi đều chạy lại, lý do có tên. Khác hình dạng
-ở mục 3 một điểm: bộ chọn không lùi về lần chấm sạch trước đó, mà không mang gì. **Còn mở:** nhãn «lech» (thước bị sửa trong
-lượt) — ngưỡng ở mục 4 giữ cho phần này.
-
 Đây là SỔ, không phải ô (luật «Ô chỉ mở khi có NEO NGOÀI»): mở lại khi đạt ngưỡng ở mục 4, hoặc khi chủ kho gọi tên.
 
 ## 1. Người dùng gặp gì
