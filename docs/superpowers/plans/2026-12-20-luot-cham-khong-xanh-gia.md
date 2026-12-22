@@ -230,11 +230,11 @@ AC-14. Hai task dưới làm tuần tự (`independent: false`), chờ duyệt �
 - `thuLai` = `lanMuc` có và `lanMuc.round === round`; không xét phán quyết hay nhãn của lần ấy. Vế mức nặng, vế «đã qua bác bỏ»,
   `--no-carry` và luật «sang lượt kế không mang» giữ nguyên.
 
-- [ ] **Step 1:** chạy `rang/chay.sh XG-14` trên cây chưa sửa: ca hai đỏ, thực tế `[1,'PASS']`, mong `[1,'PENDING-JUDGMENT']`.
-- [ ] **Step 2:** sửa `thuLai`, bỏ `coCayDoi`. Chạy trọn tệp ca XG: 20/20 xanh.
-- [ ] **Step 3:** phá thử trên bản sao tạm, mỗi nhát một bản: trả lại điều kiện cũ → XG-14 hàng (a)(b)(f) đỏ; bỏ vế cùng lượt → XG-14
+- [x] **Step 1:** chạy `rang/chay.sh XG-14` trên cây chưa sửa: ca hai đỏ, thực tế `[1,'PASS']`, mong `[1,'PENDING-JUDGMENT']`.
+- [x] **Step 2:** sửa `thuLai`, bỏ `coCayDoi`. Chạy trọn tệp ca XG: 20/20 xanh.
+- [x] **Step 3:** phá thử trên bản sao tạm, mỗi nhát một bản: trả lại điều kiện cũ → XG-14 hàng (a)(b)(f) đỏ; bỏ vế cùng lượt → XG-14
   hàng (d) đỏ. Nhát nào không đỏ thì dừng, sửa ca trước.
-- [ ] **Step 4:** sửa `SKILL.md`, `CHANGELOG.md`; chạy các ca đọc chữ của `SKILL.md`. **Step 5: Commit.**
+- [x] **Step 4:** sửa `SKILL.md`, `CHANGELOG.md`; chạy các ca đọc chữ của `SKILL.md`. **Step 5: Commit.**
 
 ### Task 14: Kiểm rộng, đẩy, chấm lượt 5 (AC-9 · E9, E15)
 

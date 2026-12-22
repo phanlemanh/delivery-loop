@@ -23,6 +23,9 @@ Phần 3.11.0 còn hở ở lần mang sang. Mỗi eval không được mang có
 - **Chấm lại cùng lượt vì cây đổi cũng giữ lỗi trong hợp đồng.** Lần chấm ra `REJECT` hay `PENDING-JUDGMENT` mà mang nhãn
   «cây đổi trong lượt chấm» thì lần chấm lại cùng lượt mang mục của nó. *Được:* lần chấm lại không còn ra `PASS` vì làn tìm
   lỗi không thấy lại mục. *Mất:* không.
+- **Chấm lại cùng lượt vì chỉ thước đổi cũng giữ lỗi trong hợp đồng.** `REJECT` có mục vừa/thấp, bước sửa chỉ chạm phép đo:
+  lần chấm lại cùng lượt mang mục ấy và ra `PENDING-JUDGMENT`. *Được:* lỗi của sản phẩm chưa ai sửa không biến mất khỏi lần
+  chấm lại. *Mất:* lượt ấy cần người phán mục, thay vì tự ra `PASS`.
 - **Danh sách «Trong hợp đồng» không giấu lỗi mới khi bước phân loại trả thiếu.** Khối ấy của bản findings liệt mục mang sang
   cùng mục mới đã gắn hợp đồng và đã qua bác bỏ, mỗi mục một lần; phán quyết giữ luật cũ. *Được:* người ký thấy mọi lỗi đã
   tìm ra. *Mất:* không.

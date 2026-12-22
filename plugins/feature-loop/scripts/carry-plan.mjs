@@ -331,9 +331,6 @@ export function nguonLanCham(lines, round, nhan = readers().nhan) {
 // CÙNG lượt (nguồn cùng lượt với lần đang lập kế hoạch); lượt sau giữ luật cũ (hồ sơ luot-cham-khong-xanh-gia, AC-3).
 const khongTron = l => typeof l.runs === 'number' && typeof l.passes === 'number' && l.passes < l.runs;
 const lyDoKhongTron = (l, luotNay) => `${l.round === luotNay ? 'lần chấm trước' : `lượt gốc r${l.round}`} đạt ${l.passes}/${l.runs} lần, không phải xanh`;
-// Lần chấm mang nhãn «cây đổi trong lượt chấm»: chỉ để biết lần này có phải chấm lại cùng lượt của nó không (mục trong hợp
-// đồng, dưới). Nguồn của EVAL và BỘ TEST bỏ lần ấy bằng nguonLanCham ở trên.
-const coCayDoi = (lines, lan) => Boolean(lan.ts) && lines.some(l => l && l.kind === 'cay-doi' && l.round === lan.round && l.luot_ts === lan.ts);
 const thuocLanCham = nguon => l => (nguon.khong ? false : nguon.ts ? l.ts === nguon.ts && l.round === nguon.round : l.round === nguon.round);
 
 // Hồ sơ luot-cham-chi-sinh-khi-vat-doi (M3 · AC-4, AC-5) thêm ba đầu vào, mỗi cái vắng thì luật như trước vòng:
@@ -385,15 +382,13 @@ export function plan({ runLogText, evalsText, contractText, deltaFiles, round, a
   const lanMuc = lanCham.length ? lanCham[lanCham.length - 1] : null;
   const nguonTs = lanMuc ? lanMuc.ts : null;
   const thuocNguon = l => (nguonTs ? l.ts === nguonTs : l.round === prevRound);
-  // Thử lại CÙNG lượt sau lần bị chặn vì hạ tầng (hồ sơ luot-cham-khong-xanh-gia AC-6, AC-11): mục TRONG hợp đồng đã qua bác
-  // bỏ của lần ấy cũng mang sang — không ai sửa nó giữa hai lần, và làn tìm lỗi không tất định nên lần thử lại có thể không
-  // thấy lại. Mức nặng cũng mang: lần bị chặn mà bước phân loại trả thiếu thì không ra REJECT, lần thử lại là chỗ nó kéo
-  // REJECT. Mục chưa qua bác bỏ không bao giờ kéo cổng. Lượt sửa sau REJECT (nguồn ở lượt trước) giữ luật cũ ở trên.
-  // Nhãn cây đổi làm kết quả eval hết tin được, không làm lỗi đã tìm ra biến mất: mục của lần ấy vẫn mang — cả khi lần ấy
-  // không bị chặn mà ra REJECT hay PENDING-JUDGMENT: s4-args chấm lại CÙNG lượt (khối THU-LAI-CUNG-ROUND), không ai sửa
-  // mục giữa hai lần (AC-13).
-  const thuLai = Boolean(lanMuc) && lanMuc.round === round
-    && (String(lanMuc.verdict).toUpperCase() === 'BLOCKED' || coCayDoi(lines, lanMuc));
+  // Chấm lại CÙNG lượt (hồ sơ luot-cham-khong-xanh-gia AC-6, 11, 13, 14): mục TRONG hợp đồng đã qua bác bỏ của lần chấm trước
+  // cũng mang sang. Cùng lượt nghĩa là vật chưa đổi, nên lỗi của vật chưa thể hết; làn tìm lỗi không tất định nên lần này có thể
+  // không thấy lại. Điều kiện xét đúng một điều — lần có bảng điều kiện gần nhất cùng lượt với lần này — không liệt từng lối của
+  // s4-args (bị chặn · cây đổi · REJECT mà chỉ thước đổi): lối thứ tư xuất hiện thì luật vẫn đúng. Mức nặng cũng mang: lần bị
+  // chặn mà bước phân loại trả thiếu thì không ra REJECT, lần chấm lại là chỗ nó kéo REJECT. Mục chưa qua bác bỏ không bao giờ
+  // kéo cổng. Sang lượt kế (nguồn ở lượt trước) giữ luật cũ ở trên.
+  const thuLai = Boolean(lanMuc) && lanMuc.round === round;
   const trongMang = l => thuLai && l.inContract === true && ['high', 'medium', 'low'].includes(l.severity) && l.unverified !== true;
   const carriedFindings = lines
     .filter(l => l.kind === 'finding' && thuocNguon(l) && (l.inContract === false || trongMang(l))
