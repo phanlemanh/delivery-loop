@@ -107,7 +107,11 @@ function baoCaoDongHop(a, rid) {
   };
 }
 // Một lần chấm: s4-args thật → lượt chấm thật → ghi sổ + báo cáo → commit (như vòng chính).
+// Lần chấm nhận bằng `ts` chính xác tới giây; lượt thật dài nhiều phút nên không trùng. Ca chạy nhanh hơn một giây thì đợi sang
+// giây kế — hai lần chấm cùng `ts` là hình dạng không có thật.
+const giay = () => new Date().toISOString().slice(0, 19) + 'Z';
 async function lan(goi, d, co = [], hong = {}, o = {}, { khongCommit = false } = {}) {
+  while (dongSo(d).some(x => x.kind === 'round-tally' && x.ts === giay())) await new Promise(r => setTimeout(r, 50));
   const s = s4Args(goi, d, co);
   assert.equal(s.code, 0, `s4-args (${goi}) thoát ${s.code}: ${s.stderr.split('\n').filter(Boolean).slice(-2).join(' | ')}`);
   const rid = new Map();
@@ -236,6 +240,29 @@ test('XG-4 tệp chưa commit và tệp tên có dấu tính là tệp đổi', 
   console.log(`${hang}/5 hàng`);
 });
 
+test('XG-4 tệp tên có dấu đã commit, mốc máy tự tính: chấm lại cùng lượt và lượt kế', async () => {
+  const HANG = [
+    ['cùng lượt', { 2: 'chet' }, () => {}, 1, 'E1'],
+    ['lượt kế', { 1: 'do' }, d => W(d, 'src/a.js', '// a v2\n'), 2, 'E2'],
+  ];
+  let hang = 0;
+  for (const [nhan, hong, suaVat, luot, giu] of HANG) {
+    // Đối chứng dương cùng kho: tệp có dấu NGOÀI paths đổi → E3 vẫn mang
+    for (const [tep, mang] of [['src/ngoài.js', [giu, 'E3']], [TEN_DAU, [giu]]]) {
+      const d = kho({ truocCommit: doiPathsE3 });
+      await lan('moi', d, [], hong);
+      suaVat(d); W(d, tep, '// v2\n'); commitAll(d, 'sua tep co dau');
+      const s = s4Args('moi', d);
+      assert.equal(s.args.round, luot, `${nhan} — ${s.stderr}`);
+      assert.deepEqual(idsMang(s.args), mang, `${nhan} ${tep} — ${s.stderr}`);
+      if (tep === TEN_DAU) assert.ok(s.stderr.includes(`s4-args: E3 không mang sang — tệp ${TEN_DAU} đổi sau sha gốc`), `${nhan} lý do — ${s.stderr}`);
+      assert.deepEqual(idsMang(s4Args('goc', d).args), [giu, 'E3'], `${nhan} ${tep}: bản trước vòng mang E3`);
+    }
+    hang += 1;
+  }
+  assert.equal(hang, 2);
+  console.log(`${hang}/2 hàng`);
+});
 test('XG-4 lượt thường theo cùng luật', async () => {
   const d = kho({ truocCommit: doiPathsE3 });
   const l1 = await lan('moi', d, [], { 1: 'do' });
@@ -582,6 +609,33 @@ test('XG-13 lần chấm không bị chặn mà có nhãn cây đổi: chấm l�
   console.log(`${hang}/2 hàng`);
 });
 
+test('XG-13 ở lượt 2 sau lượt 1 sạch: eval lùi về lượt 1, mục lấy từ chính lần có nhãn cây đổi', async () => {
+  const CU = { file: 'src/b.js', line: 1, title: 'muc cua luot mot', severity: 'high', detail: 'd', source: 'bugs' };
+  let hang = 0;
+  for (const [sev, v] of [['high', 'REJECT'], ['medium', 'PENDING-JUDGMENT']]) {
+    const f = MUC(sev);
+    const chay = async goi => {
+      const d = kho();
+      const l1 = await lan(goi, d, [], {}, timLoi(CU));
+      assert.equal(l1.res.verdict, 'REJECT');
+      W(d, 'src/b.js', '// b v2\n'); commitAll(d, 'sua b');
+      const l2 = await lan(goi, d, [], {}, timLoi(f));
+      assert.deepEqual([l2.args.round, l2.res.verdict], [2, v], `(${sev}) lần có nhãn`);
+      ghiCayDoi(d, l2);
+      return lan(goi, d);
+    };
+    const l3 = await chay('moi');
+    assert.deepEqual([l3.args.round, l3.res.verdict], [2, v], `(${sev}) phán quyết như lần trước`);
+    assert.deepEqual(l3.args.carriedEvals.map(x => [x.id, x.fromRound]), [['E1', 1], ['E3', 1]], `(${sev}) eval lùi về lượt 1 sạch`);
+    assert.deepEqual(l3.args.carriedFindings.filter(x => x.inContract === true).map(x => [x.title, x.fromRound]), [[f.title, 2]], `(${sev}) chỉ mục của lượt 2, không mục lượt 1 đã sửa`);
+    const g3 = await chay('goc');
+    assert.deepEqual([g3.args.round, g3.res.verdict], [2, 'PASS'], `(${sev}) bản trước vòng: mục rơi, ra PASS`);
+    hang += 1;
+  }
+  assert.equal(hang, 2);
+  console.log(`${hang}/2 hàng`);
+});
+
 // ═════ Chấm lại cùng lượt vì vật không đổi (AC-14) ═════════════════════════════════════════════════════════════
 // 3.11.0 chấm lại CÙNG lượt khi lần REJECT không có mục trong hợp đồng mức nặng và chỉ thước đổi. Lỗ: mục mức vừa/thấp của
 // lần ấy không được mang, nên làn tìm lỗi không thấy lại thì lần chấm lại ra PASS và mục biến mất.
@@ -641,8 +695,20 @@ test('XG-14 mục vừa/thấp trong hợp đồng không rơi khi chấm lại 
   const n = s4Args('moi', dn);
   assert.deepEqual([n.args.round, trongMang(n.args)], [1, []], `(e) — ${n.stderr}`);
   hang += 1;
-  assert.equal(hang, 5);
-  console.log(`${hang}/5 hàng`);
+  // (f) lần chấm lại lại bị chặn vì hạ tầng rồi thử lại, vẫn cùng lượt: mục đi hết chuỗi; bản trước vòng ra PASS
+  const chuoi = async goi => {
+    const d = await dau(goi, MUC(), suaThuoc);
+    const l2 = await lan(goi, d, [], { 1: 'chet' });
+    assert.deepEqual([l2.args.round, l2.res.verdict], [1, 'BLOCKED'], `(f) ${goi} lần hai bị chặn`);
+    return lan(goi, d);
+  };
+  const g3 = await chuoi('goc');
+  assert.deepEqual([g3.args.round, g3.res.verdict], [1, 'PASS'], '(f) bản trước vòng');
+  const m3 = await chuoi('moi');
+  assert.deepEqual([m3.args.round, m3.res.verdict, dongCua(khoiTrong(m3.res.findings), MUC().title).length], [1, 'PENDING-JUDGMENT', 1], '(f) mục đi hết chuỗi');
+  hang += 1;
+  assert.equal(hang, 6);
+  console.log(`${hang}/6 hàng`);
 });
 
 // ═════ Lệnh của eval viết dạng khối khi cấu hình đổi (AC-10) ══════════════════════════════════════════════════
