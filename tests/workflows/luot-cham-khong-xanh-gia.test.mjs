@@ -582,6 +582,69 @@ test('XG-13 lần chấm không bị chặn mà có nhãn cây đổi: chấm l�
   console.log(`${hang}/2 hàng`);
 });
 
+// ═════ Chấm lại cùng lượt vì vật không đổi (AC-14) ═════════════════════════════════════════════════════════════
+// 3.11.0 chấm lại CÙNG lượt khi lần REJECT không có mục trong hợp đồng mức nặng và chỉ thước đổi. Lỗ: mục mức vừa/thấp của
+// lần ấy không được mang, nên làn tìm lỗi không thấy lại thì lần chấm lại ra PASS và mục biến mất.
+test('XG-14 chiều im: chấm lại cùng lượt mà không có mục nào thì vẫn mang màu xanh như bản trước vòng', async () => {
+  const d = kho();
+  const l1 = await lan('moi', d, [], { 1: 'do' });
+  assert.equal(l1.res.verdict, 'REJECT');
+  suaThuoc(d);
+  const { m, g } = await soHaiBan(d, [], 'không mục');
+  assert.ok(m.stderr.includes(CUNG_LUOT), m.stderr);
+  assert.deepEqual([m.args.round, idsMang(m.args), (m.args.carriedFindings || []).length], [1, ['E2', 'E3'], 0], m.stderr);
+  const cm = await cham('moi', null, m.args), cg = await cham('goc', null, g.args);
+  assert.deepEqual([cm.res.verdict, cg.res.verdict], ['PASS', 'PASS'], 'không mục: lần chấm lại vẫn ra PASS ở hai bản');
+  assert.deepEqual([lenhEvalGoi(cm.calls), lenhEvalGoi(cg.calls)], [['echo 1'], ['echo 1']], 'không mục: chỉ chạy lại eval đỏ');
+});
+
+test('XG-14 mục vừa/thấp trong hợp đồng không rơi khi chấm lại cùng lượt vì vật không đổi', async () => {
+  let hang = 0;
+  // Lần đầu: E1 đỏ + mục `f` trong hợp đồng → REJECT; rồi `sua` cây.
+  const dau = async (goi, f, sua, o = {}) => {
+    const d = kho();
+    const l1 = await lan(goi, d, [], { 1: 'do' }, { ...timLoi(f), ...o });
+    assert.equal(l1.res.verdict, 'REJECT', 'lần đầu');
+    sua(d);
+    return d;
+  };
+  const trongMang = a => (a.carriedFindings || []).filter(x => x.inContract === true).map(x => x.title);
+  // Chiều đỏ trước: bản trước vòng chấm lại cùng lượt, mục mất, ra PASS
+  for (const sev of ['medium', 'low']) {
+    const f = MUC(sev);
+    const g2 = await lan('goc', await dau('goc', f, suaThuoc));
+    assert.ok(g2.stderr.includes(CUNG_LUOT), `bản trước vòng (${sev}): đường cùng lượt — ${g2.stderr}`);
+    assert.deepEqual([g2.args.round, g2.res.verdict, khoiTrong(g2.res.findings).includes(f.title), dongFinding(g2.res).length], [1, 'PASS', false, 0], `bản trước vòng (${sev}): mục mất, ra PASS`);
+  }
+  // (a) mức vừa · (b) mức thấp · (c) làn tìm lỗi thấy lại đúng mục ấy
+  for (const [nhan, sev, o] of [['(a)', 'medium', {}], ['(b)', 'low', {}], ['(c)', 'medium', timLoi(MUC())]]) {
+    const f = MUC(sev);
+    const l2 = await lan('moi', await dau('moi', f, suaThuoc), [], {}, o);
+    assert.ok(l2.stderr.includes(CUNG_LUOT), `${nhan} đường cùng lượt — ${l2.stderr}`);
+    assert.deepEqual([l2.args.round, l2.res.verdict], [1, 'PENDING-JUDGMENT'], `${nhan} chấm lại cùng lượt: chờ người quyết, không PASS`);
+    const k = dongCua(khoiTrong(l2.res.findings), f.title);
+    assert.equal(k.length, 1, `${nhan} mục đúng một lần dưới «Trong hợp đồng» — ${l2.res.findings}`);
+    assert.ok(k[0].includes(` · ${sev} · AC: AC-1`), `${nhan} mức và AC — ${k[0]}`);
+    assert.deepEqual(Array.from(dongFinding(l2.res).filter(x => x.title === f.title), x => [x.inContract, x.severity, x.carried_from_round]), [[true, sev, 1]], `${nhan} dòng sổ của mục`);
+    assert.equal(goiPhanLoai(l2.calls).filter(c => String(c.prompt).includes(f.title)).length, 0, `${nhan} không phân loại hay bác bỏ lại mục`);
+    assert.deepEqual([idsMang(l2.args), lenhEvalGoi(l2.calls)], [['E2', 'E3'], ['echo 1']], `${nhan} eval xanh vẫn mang, chỉ chạy lại eval đỏ`);
+    hang += 1;
+  }
+  // (d) chiều im: vật đổi → lượt kế, không mang mục trong hợp đồng, tham số bằng bản trước vòng
+  const dv = await dau('moi', MUC(), x => { W(x, 'src/a.js', '// a v2\n'); commitAll(x, 'sua vat'); });
+  const v = await soHaiBan(dv, [], '(d)');
+  assert.deepEqual([v.m.args.round, trongMang(v.m.args), idsMang(v.m.args)], [2, [], ['E2', 'E3']], `(d) — ${v.m.stderr}`);
+  hang += 1;
+  // (e) chiều im: mục chưa qua bác bỏ (tác tử bác bỏ chết) → không mang
+  const dn = await dau('moi', MUC(), suaThuoc, { refute: () => null });
+  assert.equal(dongSo(dn).filter(x => x.kind === 'finding' && x.inContract === true && x.unverified === true).length, 1, '(e) mục có trong sổ, chưa qua bác bỏ');
+  const n = s4Args('moi', dn);
+  assert.deepEqual([n.args.round, trongMang(n.args)], [1, []], `(e) — ${n.stderr}`);
+  hang += 1;
+  assert.equal(hang, 5);
+  console.log(`${hang}/5 hàng`);
+});
+
 // ═════ Lệnh của eval viết dạng khối khi cấu hình đổi (AC-10) ══════════════════════════════════════════════════
 const doiCauHinh = (d, cu, moi) => { const f = path.join(d, '_acceptance/config.yaml'); const t = readFileSync(f, 'utf8'); assert.equal(t.split(cu).length, 2, `mốc «${cu}» phải có đúng một chỗ trong cấu hình`); writeFileSync(f, t.replace(cu, moi)); commitAll(d, 'doi cau hinh'); };
 const LY_DO_LENH = 's4-args: E3 không mang sang — lệnh đã đổi (executors.test.k3)';
