@@ -99,3 +99,11 @@ và issue 138 mục 5). Các ý dưới gặp trong lúc làm, nằm ngoài sáu
 - **Thấy gì:** hồ sơ quay lại Cổng Phạm vi sau khi đã thi công thì khối «Quyết định & trade-off» in cả dòng `S3`, `S4` đã có dòng mới
   mang `supersedes` trỏ tới; chỉ dòng `S1` bị thay là được ẩn. Người duyệt đọc hai câu ngược nhau.
 - **Ngưỡng mở:** ≥ 2 hồ sơ trình lại Cổng Phạm vi mà thẻ in dòng đã bị thay.
+
+## 12. CI hạ phán quyết thì luật chấm lại cùng lượt không thấy
+
+- **Thấy gì:** lượt 5 của chính hồ sơ này ra `PENDING-JUDGMENT`, rồi `doc-ci --write` hạ báo cáo xuống `REJECT` vì một ô CI đỏ. Bước sửa
+  không chạm sản phẩm, nhưng `s4-args` vẫn tính lượt 6: `xetCungLuot` đọc `verdict` của dòng `round-tally`, mà `doc-ci` không ghi lại
+  dòng ấy. Hai hệ quả: một ô CI đỏ vì trạng thái hồ sơ vẫn đốt một lượt, và hai mục trong hợp đồng của lượt 5 không được mang sang.
+- **Cách sửa:** `cung-luot.mjs` đọc thêm dòng CI của lượt (`run_id` bắt đầu `ci-`, `exit_code` khác 0) làm nguồn của `REJECT`.
+- **Ngưỡng mở:** ≥ 2 lượt bị CI hạ phán quyết mà vật không đổi giữa hai lượt (22/12/2026: 1).
