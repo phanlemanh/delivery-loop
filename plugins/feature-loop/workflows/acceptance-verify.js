@@ -2340,7 +2340,7 @@ const rejectFindings = [...(triageFailed ? [] : triaged.filter(f => f.inContract
 const triageHighInContract = [...(triageFailed ? [] : triaged.filter(f => f.inContract && f.severity === 'high' && !f.unverified)), ...carriedTrong.filter(c => c.severity === 'high')]
 // Khối «Trong hợp đồng» người ký đọc ≠ tập kéo phán quyết (AC-12): bước phân loại trả thiếu thì mục tươi đã gắn hợp đồng
 // không kéo phán quyết, nhưng vẫn phải hiện — bỏ nó khỏi khối là giấu một lỗi đã tìm thấy khỏi mắt người. Mục tươi trùng
-// khoá một mục mang sang (thấy lại ở mức nặng hơn khi phân loại hỏng) nhường bản mang sang, để mỗi mục in đúng một lần.
+// khoá một mục mang sang (thấy lại ở mức nặng hơn khi phân loại hỏng) thay bản mang sang (mangSangCon), để mỗi mục in đúng một lần.
 const mucTrongHopDongIn = [...triaged.filter(f => f.inContract && !f.unverified), ...carriedTrong.filter(mangSangCon)]
 
 // Tín hiệu cụm-ngoài-vùng-phủ: findings dồn vào file không eval nào đo = hợp đồng
