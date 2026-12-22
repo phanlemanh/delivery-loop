@@ -206,3 +206,43 @@ wall: 4999s
 - **claude-sonnet-5-6**: 6 agent · 24 calls · out 34,784 · in 48 · cache_read 1,029,716 · cache_create 348,779
 - **claude-haiku-5-5**: 11 agent · 22 calls · out 7,008 · in 44 · cache_read 304,722 · cache_create 281,237
 
+### S4 round 6 — wf_7586063b-6ab (19 agent, 54,220 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| synthesize:report | claude-sonnet-5-6 | 7 | 11,124 | 14 | 524,663 | 65 |
+| review:measurement | claude-opus-5-6 | 11 | 10,319 | 22 | 769,173 | 742 |
+| review:bugs | claude-opus-5-6 | 7 | 8,605 | 14 | 476,444 | 199 |
+| review:conventions | claude-opus-5-6 | 6 | 7,116 | 12 | 330,729 | 247 |
+| refute:acceptance-verify.js | claude-sonnet-5-6 | 7 | 4,134 | 14 | 288,826 | 36 |
+| refute:acceptance-verify.js | claude-sonnet-5-6 | 5 | 3,633 | 10 | 201,826 | 29 |
+| triage | claude-sonnet-5-6 | 2 | 1,870 | 4 | 27,832 | 12 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 801 | 4 | 27,211 | 41 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 677 | 4 | 27,211 | 18 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 668 | 4 | 27,211 | 30 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 655 | 4 | 27,211 | 40 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 651 | 4 | 27,211 | 23 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 643 | 4 | 27,211 | 33 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 635 | 4 | 27,211 | 30 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 633 | 4 | 27,211 | 20 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 629 | 4 | 27,210 | 5 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 522 | 4 | 27,211 | 21 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 515 | 4 | 27,212 | 178 |
+| capture:provenance | claude-sonnet-5-6 | 2 | 390 | 4 | 25,783 | 5 |
+
+
+wall: 882s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| machine | 11 | 7,029 | 299,321 | 185 | 14:22:27 | 14:25:32 |
+| review | 3 | 26,040 | 1,576,346 | 744 | 14:22:46 | 14:35:10 |
+| triage | 1 | 1,870 | 27,832 | 12 | 14:35:10 | 14:35:23 |
+| refute | 2 | 7,767 | 490,652 | 37 | 14:35:23 | 14:36:00 |
+| capture | 1 | 390 | 25,783 | 5 | 14:36:00 | 14:36:05 |
+| synthesize | 1 | 11,124 | 524,663 | 65 | 14:36:05 | 14:37:09 |
+
+- **claude-sonnet-5-6**: 5 agent · 23 calls · out 21,151 · in 46 · cache_read 1,068,930 · cache_create 324,143
+- **claude-opus-5-6**: 3 agent · 24 calls · out 26,040 · in 48 · cache_read 1,576,346 · cache_create 471,275
+- **claude-haiku-5-5**: 11 agent · 22 calls · out 7,029 · in 44 · cache_read 299,321 · cache_create 275,858
+

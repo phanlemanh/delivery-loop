@@ -1,19 +1,20 @@
 ---
 schema_version: 2
 feature_slug: luot-cham-khong-xanh-gia
-verdict: REJECT
+verdict: PENDING-JUDGMENT
 failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 5ef668155838d1428df0f51afa5ff93560c031a9
+verified_commit: 149ead806dfbf20adaf4a07e331f9af67c4af332
 human_signoff:
-ci_run: 51070083682 5ef668155838d1428df0f51afa5ff93560c031a9
+ci_run: 51078900850 149ead806dfbf20adaf4a07e331f9af67c4af332
 ---
 
 # Evidence Report: luot-cham-khong-xanh-gia
 
 còn 2 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
+
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -31,143 +32,146 @@ còn 2 mục trong hợp đồng chưa định đoạt — người quyết ở 
 ## Evidence
 
 - eval: E3
-  run_id: minted-luot-cham-khong-xanh-gia-E3-r5
+  run_id: minted-luot-cham-khong-xanh-gia-E3-r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
   output: |
     XG-3: 3 ca xanh
 
 - eval: E4
-  run_id: minted-luot-cham-khong-xanh-gia-E4-r5
+  run_id: minted-luot-cham-khong-xanh-gia-E4-r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
   output: |
     XG-4: 4 ca xanh
 
 - eval: E6
-  run_id: minted-luot-cham-khong-xanh-gia-E6-r5
+  run_id: minted-luot-cham-khong-xanh-gia-E6-r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
   output: |
-    XG-6: 4 ca xanh
+    XG-6: 5 ca xanh
 
 - eval: E9
-  run_id: minted-luot-cham-khong-xanh-gia-E9-r5
+  run_id: minted-luot-cham-khong-xanh-gia-E9-r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
   output: |
     XG-9: 1 ca xanh
 
 - eval: E10
-  run_id: minted-luot-cham-khong-xanh-gia-E10-r5
+  run_id: minted-luot-cham-khong-xanh-gia-E10-r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
   output: |
     XG-10: 2 ca xanh
 
 - eval: E11
-  run_id: minted-luot-cham-khong-xanh-gia-E11-r5
+  run_id: minted-luot-cham-khong-xanh-gia-E11-r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
   output: |
     XG-11: 1 ca xanh
 
 - eval: E12
-  run_id: minted-luot-cham-khong-xanh-gia-E12-r5
+  run_id: minted-luot-cham-khong-xanh-gia-E12-r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
   output: |
     XG-12: 1 ca xanh
 
 - eval: E13
-  run_id: minted-luot-cham-khong-xanh-gia-E13-r5
+  run_id: minted-luot-cham-khong-xanh-gia-E13-r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
   output: |
     XG-13: 2 ca xanh
 
 - eval: E15
-  run_id: minted-luot-cham-khong-xanh-gia-E15-r5
+  run_id: minted-luot-cham-khong-xanh-gia-E15-r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-cham-khong-xanh-gia/rang/hai-ho-so.sh
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
   output: |
     va-loi-luot-cham-issue-156: 52 ca xanh, 0 ca đỏ, 0 ca bỏ qua
 
 - eval: E14
-  run_id: minted-luot-cham-khong-xanh-gia-E14-r5
+  run_id: minted-luot-cham-khong-xanh-gia-E14-r6
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
   output: |
     XG-14: 2 ca xanh
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node tests/scripts/kiem-ban-cai.ca.mjs --chi-luot-moc
-  run_id: minted-luot-cham-khong-xanh-gia-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r5
+  run_id: minted-luot-cham-khong-xanh-gia-SUITE-node_tests_scripts_kiem_ban_cai_ca_mjs_c-r6
   exit_code: 0
-  verified_at: 2026-12-22T13:30:59Z
+  verified_at: 2026-12-22T14:14:16Z
 
 ### Bộ test đọc từ CI
 
-Lượt CI 51070083682 trên 5ef668155838d1428df0f51afa5ff93560c031a9 — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
+Lượt CI 51078900850 trên 149ead806dfbf20adaf4a07e331f9af67c4af332 — đọc bằng doc-ci.mjs; lượt chấm không chạy các khoá này tại máy.
 
 - cmd: ci:executors.test.scripts_bash (tests · scripts bash)
-  run_id: ci-51070083682-executors.test.scripts_bash
+  run_id: ci-51078900850-executors.test.scripts_bash
   exit_code: 0
-  verified_at: 2026-12-22T13:44:10.109Z
-- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 6/7, tests · scripts mjs 5/7, tests · scripts mjs 1/7, tests · scripts mjs 2/7, tests · scripts mjs 7/7, tests · scripts mjs 3/7, tests · scripts mjs 4/7)
-  run_id: ci-51070083682-executors.test.scripts_mjs_1
+  verified_at: 2026-12-22T14:37:41.916Z
+- cmd: ci:executors.test.scripts_mjs_1 (tests · scripts mjs 1/7, tests · scripts mjs 2/7, tests · scripts mjs 7/7, tests · scripts mjs 5/7, tests · scripts mjs 4/7, tests · scripts mjs 3/7, tests · scripts mjs 6/7)
+  run_id: ci-51078900850-executors.test.scripts_mjs_1
   exit_code: 0
-  verified_at: 2026-12-22T13:44:10.109Z
-- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 6/7, tests · scripts mjs 5/7, tests · scripts mjs 1/7, tests · scripts mjs 2/7, tests · scripts mjs 7/7, tests · scripts mjs 3/7, tests · scripts mjs 4/7)
-  run_id: ci-51070083682-executors.test.scripts_mjs_2
+  verified_at: 2026-12-22T14:37:41.916Z
+- cmd: ci:executors.test.scripts_mjs_2 (tests · scripts mjs 1/7, tests · scripts mjs 2/7, tests · scripts mjs 7/7, tests · scripts mjs 5/7, tests · scripts mjs 4/7, tests · scripts mjs 3/7, tests · scripts mjs 6/7)
+  run_id: ci-51078900850-executors.test.scripts_mjs_2
   exit_code: 0
-  verified_at: 2026-12-22T13:44:10.109Z
-- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 6/7, tests · scripts mjs 5/7, tests · scripts mjs 1/7, tests · scripts mjs 2/7, tests · scripts mjs 7/7, tests · scripts mjs 3/7, tests · scripts mjs 4/7)
-  run_id: ci-51070083682-executors.test.scripts_mjs_3
+  verified_at: 2026-12-22T14:37:41.916Z
+- cmd: ci:executors.test.scripts_mjs_3 (tests · scripts mjs 1/7, tests · scripts mjs 2/7, tests · scripts mjs 7/7, tests · scripts mjs 5/7, tests · scripts mjs 4/7, tests · scripts mjs 3/7, tests · scripts mjs 6/7)
+  run_id: ci-51078900850-executors.test.scripts_mjs_3
   exit_code: 0
-  verified_at: 2026-12-22T13:44:10.109Z
+  verified_at: 2026-12-22T14:37:41.916Z
 - cmd: ci:executors.test.hooks (tests · hooks + workflows + ban do)
-  run_id: ci-51070083682-executors.test.hooks
+  run_id: ci-51078900850-executors.test.hooks
   exit_code: 0
-  verified_at: 2026-12-22T13:44:10.109Z
+  verified_at: 2026-12-22T14:37:41.916Z
 - cmd: ci:executors.test.plugins_vung_1 (tests · plugins vung 1)
-  run_id: ci-51070083682-executors.test.plugins_vung_1
+  run_id: ci-51078900850-executors.test.plugins_vung_1
   exit_code: 0
-  verified_at: 2026-12-22T13:44:10.109Z
-- khoá executors.test.plugins_vung_2: đỏ — «tests · plugins vung 2» failure
+  verified_at: 2026-12-22T14:37:41.916Z
+- cmd: ci:executors.test.plugins_vung_2 (tests · plugins vung 2)
+  run_id: ci-51078900850-executors.test.plugins_vung_2
+  exit_code: 0
+  verified_at: 2026-12-22T14:37:41.916Z
 - cmd: ci:executors.test.plugins_vung_3 (tests · plugins vung 3)
-  run_id: ci-51070083682-executors.test.plugins_vung_3
+  run_id: ci-51078900850-executors.test.plugins_vung_3
   exit_code: 0
-  verified_at: 2026-12-22T13:44:10.109Z
+  verified_at: 2026-12-22T14:37:41.916Z
 - cmd: ci:executors.test.workflows (tests · hooks + workflows + ban do)
-  run_id: ci-51070083682-executors.test.workflows
+  run_id: ci-51078900850-executors.test.workflows
   exit_code: 0
-  verified_at: 2026-12-22T13:44:10.109Z
+  verified_at: 2026-12-22T14:37:41.916Z
 - cmd: ci:executors.script.product_map (tests · hooks + workflows + ban do)
-  run_id: ci-51070083682-executors.script.product_map
+  run_id: ci-51078900850-executors.script.product_map
   exit_code: 0
-  verified_at: 2026-12-22T13:44:10.109Z
+  verified_at: 2026-12-22T14:37:41.916Z
 
 ## Known limits
 
@@ -176,19 +180,11 @@ Có mục ngoài hợp đồng chờ người quyết ở Cổng Bằng chứng 
 
 ## Analyst
 
-none — không eval nào được ghi là xanh trên cả hai phía; nhưng mọi eval ở lượt này đều có baseline n-a (không đo), nên lượt này KHÔNG chứng minh được eval nào phân biệt code cũ với code mới.
+carried tu round 5 — baseline khong do lai round nay
 
-Baseline khong do
-- bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-3: bo qua baseline: tep _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cf27e60752e8b71c1f78662a143bb588f93ad3df — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-4: bo qua baseline: tep _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cf27e60752e8b71c1f78662a143bb588f93ad3df — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-6: bo qua baseline: tep _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cf27e60752e8b71c1f78662a143bb588f93ad3df — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-9: bo qua baseline: tep _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cf27e60752e8b71c1f78662a143bb588f93ad3df — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-10: bo qua baseline: tep _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cf27e60752e8b71c1f78662a143bb588f93ad3df — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-11: bo qua baseline: tep _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cf27e60752e8b71c1f78662a143bb588f93ad3df — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-12: bo qua baseline: tep _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cf27e60752e8b71c1f78662a143bb588f93ad3df — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-13: bo qua baseline: tep _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cf27e60752e8b71c1f78662a143bb588f93ad3df — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-cham-khong-xanh-gia/rang/hai-ho-so.sh: bo qua baseline: tep _acceptance/luot-cham-khong-xanh-gia/rang/hai-ho-so.sh co o cay dang kiem nhung chua co o merge-base cf27e60752e8b71c1f78662a143bb588f93ad3df — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-14: bo qua baseline: tep _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh co o cay dang kiem nhung chua co o merge-base cf27e60752e8b71c1f78662a143bb588f93ad3df — eval moi, chay tren code cu khong phan biet gi
+none — không eval nào được ghi là xanh trên cả hai phía. Mọi eval ở lượt này đều có baseline n-a, và lượt 5 cũng không đo được eval nào trên code cũ (tệp lệnh chưa có ở merge-base cf27e6075). Vì vậy đối chứng A/B KHÔNG chứng minh được eval nào phân biệt code cũ với code mới.
+
+Lệnh suite kiem-ban-cai in «BỎ QUA: KB — không phải lượt cắt mốc (số 3.11.0 = gốc vòng)», nên lượt này nó không đo gì.
 
 ## Variance
 
@@ -204,4 +200,6 @@ Round 3: PENDING-JUDGMENT trên commit ff1b04802 — chủ kho trả lại ở C
 
 Round 4: PASS trên commit 63a974c9b — không ký; chủ kho chọn thu phạm vi về phần nhánh chính chưa có sau mốc 3.11.0, gói bằng chứng lượt 4 giữ làm lịch sử.
 
-Round 5: PENDING-JUDGMENT trên commit 5ef668155 — phạm vi chín tiêu chí, mười eval máy đều xanh. Review còn hai mục trong hợp đồng (AC-6, mức vừa và mức thấp) và các mục ngoài hợp đồng; đọc review-findings.md trước khi quyết. Lệnh suite kiem-ban-cai in «BỎ QUA: KB — không phải lượt cắt mốc (số 3.11.0 = gốc vòng)», nên lượt này nó không đo gì. Dòng verified_at là mốc cuối có ghi trong hồ sơ trước lượt 5 (quyết định d-20261222T131211Z-60), không phải giờ chạy từng lệnh, vì bước soạn không nhận được giờ chạy.
+Round 5: PENDING-JUDGMENT trên commit 5ef668155, sau đó hạ xuống REJECT khi đọc CI — mười eval máy đều xanh, còn hai mục trong hợp đồng (AC-6, mức vừa và mức thấp); lượt CI đỏ ở «tests · plugins vung 2» (ca P161, do trạng thái hồ sơ trên nhánh, theo quyết định d-20261222T134422Z-61).
+
+Round 6: PENDING-JUDGMENT trên commit 149ead806 — sau bản sửa lỗi một mục in hai lần, mười eval máy đều xanh. Review còn hai mục trong hợp đồng, cùng ở AC-6 mức vừa: mục thấy lại nặng hơn mà bị xếp ngoài hợp đồng, hoặc chưa bác bỏ được, vẫn có hai bản; kèm các mục ngoài hợp đồng. Đọc review-findings.md trước khi quyết. Theo quyết định d-20261222T140855Z-62, đây là lượt cuối đã được duyệt. Kết quả CI của các khoá bộ test chưa có trong bản soạn này. Dòng verified_at là giờ gọi lượt chấm ghi trong s4-args.json, không phải giờ chạy từng lệnh.

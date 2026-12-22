@@ -5,7 +5,7 @@ slug: luot-cham-khong-xanh-gia
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, docs]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: _acceptance/luot-cham-khong-xanh-gia/design.md

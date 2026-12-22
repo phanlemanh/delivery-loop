@@ -238,8 +238,8 @@ AC-14. Hai task dưới làm tuần tự (`independent: false`), chờ duyệt �
 
 ### Task 14: Kiểm rộng, đẩy, chấm lượt 5 (AC-9 · E9, E15)
 
-- [ ] **Step 1:** `rang/hai-ho-so.sh` thoát 0 (ca của hai hồ sơ đã ký cùng vùng), cùng các ca `carry-plan`, `s4-args`, bộ chấm.
-- [ ] **Step 2:** gộp `origin/main` nếu nó đã đi tiếp; vẽ lại bản đồ; đẩy nhánh, để CI chạy trọn bộ test.
-- [ ] **Step 3:** chấm lượt 5 bằng bản kit của nhánh, không đụng bản 3.10.0 đã cài. Kết quả của lượt này quyết: xanh hay chờ người phán
+- [x] **Step 1:** `rang/hai-ho-so.sh` thoát 0 (ca của hai hồ sơ đã ký cùng vùng), cùng các ca `carry-plan`, `s4-args`, bộ chấm.
+- [x] **Step 2:** gộp `origin/main` nếu nó đã đi tiếp; vẽ lại bản đồ; đẩy nhánh, để CI chạy trọn bộ test.
+- [x] **Step 3:** chấm lượt 5 bằng bản kit của nhánh, không đụng bản 3.10.0 đã cài. Kết quả của lượt này quyết: xanh hay chờ người phán
   → thẻ Cổng Bằng chứng; đỏ vì vật → sửa một lần rồi chấm lượt 6; lượt 6 vẫn đỏ → dừng, trình chủ kho, không chấm lượt 7.
-- [ ] **Step 4:** thẻ Cổng Bằng chứng nêu bốn ca của giới hạn 5, gồm ca lỗi nặng rơi khi lượt kế chỉ đổi thước (hạt giống mục 6).
+- [x] **Step 4:** thẻ Cổng Bằng chứng nêu bốn ca của giới hạn 5, gồm ca lỗi nặng rơi khi lượt kế chỉ đổi thước (hạt giống mục 6).

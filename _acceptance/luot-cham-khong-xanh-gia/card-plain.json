@@ -1,5 +1,5 @@
 {
-  "feature_plain": "Khi máy chấm lại, lỗi đã tìm ra không biến mất rồi báo xanh, và một màu xanh không còn chắc thì phải chạy lại. Bản này chỉ giữ phần 3.11.0 chưa có, thêm một lỗ mới.",
+  "feature_plain": "Khi máy chấm lại, lỗi đã tìm ra không biến mất rồi báo xanh, và một màu xanh không còn chắc thì phải chạy lại. Lượt 6: mười phép kiểm và CI đều xanh, còn một lỗi hiển thị ở AC-6 cho anh quyết.",
   "will_do": [
     {
       "id": "AC-3",
