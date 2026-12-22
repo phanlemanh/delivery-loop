@@ -8,7 +8,8 @@ evals:
     executor: script
     cmd: config:executors.script.thu_muc_tam
     expected: >
-      Exit 0, có dòng PASS của TMT-1 và TMT-1-do.
+      Exit 0; dòng PASS TMT-1 in số tệp ca đã quét (từ 200), dòng PASS TMT-1-do nêu cả hai cách «gỡ dòng nạp» và «nạp sau tệp khác»
+      kèm đúng tên tệp.
     paths: [tests/**]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
@@ -16,7 +17,8 @@ evals:
     executor: script
     cmd: config:executors.script.thu_muc_tam
     expected: >
-      Exit 0, có dòng PASS của TMT-2 (nêu đủ sáu cách kết thúc), TMT-2-do, TMT-2-do con-bi-giet và TMT-6.
+      Exit 0, có dòng PASS của TMT-2 (nêu đủ sáu cách kết thúc), TMT-2-do, TMT-2-do con-bi-giet và TMT-6; trên macOS có thêm
+      TMT-2-do mktemp.
     paths: [tests/thu-muc-tam.mjs, tests/bin-tam/**, tests/scripts/thu-muc-tam.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
@@ -24,7 +26,8 @@ evals:
     executor: script
     cmd: config:executors.script.thu_muc_tam
     expected: >
-      Exit 0, có dòng PASS của TMT-3, TMT-3-do và TMT-4.
+      Exit 0, có dòng PASS của TMT-3 (nêu «bộ chạy xanh» và «bộ chạy đỏ»), TMT-3-do, TMT-4 (nêu đủ scripts, hooks, plugins, workflows)
+      và TMT-4-do.
     paths: [tests/bo-chay.sh, tests/*/run-tests.sh, tests/thu-muc-tam.mjs, tests/scripts/thu-muc-tam.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -32,6 +35,6 @@ evals:
     executor: script
     cmd: config:executors.script.thu_muc_tam
     expected: >
-      Exit 0, có dòng PASS của TMT-5 và TMT-5-do.
+      Exit 0, có dòng PASS của TMT-5, TMT-5-do (nêu «gỡ phần quét» và «bỏ phép hỏi tiến trình»), TMT-7, TMT-7-do và TMT-8.
     paths: [tests/thu-muc-tam.mjs, tests/scripts/thu-muc-tam.test.mjs]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

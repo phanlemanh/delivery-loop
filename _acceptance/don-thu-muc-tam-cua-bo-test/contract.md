@@ -3,11 +3,14 @@ schema_version: 1
 feature: Mọi lượt kiểm của kho kit tự dọn thư mục tạm nó tạo, kể cả khi ca đỏ hay bị giết giữa chừng
 slug: don-thu-muc-tam-cua-bo-test
 owner: phanlemanh@gmail.com
-risk_tier: T2      # chỉ tests/** và khoá executor trong _acceptance/config.yaml — không tệp nào khớp t3_paths
+risk_tier: T2      # tests/**, khoá executor trong _acceptance/config.yaml và một kịch bản đo của hồ sơ cũ — không tệp nào khớp t3_paths
 surfaces: [ci]
-status: draft
+design_doc: _acceptance/don-thu-muc-tam-cua-bo-test/design.md
+status: implemented
 approved_by:
 approved_at:
+veto_state: mo
+veto_opened_at: 2026-12-22T10:01:23Z
 ---
 
 # Acceptance Contract: don-thu-muc-tam-cua-bo-test
@@ -25,26 +28,31 @@ Source input: chủ kho đặt việc dọn đĩa Mac Studio ngày 22/12 · ti�
 - AC-1: Given mọi tệp ca dưới `tests/` và mọi kịch bản chạy thẳng tự tạo thư mục tạm, When quét dòng import đầu tiên, Then
   tệp nào cũng nạp `thu-muc-tam.mjs` ở đó. Chiều đỏ: gỡ dòng nạp, hay đặt nó sau một import khác, thì phép quét nêu đúng tên tệp.
 - AC-2: Given thư mục tạm rỗng, When chạy một lượt Node xanh · ném lỗi · `process.exit(1)` · `node:test` đỏ · gọi `mktemp` của
-  bash · có tiến trình con bị giết, và chạy tệp ca thật `gop-theo-loi`, Then mã thoát giữ nguyên và thư mục tạm lại rỗng.
-  Chiều đỏ: bản sao gỡ phần dọn thì cả sáu lượt còn rác.
-- AC-3: Given bốn bộ chạy bash, When một lượt dùng `bc_tam_mo` kết thúc xanh hay đỏ, Then thư mục tạm rỗng; bộ nào đặt trap
-  EXIT riêng thì trap ấy vẫn gọi phần dọn. Chiều đỏ: bản sao gỡ trap thì còn rác.
+  bash · có tiến trình con bị giết, và chạy tệp ca thật `gop-theo-loi` qua `node --test`, Then mã thoát giữ nguyên, mọi thứ lượt
+  tạo nằm trong thư mục tạm của lượt, và thư mục ấy lại rỗng. Chiều đỏ: bản sao gỡ phần dọn thì cả sáu lượt còn rác; trên macOS,
+  gỡ `bin-tam` khỏi `PATH` thì ca `mktemp` nêu đường dẫn nằm ngoài gốc.
+- AC-3: Given bốn bộ chạy bash, When một lượt dùng `bc_tam_mo` kết thúc xanh hay đỏ, Then thư mục tạm rỗng; cả bốn bộ đều gọi hàm
+  ấy, và bộ nào đặt trap EXIT riêng thì trap ấy vẫn gọi phần dọn. Chiều đỏ: bản sao gỡ trap thì còn rác; gỡ lời gọi hay thêm một
+  trap đè ở từng bộ thì phép kiểm nêu đúng lỗi.
 - AC-4: Given một lượt bị SIGKILL và một lượt khác đang chạy, When một lượt thứ ba kết thúc, Then gốc của lượt bị giết mất và
-  gốc của lượt đang chạy còn. Chiều đỏ: gỡ phần quét thì gốc chết còn đó; bỏ phép hỏi tiến trình thì gốc đang dùng bị xoá.
+  gốc của lượt đang chạy còn; gốc không ghi chủ chỉ mất khi đã quá một giờ; mười hai lượt mở và đóng cùng lúc không lượt nào lỗi.
+  Chiều đỏ: gỡ phần quét thì gốc chết còn đó; bỏ phép hỏi tiến trình thì gốc đang dùng bị xoá; bỏ hạn một giờ thì gốc mới bị xoá.
 
 ## Coverage
 
 - Trục A — cách lượt kết thúc: xanh | ca đỏ | ném lỗi | `process.exit` | bị giết. Trục B — cửa chạy: `node <tệp>` | `node --test` |
-  bộ chạy bash | bản sao tệp ca nằm ngoài cây. Trục C — bên tạo: `mkdtemp` của Node | `mktemp` của bash | tiến trình con.
+  bộ chạy bash. Trục C — bên tạo: `mkdtemp` của Node | `mktemp` của bash | tiến trình con.
 - Bỏ quét hình thái đầy đủ: ba trục trên kê tay, một mô-đun.
 
 ## Đường đo
 
-- Chạy trọn bộ kiểm trên macOS rồi so danh sách thư mục tạm trước và sau: số mục mới do bộ kiểm tạo phải là 0.
+- Chạy trọn bộ kiểm trên macOS khi khoá chấm rảnh, chụp cả `TMPDIR` lẫn thư mục tạm mặc định của máy trước và sau. Số mục mới do bộ
+  kiểm tạo phải là 0. Mục mới của phiên khác được loại theo nội dung và giờ tạo, và nêu tên trong mô tả PR.
 
 ## Out of scope
 
 - Xoá rác đã có trong thư mục tạm của máy.
+- Bản sao tệp ca nằm ngoài cây: ca nào chép tệp ca đi chạy nơi khác thì chép kèm `thu-muc-tam.mjs` và `bin-tam`.
 - Bộ kiểm của `migration/`: không nằm trong `make test`.
 - Rác do chính kịch bản của gói để lại khi chạy ngoài bộ kiểm (`may-phu.mjs`, lệnh chấm dùng `mktemp` không khuôn).
 

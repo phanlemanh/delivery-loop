@@ -3,7 +3,7 @@
 // thứ còn lại ở đó; chiều đỏ chạy lại CÙNG phép đo trên bản sao đã gỡ đúng phần dọn và phải thấy rác.
 import '../thu-muc-tam.mjs';
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,6 +49,7 @@ await ca('TMT-1-do', () => {
   for (const [cach, moi] of [['gỡ dòng nạp', ''], ['nạp sau tệp khác', "import 'node:fs';\nimport '../thu-muc-tam.mjs';\n"]]) {
     if (go(moi).join() !== ten) die(`${cach}: phải nêu đúng ${ten}, được «${go(moi).join()}»`);
   }
+  return `gỡ dòng nạp · nạp sau tệp khác, đều nêu ${ten}`;
 });
 
 // ── Lượt thật trong một cây giả chỉ có vật ──
@@ -75,15 +76,19 @@ const CA_MJS = {
 };
 const BI_GIET = "process.kill(process.pid, 'SIGKILL');";
 const CA_BASH = { 'bộ chạy xanh': ['exit 0', 0], 'bộ chạy đỏ': ['exit 1', 1] };
+// Bỏ bin-tam của chính tệp này khỏi PATH: để lại thì mktemp trong cây giả luôn được dọn hộ và phép đo mù.
+const PATH_NGOAI = process.env.PATH.split(path.delimiter).filter((p) => p !== path.join(TESTS, 'bin-tam')).join(path.delimiter);
+const envLuot = (nen) => ({ ...process.env, PATH: PATH_NGOAI, TMPDIR: nen });
 const nenRong = () => mkdtempSync(path.join(TMP, 'nen-'));
 // Chạy một lượt; trả lý do nếu còn rác. Đối chứng: lượt phải thật sự tạo thư mục, và tạo dưới nền đang đếm.
 function chayMot(ten, lenh, doi, maMong) {
   const nen = nenRong();
-  const r = spawnSync(lenh, doi, { encoding: 'utf8', env: { ...process.env, TMPDIR: nen } });
+  const r = spawnSync(lenh, doi, { encoding: 'utf8', env: envLuot(nen) });
   const tao = [...r.stdout.matchAll(/TAO (.+)/g)].map((m) => m[1]);
   if (r.status !== maMong) die(`${ten}: mã ${r.status}, mong ${maMong}: ${r.stderr.slice(-300)}`);
   if (!tao.length) die(`${ten}: lượt không tạo thư mục nào — phép đo rỗng`);
   const ngoai = tao.filter((p) => !p.startsWith(nen + path.sep));
+  for (const p of ngoai) rmSync(p, { recursive: true, force: true }); // rác do chính lượt này vừa tạo ngoài nền
   if (ngoai.length) return `${ten}: tạo ngoài gốc tạm: ${ngoai.join(', ')}`;
   const con = readdirSync(nen);
   return con.length ? `${ten}: còn ${con.join(', ')}` : null;
@@ -113,23 +118,39 @@ await ca('TMT-2-do con-bi-giet', () => {
   const loi = doMjs(dungCay({ sua: (s) => thay(s, KIM_QUET, '') }));
   if (loi.length !== 1 || !loi[0].startsWith('tiến trình con bị giết: còn kit-tam')) die(`phải đỏ đúng một ca, được «${loi.join(' | ')}»`);
 });
+// Chỉ macOS có mktemp bỏ qua TMPDIR; ở Linux bản gỡ PATH vẫn sạch nên chiều đỏ này không có gì để đo.
+if (process.platform === 'darwin') await ca('TMT-2-do mktemp', () => {
+  const loi = doMjs(dungCay({ sua: (s) => thay(s, 'process.env.PATH = [BIN_TAM, ', 'process.env.PATH = [') }));
+  if (loi.length !== 1 || !loi[0].startsWith('mktemp của bash: tạo ngoài gốc tạm: ')) die(`phải đỏ đúng ca mktemp, được «${loi.join(' | ')}»`);
+});
 await ca('TMT-3 bo-chay-bash-khong-de-lai', () => { phaiSach(doBash(dungCay())); return Object.keys(CA_BASH).join(' · '); });
 await ca('TMT-3-do', () => phaiRac(doBash(dungCay({ suaBoChay: (s) => thay(s, '  trap bc_tam_dong EXIT\n', '') })), Object.keys(CA_BASH).length));
 
+const BO = ['scripts', 'hooks', 'plugins', 'workflows'];
+const srcBo = (bo) => readFileSync(path.join(TESTS, bo, 'run-tests.sh'), 'utf8');
+function hongBoChay(src) {
+  if (!/^ +bc_tam_mo "/m.test(src)) return 'không gọi bc_tam_mo';
+  // trap EXIT riêng thay trap của bc_tam_mo, nên phải tự gọi bc_tam_dong
+  const trap = src.split('\n').filter((l) => /(^|[^#]*\s)trap .*EXIT/.test(l) && !l.includes('bc_tam_dong'));
+  return trap.length ? `trap EXIT đè mất phần dọn: ${trap.join(' | ')}` : null;
+}
 await ca('TMT-4 bon-bo-chay-goi', () => {
-  for (const bo of ['scripts', 'hooks', 'plugins', 'workflows']) {
-    const src = readFileSync(path.join(TESTS, bo, 'run-tests.sh'), 'utf8');
-    if (!/^ +bc_tam_mo "/m.test(src)) die(`bộ chạy không gọi bc_tam_mo: ${bo}`);
-    // trap EXIT riêng thay trap của bc_tam_mo, nên phải tự gọi bc_tam_dong
-    const trap = src.split('\n').filter((l) => /(^|[^#]*\s)trap .*EXIT/.test(l) && !l.includes('bc_tam_dong'));
-    if (trap.length) die(`trap EXIT của bộ ${bo} đè mất phần dọn: ${trap.join(' | ')}`);
+  for (const bo of BO) { const l = hongBoChay(srcBo(bo)); if (l) die(`bộ ${bo}: ${l}`); }
+  return BO.join(' · ');
+});
+await ca('TMT-4-do', () => {
+  for (const bo of BO) {
+    const go = hongBoChay(srcBo(bo).replace(/^ +bc_tam_mo ".*$/gm, ''));
+    if (go !== 'không gọi bc_tam_mo') die(`bộ ${bo}, gỡ lời gọi: được «${go}»`);
+    const de = hongBoChay(`${srcBo(bo)}\ntrap 'rm -f x' EXIT\n`);
+    if (!de?.startsWith('trap EXIT đè mất phần dọn')) die(`bộ ${bo}, thêm trap riêng: được «${de}»`);
   }
 });
 
 // ── Lượt bị giết không kịp dọn: lượt sau dọn hộ, và không đụng gốc của lượt còn sống ──
 async function doBiGiet(goc) {
   const nen = nenRong(); const chung = path.join(nen, 'kit-tam');
-  const env = { ...process.env, TMPDIR: nen };
+  const env = envLuot(nen);
   const viet = (ten, than) => { const f = path.join(goc, 'tests', 'ca', ten); writeFileSync(f, DAU + than + '\n'); return f; };
   const song = spawn(process.execPath, [viet('song.mjs', 'setInterval(() => {}, 1000);')], { env, stdio: ['ignore', 'pipe', 'inherit'] });
   try {
@@ -153,12 +174,40 @@ await ca('TMT-5-do', async () => {
     const l = await doBiGiet(dungCay({ sua: (s) => thay(s, kim, moi) }));
     if (!l?.includes(mong)) die(`tiêm «${kim.trim()}»: mong «${mong}», được «${l}»`);
   }
+  return 'gỡ phần quét · bỏ phép hỏi tiến trình';
+});
+// Gốc không có .chu: có thể là lượt khác đang ở giữa hai lệnh tạo, nên chỉ xoá khi đã quá một giờ.
+function doVoChu(goc) {
+  const nen = nenRong(); const chung = path.join(nen, 'kit-tam');
+  const [moi, cu] = ['run-moi', 'run-cu'].map((t) => { const p = path.join(chung, t); mkdirSync(p, { recursive: true }); return p; });
+  const haiGio = new Date(Date.now() - 2 * 60 * 60 * 1000); utimesSync(cu, haiGio, haiGio);
+  const f = path.join(goc, 'tests', 'ca', 'vo-chu.mjs'); writeFileSync(f, DAU);
+  spawnSync(process.execPath, [f], { env: envLuot(nen) });
+  return `mới ${existsSync(moi) ? 'còn' : 'mất'} · quá một giờ ${existsSync(cu) ? 'còn' : 'mất'}`;
+}
+await ca('TMT-7 goc-khong-chu', () => { const l = doVoChu(dungCay()); if (l !== 'mới còn · quá một giờ mất') die(l); return l; });
+await ca('TMT-7-do', () => {
+  const l = doVoChu(dungCay({ sua: (s) => thay(s, 'mtimeMs > GOC_VO_CHU_MS', 'mtimeMs > -1') }));
+  if (l !== 'mới mất · quá một giờ mất') die(`bỏ hạn một giờ mà được «${l}»`);
+});
+// Nhiều lượt mở và đóng cùng lúc: lượt này gỡ thư mục chung đúng lúc lượt kia sắp tạo gốc trong đó.
+await ca('TMT-8 nhieu-luot-cung-luc', async () => {
+  const goc = dungCay(); const nen = nenRong(); const SO_LUOT = 12; const SO_LAN = 60;
+  const f = path.join(goc, 'tests', 'ca', 'lap.mjs');
+  writeFileSync(f, `import { moGoc, dongGoc } from '../thu-muc-tam.mjs';\nfor (let i = 0; i < ${SO_LAN}; i++) dongGoc(moGoc());\n`);
+  const kq = await Promise.all(Array.from({ length: SO_LUOT }, () => new Promise((ok) => {
+    const p = spawn(process.execPath, [f], { env: envLuot(nen), stdio: ['ignore', 'ignore', 'pipe'] });
+    let loi = ''; p.stderr.on('data', (b) => { loi += b; }); p.on('close', (ma) => ok(ma === 0 && !loi ? null : `mã ${ma}: ${loi.slice(0, 200)}`));
+  })));
+  phaiSach(kq.filter(Boolean));
+  if (readdirSync(nen).length) die(`còn ${readdirSync(nen).join(', ')}`);
+  return `${SO_LUOT} tiến trình, mỗi tiến trình ${SO_LAN} lần mở và đóng`;
 });
 
 // ── Một tệp ca thật từng để lại rác (gop-theo-loi: 54 thư mục mỗi lượt, đo 22/12) ──
 await ca('TMT-6 tep-ca-that', () => {
   const nen = nenRong();
-  const r = spawnSync(process.execPath, ['--test', path.join(TESTS, 'dieu-phoi', 'loi', 'gop-theo-loi.test.mjs')], { encoding: 'utf8', env: { ...process.env, TMPDIR: nen, NODE_TEST_CONTEXT: undefined } });
+  const r = spawnSync(process.execPath, ['--test', path.join(TESTS, 'dieu-phoi', 'loi', 'gop-theo-loi.test.mjs')], { encoding: 'utf8', env: { ...envLuot(nen), NODE_TEST_CONTEXT: undefined } });
   if (r.status !== 0) die(`tệp ca đỏ: ${r.stdout.slice(-400)}`);
   if (readdirSync(nen).length) die(`còn ${readdirSync(nen).join(', ')}`);
 });
