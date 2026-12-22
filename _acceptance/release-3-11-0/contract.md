@@ -5,7 +5,7 @@ slug: release-3-11-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: approved
+status: verified
 approved_by:
 approved_at:
 veto_state: mo
@@ -167,3 +167,8 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.11.0` gắn vào commit g
   --root .` (22/12). N không tăng so với mốc 3.10.0 (cũng 0 / 1) nên dòng vô hiệu — cấm đọc thành «0 sự cố».
 - **Chỗ cắt cho cửa sổ kế** (luật chiều rộng (c)): không mở vòng sửa kit mới cho tới khi onehub-inventory đã cài mốc này. Ứng
   viên — chủ kho gọi tên — là năm hạt giống của cửa sổ.
+- Ngoài-1 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Người cắt mốc sau làm theo lời dặn trong ghi chú phát hành sẽ nhận danh sách rỗng kèm báo đỏ gọi tên nhầm các hồ sơ cũ, vì lời dặn đó không đọc được đợt mới. — `_acceptance/release-3-11-0/chay.sh`
+- Ngoài-2 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Một vài đoạn trong ghi chú phát hành 3.11.0 không được lượt nghiệm thu đối chiếu với nguồn, nên câu sai ở đó có thể lọt tới kho nhận bản mới; đã từng có một câu sai lọt qua như vậy và đã được sửa tay. — `_acceptance/release-3-11-0/evals.yaml`
+- Ngoài-3 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Bằng chứng cho việc các gói mang cùng số phiên bản chỉ ghi rằng cả nhóm kiểm đã đạt, không cho thấy riêng phép kiểm số phiên bản đã thực sự chạy. — `_acceptance/release-3-11-0/evals.yaml`
+- Ngoài-4 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Phần ghi chú phát hành về điều kiện tin cậy không được bước kiểm nào đối chiếu, nên một câu sai ở đó vẫn có thể lọt tới người đọc dù mọi kiểm tra đều báo đạt. — `_acceptance/release-3-11-0/evals.yaml`
+- Ngoài-5 (máy định tuyến 2026-12-22, đề xuất S4 known-limits): Kết quả đạt của bước kiểm số phiên bản không tự chứng tỏ bài kiểm đó đã thật sự chạy; nếu nó bị bỏ qua thì một số phiên bản lệch giữa các gói có thể không bị phát hiện. — `_acceptance/release-3-11-0/evals.yaml`
