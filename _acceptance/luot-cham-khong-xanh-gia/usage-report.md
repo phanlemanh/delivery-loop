@@ -164,3 +164,45 @@ wall: 389s
 - **claude-sonnet-5-5**: 4 agent · 9 calls · out 16,593 · in 18 · cache_read 164,098 · cache_create 161,000
 - **claude-haiku-5-5**: 9 agent · 18 calls · out 5,474 · in 36 · cache_read 243,091 · cache_create 226,450
 
+### S4 round 5 — wf_a74e550e-8db (20 agent, 79,797 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| review:bugs | claude-opus-5-6 | 11 | 14,152 | 22 | 1,129,199 | 4641 |
+| synthesize:report | claude-sonnet-5-6 | 7 | 13,849 | 14 | 572,956 | 4999 |
+| review:conventions | claude-opus-5-6 | 9 | 12,881 | 18 | 800,096 | 4490 |
+| review:measurement | claude-opus-5-6 | 8 | 10,972 | 16 | 660,978 | 4858 |
+| baseline:diffBase | claude-sonnet-5-6 | 3 | 9,136 | 6 | 79,335 | 4419 |
+| triage | claude-sonnet-5-6 | 2 | 4,928 | 4 | 34,997 | 4887 |
+| refute:acceptance-verify.js | claude-sonnet-5-6 | 6 | 3,432 | 12 | 195,925 | 4915 |
+| refute:carry-plan.mjs | claude-sonnet-5-6 | 4 | 3,044 | 8 | 120,229 | 4912 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 754 | 4 | 27,702 | 4402 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 678 | 4 | 27,702 | 4396 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 676 | 4 | 27,702 | 4394 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 657 | 4 | 27,702 | 4383 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 2 | 653 | 4 | 27,701 | 4515 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 621 | 4 | 27,702 | 4390 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 614 | 4 | 27,702 | 4380 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 595 | 4 | 27,702 | 4380 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 590 | 4 | 27,702 | 4389 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 589 | 4 | 27,702 | 4380 |
+| machine:bash _acceptance/luot-cham-khong-xanh-gi | claude-haiku-5-5 | 2 | 581 | 4 | 27,703 | 4510 |
+| capture:provenance | claude-sonnet-5-6 | 2 | 395 | 4 | 26,274 | 4919 |
+
+
+wall: 4999s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 38,005 | 2,590,273 | 4858 | 12:19:01 | 13:39:58 |
+| synthesize | 1 | 13,849 | 572,956 | 4999 | 12:19:01 | 13:42:19 |
+| baseline | 1 | 9,136 | 79,335 | 4419 | 12:19:01 | 13:32:39 |
+| triage | 1 | 4,928 | 34,997 | 4887 | 12:19:01 | 13:40:28 |
+| refute | 2 | 6,476 | 316,154 | 4915 | 12:19:01 | 13:40:55 |
+| machine | 11 | 7,008 | 304,722 | 4515 | 12:19:01 | 13:34:16 |
+| capture | 1 | 395 | 26,274 | 4919 | 12:19:01 | 13:40:59 |
+
+- **claude-opus-5-6**: 3 agent · 28 calls · out 38,005 · in 56 · cache_read 2,590,273 · cache_create 476,781
+- **claude-sonnet-5-6**: 6 agent · 24 calls · out 34,784 · in 48 · cache_read 1,029,716 · cache_create 348,779
+- **claude-haiku-5-5**: 11 agent · 22 calls · out 7,008 · in 44 · cache_read 304,722 · cache_create 281,237
+
