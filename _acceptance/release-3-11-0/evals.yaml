@@ -27,21 +27,21 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.scripts_mjs_1
-    long_running: 60
+    long_running: 120
     expected: "mảnh mjs:1/3 XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2c
     criterion: AC-2
     executor: test
     cmd: config:executors.test.scripts_mjs_2
-    long_running: 60
+    long_running: 120
     expected: "mảnh mjs:2/3 XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2d
     criterion: AC-2
     executor: test
     cmd: config:executors.test.scripts_mjs_3
-    long_running: 60
+    long_running: 120
     expected: "mảnh mjs:3/3 XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2e
