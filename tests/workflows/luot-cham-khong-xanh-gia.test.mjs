@@ -565,6 +565,35 @@ test('XG-12 mục mới gắn hợp đồng ở lần thử lại không mất k
   console.log(`${hang}/2 hàng`);
 });
 
+// Lượt chấm 5 tìm ra: khối in ra khử trùng mục thấy lại, còn sổ và bảng điều kiện thì không, nên lần chấm lại kế mang hai bản.
+test('XG-6 mục thấy lại ở mức nặng hơn khi bước phân loại trả thiếu chỉ có một bản trong sổ, trong bảng và ở lần chấm lại kế', async () => {
+  const f = MUC();
+  const d = kho();
+  const l1 = await lan('moi', d, [], { 2: 'chet' }, timLoi(f));
+  assert.equal(l1.res.verdict, 'BLOCKED');
+  const l2 = await lan('moi', d, [], {}, timLoiSot(MUC('high')));
+  assert.equal(l2.res.triageFailed, true, 'bước phân loại phải trả thiếu thật');
+  assert.equal(l2.res.verdict, 'PENDING-JUDGMENT', 'phán quyết giữ luật cũ: phân loại hỏng thì bản mới không kéo REJECT');
+  const so = r => Array.from(dongFinding(r.res).filter(o => o.title === f.title && o.inContract === true), o => o.severity);
+  assert.deepEqual(so(l2), ['high'], 'sổ có đúng một dòng của mục, ở mức nặng hơn');
+  const bang = l2.res.runLog.map(x => JSON.parse(x)).find(o => o.kind === 'bang-dieu-kien');
+  const dem = (JSON.stringify(bang).match(new RegExp(`"title":"${f.title}"`, 'g')) || []).length;
+  assert.equal(dem, 1, `bảng điều kiện đếm mục đúng một lần — ${JSON.stringify(bang)}`);
+  const k2 = dongCua(khoiTrong(l2.res.findings), f.title);
+  assert.equal(k2.length, 1); assert.ok(k2[0].includes(' · high · AC: AC-1'), `khối in cùng mức với sổ — ${k2[0]}`);
+  // Lần chấm lại kế (nhãn cây đổi): mang một bản, in một lần, mức nặng kéo REJECT
+  ghiCayDoi(d, l2);
+  const l3 = await lan('moi', d);
+  assert.equal(l3.args.round, 1);
+  assert.deepEqual(Array.from(l3.args.carriedFindings.filter(x => x.title === f.title), x => x.severity), ['high'], 'lần chấm lại kế mang đúng một bản');
+  assert.equal(dongCua(khoiTrong(l3.res.findings), f.title).length, 1);
+  assert.equal(l3.res.rejectFindings.length, 1); assert.equal(l3.res.verdict, 'REJECT');
+  // Đối chứng: thấy lại ở CÙNG mức → bản mang sang giữ nguyên, vẫn một dòng
+  const dc = kho();
+  await lan('moi', dc, [], { 2: 'chet' }, timLoi(f));
+  assert.deepEqual(so(await lan('moi', dc, [], {}, timLoiSot(f))), ['medium'], 'đối chứng: cùng mức vẫn một dòng');
+});
+
 // ═════ Lần chấm không bị chặn mà có nhãn cây đổi (AC-13) ══════════════════════════════════════════════════════
 test('XG-13 lần chấm không bị chặn mà có nhãn cây đổi: chấm lại cùng lượt vẫn mang mục trong hợp đồng', async () => {
   let hang = 0;
