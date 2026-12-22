@@ -574,6 +574,7 @@ test('XG-6 mục thấy lại ở mức nặng hơn khi bước phân loại tr�
   const l2 = await lan('moi', d, [], {}, timLoiSot(MUC('high')));
   assert.equal(l2.res.triageFailed, true, 'bước phân loại phải trả thiếu thật');
   assert.equal(l2.res.verdict, 'PENDING-JUDGMENT', 'phán quyết giữ luật cũ: phân loại hỏng thì bản mới không kéo REJECT');
+  assert.deepEqual(Array.from(l2.res.rejectFindings, x => [x.title, x.severity]), [[f.title, 'medium']], 'tập kéo phán quyết vẫn là bản mang sang, đúng mức cũ');
   const so = r => Array.from(dongFinding(r.res).filter(o => o.title === f.title && o.inContract === true), o => o.severity);
   assert.deepEqual(so(l2), ['high'], 'sổ có đúng một dòng của mục, ở mức nặng hơn');
   const bang = l2.res.runLog.map(x => JSON.parse(x)).find(o => o.kind === 'bang-dieu-kien');
