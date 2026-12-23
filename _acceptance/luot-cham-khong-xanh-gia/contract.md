@@ -5,7 +5,7 @@ slug: luot-cham-khong-xanh-gia
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-22
 design_doc: _acceptance/luot-cham-khong-xanh-gia/design.md
@@ -146,3 +146,29 @@ nguyên số cũ để dòng sổ và phát hiện của các lượt chấm tr�
   7. `--no-carry` bỏ mọi thứ mang sang, kể cả mục trong hợp đồng; làn tìm lỗi không thấy lại thì ra `PASS`. Cờ do người gõ, SKILL đã
      nói rõ. Ngưỡng: ≥ 1 lần cờ ấy được gõ ở lần chấm lại và ra `PASS` khi lần trước có mục trong hợp đồng.
 - Bảng dự báo năm dòng số và điều kiện tin cậy: design doc, mục «Thu về 22/12».
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-23:
+  - AC-6 (hai mục trong hợp đồng, cùng một lỗi): khi chấm lại mà máy thấy lại một lỗi cũ ở mức nặng hơn, rồi xếp bản mới ra ngoài
+    hợp đồng hoặc chưa bác bỏ được nó, lỗi ấy hiện hai lần với hai mức trong sổ và bảng điều kiện. Phán quyết vẫn là chờ người,
+    không báo xanh giả. Ngưỡng: ≥ 1 người ký hỏi lại vì một lỗi hiện hai lần.
+  - Lỗi nặng trong hợp đồng vẫn có thể rơi khi sang lượt kế mà giữa hai lượt chỉ phép đo đổi, và làn tìm lỗi không tự thấy lại. Ca này
+    thuộc giới hạn 5 ở trên; chủ kho chọn làm việc riêng ngày 22/12 (hạt giống, mục 6).
+  - Ngoài-1: Bộ kiểm chỉ đếm tên lỗi trong bảng điều kiện, chưa so mức; sau này bảng lệch mức với sổ thì bộ kiểm không báo.
+  - Ngoài-2: Chưa ca nào canh việc một lỗi bị đưa hai lần vào danh sách phải sửa khi bước phân loại chạy đủ.
+  - Ngoài-4: E6 chạy bộ dựng thẻ thật mà không khai tệp ấy, nên sửa thẻ rồi chấm lại đúng hồ sơ này thì E6 có thể giữ màu xanh cũ.
+  - Ngoài-5: Hai gói lệch phiên bản có thể làm bước tính mang sang dừng vì thiếu một thứ nó không dùng; cập nhật gói là gỡ được.
+  - Ngoài-8: E12 không khai hai tệp nó chạy thật, nên hai tệp ấy đổi thì E12 có thể giữ màu xanh cũ.
+  - Ngoài-10: Phép kiểm chạy lại ca của hai hồ sơ đã ký vẫn xanh khi phần lớn ca ở đó bị xoá.
+  - Ngoài-11: E14 vẫn xanh khi ca ma trận chính của nó bị đổi tên hay mất.
+  - Ngoài-12: Khi bước phân loại trả thiếu, câu «còn N mục chưa định đoạt» có thể ghi ít hơn số mục trong danh sách; danh sách vẫn đủ.
+  - Ngoài-13: Cùng lỗi lệch số với Ngoài-12, do làn tìm lỗi khác thấy.
+  - Ngoài-14: Chiều đỏ của ca XG-12 trên bản trước vòng không có đối chứng dương, nên có thể đỏ vì lý do khác.
+  - Ngoài-15: Ca XG-13 đếm «không gọi lại» bằng 0 mà không chứng rằng bộ lọc thấy được lời gọi; đổi nhãn lời gọi thì ca vẫn xanh.
+  - Ngoài-18: E3, E4, E10 không khai bộ chấm trong danh sách tệp, nên sửa bộ chấm rồi chấm lại thì chúng có thể giữ màu xanh cũ.
+  - Ngoài-19: Hai hình của Cổng Phạm vi còn vẽ hành vi đã rút khỏi hợp đồng; chữ hợp đồng mới là bản đúng.
+  - Ngoài-21: Lỗi mức vừa rơi khi chấm lại vì cây đổi, máy ghi từ lượt 3; AC-13 đã sửa, giữ dòng này để khớp thẻ đã ký.
+  - Ngoài-22: Hàng còn thiếu của ca XG-6 cho đúng ca Ngoài-21, máy ghi từ lượt 3; ca XG-13 nay đo hàng ấy.
+  - Ngoài-23: Lệnh chạy ca của hồ sơ vẫn xanh khi ca ma trận chính của một tiêu chí biến mất.
+  - Ngoài-24: Dòng «cây đổi» trong bài kiểm gõ tay, nên khuôn ghi thật đổi thì bài kiểm vẫn xanh.
+  - Ngoài-25: Phép đo «bước phân loại hỏng không làm mất mục mang sang» viết cho dạng hỏng trọn; dạng trả thiếu chỉ được đo ở ca khác.
+  - Ngoài-26: Hàng sổ đời cũ của ca XG-9 không ghim lý do, nên có thể xanh vì lý do khác.
+  - Ngoài-27: Phép so lệnh chỉ được đo trên eval kiểu `test`; eval kiểu `script` chưa có ca riêng.

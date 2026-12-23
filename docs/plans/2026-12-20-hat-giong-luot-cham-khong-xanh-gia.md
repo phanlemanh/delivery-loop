@@ -107,3 +107,12 @@ và issue 138 mục 5). Các ý dưới gặp trong lúc làm, nằm ngoài sáu
   dòng ấy. Hai hệ quả: một ô CI đỏ vì trạng thái hồ sơ vẫn đốt một lượt, và hai mục trong hợp đồng của lượt 5 không được mang sang.
 - **Cách sửa:** `cung-luot.mjs` đọc thêm dòng CI của lượt (`run_id` bắt đầu `ci-`, `exit_code` khác 0) làm nguồn của `REJECT`.
 - **Ngưỡng mở:** ≥ 2 lượt bị CI hạ phán quyết mà vật không đổi giữa hai lượt (22/12/2026: 1).
+
+## 13. Tệp kiểm của hồ sơ sửa mà chưa commit: chấm lại cùng lượt vẫn mang màu xanh cũ
+
+- **Thấy gì:** sửa một tệp kiểm của hồ sơ (thư mục `rang/`) mà chưa commit rồi chấm lại cùng lượt, `carry-plan.mjs` vẫn mang kết quả
+  xanh cũ của eval, dù chạy thật sẽ hỏng, và không in lời nhắc nào. AC-4 của vòng này chỉ chặn tệp chưa commit khớp `paths` của
+  eval. Đây là một đường xanh giả còn lại (`Ngoài-7` của lượt chấm 6, máy ghi từ lượt 5).
+- **Chủ kho chọn 23/12/2026 ở Cổng Bằng chứng:** tách thành việc riêng, không sửa trong vòng này.
+- **Hướng sửa:** phép so tệp thước của hồ sơ nhìn cả cây làm việc, như AC-4 đã làm cho `paths`.
+- **Ngưỡng mở:** ≥ 1 lần chấm lại cùng lượt chạy khi thư mục thước của hồ sơ còn tệp chưa commit và có eval được mang.
