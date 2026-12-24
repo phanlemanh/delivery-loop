@@ -8,6 +8,7 @@
 // quyết chuyển fixture.mjs về tests/ hay nhân bản: sổ quyết định d-20260912T024254Z-14.
 // Hồ sơ phan-du-bo-cuc-moi chọn NHÂN BẢN: ca đọc bản ở tests/fixtures/ (gốc gói lõi qua bộ dịch tests/bo-cuc.mjs, chạy
 // được ở mọi bố cục); bản trong hồ sơ đã ký giữ nguyên từng byte. CVS-BAN ghim hai bản chỉ khác đúng các dòng viết dưới.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

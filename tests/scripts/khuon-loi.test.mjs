@@ -11,6 +11,7 @@
 //    sách thư mục chép qua `boPhan`), bản gốc merge-base (`boPhan` + `pathspec` ở `{ kho, ref }` — bố cục của CHÍNH
 //    commit ấy, chốt chống rỗng). Đường của kho mẫu và hồ sơ mẫu không phải đường kit — không dịch.
 //  - Tên ca = mã ca của evals.yaml; KL_CASES chọn ca; mã lạ → thoát 2.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

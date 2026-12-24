@@ -4,6 +4,7 @@
 // đổi được tệp, và thông điệp ghim nguyên văn. Fixture do mã sinh trong lượt; đường dẫn suy từ vị trí tệp này; không ca
 // nào so với bản kit cũ ghim cứng.
 // Chạy: `node --test --test-reporter=tap tests/scripts/xanh-phai-duoc-chung.test.mjs` (lọc bằng --test-name-pattern).
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

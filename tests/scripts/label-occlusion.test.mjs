@@ -3,6 +3,7 @@
 // toàn phần» khi skill đổi khuôn xuất — gap-probe F2) · mutant code-sinh đỏ
 // đúng thông điệp (đối chứng cùng lượt, lệnh tiêm chứng minh đổi nội dung).
 // Đường dẫn suy từ vị trí file này — không hardcode ROOT.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

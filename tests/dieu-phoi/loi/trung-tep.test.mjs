@@ -1,5 +1,6 @@
 // Hồ sơ ky-den-gop, hạng C — lịch biết tệp. Mỗi ca có cặp đối chứng trên CÙNG fixture: đổi đúng một thứ (vùng tệp,
 // nhánh, tiến độ) thì kết luận đổi theo; không đổi thì giữ như cũ.
+await import('../../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

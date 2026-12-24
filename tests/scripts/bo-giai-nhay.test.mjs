@@ -19,6 +19,7 @@
 // BG5 dựng bản sao bằng `git archive HEAD` TRỌN cây và chạy lại CHÍNH tệp này
 // trong bản sao với BG_NO_RED=1 (chống đệ quy).
 
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

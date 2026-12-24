@@ -3,6 +3,7 @@
 // khoá trong khối LAN-KHOA có một dòng ở GUIDE §7.1. Kỳ vọng RÚT từ vật — rút rỗng là đỏ.
 //   GG_CASES=AC6-khuon-writer node tests/scripts/repin-lane-khuon-gia.test.mjs
 // Đường dẫn văn bản có thể đổi qua env (GG_SKILL, GG_GUIDE, GG_LAN_KHOA) để bộ răng chạy ca trên bản sao.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import path from 'node:path';
 import { mkKho, boKiem, ok, lenhChapChon, ROOT } from './gia-lan-fixture.mjs';

@@ -6,6 +6,7 @@
 // cùng fixture, và ghim thông điệp. Dòng chẩn đoán «CM<n> …» in ra stdout (TAP gắn «# »), rang/chay.sh lọc lại.
 //
 // Chạy: node --test tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs · một phần: --test-name-pattern
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

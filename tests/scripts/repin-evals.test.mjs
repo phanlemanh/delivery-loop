@@ -8,6 +8,7 @@
 // Luật kit: âm tính có đối chứng dương + ghim ĐÚNG thông điệp; hai bên đọc
 // (recheck-evidence.cjs · pre-merge-check.sh) phải cùng đỏ cùng thông điệp;
 // mutant phá phần mã bị canh → ca đổi màu (phép đo sống, không phải trang trí).
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';

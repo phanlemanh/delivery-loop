@@ -5,6 +5,7 @@
 // và PATH của máy phụ, qua một `zsh` giả — kịch bản soát của vật chạy thật trên hệ tệp thật; chỉ đường mạng là giả. Thẻ và
 // chẩn đoán đọc bằng chính CLI `dieu-phoi.mjs`. Mỗi ca «-do» chạy CHÍNH hàm kiểm của tiêu chí trên bản sao trọn
 // `plugins/dispatch` bị tiêm đúng một chỗ, sau khi bản sao lành qua cùng hàm kiểm, và ghim thông điệp của đúng lỗi.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

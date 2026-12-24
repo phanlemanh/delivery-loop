@@ -4,6 +4,7 @@
 // vòng); bản ở gốc vòng lấy TRỌN thư mục plugins/ bằng git archive, không chép danh sách tệp tay. Mỗi ma trận viết
 // trước: số hàng in ra bằng số hàng khai, mỗi hàng một assert. Chạy:
 //   node --test --test-reporter=tap tests/workflows/muc-trong-hop-dong-chan-pass.test.mjs
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

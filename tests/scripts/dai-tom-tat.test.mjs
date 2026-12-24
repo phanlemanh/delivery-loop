@@ -11,6 +11,7 @@
 // `lo-trinh.mjs --mo-o` ghi; gạch giới hạn của DT-8 rút từ khối KNOWN-LIMITS-NOTE của commands/signoff.md.
 // Giá trị mong đợi viết sẵn trong ca, không rút từ đầu ra. Chiều đỏ: bản lành xanh trước, rồi CHÍNH hàm đo
 // chạy trên bản sao cây (scripts lib skills commands) bị tiêm, ghim thông điệp hàm đo trả.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';

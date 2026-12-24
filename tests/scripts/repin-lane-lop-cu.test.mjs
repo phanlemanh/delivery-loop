@@ -12,6 +12,7 @@
 //  - Mỗi ca in ĐÚNG MỘT dòng kết quả `PASS: GLxx …` / `FAIL: GLxx … (DO: …)`;
 //    chi tiết in bằng tiền tố `    · `. Bộ chọn GLLC_CASES khớp 0 ca → exit 1.
 //  - Mọi đường dẫn suy từ vị trí tệp này.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

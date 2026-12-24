@@ -13,6 +13,7 @@
 //  - Tên ca = mã ca của evals.yaml; RN_CASES chọn ca; mã lạ → thoát 2.
 //  - Kho mẫu rời nhóm dựng lại HÌNH DẠNG bản đồ của kho thứ hai: một nhóm màn có glob phủ mọi trang, danh sách rời nhóm
 //    viết một dòng `[{ tep: "…", ly_do: "…" }, …]`, lý do có dấu phẩy. Tên tệp và tên khối giả.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';

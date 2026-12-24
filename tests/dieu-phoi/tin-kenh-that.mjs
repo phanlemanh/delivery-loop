@@ -3,6 +3,7 @@
 // cục bộ TẠM (kho git tạm, không chạm .acceptance-runs/ của kho này, không ghi gì lên kênh). In
 // «tong <n> · doc-lap <m> · co-ma <a> · khuon-cu <b> · bo-qua <c>»; m đếm ĐỘC LẬP bằng gh api --paginate --jq length,
 // không qua tin.mjs. Thoát 0 khi n === m, a + b + c === n, b > 0, n > 30. gh vắng / chưa đăng nhập → thoát 2.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

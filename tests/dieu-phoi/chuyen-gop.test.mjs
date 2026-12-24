@@ -3,6 +3,7 @@
 // Kho git THẬT dựng trong lượt (origin trần + bản clone, mỗi PR một nhánh); chỉ `gh` là giả (trả JSON `gh pr view`, ghi
 // lại lời gọi `gh pr merge`). Lệnh kiểm trên ngọn chuyến là lệnh thật chạy trong worktree tạm. Mọi ca âm tính có đối
 // chứng dương cùng kho và ghim thông điệp. Đường dẫn suy từ vị trí tệp này.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

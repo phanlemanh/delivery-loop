@@ -3,6 +3,7 @@
 // P32 RÚT so với danh sách trong CLAUDE.md · khối P32 chạy lại trên bản sao gỡ khoá → đỏ ghim ·
 // khuôn dòng quan sát round-trip qua bộ đọc thật `thucTe` của lib. Thân lệnh là văn cho máy thi
 // hành: việc nó từ chối draft / sha ngắn KHÔNG có răng ở đây (giới hạn khai ở hợp đồng).
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, cpSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';

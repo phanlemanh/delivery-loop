@@ -3,6 +3,7 @@
 // tiêm xanh trên tệp ca (LGM-M0); (b) mũi tiêm khớp ĐÚNG MỘT lần, không thì «mui tiem truot»; (c) tệp ca đỏ và ĐÚNG các
 // ca được nêu tên đỏ — không chỉ «mã thoát khác 0». Ba nhát không phải vật phải để bộ «GL-» xanh nguyên.
 // Các lượt chạy con khởi động ngay khi nạp tệp và chạy song song có trần; mỗi ca chỉ chờ kết quả của lượt mình.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';

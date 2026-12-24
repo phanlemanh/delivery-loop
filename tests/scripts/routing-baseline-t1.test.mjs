@@ -8,6 +8,7 @@
 //          đối chứng dương là CA LM20 THẬT chạy trên kho fixture, không phải bản chép.
 //   RB3  — hai văn bản lệnh cổng: bước 7a-bis, 7c, và hai bản chép bằng nhau từng ký tự.
 // Pin của kho fixture do CHÍNH repin-lane.mjs --write ghi (writer thật).
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

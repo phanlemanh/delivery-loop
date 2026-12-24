@@ -13,6 +13,7 @@
 //   TB5     báo cáo dựng từ từng hàng đi qua bộ kiểm cổng bằng chứng thật                           (AC-6)
 //   TB-do-* phá từng vế trên bản sao trong bộ nhớ → CHÍNH phép đo đỏ, ghim thông điệp              (AC-3)
 
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

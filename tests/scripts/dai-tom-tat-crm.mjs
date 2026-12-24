@@ -3,6 +3,7 @@
 // thiếu kho hay commit thì ĐỎ nêu «crm», không bỏ qua. Bản sao crm dựng bằng `git archive` commit ghim
 // 27d47de04 (bản đo 12/10 của LT1b) vào thư mục tạm; vẽ bằng cây đang kiểm (đường suy từ vị trí tệp này)
 // và bằng bản base 7f65e5a0 (`git archive` TRỌN thư mục scripts lib skills) — phép đo phải phân biệt được.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';

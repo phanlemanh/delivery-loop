@@ -4,6 +4,7 @@
 // Fixture do CODE SINH trong lượt: thư mục tạm, tệp `node` giả đặt đầu PATH, bản sao đột biến của vật. Mỗi kim đột
 // biến khẳng định khớp ĐÚNG MỘT lần trong nguồn thật trước khi tiêm; mỗi phép đo có đối chứng dương trên vật lành.
 // Đường dẫn suy từ vị trí tệp này. LKN_CASES=<tiền tố,…> chạy riêng vài ca.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync, spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, copyFileSync, rmSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';

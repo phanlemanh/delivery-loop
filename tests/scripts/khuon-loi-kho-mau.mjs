@@ -3,6 +3,7 @@
 // Kho mẫu = kho git tạm do code sinh trong lượt: ba nhóm hình dạng rút từ hai kho thử — nhóm màn YAML khối
 // (`bang-du-lieu`, có `cam_ho` và `thay_cho`), nhóm màn YAML một dòng (`form-nhap`, thân viết «**Dùng khi:**»), nhóm
 // phần tử (`trang-thai`, `khe_bat_buoc: [title]`). Tên khối và tên tệp là tên giả. Đường dẫn suy từ vị trí tệp này.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

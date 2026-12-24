@@ -6,6 +6,7 @@
 // Fixture CODE-SINH trong chính lần chạy; đường dẫn suy từ import.meta.url; mỗi phép đo
 // có cặp hai-chiều cùng fixture + thông điệp ghim (MEASURE-BIRTH-CLAUSE).
 //   NO_CASES=NO3 node tests/scripts/lnt-no.test.mjs
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, cpSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

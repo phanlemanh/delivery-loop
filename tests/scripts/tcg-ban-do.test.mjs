@@ -3,6 +3,7 @@
 // không đổi byte. Kho thử là kho git thật dựng trong lượt (git init thư mục tạm); view do CHÍNH product-map.mjs của
 // gốc đang kiểm vẽ. Gốc đang kiểm suy từ vị trí tệp này, `TCG_GOC` ghi đè (bản sao đã tiêm của tcg-mutants).
 // Chọn ca: node --test --test-name-pattern='^TCG-<n>' (bộ chạy _acceptance/tep-chung-khong-chan-gop/rang/chay.sh).
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

@@ -3,6 +3,7 @@
 // Kho mẫu do mã sinh trong thư mục tạm (remote trần làm origin). Móc, lưới, s4-args và thẻ là bản THẬT của cây; «trước
 // vòng» là cùng tệp lấy bằng `git archive <gốc vòng> plugins/feature-loop plugins/acceptance-gate` (trọn thư mục).
 // Mỗi ma trận viết trước, mỗi ca có đối chứng trên CÙNG kho mẫu và ghim thông điệp. Mọi đường suy từ vị trí tệp ca.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

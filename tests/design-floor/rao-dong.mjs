@@ -11,6 +11,7 @@
 // Dùng: node tests/design-floor/rao-dong.mjs [--write] [--chi VA-01,BG-01] [--hop-dong <md>] [--khoa <json>] [--goc <gốc kit>]
 //   --write  đo bản ghim upstream (qua mạng) và ghi lại tệp khoá — chỉ khi đổi ghim hay đổi vỏ, có chủ đích
 // Thoát 0 khi mọi luật PASS/XFAIL; 1 khi có FAIL/XPASS; 2 khi không đo được (thiếu bản vendored…).
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';

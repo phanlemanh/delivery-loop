@@ -2,6 +2,7 @@
 // Bảng COMMAND-NAMES rút từ marker; vật thật đọc từ thư mục + plugin.json lúc chạy; quét token với ranh
 // giới khai tường minh (AC-2); đối chứng dương bằng vật TIÊM (không neo mốc git di động); gate-card thật.
 //   LB_CASES=LB1,LB2 node tests/plugins/lenh-bam-duoc.test.mjs
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync } from 'node:fs';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

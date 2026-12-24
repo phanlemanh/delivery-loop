@@ -7,6 +7,7 @@
 // thử. git thật gộp thật. Ca đỏ chạy CHÍNH hàm đo trên BẢN SAO bị tiêm (trọn `scripts` + `lib` cho mã; chuỗi khối cho
 // khối bật), SAU khi bản lành xanh trên cùng fixture, kiểm nhát tiêm khớp đúng một lần, và ghim thông điệp. «Bản ghim» =
 // `git archive <SHA_GHIM> scripts lib` bung trong lượt. Mọi đường suy từ vị trí tệp này. Không ca nào ghi vào cây kit.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, cpSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
