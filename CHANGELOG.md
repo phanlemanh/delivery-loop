@@ -11,6 +11,34 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## Chưa phát hành
+
+### Lần mang sang không nhận màu xanh hết đúng, không đánh rơi lỗi đã tìm ra (hồ sơ `luot-cham-khong-xanh-gia`)
+
+Phần 3.11.0 còn hở ở lần mang sang. Mỗi eval không được mang có một dòng `s4-args: <mã> không mang sang — <lý do>`.
+
+- **Lỗi trong hợp đồng của lần bị chặn không rơi ở lần thử lại.** Mục đã qua bác bỏ được mang sang khi thử lại cùng lượt:
+  mức vừa/thấp giữ lượt ở `PENDING-JUDGMENT`, mức nặng cho `REJECT`. *Được:* làn tìm lỗi không thấy lại mục thì lượt không
+  còn ra `PASS`. *Mất:* không. `--no-carry` vẫn bỏ mọi thứ mang sang, kể cả mục.
+- **Chấm lại cùng lượt vì cây đổi cũng giữ lỗi trong hợp đồng.** Lần chấm ra `REJECT` hay `PENDING-JUDGMENT` mà mang nhãn
+  «cây đổi trong lượt chấm» thì lần chấm lại cùng lượt mang mục của nó. *Được:* lần chấm lại không còn ra `PASS` vì làn tìm
+  lỗi không thấy lại mục. *Mất:* không.
+- **Chấm lại cùng lượt vì chỉ thước đổi cũng giữ lỗi trong hợp đồng.** `REJECT` có mục vừa/thấp, bước sửa chỉ chạm phép đo:
+  lần chấm lại cùng lượt mang mục ấy và ra `PENDING-JUDGMENT`. *Được:* lỗi của sản phẩm chưa ai sửa không biến mất khỏi lần
+  chấm lại. *Mất:* lượt ấy cần người phán mục, thay vì tự ra `PASS`.
+- **Danh sách «Trong hợp đồng» không giấu lỗi mới khi bước phân loại trả thiếu.** Khối ấy của bản findings liệt mục mang sang
+  cùng mục mới đã gắn hợp đồng và đã qua bác bỏ, mỗi mục một lần; phán quyết giữ luật cũ. *Được:* người ký thấy mọi lỗi đã
+  tìm ra. *Mất:* không.
+- **Lệnh `config:<khoá>` viết dạng khối cũng được so khi cấu hình đổi.** Khoá của eval đọc bằng bộ đọc eval chung, nên phép so
+  lệnh của 3.11.0 thấy cả lệnh viết dạng `>-` hay `|`; dòng «cmd:» trong thân một khối chữ mô tả không thay lệnh của eval.
+  *Được:* lệnh mới luôn được chạy. *Mất:* không.
+- **Tệp chưa commit và tệp tên có dấu tính là tệp đổi.** *Được:* eval có `paths` khớp tệp sửa dở, tệp chưa theo dõi hay tệp
+  tên tiếng Việt không còn giữ màu xanh cũ; tệp đổi tên rồi khai `git add -N` tính cả đường gốc. *Mất:* cây còn tệp dở
+  khớp `paths` thì eval ấy chạy lại; hai tệp lượt chấm tự ghi không tính.
+- **Kết quả đạt không trọn không được mang khi chấm lại cùng lượt.** Eval nhiều lần chạy chỉ đạt một phần (vd 4/5) chạy lại.
+  *Được:* không giữ một màu xanh lúc đạt lúc không. *Mất:* lần chấm lại sau ca ấy chạy lâu hơn.
+- **Ai bị ảnh hưởng:** kho gặp một trong các ca trên. **Làm gì khi update:** không gì.
+
 ## 3.11.0 — 22/12/2026
 
 Mốc I: mang tới kho tiêu thụ ba vòng sinh từ hàng 18d và issue 156 của onehub-inventory — **lượt chấm chỉ sinh khi vật
