@@ -61,15 +61,17 @@ không có lệnh thì kit im, như `so-man.cjs`.
   nghị chưa nói chỗ này.
 - Vế đỏ của D1 có thể tách ra làm sau: in danh sách trước, chặn sau khi có số.
 
-## 4. Gặp lại lần hai ở một kho tiêu thụ
+## 4. Gặp lại lần hai ở một kho tiêu thụ — kho ấy đang đợi
 
 Ngày 24/12/2026, khi soạn phạm vi một hàng canh lệch kiểu giữa các màn, một kho tiêu thụ cũng thấy cần đúng phép kể chỗ dùng
-này. Hồ sơ bên ấy khuyên chờ công cụ chung, tức D1 của trang đề nghị ở mục 3, thay vì tự dựng bản riêng. Đây mới là khuyến
-nghị: chủ kho chưa quyết, chưa có gì được dựng, chưa có số đo. Nó là dấu hiệu nhu cầu lặp lại, không phải bằng chứng rằng
-cách làm có tác dụng, và không phải đề nghị thứ hai bên cạnh D1.
+này. Cùng ngày, chủ kho duyệt phạm vi hàng ấy và chọn **chờ công cụ chung** (D1 của trang đề nghị ở mục 3), không tự dựng bản
+riêng. Vậy D1 có một kho đang đợi.
 
-**Điều chủ kho cần cân:** nếu chọn chờ thì kho ấy chưa có phép kể chỗ dùng cho tới khi kit nhận D1, mà kit chưa hẹn ngày.
-Nếu chọn tự dựng trước thì kit có một bản chạy thật để học, đổi lại là nguy cơ hai bản trôi khỏi nhau.
+Quyết định ấy chỉ của kho tiêu thụ. **Kit nhận D1 hay không vẫn chưa ai quyết**, và kit chưa hẹn ngày. Chưa có gì được dựng,
+chưa có số đo: đây là dấu hiệu nhu cầu lặp lại, không phải bằng chứng rằng cách làm có tác dụng.
+
+**Điều chủ kho cần cân khi xét D1:** kit càng để lâu thì kho ấy càng lâu không có phép kể chỗ dùng. Kit không nhận thì nên báo
+sớm, để kho ấy chọn lại thay vì đợi một thứ không tới.
 
 ## 5. Ngưỡng mở lại — máy đề xuất, chủ kho chưa duyệt
 
@@ -77,13 +79,12 @@ Một trong hai:
 
 - **≥1 hàng** ở một kho tiêu thụ đã qua Cổng Bằng chứng, rồi phải mở việc sửa vì một màn khác cùng khối đổi theo hoặc lệch
   đi, tính từ ngày tệp này lên nhánh chính;
-- chủ kho quyết câu ở mục 4: chọn chờ công cụ chung thì D1 có một kho đang đợi; chọn tự dựng thì cân nguy cơ hai bản trước
-  khi kho ấy viết mã.
+- kho đang đợi ở mục 4 thôi chờ và định tự dựng: cân lại D1 trước khi kho ấy viết mã, để không thành hai bản trôi khỏi nhau.
 
 Chủ kho gọi tên thì mở ngay, không cần ngưỡng.
 
 ## 6. Giá nếu để nguyên
 
 Mỗi lần gặp: một màn lệch hoặc đổi mà chủ kho chỉ biết khi tự nhìn thấy, rồi một hàng nữa để đồng nhất lại. Chữ ký không sai
-với điều nó ghi, nhưng nó không nói các màn khác đã bị chạm. Kho nào cần thì phải chờ, hoặc tự
-dựng bản riêng. Chưa đo tần suất.
+với điều nó ghi, nhưng nó không nói các màn khác đã bị chạm. Kho đang đợi thì tiếp tục không có
+phép kể chỗ dùng. Chưa đo tần suất.
