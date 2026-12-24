@@ -64,11 +64,12 @@ không có lệnh thì kit im, như `so-man.cjs`.
 ## 4. Gặp lại lần hai ở một kho tiêu thụ
 
 Ngày 24/12/2026, khi soạn phạm vi một hàng canh lệch kiểu giữa các màn, một kho tiêu thụ cũng thấy cần đúng phép kể chỗ dùng
-này và đề xuất tách nó thành một hàng riêng của kho. Hàng ấy đang chờ chủ kho duyệt: chưa dựng, chưa có số đo. Nó là dấu hiệu
-nhu cầu lặp lại, không phải bằng chứng rằng cách làm có tác dụng.
+này. Hồ sơ bên ấy khuyên chờ công cụ chung, tức D1 của trang đề nghị ở mục 3, thay vì tự dựng bản riêng. Đây mới là khuyến
+nghị: chủ kho chưa quyết, chưa có gì được dựng, chưa có số đo. Nó là dấu hiệu nhu cầu lặp lại, không phải bằng chứng rằng
+cách làm có tác dụng, và không phải đề nghị thứ hai bên cạnh D1.
 
-**Điều chủ kho cần cân:** nếu kit nhận D1 thì kho ấy khỏi phải tự dựng bản riêng. Nếu kho ấy dựng trước thì kit có một bản
-chạy thật để học, đổi lại là nguy cơ hai bản trôi khỏi nhau.
+**Điều chủ kho cần cân:** nếu chọn chờ thì kho ấy chưa có phép kể chỗ dùng cho tới khi kit nhận D1, mà kit chưa hẹn ngày.
+Nếu chọn tự dựng trước thì kit có một bản chạy thật để học, đổi lại là nguy cơ hai bản trôi khỏi nhau.
 
 ## 5. Ngưỡng mở lại — máy đề xuất, chủ kho chưa duyệt
 
@@ -76,11 +77,13 @@ Một trong hai:
 
 - **≥1 hàng** ở một kho tiêu thụ đã qua Cổng Bằng chứng, rồi phải mở việc sửa vì một màn khác cùng khối đổi theo hoặc lệch
   đi, tính từ ngày tệp này lên nhánh chính;
-- chủ kho sắp duyệt cho một kho tiêu thụ tự dựng phép kể chỗ dùng: cân mục 4 trước khi kho ấy viết mã.
+- chủ kho quyết câu ở mục 4: chọn chờ công cụ chung thì D1 có một kho đang đợi; chọn tự dựng thì cân nguy cơ hai bản trước
+  khi kho ấy viết mã.
 
 Chủ kho gọi tên thì mở ngay, không cần ngưỡng.
 
 ## 6. Giá nếu để nguyên
 
 Mỗi lần gặp: một màn lệch hoặc đổi mà chủ kho chỉ biết khi tự nhìn thấy, rồi một hàng nữa để đồng nhất lại. Chữ ký không sai
-với điều nó ghi, nhưng nó không nói các màn khác đã bị chạm. Kho nào cần thì tự dựng bản riêng. Chưa đo tần suất.
+với điều nó ghi, nhưng nó không nói các màn khác đã bị chạm. Kho nào cần thì phải chờ, hoặc tự
+dựng bản riêng. Chưa đo tần suất.
