@@ -341,6 +341,7 @@ Thêm ngày 29/12, sau khi đếm mọi câu giám sát hỏi chủ kho trong s�
 - 277 câu, 171 câu ngoài cổng. Chừng 35–42 câu là quyết định sản phẩm; phần còn lại chủ yếu là vận hành.
 - Nhóm vận hành lớn nhất: thêm lượt chấm 22 câu · mở, chuyển, dọn phiên 19 · sửa bài kiểm, công cụ kiểm và dòng khai hồ sơ đo 15.
 - Với thêm lượt chấm và sửa bài kiểm, tìm được lời đáp của 33 trên 37 câu; cả 33 là cho.
+- Tối 29/12 đọc trọn 15 câu về sửa bài kiểm, kèm hồ sơ lúc hỏi: chỉ 5 câu đủ điều kiện của quyền dưới đây. 6 câu chạm hồ sơ đã ký, 2 câu xin thêm chỗ bỏ qua hay miễn trừ, 1 câu chấm lại sau khi thấy kết quả, 1 câu xếp nhầm.
 - Ở một kho, 43 câu hỏi về bốn loại quyền chủ kho đã trao trước đó. Một số ít vẫn hỏi đúng, như lượt chấm thứ tám.
 - 9 câu về phiên bị hỏi vì app chỉ cho mở phiên trong lượt chủ kho gõ. Không quyền nào gỡ được; danh sách đầu ngày ở mục 6.7 gỡ phần này.
 
@@ -570,7 +571,7 @@ Dự báo, chưa đo. Bảng năm dòng số ghi ở hồ sơ của từng hàng
 |---|---|---|---|
 | Lần gọi giám sát chỉ vì một đợt giảm tải đã hết | 49 trong 129 lần, 07/12–29/12 | 0 | Sau DP12, một đợt trọn |
 | Câu đã xong còn nằm trên bảng của đợt | 2 dòng, sáng 29/12 | 0 | Sau DP12 |
-| Câu hỏi về sửa bài kiểm và hồ sơ đo | 15 câu trong bảy đợt | 0 câu mà máy so đủ bốn điều | Sau DP14 |
+| Câu hỏi về sửa bài kiểm và hồ sơ đo | 15 câu trong bảy đợt, 5 câu đủ điều kiện của quyền | 0 câu mà máy so đủ bốn điều | Sau DP14 |
 | Dòng sai trên bảng | Bản phác đầu sai 3 trên 15 dòng. Bản thử sai 2 dòng đêm 26/12 và 3 dòng sáng 27/12; đều đã sửa trước tối thử đầu tiên | 0, ba tối liền | Mỗi tối, 29–31/12 |
 | Câu chủ kho phải nhắc giám sát | 137 câu trong mười ngày; đang giảm, hai ngày cuối 6 và 7 câu. So với 6 | ≤ 4 mỗi ngày | Mỗi tối tới 31/12, rồi mỗi đợt |
 | Nước đi chủ kho phải lật lại | Chưa đếm | ≤ 1 cho cả giấy | Tới 31/12 |

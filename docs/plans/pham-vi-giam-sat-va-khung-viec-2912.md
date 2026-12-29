@@ -202,16 +202,16 @@ chỉ đếm được nhiều nhất 63 giờ gộp.
 | `DT4` | KV1 | giữ nguyên | — | điều kiện hành vi cũ, không phải lỗ |
 | `DT5` | KV1 | CỘNG | còn | chưa nơi nào vẽ. Giờ của chặng suy được từ các lần đổi `status` của `contract.md` trong git, không cần sổ riêng |
 | `DT6` | KV1 | CỘNG | còn | `plugins/feature-loop/scripts/repin-lane.mjs` in từng lệnh xong ra đầu ra của lượt chạy; `duong-nen.mjs` chỉ in tổng số lệnh. Không lượt nào ghi tiến độ vào chỗ khung đọc được |
-| `GV1` | DP13 | CỘNG | còn | bản uỷ quyền chỉ được đọc lúc dùng quyền (`uy-quyen.mjs`) và lúc vẽ thẻ khởi tạo (`the.mjs:107`); dạng `--nhe` của `D/commands/resume.md` không đọc tệp nào ở nhánh chính |
+| `GV1` | DP13 | CỘNG | còn một nửa | bản uỷ quyền chỉ được đọc lúc dùng quyền (`uy-quyen.mjs`) và lúc vẽ thẻ khởi tạo (`the.mjs:107`); dạng `--nhe` của `D/commands/resume.md` không đọc tệp nào ở nhánh chính. Đo tối 29/12: phiên giám sát đang chạy tóm tắt 22 lần mà phần cốt lõi của giấy viết tay còn đủ, không mở lại tệp lần nào, nên không cần đọc lại ở mỗi lần thức. Lúc nhận vai thì cần: 20 trong 23 phiên có đọc sổ luật của đợt, nhưng tới phút 30 một nửa mới đọc nhiều nhất 8 300 ký tự, trong khi riêng khuôn luật dài 25 800 |
 | `GV2` | DP13 | CỘNG | còn | `uy-quyen.mjs` không có trường hạn hay câu dừng |
-| `GV3` | DP13 | vá | còn | phép chặn vùng cấm gọi ở `gop.mjs:595` và `:640`, hai lối của giám sát; hàm `gop` cho dãy và `chuyen-gop.mjs` không gọi |
-| `GV4` | DP13 | CỘNG | còn | một số cho cả đợt: `s4_tran_gom_phut`, đọc ở `yeu-cau.mjs:30` |
-| `GV5` | DP13 | vá | còn | `D/scripts/mau/LUAT.md`, mục «Quyền của giám sát», dòng «Vẫn hỏi chủ kho» |
+| `GV3` | DP13 | vá | còn | phép chặn vùng cấm gọi ở `gop.mjs:595` và `:640`, hai lối của giám sát; hàm `gop` cho dãy và `chuyen-gop.mjs` không gọi. 308 trong 316 lần gộp của các đợt trên một máy đi lối chưa chặn; 305 lần tra lại được, không lần nào chạm bản uỷ quyền, 9 lần chạm tệp kiểm tự động trong việc đã ký về chính chuyện ấy → chỉ chặn bản uỷ quyền và giấy |
+| `GV4` | DP13 | CỘNG | đã có chỗ đặt | một số cho cả đợt: `s4_tran_gom_phut`, đọc ở `yeu-cau.mjs:30`; gói đợt đặt được số ấy lúc mở, 12 đợt đã chạy đều để nguyên 60 → không cần dựng |
+| `GV5` | DP13 | vá | chưa lệch | `D/scripts/mau/LUAT.md`, mục «Quyền của giám sát», dòng «Vẫn hỏi chủ kho»; hôm nay trùng với bảng `UY-QUYEN-LOAI`. Chỗ lệch thật là lời chủ kho trao miệng, và giấy ghi được lời ấy → không cần dựng |
 | `GV6` | DP13 | giữ nguyên | — | điều kiện hành vi cũ, không phải lỗ |
-| `SB1` | DP14 | CỘNG | còn | bảng loại quyền của `uy-quyen.mjs` là danh sách đóng, không có loại nào cho bài kiểm |
+| `SB1` | DP14 | CỘNG | còn | bảng loại quyền của `uy-quyen.mjs` là danh sách đóng, không có loại nào cho bài kiểm. Đọc trọn 15 câu đã đếm, kèm hồ sơ lúc hỏi: 5 câu đủ điều kiện của quyền này, 6 câu chạm hồ sơ đã ký, 2 câu xin thêm chỗ bỏ qua hay miễn trừ, 1 câu chấm lại sau khi thấy kết quả, 1 câu xếp nhầm |
 | `SB2` | DP14 | CỘNG | còn | không lệnh nào của gói so số ca và chỗ bỏ qua trước và sau một bản sửa |
-| `SB3` | DP14 | CỘNG | còn | khối «CHƯA duyệt» (`gate-card.js:1660`) đọc sổ quyết định của hồ sơ, không đọc dòng dùng quyền của đợt |
-| `SB4` | DP14 | CỘNG | còn | không luật nào đòi commit riêng cho bản sửa bài kiểm |
+| `SB3` | DP14 | CỘNG | đã có khi phiên ghi sổ | khối «CHƯA duyệt» (`gate-card.js:1660`) đọc sổ quyết định của hồ sơ, không đọc dòng dùng quyền của đợt; mọi dòng ghi sau Cổng Phạm vi đều hiện, và cả ba lần sửa tra lại được đều đã có dòng |
+| `SB4` | DP14 | CỘNG | còn | không luật nào đòi commit riêng cho bản sửa bài kiểm; bốn lần sửa tra lại được thì ba lần nằm riêng, một lần chung với một tệp sản phẩm |
 | `SB5` | DP14 | CỘNG | còn | phép chặn PR gỡ bài kiểm là cài đặt của bộ dựng kho; kit chỉ nêu điều kiện, không tự bật |
 
 Mười điều đọc được khi đo, để vòng khỏi tìm lại:

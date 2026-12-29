@@ -9,7 +9,7 @@ Chủ kho gõ «Chuẩn bị đợt» ngày 29/12/2026, rồi «Tối 31/12» c�
 lời ấy chưa phải chữ dựng của hàng nào ngoài DP12 (DP12 có chữ dựng lúc 14:19 ngày 29/12), và chưa phải lời duyệt ngày của mốc.
 
 **Trước khi mở, đủ cả bốn:** DP12 đã ở `main` · hai bài thử giấy đã đọc kết quả, tối 31/12 (mục 3) · ô Cổng Đáng của hàng nào
-còn đi tiếp đã ở `main` · thư mục mở đợt là một bản sao riêng của kho kit (mục 9).
+còn đi tiếp đã ở `main`, hoặc đã nằm sẵn trong thư mục mở đợt (mục 3) · thư mục mở đợt là một bản sao riêng của kho kit (mục 9).
 
 **Mốc, máy đề xuất.** Giám sát gửi bảng này cùng thẻ khởi tạo, chủ kho duyệt cùng một lượt. Chủ kho đổi ngày thì giám sát sửa
 `moc` của hàng và ngày của mốc trên lộ trình, trong chính PR ghi chữ dựng.
@@ -25,6 +25,8 @@ còn đi tiếp đã ở `main` · thư mục mở đợt là một bản sao ri
   duyệt phạm vi (6 việc); vòng cắt số từ 2 tới 18 giờ (12 vòng).
 - Mở sáng 01/01 thì mọi giờ lùi chừng nửa ngày, hai ngày đề xuất vẫn giữ được. Chưa tính ngày nghỉ đầu năm; mẫu T3 còn nhỏ.
 - Mốc chỉ cắt khi có kho chờ nhận. Mốc J xong mà chưa kho nào nhận được thì cắt chung một số với Mốc K, đỡ một vòng.
+- Chỉ dựng DP15 và DP13 thì cắt chung một mốc, 03/01/2027: một nửa khả năng xong trước 10 giờ ngày 02/01, chín phần mười trước
+  8 giờ ngày 03/01.
 - Hàng chủ kho không quyết dựng thì rời mốc; mốc không chờ nó. KV1 xong trước lúc cắt Mốc J thì dời nó sang Mốc J.
 
 Dãy và hàng.
@@ -35,9 +37,14 @@ Dãy và hàng.
 3. **Điều kiện của từng hàng, ngoài chữ dựng của chủ kho:**
    - DP15: bài thử giấy «giờ gộp» đọc kết quả tối 31/12, trước khi hỏi chữ dựng. Cách đếm và ngưỡng ở ô của nó.
    - DP13 và DP14: giấy giao việc viết tay thử tới hết 31/12. Không đạt thì gỡ hai hàng khỏi gói trước khi mở, không hỏi chữ
-     dựng. DP14 chỉ được giao khi DP13 đã vào `main`.
+     dựng. DP14 chỉ được giao khi DP13 đã vào `main`. Đạt thì đặt hai ô máy đã soạn vào thư mục mở đợt trước khi gõ lệnh mở, chưa
+     cần gộp: đã thử trong một bản sao, thẻ hỏi đủ hai hàng và không cảnh báo. Máy khuyên: DP13 dựng bản nhỏ, DP14 chưa dựng; số đo
+     ở bản phạm vi, bảng «Chỗ trong mã».
    - KV1: ô để ngỏ tới 05/01, chờ câu trả lời của một người dùng khác. Chủ kho gọi tên thì dựng ngay, không đợi hàng nào.
    - Hàng chưa có chữ dựng thì dãy bỏ qua và làm hàng sau. DP13 không khai «sau DP15», vì nó không cần DP15.
+   - **DP15 và KV1 đã có ô trên `main` ở dạng chưa quyết, nên lệnh ghi danh KHÔNG chép bản đã quyết vào cây của dãy:** nó không đè
+     ô đã có (thử 29/12). Dãy làm hai hàng ấy chép `_acceptance/<slug>/opportunity.md` từ thư mục mở đợt vào cây của mình ngay sau
+     `ghi-danh`, trước S0. Bỏ bước này thì dãy thấy ô trống và hỏi lại chủ kho một lần thừa.
 4. **Chỗ các hàng chạm nhau.** Các hàng của D1 cùng sửa gói Điều phối nên đi lần lượt trong một dãy. KV1 không chung tệp mã
    với D1. Hàng nào sửa `hinh-dang.mjs`, `cau-hinh.mjs` hay `dot.mjs` của gói Điều phối thì sửa luôn bản chép nguyên văn ở
    `plugins/acceptance-gate/scripts/hop-thu/`; có bài kiểm so hai bản từng byte.
@@ -58,9 +65,11 @@ Nơi mở và bản kit.
    trình ở chính kho nó đứng, nên nó phải đứng ở bản sao đã có `main` mới nhất. Khoá chấm cấp máy vẫn dùng chung giữa hai thư
    mục. Đợt kia đã đóng và thư mục ấy đã kéo bản mới thì mở thẳng ở đó.
    - Lấy bản sao từ GitHub, không từ thư mục trên máy: đường đẩy và lệnh PR đi theo nơi nó được lấy về.
-   - Cài đặt của kho kit khai nguồn gói ở GitHub, còn máy đã khai thư mục trên. Đo 29/12: phiên ở kho khác có cùng lời khai ấy
-     vẫn nạp gói từ thư mục trên. Mở phiên ở bản sao xong thì kiểm đường dẫn gói và số bản trước khi gõ lệnh mở; khác thì
-     dừng, báo chủ kho.
+   - Cài đặt của kho kit khai nguồn gói ở GitHub, còn máy đã khai thư mục trên. Thử 29/12 bằng cấu hình tách riêng, trên một bản
+     sao mới, mở phiên hai lần: cả sáu gói của kit nạp từ thư mục trên, bản 3.9.0, và nguồn gói chung của máy giữ nguyên. Mỗi lần mở,
+     phiên mất chừng 25 giây để từ chối lời khai GitHub; dòng báo «source doesn't match» lúc ấy là bình thường. Máy KHÔNG khai thư mục
+     trên thì ngược lại: lời khai của kho ghi đè nguồn gói chung. Mở phiên xong vẫn kiểm đường dẫn gói và số bản trước khi gõ
+     lệnh mở; khác thì dừng, báo chủ kho.
 10. **Đợt chạy trên bản gói mà máy đang nạp lúc mở;** đo lúc soạn, 29/12, là 3.9.0. Giám sát ghi số bản vào `BAO-CAO.md` ngay
     lúc mở. Bản sửa gộp vào `main` giữa đợt KHÔNG đổi cách đợt này gọi giám sát, phát lịch hay gộp. Trên bản 3.9.0, việc chờ
     của giám sát còn lẫn những lần máy tự giảm tải đã hết, đúng bệnh DP12 chữa: gặp loại ấy thì bỏ qua, không ghi thành
