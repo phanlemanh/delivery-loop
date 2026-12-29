@@ -81,6 +81,9 @@ Một hàng T2 riêng, đứng trên `viec-cho-bao-dung` (cần danh sách việ
 
 - Mỗi việc còn lại: «gộp khoảng A, muộn là B», tính từ chặng nó đang đứng và 20 việc gần nhất của kho. Chưa đủ việc thì ghi
   «chưa đủ số».
+- Đếm giờ theo khung người còn ký, không theo giờ đồng hồ. Soạn gói đợt tối 29/12 mới lộ ra: từ 20/11, 79 trong 80 lần duyệt
+  hay ký rơi vào 5–22 giờ. Một việc T2 giao lúc 21 giờ thì tính theo giờ đồng hồ ra gộp lúc 6 giờ sáng, tính theo khung ấy
+  ra gần 10 giờ. Chưa thử trên phép diễn lại.
 - Việc đứng chờ người: giờ gộp tính từ lúc người trả lời («khoảng N giờ sau khi bạn ký»), và nói chờ ở đâu, kể cả ở máy kia.
   Còn dòng ấy thì không chỗ nào của bảng được ghi là không có gì cần người.
 - Việc chạy kế, nó đợi điều gì, ai gỡ được.

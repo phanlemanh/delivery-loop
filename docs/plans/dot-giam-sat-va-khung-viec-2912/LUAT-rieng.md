@@ -16,14 +16,14 @@ còn đi tiếp đã ở `main` · thư mục mở đợt là một bản sao ri
 
 | Mốc | Hàng | Ngày đề xuất | Một nửa khả năng xong trước | Chín phần mười xong trước |
 |---|---|---|---|---|
-| Mốc J | DP12, DP15 | 03/01/2027 | hết ngày 01/01 | 15 giờ ngày 02/01 |
-| Mốc K | DP13, DP14; KV1 nếu dựng | 05/01/2027 | đầu ngày 03/01 | đầu ngày 04/01 |
+| Mốc J | DP12, DP15 | 03/01/2027 | 18 giờ ngày 01/01 | 14 giờ ngày 02/01 |
+| Mốc K | DP13, DP14; KV1 nếu dựng | 05/01/2027 | 21 giờ ngày 02/01 | 21 giờ ngày 03/01 |
 
 - *«Xong»* là hàng cuối của mốc đã gộp, cộng một vòng cắt số. Giờ tính cho lượt mở 21 giờ ngày 31/12, bằng cách rút ngẫu nhiên
-  từ nhịp thật của kho từ 20/11: việc T2 từ chữ dựng tới lúc gộp (22 việc: một nửa trong 9 giờ, chín phần mười trong 25 giờ),
-  việc T3 (6 việc, lâu nhất 11 giờ kể từ lúc duyệt phạm vi, cộng đoạn trước đó), vòng cắt số (5 vòng, từ 6 tới 25 giờ). Mở
-  sáng 01/01 thì mọi giờ lùi nửa ngày, hai ngày đề xuất vẫn giữ được. Chưa tính ngày nghỉ đầu năm, và mẫu T3 với mẫu cắt số
-  còn nhỏ.
+  từ nhịp thật của kho từ 20/11. Chỉ đếm khung 5–22 giờ, vì 79 trong 80 lần duyệt hay ký rơi vào khung ấy. Trong khung đó, một
+  việc T2 từ chữ dựng tới lúc gộp mất 6 giờ ở nửa số việc, 13 giờ ở chín phần mười (22 việc); việc T3 lâu nhất 11 giờ kể từ lúc
+  duyệt phạm vi (6 việc); vòng cắt số từ 2 tới 18 giờ (12 vòng).
+- Mở sáng 01/01 thì mọi giờ lùi chừng nửa ngày, hai ngày đề xuất vẫn giữ được. Chưa tính ngày nghỉ đầu năm; mẫu T3 còn nhỏ.
 - Mốc chỉ cắt khi có kho chờ nhận. Mốc J xong mà chưa kho nào nhận được thì cắt chung một số với Mốc K, đỡ một vòng.
 - Hàng chủ kho không quyết dựng thì rời mốc; mốc không chờ nó. KV1 xong trước lúc cắt Mốc J thì dời nó sang Mốc J.
 
