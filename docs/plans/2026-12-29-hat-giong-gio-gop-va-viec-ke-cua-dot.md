@@ -1,8 +1,9 @@
 # Hạt giống — giờ gộp, việc kế và lý do máy trống của cả đợt
 
 **Ngày:** 2026-12-29 · **Gốc:** lời chủ kho cùng ngày, lúc đọc hai ô `viec-cho-bao-dung` và `dong-trang-thai-mot-viec` ·
-**Trạng thái:** SỔ, không phải ô. Chỉ thành ô khi chủ kho gọi tên; cả mục là CỘNG (ADR 0018).
-**Chân VC8 (cơ học, KHÔNG phải neo):** `_acceptance/dong-trang-thai-mot-viec/` trích lại tệp này.
+**Trạng thái:** đã thành ô `_acceptance/gio-gop-ca-dot/` chiều cùng ngày, sau khi chủ kho gõ «Theo khuyến nghị». Tệp này giữ
+lời và số đo gốc; chỗ nào khác ô thì đọc theo ô.
+**Chân VC8 (cơ học, KHÔNG phải neo):** `_acceptance/gio-gop-ca-dot/` trích lại tệp này.
 
 ## 1. Lời chủ kho (nguyên văn)
 
@@ -35,7 +36,9 @@ kiện, không lý do.
 | chấm đạt, chờ ký | 1,6 giờ · 8 giờ | 91 % (44) | 15 giờ · 34 giờ | 83 % (223) |
 | đã ký | 0,3 giờ · 30 giờ | 89 % (53) | 5 giờ · 32 giờ | 86 % (259) |
 
-Khoảng hai mốc thì dùng được: mốc muộn đúng 83–95 %. Một con số đơn thì không: mốc nửa chỉ đúng 42–65 %. Kho chưa đủ việc thì
+Một con số đơn thì không dùng được: mốc nửa chỉ đúng 42–65 %. Mốc muộn đúng 83–95 %, **nhưng chỉ tại lúc việc vừa vào chặng.**
+Đo lại chiều cùng ngày theo đúng cách người ta nhìn bảng, cứ sáu giờ một lần: mốc muộn theo chặng chỉ đúng 54 % ở kho đang chạy
+đợt, vì ở một phần ba số lần nhìn thì mốc ấy đã qua rồi. Cách đoán thay thế và số của nó nằm ở ô, giả định 1 và 2. Kho chưa đủ việc thì
 không đoán: crm không có việc nào gộp từ 01/11 (bản chép trên máy này).
 
 **Một đợt 465 giờ dùng máy vào đâu** (07/12 → 29/12, đã bỏ 66 giờ dừng đợt):
@@ -66,7 +69,10 @@ Từ 26/12 là 5,2.
 mỗi lượt chậm thêm một nửa thì lợi gần hết. Bản diễn lại một lượt chờ nhiều hơn thật 40 %, nên chỉ đọc hướng, không đọc số. Và
 hôm nay không đủ chỗ: một lượt cần chừng 15 GB.
 
-## 4. Hướng nghĩ (chưa quyết)
+## 4. Hướng nghĩ (đã chuyển vào ô)
+
+Ô giữ hướng dưới đây và đổi hai chỗ: việc đang chạy thì đoán theo những lần nhìn trước chứ không theo chặng, việc đang đứng thì
+không in giờ; và phải thêm một lệnh để giám sát khai điều đang chờ, vì sổ của đợt không có (0 trong 14 lý do chờ của 15 giờ).
 
 Một hàng T2 riêng, đứng trên `viec-cho-bao-dung` (cần danh sách việc chờ đúng và giờ xin lượt). Chỉ NHÌN; nước đi vẫn ở GS-C3.
 
@@ -82,7 +88,7 @@ Một hàng T2 riêng, đứng trên `viec-cho-bao-dung` (cần danh sách việ
 
 ## 5. Ngưỡng mở lại
 
-Chủ kho gọi tên.
+Chủ kho gọi tên. Đã gọi ngày 29/12, lúc 14:19.
 
 ## 6. Giá nếu để nguyên
 

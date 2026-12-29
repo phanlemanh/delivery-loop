@@ -22,7 +22,7 @@ lo_trinh_tep: docs/plans/lo-trinh-kit.json
 
 Mở từ hàng KV1 của «Lộ trình kit nghiệm thu — từ 2.24.0» (`docs/plans/lo-trinh-kit.json`).
 Nguồn: chưa có trang: trang nền, trang đợt giam-sat-va-khung-viec-2912, mã DT1, mã DT2, mã DT3, mã DT4, mã DT5, mã DT6
-Mốc: Mốc J — giám sát báo đúng (DP12) và khung cho người chạy một việc (KV1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc — 08/01/2027. Máy đề xuất, ngày là ước; ô không được quyết dựng thì rời mốc.
+Mốc: Mốc J — giám sát báo đúng (DP12), giờ gộp của cả đợt (DP15) và khung cho người chạy một việc (KV1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc — 08/01/2027. Máy đề xuất, ngày là ước; ô không được quyết dựng thì rời mốc.
 
 Người chạy một việc mở phiên là thấy ngay việc của mình đang ở chặng nào, cổng kế là gì, phiên đang chạy hay đã dừng, và lượt máy đang chạy đã xong mấy phần; khung chỉ ghi «chờ bạn» khi việc đứng ở một cổng mà không gì đang chạy; bấm vào thì thấy đủ bốn chặng kèm giờ của từng chặng; không phải gõ lệnh hay hỏi phiên
 
@@ -35,7 +35,7 @@ nào**. Số đo được là của riêng chủ kho, trên một máy, 01/11 �
 
 | Hỏi ở phiên nào | Số câu | Ô này chạm tới? |
 |---|---|---|
-| Phiên giám sát của một đợt | 234 | không. Ý ấy nằm ở hạt giống `docs/plans/2026-12-29-hat-giong-gio-gop-va-viec-ke-cua-dot.md` |
+| Phiên giám sát của một đợt | 234 | không. Ý ấy có ô riêng: `_acceptance/gio-gop-ca-dot/` |
 | Phiên thợ trong đợt | 83 | không: trong đợt đã có dải của đợt |
 | Phiên chạy riêng, ngoài đợt | 36 | có |
 | Phiên khác | 3 | không |
@@ -111,7 +111,7 @@ Xuất báo cáo PDF · chờ ký · máy đang ghim lại bằng chứng: 17/38
 | Hình khung một việc | `docs/superpowers/plans/2026-12-27-hanh-trinh-va-giay-giao-viec.md`, mục 4.1 | mẫu vẽ | có phần đường đi của việc; không lấy câu «Không cần bạn lúc này», giờ thường mất và hai nút «Tiếp việc», «Đã xong» | — |
 | Dải và khung của đợt | `plugins/dispatch/hooks/mod/khung.ts` | mã đang chạy | có cách vẽ và cách đọc theo nhịp | — |
 | Bảng nhãn trạng thái của kit | `plugins/acceptance-gate/scripts/trang-thai-ho-so.cjs` | mã đang chạy | có nhãn và cổng; không lấy phần nói bước kế là của ai | — |
-| Lời chủ kho 29/12 về giờ gộp của cả đợt, kèm số đo | `docs/plans/2026-12-29-hat-giong-gio-gop-va-viec-ke-cua-dot.md` | lời + đo | không: việc của cả đợt, chờ chủ kho gọi tên | — |
+| Lời chủ kho 29/12 về giờ gộp của cả đợt, kèm số đo | `docs/plans/2026-12-29-hat-giong-gio-gop-va-viec-ke-cua-dot.md` | lời + đo | không: việc của cả đợt, đã có ô riêng `_acceptance/gio-gop-ca-dot/` | — |
 | Phép đếm câu hỏi, 77 câu trả lời đọc tay và giờ từng chặng 29/12 | bản ghi phiên của một máy và lịch sử git của ba kho | đo | có, phần con số | — |
 
 ## Cổng 0

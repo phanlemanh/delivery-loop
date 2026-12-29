@@ -307,13 +307,14 @@
       "hang": []
     },
     {
-      "ten": "Mốc J — giám sát báo đúng (DP12) và khung cho người chạy một việc (KV1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc",
+      "ten": "Mốc J — giám sát báo đúng (DP12), giờ gộp của cả đợt (DP15) và khung cho người chạy một việc (KV1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc",
       "ngay": "2027-01-08",
-      "ly_do": "Mục thêm 29/12 khi mở hai ô Cổng Đáng của đợt giam-sat-va-khung-viec-2912, vì ca MC-11 đòi mọi hàng có hồ sơ đang mở thuộc một mốc — tiền lệ 11/12 với năm hàng NM, 08/12 với DP10 và DP11 (PR #103). Mốc này là máy đề xuất: gom hai hàng về một lần cắt số để các kho ghim lại một lần. Ngày là ước — hạn 05/01 của hai ô cộng một vòng cắt số — không phải hứa. Hàng nào chủ kho không quyết dựng ở Cổng Đáng thì rời mốc, mốc không chờ; không kho nào chờ nhận thì chưa cắt. DP13 và DP14 chưa mở ô nên chưa gắn mốc.",
+      "ly_do": "Mục thêm 29/12 khi mở hai ô Cổng Đáng đầu của đợt giam-sat-va-khung-viec-2912 (DP15 thêm vào chiều cùng ngày), vì ca MC-11 đòi mọi hàng có hồ sơ đang mở thuộc một mốc — tiền lệ 11/12 với năm hàng NM, 08/12 với DP10 và DP11 (PR #103). Mốc này là máy đề xuất: gom ba hàng về một lần cắt số để các kho ghim lại một lần. Ngày là ước — hạn 05/01 của các ô cộng một vòng cắt số — không phải hứa. Hàng nào chủ kho không quyết dựng ở Cổng Đáng thì rời mốc, mốc không chờ; không kho nào chờ nhận thì chưa cắt. DP13 và DP14 chưa mở ô nên chưa gắn mốc.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [
         "DP12",
+        "DP15",
         "KV1"
       ]
     }
@@ -1870,6 +1871,33 @@
       "ghi_chu": "Chủ kho 29/12: «Cắt bốn hàng» (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md). Hàng nên mở trước: mọi tín hiệu sau này của giám sát đều đọc danh sách này. CH2 là CỘNG — thêm một nguồn việc chờ — nên phải được phê đích danh ở Cổng Phạm vi (ADR 0018); CH1, CH6, CH7 là trừ; CH3, CH4, CH5, CH8 là vá. CH1 và CH2 là một cặp, không tách: bỏ việc chờ của mọi lần giảm tải mà không thêm nguồn theo trạng thái thì ca như 01/12 im luôn. Thử trên số liệu cũ trước khi dựng, chiều 29/12, đổi điều kiện gọi: bản cắt đầu («đơn chờ lâu mà không ai giữ máy») gọi oan cả 8 lần ở hai đợt, vì đợt khác trên cùng máy đang chấm; điều kiện hiện nay gọi 4 lần trên mười đợt từng chạy ở một máy, cả 4 là đứng thật. Cùng lượt ấy thêm mã CH8. Số đo và ngưỡng ở ô _acceptance/viec-cho-bao-dung/. Không đồng hồ trần: nó gọi 26 lần cho một lần đứng thật (hạt giống docs/plans/2026-12-08-hat-giong-dot-dung-la-trang-thai-khong-phai-su-kien.md). Hạt giống khép theo hàng: 2026-12-08-hat-giong-can-nguoi-tra-loi-qua-xong.md, 2026-12-08-hat-giong-dot-dung-la-trang-thai-khong-phai-su-kien.md, 2026-12-12-hat-giong-muc-bam-gop-khong-danh-thuc-giam-sat.md, và phần câu hỏi của 2026-11-24-hat-giong-doi-soat-cau-hoi-mo-va-pr.md. Câu hỏi không thuộc hồ sơ nào vẫn đóng bằng lệnh như hôm nay. Kho không chạy đợt: không đổi gì. Đường đảo: quay lại bản gói trước, đợt nào đã đặt ngưỡng riêng thì gỡ khoá ấy; không dữ liệu đổi dạng. Neo ở chính kho kit, số đo ở kho tiêu thụ — việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Mốc J là máy đề xuất lúc mở ô."
     },
     {
+      "ma": "DP15",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "gio-gop-ca-dot",
+      "ten_ngan": "Giờ gộp và việc kế của cả đợt",
+      "dung_tren": [
+        "DP12"
+      ],
+      "cau_giao": "Chủ kho mở bảng của đợt, hay hỏi giám sát «tiến độ», là đủ để lập kế hoạch: việc đang chạy thì gộp khoảng lúc nào và muộn là lúc nào; việc đang đứng thì chờ điều gì, ai gỡ được, xong điều ấy thì còn bao lâu; việc nào chạy kế; máy trống hay hết chỗ vì lý do nào; chỗ nào chưa đủ số hay chưa rõ lý do thì bảng nói đúng như thế",
+      "vai": "Chủ kho",
+      "tieu_chi": 10,
+      "vi_sao": "Gốc: kit/_acceptance/viec-cho-bao-dung/ — Cổng Đáng 29/12, chủ kho chọn dựng việc chờ của giám sát trước, rồi tới giờ gộp của cả đợt. Lời chủ kho cùng ngày: «Tôi cần biết ước lượng phiên khi nào gộp, phiên nào chuẩn bị chạy, điều kiện để chạy là gì? Tại sao có thể chạy mà máy không chạy?» (docs/plans/2026-12-29-hat-giong-gio-gop-va-viec-ke-cua-dot.md). Đo trên một máy: từ 01/11 tới 29/12 chủ kho hỏi hiện trạng ở phiên giám sát 235 lần, chừng bốn lần mỗi ngày; từ 07/12, 81 câu trả lời có bảng gồm 469 dòng việc mà nhiều nhất 63 giờ gộp. Sổ của đợt không biết việc nào đang chờ gì: trong 15 giờ (28–29/12) giám sát ghi bằng lời 14 lý do chờ, sổ không có dòng nào. Trong 465 giờ của một đợt có 41 giờ không phiên nào làm mà sổ không ghi lý do; đọc bốn quãng dài nhất thì ba quãng là chờ chủ kho. Người chịu: chủ kho — tự suy ra giờ gộp để lập kế hoạch, và phải hỏi tiếp mới biết vì sao máy trống.",
+      "bat_khi": "Kho mẫu và thư mục đợt mẫu do mã sinh: việc đang chạy (có bản ghi mới trong bốn giờ), kho đã có từ tám việc như thế gộp xong → dòng của nó có hai mốc giờ, bằng đúng hai mốc tính sẵn từ lịch sử mẫu, không bao giờ in một mốc; việc đang đứng → không in giờ, in điều đang chờ, ai gỡ được, và còn bao lâu sau khi điều ấy xong; chưa đủ tám việc → ghi «chưa đủ số», không in giờ nào (đối chứng); giám sát khai một điều đang chờ bằng một lệnh → hiện ở dòng của việc ấy kèm giờ khai; việc nó chờ đã gộp, hồ sơ nó chờ đã ký, câu nó chờ đã đóng, lượt máy nó chờ đã nhả → dòng tự đổi thành «chạy được từ …», chưa xong → giữ nguyên (đối chứng); việc đứng mà chưa ai khai → ghi «chưa rõ vì sao», lần thức kế của giám sát liệt đúng việc ấy, và không thêm lần gọi nào; việc chạy kế → nêu tên việc, điều nó đợi, ai gỡ; máy không chạy lượt nặng nào → đúng một dòng lý do lấy từ các việc đang đứng; không đủ chỗ cho một lượt nữa → nói thiếu gì và tên tiến trình lớn nhất không thuộc đợt, đủ chỗ → không nêu tên ai (đối chứng); PR đang mở có hồ sơ mà không nằm trong sổ → có dòng, kèm giờ bản đẩy cuối, hồ sơ đã gộp bằng PR khác → không có dòng (đối chứng); bảng, khung và lệnh xem → cùng một nội dung từng chữ, và chỉ dẫn của giám sát bảo trả lời «tiến độ» bằng đúng khối ấy; đợt mở bằng bản gói cũ → đọc được như trước; kho không chạy đợt → không đổi gì (đối chứng); bỏ phép tách đang chạy và đang đứng trong bản sao → phép đo đỏ, chạm một tệp tài liệu → phép đo im",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "phu": [
+        "GG1",
+        "GG2",
+        "GG3",
+        "GG4",
+        "GG5",
+        "GG6",
+        "GG7",
+        "GG8"
+      ],
+      "ghi_chu": "Chủ kho 29/12, 14:19: «Theo khuyến nghị» — soạn hàng và ô này để duyệt riêng (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md). Chưa phải chữ build. Lượt cắt sáng 29/12 đã để phần này ở mục chờ điều kiện vì đếm chữ trong câu hỏi; chủ kho nói lại điều mình cần thì hàng này mở. Thử trên số liệu cũ trước khi viết hàng, chiều 29/12, đổi hai chỗ so với hạt giống. Một: không đoán theo chặng nữa. Nhìn bảng ở một lúc bất kỳ thì mốc muộn theo chặng chỉ đúng 54 %; đoán bằng các lần nhìn trước, cùng chặng và cùng đang chạy, thì đúng 85 % ở kho đang chạy đợt và 82 % ở kho kit; việc đang đứng thì tính giờ từ lúc nó chạy lại, đúng 84 %. Hai: phải thêm chỗ khai điều đang chờ, vì sổ của đợt không có. Chỗ khai là phần mềm nhất: lệnh ghi câu hỏi cho chủ kho đã có cùng kiểu mà gần một ngày không câu nào được ghi trong lúc năm điều đang chờ chủ kho, nên máy tự liệt việc đứng chưa có lý do thay vì chỉ dặn. Số đo và ngưỡng ở ô _acceptance/gio-gop-ca-dot/. CỘNG gần hết — phải được phê đích danh ở Cổng Phạm vi (ADR 0018). Chỉ cho nhìn: nước đi, đổi thứ tự và thẻ báo mốc sắp trễ vẫn ở GS-C3; giờ của một việc chạy riêng vẫn ở GS-C7. Đứng trên DP12: cần danh sách việc chờ đúng và giờ xin lượt (CH8). Chạy trước DP13 vì DP13 còn chờ phép thử giấy. Cần bớt ở Cổng Phạm vi thì cắt GG2 trước. Đường đảo: một khoá tắt trả bảng và khung về như hôm nay; dòng khai thêm vào sổ không đổi dạng dòng cũ. Neo ở chính kho kit, số đo ở kho tiêu thụ — việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Mốc J là máy đề xuất lúc mở ô."
+    },
+    {
       "ma": "KV1",
       "nhom": "cua-xem",
       "hang": "T2",
@@ -2364,7 +2392,7 @@
       "ma": "GS-C3",
       "dot": "giam-sat-va-khung-viec-2912",
       "cau_giao": "Giám sát có một kim chỉ nam: đích, nước đi kế, và một thẻ trình chủ kho khi mốc sắp trễ",
-      "ly_do": "Danh sách việc chờ còn sai thì mọi nước đi tính từ nó cũng sai, nên DP12 đi trước. Thiết kế ở mục 5 và 6.3–6.4 của kế hoạch; hạt giống docs/plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
+      "ly_do": "Danh sách việc chờ còn sai thì mọi nước đi tính từ nó cũng sai, nên DP12 đi trước. DP15 chỉ cho nhìn giờ gộp, điều đang chờ và việc kế; nước đi và thẻ báo mốc sắp trễ vẫn ở mục này. Thiết kế ở mục 5 và 6.3–6.4 của kế hoạch; hạt giống docs/plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
       "phu": [
         "SA3"
       ],
@@ -2394,7 +2422,7 @@
       "ma": "GS-C6",
       "dot": "giam-sat-va-khung-viec-2912",
       "cau_giao": "Việc ở máy kia hiện trên bảng của máy này, kèm giờ nghe lần cuối",
-      "ly_do": "Hai máy đã nhắn được cho nhau qua GitHub; bảng chưa đọc kênh ấy. Thiết kế ở Bước 3 của kế hoạch; hạt giống docs/plans/2026-10-13-hat-giong-kenh-lien-may-dieu-phoi.md. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
+      "ly_do": "Hai máy đã nhắn được cho nhau qua GitHub; bảng chưa đọc kênh ấy. DP15 cho thấy việc của máy kia, nhưng chỉ tới bản đẩy gần nhất của nó. Thiết kế ở Bước 3 của kế hoạch; hạt giống docs/plans/2026-10-13-hat-giong-kenh-lien-may-dieu-phoi.md. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
       "phu": [
         "SA6"
       ],
