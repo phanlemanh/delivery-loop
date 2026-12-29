@@ -5,10 +5,10 @@ slug: viec-cho-bao-dung
 owner: Phan Le Manh
 risk_tier: T2
 surfaces: [cli, docs]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-29-viec-cho-bao-dung-design.md
-approved_by:
-approved_at:
+approved_by: Manh Phan
+approved_at: 2026-12-29T10:00:45Z
 ---
 
 # Acceptance Contract: viec-cho-bao-dung
@@ -81,7 +81,7 @@ chân ngành là cách các hệ báo động tách «báo theo biến cố» v�
 
 ## Notes
 
-- **CH2 là CỘNG**, chờ chủ kho phê đích danh ở Cổng Phạm vi (ADR 0018). Người hưởng: chủ kho và giám sát của đợt. Trace: nguyên
+- **CH2 là CỘNG**, chủ kho phê ở Cổng Phạm vi 29/12/2026 bằng câu «duyệt cả gói» (ADR 0018). Người hưởng: chủ kho và giám sát của đợt. Trace: nguyên
   tố 3, người chỉ xuất hiện ở nơi có quyết định thật.
 - **Điều phải biết khi phê CH2:** nó là lưới. Bốn lần gọi trên sổ cũ đều có trước cách đo tải mới; 22 ngày gần nhất không có quãng
   đứng nào từ 10 phút. Ca 01/12 chỉ chắc được bắt nếu đơn đã nằm chờ ít nhất 20 phút, mà giờ ấy sổ cũ không ghi.
