@@ -274,6 +274,12 @@ function chupDot(d) {
   const ev = suKien(d).map(e => boKhoa(e, ['luc', 'chan']));
   return JSON.stringify({ tra, ev });
 }
+// Đổi có chủ đích của hồ sơ viec-cho-bao-dung, và CHỈ chỗ ấy: câu chỉ chủ kho trả lời được đã gọi giám sát bằng dòng
+// `yeu-cau` của nó, nên dòng `cho-nguoi` của cùng câu thôi gọi lần hai. Đưa ảnh của bộ máy gốc sang khuôn mới.
+const boGoiHaiLan = (anh) => {
+  const o = JSON.parse(anh);
+  return JSON.stringify({ ...o, ev: o.ev.map(e => (e.loai === 'cho-nguoi' && e.loai_cho === 'can-nguoi' ? { ...e, can_phan: false } : e)) });
+};
 async function ca4(goc) {
   const sai = []; const g = gocMay();
   for (const [ten, dung] of DOT4) {
@@ -281,7 +287,9 @@ async function ca4(goc) {
     try { await nhip(b.d, g); } catch (e) { sai.push(`đối chứng gốc không chạy: ${ten} — ${loi(e)}`); continue; }
     if (!suKien(b.d).length) { sai.push(`đối chứng gốc không chạy: ${ten}`); continue; }
     await nhip(a.d, goc);
-    if (chupDot(a.d) !== chupDot(b.d)) { sai.push(`kho không cửa bị đổi hành vi: ${ten}`); continue; }
+    const cu = chupDot(b.d); const cuMoi = boGoiHaiLan(cu);
+    if ((cuMoi !== cu) !== (ten === 'loại vận hành')) { sai.push(`đối chứng gốc: dòng gọi hai lần sai đợt: ${ten}`); continue; }
+    if (chupDot(a.d) !== cuMoi) { sai.push(`kho không cửa bị đổi hành vi: ${ten}`); continue; }
     if (tepCua(a.k).length) sai.push(`kho thử có tệp mới: ${ten}`);
   }
   return sai;
