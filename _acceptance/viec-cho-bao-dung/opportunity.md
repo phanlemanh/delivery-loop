@@ -3,10 +3,10 @@ schema_version: 1
 slug: viec-cho-bao-dung
 feature: "Trong một đợt Điều phối – Thợ, danh sách việc chờ của giám sát chỉ còn việc chưa xong mà giám sát làm được: việc đã tự hết, câu đã trả lời, và câu hay nút chỉ người xử được thì không gọi giám sát dậy; còn đợt đứng thật, tức là nhiều phút liền máy tự báo nặng, có đơn nằm chờ mà không lượt nặng nào chạy, thì gọi và còn nằm đó tới khi hết"
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided                # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Phan Le Manh
+decided_at: 2026-12-29T07:19:33Z     # ISO UTC — chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng hai ô ở phiên cắt đợt 29/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -59,10 +59,10 @@ Hai điều phải biết khi quyết:
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] giám sát bị gọi dậy thì có thật là có việc nó làm được không, và đợt đứng thật thì giám sát có được gọi trước khi chủ kho tự thấy không?
-- Kết quả nào là SỐNG: [đề xuất] ở đợt đầu tiên chạy bản có việc này, đếm 30 lần lịch gọi hoặc 14 ngày, cái nào tới trước: không quá 1 trong 10 lần chỉ vì giảm tải hay vì một câu chỉ chủ kho trả lời được (hôm nay 81 trong 129). Đợt có lần nào đứng thật thì giám sát được gọi trong vòng 30 phút sau khi quá ngưỡng; không có lần nào thì vế này ghi «chưa gặp», không tính là đạt
-- Kết quả nào là CHẾT: [đề xuất] quá 1 trong 4 lần gọi vẫn chỉ vì hai loại ấy, hoặc có một lần đợt đứng mà chủ kho lại là người thấy trước. Nằm giữa hai mức thì sửa một lần rồi đếm lại
-- Timebox: [đề xuất] 2027-01-05 — một tuần để dựng tới lúc trình ký; hơn nửa số việc cỡ này của kho được ký ngay trong ngày duyệt phạm vi. Quá hạn thì phần chưa xong về lại hạt giống. SỐNG hay CHẾT đọc sau; tới 2027-01-31 chưa đợt nào chạy bản ấy thì ghi «chưa đo được»
+- Câu hỏi phép đo trả lời: giám sát bị gọi dậy thì có thật là có việc nó làm được không, và đợt đứng thật thì giám sát có được gọi trước khi chủ kho tự thấy không?
+- Kết quả nào là SỐNG: ở đợt đầu tiên chạy bản có việc này, đếm 30 lần lịch gọi hoặc 14 ngày, cái nào tới trước: không quá 1 trong 10 lần chỉ vì giảm tải hay vì một câu chỉ chủ kho trả lời được (hôm nay 81 trong 129). Đợt có lần nào đứng thật thì giám sát được gọi trong vòng 30 phút sau khi quá ngưỡng; không có lần nào thì vế này ghi «chưa gặp», không tính là đạt
+- Kết quả nào là CHẾT: quá 1 trong 4 lần gọi vẫn chỉ vì hai loại ấy, hoặc có một lần đợt đứng mà chủ kho lại là người thấy trước. Nằm giữa hai mức thì sửa một lần rồi đếm lại
+- Timebox: 2027-01-05 — một tuần để dựng tới lúc trình ký; hơn nửa số việc cỡ này của kho được ký ngay trong ngày duyệt phạm vi. Quá hạn thì phần chưa xong về lại hạt giống. SỐNG hay CHẾT đọc sau; tới 2027-01-31 chưa đợt nào chạy bản ấy thì ghi «chưa đo được»
 
 ## Kết quả prototype
 
@@ -81,14 +81,16 @@ Chưa dựng.
 
 ## Cổng 0
 
-- **decision = …** Máy khuyên dựng. Phần chắc là phần bớt: 81 trong 129 lần gọi vừa qua sẽ không còn. Phần gọi khi đợt đứng
-  phải đi cùng, vì bỏ báo giảm tải mà không có nó thì một ca như 01/12 sẽ im hẳn. Giá: một vòng T2 cỡ mười tiêu chí; kho dự báo
-  1,6–5,2 giờ máy, chừng 2,7 % hạn mức tuần. Từ lúc duyệt ô tới lúc gộp: một nửa số việc gần đây gộp trong 9 giờ, chín phần
-  mười trong 27 giờ (20 việc gần nhất; thử lại 62 lần thì mốc muộn đúng 53). Ba vòng gần nhất cần chủ kho từ hai tới năm lượt.
+- **decision = build** Căn cứ: chủ kho gõ «Theo khuyến nghị» cho phiếu Cổng Đáng hai ô ở phiên cắt đợt 29/12, máy chép —
+  khuyến nghị «dựng việc chờ của giám sát trước, rồi tới giờ gộp của cả đợt».
+- **Vì sao đáng:** phần chắc là phần bớt: 81 trong 129 lần gọi vừa qua sẽ không còn. Phần gọi khi đợt đứng phải đi cùng, vì
+  bỏ báo giảm tải mà không có nó thì một ca như 01/12 sẽ im hẳn. Giá: một vòng T2 cỡ mười tiêu chí; kho dự báo 1,6–5,2 giờ
+  máy, chừng 2,7 % hạn mức tuần. Từ lúc duyệt ô tới lúc gộp: một nửa số việc gần đây gộp trong 9 giờ, chín phần mười trong
+  27 giờ (20 việc gần nhất; thử lại 62 lần thì mốc muộn đúng 53). Ba vòng gần nhất cần chủ kho từ hai tới năm lượt.
 - **Hàng này còn là nền cho một ý chủ kho vừa nêu (29/12):** giờ gộp, việc kế và lý do máy trống của cả đợt. Ý ấy cần danh
   sách việc chờ đúng và giờ xin lượt (mã `CH8`), nên đứng sau hàng này.
-- **disposition = …**
-- **Ngưỡng UAT chốt cùng lúc ký:** chép từ bullet `[đề xuất]` sau khi người gỡ tiền tố.
+- **disposition** — không áp: chưa dựng prototype.
+- **Ngưỡng chốt cùng lúc ký:** đã gỡ tiền tố `[đề xuất]`, giữ nguyên chữ và số ở section Ngưỡng.
 - **Chưa phê ở đây:** gọi giám sát khi đợt đứng (mã `CH2`) là CỘNG, phải được phê đích danh ở Cổng Phạm vi (ADR 0018).
 - **Việc này là kit sửa kit.** Luật cho tối đa một vòng như vậy giữa hai mốc được một kho nhận, và chỉ khi chủ kho gọi tên.
   Chủ kho đã gọi tên hàng này ngày 29/12. Dựng cùng lúc với ô kia thì không đụng tệp mã của nhau, nhưng hai việc vẫn chung

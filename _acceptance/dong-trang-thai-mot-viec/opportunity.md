@@ -119,8 +119,8 @@ Xuất báo cáo PDF · chờ ký · máy đang ghim lại bằng chứng: 17/38
 - **Chủ kho đã tự trả lời câu soạn sẵn (29/12):** muốn biết nhất là bao giờ gộp, việc nào chạy kế, đợi điều gì, vì sao máy
   chưa chạy. Cả bốn ở mức cả đợt, khung này không trả lời được điều nào. Đó là lời của chủ kho; một người chỉ chạy một việc thì
   vẫn chưa ai hỏi.
-- **decision = …** Máy khuyên chưa ký lượt này: hỏi một người dùng khác một câu trước, rồi trình lại cùng lượt với cổng kế
-  của ô `viec-cho-bao-dung`. Lợi cho riêng chủ kho nhỏ, nên đáng dựng hay không nằm ở người dùng khác, mà khung chỉ trả lời
+- **decision = …** Chưa ký. Chủ kho gõ «Theo khuyến nghị» (29/12, 14:19) cho lối để ngỏ ô này: hỏi một người dùng khác một
+  câu trước, rồi trình lại. Lợi cho riêng chủ kho nhỏ, nên đáng dựng hay không nằm ở người dùng khác, mà khung chỉ trả lời
   tốt một trong ba điều họ có thể đang thiếu. Chờ không làm chậm việc nào: không hàng nào đứng trên hàng này.
 - **Dựng ngay cũng là lối sống được.** Giá: một vòng T2 cỡ mười tiêu chí; kho dự báo 1,6–5,2 giờ máy, chừng 2,7 % hạn mức
   tuần. Từ lúc duyệt ô tới lúc gộp: một nửa số việc gần đây gộp trong 9 giờ, chín phần mười trong 27 giờ (20 việc gần nhất;
