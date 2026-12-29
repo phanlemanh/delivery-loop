@@ -71,7 +71,7 @@ Rẻ nhất đứng trước. Chiều 29/12 đã thử trên số liệu cũ, ch
 | 1 | Người dùng khác vướng vì không thấy việc đang ở chặng nào và máy chạy tới đâu | khung đúng mà không trúng điều họ thiếu; lợi còn lại là chừng hai câu mỗi tuần của chủ kho | hỏi đúng người đã nói câu ấy, câu soạn sẵn ở mục «Kết quả prototype» | **Chưa thử.** Mới có một lời kể lại. Chỉ chủ kho biết họ là ai |
 | 2 | Hồ sơ đủ để trả lời câu người ta hay hỏi | dựng xong vẫn phải hỏi phiên | đọc từng câu đã hỏi ở phiên chạy riêng | **Sai.** Nhiều nhất 4 trong 36 câu → thêm lượt máy đang chạy |
 | 3 | Hồ sơ nói đúng bước kế là của ai | khung nói «máy đang làm» trong lúc phiên chờ người | đọc 77 câu phiên thợ trả lời lúc chủ kho hỏi, so với hồ sơ lúc ấy | **Sai.** Trong 64 câu đọc ra được phiên đang chờ ai, hồ sơ nói đúng 42, sai 22; 17 lần sai là phiên chờ chủ kho mà hồ sơ không nói thế. → khung chỉ nói điều thấy được, và chỉ ghi «chờ bạn» khi việc đứng ở một cổng, phiên đã dừng, không lượt máy nào chạy: cách ấy đúng 12 lần, sai 1 lần |
-| 4 | Khung biết phiên này đang làm việc nào | khung hiện hồ sơ của việc trước | xem bản thử trên một máy, tối 28/12 | **Chưa đứng.** Bản thử sai đúng lỗi này: phiên đã sang việc mới mà hàng vẫn ghi việc cũ đã gộp. Đã sửa, đang đếm lại tới 31/12. Không chắc là việc nào thì khung phải nói không rõ |
+| 4 | Khung biết phiên này đang làm việc nào | khung hiện hồ sơ của việc trước | xem bản thử trên một máy, tối 28/12 | **Chưa đứng.** Bản thử sai đúng lỗi này: phiên đã sang việc mới mà hàng vẫn ghi việc cũ đã gộp. Đã sửa; tối 29/12 hai phiên từng đổi việc đều hiện đúng việc mới. Bản thử vẫn dừng tối ấy vì sai ở chỗ khác: nó suy «chờ bạn» từ lời văn của phiên, đúng cách ô này không dùng. Không chắc là việc nào thì khung phải nói không rõ |
 | 5 | Nói được «chặng này thường mất bao lâu» | in một con số sai | lấy các việc trước đoán việc sau ở ba kho | **Bỏ khỏi ô.** Hai kho nhiều việc thì đoán được bằng mốc ba phần tư, kho mới có 18 việc thì đoán sai → sang mục chờ GS-C7. Không câu nào trong 36 câu hỏi điều này, nhưng đếm chữ là chưa đủ: chủ kho chỉ gõ «kiểm tra tiến độ», tới 29/12 mới nói điều muốn biết là bao giờ gộp |
 | 6 | Đọc đủ nhanh để vẽ lúc mở phiên | mở phiên chậm hẳn | đo giờ đọc một hồ sơ ở ba kho | **Đứng.** Chậm nhất 0,13 giây |
 | 7 | Lượt máy dài để lại dấu cho khung đọc | không có gì để vẽ | đọc mã của lượt ghim lại và đường nền | **Chưa có, thêm được.** Cả hai biết tổng số lệnh và biết lúc từng lệnh xong, nhưng không ghi vào chỗ nào cho khung đọc |
@@ -148,7 +148,7 @@ Xuất báo cáo PDF · chờ ký · máy đang ghim lại bằng chứng: 17/38
 
 ## Out of scope từ khám phá
 
-- Không bảng nhiều phiên, không chuông: thuộc bản thử Hành trình, kết luận tối 31/12.
+- Không bảng nhiều phiên, không chuông: thuộc bản thử Hành trình, đã dừng tối 29/12 vì không đạt.
 - Không đọc chữ của phiên để đoán phiên có đang hỏi người không. Đây là phần khung sẽ không biết: 18 trong 30 lần phiên chờ chủ kho, khung chỉ nói được là phiên đang chạy hay đã dừng.
 - Không hiện PR và CI: app đã hiện.
 - Không đổi dải và khung của đợt.
