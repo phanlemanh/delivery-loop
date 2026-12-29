@@ -5,10 +5,10 @@ slug: viec-cho-bao-dung
 owner: Phan Le Manh
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: approved
 design_doc: docs/superpowers/specs/2026-12-29-viec-cho-bao-dung-design.md
 approved_by: Manh Phan
-approved_at: 2026-12-29T10:00:45Z
+approved_at: 2026-12-29T23:53:23Z
 ---
 
 # Acceptance Contract: viec-cho-bao-dung
@@ -43,6 +43,8 @@ Thuật ngữ:
 - AC-8: Given lời hai lệnh mở và nối lại đợt, khuôn luật đợt, README của gói và câu việc của lệnh tiếp tục, When đọc chúng, Then bước mở phiên dặn dùng công cụ mở phiên của app cho đúng các dãy mang hành động `mo-chip`, kèm nguyên văn lời ghi danh; đường lùi khi app không mở được phiên có mặt và nêu số dãy còn chờ; và kế hoạch máy đọc của lệnh tiếp tục vẫn mang tên hành động `mo-chip`; không chỗ nào dặn chủ kho bấm nút từng dãy ở đường thường.
 - AC-9: Given P1 xin lượt, When lệnh xin chạy xong, Then sổ có đúng một dòng `xin-luot` với dãy, loại đơn, hồ sơ và giờ xin bằng giờ trong đơn, và dòng ấy còn sau khi đơn được cấp; When lượt hỏng ở máy phụ được xếp lại, Then thêm một dòng `xin-luot` mang giờ xin gốc và dấu xếp lại; When lệnh xin bị từ chối, Then không dòng nào; và When dòng trùng tệp ở Cổng Phạm vi, hay bất kỳ dòng nào có nhãn giờ không phải mốc thời gian, được ghi vào sổ, Then `luc` của dòng là mốc thời gian thật lúc ghi.
 - AC-10: Given một thư mục đợt do gói ở gốc vòng dựng và chạy (dòng giảm tải mang `can_phan: true`, dòng trùng tệp mất giờ, câu hỏi không tên hồ sơ, yêu cầu cần-người, đơn đang chờ, không khoá nào mới), When gói đang kiểm chạy một nhịp, `xem --json`, chẩn đoán và `danh-thuc` trên thư mục ấy, Then không lệnh nào lỗi, câu hỏi và yêu cầu cũ vẫn hiện trên bảng của chủ kho, đơn đang chờ còn nguyên, và các dòng giảm tải cũ không thành việc chờ; và When gói ở gốc vòng đọc lại thư mục mà gói đang kiểm vừa ghi, có khai ngưỡng đợt đứng (đường đảo), Then nhịp và `xem --json` chạy xong với mã 0, sổ không thêm sự kiện lỗi nhịp.
+- AC-11: Given đợt thử có bốn việc chỉ chủ kho xử được (câu `can-nguoi` của P1 chưa trả lời, một PR chờ người bấm gộp, hộp xin quyền của P2, một câu giám sát đã ghi), và giám sát đã thức sau cả bốn, When chẩn đoán đợt chạy, Then nó có mục `viec-chu-kho` liệt đủ bốn, cũ nhất trước, câu của P1 giữ nguyên văn, số việc bằng số «cần anh» của khung đợt, và mục mang trạng thái `vang` chứ không `thieu`; When câu của P1 được đóng, Then nó rời mục; Given không có việc nào chờ chủ kho (đối chứng), Then chẩn đoán không có mục ấy; và lời lệnh nối lại đợt lấy «việc chờ anh» từ mục `viec-chu-kho`.
+- AC-12: Given P1 có câu `can-nguoi` chưa đóng, When P1 đứng rảnh mà chưa ai gõ vào phiên của nó từ lúc câu tới, Then không có việc chờ mới và không dòng gọi mới; When có người gõ vào phiên P1 mà câu vẫn chưa đóng, rồi P1 đứng rảnh, Then P1 là một việc chờ loại `cho-nguoi:idle_prompt` và sổ có đúng một dòng gọi của lần rảnh ấy; When giám sát đã thức sau đó, Then việc ấy rời danh sách nhưng còn trên bảng của chủ kho; Given câu đã đóng trước khi P1 đứng rảnh (đối chứng), Then việc chờ còn cả sau khi giám sát thức; Given P1 còn thêm một câu mới chưa ai gõ trả lời, hoặc một yêu cầu máy hay giám sát trả lời, Then lần rảnh không ghi gì.
 
 ## Coverage
 
@@ -50,13 +52,13 @@ Quét bằng skill `morphological-scan`, preset test-matrix. Hai chân: chân s�
 chân ngành là cách các hệ báo động tách «báo theo biến cố» với «báo theo trạng thái».
 
 - Trục A, nguồn sinh việc chờ: giảm tải (AC-1) | đợt đứng (AC-2, AC-3) | yêu cầu máy hay giám sát trả lời (AC-1) | yêu cầu cần
-  chủ kho (AC-5) | nút gộp (AC-6) | hộp xin quyền, phiên rảnh (AC-6) | sự kiện khác cần giám sát (không đổi, giữ bằng bộ kiểm
+  chủ kho (AC-5, AC-12) | nút gộp (AC-6) | hộp xin quyền, phiên rảnh (AC-6) | sự kiện khác cần giám sát (không đổi, giữ bằng bộ kiểm
   sẵn có) [CE: đủ ba nguồn đọc trong `viec-cho.mjs` và mọi chỗ ghi `can_phan: true` trong gói].
 - Trục B, vòng đời một việc: vừa tới | giám sát đã thức | tự hết | được đóng | đóng sai người [CE: các bước chuyển của tệp yêu
   cầu, tệp chờ người và khoá trạng thái].
 - Trục C, ai xử được: giám sát | chỉ chủ kho | không ai, chờ là đúng (AC-3) [CE: hai cột «người chịu» và «lý do chờ» của ô].
 - Trục D, đời thư mục đợt: mới | do gói cũ ghi | đảo về gói cũ (AC-10) [CE: đường đảo đã khai ở hàng lộ trình].
-- Bề mặt đi kèm, không nhân chéo: câu giám sát hỏi (AC-4) · dòng tin quá hạn (AC-7) · lời hai lệnh (AC-8) · giờ trong sổ (AC-9).
+- Bề mặt đi kèm, không nhân chéo: lời báo việc chờ chủ kho khi nối lại đợt (AC-11) · câu giám sát hỏi (AC-4) · dòng tin quá hạn (AC-7) · lời hai lệnh (AC-8) · giờ trong sổ (AC-9).
 - Ô bỏ: đợt đứng vì đường nền của đợt khác — máy không có dấu nào để đọc (Out of scope).
 
 ## Đường đo
@@ -85,6 +87,8 @@ chân ngành là cách các hệ báo động tách «báo theo biến cố» v�
   tố 3, người chỉ xuất hiện ở nơi có quyết định thật.
 - **Điều phải biết khi phê CH2:** nó là lưới. Bốn lần gọi trên sổ cũ đều có trước cách đo tải mới; 22 ngày gần nhất không có quãng
   đứng nào từ 10 phút. Ca 01/12 chỉ chắc được bắt nếu đơn đã nằm chờ ít nhất 20 phút, mà giờ ấy sổ cũ không ghi.
+- **Mở rộng phạm vi 30/12/2026:** lượt chấm 1 tìm ra hai lỗi do chính vòng này gây ra; chủ kho chọn «sửa ngay», thành AC-11 và
+  AC-12. Giới hạn: giám sát chỉ được gọi một lần cho mỗi lần rảnh ở AC-12, vì máy không phân biệt được lời chủ kho với tin của phiên khác.
 - **Đường đảo:** quay lại bản gói trước. Không dữ liệu đổi dạng; đợt nào đã đặt ngưỡng riêng thì gỡ khoá ấy.
 - **Kho không chạy đợt:** không đổi gì.
 - **Bài kiểm cũ đổi có chủ đích**, vì chúng giữ đúng hành vi vòng này sửa: `SK-02` và ca giảm tải của `loi/phat-lich` (dòng giảm

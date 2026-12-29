@@ -152,3 +152,30 @@ evals:
       «bộ điều phối: <n> ca xanh · 0 đỏ» với n lớn hơn hoặc bằng số ca đếm được ở gốc vòng ghi trong tệp lệnh. Chiều đỏ: số ca
       ít hơn mốc, hoặc một dòng «not ok», là đỏ kèm tên ca. Giữ các nguồn việc chờ vòng này không đổi.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-11
+    executor: test
+    cmd: bash _acceptance/viec-cho-bao-dung/rang/chay.sh VB-11
+    chay_rieng: true
+    paths: [plugins/dispatch/scripts/viec-cho.mjs, plugins/dispatch/scripts/chan-doan.mjs, plugins/dispatch/scripts/hoi.mjs, plugins/dispatch/scripts/khung.mjs, plugins/dispatch/commands/resume.md, tests/dieu-phoi/viec-cho-bao-dung.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VB-11 …»: câu của P1, hộp xin quyền và câu giám sát ghi bằng lệnh và hook thật, nút gộp do nhịp thật của bộ phát lịch ghi từ PR thử; giám sát thức
+      bằng lệnh thật rồi `chan-doan --json --chi-tiet` thật. Mong: đợt trống → không mục; bốn việc → loại theo giờ
+      [can-nguoi, permission_prompt, hoi, bam-gop], câu P1 nguyên văn, số bằng canAnh của `xem --json`, trạng thái vang; đóng câu →
+      còn ba. Lời lệnh nối lại: đoạn bước 5 lấy «việc chờ anh» từ `viec-chu-kho`, không từ `viec-cho`. Ca in «4/4 việc của chủ
+      kho». Mutant: (m1) bỏ nguồn câu cần-người → «lời báo thiếu câu hỏi chủ kho»; (m2) bỏ nút gộp → «lời báo thiếu nút gộp»; (m3)
+      bỏ câu giám sát → «lời báo thiếu câu giám sát». Chiều đỏ: trước chỗ sửa, chẩn đoán không có mục ấy.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-12
+    executor: test
+    cmd: bash _acceptance/viec-cho-bao-dung/rang/chay.sh VB-12
+    chay_rieng: true
+    paths: [plugins/dispatch/scripts/hook-cho-nguoi.mjs, plugins/dispatch/scripts/viec-cho.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/viec-cho-bao-dung.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - VB-12 …»: hook thật, nhịp thật, lệnh thật. Sáu hàng viết trước: chưa ai gõ → 0 việc rảnh, 0 dòng · đã gõ, câu còn mở → 1 việc
+      `cho-nguoi:idle_prompt`, 1 dòng · hàng ấy sau khi giám sát thức → 0 việc, còn trên bảng · câu đã đóng → 1 việc cả sau khi
+      thức · thêm câu mới chưa ai gõ → 0 · thêm yêu cầu `khac` → 0. Ca in «6/6 hàng». Mutant: (m1) coi câu mở luôn là đang chờ → «dãy
+      đứng im không ai hay»; (m2) không bao giờ coi câu mở là đang chờ → «gọi thừa khi câu vừa hỏi»; (m3) bỏ điều kiện đã thức →
+      «gọi lặp vì câu quên đóng»; (m4) áp điều kiện đã thức cho mọi lần rảnh → «mất dãy rảnh thường». Chiều đỏ: trước chỗ sửa, hàng hai ra 0 việc.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

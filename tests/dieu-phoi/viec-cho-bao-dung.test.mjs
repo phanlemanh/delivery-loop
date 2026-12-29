@@ -714,11 +714,11 @@ test('VB-5 dong lai mot cau da co tra loi khong de loi cu', () => {
 // ── VB-6 — nút gộp chỉ người bấm được ───────────────────────────────────────────────────────────────────────────────
 const CAU6 = { gop: 'nút gộp thành việc chờ', quyen: 'mất hộp xin quyền' };
 const DAU_XANH = [{ __typename: 'CheckRun', name: 'gate', status: 'COMPLETED', conclusion: 'SUCCESS' }];
-async function doVB6(goi, k) {
-  const so = soMoi(NHE, T0 + PHUT);
+// PR 7 của P1 xanh hết, chỉ người bấm gộp được: git thật của kho thử, gh giả.
+function ioGop(k, so) {
   const sha = git(k.p1, 'rev-parse', 'HEAD');
   const goc = taoIo(so);
-  const io = {
+  return {
     ...goc,
     chay: (cmd, args, o) => {
       if (cmd === 'git') return execFileSync('git', args, { cwd: k.kho, env: ENV, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -728,6 +728,19 @@ async function doVB6(goi, k) {
       return '[]';
     },
   };
+}
+function duaPrGop(k) {
+  const p = path.join(k.dot, 'dieu-khien.json');
+  ghiJ(p, { ...docJ(p), tu_merge: true });
+  hopDong(k.p1, 'hang-a', 'signed-off');
+  fs.writeFileSync(path.join(k.p1, 'PRODUCT-INVARIANTS.md'), 'luật sản phẩm\n');
+  git(k.p1, 'add', '-A');
+  git(k.p1, 'commit', '-q', '-m', 'pr 7');
+  git(k.p1, 'push', '-q', 'origin', 'p1');
+}
+async function doVB6(goi, k) {
+  const so = soMoi(NHE, T0 + PHUT);
+  const io = ioGop(k, so);
   await nhip(goi, k, so, io);
   const bang = (trangThai(k.dot).cho_nguoi ?? []).map((c) => c.loai).sort();
   const vc = (await viec(goi, k)).filter((v) => v.loai === 'cho-nguoi').map((v) => v.con ?? v.mo_ta).sort();
@@ -736,13 +749,7 @@ async function doVB6(goi, k) {
 }
 test('VB-6 nut gop o bang cua chu kho khong o viec cho', async () => {
   const k = khoDot();
-  const p = path.join(k.dot, 'dieu-khien.json');
-  ghiJ(p, { ...docJ(p), tu_merge: true });
-  hopDong(k.p1, 'hang-a', 'signed-off');
-  fs.writeFileSync(path.join(k.p1, 'PRODUCT-INVARIANTS.md'), 'luật sản phẩm\n');
-  git(k.p1, 'add', '-A');
-  git(k.p1, 'commit', '-q', '-m', 'pr 7');
-  git(k.p1, 'push', '-q', 'origin', 'p1');
+  duaPrGop(k);
   hook(k.p2, 'Notification', { session_id: 's-p2', notification_type: 'permission_prompt', message: 'xin quyền' }, T0);
   hook(k.p1, 'Notification', { session_id: 's-p1', notification_type: 'idle_prompt', message: 'chờ' }, T0);
   const luu = path.join(tam('vb-chup-'), 'dot');
@@ -956,4 +963,113 @@ test('VB-10 doc thu muc cu va dao ve goi cu', { skip: THIEU_GOC }, async () => {
   const r = spawnSync('bash', [path.join(KIT, '_acceptance', 'viec-cho-bao-dung', 'rang', 'chay.sh'), 'VB-10'], { env: { ...env, VB_GOC_VONG: '0'.repeat(40) }, encoding: 'utf8' });
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stdout, /không đọc được ở đây/);
+});
+
+// ── VB-11 — chẩn đoán nói riêng việc chờ chủ kho ────────────────────────────────────────────────────────────────────
+const CAU11 = { hoi: 'lời báo thiếu câu hỏi chủ kho', gop: 'lời báo thiếu nút gộp', gs: 'lời báo thiếu câu giám sát' };
+const mucChuKho = (k, ms, goi) => JSON.parse(cliDuoc(k.kho, ['chan-doan', '--json', '--chi-tiet', '--phien', 's-gs'], { goi, ms })).find((m) => m.muc === 'viec-chu-kho') ?? null;
+async function dungVB11(goi, k) {
+  const ma = cliDuoc(k.p1, ['yeu-cau', 'can-nguoi', '--noi-dung', '{"cau_hoi":"a hay b?"}'], { goi, ms: T0 }).split('\n')[0];
+  hook(k.p2, 'Notification', { session_id: 's-p2', notification_type: 'permission_prompt', message: 'xin quyền' }, T0 + 10 * GIAY);
+  hoi(k, goi, 'chọn lối nào?', null, T0 + 20 * GIAY);
+  const so = soMoi(NHE, T0 + PHUT);
+  await nhip(goi, k, so, ioGop(k, so));
+  thuc(k, T0 + 2 * PHUT, goi);
+  return ma;
+}
+const loaiChuKho = (m) => (m?.chi_tiet?.ds ?? []).map((v) => v.loai);
+test('VB-11 chan doan noi rieng viec cho chu kho', async () => {
+  const { canAnh } = await nap(GOI, 'khung.mjs');
+  const k = khoDot();
+  await nhip(GOI, k, soMoi(NHE, T0 - PHUT));
+  assert.equal(mucChuKho(k, T0 - PHUT, GOI), null, 'không việc nào chờ chủ kho thì không có mục');
+  duaPrGop(k);
+  const luu = path.join(tam('vb-chup-'), 'dot');
+  fs.cpSync(k.dot, luu, { recursive: true });
+  const lai = () => {
+    fs.rmSync(k.dot, { recursive: true, force: true });
+    fs.cpSync(luu, k.dot, { recursive: true });
+  };
+  const ma = await dungVB11(GOI, k);
+  const luc = T0 + 3 * PHUT;
+  const m = mucChuKho(k, luc, GOI);
+  assert.deepEqual(loaiChuKho(m), ['can-nguoi', 'permission_prompt', 'hoi', 'bam-gop'], 'thiếu việc chờ chủ kho, hoặc sai thứ tự');
+  assert.equal(m.trang_thai, 'vang');
+  assert.ok(m.chi_tiet.ds[0].mo_ta.includes('a hay b?'), 'câu của dãy phải giữ nguyên văn');
+  assert.ok(m.chi_tiet.ds[2].mo_ta.includes('chọn lối nào?'), 'câu giám sát phải giữ nguyên văn');
+  assert.equal(m.chi_tiet.ds.length, canAnh(xemJ(k, luc)).length, 'số việc lệch số «cần anh» của khung');
+  console.log(`  ${m.chi_tiet.ds.length}/4 việc của chủ kho`);
+  cliDuoc(k.p1, ['yeu-cau-xong', ma], { ms: luc });
+  assert.deepEqual(loaiChuKho(mucChuKho(k, luc, GOI)), ['permission_prompt', 'hoi', 'bam-gop']);
+  const MUTANT = [
+    ['m1', CAU11.hoi, 'can-nguoi', ['viec-cho.mjs', "    if (y.du?.loai !== 'can-nguoi') continue;\n", '    continue;\n']],
+    ['m2', CAU11.gop, 'bam-gop', ['viec-cho.mjs', "  for (const c of docThuMuc(thuMuc, 'cho-nguoi')) ra.push(", "  for (const c of docThuMuc(thuMuc, 'cho-nguoi').filter((x) => x.du?.loai !== 'bam-gop')) ra.push("]],
+    ['m3', CAU11.gs, 'hoi', ['viec-cho.mjs', '  for (const h of hoiMo(thuMuc)) ra.push(', '  for (const h of []) ra.push(']],
+  ];
+  for (const [ten, cau, loai, tiem] of MUTANT) {
+    lai();
+    const goi = banSaoTiem([tiem]);
+    await dungVB11(goi, k);
+    const co = loaiChuKho(mucChuKho(k, luc, goi));
+    assert.equal(co.length === 3 && !co.includes(loai) ? cau : `mutant ${ten} không đỏ: ${co.join(',')}`, cau);
+  }
+});
+test('VB-11 loi lenh noi lai lay viec cho anh tu muc cua chu kho', () => {
+  const b5 = cacBuoc(docGoi(GOI)('commands/resume.md')).find((b) => b.startsWith('5. '));
+  assert.match(b5, /«việc chờ anh»[^.]*mục `viec-chu-kho`/);
+  assert.doesNotMatch(b5, /việc chờ là mục `viec-cho`/);
+});
+
+// ── VB-12 — câu quên đóng không che một dãy đứng im ─────────────────────────────────────────────────────────────────
+const CAU12 = { im: 'dãy đứng im không ai hay', thua: 'gọi thừa khi câu vừa hỏi', lap: 'gọi lặp vì câu quên đóng', mat: 'mất dãy rảnh thường', moi: 'câu mới mà gọi thêm', may: 'chờ máy trả lời mà gọi' };
+async function doVB12(goi, k, lai) {
+  const hang = [];
+  const hookGoi = (ten, du, ms) => {
+    const r = spawnSync(process.execPath, ['--import', GIO_GIA, path.join(goi, 'scripts', 'hook-cho-nguoi.mjs')], { cwd: k.p1, env: envGio(ms), input: JSON.stringify({ cwd: k.p1, hook_event_name: ten, session_id: 's-p1', ...du }), encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  const canh = async ({ go = false, dong = false, them = null, thucSau = false }) => {
+    lai();
+    const hoiCau = (loai, ms) => cliDuoc(k.p1, ['yeu-cau', loai, '--noi-dung', '{"cau_hoi":"a?"}'], { goi, ms }).split('\n')[0];
+    const ma = hoiCau('can-nguoi', T0);
+    const so = soMoi(NHE, T0 + 10 * GIAY);
+    await nhip(goi, k, so);
+    thuc(k, T0 + PHUT, goi);
+    if (go) hookGoi('UserPromptSubmit', { prompt: 'a' }, T0 + 2 * PHUT);
+    if (dong) cliDuoc(k.p1, ['yeu-cau-xong', ma], { goi, ms: T0 + 3 * PHUT });
+    if (them) hoiCau(them, T0 + 3 * PHUT);
+    hookGoi('Notification', { notification_type: 'idle_prompt', message: 'chờ' }, T0 + 5 * PHUT);
+    so.now = T0 + 5 * PHUT + 10 * GIAY;
+    await nhip(goi, k, so);
+    if (thucSau) thuc(k, T0 + 6 * PHUT, goi);
+    const v = danhThuc(k, T0 + 7 * PHUT, goi).viec.filter((x) => x === 'cho-nguoi:idle_prompt').length;
+    const dong1 = suKien(k.dot).filter((e) => e.loai === 'cho-nguoi' && e.loai_cho === 'idle_prompt' && e.can_phan === true).length;
+    const bang = (trangThai(k.dot).cho_nguoi ?? []).filter((c) => c.loai === 'idle_prompt').length;
+    return `${v} việc · ${dong1} dòng gọi · ${bang} trên bảng`;
+  };
+  const IM = '0 việc · 0 dòng gọi · 0 trên bảng';
+  hang.push(hangCau('chưa ai gõ', IM, await canh({}), CAU12.thua));
+  hang.push(hangCau('đã gõ, câu còn mở', '1 việc · 1 dòng gọi · 1 trên bảng', await canh({ go: true }), CAU12.im));
+  hang.push(hangCau('đã gõ, câu còn mở, giám sát đã thức', '0 việc · 1 dòng gọi · 1 trên bảng', await canh({ go: true, thucSau: true }), CAU12.lap));
+  hang.push(hangCau('câu đã đóng, giám sát đã thức', '1 việc · 1 dòng gọi · 1 trên bảng', await canh({ go: true, dong: true, thucSau: true }), CAU12.mat));
+  hang.push(hangCau('thêm câu mới chưa ai gõ', IM, await canh({ go: true, them: 'can-nguoi' }), CAU12.moi));
+  hang.push(hangCau('thêm yêu cầu giám sát trả lời', IM, await canh({ go: true, them: 'khac' }), CAU12.may));
+  return hang;
+}
+test('VB-12 cau quen dong khong che day dung im', async () => {
+  const k = khoDot();
+  const lai = chup(k);
+  const hang = await doVB12(GOI, k, lai);
+  assert.equal(hang.length, 6);
+  assert.deepEqual(inMaTran('VB-12', hang), []);
+  const MUTANT = [
+    ['m1', CAU12.im, ['hook-cho-nguoi.mjs', 'if (mo.some((f) => !daNoi(thuMuc, f)))', 'if (mo.length > 0)']],
+    ['m2', CAU12.thua, ['hook-cho-nguoi.mjs', 'if (mo.some((f) => !daNoi(thuMuc, f)))', 'if (false)']],
+    ['m3', CAU12.lap, ['viec-cho.mjs', '    if (c.du?.con_cau === true && daThuc(c.luc)) continue;\n', '']],
+    ['m4', CAU12.mat, ['viec-cho.mjs', 'c.du?.con_cau === true && daThuc(c.luc)', 'daThuc(c.luc)']],
+  ];
+  for (const [ten, cau, tiem] of MUTANT) {
+    const h = await doVB12(banSaoTiem([tiem]), k, lai);
+    assert.ok(cauHong(h).includes(cau), `mutant ${ten} phải ra «${cau}»: ${cauHong(h).join(' | ')}`);
+  }
 });
