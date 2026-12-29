@@ -72,7 +72,7 @@ nguon: chủ kho gọi tên «Cắt bốn hàng» 29/12, «Theo khuyến nghị�
 - `GG3` — sổ giữ được một hàng chưa bắt đầu tới khi việc khác gộp, nhưng một việc đang dở chờ gì thì chỉ nằm trong lời ghi của giám sát, nên không ai thấy lúc điều ấy đã xong mà việc chưa chạy
 - `GG4` — không chỗ nào nói việc chạy kế là việc nào, chạy được khi nào, ai gỡ
 - `GG5` — máy không chạy lượt nặng nào thì bảng chỉ ghi «trống», không nói vì sao
-- `GG6` — khi chưa có đơn xin thì không chỗ nào nói máy còn chỗ cho thêm một lượt nặng hay không, và không chỗ nào nói thứ gì đang chiếm chỗ, dù máy đã đo cả hai
+- `GG6` — khi chưa có đơn xin thì không chỗ nào nói máy còn chỗ cho thêm một lượt nặng hay không, và không chỗ nào nói thứ gì đang chiếm chỗ; máy đã đo cả hai, nhưng số đo thứ hai thiếu phần bộ nhớ đã nén
 - `GG7` — mỗi lần chủ kho hỏi «tiến độ», giám sát viết tay lại cả bảng, nên câu trả lời lúc có giờ lúc không
 - `GG8` — kho chưa đủ việc xong, đợt mở bằng bản gói cũ và kho không chạy đợt phải giữ đúng như hôm nay
 - `GV1` — vai, đích và giới hạn của giám sát nằm trong lời nhắc và sổ luật của đợt; lần thức nhẹ không đọc lại, nên mất theo mỗi lần đổi phiên
@@ -188,7 +188,7 @@ chỉ đếm được nhiều nhất 63 giờ gộp.
 | `GG3` | DP15 | CỘNG | còn một phần | hàng chưa bắt đầu thì sổ đã giữ được tới khi việc khác gộp, kể cả việc ngoài đợt (`sau`, `D/scripts/phat-lich.mjs:434`, từ 3.8.0), và 26 trong 58 hàng của đợt đang dùng; việc đang dở thì không, và không lệnh nào khai tay. Điều kiện khác nằm ở mục Nhật ký của bản luật đợt |
 | `GG4` | DP15 | CỘNG | còn | bộ phát lịch chọn việc kế lúc dãy rảnh (`phat-lich.mjs:727`), không nói trước |
 | `GG5` | DP15 | CỘNG | còn | `D/scripts/khung.mjs:28` in «S4: trống» |
-| `GG6` | DP15 | CỘNG nhỏ | còn | `D/scripts/suc-khoe.mjs:96` ghi tên tiến trình lớn nhất vào sổ trạng thái, không mặt nào in ra; hàm `vuaLan` đã so chỗ trống với chỗ một lượt cần, và bảng in số thiếu ở cột «Chờ» khi có đơn đang chờ |
+| `GG6` | DP15 | CỘNG nhỏ | còn | `D/scripts/suc-khoe.mjs:96` ghi tên tiến trình lớn nhất vào sổ trạng thái, không mặt nào in ra, và chỉ đếm phần đang nằm trong bộ nhớ (`docRssLonNhat`): 4–8 GB cho một tiến trình chiếm 41 GB kể cả phần đã nén; hàm `vuaLan` đã so chỗ trống với chỗ một lượt cần, và bảng in số thiếu ở cột «Chờ» khi có đơn đang chờ |
 | `GG7` | DP15 | vá | còn | `D/commands/status.md` in bảng; không chỉ dẫn nào bảo giám sát trả lời «tiến độ» bằng bảng ấy |
 | `GG8` | DP15 | giữ nguyên | — | điều kiện hành vi cũ, không phải lỗ |
 | `DT1` | KV1 | CỘNG | còn | `plugins/acceptance-gate/scripts/trang-thai-ho-so.cjs` có nhãn và việc kế cho mọi trạng thái, nhưng chỉ ra khi gõ lệnh. Dải trên ô gõ mới có ở gói Điều phối (`D/hooks/mod/khung.ts`), và chỉ hiện khi phiên thuộc một đợt |

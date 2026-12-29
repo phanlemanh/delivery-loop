@@ -63,9 +63,9 @@ không đoán: crm không có việc nào gộp từ 01/11 (bản chép trên m�
 
 **Phần cứng: thừa bộ xử lý, hết bộ nhớ.** Máy 14 nhân, 36 GB. Lúc lượt nặng đang chạy, bộ xử lý vẫn rảnh khoảng một nửa. Cả
 629 lần máy tự giảm tải trong đợt đều vì bộ nhớ, không lần nào vì bộ xử lý. Tiến trình giữ nhiều bộ nhớ nhất không thuộc
-đợt: dịch vụ theo dõi tệp của macOS, 36 GB kể cả phần đã nén. Bộ phát lịch đã ghi tên nó ở số đo sức khoẻ nhưng không nói với
-ai. Ngày 11/12 chủ kho khởi động lại đúng dịch vụ ấy lúc nó mới 6 GB: số lần giảm tải mỗi giờ chạy nặng từ 2,6 xuống 0,4.
-Từ 26/12 là 5,2.
+đợt: dịch vụ theo dõi tệp của macOS, trưa 29/12 chiếm 36 GB kể cả phần đã nén, chiều cùng ngày 41 GB. Bộ phát lịch đã ghi
+tên nó ở số đo sức khoẻ, nhưng chỉ đếm phần đang nằm trong bộ nhớ (4–8 GB), và không nói với ai. Ngày 11/12 chủ kho khởi động
+lại đúng dịch vụ ấy, khi đó phần nằm trong bộ nhớ là 6 GB: số lần giảm tải mỗi giờ chạy nặng từ 2,6 xuống 0,4. Từ 26/12 là 5,2.
 
 **Hai lượt nặng một lúc.** Diễn lại đợt với hai lượt chấm song song: giờ xếp hàng còn chừng một phần tám nếu lượt không chậm đi;
 mỗi lượt chậm thêm một nửa thì lợi gần hết. Bản diễn lại một lượt chờ nhiều hơn thật 40 %, nên chỉ đọc hướng, không đọc số. Và
