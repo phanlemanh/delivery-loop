@@ -23,7 +23,7 @@ lo_trinh_tep: docs/plans/lo-trinh-kit.json
 
 Mở từ hàng DP15 của «Lộ trình kit nghiệm thu — từ 2.24.0» (`docs/plans/lo-trinh-kit.json`).
 Nguồn: chưa có trang: trang nền, trang đợt giam-sat-va-khung-viec-2912, mã GG1, mã GG2, mã GG3, mã GG4, mã GG5, mã GG6, mã GG7, mã GG8
-Mốc: Mốc J — giám sát báo đúng (DP12), giờ gộp của cả đợt (DP15) và khung cho người chạy một việc (KV1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc — 08/01/2027. Máy đề xuất, ngày là ước; ô không được quyết dựng thì rời mốc.
+Mốc: Mốc J — giám sát báo đúng (DP12) và giờ gộp của cả đợt (DP15); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc — 03/01/2027. Máy đề xuất, ngày tính từ nhịp thật của kho; ô không được quyết dựng thì rời mốc.
 
 Chủ kho mở bảng của đợt, hay hỏi giám sát «tiến độ», là đủ để lập kế hoạch: việc đang chạy thì gộp khoảng lúc nào và muộn là lúc nào; việc đang đứng thì chờ điều gì, ai gỡ được, xong điều ấy thì còn bao lâu; việc nào chạy kế; máy trống hay hết chỗ vì lý do nào; chỗ nào chưa đủ số hay chưa rõ lý do thì bảng nói đúng như thế
 
@@ -36,7 +36,7 @@ kho hỏi hiện trạng ở phiên giám sát 235 lần, chừng bốn lần m�
 | Chủ kho muốn biết | Hôm nay trả lời được tới đâu | Đo được |
 |---|---|---|
 | Việc nào bao giờ gộp | bảng không nói; giám sát ước tay, lúc có lúc không | 81 câu trả lời có bảng từ 07/12 gồm 469 dòng việc, nhiều nhất 63 giờ gộp. Giờ ước tay hay lạc quan: ở 24 việc so được, giám sát báo còn 1,7 giờ, thật mất 3,1 giờ (trung vị); 10 việc trễ hơn ba giờ |
-| Việc nào chạy kế, đợi điều gì | chỉ nằm trong lời ghi của giám sát | trong 15 giờ (28–29/12) có 14 lý do chờ được ghi bằng lời; sổ của đợt có 0 |
+| Việc nào chạy kế, đợi điều gì | chỉ nằm trong lời ghi của giám sát | trong 15 giờ (28–29/12) có 14 lý do chờ được ghi bằng lời; sổ của đợt có 0. Mở thử đợt này chiều 29/12: dãy đang chờ chữ dựng của chủ kho thì bảng in «chờ việc cong-dang xong», và ô «cần anh» ghi 0 |
 | Vì sao máy trống, chạy được mà chưa chạy | bảng ghi «trống» | 67 trong 465 giờ của một đợt: 57 giờ không phiên nào làm mà sổ không có câu nào đang chờ chủ kho, 10 giờ có đơn chờ mà máy trống |
 | Máy còn chỗ không, cái gì đang chiếm | số còn thiếu chỉ hiện khi có đơn đang chờ; cái đang chiếm thì không chỗ nào in, và máy đo nó thiếu xa | cả 629 lần máy tự giảm tải, tới trưa 29/12, đều vì thiếu bộ nhớ, trong lúc bộ xử lý còn rảnh chừng một nửa. Dịch vụ theo dõi tệp của máy chiếm 41 GB, sổ ghi 4–8 GB |
 | Còn những việc nào chưa gộp | bảng chỉ có việc trong sổ của máy này | lúc 14:32 ngày 29/12 có 7 việc đang mở, sổ biết 1 |

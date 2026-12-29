@@ -12,8 +12,12 @@ gộp, việc nào chạy kế, đợi điều gì, vì sao máy trống. Lượ
 trước, và soạn hàng DP15 cùng ô của nó để duyệt riêng.
 
 Bản này chỉ đo và soạn, chưa dòng mã nào được viết. «Cắt bốn hàng» là nhận phạm vi và thứ tự, chưa phải chữ `build` của hàng
-nào. DP12 có chữ `build` lúc 14:19 ngày 29/12; bốn hàng còn lại chưa. DP12, DP15 và KV1 nằm trong một mốc máy đề xuất
-(Mốc J, ước 08/01/2027), vì phép kiểm của kho đòi mọi việc đã mở ô phải thuộc một mốc; DP13 và DP14 chưa gắn mốc.
+nào. DP12 có chữ `build` lúc 14:19 ngày 29/12; bốn hàng còn lại chưa.
+
+**Đợt và mốc, tối 29/12.** Chủ kho gõ «Chuẩn bị đợt». Gói đợt nằm ở `docs/plans/dot-giam-sat-va-khung-viec-2912/`: hai dãy, luật
+riêng, và cách tính ngày. Hai mốc máy đề xuất, chủ kho duyệt cùng thẻ mở đợt: Mốc J (DP12, DP15) ngày 03/01/2027 và Mốc K
+(DP13, DP14, KV1) ngày 05/01/2027. Chúng thay mốc 08/01 của bản sáng 29/12, vốn đặt cho đủ phép kiểm chứ không tính từ nhịp
+nào.
 
 Chiều 29/12, lúc soạn ô Cổng Đáng cho DP12 và KV1, hai hàng ấy được thử trên số liệu cũ, và cả hai đều đổi:
 
@@ -262,8 +266,8 @@ Bốn trong năm neo nằm ở chính kho kit, vì lời ký mở việc nằm �
 | DP14 | T3 | 8 | `D/scripts/uy-quyen.mjs` · `plugins/acceptance-gate/scripts/gate-card.js` · `tests/dieu-phoi/**` | DP13 |
 
 - **Vùng tệp chỉ ghi ở bảng này,** không ghi vào hàng của lộ trình. 102 hàng có sẵn của kit chưa hàng nào khai vùng,
-  và bài kiểm LT-168 lấy chính lộ trình thật làm mẫu với ngầm định ấy: thử khai ở bốn hàng đầu thì nó đỏ 4 ca. Mở đợt
-  thì giám sát đặt vùng cho từng hàng bằng `hang vung`.
+  và bài kiểm LT-168 lấy chính lộ trình thật làm mẫu với ngầm định ấy: thử khai ở bốn hàng đầu thì nó đỏ 4 ca. Vùng của
+  từng hàng nằm ở gói đợt (`hang-viec.json`); phiên làm hàng khai thêm bằng `hang vung`.
 - **Hai dãy.** Dãy một: DP12 → DP15 → DP13 → DP14. Dãy hai: KV1, tệp mã không giao với dãy một. Hai dãy vẫn dùng chung một lượt chấm
   trên máy và một người ký.
 - **DP15 đứng trên DP12** vì nó đọc danh sách việc chờ và giờ xin lượt (`CH8`) mà DP12 sửa. Nó đi trước DP13 vì DP13 còn chờ

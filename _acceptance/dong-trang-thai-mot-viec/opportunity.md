@@ -22,7 +22,7 @@ lo_trinh_tep: docs/plans/lo-trinh-kit.json
 
 Mở từ hàng KV1 của «Lộ trình kit nghiệm thu — từ 2.24.0» (`docs/plans/lo-trinh-kit.json`).
 Nguồn: chưa có trang: trang nền, trang đợt giam-sat-va-khung-viec-2912, mã DT1, mã DT2, mã DT3, mã DT4, mã DT5, mã DT6
-Mốc: Mốc J — giám sát báo đúng (DP12), giờ gộp của cả đợt (DP15) và khung cho người chạy một việc (KV1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc — 08/01/2027. Máy đề xuất, ngày là ước; ô không được quyết dựng thì rời mốc.
+Mốc: Mốc K — giấy giao việc (DP13), quyền sửa bài kiểm (DP14) và khung cho người chạy một việc (KV1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc — 05/01/2027. Máy đề xuất, ngày tính từ nhịp thật của kho; ô không được quyết dựng thì rời mốc, dựng xong sớm thì dời sang Mốc J.
 
 Người chạy một việc mở phiên là thấy ngay việc của mình đang ở chặng nào, cổng kế là gì, phiên đang chạy hay đã dừng, và lượt máy đang chạy đã xong mấy phần; khung chỉ ghi «chờ bạn» khi việc đứng ở một cổng mà không gì đang chạy; bấm vào thì thấy đủ bốn chặng kèm giờ của từng chặng; không phải gõ lệnh hay hỏi phiên
 
