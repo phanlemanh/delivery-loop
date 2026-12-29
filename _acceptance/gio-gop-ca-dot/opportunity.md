@@ -35,9 +35,9 @@ kho hỏi hiện trạng ở phiên giám sát 235 lần, chừng bốn lần m�
 
 | Chủ kho muốn biết | Hôm nay trả lời được tới đâu | Đo được |
 |---|---|---|
-| Việc nào bao giờ gộp | bảng không nói; giám sát ước tay, lúc có lúc không | 81 câu trả lời có bảng từ 07/12 gồm 469 dòng việc, nhiều nhất 63 giờ gộp. Giờ ước tay hay lạc quan: ở 23 việc so được, giám sát báo còn 1,7 giờ, thật mất 4,9 giờ (trung vị) |
+| Việc nào bao giờ gộp | bảng không nói; giám sát ước tay, lúc có lúc không | 81 câu trả lời có bảng từ 07/12 gồm 469 dòng việc, nhiều nhất 63 giờ gộp. Giờ ước tay hay lạc quan: ở 24 việc so được, giám sát báo còn 1,7 giờ, thật mất 3,1 giờ (trung vị); 10 việc trễ hơn ba giờ |
 | Việc nào chạy kế, đợi điều gì | chỉ nằm trong lời ghi của giám sát | trong 15 giờ (28–29/12) có 14 lý do chờ được ghi bằng lời; sổ của đợt có 0 |
-| Vì sao chạy được mà chưa chạy | bảng ghi «trống» | 67 trong 465 giờ của một đợt: 57 giờ không phiên nào làm mà sổ không có câu nào đang chờ chủ kho, 10 giờ có đơn chờ mà máy trống |
+| Vì sao máy trống, chạy được mà chưa chạy | bảng ghi «trống» | 67 trong 465 giờ của một đợt: 57 giờ không phiên nào làm mà sổ không có câu nào đang chờ chủ kho, 10 giờ có đơn chờ mà máy trống |
 | Máy còn chỗ không, cái gì đang chiếm | số còn thiếu chỉ hiện khi có đơn đang chờ; cái đang chiếm thì không chỗ nào in, và máy đo nó thiếu xa | cả 629 lần máy tự giảm tải, tới trưa 29/12, đều vì thiếu bộ nhớ, trong lúc bộ xử lý còn rảnh chừng một nửa. Dịch vụ theo dõi tệp của máy chiếm 41 GB, sổ ghi 4–8 GB |
 | Còn những việc nào chưa gộp | bảng chỉ có việc trong sổ của máy này | lúc 14:32 ngày 29/12 có 7 việc đang mở, sổ biết 1 |
 
@@ -48,12 +48,12 @@ bản đầu. Bảng dưới là số đã đo lại sau lượt soi ấy.
 
 | # | Giả định | Nếu sai thì | Phép thử rẻ nhất | Trạng thái |
 |---|---|---|---|---|
-| 1 | Đếm từ các việc đã gộp thì ra một khoảng giờ đủ đúng để lập kế hoạch | in giờ sai, kế hoạch sai theo | diễn lại lịch sử hai kho: từ 20/11, cứ sáu giờ nhìn một lần, đoán, rồi xem việc gộp thật lúc nào | **Đứng, nhưng thô: đủ để xếp việc theo ngày, chưa đủ để hẹn giờ.** Ở kho đang chạy đợt, việc đang chạy gộp trước mốc muộn 85 % trong 603 lần nhìn; mốc muộn thường là 39 giờ nữa. Ghi một khoảng chung cho mọi việc cũng đúng 90 %, chỉ rộng hơn (47 giờ); đoán theo chặng lệch ít hơn nó 12–17 %. Kho kit mới có chừng 50 lần nhìn: đúng 74–82 %, chưa hơn khoảng chung |
-| 2 | Khoảng ấy giúp hơn giờ giám sát ước tay | thêm một dòng không ai cần | cùng một việc, cùng một lúc, so hai bên với giờ gộp thật | **Đứng, ở mốc muộn.** 23 việc: mốc muộn của máy đúng 21. Giờ ước tay sát hơn khi mọi thứ trôi chảy (11 việc trễ không quá một giờ), nhưng 10 việc trễ hơn ba giờ mà không báo trước → luôn in mốc muộn của máy |
+| 1 | Đếm từ các việc đã gộp thì ra một khoảng giờ đủ đúng để lập kế hoạch | in giờ sai, kế hoạch sai theo | diễn lại lịch sử hai kho: từ 20/11, cứ sáu giờ nhìn một lần, đoán, rồi xem việc gộp thật lúc nào | **Đứng, nhưng thô.** Mốc sớm rơi đúng ngày gộp 62 %, lệch một ngày 32 %. Ở kho đang chạy đợt, việc đang chạy gộp trước mốc muộn 85 % trong 603 lần nhìn; mốc muộn thường là 39 giờ nữa. Ghi một khoảng chung cho mọi việc cũng đúng 90 %, chỉ rộng hơn (47 giờ); đoán theo chặng lệch ít hơn nó 17 % ở mốc sớm, còn ở mốc muộn thì chưa chắc hơn. Kho kit mới có chừng 50 lần nhìn: đúng 74–82 %, chưa hơn khoảng chung |
+| 2 | Khoảng ấy giúp hơn giờ giám sát ước tay | thêm một dòng không ai cần | cùng một việc, cùng một lúc, so hai bên với giờ gộp thật | **Sai một nửa: máy không đoán hay hơn giám sát.** 24 việc: giờ ước tay lệch 1,3 giờ, mốc sớm của máy lệch 2,3 giờ (trung vị). Mốc muộn của máy đúng 22, nhưng ghi cứng «12 giờ nữa» cũng đúng 22, và lấy giờ ước tay cộng độ trễ đã gặp thì còn sát hơn. Mẫu nghiêng về việc đã ký. → giám sát có giờ thì giữ giờ ấy, thêm mốc muộn; máy chỉ điền những dòng chưa ai ước, ít nhất 406 trong 469 dòng |
 | 3 | Việc đang đứng mà chạy lại thì đoán được từ lúc ấy | «sau đó còn bao lâu» là con số sai | cùng lịch sử, lấy đúng lúc một việc chạy lại | **Đứng ở kho đang chạy đợt:** mốc muộn đúng 84 % (183 lần). Đoán ngay lúc nó còn đang đứng thì chỉ đúng 65 % → việc đứng không in giờ, in điều đang chờ. Kho kit mới có 7 lần, chưa đủ để nói |
-| 4 | Sổ của đợt biết việc nào đang chờ gì | việc đứng không có gì để in | đọc mọi lý do chờ giám sát ghi bằng lời trong 15 giờ, tìm dòng tương ứng trong sổ | **Sai: sổ có 0 trong 14,** hồ sơ trên nhánh có 3. Nhưng chỗ ghi thì phần lớn đã có: sổ giữ được một hàng chưa bắt đầu tới khi việc khác gộp (26 trong 58 hàng của đợt đang dùng), có danh sách câu hỏi cho chủ kho, có hàng xin lượt máy → nối ba chỗ ấy vào từng việc đang dở, không mở thêm sổ |
+| 4 | Sổ của đợt biết việc nào đang chờ gì | việc đứng không có gì để in | đọc mọi lý do chờ giám sát ghi bằng lời trong 15 giờ, tìm dòng tương ứng trong sổ | **Sai: sổ có 0 trong 14,** hồ sơ trên nhánh có 3. Đã có ba chỗ ghi gần đúng: hàng chưa bắt đầu chờ việc khác gộp, câu hỏi cho chủ kho, đơn xin lượt máy → nối chúng vào từng việc đang dở. Việc không có hàng trong sổ của máy này (6 trong 7 việc lúc 14:32) thì không có gì để nối, nên vẫn cần một chỗ khai cho chúng. Nối câu hỏi thì cần mã `CH3` của hàng trước |
 | 5 | Giám sát sẽ khai | bảng đầy dòng «chưa rõ vì sao» | xem lệnh ghi câu hỏi cho chủ kho, đã có sẵn, được dùng thế nào | **Có rủi ro.** Đã ghi 109 câu, nhưng từ 15:45 ngày 28/12 tới chiều hôm sau không câu nào, trong lúc năm điều đang chờ chủ kho → không dặn bằng lời: mỗi lần giám sát thức, máy liệt đúng việc đứng chưa có lý do |
-| 6 | Máy tự biết lúc điều đang chờ đã xong | dòng cũ treo mãi, đúng bệnh ô kia đang chữa | xếp loại 14 lý do | **Nhiều nhất 11 trong 14.** Không tự biết được hai câu chủ kho trả lời bằng lời và một lần chờ sạc pin. Ca thật: một câu chủ kho trả lời sau hai giờ, hơn chín ngày sau sổ vẫn ghi là đang chờ → dòng nào cũng kèm «từ lúc nào», để thấy dòng cũ |
+| 6 | Máy tự biết lúc điều đang chờ đã xong | dòng cũ treo mãi, đúng bệnh ô kia đang chữa | xếp loại 14 lý do | **Nhiều nhất 10 trong 14.** Không tự biết được hai câu chủ kho trả lời bằng lời, một hộp xin quyền ở phiên không thuộc dãy nào, và một lần chờ sạc pin. Ca thật: một câu chủ kho trả lời sau hai giờ, hơn chín ngày sau sổ vẫn ghi là đang chờ → dòng nào cũng kèm «từ lúc nào», để thấy dòng cũ |
 | 7 | Việc không nằm trong sổ của máy này vẫn đọc được | bảng thiếu việc mà người xem tưởng đủ | đọc hồ sơ trên mọi PR đang mở | **Đứng, tới lần tải về gần nhất.** Lúc một lượt nặng đang chạy thì máy không tải bản mới, nên dòng ấy phải kèm giờ tải |
 | 8 | Nói được vì sao máy trống và còn chỗ hay không | dòng về máy là lời đoán | đọc số đo sức khoẻ máy của đợt | **Đứng một nửa.** Chỗ trống đã được đo đúng, chỉ chưa in ra. Tiến trình lớn nhất thì sổ gọi đúng tên phần lớn lần, nhưng số sai xa vì chỉ đếm phần đang nằm trong bộ nhớ: 4–8 GB, có lúc 1,2 GB và gọi nhầm tên khác, trong khi nó chiếm 41 GB kể cả phần đã nén (15:24 ngày 29/12) → phải đo cả phần đã nén; lệnh có sẵn của máy trả lời trong một tới ba giây |
 
@@ -72,7 +72,7 @@ Bốn điều phải biết khi quyết:
 
 - Câu hỏi phép đo trả lời: [đề xuất] nhìn bảng một lần, hoặc hỏi giám sát một câu, chủ kho có đủ để lập kế hoạch không, và giờ in ra có đúng đủ để tin không?
 - Kết quả nào là SỐNG: [đề xuất] ở đợt đầu tiên chạy bản có việc này, đếm 20 việc gộp hoặc 14 ngày, cái nào tới trước, và đạt cả ba: việc đang chạy, sáu giờ nhìn một lần, gộp trước mốc muộn ít nhất 8 trong 10 lần, với mốc muộn trung vị không quá hai ngày; lúc chủ kho hỏi «tiến độ», ít nhất 9 trong 10 việc đang đứng nêu được điều đang chờ; mọi câu trả lời «tiến độ» có đủ các việc chưa gộp, mỗi việc một khoảng giờ hoặc một điều đang chờ (hôm nay nhiều nhất 1 trong 7 việc có giờ)
-- Kết quả nào là CHẾT: [đề xuất] mốc muộn đúng dưới 7 trong 10 lần, hoặc quá 1 trong 3 việc đang đứng vẫn ghi «chưa rõ vì sao». Nằm giữa hai mức thì sửa một lần rồi đếm lại. Riêng phép đoán theo chặng: trên đúng những lần nhìn ấy mà không lệch ít hơn một khoảng chung cho mọi việc thì bỏ nó, chỉ ghi khoảng chung
+- Kết quả nào là CHẾT: [đề xuất] mốc muộn đúng dưới 7 trong 10 lần, hoặc quá 1 trong 3 việc đang đứng vẫn ghi «chưa rõ vì sao». Nằm giữa hai mức thì sửa một lần rồi đếm lại. Riêng phép đoán theo chặng: trên đúng những lần nhìn ấy mà không lệch ít hơn một khoảng chung cho mọi việc thì bỏ nó, chỉ ghi khoảng chung («lệch» tính bằng phép phạt pinball, như bản phạm vi)
 - Timebox: [đề xuất] 2027-01-07 — tới lúc trình ký, tính cả việc phải đợi hàng «việc chờ của giám sát» gộp trước. Quá hạn thì phần chưa xong về lại hạt giống. SỐNG hay CHẾT đọc sau; tới 2027-01-31 chưa đợt nào chạy bản ấy thì ghi «chưa đo được»
 
 ## Kết quả prototype
@@ -95,7 +95,7 @@ Cột kho kit chưa đủ lần nhìn để tin (giả định 1). Bản phác d
    Nhập kho           đứng        chờ bạn ký, từ 11:05 · ký xong còn khoảng 6 giờ, muộn là 27 giờ
    In nhãn kho        đứng        chờ «Gửi thư nhắc hạn» gộp, từ 09:20 · sau đó khoảng 16 giờ, muộn là 29 giờ
    Đổi giá            đứng        chưa rõ vì sao, từ 08:20
-   Thêm mã vạch       ở máy kia   theo bản tải về lúc 13:27 · chưa đủ số
+   Thêm mã vạch       ở máy kia   đang làm, theo bản tải về lúc 13:27 · gộp khoảng 00:30 ngày 31, muộn là 22:30
 
    Việc kế   Nhập kho, khi bạn ký · In nhãn kho, khi «Gửi thư nhắc hạn» gộp
    Máy       đang chấm «Gửi thư nhắc hạn» · chưa đủ chỗ cho lượt thứ hai: cần 15 GB, trống 14 GB;
@@ -116,14 +116,17 @@ Cột kho kit chưa đủ lần nhìn để tin (giả định 1). Bản phác d
 
 ## Cổng 0
 
-- **Khuyến nghị: dựng, sau khi «việc chờ của giám sát» gộp.** Đây là điều chủ kho hỏi chừng bốn lần mỗi ngày, và là phần
-  duy nhất trong đợt trả lời đúng câu ấy. Phần chắc nhất là điều đang chờ và việc kế. Phần giờ thì thô, nhưng báo trước được
-  mốc muộn, điều mà giờ ước tay hôm nay không làm được.
+- **Khuyến nghị: thử giấy hai ngày trước, đạt thì dựng.** Gần nửa số dòng chỉ có ích khi giám sát chịu khai điều đang chờ, và
+  bằng chứng hôm nay về việc ấy đều xấu (giả định 5). Hàng này đằng nào cũng phải đợi «việc chờ của giám sát» gộp, nên thử
+  trong lúc đợi thì mất ít.
+- **Thử giấy:** hai ngày, giám sát trả lời «tiến độ» bằng đúng khối chữ ở bản phác. Đếm mọi việc đang đứng trong các câu trả
+  lời. Quá 1 trong 3 việc ghi «chưa rõ vì sao» thì chưa mở vòng. Không đổi gì trong kit. Cần chủ kho cho gửi một tin.
+- **Dựng luôn cũng là lối sống được:** có sớm hơn chừng hai ngày; rủi ro là dựng xong mà bảng đầy dòng «chưa rõ vì sao».
 - **decision = …** Chưa ký.
 - **Giá:** một vòng T2 cỡ mười tiêu chí; kho dự báo 1,6–5,2 giờ máy, chừng 2,7 % hạn mức tuần. Từ lúc duyệt ô tới lúc gộp:
   một nửa số việc gần đây gộp trong 9 giờ, chín phần mười trong 27 giờ, nhưng chỉ tính từ lúc hàng trước gộp. Cần chủ kho ở
   hai lượt nữa, duyệt phạm vi và ký; ba vòng gần nhất cần từ hai tới năm lượt.
-- **Chỗ yếu nhất:** việc đứng chỉ có lý do khi giám sát khai (giả định 4). Nếu giám sát không khai, bảng vẫn đúng nhưng ít
+- **Chỗ yếu nhất:** việc đứng chỉ có lý do khi giám sát khai (giả định 5). Nếu giám sát không khai, bảng vẫn đúng nhưng ít
   dùng được: nhiều dòng «chưa rõ vì sao».
 - **Dựng nhỏ hơn cũng là lối sống được:** bỏ việc ngoài sổ (mã `GG2`) và dòng về máy (mã `GG6`), còn chừng tám tiêu chí. Mất
   phần thấy việc của máy kia và biết máy còn chỗ hay không.
@@ -138,11 +141,11 @@ Cột kho kit chưa đủ lần nhìn để tin (giả định 1). Bản phác d
 
 - Việc đang chạy, kho có từ tám việc cùng chặng đã gộp → đúng hai mốc, bằng hai mốc tính sẵn từ lịch sử mẫu; đổi giờ nhìn thì hai mốc đổi theo.
 - Chưa đủ tám việc → «chưa đủ số», không giờ nào (đối chứng).
+- Giám sát đã ước giờ cho một việc → giữ giờ ấy, kèm mốc muộn; chưa ước → máy điền cả hai mốc.
 - Việc đang đứng → không giờ; điều đang chờ, ai gỡ được, từ lúc nào, và còn bao lâu sau khi điều ấy xong.
 - Khai được điều đang chờ cho một việc đang dở, một việc chờ được nhiều điều; mọi điều đã xong → dòng nói «đã xong từ …, chưa chạy»; còn một điều chưa xong → giữ nguyên và nêu đúng điều ấy (đối chứng).
 - Việc đứng chưa ai khai → «chưa rõ vì sao», kèm từ lúc nào; lần thức kế của giám sát liệt đúng việc ấy; không sinh thêm lần gọi nào.
-- Việc kế: nhiều nhất ba việc, mỗi việc kèm điều nó đợi và ai gỡ.
-- Không lượt nặng nào chạy → đúng một dòng lý do, lấy từ các việc đang đứng; không còn chữ «trống» trần.
+- Việc kế: nhiều nhất ba việc, mỗi việc kèm điều nó đợi và ai gỡ; không lượt nặng nào chạy → đúng một dòng lý do, lấy từ các việc đang đứng; không còn chữ «trống» trần.
 - Không đủ chỗ cho một lượt nữa → nói thiếu gì và tên tiến trình lớn nhất không thuộc đợt, tính cả phần bộ nhớ đã nén; đủ chỗ → không nêu tên ai (đối chứng).
 - PR đang mở có hồ sơ mà không nằm trong sổ → có dòng kèm giờ máy tải bản mới lần cuối; hồ sơ đã gộp bằng PR khác → không có dòng (đối chứng).
 - Bảng, khung, lệnh xem và câu trả lời của giám sát dùng cùng một khối chữ; đợt mở bằng bản gói cũ và kho không chạy đợt → không đổi gì.

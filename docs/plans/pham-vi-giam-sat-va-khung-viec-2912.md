@@ -23,8 +23,8 @@ Chiều 29/12, lúc soạn ô Cổng Đáng cho DP12 và KV1, hai hàng ấy đ�
   và không nói bước kế là của ai, vì hồ sơ nói sai điều ấy 22 trong 64 lần.
 
 - **DP15:** thử trước khi viết hàng, rồi một người soi độc lập đọc lại. Ba điều ở hạt giống phải đổi. Giờ gộp tính từ lúc
-  vào chặng thì sai với người đang nhìn bảng, nên đổi cách đoán; cách mới vẫn thô, đủ để xếp việc theo ngày chứ chưa đủ để hẹn
-  giờ. Gần nửa số việc lúc nhìn là đang đứng, nên không có giờ mà phải nói điều đang chờ. Và sổ của đợt chưa nói được một việc
+  vào chặng thì sai với người đang nhìn bảng, nên đổi cách đoán; cách mới vẫn thô, và không hay
+  hơn giờ giám sát ước tay, nên chỉ điền cho dòng chưa ai ước. Gần nửa số việc lúc nhìn là đang đứng, nên không có giờ mà phải nói điều đang chờ. Và sổ của đợt chưa nói được một việc
   đang dở chờ gì, nên hàng nối ba chỗ ghi đã có vào từng việc (mã `GG3`).
 
 Căn cứ nằm ở ba ô `_acceptance/viec-cho-bao-dung/`, `_acceptance/gio-gop-ca-dot/` và `_acceptance/dong-trang-thai-mot-viec/`.
@@ -155,10 +155,11 @@ chạy, đo trên cùng những lần nhìn.
   vừa vào chặng.
 - **Gần nửa số dòng không có giờ:** 547 trong 1 151 lần nhìn là việc đang đứng.
 
-*Giờ giám sát ước tay có đúng hơn không?* Lấy lần ước đầu tiên của mỗi việc trong lời ghi của đợt, so với khoảng giờ máy đếm được
-đúng lúc ấy và với giờ gộp thật; 23 việc so được. Giám sát báo còn 1,7 giờ, thật mất 4,9 giờ (trung vị): 11 việc trễ không quá một
-giờ, 10 việc trễ hơn ba giờ mà không ai báo trước. Máy: 14 việc gộp trước mốc sớm, 21 việc trước mốc muộn. Giờ ước tay sát hơn khi
-mọi thứ trôi chảy; mốc muộn thì chỉ máy có.
+*Giờ giám sát ước tay có đúng hơn không?* Có, khi giám sát chịu ước. 24 việc so được, mỗi việc lấy lần ước đầu tiên: giám sát
+báo còn 1,7 giờ, thật mất 3,1 giờ (trung vị); 12 việc trễ không quá một giờ, 10 việc trễ hơn ba giờ. Giờ ước tay lệch 1,3 giờ,
+mốc sớm của máy lệch 2,3 giờ. Mốc muộn của máy đúng 22 việc, nhưng ghi cứng «12 giờ nữa» cũng đúng 22. Trên 16 việc sau cùng,
+giờ ước tay cộng độ trễ đã gặp đúng cả 16 với mốc muộn 13 giờ; máy đúng 15 với 18 giờ. Mẫu nghiêng về việc đã ký. Vậy máy chỉ
+nên điền giờ cho dòng chưa ai ước, và thêm mốc muộn cho dòng đã có.
 
 *Sổ có biết việc nào đang chờ gì không?* Từ 23:04 ngày 28/12 tới 14:13 ngày 29/12 giám sát ghi bằng lời 14 lý do chờ: 5 chờ
 một việc khác gộp, 5 chờ chủ kho, 3 chờ lượt máy, 1 chờ sạc pin. Sổ của đợt không có dòng nào về cả 14. Hồ sơ trên nhánh cho
@@ -184,8 +185,8 @@ chỉ đếm được nhiều nhất 63 giờ gộp.
 | `CH6` | DP12 | trừ | còn | `gop.mjs:544` ghi mục bấm gộp vào `cho-nguoi/`; `viec-cho.mjs:32` đếm mọi tệp ở đó |
 | `CH7` | DP12 | trừ | còn | `D/commands/open.md` dòng 2, 75–82 · `D/commands/resume.md` dòng 2, 8, 33, 50–62, 81 · `D/scripts/mau/LUAT.md` dòng 8–10 |
 | `GG1` | DP15 | CỘNG | còn | `D/scripts/mo-hinh.mjs:17` chỉ chép tên việc và một chữ tiến độ; `D/scripts/do-gop.mjs` đã đo giờ gộp của việc đã xong mà không ai dùng để đoán |
-| `GG2` | DP15 | CỘNG | còn | bộ phát lịch đã chụp mọi PR đang mở kèm tệp nó chạm (`D/scripts/phat-lich.mjs:826`, để tránh trùng tệp); mô hình của bảng không lấy. Lúc khoá chấm đang giữ thì nó không tải bản mới (`:868`), nên dòng phải kèm giờ tải |
-| `GG3` | DP15 | CỘNG | còn một phần | hàng chưa bắt đầu thì sổ đã giữ được tới khi việc khác gộp, kể cả việc ngoài đợt (`sau`, `D/scripts/phat-lich.mjs:434`, từ 3.8.0), và 26 trong 58 hàng của đợt đang dùng; việc đang dở thì không, và không lệnh nào khai tay. Điều kiện khác nằm ở mục Nhật ký của bản luật đợt |
+| `GG2` | DP15 | CỘNG | còn | bộ phát lịch đã chụp mọi PR đang mở kèm tệp nó chạm (`D/scripts/phat-lich.mjs:826`, để tránh trùng tệp); mô hình của bảng không lấy. Lúc khoá chấm đang giữ thì nó không tải bản mới (`:870`), nên dòng phải kèm giờ tải |
+| `GG3` | DP15 | CỘNG | còn một phần | hàng chưa bắt đầu thì sổ đã giữ được tới khi việc khác gộp, kể cả việc ngoài đợt (`sau`, `D/scripts/phat-lich.mjs:434`, từ 3.8.0), và 26 trong 58 hàng của đợt đã từng dùng, phần lớn do máy tự ghi vì trùng tệp; việc đang dở thì không, và không lệnh nào khai tay. Điều kiện khác nằm ở mục Nhật ký của bản luật đợt |
 | `GG4` | DP15 | CỘNG | còn | bộ phát lịch chọn việc kế lúc dãy rảnh (`phat-lich.mjs:727`), không nói trước |
 | `GG5` | DP15 | CỘNG | còn | `D/scripts/khung.mjs:28` in «S4: trống» |
 | `GG6` | DP15 | CỘNG nhỏ | còn | `D/scripts/suc-khoe.mjs:96` ghi tên tiến trình lớn nhất vào sổ trạng thái, không mặt nào in ra, và chỉ đếm phần đang nằm trong bộ nhớ (`docRssLonNhat`): 4–8 GB cho một tiến trình chiếm 41 GB kể cả phần đã nén; hàm `vuaLan` đã so chỗ trống với chỗ một lượt cần, và bảng in số thiếu ở cột «Chờ» khi có đơn đang chờ |
@@ -225,10 +226,10 @@ Mười điều đọc được khi đo, để vòng khỏi tìm lại:
 - **`GG3` là chỗ mềm nhất của DP15.** Nó dựa vào việc giám sát chịu khai. Danh sách câu hỏi cho chủ kho đã có sẵn, và 109 câu
   đã được ghi; vậy mà từ 15:45 ngày 28/12 tới chiều hôm sau không câu nào vào sổ trong lúc năm điều đang chờ chủ kho. Dặn bằng
   lời thì không giữ được: máy phải tự liệt việc đứng mà chưa có lý do, ở mỗi lần giám sát thức và mỗi lần xem.
-- **`GG3` nối chỗ ghi đã có, không mở sổ mới.** Sổ đã có ba chỗ: hàng chờ việc khác gộp, câu hỏi cho chủ kho, đơn xin lượt máy.
+- **`GG3` nối chỗ ghi đã có trước, rồi mới thêm chỗ khai cho việc không có hàng trong sổ.** Nối câu hỏi cần mã `CH3`. Sổ đã có ba chỗ: hàng chờ việc khác gộp, câu hỏi cho chủ kho, đơn xin lượt máy.
   Thêm một lệnh khai riêng là có hai nơi cho cùng một điều, rồi hai nơi nói khác nhau.
-- **Máy tự biết lúc điều đang chờ đã xong nhiều nhất ở 11 trong 14 lý do:** việc kia đã gộp, hồ sơ đã ký hay đã duyệt, hộp xin
-  quyền đã bấm, lượt máy đã nhả. Câu chủ kho trả lời bằng lời thì phải có người đóng: một câu trả lời lúc 07:34 ngày 20/12, tới
+- **Máy tự biết lúc điều đang chờ đã xong nhiều nhất ở 10 trong 14 lý do:** việc kia đã gộp, hồ sơ đã ký hay đã duyệt,
+  lượt máy đã nhả. Hộp xin quyền ở phiên không thuộc dãy nào thì không để lại dòng nào. Câu chủ kho trả lời bằng lời thì phải có người đóng: một câu trả lời lúc 07:34 ngày 20/12, tới
   29/12 sổ vẫn ghi là đang chờ.
 - **Điều đang chờ xong không có nghĩa là việc chạy được.** Trong 15 giờ ấy có ba ca lệch: một việc chờ hai điều
   một lúc; một việc mà điều nó chờ vừa xong thì thứ tự đổi; một việc được cho chạy trước khi lượt máy nhả. Nên một việc chờ được
