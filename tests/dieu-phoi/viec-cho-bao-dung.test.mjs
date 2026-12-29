@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DA_THONG } from '../../plugins/dispatch/scripts/phat-lich.mjs';
 import { GB, banSaoTiem as tiemThuong, chuKhoa, docJ, hangMoi, inMaTran, nap, suKien, taoIo, trangThai } from './loi/suc-khoe-chung.mjs';
 
 const DAY = path.dirname(fileURLToPath(import.meta.url));
@@ -21,6 +22,8 @@ const GOC_VONG = process.env.VB_GOC_VONG ?? 'e3711199126006b6aaf6379953185c22ac1
 const coGocVong = spawnSync('git', ['cat-file', '-e', `${GOC_VONG}^{commit}`], { cwd: KIT, stdio: 'ignore' }).status === 0;
 const THIEU_GOC = !coGocVong && 'không đọc được ở đây: kho không có commit gốc vòng';
 
+// Trạng thái «đã ký» lấy từ hằng chung của gói, không gõ tay: ca DP7-04 giữ hằng ấy khớp bộ phân loại hồ sơ của kit.
+const DA_KY = DA_THONG[0];
 const T0 = Date.parse('2026-12-29T03:00:00Z');
 const GIAY = 1000;
 const PHUT = 60 * GIAY;
@@ -563,7 +566,7 @@ async function doVB4(goi, k, lai) {
     hopDong(k.p1, 'hang-a', 'approved');
     hoi(k, goi, 'gộp chưa?', 'hang-a');
     const truoc = soCau(k, goi);
-    hopDong(k.p1, 'hang-a', 'signed-off');
+    hopDong(k.p1, 'hang-a', DA_KY);
     return `${truoc} → ${soCau(k, goi)}`;
   });
   them('mới duyệt phạm vi', '1 → 1', CAU4.duyet, () => {
@@ -574,7 +577,7 @@ async function doVB4(goi, k, lai) {
     return `${truoc} → ${soCau(k, goi)}`;
   });
   them('hỏi lúc đã ký', '1 → 0 sau hoi-xong', CAU4.sauKy, () => {
-    hopDong(k.p1, 'hang-a', 'signed-off');
+    hopDong(k.p1, 'hang-a', DA_KY);
     const ma = hoi(k, goi, 'gỡ cờ chưa?', 'hang-a');
     const truoc = soCau(k, goi);
     if (truoc) cliDuoc(k.kho, ['hoi-xong', ma], { goi, ms: T0 + PHUT });
@@ -583,7 +586,7 @@ async function doVB4(goi, k, lai) {
   them('không tên hồ sơ', '1 → 0 sau hoi-xong', CAU4.vo, () => {
     hopDong(k.p1, 'hang-a', 'approved');
     const ma = hoi(k, goi, 'đổi máy lúc nào?');
-    hopDong(k.p1, 'hang-a', 'signed-off');
+    hopDong(k.p1, 'hang-a', DA_KY);
     const truoc = soCau(k, goi);
     if (truoc) cliDuoc(k.kho, ['hoi-xong', ma], { goi, ms: T0 + PHUT });
     return `${truoc} → ${soCau(k, goi)} sau hoi-xong`;
@@ -593,15 +596,15 @@ async function doVB4(goi, k, lai) {
     hopDong(k.p2, 'hang-a', 'approved');
     hoi(k, goi, 'gộp chưa?', 'hang-a');
     const truoc = soCau(k, goi);
-    hopDong(k.p2, 'hang-a', 'signed-off');
+    hopDong(k.p2, 'hang-a', DA_KY);
     return `${truoc} → ${soCau(k, goi)}`;
   });
   them('P2 đã ký, hỏi, rồi P1 lấy bản mới về', '1 → 1', CAU4.sauKy, () => {
     hopDong(k.p1, 'hang-a', 'approved');
-    hopDong(k.p2, 'hang-a', 'signed-off');
+    hopDong(k.p2, 'hang-a', DA_KY);
     hoi(k, goi, 'gỡ cờ chưa?', 'hang-a');
     const truoc = soCau(k, goi);
-    hopDong(k.p1, 'hang-a', 'signed-off');
+    hopDong(k.p1, 'hang-a', DA_KY);
     return `${truoc} → ${soCau(k, goi)}`;
   });
   return hang;
@@ -732,7 +735,7 @@ function ioGop(k, so) {
 function duaPrGop(k) {
   const p = path.join(k.dot, 'dieu-khien.json');
   ghiJ(p, { ...docJ(p), tu_merge: true });
-  hopDong(k.p1, 'hang-a', 'signed-off');
+  hopDong(k.p1, 'hang-a', DA_KY);
   fs.writeFileSync(path.join(k.p1, 'PRODUCT-INVARIANTS.md'), 'luật sản phẩm\n');
   git(k.p1, 'add', '-A');
   git(k.p1, 'commit', '-q', '-m', 'pr 7');
