@@ -35,7 +35,7 @@ nào**. Số đo được là của riêng chủ kho, trên một máy, 01/11 �
 
 | Hỏi ở phiên nào | Số câu | Ô này chạm tới? |
 |---|---|---|
-| Phiên giám sát của một đợt | 234 | không, và chưa ô nào nhận |
+| Phiên giám sát của một đợt | 234 | không. Ý ấy nằm ở hạt giống `docs/plans/2026-12-29-hat-giong-gio-gop-va-viec-ke-cua-dot.md` |
 | Phiên thợ trong đợt | 83 | không: trong đợt đã có dải của đợt |
 | Phiên chạy riêng, ngoài đợt | 36 | có |
 | Phiên khác | 3 | không |
@@ -58,7 +58,7 @@ Người dùng khác có thể đang thiếu một trong ba điều, và khung t
 | Điều có thể đang thiếu | Khung trả lời được tới đâu |
 |---|---|
 | Việc đang ở chặng nào, máy chạy tới đâu | được: đọc thẳng từ hồ sơ và từ lượt máy |
-| Còn bao lâu nữa | không: kho ít việc thì con số đoán sai, nên đã tách sang mục chờ GS-C7 |
+| Còn bao lâu nữa | không: kho ít việc thì con số đoán sai, nên đã tách sang mục chờ GS-C7. Đây lại là điều chủ kho muốn biết nhất, ở mức cả đợt (29/12) |
 | Mình có phải làm gì không | một phần: trong 30 lần phiên thật sự chờ chủ kho, khung nói ra được 12 |
 
 ## Giả định chốt sinh tử
@@ -72,7 +72,7 @@ Rẻ nhất đứng trước. Chiều 29/12 đã thử trên số liệu cũ, ch
 | 2 | Hồ sơ đủ để trả lời câu người ta hay hỏi | dựng xong vẫn phải hỏi phiên | đọc từng câu đã hỏi ở phiên chạy riêng | **Sai.** Nhiều nhất 4 trong 36 câu → thêm lượt máy đang chạy |
 | 3 | Hồ sơ nói đúng bước kế là của ai | khung nói «máy đang làm» trong lúc phiên chờ người | đọc 77 câu phiên thợ trả lời lúc chủ kho hỏi, so với hồ sơ lúc ấy | **Sai.** Trong 64 câu đọc ra được phiên đang chờ ai, hồ sơ nói đúng 42, sai 22; 17 lần sai là phiên chờ chủ kho mà hồ sơ không nói thế. → khung chỉ nói điều thấy được, và chỉ ghi «chờ bạn» khi việc đứng ở một cổng, phiên đã dừng, không lượt máy nào chạy: cách ấy đúng 12 lần, sai 1 lần |
 | 4 | Khung biết phiên này đang làm việc nào | khung hiện hồ sơ của việc trước | xem bản thử trên một máy, tối 28/12 | **Chưa đứng.** Bản thử sai đúng lỗi này: phiên đã sang việc mới mà hàng vẫn ghi việc cũ đã gộp. Đã sửa, đang đếm lại tới 31/12. Không chắc là việc nào thì khung phải nói không rõ |
-| 5 | Nói được «chặng này thường mất bao lâu» | in một con số sai | lấy các việc trước đoán việc sau ở ba kho | **Bỏ khỏi ô.** Hai kho nhiều việc thì đoán được bằng mốc ba phần tư, kho mới có 18 việc thì đoán sai; và không câu nào trong 36 câu hỏi điều này → sang mục chờ GS-C7 |
+| 5 | Nói được «chặng này thường mất bao lâu» | in một con số sai | lấy các việc trước đoán việc sau ở ba kho | **Bỏ khỏi ô.** Hai kho nhiều việc thì đoán được bằng mốc ba phần tư, kho mới có 18 việc thì đoán sai → sang mục chờ GS-C7. Không câu nào trong 36 câu hỏi điều này, nhưng đếm chữ là chưa đủ: chủ kho chỉ gõ «kiểm tra tiến độ», tới 29/12 mới nói điều muốn biết là bao giờ gộp |
 | 6 | Đọc đủ nhanh để vẽ lúc mở phiên | mở phiên chậm hẳn | đo giờ đọc một hồ sơ ở ba kho | **Đứng.** Chậm nhất 0,13 giây |
 | 7 | Lượt máy dài để lại dấu cho khung đọc | không có gì để vẽ | đọc mã của lượt ghim lại và đường nền | **Chưa có, thêm được.** Cả hai biết tổng số lệnh và biết lúc từng lệnh xong, nhưng không ghi vào chỗ nào cho khung đọc |
 | 8 | Người dùng khác chạy bản Claude Code vẽ được khung | họ không thấy gì | hỏi số bản, cùng lượt với dòng 1 | **Chưa thử.** Trên một máy, bản 2.1.295 vẽ được, 2.1.281 thì không. Lối lùi là lệnh xem một việc |
@@ -111,15 +111,20 @@ Xuất báo cáo PDF · chờ ký · máy đang ghim lại bằng chứng: 17/38
 | Hình khung một việc | `docs/superpowers/plans/2026-12-27-hanh-trinh-va-giay-giao-viec.md`, mục 4.1 | mẫu vẽ | có phần đường đi của việc; không lấy câu «Không cần bạn lúc này», giờ thường mất và hai nút «Tiếp việc», «Đã xong» | — |
 | Dải và khung của đợt | `plugins/dispatch/hooks/mod/khung.ts` | mã đang chạy | có cách vẽ và cách đọc theo nhịp | — |
 | Bảng nhãn trạng thái của kit | `plugins/acceptance-gate/scripts/trang-thai-ho-so.cjs` | mã đang chạy | có nhãn và cổng; không lấy phần nói bước kế là của ai | — |
+| Lời chủ kho 29/12 về giờ gộp của cả đợt, kèm số đo | `docs/plans/2026-12-29-hat-giong-gio-gop-va-viec-ke-cua-dot.md` | lời + đo | không: việc của cả đợt, chờ chủ kho gọi tên | — |
 | Phép đếm câu hỏi, 77 câu trả lời đọc tay và giờ từng chặng 29/12 | bản ghi phiên của một máy và lịch sử git của ba kho | đo | có, phần con số | — |
 
 ## Cổng 0
 
+- **Chủ kho đã tự trả lời câu soạn sẵn (29/12):** muốn biết nhất là bao giờ gộp, việc nào chạy kế, đợi điều gì, vì sao máy
+  chưa chạy. Cả bốn ở mức cả đợt, khung này không trả lời được điều nào. Đó là lời của chủ kho; một người chỉ chạy một việc thì
+  vẫn chưa ai hỏi.
 - **decision = …** Máy khuyên chưa ký lượt này: hỏi một người dùng khác một câu trước, rồi trình lại cùng lượt với cổng kế
   của ô `viec-cho-bao-dung`. Lợi cho riêng chủ kho nhỏ, nên đáng dựng hay không nằm ở người dùng khác, mà khung chỉ trả lời
   tốt một trong ba điều họ có thể đang thiếu. Chờ không làm chậm việc nào: không hàng nào đứng trên hàng này.
 - **Dựng ngay cũng là lối sống được.** Giá: một vòng T2 cỡ mười tiêu chí; kho dự báo 1,6–5,2 giờ máy, chừng 2,7 % hạn mức
-  tuần. Từ duyệt phạm vi tới ký, việc cỡ này của kho mất trung vị 6 giờ, chín phần mười xong trong 23 giờ (32 việc từ 01/12).
+  tuần. Từ lúc duyệt ô tới lúc gộp: một nửa số việc gần đây gộp trong 9 giờ, chín phần mười trong 27 giờ (20 việc gần nhất;
+  thử lại 62 lần thì mốc muộn đúng 53).
   Rủi ro là khung đúng mà không trúng điều người ta thiếu. Đường đảo: một khoá tắt.
 - **Chưa ký thì ô ở lại khám phá.** Không dùng lối `iterate`: ở kho này máy đọc chữ ấy là mở vòng.
 - **disposition = …**

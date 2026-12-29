@@ -83,8 +83,10 @@ Chưa dựng.
 
 - **decision = …** Máy khuyên dựng. Phần chắc là phần bớt: 81 trong 129 lần gọi vừa qua sẽ không còn. Phần gọi khi đợt đứng
   phải đi cùng, vì bỏ báo giảm tải mà không có nó thì một ca như 01/12 sẽ im hẳn. Giá: một vòng T2 cỡ mười tiêu chí; kho dự báo
-  1,6–5,2 giờ máy, chừng 2,7 % hạn mức tuần. Từ duyệt phạm vi tới ký, việc cỡ này của kho mất trung vị 6 giờ, chín phần mười
-  xong trong 23 giờ (32 việc từ 01/12); ba vòng gần nhất cần chủ kho từ hai tới năm lượt.
+  1,6–5,2 giờ máy, chừng 2,7 % hạn mức tuần. Từ lúc duyệt ô tới lúc gộp: một nửa số việc gần đây gộp trong 9 giờ, chín phần
+  mười trong 27 giờ (20 việc gần nhất; thử lại 62 lần thì mốc muộn đúng 53). Ba vòng gần nhất cần chủ kho từ hai tới năm lượt.
+- **Hàng này còn là nền cho một ý chủ kho vừa nêu (29/12):** giờ gộp, việc kế và lý do máy trống của cả đợt. Ý ấy cần danh
+  sách việc chờ đúng và giờ xin lượt (mã `CH8`), nên đứng sau hàng này.
 - **disposition = …**
 - **Ngưỡng UAT chốt cùng lúc ký:** chép từ bullet `[đề xuất]` sau khi người gỡ tiền tố.
 - **Chưa phê ở đây:** gọi giám sát khi đợt đứng (mã `CH2`) là CỘNG, phải được phê đích danh ở Cổng Phạm vi (ADR 0018).
