@@ -62,8 +62,8 @@ Các bước, đúng thứ tự:
    (mã app `local_…` như bước 1; mã CLI cũng nhận).
    Báo người đúng một khối: «đợt <tên> chạy lại · k phiên đã mở · việc chờ anh: …» — k = số phiên
    bước 4 đã mở (dãy còn mang hành động `mo-chip` là phiên ấy chưa ghi danh xong: mục `du`, không mở lại; dãy app không
-   mở được thì thêm « · m dãy còn chờ mở»); việc chờ là mục `viec-cho`, cũ nhất
-   trước. Mục `may-phu` mang `vang` (máy chấm phụ chưa dùng được) → thêm đúng câu `viec` của nó thành một dòng trong khối
+   mở được thì thêm « · m dãy còn chờ mở»); «việc chờ anh» lấy từ mục `viec-chu-kho`, đủ mọi việc, cũ nhất
+   trước, không có mục ấy thì nói «không»; mục `viec-cho` là việc của chính phiên này, không đọc nó thành việc của chủ kho. Mục `may-phu` mang `vang` (máy chấm phụ chưa dùng được) → thêm đúng câu `viec` của nó thành một dòng trong khối
    báo người; đó là thông tin, không phải việc phiên làm tiếp hay lý do dừng, và phiên không tự sửa khoá `may_phu`.
    Còn mục `thieu` mà phiên làm được → làm tiếp mục đó, không báo xong.
    Kết lượt chờ người bằng chữ thường, không qua nút: lượt có trang thẻ (`card.html`; Cổng Bằng chứng thêm `evidence-page.html`) thì gửi trang ấy bằng công cụ gửi tệp của phiên (`SendUserFile`), phiên không có công cụ ấy thì in đường dẫn trang; dòng lệnh hay dòng trả lời mẫu nằm trong một khối `` ```text ``, chép đúng như thẻ in — ô thẻ để `___` thì giữ `___`, máy không tự điền chữ quyết; hộp «bước kế» của app (`wrap_up`) ở lượt này chỉ mang phần tóm tắt, không câu hỏi và không nút, vì app bỏ nút mở đầu «/» hay «!» hoặc chứa «@», cắt tin của nút ở 300 ký tự, và bỏ nút khuyến nghị thì mất luôn câu hỏi.

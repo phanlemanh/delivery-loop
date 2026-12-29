@@ -121,6 +121,15 @@ không có công cụ ấy hoặc từ chối thì in lời ghi danh cho chủ k
 `yeu-cau:khac`, `cho-nguoi:permission_prompt`, `su-kien:fetch-loi`, `dot-dung`), để tách được câu chỉ chủ kho trả lời. Bản ghi của lịch 30 phút giữ câu trả ấy, nên đếm được bao
 nhiêu lần gọi chỉ vì một loại. Hàng kế đọc danh sách này và dòng `xin-luot`.
 
+### Mở rộng 30/12 — hai lỗi lượt chấm 1 tìm ra (AC-11, AC-12)
+
+- `viecChuKho` trong `viec-cho.mjs` liệt mọi việc chỉ chủ kho xử được, cùng tập với `canAnh` của khung; chẩn đoán đưa ra ở mục
+  `viec-chu-kho` (`vang`, vắng khi rỗng), và lệnh nối lại đợt lấy «việc chờ anh» từ đó thay cho `viec-cho`.
+- Hook chờ người ghi dấu `da-noi/<mã>.json` khi có người gõ vào phiên của dãy mà câu `can-nguoi` còn mở. Câu có dấu thôi che
+  lần rảnh: tệp chờ người được ghi kèm `con_cau: true`, và việc chờ ấy hết khi giám sát đã thức.
+- Lối đã bỏ: gọi lặp tới khi câu đóng. Tin của phiên khác cũng vào phiên dãy như lời người, nên gọi lặp sẽ gọi thừa đúng kiểu
+  vòng này chữa.
+
 ## Đọc thư mục đợt cũ
 
 Thư mục của bản cũ thiếu khoá `dot_dung`, dòng `xin-luot`, khoá `ho_so`: vắng nghĩa là không có, không báo lỗi. Bản mã trong
@@ -133,7 +142,8 @@ rồi chép sang.
 
 - Luật không thấy đường nền của một đợt khác trên cùng máy, vì giữa hai đợt chỉ lượt chấm có khoá chung. Trên số liệu cũ
   điều này không đổi lần gọi nào. Ngưỡng mở lại: 1 lần gọi oan vì nó.
-- Thợ quên gõ lệnh đóng thì câu vẫn nằm trên bảng của chủ kho như hôm nay, nhưng không gọi giám sát nữa.
+- Thợ quên gõ lệnh đóng thì câu vẫn nằm trên bảng của chủ kho như hôm nay, nhưng chỉ gọi giám sát một
+  lần cho mỗi lần dãy đứng rảnh sau đó.
 - Lời dặn ở hai lệnh mở và nối lại đợt là chữ cho phiên đọc; phép đo chỉ giữ được chữ ấy, không giữ được việc phiên làm theo.
 
 ## Để người dựng tự quyết

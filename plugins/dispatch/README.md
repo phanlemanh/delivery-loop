@@ -102,7 +102,9 @@ thấy chữ ấy. Tài khoản mới cũng quá ngưỡng báo trước (khuyê
 - **Việc chờ — khi nào giám sát bị gọi** (hồ sơ `viec-cho-bao-dung`). `danh-thuc` và mục `viec-cho` của chẩn đoán đọc một
   danh sách: yêu cầu chưa trả lời, dãy chờ người, sự kiện `can_phan` sau lần thức cuối, và đợt đứng. `danh-thuc --json` trả
   loại từng việc ở khoá `viec`. Ba thứ KHÔNG gọi: máy giảm tải (tự hết khi máy nhẹ); câu `can-nguoi` mà giám sát đã thức
-  sau nó (chỉ chủ kho trả lời được, câu vẫn ở bảng của chủ kho); PR chỉ người bấm gộp được.
+  sau nó (chỉ chủ kho trả lời được, câu vẫn ở bảng của chủ kho); PR chỉ người bấm gộp được. Mục `viec-chu-kho` của chẩn đoán
+  liệt đủ việc chỉ chủ kho xử được (câu của dãy, hộp xin quyền, PR chờ bấm gộp, câu giám sát hỏi, lời báo máy), đúng tập
+  khung đợt đếm; lời báo «việc chờ anh» khi nối lại đợt lấy ở đó. Không có việc nào thì không có mục.
 - **Đợt đứng** (sự kiện `dot-dung`): máy báo nặng, có đơn nặng đang chờ, mà không lượt nặng nào của đợt chạy, liền
   quá `suc_khoe.dot_dung_phut` phút (mặc định 20; lúc máy ngủ không tính). Gọi một lần; việc còn trong danh sách tới khi hết đứng, giám sát thức
   không xoá nó. Việc của giám sát: đọc lý do, kiểm máy đang chạy gì, rồi báo chủ kho hoặc cho dãy rút đơn. Đợt không gọi
@@ -217,7 +219,8 @@ trước được báo là vẫn chạy bộ chặn của gói cũ (giám sát m
   `chay` thì lõi của gói). Ngoài mọi dãy, hoặc đợt có `hang-viec.json` không đọc được (khi ấy `xin` cũng không
   chạy), lời chặn y như cũ.
 - **Hộp xin quyền ở phiên thợ luôn thành việc chờ người** (`cho-nguoi/<dãy>.json`), kể cả khi dãy đang chờ
-  lượt hay chờ trả lời. Thông báo «đang rảnh» thì vẫn im khi dãy đang chờ.
+  lượt hay chờ trả lời. Thông báo «đang rảnh» thì vẫn im khi dãy đang chờ. Câu `can-nguoi` chỉ che được lần rảnh tới khi có
+  người gõ vào phiên của dãy (dấu `da-noi/<mã>.json`): sau đó dãy quên đóng câu mà đứng rảnh thì giám sát được gọi một lần.
 - **Giám sát thức ngay khi thợ chờ người**: sự kiện `cho-nguoi` mang `can_phan`, `loai_cho` và `tin` (≤ 200 ký
   tự), nên Monitor của giám sát (lọc `"can_phan":true`) thức trong một nhịp của bộ phát lịch. Trừ `can-nguoi` (dòng
   `yeu-cau` của nó đã gọi) và `bam-gop` (chỉ chủ kho bấm được): hai loại này mang `can_phan: false`.

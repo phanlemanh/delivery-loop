@@ -1062,6 +1062,7 @@ test('VB-12 cau quen dong khong che day dung im', async () => {
   const hang = await doVB12(GOI, k, lai);
   assert.equal(hang.length, 6);
   assert.deepEqual(inMaTran('VB-12', hang), []);
+  console.log(`  ${hang.length}/6 hàng`);
   const MUTANT = [
     ['m1', CAU12.im, ['hook-cho-nguoi.mjs', 'if (mo.some((f) => !daNoi(thuMuc, f)))', 'if (mo.length > 0)']],
     ['m2', CAU12.thua, ['hook-cho-nguoi.mjs', 'if (mo.some((f) => !daNoi(thuMuc, f)))', 'if (false)']],
