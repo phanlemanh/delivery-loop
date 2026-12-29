@@ -57,6 +57,10 @@ Nơi mở và bản kit.
    đang nạp gói thẳng từ thư mục ấy, nên kéo bản mới về đó là đổi bản kit giữa đợt của họ. Lệnh mở đợt thì đọc gói đợt, ô và lộ
    trình ở chính kho nó đứng, nên nó phải đứng ở bản sao đã có `main` mới nhất. Khoá chấm cấp máy vẫn dùng chung giữa hai thư
    mục. Đợt kia đã đóng và thư mục ấy đã kéo bản mới thì mở thẳng ở đó.
+   - Lấy bản sao từ GitHub, không từ thư mục trên máy: đường đẩy và lệnh PR đi theo nơi nó được lấy về.
+   - Cài đặt của kho kit khai nguồn gói ở GitHub, còn máy đã khai thư mục trên. Đo 29/12: phiên ở kho khác có cùng lời khai ấy
+     vẫn nạp gói từ thư mục trên. Mở phiên ở bản sao xong thì kiểm đường dẫn gói và số bản trước khi gõ lệnh mở; khác thì
+     dừng, báo chủ kho.
 10. **Đợt chạy trên bản gói mà máy đang nạp lúc mở;** đo lúc soạn, 29/12, là 3.9.0. Giám sát ghi số bản vào `BAO-CAO.md` ngay
     lúc mở. Bản sửa gộp vào `main` giữa đợt KHÔNG đổi cách đợt này gọi giám sát, phát lịch hay gộp. Trên bản 3.9.0, việc chờ
     của giám sát còn lẫn những lần máy tự giảm tải đã hết, đúng bệnh DP12 chữa: gặp loại ấy thì bỏ qua, không ghi thành
