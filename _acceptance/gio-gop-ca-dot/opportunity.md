@@ -120,7 +120,9 @@ Cột kho kit chưa đủ lần nhìn để tin (giả định 1). Bản phác d
   bằng chứng hôm nay về việc ấy đều xấu (giả định 5). Hàng này đằng nào cũng phải đợi «việc chờ của giám sát» gộp, nên thử
   trong lúc đợi thì mất ít.
 - **Thử giấy:** hai ngày, giám sát trả lời «tiến độ» bằng đúng khối chữ ở bản phác. Đếm mọi việc đang đứng trong các câu trả
-  lời. Quá 1 trong 3 việc ghi «chưa rõ vì sao» thì chưa mở vòng. Không đổi gì trong kit. Cần chủ kho cho gửi một tin.
+  lời. Quá 1 trong 3 việc ghi «chưa rõ vì sao» thì chưa mở vòng. Không đổi gì trong kit. Chủ kho
+  đồng ý thử ngày 29/12 («Theo khuyến nghị»); tin và mẫu đã gửi cùng ngày, đếm tới hết tối 31/12. Lời ấy chưa phải chữ ký
+  dựng. Chủ kho không hỏi lần nào thì ghi «chưa đo được».
 - **Dựng luôn cũng là lối sống được:** có sớm hơn chừng hai ngày; rủi ro là dựng xong mà bảng đầy dòng «chưa rõ vì sao».
 - **decision = …** Chưa ký.
 - **Giá:** một vòng T2 cỡ mười tiêu chí; kho dự báo 1,6–5,2 giờ máy, chừng 2,7 % hạn mức tuần. Từ lúc duyệt ô tới lúc gộp:
