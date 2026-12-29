@@ -6,6 +6,7 @@
 // MOD-SU-KIEN. Không có bản Claude Code có lệnh `test` → FAIL nêu đúng điều đó (không bao giờ xanh khi chưa chạy). CI
 // của kit không có Claude Code: script chạy ở lượt chấm trên máy, như kiem-validate.mjs của DP1.
 // Dùng: node tests/dieu-phoi/kiem-mod.mjs [--root <gốc kho>]
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';

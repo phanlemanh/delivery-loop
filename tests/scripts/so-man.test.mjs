@@ -7,6 +7,7 @@
 // bản thiết kế §3.4. Lệnh đọc màn THẬT không chạy: lệnh giả viết vào kho bỏ đi in một mẫu ở
 // tests/scripts/fixtures/so-man/ và lọc --screens như hợp đồng của lệnh đọc; ca F1 buộc lệnh giả vào hai bản chép của
 // lệnh thật. Mỗi ca âm chạy đối chứng dương trên cùng kho trước.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync, execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { deepStrictEqual } from 'node:assert';

@@ -1,6 +1,7 @@
 // Ca đo của hồ sơ vong-mo-co-chu-giu (hàng GT1 — vòng mở có chủ giữ). Tên ca bắt đầu «GT-». Mỗi phép đo là một hàm
 // trả danh sách lỗi trên MỘT gốc gói; ca đỏ chạy CHÍNH hàm ấy trên bản sao bị tiêm (kiểm bước tiêm áp), SAU khi gói
 // thật xanh trên cùng fixture, và ghim thông điệp của đúng lỗi được tiêm. Ma trận viết sẵn: số assert = số hàng, in ra.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';

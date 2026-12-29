@@ -1,5 +1,6 @@
 // ckdl-cham.test.mjs — hồ sơ cham-khong-tu-dot-luot, làn A (bộ chấm). Tên ca = tên AC.
 // Sổ chạy do BỘ CHẤM THẬT sinh (harness tests/workflows) rồi đưa cho chính lib/s4-args.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawnSync, execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -4,6 +4,7 @@
 // điệp. Không phải *.test.mjs: chạy bản cũ tốn vài phút nên không vào bộ kiểm thường trực — chỉ chạy ở lượt chấm.
 // Fixture: một worktree tạm của HEAD (dùng chung lịch sử git — P161 cần commit mốc của nó), xoá khi xong.
 // Dùng: node tests/scripts/luot-kiem-nhe-ca-cham.mjs [--ca p161,lm,do-p161,do-khoa,do-lm13,do-lm20]
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, symlinkSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

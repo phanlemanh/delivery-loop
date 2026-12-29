@@ -16,6 +16,7 @@
 // cùng một fixture lành, mỗi ca đỏ chỉ đổi MỘT biến. Đối chứng dương NEN0 chạy trước.
 // Mọi lần chạy truyền `--cache-root` trỏ vào cache DO CA DỰNG — không ca nào đọc plugin
 // cache thật của máy; không ca nào ghi vào `_acceptance/` của kho kit.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, renameSync, cpSync, mkdirSync, existsSync, chmodSync, statSync } from 'node:fs';
 import path from 'node:path';

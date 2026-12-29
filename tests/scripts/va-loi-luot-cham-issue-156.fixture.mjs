@@ -4,6 +4,7 @@
 // Mọi thứ do mã sinh TRONG lượt chạy: kho git tạm dưới os.tmpdir(), kịch bản đối chứng RÚT từ lời giao thật của
 // workflow (qua tests/workflows/harness.mjs), các lệnh thế (`cp`, `ln`, `uname`, `stat`) đặt trước PATH. Đường suy
 // từ vị trí tệp này, không từ cwd. Thư mục tạm của cả tệp ca dọn bằng `donTam()`.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

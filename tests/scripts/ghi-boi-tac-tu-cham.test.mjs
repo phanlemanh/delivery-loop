@@ -9,6 +9,7 @@
 // thuoc-vat — không quét thư mục dự án thật của máy. Mọi đường suy từ vị trí tệp này.
 //
 //   node tests/scripts/ghi-boi-tac-tu-cham.test.mjs [--only AT5,AT6]
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';

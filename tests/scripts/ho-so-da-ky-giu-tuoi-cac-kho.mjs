@@ -34,6 +34,7 @@
 // chỉ đọc cây), thẻ ~15 giây mỗi lượt vì mỗi thẻ quét lại cả kho → ~40 phút cho 2 × 286 thẻ ở 4 luồng; cả ca ~65
 // phút trên máy này (17/10), vượt mốc 40 phút dự tính. Không cắt mẫu: AC-8 đòi MỌI hồ sơ đã ký. Trần mỗi lượt lưới
 // 40 phút (vượt → FAIL nêu kho, không xanh). Mọi đường dẫn suy từ vị trí tệp này; không ghi vào kho thật nào.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, existsSync, readdirSync, rmSync, realpathSync, statSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';

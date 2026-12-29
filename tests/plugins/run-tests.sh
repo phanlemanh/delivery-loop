@@ -13,6 +13,7 @@ if [ -f "$ROOT/tests/bo-chay.sh" ]; then
   if [ -z "${_PLUGINS_TRONG_MANH:-}" ]; then
     if [ -n "${PLUGINS_SHARD_EMIT:-}" ]; then bc_node "$ROOT" >&2 || exit 3; else bc_node "$ROOT" || exit 3; fi
   fi
+  bc_tam_mo "$ROOT"
 else
   echo "bo-chay: không thấy tests/bo-chay.sh dưới gốc $ROOT (bản chép?) — không kiểm Node, không đo thời gian" >&2
   bc_tg_mo() { :; }; bc_tg_ca() { :; }; bc_tg_dong() { :; }

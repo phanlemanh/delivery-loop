@@ -12,6 +12,7 @@
 //   BD* — (c) bị dừng (TERM) → worktree tạm gỡ; bị giết cứng (KILL) → lượt sau quét mồ côi; worktree
 //         của một lượt CÒN SỐNG thì không bị quét (chiều im)
 // Lệnh RÚT TỪ PROMPT của lane — không viết tay. Mọi đường dẫn suy từ vị trí tệp.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { readFileSync, mkdtempSync, rmSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';

@@ -1,6 +1,7 @@
 // Hạt giống 2026-12-08-hat-giong-ghim-ngay-truoc-gop, mục 3c: vệ sinh trước khi ghim. Ca VS-<n>. Kho thử do git sinh
 // trong lượt; lệnh con là một script node ghi ra những gì nó thấy, nên phép đo đọc ĐẦU RA của lệnh thật, không đọc lời.
 //   node --test tests/dieu-phoi/loi/ve-sinh-ghim.test.mjs
+await import('../../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

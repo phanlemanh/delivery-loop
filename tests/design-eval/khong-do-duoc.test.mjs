@@ -10,6 +10,7 @@
 // bản mới = cây đang chạy; đột biến = bản sao trọn lib/ vendor/ scripts/ của cây đang chạy, gỡ đúng một dòng có
 // nhãn. Mọi bản nạp jsdom từ chính thư mục của tệp này (--jsdom), nên nơi đứng chạy không đổi kết quả.
 
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

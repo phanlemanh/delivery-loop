@@ -2,6 +2,7 @@
 // Mỗi ca «không cấp / không chạy» có đối chứng dương: cùng đơn, khoá `may_phu` vắng (hoặc máy phụ sống) thì đi đường cũ —
 // để «không cấp» không lẫn với «bộ phát lịch không chạy». Thông điệp ghim đúng chữ.
 //   node --test tests/dieu-phoi/loi/may-phu.test.mjs
+await import('../../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';

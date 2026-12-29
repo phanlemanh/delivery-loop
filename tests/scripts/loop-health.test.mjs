@@ -4,6 +4,7 @@
 //   LH3 mốc cùng hạng theo tier khớp số DỰNG (round · token · repin · fix)
 //   LH4 --json == text; mutant xoá một section S4 → round/token đổi (phép đo phân biệt được)
 //   LH_CASES=LH3 node tests/scripts/loop-health.test.mjs
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';

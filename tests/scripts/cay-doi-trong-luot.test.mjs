@@ -11,6 +11,7 @@
 // bằng `git archive` từ kho gốc (`LC_GOC`, mặc định chính cây này) — bản sao không có .git.
 //
 //   node tests/scripts/cay-doi-trong-luot.test.mjs [--only LC<n>]
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, rmSync, existsSync, cpSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';

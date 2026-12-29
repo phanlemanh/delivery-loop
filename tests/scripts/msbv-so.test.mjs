@@ -1,4 +1,5 @@
 // msbv-so.test.mjs — hồ sơ mot-so-ba-ve, làn sổ + văn bản (AC-1, AC-7). Tên ca = tên AC.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { mkdtempSync, readFileSync, writeFileSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';

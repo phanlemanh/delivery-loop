@@ -2,6 +2,7 @@
 // LIÊN KẾT thật (git worktree add) cho từng dãy; đường suy từ vị trí tệp; đồng hồ giả qua tham số hoặc
 // biến DIEU_PHOI_NOW_MS (hook là tiến trình con). Mỗi ca đỏ chạy CHÍNH hàm đo trên bản sao bị tiêm, sau
 // khi bản lành xanh trên cùng fixture, kiểm bước tiêm đã áp, và ghim dấu hiệu của đúng lỗi được tiêm.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

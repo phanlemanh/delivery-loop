@@ -1,6 +1,7 @@
 // Ca SK-10 của hồ sơ so-khoa-mot-nguon (AC-10): ô tự gộp của đợt đổi tên `tu_merge` → `auto_merge` trong dieu-khien.json.
 // Tệp đời trước do `pha.mjs` của đỉnh trước vòng (07ef2561, git archive trọn plugins/dispatch/scripts) ghi TRONG LƯỢT — không
 // viết tay. Mỗi ca «-do» chạy chính phép đo trên bản sao bị tiêm sau khi bản lành xanh, và ghim thông điệp.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

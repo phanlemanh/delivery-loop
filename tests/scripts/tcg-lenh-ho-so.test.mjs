@@ -3,6 +3,7 @@
 // TCG-7-duong: eval khai cmd bằng đường dẫn tệp đi trọn s4-args → lớp L2 (isAuthenticVerifier, hàm evaluateEvidence gọi
 // cho mọi verifier) → làn ghim lại. TCG-8-*: s4-args cảnh báo khoá config mới chỉ hồ sơ này dùng. Kho thử dựng trong
 // lượt; gốc đang kiểm suy từ vị trí tệp, `TCG_GOC` ghi đè (bản sao đã tiêm của tcg-mutants).
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

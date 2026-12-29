@@ -1,5 +1,6 @@
 // Hồ sơ ky-den-gop — thước «ký → gộp». Lịch sử git THẬT với giờ commit đặt tay: ký 11:48, gộp 15:03 (ca phiếu hai cột),
 // một lần gộp nhánh chính vào nhánh giữa chừng, một lượt ghim lại trước và một sau chữ ký.
+await import('../../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

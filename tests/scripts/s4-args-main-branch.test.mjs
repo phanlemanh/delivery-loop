@@ -8,6 +8,7 @@
 // khác → mốc so sánh sai, exit 0) cần lưới sống lâu hơn hồ sơ.
 //
 // Fixture do CODE SINH trong chính lần chạy; đường dẫn suy từ vị trí file.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';

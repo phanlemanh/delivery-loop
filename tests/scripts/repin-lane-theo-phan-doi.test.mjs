@@ -6,6 +6,7 @@
 //   IM  — eval có `paths` không giao phần đổi KHÔNG chạy; kết quả đạt ở pin cũ được giữ, kèm vết `evals_giu`.
 // «Chạy / không chạy» đo bằng DẤU VẾT: mỗi lệnh ghi tên nó vào một tệp nằm NGOÀI kho đang đo.
 // Pin và mọi dòng repin do CHÍNH repin-lane.mjs --write ghi, không dựng tay theo khuôn bên đọc.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

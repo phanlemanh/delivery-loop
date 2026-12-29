@@ -13,6 +13,7 @@
 // Mọi đường suy từ vị trí tệp này.
 //
 //   node tests/scripts/run-id-danh-sach-cho-phep.test.mjs [RH1 RH4 …]   (hoặc RH_CASES=RH1,RH4)
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -3,6 +3,7 @@
 // (phải xanh — đối chứng dương). Mỗi nhát thay ĐÚNG MỘT chuỗi (khớp 0 hay nhiều lần → «mui tiem truot»), chạy ca đích
 // của nó với TCG_GOC = bản sao (phải ĐỎ, không thì «phep do mu»), rồi hoàn bản sao. Ba nhát không phải vật phải giữ
 // mọi ca đích xanh. Đường suy từ vị trí tệp này; git hỏi ở kho thật qua TCG_GIT_GOC.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

@@ -5,6 +5,7 @@
 //   DS-3 không CỘNG trường — eval ui-check trong args không có khoá `target`
 // Kho thử do code sinh trong lượt (khuôn s4-args-not-run.test.mjs); đường dẫn suy từ vị trí tệp. Chiều đỏ nằm trong lịch
 // sử: commit ca đứng trước commit vật.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';

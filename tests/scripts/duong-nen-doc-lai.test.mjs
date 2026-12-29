@@ -6,6 +6,7 @@
 // chạy đếm bằng tệp dấu NGOÀI cây (`$NEN_DAU/thu-tu.log`, mỗi lệnh hai dòng start/end). Mục đọc lại của
 // AC-3 c1/c2/d là mục do lần nền thật ghi, rồi đổi đúng MỘT trường — phá vật trong bản sao, không dựng
 // mục tay. Bản «trước vòng» lấy bằng `git archive v3.4.0` (thẻ phát hành), không chép tay.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import path from 'node:path';

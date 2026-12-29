@@ -1,6 +1,7 @@
 // DV7/DV8/DV9 — carry-plan.mjs: ma trận P1 VIẾT-TRƯỚC cho round fix (khuôn
 // P105: số assert = số phần tử của lớp, không tuyên khống). Fixture code-sinh,
 // đường dẫn suy từ vị trí test.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, appendFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

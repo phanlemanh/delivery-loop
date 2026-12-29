@@ -5,6 +5,7 @@
 // tên khoá, số đếm (luật 18 của đợt: không in giá trị hay nội dung kho).
 //
 // Chạy: node --test tests/scripts/so-khoa.test.mjs · một phần: --test-name-pattern
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';

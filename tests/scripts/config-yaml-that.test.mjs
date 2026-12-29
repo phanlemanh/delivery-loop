@@ -10,6 +10,7 @@
 // đọc riêng của tác giả thay vì vào vật được giao».
 //
 // Luật ở đây đo VẬT ĐƯỢC GIAO (tệp cấu hình), bằng một bộ đọc ĐỘC LẬP với kit.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { execFileSync, spawnSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

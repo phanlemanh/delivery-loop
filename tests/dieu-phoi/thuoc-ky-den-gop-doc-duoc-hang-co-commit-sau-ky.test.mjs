@@ -3,6 +3,7 @@
 // origin/main; số kỳ vọng tính tay từ giờ đã đặt. Bản clone đứng trên nhánh của hồ sơ khi đo (như worktree của một dãy).
 // Ca «-do»: nạp gói từ bản sao TRỌN plugins/dispatch bị tiêm đúng một chỗ — bản sao lành phải qua hàm kiểm trên cùng kho trước,
 // chuỗi gốc có trước khi tiêm và vắng sau khi tiêm, rồi hàm kiểm phải ném ĐÚNG thông điệp của lỗi được tiêm.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

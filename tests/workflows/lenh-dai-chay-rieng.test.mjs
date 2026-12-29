@@ -5,6 +5,7 @@
 //   LD* — prompt lệnh dài (AC-2)            LN* — lệnh khởi chạy + lệnh chờ chạy bằng bash THẬT (AC-3)
 //   CR* — thứ tự nhóm chạy-riêng (AC-6)     VP* — vi phân lane máy với v2.24.0 khi không khai gì (AC-7)
 // Lệnh khởi chạy và lệnh chờ RÚT TỪ PROMPT của lane — không viết tay. Mọi đường dẫn suy từ vị trí tệp.
+await import('../thu-muc-tam.mjs').catch((e) => { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }); // tự dọn thư mục tạm; bản chép ngoài cây dùng gốc của lượt gọi
 import { fileURLToPath } from 'node:url';
 import { readFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
