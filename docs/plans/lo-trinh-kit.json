@@ -1833,6 +1833,95 @@
       "vi_sao": "Gốc: onehub-inventory/_acceptance/nang-kit-3-7-0/ — gói đợt của kho khai đường dẫn kho của máy CHÍNH cho máy phụ; hôm nay lỗi ấy chỉ lộ khi lượt ghim lại đầu tiên đã gửi sang máy phụ (issue 130 của kho kit; kho sửa ở PR #286 của nó, chưa mất lượt nào). Một ca, mức thấp; CỘNG một bước soát — chủ kho gọi tên 11/12.",
       "bat_khi": "Máy phụ khai đường dẫn kho không tồn tại: thẻ khởi tạo có một dòng cờ vàng nêu đúng điều thiếu, đợt vẫn mở; máy phụ đủ điều kiện: không có dòng nào; không khai máy phụ: thẻ giống hệt trước; không nối được máy phụ: một dòng cờ vàng, không treo",
       "ghi_chu": "Chủ kho 11/12 ở phiên giám sát đợt nhieu-may-buoc-2-1112: «Làm các issue 128,129,130 hết rồi khép một lần.» — gọi tên ba hàng, vào đợt đang chạy."
+    },
+    {
+      "ma": "DP12",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "viec-cho-bao-dung",
+      "ten_ngan": "Việc chờ của giám sát báo đúng",
+      "cau_giao": "Trong một đợt Điều phối – Thợ, danh sách việc chờ của giám sát chỉ còn việc chưa xong mà giám sát làm được: việc đã tự hết, câu đã trả lời và nút chỉ người bấm thì không gọi giám sát dậy, còn đơn xin lượt đứng chờ lúc máy trống thì gọi và còn nằm đó tới khi được cấp hoặc rút",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "vi_sao": "Gốc: kit/_acceptance/chan-doan-va-giam-tai-khong-oan/ — mục Ngoài-1 ở Cổng Bằng chứng 08/12, chủ kho chọn «mở hợp đồng mới»: câu cần người đã trả lời vẫn nằm trong sổ việc chờ. Đo ở một đợt đang chạy của kho tiêu thụ, 07/12 → 29/12: 748 sự kiện cần giám sát xử thì 599 là máy tự giảm tải, trung vị 10 giây; lịch 30 phút gọi giám sát 129 lần, 53 lần chỉ vì giảm tải và 49 trong 53 lần ấy lúc gọi máy đã hết giảm tải; từ 18/12 giám sát phải tự lọc dòng giảm tải ở mọi lần giăng lệnh nghe. Đợt crm tháng 10 cùng hình: 40 lần trong 34 giờ (docs/findings/2026-10-21-suc-khoe-may-do-sai.md, mục 3). Chiều ngược lại: ngày 01/12 đợt đứng 3 giờ 36 phút trong lúc có đơn xin lượt chấm nằm chờ, người phát hiện là chủ kho (kit/_acceptance/so-khoa-mot-nguon/). Người chịu: giám sát tốn lượt cho chuyện đã qua; chủ kho đọc bảng thấy câu đã xong, và là người duy nhất thấy đợt đứng thật.",
+      "bat_khi": "Thư mục đợt mẫu do mã sinh: 36 lần giảm tải 15 giây giữa hai lần thức, lần nào cũng đã hết → 0 việc chờ, lệnh nghe sổ và lịch 30 phút đều không gọi; giảm tải còn đang chạy quá ngưỡng trong lúc có đơn chờ → đúng một việc chờ, còn đó sau khi giám sát thức, hết khi đơn được cấp hoặc rút; lượt chấm chạy 100 phút, dãy chờ chữ ký bốn giờ, đợt chờ hạn mức bảy giờ → im cả ba (đối chứng); câu hỏi mang tên hồ sơ mà hồ sơ được ký sau giờ hỏi → rời bảng, ký trước giờ hỏi → còn (đối chứng); câu cần người được chủ kho trả lời trong phiên của dãy → rời danh sách và không tệp nào ghi câu trả lời thay chủ kho, chưa trả lời → còn (đối chứng); mục bấm gộp → hiện cho chủ kho, không gọi giám sát; dòng tin quá hạn in kèm lệnh đóng; hai lệnh mở và nối lại đợt không còn dặn bấm nút từng dãy; thư mục đợt do bản gói cũ tạo → đọc được như trước",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "phu": [
+        "CH1",
+        "CH2",
+        "CH3",
+        "CH4",
+        "CH5",
+        "CH6",
+        "CH7"
+      ],
+      "ghi_chu": "Chủ kho 29/12: «Cắt bốn hàng» (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md). Hàng nên mở trước: mọi tín hiệu sau này của giám sát đều đọc danh sách này. CH2 là CỘNG — thêm một nguồn việc chờ — nên phải được phê đích danh ở Cổng Phạm vi (ADR 0018); CH1, CH6, CH7 là trừ; CH3, CH4, CH5 là vá. CH1 và CH2 là một cặp, không tách: bỏ việc chờ của mọi lần giảm tải mà không thêm nguồn theo trạng thái thì ca dài im luôn (355 phút ở đợt crm 20/10). Không đồng hồ trần: nó gọi 26 lần cho một lần đứng thật (hạt giống docs/plans/2026-12-08-hat-giong-dot-dung-la-trang-thai-khong-phai-su-kien.md). Hạt giống khép theo hàng: 2026-12-08-hat-giong-can-nguoi-tra-loi-qua-xong.md, 2026-12-08-hat-giong-dot-dung-la-trang-thai-khong-phai-su-kien.md, 2026-12-12-hat-giong-muc-bam-gop-khong-danh-thuc-giam-sat.md, và phần câu hỏi của 2026-11-24-hat-giong-doi-soat-cau-hoi-mo-va-pr.md. Câu hỏi không thuộc hồ sơ nào vẫn đóng bằng lệnh như hôm nay. Kho không chạy đợt: không đổi gì. Đường đảo: quay lại bản gói trước; không khoá cấu hình, không dữ liệu đổi dạng. Neo ở chính kho kit, số đo ở kho tiêu thụ — việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Chưa gắn mốc."
+    },
+    {
+      "ma": "KV1",
+      "nhom": "cua-xem",
+      "hang": "T2",
+      "slug": "dong-trang-thai-mot-viec",
+      "ten_ngan": "Dòng trạng thái cho một việc",
+      "cau_giao": "Người chạy một việc mở phiên là thấy ngay việc của mình đang ở chặng nào, bước kế là của mình hay của máy, cổng kế là gì và chặng này thường mất bao lâu, không phải gõ lệnh hay hỏi phiên",
+      "vai": "Người chạy một việc",
+      "tieu_chi": 8,
+      "vi_sao": "Gốc: crm/_acceptance/tin-hieu-tu-ve-kho/ — BAN-GIAO.md viết tay lúc đổi tài khoản 14/10; cùng đợt ấy bước kế nằm ở ba hình dạng khác nhau (docs/plans/2026-10-14-hat-giong-hien-trang-sau-doi-tai-khoan.md). Đo trên một máy: 346 câu hỏi hiện trạng từ 01/11, 127 câu trong đó là «cần tôi gì không»; 24 thư mục đã dựng kit mà chỉ 5 thư mục từng có đợt, nên dải của đợt không tới được phần lớn người dùng kit; lệnh xem trạng thái in 335 dòng ở kho kit và 208 dòng ở một kho tiêu thụ. Chủ kho 26/12: người dùng khác của kit không biết hiện trạng chạy như thế nào. Người chịu: người chạy một việc — phải hỏi phiên, hoặc tìm một dòng trong vài trăm dòng, mới biết mình có phải làm gì không.",
+      "bat_khi": "Kho mẫu do mã sinh: hồ sơ ở mỗi trạng thái của bảng nhãn → dòng hiện đúng nhãn và đúng bên giữ bước kế, lấy nguyên từ bảng nhãn của kit; chặng có đủ số vòng đã xong → in trung vị tính bằng giờ kèm số vòng, ít hơn ngưỡng → in «chưa đủ số» và không in con số nào (đối chứng); lệnh xem một việc → chỉ in việc ấy; kho chưa dựng kit hoặc đã tắt → không hiện gì, các lệnh cũ cho cùng kết quả từng byte (đối chứng); phiên nằm trong một đợt → chỉ có dải của đợt, không có dòng thứ hai (đối chứng); bỏ nhãn của một trạng thái trong bản sao bảng nhãn → phép đo đỏ, chạm một tệp tài liệu → phép đo im",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "phu": [
+        "DT1",
+        "DT2",
+        "DT3",
+        "DT4"
+      ],
+      "ghi_chu": "Chủ kho 29/12: «Cắt bốn hàng» (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md); chủ kho bỏ điều kiện «bản thử Hành trình đạt mới dựng» cho riêng hàng này. Đây là Bước 1 của kế hoạch docs/superpowers/plans/2026-12-27-hanh-trinh-va-giay-giao-viec.md thu nhỏ: đọc thẳng hồ sơ, không sổ riêng, không bảng nhiều phiên, không đọc chữ của phiên. CỘNG — phải được phê đích danh ở Cổng Phạm vi (ADR 0018). Việc của S1: chỗ đặt dòng — ở gói vòng lặp thì giữ T2, ở gói lõi thì chạm vùng lõi cưỡng chế và lên T3; đề nghị gói vòng lặp. Thời gian thường mất phải tính bằng giờ từ hồ sơ đã ký: nhịp sẵn có của kit tính bằng ngày, hạng T2 trung vị 0 ngày nên không nói được gì. App đã có danh sách việc, ô bước kế và trạng thái phiên ở thanh bên; dòng này chỉ thêm điều app không biết là chặng của kit và cổng kế. Đường đảo: một khoá tắt. Chạy song song với DP12, DP13, DP14. Chưa gắn mốc."
+    },
+    {
+      "ma": "DP13",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "giay-giao-viec",
+      "ten_ngan": "Giấy giao việc cho giám sát",
+      "cau_giao": "Ở kho có giấy giao việc trên nhánh chính, giám sát của đợt đọc lại vai, đích và giới hạn ở mỗi lần thức, hết hạn hay nghe câu dừng thì thôi dùng, và không lối gộp nào của máy gộp được PR đổi giấy hay đổi bản uỷ quyền",
+      "vai": "nen",
+      "tieu_chi": 9,
+      "vi_sao": "Gốc: kit/_acceptance/giam-sat-doc-ban-uy-quyen/ — lát 1 của ADR 0030 chỉ đọc quyền, và chỉ đọc lúc dùng; vai, đích và giới hạn vẫn nằm trong lời nhắc và sổ luật của đợt. Đo trên một máy: 16 trong 24 phiên giám sát phải được nhắc lại vai; ở một kho, 43 câu hỏi về bốn loại quyền chủ kho đã trao trước đó. Cùng một giám sát, quyền nằm đúng chỗ dùng được dùng 19 trong 25 lần, quyền chỉ nằm trong sổ luật của đợt bị hỏi lại 10 lần. Một ca đứng khoảng sáu giờ vì dãy coi số phút cũ là số của chủ kho. Người chịu: chủ kho — nhắc lại vai, trả lời lại quyền đã trao.",
+      "bat_khi": "Kho mẫu do mã sinh, giấy trên nhánh chính: phiên giám sát mới, chưa ai nhắc gì → lần thức đầu, kể cả dạng nhẹ, nói đúng đích, giới hạn và ngày hết hạn; giấy sửa trên một nhánh chưa gộp → không đổi gì (đối chứng); giấy hết hạn, hoặc sổ đợt có dòng dừng → không đọc giấy nữa; PR chạm giấy hay bản uỷ quyền → lối gộp của dãy, chuyến gộp và hai lối của giám sát đều chặn; PR không chạm → cả bốn lối chạy như trước (đối chứng); đơn gia hạn trong trần phút của giấy → máy duyệt và ghi dòng trước khi làm, vượt trần → chờ giám sát; kho khai quyền nào thì bản luật của đợt mới thôi liệt quyền ấy vào «vẫn hỏi»; kho không có giấy → đợt chạy như trước, từng byte (đối chứng)",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "phu": [
+        "GV1",
+        "GV2",
+        "GV3",
+        "GV4",
+        "GV5",
+        "GV6"
+      ],
+      "ghi_chu": "Chủ kho 29/12: «Cắt bốn hàng» (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md). Còn một chốt chờ: giấy viết tay đang thử tới hết 31/12; không đạt thì hàng này không vào bản phát hành nào, dù đã dựng. CỘNG — phải được phê đích danh ở Cổng Phạm vi (ADR 0018), kèm một ADR vì giấy đứng cạnh bản uỷ quyền của ADR 0030. Giấy không thêm quyền nào: quyền vẫn chỉ nằm ở bản uỷ quyền, chủ kho viết cả hai, máy chỉ đọc. Khuôn giấy ở phụ lục A của kế hoạch docs/superpowers/plans/2026-12-27-hanh-trinh-va-giay-giao-viec.md; tên và chỗ đặt giấy chốt ở Cổng Phạm vi. Không nằm trong hàng: kim chỉ nam, chốt lúc giám sát nghỉ, quyền cấp thêm lượt chấm (GS-C1, GS-C3). GV3 hẹp hơn lúc ghi: hai lối gộp của giám sát đã chặn, còn lối của dãy và chuyến gộp. Chồng vùng tệp với DP12 ở khuôn luật và lệnh nối lại nên chạy sau DP12. Đường đảo: xoá giấy ở nhánh chính. Neo ở chính kho kit — việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Chưa gắn mốc."
+    },
+    {
+      "ma": "DP14",
+      "nhom": "dieu-phoi",
+      "hang": "T3",
+      "dung_tren": [
+        "DP13"
+      ],
+      "slug": "quyen-sua-bai-kiem",
+      "ten_ngan": "Quyền sửa bài kiểm giữa hai cổng",
+      "cau_giao": "Ở kho đã khai quyền, giám sát của đợt tự cho sửa bài kiểm, công cụ kiểm hay dòng khai hồ sơ đo giữa hai cổng khi máy so đủ bốn điều, và mọi chỗ sửa hiện trên thẻ Cổng Bằng chứng; thiếu một điều thì về chủ kho",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "vi_sao": "Gốc: kit/_acceptance/giam-sat-doc-ban-uy-quyen/ — danh sách quyền của lát 1 là danh sách đóng, không có loại nào cho bài kiểm. Đếm mọi câu giám sát hỏi chủ kho trong bảy đợt ở ba kho (30/10 → 28/12): 171 câu ngoài cổng, 15 câu về sửa bài kiểm, công cụ kiểm và dòng khai hồ sơ đo; cùng với 22 câu xin thêm lượt chấm, 33 trên 37 câu tìm được lời đáp và cả 33 là cho. Người chịu: chủ kho — bị gọi giữa hai cổng cho một câu luôn trả lời «cho», mà lúc ký lại không thấy thước đã đổi ở đâu.",
+      "bat_khi": "Kho mẫu do mã sinh, đã khai quyền: đủ bốn điều → giám sát cho sửa, máy ghi dòng dùng quyền TRƯỚC khi sửa, chỗ sửa hiện thành mục riêng ở khối «CHƯA duyệt» của thẻ Cổng Bằng chứng, và lượt chấm chạy lại; mỗi ca sau thì từ chối và nói thiếu điều gì: tiêu chí đã ký bị đổi, hồ sơ đã có chữ ký Cổng Bằng chứng, bớt một ca kiểm, thêm một chỗ bỏ qua, bản sửa lẫn trong commit của vật, kho chưa bật phép chặn PR gỡ bài kiểm; gỡ đúng commit của bản sửa → về như trước; kho không khai quyền → hỏi chủ kho như hôm nay (đối chứng)",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "phu": [
+        "SB1",
+        "SB2",
+        "SB3",
+        "SB4",
+        "SB5"
+      ],
+      "ghi_chu": "Chủ kho 29/12: «Cắt bốn hàng» (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md); cùng ngày chủ kho đã trao quyền này bằng lời cho một đợt ở máy khác. Bốn điều nằm ở mục 6.6 của kế hoạch docs/superpowers/plans/2026-12-27-hanh-trinh-va-giay-giao-viec.md. CỘNG, cần ADR — phải được phê đích danh ở Cổng Phạm vi (ADR 0018). Đứng trên DP13: phép chặn PR đổi quyền phải có trước khi thêm một quyền chạm vào thước, và chốt chờ 31/12 của DP13 áp luôn cho hàng này. T3 là đề nghị, vì hỏng ở đây là máy tự nới thước của chính nó, dù đường dẫn không khớp vùng T3; S0 đặt hạng thật. Giới hạn đã khai: máy so được số ca và chỗ bỏ qua, KHÔNG so được một câu kiểm bị viết yếu đi — nên mọi chỗ sửa phải lên thẻ cho người đọc. Phép chặn PR gỡ bài kiểm thuộc bộ dựng kho; kit chỉ đọc xem đã bật chưa. Đường đảo: xoá tên quyền ở bản uỷ quyền trên nhánh chính. Chưa gắn mốc."
     }
   ],
   "chan_troi": [
@@ -2236,6 +2325,66 @@
         "MP9"
       ],
       "mo_lai_khi": "≥ 1 lượt trên máy chấm phụ hỏng hoặc chậm vì hai đường chạy chồng"
+    },
+    {
+      "ma": "GS-C1",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "cau_giao": "Giám sát tự cấp thêm lượt chấm quá trần ba lượt, bằng một quyền có tên kèm chỗ chặn",
+      "ly_do": "Bản 3.11.0 đã tự chấm lại cùng lượt một lần khi vật không đổi; đọc lại 22 câu xin thêm lượt thì chừng 9 câu thuộc loại ấy. Kho chạy đợt chưa lên bản này nên chưa biết còn thiếu bao nhiêu. Thiết kế ở mục 6.5 của kế hoạch. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
+      "phu": [
+        "SA1"
+      ],
+      "mo_lai_khi": "một đợt trọn chạy trên bản 3.11.0 trở lên mà chủ kho vẫn phải trả lời từ ba câu xin thêm lượt chấm"
+    },
+    {
+      "ma": "GS-C2",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "cau_giao": "Việc dở và câu đang hỏi NGOÀI đợt đi theo được sang tài khoản khác, nối lại bằng một chạm",
+      "ly_do": "Phần trong đợt kit đã có (bàn giao và nối lại). Phần ngoài đợt cần một sổ ghi liên tục trên máy, lớn hơn cả bốn hàng của lượt cắt này. Thiết kế ở mục 7 của kế hoạch; hạt giống docs/plans/2026-10-14-hat-giong-hien-trang-sau-doi-tai-khoan.md. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
+      "phu": [
+        "SA2"
+      ],
+      "mo_lai_khi": "một lần đổi tài khoản mà một việc ngoài đợt, hay một câu đang hỏi chủ kho, bị khuất quá một ngày"
+    },
+    {
+      "ma": "GS-C3",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "cau_giao": "Giám sát có một kim chỉ nam: đích, nước đi kế, và một thẻ trình chủ kho khi mốc sắp trễ",
+      "ly_do": "Danh sách việc chờ còn sai thì mọi nước đi tính từ nó cũng sai, nên DP12 đi trước. Thiết kế ở mục 5 và 6.3–6.4 của kế hoạch; hạt giống docs/plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
+      "phu": [
+        "SA3"
+      ],
+      "mo_lai_khi": "chủ kho gọi tên, sau khi DP12 chạy ở một đợt thật mà vẫn phải nhắc giám sát quá bốn câu mỗi ngày"
+    },
+    {
+      "ma": "GS-C4",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "cau_giao": "Đầu ngày chủ kho nhận một danh sách việc nên mở, gõ một chữ là mở cả danh sách",
+      "ly_do": "Giấy viết tay đang dặn giám sát làm việc này; chưa biết chủ kho có dùng. Thiết kế ở mục 6.7 của kế hoạch. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
+      "phu": [
+        "SA4"
+      ],
+      "mo_lai_khi": "chủ kho dùng danh sách giám sát viết tay từ ba ngày trở lên trong một đợt"
+    },
+    {
+      "ma": "GS-C5",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "cau_giao": "Giám sát mở dãy, chuyển hàng, ghi phán quyết chung và dọn phiên bằng lệnh có phép so",
+      "ly_do": "Ngưỡng của hạt giống docs/plans/2026-11-27-hat-giong-uy-quyen-lat-2.md đã chạm: 19 câu về mở, chuyển, dọn phiên. Nhưng 9 câu trong đó do app chỉ cho mở phiên trong lượt chủ kho gõ, không quyền nào gỡ được. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
+      "phu": [
+        "SA5"
+      ],
+      "mo_lai_khi": "chủ kho gọi tên, sau khi DP13 đã phát hành"
+    },
+    {
+      "ma": "GS-C6",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "cau_giao": "Việc ở máy kia hiện trên bảng của máy này, kèm giờ nghe lần cuối",
+      "ly_do": "Hai máy đã nhắn được cho nhau qua GitHub; bảng chưa đọc kênh ấy. Thiết kế ở Bước 3 của kế hoạch; hạt giống docs/plans/2026-10-13-hat-giong-kenh-lien-may-dieu-phoi.md. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
+      "phu": [
+        "SA6"
+      ],
+      "mo_lai_khi": "một đợt mà chủ kho phải mở bảng của cả hai máy để biết một việc tới đâu, từ ba lần"
     }
   ],
   "da_bac": [
