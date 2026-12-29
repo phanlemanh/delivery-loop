@@ -5,8 +5,8 @@ và việc kế của cả đợt), DP13 (giấy giao việc), DP14 (quyền s�
 `docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md`. Hàng trên lộ trình: `docs/plans/lo-trinh-kit.json`. Các mục chờ GS-C1
 đến GS-C7 không thuộc đợt.
 
-Chủ kho gõ «Chuẩn bị đợt» ngày 29/12/2026. Đó là lời cho soạn gói này: chưa phải lời mở đợt, và chưa phải chữ dựng của hàng
-nào ngoài DP12 (DP12 có chữ dựng lúc 14:19 cùng ngày).
+Chủ kho gõ «Chuẩn bị đợt» ngày 29/12/2026, rồi «Tối 31/12» cùng ngày: mở đợt tối 31/12, ở một bản sao riêng của kho kit. Hai
+lời ấy chưa phải chữ dựng của hàng nào ngoài DP12 (DP12 có chữ dựng lúc 14:19 ngày 29/12), và chưa phải lời duyệt ngày của mốc.
 
 **Trước khi mở, đủ cả bốn:** DP12 đã ở `main` · hai bài thử giấy đã đọc kết quả, tối 31/12 (mục 3) · ô Cổng Đáng của hàng nào
 còn đi tiếp đã ở `main` · thư mục mở đợt là một bản sao riêng của kho kit (mục 9).
