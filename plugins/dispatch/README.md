@@ -103,8 +103,8 @@ thấy chữ ấy. Tài khoản mới cũng quá ngưỡng báo trước (khuyê
   danh sách: yêu cầu chưa trả lời, dãy chờ người, sự kiện `can_phan` sau lần thức cuối, và đợt đứng. `danh-thuc --json` trả
   loại từng việc ở khoá `viec`. Ba thứ KHÔNG gọi: máy giảm tải (tự hết khi máy nhẹ); câu `can-nguoi` mà giám sát đã thức
   sau nó (chỉ chủ kho trả lời được, câu vẫn ở bảng của chủ kho); PR chỉ người bấm gộp được.
-- **Đợt đứng** (sự kiện `dot-dung`): máy báo nặng, có đơn nặng đang chờ, mà không lượt nặng nào của đợt chạy, tổng cộng
-  quá `suc_khoe.dot_dung_phut` phút (mặc định 20). Gọi một lần; việc còn trong danh sách tới khi hết đứng, giám sát thức
+- **Đợt đứng** (sự kiện `dot-dung`): máy báo nặng, có đơn nặng đang chờ, mà không lượt nặng nào của đợt chạy, liền
+  quá `suc_khoe.dot_dung_phut` phút (mặc định 20; lúc máy ngủ không tính). Gọi một lần; việc còn trong danh sách tới khi hết đứng, giám sát thức
   không xoá nó. Việc của giám sát: đọc lý do, kiểm máy đang chạy gì, rồi báo chủ kho hoặc cho dãy rút đơn. Đợt không gọi
   khi đang bàn giao, đang chờ đặt lại hạn mức, đợt khác giữ khoá chấm của máy, hay chỉ còn đơn ghim chưa tới lượt gộp.
   Muốn tắt thì khai một số phút rất lớn.
