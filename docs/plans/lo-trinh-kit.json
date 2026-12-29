@@ -1862,20 +1862,21 @@
       "nhom": "cua-xem",
       "hang": "T2",
       "slug": "dong-trang-thai-mot-viec",
-      "ten_ngan": "Dòng trạng thái cho một việc",
-      "cau_giao": "Người chạy một việc mở phiên là thấy ngay việc của mình đang ở chặng nào, bước kế là của mình hay của máy, cổng kế là gì và chặng này thường mất bao lâu, không phải gõ lệnh hay hỏi phiên",
+      "ten_ngan": "Dòng trạng thái và khung cho một việc",
+      "cau_giao": "Người chạy một việc mở phiên là thấy ngay việc của mình đang ở chặng nào, bước kế là của mình hay của máy, cổng kế là gì và chặng này thường mất bao lâu; bấm vào thì thấy đủ bốn chặng kèm giờ của từng chặng; không phải gõ lệnh hay hỏi phiên",
       "vai": "Người chạy một việc",
-      "tieu_chi": 8,
+      "tieu_chi": 10,
       "vi_sao": "Gốc: crm/_acceptance/tin-hieu-tu-ve-kho/ — BAN-GIAO.md viết tay lúc đổi tài khoản 14/10; cùng đợt ấy bước kế nằm ở ba hình dạng khác nhau (docs/plans/2026-10-14-hat-giong-hien-trang-sau-doi-tai-khoan.md). Đo trên một máy: 346 câu hỏi hiện trạng từ 01/11, 127 câu trong đó là «cần tôi gì không»; 24 thư mục đã dựng kit mà chỉ 5 thư mục từng có đợt, nên dải của đợt không tới được phần lớn người dùng kit; lệnh xem trạng thái in 335 dòng ở kho kit và 208 dòng ở một kho tiêu thụ. Chủ kho 26/12: người dùng khác của kit không biết hiện trạng chạy như thế nào. Người chịu: người chạy một việc — phải hỏi phiên, hoặc tìm một dòng trong vài trăm dòng, mới biết mình có phải làm gì không.",
-      "bat_khi": "Kho mẫu do mã sinh: hồ sơ ở mỗi trạng thái của bảng nhãn → dòng hiện đúng nhãn và đúng bên giữ bước kế, lấy nguyên từ bảng nhãn của kit; chặng có đủ số vòng đã xong → in trung vị tính bằng giờ kèm số vòng, ít hơn ngưỡng → in «chưa đủ số» và không in con số nào (đối chứng); lệnh xem một việc → chỉ in việc ấy; kho chưa dựng kit hoặc đã tắt → không hiện gì, các lệnh cũ cho cùng kết quả từng byte (đối chứng); phiên nằm trong một đợt → chỉ có dải của đợt, không có dòng thứ hai (đối chứng); bỏ nhãn của một trạng thái trong bản sao bảng nhãn → phép đo đỏ, chạm một tệp tài liệu → phép đo im",
+      "bat_khi": "Kho mẫu do mã sinh: hồ sơ ở mỗi trạng thái của bảng nhãn → dòng hiện đúng nhãn và đúng bên giữ bước kế, lấy nguyên từ bảng nhãn của kit; chặng có đủ số vòng đã xong → in trung vị tính bằng giờ kèm số vòng, ít hơn ngưỡng → in «chưa đủ số» và không in con số nào (đối chứng); bấm vào dòng → khung mở ra đủ bốn chặng (thiết kế, làm, chấm, chờ ký): chặng đã qua kèm giờ đã mất, chặng đang chạy kèm giờ tới lúc này, chặng chưa tới kèm giờ thường mất; hồ sơ từng lùi trạng thái → giờ của chặng cộng dồn, không đếm hai lần; hồ sơ thiếu mốc của một chặng → chặng ấy ghi «không rõ» và không in con số nào (đối chứng); lệnh xem một việc → chỉ in việc ấy, cùng nội dung với khung; kho chưa dựng kit hoặc đã tắt → không hiện gì, các lệnh cũ cho cùng kết quả từng byte (đối chứng); phiên nằm trong một đợt → chỉ có dải của đợt, không có dòng thứ hai (đối chứng); bỏ nhãn của một trạng thái trong bản sao bảng nhãn → phép đo đỏ, chạm một tệp tài liệu → phép đo im",
       "dot": "giam-sat-va-khung-viec-2912",
       "phu": [
         "DT1",
         "DT2",
         "DT3",
-        "DT4"
+        "DT4",
+        "DT5"
       ],
-      "ghi_chu": "Chủ kho 29/12: «Cắt bốn hàng» (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md); chủ kho bỏ điều kiện «bản thử Hành trình đạt mới dựng» cho riêng hàng này. Đây là Bước 1 của kế hoạch docs/superpowers/plans/2026-12-27-hanh-trinh-va-giay-giao-viec.md thu nhỏ: đọc thẳng hồ sơ, không sổ riêng, không bảng nhiều phiên, không đọc chữ của phiên. CỘNG — phải được phê đích danh ở Cổng Phạm vi (ADR 0018). Việc của S1: chỗ đặt dòng — ở gói vòng lặp thì giữ T2, ở gói lõi thì chạm vùng lõi cưỡng chế và lên T3; đề nghị gói vòng lặp. Thời gian thường mất phải tính bằng giờ từ hồ sơ đã ký: nhịp sẵn có của kit tính bằng ngày, hạng T2 trung vị 0 ngày nên không nói được gì. App đã có danh sách việc, ô bước kế và trạng thái phiên ở thanh bên; dòng này chỉ thêm điều app không biết là chặng của kit và cổng kế. Đường đảo: một khoá tắt. Chạy song song với DP12, DP13, DP14. Chưa gắn mốc."
+      "ghi_chu": "Chủ kho 29/12: «Cắt bốn hàng» (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md); chủ kho bỏ điều kiện «bản thử Hành trình đạt mới dựng» cho riêng hàng này. Cùng ngày chủ kho thêm khung mở ra vào hàng: «Thêm khung rồi gộp». Đây là Bước 1 của kế hoạch docs/superpowers/plans/2026-12-27-hanh-trinh-va-giay-giao-viec.md thu nhỏ: đọc thẳng hồ sơ, không sổ riêng, không bảng nhiều phiên, không đọc chữ của phiên. CỘNG — phải được phê đích danh ở Cổng Phạm vi (ADR 0018). Việc của S1: chỗ đặt dòng — ở gói vòng lặp thì giữ T2, ở gói lõi thì chạm vùng lõi cưỡng chế và lên T3; đề nghị gói vòng lặp. Thời gian thường mất phải tính bằng giờ từ hồ sơ đã ký: nhịp sẵn có của kit tính bằng ngày, hạng T2 trung vị 0 ngày nên không nói được gì. Giờ từng chặng đọc từ các lần đổi trạng thái của hồ sơ trong git, không cần sổ riêng: trong 368 việc đã ký từ 01/11 ở ba kho, 337 việc có sẵn giờ của ít nhất ba trong bốn chặng. Lập kế hoạch và viết mã chung một mốc nên chưa tách được. App đã có danh sách việc, ô bước kế và trạng thái phiên ở thanh bên; dòng và khung này chỉ thêm điều app không biết là chặng của kit, cổng kế và giờ thường mất. Đường đảo: một khoá tắt. Chạy song song với DP12, DP13, DP14. Chưa gắn mốc."
     },
     {
       "ma": "DP13",

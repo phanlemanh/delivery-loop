@@ -25,7 +25,7 @@ Không vật nào nằm trong tài khoản, nên đổi xong mở ra là thấy 
 | Hàng | Thêm gì | Ai được lợi | Chờ gì |
 |---|---|---|---|
 | DP12 | Danh sách việc chờ của giám sát báo đúng | Giám sát; chủ kho không còn thấy câu đã xong | Không |
-| KV1 | Dòng trạng thái cho người chạy một việc | Mọi người dùng kit | Không |
+| KV1 | Dòng trạng thái và khung mở ra cho người chạy một việc | Mọi người dùng kit | Không |
 | DP13 | Giấy giao việc | Chủ kho bớt phải nhắc | Chỉ phát hành khi giấy viết tay đạt, cuối ngày 31/12 |
 | DP14 | Quyền sửa bài kiểm, kèm bốn điều kiện | Chủ kho bớt bị hỏi giữa hai cổng | DP13 |
 
@@ -82,7 +82,7 @@ Cách đọc:
 
 Lộ trình là đường định đi. Hành trình là đường đã đi tới đâu. Tên chọn theo thiết bị giám sát hành trình trên xe: máy ghi, tài xế không phải viết.
 
-> **Từ 29/12:** chỉ dòng trạng thái của người chạy một việc được cắt thành hàng (KV1), và nó đọc thẳng hồ sơ. Sổ, bảng nhiều phiên và bộ nghe chờ GS-C2.
+> **Từ 29/12:** dòng trạng thái và khung của người chạy một việc được cắt thành hàng (KV1), cả hai đọc thẳng hồ sơ. Khung có bốn chặng mà hồ sơ có mốc: thiết kế, làm, chấm, chờ ký. Sổ, bảng nhiều phiên và bộ nghe chờ GS-C2.
 
 ### 4.1. Nhìn thấy gì
 
@@ -454,12 +454,12 @@ Phần sau bảng này là thiết kế gốc theo bước, giữ làm căn cứ
 
 | Phần của thiết kế | Nay ở đâu |
 |---|---|
-| Dòng trạng thái và lệnh xem một việc (Bước 1) | Hàng KV1, đọc thẳng hồ sơ |
+| Dòng trạng thái, khung mở ra và lệnh xem một việc (Bước 1) | Hàng KV1, đọc thẳng hồ sơ |
 | Câu đã xong rời bảng; đợt đứng thì có người được gọi; mở thẳng phiên (Bước 2a) | Hàng DP12 |
 | Giấy ở nhánh chính, hạn, câu dừng, trần phút, chặn PR đổi giấy ở mọi lối gộp (Bước 2b) | Hàng DP13 |
 | Quyền sửa bài kiểm với bốn điều kiện (Bước 2b) | Hàng DP14, sau DP13 |
 | Thêm lượt chấm quá trần (mục 6.5) | Chờ GS-C1 |
-| Sổ, bảng việc ngoài đợt, nút «Tiếp việc», việc 1–7 ở mục 7.4 | Chờ GS-C2 |
+| Sổ, bảng việc ngoài đợt, hai nút «Tiếp việc» và «Đã xong», việc 1–7 ở mục 7.4 | Chờ GS-C2 |
 | Kim chỉ nam, nước đi kèm giờ xem lại, chốt lúc giám sát nghỉ | Chờ GS-C3 |
 | Danh sách đầu ngày | Chờ GS-C4 |
 | Mở dãy, chuyển hàng, phán quyết chung, phép so dọn phiên | Chờ GS-C5 |
@@ -482,7 +482,7 @@ Phần sau bảng này là thiết kế gốc theo bước, giữ làm căn cứ
 
 ### Bước 1. Khung cho người chạy một việc
 
-> **Từ 29/12:** hàng KV1 chỉ lấy dòng trạng thái và lệnh xem một việc. Phần còn lại chờ GS-C2.
+> **Từ 29/12:** hàng KV1 lấy dòng trạng thái, khung mở ra (bốn chặng kèm giờ, không có hai nút) và lệnh xem một việc. Phần còn lại chờ GS-C2.
 
 - **Gói:** `acceptance-gate` (gói lõi), kèm một dòng ghi sổ ở bước mở vòng và lệnh chấm của `feature-loop`. **Loại:** CỘNG, chủ kho phê đích danh ở Cổng Phạm vi.
 - **Gồm:** bộ nghe, bộ đọc, sổ, bảng, dải, khung một việc với hai nút «Tiếp việc» và «Đã xong», lệnh xem bằng chữ, việc 1–4 của mục 7.4.
@@ -560,7 +560,7 @@ Phần sau bảng này là thiết kế gốc theo bước, giữ làm căn cứ
 Dự báo, chưa đo. Bảng năm dòng số ghi ở hồ sơ của từng hàng khi mở.
 
 - Lợi: DP12 bớt lượt giám sát tốn cho chuyện đã qua, và bớt những giờ đợt đứng mà không ai biết. KV1, DP13 và DP14 bớt số lần gọi người. DP14 còn rút ngắn đoạn trước chữ ký, vì câu hỏi giữa hai cổng không phải chờ nữa.
-- Giá: KV1 đọc hồ sơ theo nhịp, phải đo ở bước thiết kế. DP14 thêm phút máy của lượt chấm lại sau mỗi bản sửa.
+- Giá: KV1 đọc hồ sơ và lịch sử của nó theo nhịp, phải đo ở bước thiết kế. DP14 thêm phút máy của lượt chấm lại sau mỗi bản sửa.
 
 Điều kiện tin cậy: không hàng nào đổi thành phần của đường ra phán quyết. DP14 cho sửa bài kiểm trong bốn điều kiện, nên răng của nó phải có hai chiều: đủ điều kiện thì cho, thiếu một điều kiện thì từ chối.
 
@@ -644,6 +644,7 @@ Lời chủ kho, nguyên văn:
 | 29/12, 07:22 | «Tổng hợp lại các hạng mục trước tôi muốn dựa trên các hạng mục sẽ cắt phạm vi cho đợt thực hiện của delivery-loop mà không chờ đến ngày 31.» | Cắt phạm vi ngay, không chờ hai phép thử kết luận |
 | 29/12, 07:30 | «Kiểm lại những gì kit đã có, claude code phiên bản mới nhất đã có trước.» | Soát trước khi cắt: mười sáu hạng mục còn bốn hàng |
 | 29/12, 08:05 | «Cắt bốn hàng» | Nhận phạm vi và thứ tự của DP12, KV1, DP13, DP14; bỏ điều kiện «bản thử đạt mới dựng» cho riêng KV1. Chưa phải chữ dựng, chưa phê phần CỘNG |
+| 29/12, 09:42 | «Thêm khung rồi gộp» | Khung mở ra của một việc vào KV1, từ 8 lên 10 tiêu chí; gộp PR cắt hàng khi xanh. Lượt cắt đầu bỏ sót khung này mà không nói |
 
 Ý định nền, 21/12, nằm ở [hạt giống điều phối chủ động](../../plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md): «Tôi chỉ xuất hiện ở các cổng».
 

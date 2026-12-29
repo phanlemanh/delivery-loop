@@ -1,9 +1,10 @@
 # Bản phạm vi — giám sát báo đúng, người chạy một việc thấy việc của mình (đợt phạm vi `giam-sat-va-khung-viec-2912`)
 
 Chủ kho gõ «Cắt bốn hàng» ngày 29/12/2026, sau khi đọc bảng soát mười sáu hạng mục của kế hoạch Hành trình và Giấy giao
-việc (`docs/superpowers/plans/2026-12-27-hanh-trinh-va-giay-giao-viec.md`) với những gì kit 3.11.0 và Claude Code 2.1.358
-đã có. Bản này chỉ cắt bốn hàng ấy. Hạng mục đã có sẵn thì không thành hàng; hạng mục để sau nằm ở mục chờ điều kiện, kèm
-ngưỡng mở lại.
+việc (`docs/superpowers/plans/2026-12-27-hanh-trinh-va-giay-giao-viec.md`) với những gì kit 3.11.0 và Claude Code
+2.1.358 đã có. Lúc 09:42 cùng ngày chủ kho gõ thêm «Thêm khung rồi gộp»: hàng KV1 nhận thêm khung mở ra (mã `DT5`), vì
+nó từng được vẽ cho chủ kho xem mà lượt cắt đầu bỏ sót không nói. Bản này chỉ cắt bốn hàng ấy. Hạng mục đã có sẵn thì
+không thành hàng; hạng mục để sau nằm ở mục chờ điều kiện, kèm ngưỡng mở lại.
 
 Bản này chỉ đo và soạn. Chưa ô Cổng Đáng nào được tạo, chưa hàng nào gắn mốc, chưa dòng mã nào được viết. «Cắt bốn hàng»
 là nhận phạm vi và thứ tự, chưa phải chữ `build` của hàng nào.
@@ -11,7 +12,7 @@ là nhận phạm vi và thứ tự, chưa phải chữ `build` của hàng nào
 | Thứ tự | Hàng | Xong thì thấy gì | Đứng trên |
 |---|---|---|---|
 | 1 | DP12 — việc chờ của giám sát báo đúng | Bảng không còn câu đã xong; giám sát không bị gọi vì chuyện đã qua; đợt đứng thật thì có người được gọi | — |
-| 1, song song | KV1 — dòng trạng thái cho người chạy một việc | Mở phiên là thấy chặng, bước kế của ai, cổng kế và giờ thường mất | — |
+| 1, song song | KV1 — dòng trạng thái và khung cho người chạy một việc | Mở phiên là thấy chặng, bước kế của ai, cổng kế và giờ thường mất; bấm vào thì thấy đủ bốn chặng kèm giờ | — |
 | 2 | DP13 — giấy giao việc | Chủ kho không phải nhắc lại vai, đích và giới hạn cho từng phiên giám sát | — |
 | 3 | DP14 — quyền sửa bài kiểm giữa hai cổng | Máy so đủ bốn điều thì không hỏi; chỗ sửa nào cũng hiện trên thẻ ký | DP13 |
 
@@ -42,6 +43,7 @@ nguon: chủ kho gọi tên «Cắt bốn hàng» 29/12 · kế hoạch docs/sup
 - `DT2` — không chỗ nào nói cổng kế là gì và chặng này thường mất bao lâu; nhịp đo sẵn của kit tính bằng ngày nên không trả lời được
 - `DT3` — lệnh xem trạng thái in mọi hồ sơ của kho, không có cách xem riêng một việc ở nơi không vẽ được dòng trạng thái
 - `DT4` — kho chưa dựng kit, kho đã tắt dòng này và phiên nằm trong một đợt phải giữ đúng như hôm nay
+- `DT5` — không chỗ nào cho thấy trọn đường đi của một việc: chặng nào đã qua mất bao lâu, chặng đang chạy được bao lâu, còn những chặng nào
 - `GV1` — vai, đích và giới hạn của giám sát nằm trong lời nhắc và sổ luật của đợt; lần thức nhẹ không đọc lại, nên mất theo mỗi lần đổi phiên
 - `GV2` — lời giao cho giám sát không có hạn và không có câu dừng mà máy đọc được
 - `GV3` — lối gộp của dãy và chuyến gộp không chặn PR đổi bản uỷ quyền; phép chặn mới có ở hai lối gộp của giám sát
@@ -62,7 +64,7 @@ nguon: chủ kho gọi tên «Cắt bốn hàng» 29/12 · kế hoạch docs/sup
 ```
 <!-- PHAM-VI-MA>>> -->
 
-**Răng phủ hôm nay: 28 mã đều có chỗ, một cờ đỏ đã biết.** `cat-luot.mjs` in bảng phủ đủ 28/28 và thoát 1 vì
+**Răng phủ hôm nay: 29 mã đều có chỗ, một cờ đỏ đã biết.** `cat-luot.mjs` in bảng phủ đủ 29/29 và thoát 1 vì
 `[nguon-khong-phai-trang]`: kho này khai `tri_thuc`, nên răng đòi `nguon` là đường trỏ băm tới một trang của kho tri thức.
 Kho ấy hôm nay có hai trang (`design-floor`, `ban-do-khuon`), không trang nào về gói Điều phối. Bản này giữ nguồn bằng chữ
 như các bản tiền lệ `pham-vi-moc-c-0212.md`, `pham-vi-va-dieu-phoi-0712.md` và `pham-vi-nhieu-may-gop-chung-1012.md`.
@@ -87,6 +89,16 @@ không trong git.
 Kho thứ hai cho cùng hình: đợt của crm tháng 10 vào giảm tải 40 lần trong 34 giờ, trung vị 30 giây, mỗi lần một sự kiện
 cần xử (`docs/findings/2026-10-21-suc-khoe-may-do-sai.md`, mục 3). Đây là hành vi của gói, không phải của một đợt.
 
+**Giờ của từng chặng đã nằm sẵn trong hồ sơ** (nền của `DT2` và `DT5`). Đọc các lần đổi trạng thái của hồ sơ trong git ở ba
+kho, 368 việc đã ký từ 01/11: 228 việc đủ giờ cả bốn chặng, 109 việc đủ ba, 31 việc ít hơn. Trung vị:
+
+| Chặng | Kho đang chạy đợt, 269 việc | Kho kit, 81 việc |
+|---|---|---|
+| Thiết kế | 32 phút | 13 phút |
+| Làm (kế hoạch và mã) | 115 phút | 37 phút |
+| Chấm | 144 phút | 130 phút |
+| Chờ ký | 84 phút | 52 phút |
+
 ## Đo lại trên `main` hôm nay (`f49847166`, gói 3.11.0)
 
 `D` là `plugins/dispatch`. *Vá* là chữa hành vi đang sai, *trừ* là bớt đi, *CỘNG* là thêm hành vi mới.
@@ -104,6 +116,7 @@ cần xử (`docs/findings/2026-10-21-suc-khoe-may-do-sai.md`, mục 3). Đây l
 | `DT2` | KV1 | CỘNG | còn | `cat-luot.mjs --nhip` tính bằng ngày: T2 215 vòng, trung vị 0 ngày; T3 58 vòng, trung vị 0,5 ngày |
 | `DT3` | KV1 | CỘNG nhỏ | còn | `plugins/acceptance-gate/commands/acceptance-status.md` in mọi hồ sơ: 335 dòng ở kho này, 208 dòng ở một kho tiêu thụ |
 | `DT4` | KV1 | giữ nguyên | — | điều kiện hành vi cũ, không phải lỗ |
+| `DT5` | KV1 | CỘNG | còn | chưa nơi nào vẽ. Giờ của chặng suy được từ các lần đổi `status` của `contract.md` trong git, không cần sổ riêng |
 | `GV1` | DP13 | CỘNG | còn | bản uỷ quyền chỉ được đọc lúc dùng quyền (`uy-quyen.mjs`) và lúc vẽ thẻ khởi tạo (`the.mjs:107`); dạng `--nhe` của `D/commands/resume.md` không đọc tệp nào ở nhánh chính |
 | `GV2` | DP13 | CỘNG | còn | `uy-quyen.mjs` không có trường hạn hay câu dừng |
 | `GV3` | DP13 | vá | còn | phép chặn vùng cấm gọi ở `gop.mjs:595` và `:640`, hai lối của giám sát; hàm `gop` cho dãy và `chuyen-gop.mjs` không gọi |
@@ -116,7 +129,7 @@ cần xử (`docs/findings/2026-10-21-suc-khoe-may-do-sai.md`, mục 3). Đây l
 | `SB4` | DP14 | CỘNG | còn | không luật nào đòi commit riêng cho bản sửa bài kiểm |
 | `SB5` | DP14 | CỘNG | còn | phép chặn PR gỡ bài kiểm là cài đặt của bộ dựng kho; kit chỉ nêu điều kiện, không tự bật |
 
-Năm điều đọc được khi đo, để vòng khỏi tìm lại:
+Sáu điều đọc được khi đo, để vòng khỏi tìm lại:
 
 - **`CH1` và `CH2` là một cặp, không tách hàng.** Bỏ việc chờ của mọi lần giảm tải mà không thêm nguồn theo trạng thái thì
   ca dài im lặng luôn. Ca dài có thật: 355 phút ở đợt crm ngày 20/10, và ngày 01/12 đợt `moc-b-2911` đứng 3 giờ 36 phút
@@ -129,6 +142,9 @@ Năm điều đọc được khi đo, để vòng khỏi tìm lại:
   Nghiệm rẻ là in sẵn lệnh đóng ngay ở dòng ấy.
 - **Chỗ đặt dòng trạng thái quyết hạng của KV1.** Ở gói vòng lặp (`plugins/feature-loop/hooks/`) thì giữ T2. Ở gói lõi thì
   chạm vùng lõi cưỡng chế, lên T3 và thêm một lượt gọi người. Đề nghị gói vòng lặp; S1 chọn.
+- **`DT5` có hai chỗ dễ nói dối.** Hồ sơ hay lùi trạng thái (duyệt lại, chấm lại), nên giờ của chặng phải cộng dồn. Và 140
+  trong 368 việc thiếu mốc của ít nhất một chặng, nên khung phải ghi «không rõ» ở chặng ấy thay vì đoán. Lập kế hoạch và
+  viết mã chung một mốc, chưa tách được.
 
 ## Neo của từng hàng (luật «ô chỉ mở khi có neo ngoài»)
 
@@ -145,7 +161,7 @@ Ba trong bốn neo nằm ở chính kho kit, vì lời ký mở việc nằm ở
 | Hàng | Hạng | Cỡ ước | Vùng tệp dự kiến | Chồng với |
 |---|---|---|---|---|
 | DP12 | T2 | 10 | `D/scripts/` (`viec-cho`, `danh-thuc`, `phat-lich`, `hoi`, `tin`, `yeu-cau`, `dieu-phoi`) · `D/commands/open.md`, `resume.md` · `D/scripts/mau/LUAT.md` · `tests/dieu-phoi/**` | DP13 |
-| KV1 | T2 | 8 | `plugins/feature-loop/hooks/**` · `plugins/acceptance-gate/scripts/start-scan.mjs` · `plugins/acceptance-gate/commands/acceptance-status.md` · `tests/hooks/**` | — |
+| KV1 | T2 | 10 | `plugins/feature-loop/hooks/**` · `plugins/acceptance-gate/scripts/start-scan.mjs` · `plugins/acceptance-gate/commands/acceptance-status.md` · `tests/hooks/**` | — |
 | DP13 | T2 | 9 | `D/scripts/` (`uy-quyen`, `gop`, `chuyen-gop`, `tiep-tuc`, `yeu-cau`) · `D/commands/resume.md` · `D/scripts/mau/LUAT.md` · `tests/dieu-phoi/**` | DP12, DP14 |
 | DP14 | T3 | 8 | `D/scripts/uy-quyen.mjs` · `plugins/acceptance-gate/scripts/gate-card.js` · `tests/dieu-phoi/**` | DP13 |
 
@@ -170,7 +186,8 @@ Ba trong bốn neo nằm ở chính kho kit, vì lời ký mở việc nằm ở
 
 ## Không vào bản này
 
-- **Sổ và bảng riêng của Hành trình.** KV1 đọc thẳng hồ sơ, không cần sổ. Bản thử trên một máy vẫn chạy tới 31/12 và vẫn
+- **Sổ và bảng riêng của Hành trình.** Dòng và khung của KV1 đọc thẳng hồ sơ, không cần sổ. Hai nút «Tiếp việc» và
+  «Đã xong» của khung thì cần sổ, nên ở lại GS-C2. Bản thử trên một máy vẫn chạy tới 31/12 và vẫn
   kết luận đúng hẹn, nhưng không hàng nào chờ nó.
 - **Bảng cả đợt.** Kit đã có dải và khung của đợt. Thời gian thường mất của từng chặng chỉ xét thêm vào đó sau khi KV1 có số.
 - **Chuông và tên phiên.** App đã báo và đã tự đặt tên.
@@ -191,5 +208,7 @@ Ba trong bốn neo nằm ở chính kho kit, vì lời ký mở việc nằm ở
   bằng cách lấy các sự kiện cần xử nằm giữa lần thức trước và lần gọi ấy. Ở những lần câu trả có in số việc chờ, số dựng
   lại khớp ở phần lớn, và khớp cả 14 lần của ngày gần nhất.
 - *Lệnh nghe sổ:* 733 lần giăng từ 07/12, 431 lần có phần lọc bỏ; không phải mọi bản ghi phiên còn đủ nên là số tối thiểu.
+- *Giờ từng chặng:* lấy giờ của mỗi bản ghi đổi dòng `status` trong `contract.md` trên nhánh chính. Nháp tính là thiết kế,
+  đã duyệt là làm, đã làm xong là chấm, đã kiểm là chờ ký. Mốc không có trong lịch sử nhánh chính thì coi là thiếu.
 - *Câu ngoài cổng, câu xin thêm lượt chấm, câu về phiên:* lấy từ mục 6.6 của kế hoạch.
 - Mã nằm trên máy khác thì không đọc được; mọi số ở đây là của một máy.
