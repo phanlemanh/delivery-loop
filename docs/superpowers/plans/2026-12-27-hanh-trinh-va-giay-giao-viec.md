@@ -1,8 +1,8 @@
 # Hành trình và Giấy giao việc: kế hoạch nâng cấp kit
 
-**Ngày:** 27/12/2026 · **Trạng thái:** chủ kho đồng ý hướng, chưa duyệt dựng phần nào vào kit · **Đối chiếu với:** bản 3.11.0 trên nhánh chính
+**Ngày:** 27/12/2026, sửa 29/12 · **Trạng thái:** chủ kho đã cắt bốn hàng ngày 29/12 (mục 8), chưa mở ô nào · **Đối chiếu với:** bản 3.11.0 trên nhánh chính và Claude Code 2.1.358
 
-Tệp này giữ trọn thiết kế và quyết định bàn từ tối 26/12/2026. Nó nằm trong kho, nên đổi tài khoản hay hết ngữ cảnh không mất. Mất máy thì chỉ còn nếu nó đã lên nhánh chính. Điều từng bàn mà không có ở đây thì coi như chưa chốt. Tệp này không phải ô, hợp đồng hay lời duyệt: mỗi bước ở mục 8 mở bằng một Cổng Đáng riêng.
+Tệp này giữ trọn thiết kế và quyết định bàn từ tối 26/12/2026. Nó nằm trong kho, nên đổi tài khoản hay hết ngữ cảnh không mất. Mất máy thì chỉ còn nếu nó đã lên nhánh chính. Điều từng bàn mà không có ở đây thì coi như chưa chốt. Tệp này không phải ô, hợp đồng hay lời duyệt: mỗi hàng ở mục 8 mở bằng một Cổng Đáng riêng.
 
 **Đọc tới đâu.** Chủ kho: mục 1, và bảng «Chưa quyết» ở mục 11. Phiên nối tiếp: mục 1, 11, 12. Người dựng: đọc hết. Từ riêng của kit tra ở [CONTEXT.md](../../../CONTEXT.md) và [CLAUDE.md](../../../CLAUDE.md). Hai từ dễ lẫn: *lượt máy* là quyền dùng máy để chấm, mỗi máy mỗi lúc một việc giữ; *lượt chấm* là một lần chấm của một việc, trần ba lần.
 
@@ -20,14 +20,16 @@ Không vật nào nằm trong tài khoản, nên đổi xong mở ra là thấy 
 
 **Đang ở đâu.** Hai phép thử đang chạy ngoài kit. Bản thử Hành trình chạy từ tối 26/12, kết luận tối 31/12 (đếm lại từ 29/12). Giấy giao việc viết tay chạy từ 08:00 ngày 27/12, kết luận lúc hết hạn, 24:00 ngày 31/12.
 
-**Đường đi.** Bốn bước, mỗi bước là một vòng của kit và dùng được ngay khi xong. Bước 1 chờ bản thử đạt; 2a chờ Bước 1; 2b chờ 2a và giấy thử đạt; Bước 3 chờ 2a. Chờ một bước là chờ tới khi một kho đã cài bản có bước ấy.
+**Đường đi.** Ngày 29/12 chủ kho không chờ hai phép thử nữa. Mười sáu hạng mục được soát lại với những gì kit và Claude Code đã có; còn bốn hàng đáng dựng. Phạm vi, số đo và ngưỡng mở lại nằm ở [bản phạm vi 29/12](../../plans/pham-vi-giam-sat-va-khung-viec-2912.md).
 
-| Bước | Thêm gì | Ai được lợi |
-|---|---|---|
-| 1 | Khung cho người chạy một việc | Mọi người dùng kit |
-| 2a | Bảng cả đợt | Chủ kho và giám sát ở kho chạy đợt |
-| 2b | Kim chỉ nam và giấy giao việc | Giám sát; chủ kho bớt phải nhắc |
-| 3 | Hai máy chung một bảng | Kho chạy đợt trên nhiều máy |
+| Hàng | Thêm gì | Ai được lợi | Chờ gì |
+|---|---|---|---|
+| DP12 | Danh sách việc chờ của giám sát báo đúng | Giám sát; chủ kho không còn thấy câu đã xong | Không |
+| KV1 | Dòng trạng thái và khung mở ra cho người chạy một việc | Mọi người dùng kit | Không |
+| DP13 | Giấy giao việc | Chủ kho bớt phải nhắc | Chỉ phát hành khi giấy viết tay đạt, cuối ngày 31/12 |
+| DP14 | Quyền sửa bài kiểm, kèm bốn điều kiện | Chủ kho bớt bị hỏi giữa hai cổng | DP13 |
+
+Phần còn lại của tệp này là thiết kế để dành. Mỗi phần có một mục chờ trong lộ trình, kèm điều kiện mở lại (bảng đầu mục 8).
 
 ## 2. Vì sao
 
@@ -39,11 +41,12 @@ Không vật nào nằm trong tài khoản, nên đổi xong mở ra là thấy 
 | Bảng của đợt sai vì chờ người khai | 22:11 ngày 26/12, bảng ghi một câu chờ chủ kho về việc đã gộp sáu ngày trước. Bốn việc đang chờ thật thì không có | Hành trình |
 | Phiên nằm im không ai biết | Năm việc viết mã 204 giờ, trong đó 54 giờ phiên nằm im | Hành trình |
 | Câu hỏi bị trôi | Chừng 34 trong 540 câu gửi chủ kho từ 01/12 bị lượt sau của phiên đẩy mất | Hành trình |
-| Người chạy một việc không có gì để nhìn | 24 thư mục đã dựng kit trên máy này, 5 thư mục từng có đợt | Hành trình, Bước 1 |
+| Người chạy một việc không có gì để nhìn | 24 thư mục đã dựng kit trên máy này, 5 thư mục từng có đợt | Hàng KV1 |
 | Giám sát có thông tin mà không phản ứng | Trong 137 câu nhắc của mười ngày có ít nhất 46 lần giục chạy tiếp; 23 lần lộ ra một việc đang đứng. Một giờ trước mỗi lần ấy, giám sát đã thức trung vị 11 lần | Kim chỉ nam |
 | Quyền đã trao rồi mất | 10 lần hỏi lại quyền cấp thêm lượt chấm, chờ tổng chừng 17 giờ. Chín câu trả lời tìm thấy đều là «cho» | Giấy giao việc |
 | Vai phải nhắc lại | 16 trong 24 phiên giám sát | Giấy giao việc |
 | Đổi tài khoản là phải nối lại bằng lời | 46 câu trong 22 lần đổi | Cả ba, mục 7 |
+| Giám sát bị gọi vì chuyện đã qua | Từ 07/12 lịch 30 phút gọi 129 lần; 53 lần chỉ vì máy tự giảm tải, 49 lần trong đó lúc gọi đã hết | Hàng DP12 |
 
 **Vì sao dặn thêm không chữa được.** Cùng một giám sát, hai quyền được trao cùng một buổi sáng, hai số phận. Quyền gộp đi theo từng câu ký, nên giám sát tự gộp 19 trong 25 lần. Quyền cấp thêm lượt chấm chỉ nằm trong sổ luật của đợt, nên nó quay về hỏi mười lần. Sổ ấy nay dài 5.900 dòng. Quyền nằm đúng chỗ dùng thì còn, nằm trong sổ luật thì mất.
 
@@ -78,6 +81,8 @@ Cách đọc:
 ## 4. Hành trình
 
 Lộ trình là đường định đi. Hành trình là đường đã đi tới đâu. Tên chọn theo thiết bị giám sát hành trình trên xe: máy ghi, tài xế không phải viết.
+
+> **Từ 29/12:** dòng trạng thái và khung của người chạy một việc được cắt thành hàng (KV1), cả hai đọc thẳng hồ sơ. Khung có bốn chặng mà hồ sơ có mốc: thiết kế, làm, chấm, chờ ký. Sổ, bảng nhiều phiên và bộ nghe chờ GS-C2.
 
 ### 4.1. Nhìn thấy gì
 
@@ -190,7 +195,9 @@ Ca làm nền: ba việc được chủ kho dời khỏi mốc lúc 08:38; 22 gi
 
 Số nền của một đợt 20 ngày: 309 lần xin lượt đợi tổng 90 giờ, trong đó 71 giờ vì việc khác đang giữ lượt; 83 lần đợi quá 10 phút. Lượt nặng kín 28–38% số giờ từ 02:00 tới 06:00, và 65–72% từ 14:00 tới 19:00. Trong hơn hai ngày, giám sát xếp lượt bằng tin nhắn khoảng 50 lần.
 
-### 4.7. Chuông và tên phiên (Bước 2a)
+### 4.7. Chuông và tên phiên (không dựng)
+
+Claude Code đã có cả hai: app báo khi một phiên chờ người, và tự đặt tên phiên. Số đo dưới đây giữ làm căn cứ.
 
 - **Chuông** kêu khi một việc dừng hẳn chờ chủ kho quá 10 phút. Các câu gần nhau gom một tiếng. Ban đêm theo chế độ Không làm phiền của máy. Tính lại trên 26 ngày cũ: ít nhất hai tiếng mỗi ngày, ngày bận nhất chín.
 - **Tên phiên** do máy đặt theo sổ: việc, chặng, giờ. Trong tháng 12, 499 trên 585 lần đổi tên là để ghi trạng thái bằng tay.
@@ -209,6 +216,8 @@ Số nền của một đợt 20 ngày: 309 lần xin lượt đợi tổng 90 g
 - **Phép dự báo của lộ trình** đọc thư mục đang đứng. Thư mục cũ thì ra mốc cũ mà không báo gì.
 
 ## 5. Kim chỉ nam
+
+> **Từ 29/12:** chờ GS-C3. Danh sách việc chờ phải đúng trước (hàng DP12); nó còn sai thì nước đi tính ra cũng sai.
 
 Kim chỉ nam là một phép tính, không phải một phiên. Nó trả lời bốn câu rồi ra đúng một nước đi:
 
@@ -253,6 +262,8 @@ Sáu nước đi về máy:
 Lần thử tay đầu tiên, 06:19 ngày 27/12: trong chưa đầy một phút, giám sát tính lại dự báo và gửi máy thứ hai bảng hạn của năm việc nối nhau. Đây mới là phản ứng; chưa có số nào cho thấy việc được gộp sớm hơn.
 
 ## 6. Giấy giao việc
+
+> **Từ 29/12:** giấy vào hàng DP13, quyền sửa bài kiểm vào hàng DP14. Bảng nước đi (6.3) và chốt lúc nghỉ (6.4) chờ GS-C3, danh sách đầu ngày (6.7) chờ GS-C4.
 
 ### 6.1. Một luật thay ba câu nhắc
 
@@ -307,6 +318,8 @@ Lúc giám sát định nghỉ, máy đối chiếu Bảng. Còn việc đứng 
 
 ### 6.5. Hai quyền mới, có tên
 
+Từ 29/12 cả hai không vào bốn hàng. Bộ phát lịch đã xếp lượt máy theo ghim trước gộp, mốc, rồi giờ xin. Bản 3.11.0 đã tự chấm lại cùng lượt một lần khi vật không đổi, tức chừng 9 trong 22 câu xin thêm lượt; phần còn lại đo lại sau khi kho chạy đợt lên bản ấy (GS-C1).
+
 Theo ADR 0030, một quyền chỉ được nhận khi kit có lệnh dùng nó và phép so trước và sau. Mỗi lần dùng thì ghi một dòng kèm đường đảo, trước khi làm.
 
 | Quyền | Lệnh | Máy so gì | Đường đảo |
@@ -335,12 +348,12 @@ Thêm ngày 29/12, sau khi đếm mọi câu giám sát hỏi chủ kho trong s�
 |---|---|---|
 | Gộp khi đã ký và xanh; xếp thứ tự gộp | Có tên, có lệnh | Mỗi kho chạy đợt khai cả hai trong bản uỷ quyền |
 | Gộp khi ô đỏ đã đỏ sẵn ở nhánh chính | Có khoá bật trong gói đợt, mặc định tắt, chỉ tha ô không bắt buộc | Kho bật nếu muốn. Máy so theo từng ô, chưa so từng bài trong ô |
-| Xếp thứ tự lượt máy; thêm lượt chấm | Chưa có | Dựng ở 2b, như mục 6.5 |
-| **Sửa bài kiểm, công cụ kiểm, dòng khai hồ sơ đo giữa hai cổng** | Chưa có tên | Dựng ở 2b, theo điều kiện dưới đây |
-| **Gia hạn giờ chạy** | Có lệnh; máy tự duyệt trong trần | Thêm trần phút vào giấy. Đã có ca đứng khoảng sáu giờ vì dãy coi số phút cũ là số của chủ kho |
-| **Dọn phiên và cây đã gộp** | Có tên, chưa có phép so | Dựng phép so ở 2b: đỉnh nằm trong nhánh chính, cây sạch, không mục cất tạm nào trỏ về nhánh, không phiên hay tiến trình nào đứng trong cây |
-| Mở dãy, chuyển hàng, phán quyết chung | Có tên, chưa có lệnh | Lát 2 của bản uỷ quyền; 2b không dựng |
-| Đổi thứ tự lộ trình | Có tên, chưa có phép so | Sau lát 2 |
+| Xếp thứ tự lượt máy; thêm lượt chấm | Bộ phát lịch đã xếp lượt; thêm lượt chưa có quyền | Lượt máy: không dựng. Thêm lượt: chờ GS-C1 |
+| **Sửa bài kiểm, công cụ kiểm, dòng khai hồ sơ đo giữa hai cổng** | Chưa có tên | Hàng DP14, theo điều kiện dưới đây |
+| **Gia hạn giờ chạy** | Có lệnh; máy tự duyệt trong trần | Hàng DP13: thêm trần phút vào giấy. Đã có ca đứng khoảng sáu giờ vì dãy coi số phút cũ là số của chủ kho |
+| **Dọn phiên và cây đã gộp** | Có tên, chưa có phép so | Chờ GS-C5. Phép so cần có: đỉnh nằm trong nhánh chính, cây sạch, không mục cất tạm nào trỏ về nhánh, không phiên hay tiến trình nào đứng trong cây |
+| Mở dãy, chuyển hàng, phán quyết chung | Có tên, chưa có lệnh | Lát 2 của bản uỷ quyền; chờ GS-C5 |
+| Đổi thứ tự lộ trình | Có tên, chưa có phép so. Gói lộ trình đã tự dời hàng theo chính sách, có hoàn tác | Không dựng |
 
 **Quyền sửa bài kiểm** chỉ nhận khi đủ cả bốn điều; thiếu một điều thì về chủ kho:
 
@@ -418,6 +431,8 @@ Bốn luật:
 
 ### 7.4. Tám việc, nằm trong Bước 1 và Bước 2a
 
+Từ 29/12: việc 8 vào hàng DP12. Việc 1 tới 7 chờ GS-C2.
+
 | | Việc | Xong thì thấy gì | Bước | Loại |
 |---|---|---|---|---|
 | 1 | Dòng gắn với việc | Phiên đóng, đổi tài khoản hay mất cây làm việc thì dòng vẫn còn, tới khi việc gộp, hoặc bị bỏ (hồ sơ ghi bỏ, hay nhánh bị xoá) | 1 | CỘNG |
@@ -433,15 +448,29 @@ Bốn luật:
 
 ## 8. Các bước
 
-Khi bàn với chủ kho, 2a và 2b là một bước. Tệp này tách ra vì phần điều phối đã lớn thành hơn mười món: một vòng ôm hết thì khó chấm, và 2b còn phải chờ kết quả của giấy thử.
+### Bốn hàng cắt ngày 29/12
 
-**Cỡ giá mỗi bước.** Nửa số vòng trước ở kho kit xong trong 11 giờ, chín phần mười trong 22 giờ. Ba vòng gần nhất: làm xong tới ký 47 phút tới 3 giờ 27; ký tới gộp 12–30 phút; gọi người 2–5 lượt; lượt chấm 110–227 nghìn token đầu ra. Từng bước chưa ước riêng. Mục tiêu gọi người: ba lượt mỗi bước, ở ba cổng.
+Phần sau bảng này là thiết kế gốc theo bước, giữ làm căn cứ cho người dựng. Chỗ nào khác bảng thì theo bảng. Mã GS là mục chờ điều kiện trong lộ trình.
 
-**Luật mở chung.** Bước sau chờ một kho tiêu thụ nhận bản của bước trước, vì nó dựng trên số đo của bước ấy khi dùng thật. «Nhận» là nhánh chính của kho đã cài đúng bản đó.
+| Phần của thiết kế | Nay ở đâu |
+|---|---|
+| Dòng trạng thái, khung mở ra và lệnh xem một việc (Bước 1) | Hàng KV1, đọc thẳng hồ sơ |
+| Câu đã xong rời bảng; đợt đứng thì có người được gọi; mở thẳng phiên (Bước 2a) | Hàng DP12 |
+| Giấy ở nhánh chính, hạn, câu dừng, trần phút, chặn PR đổi giấy ở mọi lối gộp (Bước 2b) | Hàng DP13 |
+| Quyền sửa bài kiểm với bốn điều kiện (Bước 2b) | Hàng DP14, sau DP13 |
+| Thêm lượt chấm quá trần (mục 6.5) | Chờ GS-C1 |
+| Sổ, bảng việc ngoài đợt, hai nút «Tiếp việc» và «Đã xong», việc 1–7 ở mục 7.4 | Chờ GS-C2 |
+| Kim chỉ nam, nước đi kèm giờ xem lại, chốt lúc giám sát nghỉ | Chờ GS-C3 |
+| Danh sách đầu ngày | Chờ GS-C4 |
+| Mở dãy, chuyển hàng, phán quyết chung, phép so dọn phiên | Chờ GS-C5 |
+| Hai máy chung một bảng (Bước 3) | Chờ GS-C6 |
+| Bảng cả đợt, chuông, tên phiên, xếp lượt máy, đổi thứ tự lộ trình | Không dựng: kit hoặc app đã có |
 
-Bước 1 không có bước trước, nhưng 3.11.0 (cắt 22/12) tới 27/12 chưa kho nào nhận, và kho này có luật «giữa hai bản được nhận tối đa một vòng meta». Luật ấy có áp cho Bước 1 không thì còn hai cách đọc: ADR 0027 và ADR 0030 xếp vòng chạm bề mặt dùng hằng ngày ra ngoài luật; bộ đếm của kit thì đếm mọi vòng ở kho này. Câu này nằm ở bảng «Chưa quyết».
+**Cỡ giá mỗi hàng.** Nửa số vòng trước ở kho kit xong trong 11 giờ, chín phần mười trong 22 giờ. Ba vòng gần nhất: làm xong tới ký 47 phút tới 3 giờ 27; ký tới gộp 12–30 phút; gọi người 2–5 lượt; lượt chấm 110–227 nghìn token đầu ra. Từng hàng chưa ước riêng. Mục tiêu gọi người: ba lượt mỗi hàng, ở ba cổng; DP14 đề nghị hạng T3 nên bốn.
 
-**Kho không có sự cố này được gì, mất gì.** Kho không chạy đợt: 2a, 2b và 3 không đổi gì. Kho không viết giấy: 2b không đổi gì. Kho chạy một máy: Bước 3 không đổi gì. Bước 1 chạm mọi kho, nên ghi riêng ở bước ấy.
+**Luật mở chung.** Kho này có luật «giữa hai mốc được một kho nhận tối đa một vòng sửa kit của kit, và chỉ khi chủ kho gọi tên». Chủ kho đã gọi tên cả bốn hàng; mở ô nào, lúc nào vẫn là chữ của chủ kho ở Cổng Đáng. «Nhận» là nhánh chính của kho đã cài đúng bản đó. Bản 3.11.0 (cắt 22/12) có một kho nhận ngay trong ngày; kho đang chạy đợt thì tới 29/12 chưa.
+
+**Kho không có sự cố này được gì, mất gì.** Kho không chạy đợt: DP12, DP13 và DP14 không đổi gì. Kho không viết giấy, không khai quyền: DP13 và DP14 không đổi gì. KV1 chạm mọi kho: được câu trả lời «đang ở đâu», mất một dòng trên ô gõ, tắt được bằng một khoá.
 
 ### Bước 0. Hai phép thử ngoài kit (đang chạy)
 
@@ -449,9 +478,11 @@ Bước 1 không có bước trước, nhưng 3.11.0 (cắt 22/12) tới 27/12 c
 |---|---|---|
 | Phạm vi | Một máy, chỉ đọc, không đụng kit hay kho nào | Một tin gửi giám sát trên một máy. Không thêm quyền mới; dùng lại lời trao ngày 07/12, gồm cấp thêm lượt chấm quá trần |
 | Đạt khi | Ba tối liền (đếm lại: 29, 30, 31/12) so từng dòng với hồ sơ thật mà không dòng nào sai, và chủ kho có mở bảng ra xem | Chủ kho phải nhắc không quá 4 câu mỗi ngày, và không lật quá một nước đi |
-| Không đạt | Ba tối đều sai, hoặc chủ kho không mở tới: dừng, không mở Bước 1. Sai một hoặc hai tối: sửa, đếm lại ba tối liền, và báo chủ kho vì phép thử dài thêm (đề nghị) | Không mở 2b. Bước 1, 2a và 3 không phụ thuộc nó |
+| Không đạt | Có tối sai, hoặc chủ kho không mở tới: dừng bản thử. KV1 không phụ thuộc nó; chủ kho bỏ điều kiện ấy 29/12 | DP13 và DP14 không vào bản phát hành nào. DP12 và KV1 không phụ thuộc nó |
 
 ### Bước 1. Khung cho người chạy một việc
+
+> **Từ 29/12:** hàng KV1 lấy dòng trạng thái, khung mở ra (bốn chặng kèm giờ, không có hai nút) và lệnh xem một việc. Phần còn lại chờ GS-C2.
 
 - **Gói:** `acceptance-gate` (gói lõi), kèm một dòng ghi sổ ở bước mở vòng và lệnh chấm của `feature-loop`. **Loại:** CỘNG, chủ kho phê đích danh ở Cổng Phạm vi.
 - **Gồm:** bộ nghe, bộ đọc, sổ, bảng, dải, khung một việc với hai nút «Tiếp việc» và «Đã xong», lệnh xem bằng chữ, việc 1–4 của mục 7.4.
@@ -475,6 +506,8 @@ Bước 1 không có bước trước, nhưng 3.11.0 (cắt 22/12) tới 27/12 c
 
 ### Bước 2a. Bảng cả đợt
 
+> **Từ 29/12:** danh sách việc chờ và mở thẳng phiên vào hàng DP12. Bảng cả đợt, chuông và tên phiên không dựng. Việc 5–7 ở mục 7.4 chờ GS-C2.
+
 - **Gói:** điều phối. **Loại:** CỘNG kèm TRỪ.
 - **Gồm:** khung đợt hiện nay chuyển sang đọc sổ và nở thành bảng năm nhóm; lộ trình và ba chỗ lệch, một dòng Máy, chuông, tên phiên, dòng nhắc phiên nghỉ, việc 5–8 của mục 7.4.
 - **Trừ đi:** sổ câu hỏi ghi tay, đổi tên phiên bằng tay, phần chép trạng thái trong nhật ký giám sát, bước bấm nút từng dãy khi mở đợt và khi nối lại.
@@ -490,6 +523,8 @@ Bước 1 không có bước trước, nhưng 3.11.0 (cắt 22/12) tới 27/12 c
 - **Neo khi mở ô:** `Gốc: delivery-loop/_acceptance/khung-dot-dinh-vi/`; phần đổi tài khoản: `delivery-loop/_acceptance/dieu-phoi-doi-tai-khoan/`.
 
 ### Bước 2b. Kim chỉ nam và giấy giao việc
+
+> **Từ 29/12:** giấy vào hàng DP13, quyền sửa bài kiểm vào hàng DP14. Kim chỉ nam chờ GS-C3, thêm lượt chấm chờ GS-C1, phép so dọn phiên chờ GS-C5.
 
 - **Gói:** điều phối. **Loại:** CỘNG, cần một ADR cho ba quyền mới (mục 6.5, và quyền sửa bài kiểm ở mục 6.6).
 - **Gồm:** Kim chỉ nam và sáu nước đi về máy; giấy ở nhánh chính, đọc mỗi lần giám sát thức; ba quyền có tên; phép so cho dọn phiên; trần phút gia hạn trong giấy; trạng thái «đứng, chưa có lý do»; dòng nước đi kèm giờ xem lại; chốt lúc giám sát nghỉ; chỗ chặn lượt chấm quá trần và phép chặn PR đổi giấy ở mọi lối gộp, chỉ bật ở kho có giấy.
@@ -509,6 +544,8 @@ Bước 1 không có bước trước, nhưng 3.11.0 (cắt 22/12) tới 27/12 c
 
 ### Bước 3. Hai máy chung một bảng
 
+> **Từ 29/12:** chờ GS-C6. Hai máy đã nhắn được cho nhau qua bình luận GitHub; bảng chưa đọc kênh ấy.
+
 - **Gói:** điều phối. **Loại:** CỘNG. Mở sau 2a; không cần 2b.
 - **Gồm:** mỗi máy gửi một bảng gọn: mã việc, chặng, chờ ai, từ mấy giờ, và một dòng máy. Không kèm chữ trong phiên. Lộ trình không đi qua kênh này, vì hai máy cùng đọc một bản ở nhánh chính.
 - **Luật một nhà:** sổ nằm theo máy, còn việc thuộc về điều phối đang giữ nó. Máy khác chạy giúp thì kết quả vẫn ghi về nhà, kèm tên máy đã chạy. Chuyển hẳn thì nhà cũ ghi «đã giao», nhà mới ghi «đã nhận», nên việc không hiện hai lần và không rơi mất.
@@ -520,33 +557,36 @@ Bước 1 không có bước trước, nhưng 3.11.0 (cắt 22/12) tới 27/12 c
 
 ### Giá thấy trước
 
-Dự báo, chưa đo. Bảng năm dòng số ghi ở hồ sơ của từng bước khi mở.
+Dự báo, chưa đo. Bảng năm dòng số ghi ở hồ sơ của từng hàng khi mở.
 
-- Lợi: số lần gọi người giảm ở cả bốn bước. Thời gian từ làm xong tới gộp giảm ở đoạn chờ ký (Bước 1, 2a, 2b) và đoạn chờ gộp (2a, 2b, 3). 2a bớt token giám sát đang tốn để chép trạng thái.
-- Giá: Bước 1 thêm khoảng 2 giây máy mỗi phút, mỗi máy một bộ đọc. 2b thêm một lần gọi giám sát mỗi khi nước đi đổi, và thêm phút máy của các lượt chấm được cấp.
+- Lợi: DP12 bớt lượt giám sát tốn cho chuyện đã qua, và bớt những giờ đợt đứng mà không ai biết. KV1, DP13 và DP14 bớt số lần gọi người. DP14 còn rút ngắn đoạn trước chữ ký, vì câu hỏi giữa hai cổng không phải chờ nữa.
+- Giá: KV1 đọc hồ sơ và lịch sử của nó theo nhịp, phải đo ở bước thiết kế. DP14 thêm phút máy của lượt chấm lại sau mỗi bản sửa.
 
-Điều kiện tin cậy: không bước nào đổi thành phần của đường ra phán quyết. 2b đổi số lượt chấm được phép và cho sửa bài kiểm trong bốn điều kiện, nên răng của cả hai phải có hai chiều: đủ điều kiện thì cho, thiếu một điều kiện thì từ chối.
+Điều kiện tin cậy: không hàng nào đổi thành phần của đường ra phán quyết. DP14 cho sửa bài kiểm trong bốn điều kiện, nên răng của nó phải có hai chiều: đủ điều kiện thì cho, thiếu một điều kiện thì từ chối.
 
 ## 9. Đo và dừng
 
 | Số | Nền | Đạt | Đo khi |
 |---|---|---|---|
+| Lần gọi giám sát chỉ vì một đợt giảm tải đã hết | 49 trong 129 lần, 07/12–29/12 | 0 | Sau DP12, một đợt trọn |
+| Câu đã xong còn nằm trên bảng của đợt | 2 dòng, sáng 29/12 | 0 | Sau DP12 |
+| Câu hỏi về sửa bài kiểm và hồ sơ đo | 15 câu trong bảy đợt | 0 câu mà máy so đủ bốn điều | Sau DP14 |
 | Dòng sai trên bảng | Bản phác đầu sai 3 trên 15 dòng. Bản thử sai 2 dòng đêm 26/12 và 3 dòng sáng 27/12; đều đã sửa trước tối thử đầu tiên | 0, ba tối liền | Mỗi tối, 29–31/12 |
 | Câu chủ kho phải nhắc giám sát | 137 câu trong mười ngày; đang giảm, hai ngày cuối 6 và 7 câu. So với 6 | ≤ 4 mỗi ngày | Mỗi tối tới 31/12, rồi mỗi đợt |
 | Nước đi chủ kho phải lật lại | Chưa đếm | ≤ 1 cho cả giấy | Tới 31/12 |
-| Việc đứng thiếu cả ba thứ, quá giờ xem lại | Chưa có bảng để đếm | 0 | Sau 2b |
-| Giờ phiên nằm im | 26% giờ viết mã (54 trên 204 giờ) | Dưới 13% | Sau 2a, một đợt cùng cỡ |
-| Câu hỏi bị trôi | Chừng 34 trên 540 | 0 với bốn loại câu máy nhận ra; câu viết thường đếm riêng | Sau Bước 1 |
+| Việc đứng thiếu cả ba thứ, quá giờ xem lại | Chưa có bảng để đếm | 0 | Khi GS-C3 được dựng |
+| Giờ phiên nằm im | 26% giờ viết mã (54 trên 204 giờ) | Dưới 13% | Khi GS-C3 được dựng, một đợt cùng cỡ |
+| Câu hỏi bị trôi | Chừng 34 trên 540 | 0 với bốn loại câu máy nhận ra; câu viết thường đếm riêng | Khi GS-C2 được dựng |
 | Phút từ lúc đăng nhập tới khi đợt chạy lại | 15–62, trung vị 29 | ≤ 15 | Mỗi lần đổi tài khoản |
-| Câu gõ để nối lại sau khi đổi | 46 câu trong 22 lần: 25 tìm việc và hỏi hiện trạng, 16 dọn phiên, 5 nhắc vai | Sau Bước 1: hết loại đầu. Sau 2b: ≤ 1 câu mỗi lần | Mỗi lần đổi |
+| Câu gõ để nối lại sau khi đổi | 46 câu trong 22 lần: 25 tìm việc và hỏi hiện trạng, 16 dọn phiên, 5 nhắc vai | Khi GS-C2 được dựng: hết loại đầu. Khi DP13 phát hành: ≤ 1 câu mỗi lần | Mỗi lần đổi |
 | Việc dở không hiện trên bảng sau khi đổi | Chưa có bảng để đếm | 0 | Mỗi lần đổi |
 | Câu đang hỏi chủ kho bị khuất sau khi đổi, ngoài đợt | 3 việc, nếu đổi ngày 27/12 | 0 | Mỗi lần đổi |
 | Lịch mất hoặc sót | 1 mất, 1 sót | 0 | Mỗi lần đổi |
 
 **Dừng khi:**
 
-- Hai phép thử dừng theo bảng ở Bước 0. Không mở Bước 1 thì 2a, 2b và 3 cũng không mở, vì đều đứng trên nó.
-- Sau Bước 1, hai lần đổi tài khoản liên tiếp mà chủ kho vẫn phải gõ câu tìm việc, hoặc có một việc dở không hiện: tắt và gỡ phần ấy, không vá thêm.
+- Hai phép thử dừng theo bảng ở Bước 0. Trong bốn hàng, chỉ DP13 và DP14 chờ một kết quả thử.
+- Khi phần đổi tài khoản đã dựng (GS-C2): hai lần đổi tài khoản liên tiếp mà chủ kho vẫn phải gõ câu tìm việc, hoặc có một việc dở không hiện: tắt và gỡ phần ấy, không vá thêm.
 - Không chấm giám sát bằng độ bận của máy hay số phiên đang mở.
 
 ## 10. Giới hạn, không làm, chỗ dễ hỏng
@@ -555,7 +595,7 @@ Dự báo, chưa đo. Bảng năm dòng số ghi ở hồ sơ của từng bư�
 
 - Lời chủ kho nói trong phiên mà chưa ai ghi thì máy không thấy.
 - Răng của quyền nằm ở lệnh của kit. Giám sát gộp thẳng trên GitHub thì kit không chặn được, và từ 21/12 một đợt đã làm vậy. Kho muốn chặn hẳn thì đặt luật bảo vệ nhánh.
-- Lệnh gộp do dãy tự chạy và chuyến gộp chưa chặn PR chạm `governance/`; hồ sơ `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh` đã để việc ấy ngoài phạm vi. Hôm nay một dãy vẫn gộp được PR đổi quyền. 2b bịt lỗ này ở kho có giấy.
+- Lệnh gộp do dãy tự chạy và chuyến gộp chưa chặn PR chạm `governance/`; hồ sơ `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh` đã để việc ấy ngoài phạm vi. Hôm nay một dãy vẫn gộp được PR đổi quyền. Hàng DP13 bịt lỗ này ở kho có giấy.
 - Câu hỏi chỉ viết thường ở cuối tin thì máy không nhận chắc được. Dải nói «phiên dừng từ mấy giờ» kèm câu cuối.
 - Phiên ở kho chưa cài kit chỉ hiện tên, chỗ đứng và câu cuối.
 - Sổ theo thư mục cấu hình của Claude Code. Ai đặt thư mục riêng cho từng tài khoản thì mỗi tài khoản có một sổ.
@@ -601,6 +641,10 @@ Lời chủ kho, nguyên văn:
 | 27/12, 08:50 | «tôi muốn viết kế hoạch nâng cấp cho Hành Trình, Giấy Giao Việc, dành cho repo delivery loop. Tránh việc đổi tài khoản bị mất» | Tệp này |
 | 28/12, tối | «Đếm lại» | Bản thử Hành trình đếm lại ba tối 29, 30, 31/12, vì bảng sai ở lượt đầu; kết luận tối 31/12, không kéo dài thêm |
 | 29/12, sáng | «Đưa vào kế hoạch» | Thêm mục 6.6. Chưa phải lời trao quyền hay duyệt dựng |
+| 29/12, 07:22 | «Tổng hợp lại các hạng mục trước tôi muốn dựa trên các hạng mục sẽ cắt phạm vi cho đợt thực hiện của delivery-loop mà không chờ đến ngày 31.» | Cắt phạm vi ngay, không chờ hai phép thử kết luận |
+| 29/12, 07:30 | «Kiểm lại những gì kit đã có, claude code phiên bản mới nhất đã có trước.» | Soát trước khi cắt: mười sáu hạng mục còn bốn hàng |
+| 29/12, 08:05 | «Cắt bốn hàng» | Nhận phạm vi và thứ tự của DP12, KV1, DP13, DP14; bỏ điều kiện «bản thử đạt mới dựng» cho riêng KV1. Chưa phải chữ dựng, chưa phê phần CỘNG |
+| 29/12, 09:42 | «Thêm khung rồi gộp» | Khung mở ra của một việc vào KV1, từ 8 lên 10 tiêu chí; gộp PR cắt hàng khi xanh. Lượt cắt đầu bỏ sót khung này mà không nói |
 
 Ý định nền, 21/12, nằm ở [hạt giống điều phối chủ động](../../plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md): «Tôi chỉ xuất hiện ở các cổng».
 
@@ -608,13 +652,11 @@ Chưa quyết, và quyết lúc nào:
 
 | Câu | Đề nghị | Quyết ở |
 |---|---|---|
-| Có đưa Hành trình vào kit không | Có, nếu bản thử đạt | Cổng Đáng của Bước 1, sau tối 31/12 |
-| Bước 1 có phải chờ một kho nhận 3.11.0 không | Không phải chờ: nó chạm bề mặt người dùng, cùng hạng với hai tiền lệ ở «Luật mở chung» | Cùng lúc với câu trên |
-| Tách phần điều phối thành 2a và 2b | Tách | Cổng Đáng của 2a |
-| Giấy nằm ở đâu, tên gì | Như mục 6.2 | Cổng Phạm vi của 2b |
-| Đưa hai việc ở mục 6.5 vào kit thành quyền có tên không | Có, cả hai, kèm một ADR | Cổng Đáng của 2b |
-| Đưa quyền sửa bài kiểm ở mục 6.6 vào kit không | Có, với đủ bốn điều kiện, cùng ADR trên | Cổng Đáng của 2b |
-| Đường gửi giữa hai máy | Chưa có | Bước 3 |
+| Mở ô nào trước, mốc nào nhận | DP12 trước; KV1 chạy song song được | Cổng Đáng của từng hàng |
+| Phê phần CỘNG của từng hàng | Phê; riêng quyền sửa bài kiểm phải đủ bốn điều kiện ở mục 6.6 | Cổng Phạm vi của từng hàng |
+| Giấy nằm ở đâu, tên gì | Như mục 6.2 | Cổng Phạm vi của DP13 |
+| Đưa quyền thêm lượt chấm vào kit không | Chờ số đo trên bản 3.11.0 | Khi GS-C1 chạm ngưỡng |
+| Đưa sổ và bảng việc ngoài đợt vào kit không | Chờ một lần đổi tài khoản làm khuất việc | Khi GS-C2 chạm ngưỡng |
 
 Để người dựng quyết: tên tệp và cách xoay sổ, tên khoá tắt, chia mô-đun, cách vẽ thanh thời gian.
 
@@ -631,10 +673,10 @@ Chưa quyết, và quyết lúc nào:
 |---|---|
 | Tối 29, 30, 31/12 | In bảng bằng `ban-thu/hanh-trinh/doc.py --chu`, so từng dòng với hồ sơ, PR và lịch sử phiên của đợt đang chạy. Đếm câu nhắc bằng `kien-truc/dem-cau-nhac.py`, đọc lại từng câu nó in ra. Ghi số vào `ket-qua-thu.md` |
 | Lần đổi tài khoản kế tiếp (dự kiến sáng 28/12) | Đo năm dòng cuối của bảng ở mục 9, ghi vào cùng tệp. Xem giám sát mới có đọc giấy giao việc trước khi ai nhắc không. Thử một lần xem app có mở lại được phiên của tài khoản cũ không |
-| Tối 31/12 | Kết luận bản thử. Đạt thì trình Bước 1 ở Cổng Đáng. Không đạt thì dừng |
-| Hết 31/12 | Kết luận giấy giao việc: có mở 2b không |
+| Tối 31/12 | Kết luận bản thử, ghi vào cùng tệp. KV1 không chờ kết quả này |
+| Hết 31/12 | Kết luận giấy giao việc: DP13 và DP14 có được vào bản phát hành không |
 
-**Ở máy khác, hoặc sau khi mất máy:** bản thử không còn, và không dựng lại. Mục 4 tới 8 cùng các số nền ở mục 2 và 9 đủ để mở Bước 1. Mất trước tối 31/12 thì chưa có kết quả thử; trình Cổng Đáng kèm đúng điều đó.
+**Ở máy khác, hoặc sau khi mất máy:** bản thử không còn, và không dựng lại. Bốn hàng trong lộ trình và [bản phạm vi 29/12](../../plans/pham-vi-giam-sat-va-khung-viec-2912.md) đủ để làm tiếp. Mất trước hết 31/12 thì giấy viết tay chưa có kết quả; trình DP13 kèm đúng điều đó.
 
 Phiên nối tiếp không được tự làm: dựng vào kit, gửi thêm tin cho giám sát, đặt lịch, lưu trữ phiên. Mỗi việc ấy cần một câu của chủ kho; ba tin đã duyệt cho giám sát đều đã gửi.
 
@@ -652,22 +694,26 @@ Phiên nối tiếp không được tự làm: dựng vào kit, gửi thêm tin 
 - **Vì sao năm cây làm việc mất:** chưa xác định. App dọn cây khi lưu trữ phiên là một khả năng.
 - **Phép đo đầu tiên của kit về đổi tài khoản,** 11/10: [`ket-qua.md`](../../../_acceptance/dieu-phoi-tho-trong-kit/discovery/do-tai-khoan/ket-qua.md).
 
-Kế hoạch này gom các hạt giống sau; khi một bước mở thì hạt giống tương ứng đóng theo:
+Kế hoạch này gom các hạt giống sau; khi một hàng giao xong thì hạt giống tương ứng đóng theo:
 
 | Hạt giống | Đi vào |
 |---|---|
-| [Hiện trạng sau khi đổi tài khoản](../../plans/2026-10-14-hat-giong-hien-trang-sau-doi-tai-khoan.md), 14/10 | Bước 1 |
-| [Yêu cầu cần người trả lời qua sổ](../../plans/2026-12-08-hat-giong-can-nguoi-tra-loi-qua-xong.md), 08/12 | Bước 2a |
-| [Đợt đứng là một trạng thái](../../plans/2026-12-08-hat-giong-dot-dung-la-trang-thai-khong-phai-su-kien.md), 08/12 | Bước 2a, 2b |
-| [Điều phối chủ động: hạn, ngân sách, quyền](../../plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md), 21/12 | Bước 2b |
-| [Uỷ quyền, lát 2](../../plans/2026-11-27-hat-giong-uy-quyen-lat-2.md), 27/11 | Phép so dọn phiên vào 2b. Mở dãy, chuyển hàng, phán quyết chung vẫn ở hạt giống ấy; 2b không dựng |
-| [Kênh liên máy](../../plans/2026-10-13-hat-giong-kenh-lien-may-dieu-phoi.md), 13/10 | Bước 3 |
+| [Yêu cầu cần người trả lời qua sổ](../../plans/2026-12-08-hat-giong-can-nguoi-tra-loi-qua-xong.md), 08/12 | DP12 |
+| [Đợt đứng là một trạng thái](../../plans/2026-12-08-hat-giong-dot-dung-la-trang-thai-khong-phai-su-kien.md), 08/12 | DP12 |
+| [Mục bấm gộp không đánh thức giám sát](../../plans/2026-12-12-hat-giong-muc-bam-gop-khong-danh-thuc-giam-sat.md), 12/12 | DP12 |
+| [Đối soát câu hỏi đang mở và PR](../../plans/2026-11-24-hat-giong-doi-soat-cau-hoi-mo-va-pr.md), 24/11 | DP12 lấy phần câu hỏi; phần PR ở lại hạt giống |
+| [Điều phối chủ động: hạn, ngân sách, quyền](../../plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md), 21/12 | DP13 và DP14 lấy phần ngân sách và quyền; phần hạn chờ GS-C3, phần lượt chấm chờ GS-C1 |
+| [Hiện trạng sau khi đổi tài khoản](../../plans/2026-10-14-hat-giong-hien-trang-sau-doi-tai-khoan.md), 14/10 | Chờ GS-C2 |
+| [Uỷ quyền, lát 2](../../plans/2026-11-27-hat-giong-uy-quyen-lat-2.md), 27/11 | Chờ GS-C5 |
+| [Kênh liên máy](../../plans/2026-10-13-hat-giong-kenh-lien-may-dieu-phoi.md), 13/10 | Chờ GS-C6 |
+
+Những thứ đã có sẵn, soát ngày 29/12, để người dựng khỏi làm lại: thanh bên của app hiện trạng thái nhiều phiên; danh sách việc và ô bước kế trong phiên; app báo khi phiên chờ người, tự đặt tên phiên, và mở thẳng phiên trong lượt chủ kho gõ; `/goal` giữ một phiên chạy tới khi đạt đích; kit có dải và khung của đợt, dự báo mốc, bàn giao và nối lại đợt, tự duyệt gia hạn trong trần, tự dời hàng của lộ trình theo chính sách, và kênh nhắn giữa hai máy.
 
 Quyết định đã có mà kế hoạch này dựa vào: [ADR 0002](../../adr/0002-human-gate-invocation-lock.md) (chữ quyết của người) · [ADR 0018](../../adr/0018-cong-can-phe-duyet-khong-cam-giu-don-gian.md) (CỘNG cần duyệt) · [ADR 0027](../../adr/0027-bon-chan-cua-mot-quyet-dinh-cua-nguoi.md) (chân định vị trên khung đợt, Bước 2a nối tiếp) · [ADR 0030](../../adr/0030-giam-sat-doc-ban-uy-quyen-cua-kho.md) (bản uỷ quyền).
 
 ## Phụ lục A. Khuôn giấy giao việc
 
-Phần đầu cho máy đọc, phần dưới cho giám sát đọc. Số là giá trị đề nghị.
+Phần đầu cho máy đọc, phần dưới cho giám sát đọc. Số là giá trị đề nghị. Ở hàng DP13 máy chỉ ép hai khoá `expires` và `extra_run_minutes`; các khoá khác giám sát đọc như lời dặn.
 
 ```markdown
 ---
