@@ -5,7 +5,7 @@
 set -u
 GOC="$(cd "$(dirname "$0")/../../.." && pwd)"
 # Số dòng ca xanh khi chạy đúng lệnh dưới ở gốc vòng e37111991.
-MOC=""
+MOC="1106"
 [ -n "$MOC" ] || { echo "bộ điều phối: chưa đếm mốc ở gốc vòng"; exit 1; }
 cd "$GOC" || exit 1
 OUT="$(node --test --test-reporter=tap --test-concurrency=3 tests/dieu-phoi/*.test.mjs tests/dieu-phoi/loi/*.test.mjs tests/scripts/mot-nguon-ten-va-hop-thu.test.mjs 2>&1)"

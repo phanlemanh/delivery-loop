@@ -99,7 +99,7 @@ evals:
     cmd: bash _acceptance/viec-cho-bao-dung/rang/chay.sh VB-8
     paths: [plugins/dispatch/commands/open.md, plugins/dispatch/commands/resume.md, plugins/dispatch/scripts/mau/LUAT.md, plugins/dispatch/README.md, plugins/dispatch/scripts/tiep-tuc.mjs, tests/dieu-phoi/viec-cho-bao-dung.test.mjs]
     expected: >
-      exit 0; dòng «ok … - VB-8 …»: ca đọc năm nguồn chữ. Âm: không nguồn nào khớp bộ mẫu «bấm chip», «cần bấm chip», «mở chip», «chờ người bấm»; đối chứng
+      exit 0; dòng «ok … - VB-8 …»: ca đọc năm nguồn chữ. Âm: không nguồn nào khớp bộ mẫu «bấm chip», «mở chip», «chờ người bấm», «từ chip»; đối chứng
       dương: cùng bộ mẫu chạy trên năm nguồn ở gốc vòng (git show ở sha cố định) ra ≥1 khớp ở TỪNG nguồn. Dương: bước mở phiên
       của hai lệnh nêu công cụ mở phiên, `mo-chip`, `ghi_danh` và đường lùi kèm số dãy trong CÙNG một bước. Vật chạy được: lệnh
       tiếp tục thật trên đợt thử có dãy không phiên → hanh_dong = mo-chip. Mutant: chèn lại câu «mở chip» vào resume.md → «lời
