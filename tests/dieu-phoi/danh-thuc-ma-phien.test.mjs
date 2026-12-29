@@ -381,15 +381,23 @@ async function dauRaDocCu(gocGoi, doiHang = null) {
   ra.push(['chan-doan', chuanHoa(cd.out, a).replace(/"luc":"[^"]*"/g, '"luc":"<LUC>"')]);
   return ra;
 }
+// Chỗ đổi có chủ đích của hồ sơ viec-cho-bao-dung, và CHỈ chỗ ấy: danh-thuc thêm khoá `viec`, mục việc chờ thêm khoá `con`
+// (bỏ khỏi bản mới), lời mở phiên thôi nhắc nút bấm (đưa bản cũ sang lời mới). Mọi byte khác vẫn phải bằng nhau.
+const boKhoaMoi = (ds) => ds.map(([ten, v]) => [ten, ten === 'chan-doan' ? v.replace(/("loai":"yeu-cau"),"con":"[^"]*"/g, '$1') : v.replace(/,"viec":\[[^\]]*\]\}$/, '}')]);
+const doiLoiMoPhien = (ds) => ds.map(([ten, v]) => [ten, v
+  .replaceAll('mở chip với lời ghi danh, rồi chờ người bấm chip (chẩn đoán không mời mở lại)', 'mở phiên với lời ghi danh (phiên vừa mở mà chưa ghi danh xong thì không mở lại)')
+  .replaceAll('từ worktree của chip:', 'từ worktree của phiên:')]);
 const lechNhau = (x, y) => x.flatMap(([ten, v], i) => (y[i]?.[1] === v ? [] : [ten]));
 test('TC1-06 doc-cu-tung-byte', async () => {
-  const moi = await dauRaDocCu(GOI);
-  const cu = await dauRaDocCu(goiMoc());
+  const tho = await dauRaDocCu(GOI);
+  const moi = boKhoaMoi(tho);
+  assert.equal(tho.filter(([, v], i) => v !== moi[i][1]).length, 8, 'mỗi đầu ra mới phải mang khoá mới');
+  const cu = doiLoiMoPhien(await dauRaDocCu(goiMoc()));
   console.log(`  số đầu ra so: ${moi.length}`);
   assert.equal(moi.length, 8);
   assert.deepEqual(lechNhau(moi, cu), []);
   // Đối chứng dương của phép so: đổi một hàng ở một bên → lệch đúng hàng ấy.
-  const doi = await dauRaDocCu(GOI, { d: ['d', 'bao-chu-kho', 5, 50, 'yeu-cau'] });
+  const doi = boKhoaMoi(await dauRaDocCu(GOI, { d: ['d', 'bao-chu-kho', 5, 50, 'yeu-cau'] }));
   assert.deepEqual(lechNhau(doi, cu).filter((t) => t.startsWith('danh-thuc')), ['danh-thuc d']);
 });
 

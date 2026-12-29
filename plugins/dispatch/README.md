@@ -94,10 +94,25 @@ thấy chữ ấy. Tài khoản mới cũng quá ngưỡng báo trước (khuyê
   `--cau "<câu>"`) TRƯỚC khi kết lượt; lệnh in `hoi: <mã>`. Chủ kho trả lời → `hoi-xong <mã>`. Sự kiện mang kiểu
   `hoi-chu-kho` / `hoi-chu-kho-xong` và `can_phan:false`, nên Monitor của giám sát không thức vì câu của chính nó —
   không ghi câu của chính mình bằng sự kiện mang `can_phan:true`. Câu rỗng hay mã không mở → thoát 2, không ghi gì.
-  `xem --json` liệt câu đang mở ở khoá `hoi_chu_kho` — khoá chỉ có khi có câu mở. Không tự đóng câu khi có tin vào
-  phiên giám sát (lịch 30′ và tin liên phiên cũng vào đó): quên `hoi-xong` thì khung báo dư kèm tuổi câu.
+  `xem --json` liệt câu đang mở ở khoá `hoi_chu_kho` — khoá chỉ có khi có câu mở. Câu xoay quanh một hồ sơ chưa ký thì
+  thêm `--ho-so <slug>`: hồ sơ ký rồi thì câu tự rời bảng; hỏi lúc hồ sơ đã ký thì câu ở lại tới `hoi-xong`. Ngoài lối ấy
+  không tự đóng câu khi có tin vào phiên giám sát (lịch 30′ và tin liên phiên cũng vào đó): quên `hoi-xong` thì khung báo dư kèm tuổi câu.
   - Giới hạn đã khai: giám sát GỌI `hoi` là chỉ dẫn ở `/dispatch:resume`, không có máy giữ. Ngưỡng mở vòng hook
     tự ghi: ≥1 lần trên đợt thật dải báo thiếu một câu giám sát đã hỏi.
+- **Việc chờ — khi nào giám sát bị gọi** (hồ sơ `viec-cho-bao-dung`). `danh-thuc` và mục `viec-cho` của chẩn đoán đọc một
+  danh sách: yêu cầu chưa trả lời, dãy chờ người, sự kiện `can_phan` sau lần thức cuối, và đợt đứng. `danh-thuc --json` trả
+  loại từng việc ở khoá `viec`. Ba thứ KHÔNG gọi: máy giảm tải (tự hết khi máy nhẹ); câu `can-nguoi` mà giám sát đã thức
+  sau nó (chỉ chủ kho trả lời được, câu vẫn ở bảng của chủ kho); PR chỉ người bấm gộp được.
+- **Đợt đứng** (sự kiện `dot-dung`): máy báo nặng, có đơn nặng đang chờ, mà không lượt nặng nào của đợt chạy, tổng cộng
+  quá `suc_khoe.dot_dung_phut` phút (mặc định 20). Gọi một lần; việc còn trong danh sách tới khi hết đứng, giám sát thức
+  không xoá nó. Việc của giám sát: đọc lý do, kiểm máy đang chạy gì, rồi báo chủ kho hoặc cho dãy rút đơn. Đợt không gọi
+  khi đang bàn giao, đang chờ đặt lại hạn mức, đợt khác giữ khoá chấm của máy, hay chỉ còn đơn ghim chưa tới lượt gộp.
+  Muốn tắt thì khai một số phút rất lớn.
+- **Dãy đóng câu của chính nó**: chủ kho trả lời xong câu `can-nguoi` thì dãy chạy `yeu-cau-xong <mã>` (lệnh `yeu-cau` in
+  sẵn). Tệp đóng chỉ mang ai và lúc nào, không mang lời chủ kho.
+- **Tin quá hạn** ở `xem` kèm lệnh đóng chạy được ngay; tin giữa hai dãy nêu dãy phải chạy lệnh.
+- **Giờ xin lượt** ở sổ: mỗi đơn một dòng `xin-luot` (`phien`, `don`, `hang`, `xin_luc`); lượt máy phụ hỏng được xếp lại thì
+  thêm một dòng mang `xep_lai` và giờ xin gốc.
 - Mỗi sự kiện `can_phan`: đọc dòng sự kiện. Với yêu cầu, ghi `tra-loi/<id>.json` gồm
   `{ket_qua, boi:"giam-sat", ly_do, luc}` và một dòng Nhật ký. Với `dich:"owner"`: gom lại, push tối
   đa 1 lần mỗi 30′.
@@ -148,7 +163,7 @@ thấy chữ ấy. Tài khoản mới cũng quá ngưỡng báo trước (khuyê
   `hang vung <mã|slug> --vung <glob,glob>`: lệnh GỘP thư mục mã của thiết kế vào `ranh_gioi` (một dòng Nhật ký, một sự
   kiện `doi-ke-hoach` kiểu `vung`), từ chối glob không có thư mục tĩnh (`**`, `*.tsx`) mà không ghi gì; hàng chưa bắt
   đầu ở dãy khác được lịch so lại ở nhịp kế; hàng đang làm hay đã ký ở dãy khác mà chồng → một sự kiện `trung-tep`
-  mang `luc: cong-pham-vi` (`can_phan: false`) và một dòng cảnh báo — chỉ báo, không ghi `sau`, không đụng khoá. Lộ
+  mang `luc_xet: cong-pham-vi` (`can_phan: false`; `luc` là giờ ghi như mọi dòng) và một dòng cảnh báo — chỉ báo, không ghi `sau`, không đụng khoá. Lộ
   trình không có `vung` và không ai gọi `hang vung` → lịch y như trước.
 - **Lệnh của đợt ghi đúng hàng** (hồ sơ `lenh-dot-ghi-dung-hang`). Đơn xin lượt không cờ đọc hợp đồng các hàng của dãy
   trong worktree mà nhánh chính chưa gộp. `xin s4` lấy slug theo thứ tự `--slug` → hồ sơ đang chấm → hồ sơ đã thông chưa gộp → `tiep`
@@ -204,7 +219,8 @@ trước được báo là vẫn chạy bộ chặn của gói cũ (giám sát m
 - **Hộp xin quyền ở phiên thợ luôn thành việc chờ người** (`cho-nguoi/<dãy>.json`), kể cả khi dãy đang chờ
   lượt hay chờ trả lời. Thông báo «đang rảnh» thì vẫn im khi dãy đang chờ.
 - **Giám sát thức ngay khi thợ chờ người**: sự kiện `cho-nguoi` mang `can_phan`, `loai_cho` và `tin` (≤ 200 ký
-  tự), nên Monitor của giám sát (lọc `"can_phan":true`) thức trong một nhịp của bộ phát lịch.
+  tự), nên Monitor của giám sát (lọc `"can_phan":true`) thức trong một nhịp của bộ phát lịch. Trừ `can-nguoi` (dòng
+  `yeu-cau` của nó đã gọi) và `bam-gop` (chỉ chủ kho bấm được): hai loại này mang `can_phan: false`.
 - **PR chỉ người được bấm gộp tự vào hộp quyết định** (hồ sơ `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh`). PR chạm vùng
   cấm (`.github/workflows/`, `governance/`, `PRODUCT-INVARIANTS.md`) thì bấm gộp là của người; đợt ghi cho mỗi PR ấy
   đúng một mục `cho-nguoi/gop-<số PR>.json` (`phien` «PR #<số>», `loai` `bam-gop`), mang tệp chạm vùng cấm và lệnh bấm
