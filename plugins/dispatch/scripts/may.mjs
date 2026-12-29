@@ -49,6 +49,15 @@ export function nhaMay(thuMuc, ten = 's4') {
   return false;
 }
 
+// Đợt giữ khoá máy còn chạy không: thư mục đợt còn, và liên kết đợt hiện tại của kho ấy vẫn trỏ nó.
+const conChay = (chu) => fs.existsSync(chu.dot) && thuc(path.join(chu.kho ?? '', '.acceptance-runs', TEN_LIEN_KET)) === chu.dot;
+
+// Chủ khoá máy khi đợt của nó còn chạy, hoặc null. Chỉ đọc — không thu hồi.
+export function chuMaySong(ten = 's4') {
+  const chu = docChuMay(ten);
+  return chu && conChay(chu) ? chu : null;
+}
+
 // Khoá của một đợt không còn chạy: thư mục đợt vắng, hoặc symlink đợt hiện tại của kho ấy không còn trỏ
 // đợt đó (đợt đã đóng mà bộ phát lịch dừng trước khi gỡ). Thư mục khoá rỗng quá 60″ (một bên chết giữa
 // mkdir và ghi chủ) cũng thu hồi. Trả chủ cũ, hoặc null khi không thu gì.
@@ -62,9 +71,8 @@ export function thuHoiMayChet(nowMs = Date.now(), ten = 's4') {
     }
     return null;
   }
+  if (conChay(chu)) return null;
   const conDot = fs.existsSync(chu.dot);
-  const dangTro = thuc(path.join(chu.kho ?? '', '.acceptance-runs', TEN_LIEN_KET));
-  if (conDot && dangTro === chu.dot) return null;
   fs.rmSync(dirKhoa(ten), { recursive: true, force: true });
   return { ...chu, ly_do: conDot ? 'đợt giữ khoá máy đã đóng' : 'thư mục đợt giữ khoá máy đã vắng' };
 }

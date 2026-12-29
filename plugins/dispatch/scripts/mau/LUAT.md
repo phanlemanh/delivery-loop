@@ -5,9 +5,9 @@ Phiên giám sát là phiên duy nhất được sửa tệp này. Các phiên t
 ## Cách xin tài nguyên
 Mọi lần ghi vào thư mục đợt đi qua lệnh con của lõi đợt, chạy bằng Bash từ worktree của dãy — không dùng
 công cụ ghi tệp (thư mục đợt nằm ngoài worktree). Lệnh con kiểm khuôn trước khi ghi; sai thì thoát 1 và
-nói lý do. `<thư mục đợt>` là đường trong lời ghi danh của chip.
-- Ghi danh (việc đầu tiên của phiên mở từ chip, trước S1): `node <thư mục đợt>/loi/dieu-phoi.mjs ghi-danh <dãy>`
-  từ worktree của chip — ghi worktree của phiên vào dãy; chưa ghi danh thì mọi lệnh dưới đây báo «không thuộc
+nói lý do. `<thư mục đợt>` là đường trong lời ghi danh của phiên.
+- Ghi danh (việc đầu tiên của phiên thợ, trước S1): `node <thư mục đợt>/loi/dieu-phoi.mjs ghi-danh <dãy>`
+  từ worktree của phiên — ghi worktree của phiên vào dãy; chưa ghi danh thì mọi lệnh dưới đây báo «không thuộc
   dãy nào».
 - Xin lượt: `node <thư mục đợt>/loi/dieu-phoi.mjs xin <loại> [--uoc-phut <n>] [--mo-merge]`;
   `loại` ∈ `s4`, `ghim-lai`, `duong-nen`, `merge`. Rồi chờ bằng ĐÚNG lệnh chờ mà `xin` in ở dòng «chờ (chạy nền)»,
@@ -81,6 +81,8 @@ nói lý do. `<thư mục đợt>` là đường trong lời ghi danh của chip
 - Yêu cầu: `node <thư mục đợt>/loi/dieu-phoi.mjs yeu-cau <loại> [--chan] [--hang <slug>] [--tep a,b]
   [--noi-dung '<json>']` — lệnh in mã yêu cầu `<dãy>-<số>`; trả lời ở `tra-loi/<mã>.json`, trừ
   `can-nguoi`: `can-nguoi` không có tệp trả lời — chủ kho trả lời trong phiên của dãy, nên đừng giăng lệnh chờ cho nó.
+  Chủ kho trả lời xong thì chính dãy này đóng câu: `node <thư mục đợt>/loi/dieu-phoi.mjs yeu-cau-xong <mã>` (lệnh
+  `yeu-cau` in sẵn). Quên đóng thì bảng của chủ kho còn câu đã trả lời.
   Loại: `cham-tep` (đòi `--tep`), `viec-phu`, `hang-moi`, `chuyen-hang`, `s4-gom`, `gia-han`, `can-nguoi`, `khac`.
 - Gia hạn: yêu cầu `gia-han` với `--noi-dung '{"uoc_phut":<n>,"tai_nguyen":"<tài nguyên>"}'`. `uoc_phut` là số phút xin thêm;
   `tai_nguyen` (`s4`, `duong-nen`, `merge`) bắt buộc khi đang giữ nhiều khoá. Máy duyệt khi phiên đang

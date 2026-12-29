@@ -1,5 +1,5 @@
 ---
-description: Mở một đợt Điều phối – Thợ bằng một lệnh — dựng thư mục đợt từ gói đợt của kho, trình thẻ khởi tạo, rồi (khi người duyệt) chạy bộ phát lịch, giăng Monitor, lịch 30′, nhóm thanh bên và chip cho từng dãy.
+description: Mở một đợt Điều phối – Thợ bằng một lệnh — dựng thư mục đợt từ gói đợt của kho, trình thẻ khởi tạo, rồi (khi người duyệt) chạy bộ phát lịch, giăng Monitor, lịch 30′, nhóm thanh bên và mở phiên cho từng dãy.
 argument-hint: <tên đợt> [--goi <thư mục gói đợt>]
 ---
 
@@ -72,11 +72,14 @@ Các bước, đúng thứ tự:
    `bao-chu-kho`: đẩy thông báo cho chủ kho với nguyên văn `cau` · `khong`: không làm gì.
 <!-- LICH-30>>> -->
    Dựng nhóm «Đợt <tên>» ở thanh bên, ghim phiên này. Chạy
-   `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" chan-doan --json --chi-tiet` rồi mở chip cho đúng các
-   dãy có mục `day:<id>` mang `chi_tiet.hanh_dong` là `mo-chip`, kèm nguyên văn `chi_tiet.ghi_danh` (thư mục
-   đợt, mã dãy, «đọc LUAT.md trước S1», lệnh `/feature-loop:feature-loop <slug hàng kế của dãy>`). Dãy
-   `khong-hang` (nghỉ, hết hàng, chờ phụ thuộc hay Cổng Đáng) không mở chip.
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" chan-doan --json --chi-tiet` rồi, ngay trong lượt này, tự mở
+   phiên cho đúng các dãy có mục `day:<id>` mang `chi_tiet.hanh_dong` là `mo-chip`: gọi công cụ mở phiên của app, mỗi
+   dãy một phiên trong worktree riêng, lời giao là nguyên văn `chi_tiet.ghi_danh` (thư mục đợt, mã dãy, «đọc LUAT.md
+   trước S1», lệnh `/feature-loop:feature-loop <slug hàng kế của dãy>`). Chủ kho đã gõ lệnh mở đợt nên không hỏi lại và
+   không để lại nút cho ai bấm. Nếu app không mở được phiên (không có công cụ ấy, hay lời gọi bị từ chối) thì in nguyên
+   văn `chi_tiet.ghi_danh` của từng dãy chưa mở và số dãy còn chờ. Dãy `khong-hang` (nghỉ, hết hàng, chờ phụ thuộc hay
+   Cổng Đáng) không mở phiên.
 7. **Chẩn đoán lại.** `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" chan-doan --json --chi-tiet`. Dãy
-   mang hành động `mo-chip` là chờ người bấm chip vừa mở ở bước 6 — mục ấy `du`, không mở lại. Không còn mục
-   `thieu` → báo người đúng một dòng: «đợt <tên> chạy · k dãy cần bấm chip», k = số mục `day:*` mang
-   `mo-chip`. Còn mục thiếu → làm tiếp mục đó, không báo xong.
+   còn mang hành động `mo-chip` là phiên vừa mở ở bước 6 chưa ghi danh xong — mục ấy `du`, không mở lại. Không còn mục
+   `thieu` → báo người đúng một dòng: «đợt <tên> chạy · k phiên đã mở», k = số phiên bước 6 đã mở; còn dãy app không mở
+   được thì thêm « · m dãy còn chờ mở». Còn mục thiếu → làm tiếp mục đó, không báo xong.

@@ -387,14 +387,18 @@ function nhaKhePhu(thuMuc, chu, khe, haTang) {
 }
 
 function xepLaiDon(thuMuc, chu, nowMs) {
+  const luc = new Date(nowMs).toISOString();
+  const xinLuc = chu.xin_luc ?? luc;
   ghiJsonNguyenTu(path.join(thuMuc, 'xin', `${chu.phien}-${chu.loai}.json`), {
     phien: chu.phien,
     slug: chu.slug ?? null,
     loai: chu.loai,
-    luc: chu.xin_luc ?? new Date(nowMs).toISOString(),
+    luc: xinLuc,
     worktree: chu.worktree,
     khong_phu: true,
   });
+  // Cùng khuôn dòng `xin-luot` của ghi.mjs: giờ xin GỐC, thêm `xep_lai`.
+  ghiSuKien(thuMuc, { luc, loai: 'xin-luot', phien: chu.phien, don: chu.loai, hang: chu.slug ?? null, xin_luc: xinLuc, xep_lai: true, can_phan: false });
 }
 
 async function choKhoaThat({ thuMuc, phien, loai, tn, ghiRa, signal = null }) {

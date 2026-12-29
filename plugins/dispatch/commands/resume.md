@@ -1,11 +1,11 @@
 ---
-description: Nối lại đợt Điều phối – Thợ sau khi app khởi động lại, phiên giám sát hết ngữ cảnh, Monitor hết hạn hay đổi tài khoản — nhận vai giám sát, chạy lại bộ phát lịch nếu chết, giăng lại Monitor và lịch 30′, và chỉ mở chip cho dãy không còn phiên sống. Dạng --nhe cho mỗi lần thức.
+description: Nối lại đợt Điều phối – Thợ sau khi app khởi động lại, phiên giám sát hết ngữ cảnh, Monitor hết hạn hay đổi tài khoản — nhận vai giám sát, chạy lại bộ phát lịch nếu chết, giăng lại Monitor và lịch 30′, và chỉ mở phiên cho dãy không còn phiên sống. Dạng --nhe cho mỗi lần thức.
 argument-hint: [--nhe]
 ---
 
 Chạy được từ bất kỳ phiên nào trong kho: phiên gọi lệnh này trở thành **phiên giám sát** của đợt. Phần tính
 được do CLI làm; phiên chỉ làm việc mà chỉ công cụ của app làm được, và làm ĐÚNG hành động CLI trả cho từng
-dãy — không tự suy dãy nào cần chip. Lệnh không tự đổi pha của đợt: đợt đang `tam-dung` chờ chữ «chạy tiếp»
+dãy — không tự suy dãy nào cần mở phiên. Lệnh không tự đổi pha của đợt: đợt đang `tam-dung` chờ chữ «chạy tiếp»
 của người, đợt `nhap` chờ thẻ khởi tạo; chỉ khi đợt đang bàn giao tài khoản thì CLI rời hai pha bàn giao về đúng
 pha trước đó. CLI: `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" <lệnh con>`.
 
@@ -30,7 +30,7 @@ Các bước, đúng thứ tự:
      dòng «CHƯA ĐẨY» là dãy có commit chỉ nằm ở máy cũ. Không tự sửa chỗ lệch nào: sửa là việc của dãy hoặc của người.
    - `khuyen_cho`: tài khoản hiện tại đã quá ngưỡng báo trước — nói các dòng `doi_soat` như trên, rồi báo chủ kho một
      dòng «tài khoản này đã dùng <pct>% cửa sổ <cua_so>, đặt lại lúc <dat_lai> — chờ đặt lại, hoặc đổi tài khoản khác rồi
-     gõ lại /dispatch:resume» và DỪNG: không làm bước 3, bước 4, bước 5; `ke_hoach` rỗng nên không có chip nào để mở.
+     gõ lại /dispatch:resume» và DỪNG: không làm bước 3, bước 4, bước 5; `ke_hoach` rỗng nên không có phiên nào để mở.
    - `ban_giao` với `trang_thai: da-tiep-tuc`: đợt đã rời bàn giao về pha trước; nói một dòng kèm mã bàn giao.
    Kết quả có `hook_thieu: true` (cả dạng `--nhe`): phiên này mở trước khi cài hay nâng gói nên hook của gói không nạp —
    đánh thức không thấy nhịp của nó. Nói nguyên `hook_thieu_cau` một dòng cho chủ kho rồi đi tiếp; việc đúng là mở phiên
@@ -47,19 +47,22 @@ Các bước, đúng thứ tự:
 <!-- LICH-30>>> -->
    Nhóm «Đợt <tên>» ở thanh bên chưa có (sau đổi tài khoản thanh bên tách) thì dựng lại và ghim phiên này.
 4. **Mỗi dãy theo `ke_hoach`** — một hành động, một việc:
-   - `mo-chip`: mở chip cho dãy với nguyên văn `ghi_danh` CLI dựng (thư mục đợt, «đọc LUAT.md», lệnh
-     `/feature-loop:feature-loop <slug>`). Dãy có `da_ban_giao: true` mà KHÔNG đổi tài khoản, và phiên cũ của dãy
-     còn trong nhóm «Đợt <tên>» ở thanh bên → nhắn phiên đó «tiếp tục» thay vì mở chip.
+   - `mo-chip`: tự mở phiên cho dãy ngay trong lượt này — gọi công cụ mở phiên của app, mỗi dãy một phiên trong worktree
+     riêng, lời giao là nguyên văn `ghi_danh` CLI dựng (thư mục đợt, «đọc LUAT.md», lệnh
+     `/feature-loop:feature-loop <slug>`). Nếu app không mở được phiên (không có công cụ ấy, hay lời gọi bị từ chối) thì
+     in nguyên văn `ghi_danh` của từng dãy chưa mở và số dãy còn chờ. Dãy có `da_ban_giao: true` mà KHÔNG đổi tài khoản, và phiên cũ của dãy
+     còn trong nhóm «Đợt <tên>» ở thanh bên → nhắn phiên đó «tiếp tục» thay vì mở phiên mới.
    - `nhan-giang-lai`: nhắn phiên của dãy «tiếp tục: giăng lại lệnh chờ» — lệnh nền chờ khoá chết theo app.
    - `khong`: không làm gì.
    - `worktree-mat`: báo người — dựng lại worktree hay cho dãy nghỉ (`hang nghi`; lệnh ngược `hang chay-lai <dãy>`) là quyết định của người.
-   - `cho-nguoi`: không mở chip; đưa vào «việc chờ anh» ở bước 5.
-   - `chua-biet`: không mở chip; nói người kiểm thanh bên xem dãy còn phiên không (đợt chưa có nhịp sống).
-   - `khong-hang`: không mở chip; nói một dòng «dãy <id>: <ly_do>» (nghỉ, hết hàng, chờ phụ thuộc hay Cổng Đáng).
+   - `cho-nguoi`: không mở phiên; đưa vào «việc chờ anh» ở bước 5.
+   - `chua-biet`: không mở phiên; nói người kiểm thanh bên xem dãy còn phiên không (đợt chưa có nhịp sống).
+   - `khong-hang`: không mở phiên; nói một dòng «dãy <id>: <ly_do>» (nghỉ, hết hàng, chờ phụ thuộc hay Cổng Đáng).
 5. **Chẩn đoán lại.** `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" chan-doan --json --chi-tiet --phien <mã phiên này>`
    (mã app `local_…` như bước 1; mã CLI cũng nhận).
-   Báo người đúng một khối: «đợt <tên> chạy lại · k dãy cần bấm chip · việc chờ anh: …» — k = số mục `day:*`
-   mang hành động `mo-chip` (chip vừa mở ở bước 4: mục `du`, không mở lại); việc chờ là mục `viec-cho`, cũ nhất
+   Báo người đúng một khối: «đợt <tên> chạy lại · k phiên đã mở · việc chờ anh: …» — k = số phiên
+   bước 4 đã mở (dãy còn mang hành động `mo-chip` là phiên ấy chưa ghi danh xong: mục `du`, không mở lại; dãy app không
+   mở được thì thêm « · m dãy còn chờ mở»); việc chờ là mục `viec-cho`, cũ nhất
    trước. Mục `may-phu` mang `vang` (máy chấm phụ chưa dùng được) → thêm đúng câu `viec` của nó thành một dòng trong khối
    báo người; đó là thông tin, không phải việc phiên làm tiếp hay lý do dừng, và phiên không tự sửa khoá `may_phu`.
    Còn mục `thieu` mà phiên làm được → làm tiếp mục đó, không báo xong.
@@ -73,10 +76,11 @@ Các bước, đúng thứ tự:
    <câu hỏi>
    CAU_HET
    ```
+   Câu xoay quanh một hồ sơ chưa ký thì thêm `--ho-so <slug>`: hồ sơ ký xong thì câu tự rời bảng, khỏi `hoi-xong`.
    Chủ kho đã trả lời → `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" hoi-xong <mã>`. Câu mang kiểu
    `hoi-chu-kho` và `can_phan:false`, nên Monitor của phiên này không thức vì nó — không ghi câu của chính mình
    bằng `yeu-cau` hay bất kỳ sự kiện nào mang `can_phan:true`. Quên `hoi-xong` thì khung báo dư kèm tuổi câu.
 
 **Dạng `--nhe`** (mỗi lần phiên giám sát thức): bước 0 (đọc mức dùng: `get_usage` rồi `han-muc`), bước 1 với `--nhe`, bước 2, phần Monitor của bước 3, và
-bước 5 — không dựng lại lịch, nhóm hay chip. Ở dạng này phiên KHÔNG nói lại câu máy phụ của mục `may-phu`: chủ kho
+bước 5 — không dựng lại lịch, nhóm, không mở phiên. Ở dạng này phiên KHÔNG nói lại câu máy phụ của mục `may-phu`: chủ kho
 đã nghe nó lúc mở đợt và lúc nối lại đầy đủ, nhắc mỗi lần thức chỉ thành tiếng ồn. Nhờ vậy Monitor hết hạn được giăng lại ngay ở lần thức kế.
