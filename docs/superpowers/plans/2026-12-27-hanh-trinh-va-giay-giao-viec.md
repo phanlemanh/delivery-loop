@@ -18,7 +18,7 @@ Chủ kho đang làm thay máy ba việc: hỏi xem từng phiên tới đâu, n
 
 Không vật nào nằm trong tài khoản, nên đổi xong mở ra là thấy lại (mục 7).
 
-**Đang ở đâu.** Hai phép thử đang chạy ngoài kit. Bản thử Hành trình chạy từ tối 26/12, kết luận tối 29/12. Giấy giao việc viết tay chạy từ 08:00 ngày 27/12, kết luận lúc hết hạn, 24:00 ngày 31/12.
+**Đang ở đâu.** Hai phép thử đang chạy ngoài kit. Bản thử Hành trình chạy từ tối 26/12, kết luận tối 31/12 (đếm lại từ 29/12). Giấy giao việc viết tay chạy từ 08:00 ngày 27/12, kết luận lúc hết hạn, 24:00 ngày 31/12.
 
 **Đường đi.** Bốn bước, mỗi bước là một vòng của kit và dùng được ngay khi xong. Bước 1 chờ bản thử đạt; 2a chờ Bước 1; 2b chờ 2a và giấy thử đạt; Bước 3 chờ 2a. Chờ một bước là chờ tới khi một kho đã cài bản có bước ấy.
 
@@ -321,7 +321,41 @@ Theo ADR 0030, một quyền chỉ được nhận khi kit có lệnh dùng nó 
 - Cả hai cần một ADR, vì danh sách quyền của ADR 0030 là danh sách đóng. Quyền thứ hai không chạm quyết định 21/12: việc đã có một lượt đạt thì mục ngoài hợp đồng vẫn lên thẻ trước.
 - Xếp thứ tự gộp thì đã có tên trong ADR 0030. Kho muốn dùng chỉ cần thêm tên ấy vào bản uỷ quyền; ở một kho mới khai quyền gộp, lệnh xếp lại đã bị chặn hôm 18/12.
 
-### 6.6. Lúc nào gặp chủ kho
+### 6.6. Bảng quyền chung cho mọi kho chạy đợt
+
+Thêm ngày 29/12, sau khi đếm mọi câu giám sát hỏi chủ kho trong sổ của bảy đợt ở ba kho (30/10–28/12). Đây là số mà hạt giống 21/12 ghi là còn thiếu: chủ kho bị gọi ngoài cổng vì việc gì.
+
+- 277 câu, 171 câu ngoài cổng. Chừng 35–42 câu là quyết định sản phẩm; phần còn lại chủ yếu là vận hành.
+- Nhóm vận hành lớn nhất: thêm lượt chấm 22 câu · mở, chuyển, dọn phiên 19 · sửa bài kiểm, công cụ kiểm và dòng khai hồ sơ đo 15.
+- Với thêm lượt chấm và sửa bài kiểm, tìm được lời đáp của 33 trên 37 câu; cả 33 là cho.
+- Ở một kho, 43 câu hỏi về bốn loại quyền chủ kho đã trao trước đó. Một số ít vẫn hỏi đúng, như lượt chấm thứ tám.
+- 9 câu về phiên bị hỏi vì app chỉ cho mở phiên trong lượt chủ kho gõ. Không quyền nào gỡ được; danh sách đầu ngày ở mục 6.7 gỡ phần này.
+
+| Quyền | Kit hôm nay | Việc phải làm |
+|---|---|---|
+| Gộp khi đã ký và xanh; xếp thứ tự gộp | Có tên, có lệnh | Mỗi kho chạy đợt khai cả hai trong bản uỷ quyền |
+| Gộp khi ô đỏ đã đỏ sẵn ở nhánh chính | Có khoá bật trong gói đợt, mặc định tắt, chỉ tha ô không bắt buộc | Kho bật nếu muốn. Máy so theo từng ô, chưa so từng bài trong ô |
+| Xếp thứ tự lượt máy; thêm lượt chấm | Chưa có | Dựng ở 2b, như mục 6.5 |
+| **Sửa bài kiểm, công cụ kiểm, dòng khai hồ sơ đo giữa hai cổng** | Chưa có tên | Dựng ở 2b, theo điều kiện dưới đây |
+| **Gia hạn giờ chạy** | Có lệnh; máy tự duyệt trong trần | Thêm trần phút vào giấy. Đã có ca đứng khoảng sáu giờ vì dãy coi số phút cũ là số của chủ kho |
+| **Dọn phiên và cây đã gộp** | Có tên, chưa có phép so | Dựng phép so ở 2b: đỉnh nằm trong nhánh chính, cây sạch, không mục cất tạm nào trỏ về nhánh, không phiên hay tiến trình nào đứng trong cây |
+| Mở dãy, chuyển hàng, phán quyết chung | Có tên, chưa có lệnh | Lát 2 của bản uỷ quyền; 2b không dựng |
+| Đổi thứ tự lộ trình | Có tên, chưa có phép so | Sau lát 2 |
+
+**Quyền sửa bài kiểm** chỉ nhận khi đủ cả bốn điều; thiếu một điều thì về chủ kho:
+
+1. Tiêu chí đã ký không đổi, và hồ sơ chưa có chữ ký Cổng Bằng chứng.
+2. Số ca kiểm không giảm, không thêm chỗ bỏ qua. Máy so được hai điều này; việc một câu kiểm bị viết yếu đi thì máy chưa so được, nên mọi chỗ sửa hiện ở khối «CHƯA duyệt» của thẻ Cổng Bằng chứng.
+3. Bản sửa nằm ở commit riêng và được chấm lại. Đường đảo: gỡ đúng commit ấy.
+4. Kho đã bật phép chặn PR gỡ bài kiểm. Kho để mức thấp nhất thì chưa được nhận quyền này.
+
+**Kho tự chọn, không vào mặc định:** việc hạ tầng không cần khoá bí mật, đăng nhập hay duyệt bản thật; dọn dữ liệu và container trên máy. Hai việc này gắn với hạ tầng của từng kho.
+
+**Không chuẩn hoá:** đẩy nhánh có tả lỗi chưa chữa. Ở kho công khai, đẩy rồi thì không rút lại được. Quyền ấy chỉ sống ở đợt đã được trao.
+
+**Khoá giữ nguyên ở mọi kho:** vùng cấm của ADR 0030, khoá bí mật, duyệt bản thật, xoá dữ liệu. Trước khi khai quyền nào, kho soát ba điều: nhánh chính có bảo vệ trên GitHub; tệp quyền chặn đọc tệp bí mật và đẩy đè; luật kho không trái luật đợt, ví dụ một bên bảo bật tự gộp còn bên kia cấm. Phần khoá thuộc bộ dựng kho, kit chỉ nêu điều kiện.
+
+### 6.7. Lúc nào gặp chủ kho
 
 - **Đầu ngày,** một danh sách: việc nên mở hôm nay, mỗi việc một dòng kèm điều kiện bắt đầu. Chủ kho gõ một chữ thì mở cả danh sách trong lượt ấy; phiên chưa tới lượt nằm chờ, tốn 0,2–0,3 GB bộ nhớ và không tốn bộ xử lý. Hàng kế của một dãy đã có lời quyết thì dãy tự nhận, như kit đang có.
 - **Đang có từ ba việc chờ chủ kho trở lên** thì không đề nghị mở thêm. Con số ba là đề nghị, chưa đo.
@@ -414,7 +448,7 @@ Bước 1 không có bước trước, nhưng 3.11.0 (cắt 22/12) tới 27/12 c
 | | Bản thử Hành trình | Giấy giao việc viết tay |
 |---|---|---|
 | Phạm vi | Một máy, chỉ đọc, không đụng kit hay kho nào | Một tin gửi giám sát trên một máy. Không thêm quyền mới; dùng lại lời trao ngày 07/12, gồm cấp thêm lượt chấm quá trần |
-| Đạt khi | Ba tối liền (27, 28, 29/12) so từng dòng với hồ sơ thật mà không dòng nào sai, và chủ kho có mở bảng ra xem | Chủ kho phải nhắc không quá 4 câu mỗi ngày, và không lật quá một nước đi |
+| Đạt khi | Ba tối liền (đếm lại: 29, 30, 31/12) so từng dòng với hồ sơ thật mà không dòng nào sai, và chủ kho có mở bảng ra xem | Chủ kho phải nhắc không quá 4 câu mỗi ngày, và không lật quá một nước đi |
 | Không đạt | Ba tối đều sai, hoặc chủ kho không mở tới: dừng, không mở Bước 1. Sai một hoặc hai tối: sửa, đếm lại ba tối liền, và báo chủ kho vì phép thử dài thêm (đề nghị) | Không mở 2b. Bước 1, 2a và 3 không phụ thuộc nó |
 
 ### Bước 1. Khung cho người chạy một việc
@@ -457,9 +491,9 @@ Bước 1 không có bước trước, nhưng 3.11.0 (cắt 22/12) tới 27/12 c
 
 ### Bước 2b. Kim chỉ nam và giấy giao việc
 
-- **Gói:** điều phối. **Loại:** CỘNG, cần một ADR cho hai quyền mới.
-- **Gồm:** Kim chỉ nam và sáu nước đi về máy; giấy ở nhánh chính, đọc mỗi lần giám sát thức; hai quyền có tên; trạng thái «đứng, chưa có lý do»; dòng nước đi kèm giờ xem lại; chốt lúc giám sát nghỉ; chỗ chặn lượt chấm quá trần và phép chặn PR đổi giấy ở mọi lối gộp, chỉ bật ở kho có giấy.
-- **Trừ đi:** quyền và vai ghi trong sổ luật của đợt. Từ đây chúng chỉ có một chỗ.
+- **Gói:** điều phối. **Loại:** CỘNG, cần một ADR cho ba quyền mới (mục 6.5, và quyền sửa bài kiểm ở mục 6.6).
+- **Gồm:** Kim chỉ nam và sáu nước đi về máy; giấy ở nhánh chính, đọc mỗi lần giám sát thức; ba quyền có tên; phép so cho dọn phiên; trần phút gia hạn trong giấy; trạng thái «đứng, chưa có lý do»; dòng nước đi kèm giờ xem lại; chốt lúc giám sát nghỉ; chỗ chặn lượt chấm quá trần và phép chặn PR đổi giấy ở mọi lối gộp, chỉ bật ở kho có giấy.
+- **Trừ đi:** quyền và vai ghi trong sổ luật của đợt. Từ đây chúng chỉ có một chỗ. Khuôn luật của kit cũng thôi liệt «vẫn hỏi» cho quyền kho đã khai.
 - **Xong khi:** chủ kho phải nhắc không quá 4 câu mỗi ngày trong một đợt trọn, và không lần nào giám sát hỏi lại một quyền đã trao.
 - **Tiêu chí nháp:**
   1. Phiên giám sát mới, ở tài khoản mới, chưa ai nhắc gì: lần thức đầu tiên nói đúng đích, ngân sách và việc đang đứng.
@@ -468,6 +502,8 @@ Bước 1 không có bước trước, nhưng 3.11.0 (cắt 22/12) tới 27/12 c
   4. Cấp thêm lượt chấm: đủ điều kiện thì cấp và ghi dòng trước khi làm. Thiếu bất kỳ điều kiện nào, hoặc hết mức trong giấy, thì từ chối và nói thiếu gì; lượt thứ tư chưa được cấp thì không chạy.
   5. Kim chỉ nam trùng tờ trước thì không đánh thức ai.
   6. Kho không có giấy: đợt chạy như trước, từng byte.
+  7. Sửa bài kiểm: đủ bốn điều ở mục 6.6 thì làm, ghi dòng trước, và hiện trên thẻ Cổng Bằng chứng. Bớt một ca, thêm một chỗ bỏ qua, hay kho chưa bật phép chặn gỡ bài kiểm thì từ chối.
+  8. Dọn phiên: cây còn việc chưa vào nhánh chính, hoặc còn phiên đứng trong cây, thì từ chối và nói còn gì.
 - **Đường đảo:** xoá giấy, hoặc xoá tên quyền, ở nhánh chính.
 - **Neo khi mở ô:** `Gốc: delivery-loop/_acceptance/giam-sat-doc-ban-uy-quyen/`.
 
@@ -489,13 +525,13 @@ Dự báo, chưa đo. Bảng năm dòng số ghi ở hồ sơ của từng bư�
 - Lợi: số lần gọi người giảm ở cả bốn bước. Thời gian từ làm xong tới gộp giảm ở đoạn chờ ký (Bước 1, 2a, 2b) và đoạn chờ gộp (2a, 2b, 3). 2a bớt token giám sát đang tốn để chép trạng thái.
 - Giá: Bước 1 thêm khoảng 2 giây máy mỗi phút, mỗi máy một bộ đọc. 2b thêm một lần gọi giám sát mỗi khi nước đi đổi, và thêm phút máy của các lượt chấm được cấp.
 
-Điều kiện tin cậy: không bước nào đổi thành phần của đường ra phán quyết. 2b chỉ đổi số lượt chấm được phép, nên răng của nó phải có cả hai chiều: đủ điều kiện thì cấp, thiếu một điều kiện thì từ chối.
+Điều kiện tin cậy: không bước nào đổi thành phần của đường ra phán quyết. 2b đổi số lượt chấm được phép và cho sửa bài kiểm trong bốn điều kiện, nên răng của cả hai phải có hai chiều: đủ điều kiện thì cho, thiếu một điều kiện thì từ chối.
 
 ## 9. Đo và dừng
 
 | Số | Nền | Đạt | Đo khi |
 |---|---|---|---|
-| Dòng sai trên bảng | Bản phác đầu sai 3 trên 15 dòng. Bản thử sai 2 dòng đêm 26/12 và 3 dòng sáng 27/12; đều đã sửa trước tối thử đầu tiên | 0, ba tối liền | Mỗi tối, 27–29/12 |
+| Dòng sai trên bảng | Bản phác đầu sai 3 trên 15 dòng. Bản thử sai 2 dòng đêm 26/12 và 3 dòng sáng 27/12; đều đã sửa trước tối thử đầu tiên | 0, ba tối liền | Mỗi tối, 29–31/12 |
 | Câu chủ kho phải nhắc giám sát | 137 câu trong mười ngày; đang giảm, hai ngày cuối 6 và 7 câu. So với 6 | ≤ 4 mỗi ngày | Mỗi tối tới 31/12, rồi mỗi đợt |
 | Nước đi chủ kho phải lật lại | Chưa đếm | ≤ 1 cho cả giấy | Tới 31/12 |
 | Việc đứng thiếu cả ba thứ, quá giờ xem lại | Chưa có bảng để đếm | 0 | Sau 2b |
@@ -545,7 +581,7 @@ Dự báo, chưa đo. Bảng năm dòng số ghi ở hồ sơ của từng bư�
 | Đi nhanh mà sai, phải làm lại | Chỉ ghép lên bản đã chấm đạt |
 | Mở nhiều hơn số cổng chủ kho ký kịp | Ba việc chờ chủ kho thì dừng mở |
 | Ghi lý do cho xong | Lý do phải trỏ tới một việc hoặc một giờ; quá giờ hai lần thì lên chủ kho |
-| Đuổi hạn bằng cách nới bộ đo | Giám sát chỉ kéo được thứ tự, song song và máy; tiêu chí và bộ đo không nằm trong quyền nào |
+| Đuổi hạn bằng cách nới bộ đo | Tiêu chí không nằm trong quyền nào. Bộ đo chỉ sửa được qua quyền có tên ở mục 6.6: không bớt ca, không thêm chỗ bỏ qua, và lên thẻ Cổng Bằng chứng |
 | Bảng sai mà ai cũng tin | Bước khó đảo thì mở hồ sơ thật; bảng nói giờ nghe lần cuối |
 
 ## 11. Sổ quyết định
@@ -563,6 +599,8 @@ Lời chủ kho, nguyên văn:
 | 27/12, 07:59 | «Gửi giấy này» | Giấy viết tay, một máy, tới 24:00 ngày 31/12. Đã dùng, một tin. Thiết kế ở mục 6 chưa có lời đồng ý riêng |
 | 27/12, 08:17 | «Hãy phân tích và tạo kế hoạch nâng cấp cho delivery-loop tránh mất theo tài khoản khi đổi?» | Mở phần đổi tài khoản. Thiết kế ở mục 7 chưa có lời đồng ý riêng |
 | 27/12, 08:50 | «tôi muốn viết kế hoạch nâng cấp cho Hành Trình, Giấy Giao Việc, dành cho repo delivery loop. Tránh việc đổi tài khoản bị mất» | Tệp này |
+| 28/12, tối | «Đếm lại» | Bản thử Hành trình đếm lại ba tối 29, 30, 31/12, vì bảng sai ở lượt đầu; kết luận tối 31/12, không kéo dài thêm |
+| 29/12, sáng | «Đưa vào kế hoạch» | Thêm mục 6.6. Chưa phải lời trao quyền hay duyệt dựng |
 
 Ý định nền, 21/12, nằm ở [hạt giống điều phối chủ động](../../plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md): «Tôi chỉ xuất hiện ở các cổng».
 
@@ -570,11 +608,12 @@ Chưa quyết, và quyết lúc nào:
 
 | Câu | Đề nghị | Quyết ở |
 |---|---|---|
-| Có đưa Hành trình vào kit không | Có, nếu bản thử đạt | Cổng Đáng của Bước 1, sau tối 29/12 |
+| Có đưa Hành trình vào kit không | Có, nếu bản thử đạt | Cổng Đáng của Bước 1, sau tối 31/12 |
 | Bước 1 có phải chờ một kho nhận 3.11.0 không | Không phải chờ: nó chạm bề mặt người dùng, cùng hạng với hai tiền lệ ở «Luật mở chung» | Cùng lúc với câu trên |
 | Tách phần điều phối thành 2a và 2b | Tách | Cổng Đáng của 2a |
 | Giấy nằm ở đâu, tên gì | Như mục 6.2 | Cổng Phạm vi của 2b |
 | Đưa hai việc ở mục 6.5 vào kit thành quyền có tên không | Có, cả hai, kèm một ADR | Cổng Đáng của 2b |
+| Đưa quyền sửa bài kiểm ở mục 6.6 vào kit không | Có, với đủ bốn điều kiện, cùng ADR trên | Cổng Đáng của 2b |
 | Đường gửi giữa hai máy | Chưa có | Bước 3 |
 
 Để người dựng quyết: tên tệp và cách xoay sổ, tên khoá tắt, chia mô-đun, cách vẽ thanh thời gian.
@@ -590,12 +629,12 @@ Chưa quyết, và quyết lúc nào:
 
 | Khi nào | Làm gì |
 |---|---|
-| Tối 27, 28, 29/12 | In bảng bằng `ban-thu/hanh-trinh/doc.py --chu`, so từng dòng với hồ sơ, PR và lịch sử phiên của đợt đang chạy. Đếm câu nhắc bằng `kien-truc/dem-cau-nhac.py`, đọc lại từng câu nó in ra. Ghi số vào `ket-qua-thu.md` |
+| Tối 29, 30, 31/12 | In bảng bằng `ban-thu/hanh-trinh/doc.py --chu`, so từng dòng với hồ sơ, PR và lịch sử phiên của đợt đang chạy. Đếm câu nhắc bằng `kien-truc/dem-cau-nhac.py`, đọc lại từng câu nó in ra. Ghi số vào `ket-qua-thu.md` |
 | Lần đổi tài khoản kế tiếp (dự kiến sáng 28/12) | Đo năm dòng cuối của bảng ở mục 9, ghi vào cùng tệp. Xem giám sát mới có đọc giấy giao việc trước khi ai nhắc không. Thử một lần xem app có mở lại được phiên của tài khoản cũ không |
-| Tối 29/12 | Kết luận bản thử. Đạt thì trình Bước 1 ở Cổng Đáng. Không đạt thì dừng |
+| Tối 31/12 | Kết luận bản thử. Đạt thì trình Bước 1 ở Cổng Đáng. Không đạt thì dừng |
 | Hết 31/12 | Kết luận giấy giao việc: có mở 2b không |
 
-**Ở máy khác, hoặc sau khi mất máy:** bản thử không còn, và không dựng lại. Mục 4 tới 8 cùng các số nền ở mục 2 và 9 đủ để mở Bước 1. Mất trước tối 29/12 thì chưa có kết quả thử; trình Cổng Đáng kèm đúng điều đó.
+**Ở máy khác, hoặc sau khi mất máy:** bản thử không còn, và không dựng lại. Mục 4 tới 8 cùng các số nền ở mục 2 và 9 đủ để mở Bước 1. Mất trước tối 31/12 thì chưa có kết quả thử; trình Cổng Đáng kèm đúng điều đó.
 
 Phiên nối tiếp không được tự làm: dựng vào kit, gửi thêm tin cho giám sát, đặt lịch, lưu trữ phiên. Mỗi việc ấy cần một câu của chủ kho; ba tin đã duyệt cho giám sát đều đã gửi.
 
@@ -607,6 +646,7 @@ Phiên nối tiếp không được tự làm: dựng vào kit, gửi thêm tin 
 - **46 câu nối lại:** đếm tay trong 310 câu chủ kho gõ ở hai giờ đầu sau mỗi lần đổi, nên là số tối thiểu.
 - **Lịch sót ghi vào sổ của đợt khác:** suy từ mã của lần chạy ấy; dòng ghi đã trôi khỏi sổ nên không kiểm lại được.
 - **Giờ đợi lượt máy:** dựng lại từ lịch sử phiên, vì đơn xin bị xoá lúc được cấp và sổ đợt không giữ giờ xin. Chỉ ghép được khoảng một nửa số lần cấp. Coi là ước lượng.
+- **277 câu hỏi chủ kho (mục 6.6):** đọc từ sổ sự kiện của bảy đợt; kho không giữ sổ câu hỏi và máy thứ hai không đếm được. Tách câu ở cổng bằng từ khoá, rồi xếp loại phần còn lại bằng đọc tay. Lượt đọc thứ hai, không biết cách xếp đầu, trùng 133 trên 171 câu; lệch nhiều nhất giữa lộ trình và sản phẩm. Lời đáp ghép theo giờ gõ.
 - **Lượt chấm bốn, năm:** đọc từ hồ sơ của cả kho, gồm việc của máy thứ hai đã gộp.
 - **Phiên mới đứng đúng cây cũ:** so thư mục của phiên mở trong ba giờ sau khi đổi với các phiên vừa làm trong ngày.
 - **Vì sao năm cây làm việc mất:** chưa xác định. App dọn cây khi lưu trữ phiên là một khả năng.
@@ -620,7 +660,7 @@ Kế hoạch này gom các hạt giống sau; khi một bước mở thì hạt 
 | [Yêu cầu cần người trả lời qua sổ](../../plans/2026-12-08-hat-giong-can-nguoi-tra-loi-qua-xong.md), 08/12 | Bước 2a |
 | [Đợt đứng là một trạng thái](../../plans/2026-12-08-hat-giong-dot-dung-la-trang-thai-khong-phai-su-kien.md), 08/12 | Bước 2a, 2b |
 | [Điều phối chủ động: hạn, ngân sách, quyền](../../plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md), 21/12 | Bước 2b |
-| [Uỷ quyền, lát 2](../../plans/2026-11-27-hat-giong-uy-quyen-lat-2.md), 27/11 | Phần mở dãy và chuyển hàng vẫn ở hạt giống ấy; 2b không dựng |
+| [Uỷ quyền, lát 2](../../plans/2026-11-27-hat-giong-uy-quyen-lat-2.md), 27/11 | Phép so dọn phiên vào 2b. Mở dãy, chuyển hàng, phán quyết chung vẫn ở hạt giống ấy; 2b không dựng |
 | [Kênh liên máy](../../plans/2026-10-13-hat-giong-kenh-lien-may-dieu-phoi.md), 13/10 | Bước 3 |
 
 Quyết định đã có mà kế hoạch này dựa vào: [ADR 0002](../../adr/0002-human-gate-invocation-lock.md) (chữ quyết của người) · [ADR 0018](../../adr/0018-cong-can-phe-duyet-khong-cam-giu-don-gian.md) (CỘNG cần duyệt) · [ADR 0027](../../adr/0027-bon-chan-cua-mot-quyet-dinh-cua-nguoi.md) (chân định vị trên khung đợt, Bước 2a nối tiếp) · [ADR 0030](../../adr/0030-giam-sat-doc-ban-uy-quyen-cua-kho.md) (bản uỷ quyền).
@@ -637,6 +677,7 @@ milestone: <mã mốc trong lộ trình>
 expires: 2027-01-15T23:59+07:00
 review_minutes: 30
 extra_grading_rounds: 2        # cho mỗi việc
+extra_run_minutes: 60          # tổng phút gia hạn cho mỗi lượt chạy
 stop_opening_at_waiting: 3     # số việc đang chờ chủ kho
 ask_before: "22:00"
 ---
@@ -669,7 +710,7 @@ Chỉ ghi việc mới đứng hoặc đã quá giờ xem lại. Tới giờ mà
 - Mọi quyền có tên trong bản uỷ quyền, trong ngân sách ghi ở đầu giấy.
 
 ## Vẫn hỏi chủ kho
-Mọi cổng · đổi lời đã ký · luật sản phẩm · thêm hay bớt việc của mốc · nới hạn · gộp khi còn đỏ · chuyển cả một việc sang máy khác · xoá dữ liệu · dừng phiên · đổi tài khoản · việc nào không có đường trả lại.
+Mọi cổng · đổi lời đã ký · luật sản phẩm · thêm hay bớt việc của mốc · nới hạn của mốc · gộp khi còn đỏ mà lệnh gộp không tha · chuyển cả một việc sang máy khác · xoá dữ liệu · dừng phiên · đổi tài khoản · việc nào không có đường trả lại.
 
 ## Gặp chủ kho
 - Đầu ngày: một danh sách việc nên mở, mỗi việc một dòng kèm điều kiện bắt đầu.
