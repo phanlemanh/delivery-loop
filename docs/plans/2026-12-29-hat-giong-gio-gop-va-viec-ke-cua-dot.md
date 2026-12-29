@@ -37,8 +37,8 @@ kiện, không lý do.
 | đã ký | 0,3 giờ · 30 giờ | 89 % (53) | 5 giờ · 32 giờ | 86 % (259) |
 
 Một con số đơn thì không dùng được: mốc nửa chỉ đúng 42–65 %. Mốc muộn đúng 83–95 %, **nhưng chỉ tại lúc việc vừa vào chặng.**
-Đo lại chiều cùng ngày theo đúng cách người ta nhìn bảng, cứ sáu giờ một lần: mốc muộn theo chặng chỉ đúng 54 % ở kho đang chạy
-đợt, vì ở một phần ba số lần nhìn thì mốc ấy đã qua rồi. Cách đoán thay thế và số của nó nằm ở ô, giả định 1 và 2. Kho chưa đủ việc thì
+Đo lại chiều cùng ngày theo đúng cách người ta nhìn bảng, cứ sáu giờ một lần: mốc muộn tính từ lúc vào chặng chỉ đúng 57 % ở kho
+đang chạy đợt. Cách đoán thay thế và số của nó nằm ở ô, giả định 1 tới 3. Kho chưa đủ việc thì
 không đoán: crm không có việc nào gộp từ 01/11 (bản chép trên máy này).
 
 **Một đợt 465 giờ dùng máy vào đâu** (07/12 → 29/12, đã bỏ 66 giờ dừng đợt):
@@ -47,13 +47,15 @@ không đoán: crm không có việc nào gộp từ 01/11 (bản chép trên m�
 |---|---|---|
 | Máy chạy lượt nặng, không ai xếp hàng | 202 | 44 % |
 | Máy chạy lượt nặng, có việc khác xếp hàng | 101 | 22 % |
-| Không phiên nào làm, sổ có câu đang chờ chủ kho | 51 | 11 % |
+| Không phiên nào làm, sổ không có câu nào đang chờ chủ kho | 57 | 12 % |
 | Không ai cần máy, phiên đang viết | 48 | 10 % |
-| Không phiên nào làm, sổ không ghi lý do | 41 | 9 % |
+| Không phiên nào làm, sổ có câu đang chờ chủ kho | 35 | 7 % |
 | Máy ngủ (nhật ký điện chỉ còn từ 22/12) | 12 | 3 % |
 | Có đơn chờ mà máy trống | 10 | 2 % |
 
-- Trong 41 giờ «không ghi lý do», đọc bốn quãng dài nhất (20 giờ): ba quãng, 15 giờ, là chờ chủ kho ký hoặc duyệt; một quãng
+- Hai dòng «không phiên nào làm» đã sửa chiều 29/12. Bản đầu ghi 51 và 41 giờ: một câu chủ kho trả lời sáng 20/12 không được đóng
+  trong sổ, nên 16 giờ về sau bị đếm nhầm là chờ chủ kho.
+- Trong 57 giờ sổ không có câu nào chờ, đọc bốn quãng dài nhất (20 giờ): ba quãng, 15 giờ, là chờ chủ kho ký hoặc duyệt; một quãng
   là mất mạng. Ca dài nhất, bảy giờ một đêm: hai việc đứng vì một chữ ký ở máy kia, trong lúc giám sát 15 lần báo «không có
   việc gì cần anh».
 - 10 giờ «có đơn mà máy trống»: 7 giờ là luật xếp hàng gộp, chỉ việc đứng đầu hàng mới được ghim lại; nửa giờ là máy tự báo
@@ -71,8 +73,9 @@ hôm nay không đủ chỗ: một lượt cần chừng 15 GB.
 
 ## 4. Hướng nghĩ (đã chuyển vào ô)
 
-Ô giữ hướng dưới đây và đổi hai chỗ: việc đang chạy thì đoán theo những lần nhìn trước chứ không theo chặng, việc đang đứng thì
-không in giờ; và phải thêm một lệnh để giám sát khai điều đang chờ, vì sổ của đợt không có (0 trong 14 lý do chờ của 15 giờ).
+Ô giữ hướng dưới đây và đổi hai chỗ. Việc đang chạy thì đoán theo những lần nhìn trước, không tính từ lúc vào chặng; việc đang
+đứng thì không in giờ. Điều đang chờ thì phải có chỗ khai cho từng việc đang dở: sổ của đợt chưa nói được (0 trong 14 lý do chờ của
+15 giờ), dù ba chỗ ghi gần giống đã có.
 
 Một hàng T2 riêng, đứng trên `viec-cho-bao-dung` (cần danh sách việc chờ đúng và giờ xin lượt). Chỉ NHÌN; nước đi vẫn ở GS-C3.
 

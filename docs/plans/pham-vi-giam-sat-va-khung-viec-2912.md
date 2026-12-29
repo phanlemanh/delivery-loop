@@ -22,8 +22,10 @@ Chiều 29/12, lúc soạn ô Cổng Đáng cho DP12 và KV1, hai hàng ấy đ�
 - **KV1:** thêm mã `DT6` (lượt máy đang chạy tới đâu); dời «chặng này thường mất bao lâu» sang mục chờ điều kiện (mã `SA7`);
   và không nói bước kế là của ai, vì hồ sơ nói sai điều ấy 22 trong 64 lần.
 
-- **DP15:** thử trước khi viết hàng, và hai điều ở hạt giống phải đổi. Đoán giờ gộp chỉ theo chặng thì sai với người đang
-  nhìn bảng: mốc muộn chỉ đúng 54 %. Và sổ của đợt không biết việc nào đang chờ gì, nên hàng phải thêm một chỗ khai.
+- **DP15:** thử trước khi viết hàng, rồi một người soi độc lập đọc lại. Ba điều ở hạt giống phải đổi. Giờ gộp tính từ lúc
+  vào chặng thì sai với người đang nhìn bảng, nên đổi cách đoán; cách mới vẫn thô, đủ để xếp việc theo ngày chứ chưa đủ để hẹn
+  giờ. Gần nửa số việc lúc nhìn là đang đứng, nên không có giờ mà phải nói điều đang chờ. Và sổ của đợt chưa nói được một việc
+  đang dở chờ gì, nên hàng nối ba chỗ ghi đã có vào từng việc (mã `GG3`).
 
 Căn cứ nằm ở ba ô `_acceptance/viec-cho-bao-dung/`, `_acceptance/gio-gop-ca-dot/` và `_acceptance/dong-trang-thai-mot-viec/`.
 
@@ -65,12 +67,12 @@ nguon: chủ kho gọi tên «Cắt bốn hàng» 29/12, «Theo khuyến nghị�
 - `DT4` — kho chưa dựng kit, kho đã tắt dòng này và phiên nằm trong một đợt phải giữ đúng như hôm nay
 - `DT5` — không chỗ nào cho thấy trọn đường đi của một việc: chặng nào đã qua mất bao lâu, chặng đang chạy được bao lâu, còn những chặng nào
 - `DT6` — lượt máy dài (ghim lại bằng chứng, đường nền) chạy tới hàng giờ mà không chỗ nào cho thấy đã xong mấy lệnh, có gì đỏ không, còn chạy hay đã chết
-- `GG1` — không chỗ nào nói một việc bao giờ gộp; hỏi giám sát thì nhiều nhất một trong bảy việc được trả lời kèm giờ, và giờ ấy là ước tay
+- `GG1` — không chỗ nào nói một việc bao giờ gộp; hỏi giám sát thì nhiều nhất một trong bảy việc được trả lời kèm giờ, và giờ ấy là ước tay, không kèm mốc muộn
 - `GG2` — việc đang mở trên PR mà không nằm trong sổ của máy này thì không hiện ở bảng nào của đợt
-- `GG3` — điều một việc đang chờ chỉ nằm trong lời ghi của giám sát, máy không đọc được, nên không ai thấy lúc điều ấy đã xong mà việc chưa chạy
+- `GG3` — sổ giữ được một hàng chưa bắt đầu tới khi việc khác gộp, nhưng một việc đang dở chờ gì thì chỉ nằm trong lời ghi của giám sát, nên không ai thấy lúc điều ấy đã xong mà việc chưa chạy
 - `GG4` — không chỗ nào nói việc chạy kế là việc nào, chạy được khi nào, ai gỡ
 - `GG5` — máy không chạy lượt nặng nào thì bảng chỉ ghi «trống», không nói vì sao
-- `GG6` — không chỗ nào nói máy còn chỗ cho thêm một lượt nặng hay không, và thứ gì đang chiếm chỗ, dù máy đã đo cả hai
+- `GG6` — khi chưa có đơn xin thì không chỗ nào nói máy còn chỗ cho thêm một lượt nặng hay không, và không chỗ nào nói thứ gì đang chiếm chỗ, dù máy đã đo cả hai
 - `GG7` — mỗi lần chủ kho hỏi «tiến độ», giám sát viết tay lại cả bảng, nên câu trả lời lúc có giờ lúc không
 - `GG8` — kho chưa đủ việc xong, đợt mở bằng bản gói cũ và kho không chạy đợt phải giữ đúng như hôm nay
 - `GV1` — vai, đích và giới hạn của giám sát nằm trong lời nhắc và sổ luật của đợt; lần thức nhẹ không đọc lại, nên mất theo mỗi lần đổi phiên
@@ -132,19 +134,31 @@ kho, 368 việc đã ký từ 01/11: 228 việc đủ giờ cả bốn chặng, 
 
 **Giờ gộp và điều đang chờ** (nền của `GG1`–`GG8`), đo chiều 29/12 trên lịch sử hai kho và sổ của đợt đang chạy.
 
-*Đoán giờ gộp đúng tới đâu?* Cứ sáu giờ nhìn một lần, từ 20/11, lấy mọi việc đang mở lúc ấy, đoán, rồi xem nó gộp thật lúc
-nào. Việc tới nay chưa gộp mà đã quá mốc thì tính là đoán sai.
+*Đoán giờ gộp đúng tới đâu?* Cứ sáu giờ nhìn một lần, từ 20/11, lấy mọi việc đang mở lúc ấy, đoán bằng 20 việc gộp gần nhất
+trước lúc nhìn, rồi xem nó gộp thật lúc nào. Việc tới nay chưa gộp mà đã quá mốc thì tính là đoán sai. Ba dòng đầu là việc đang
+chạy, đo trên cùng những lần nhìn.
 
-| Cách đoán | Kho đang chạy đợt | Kho kit |
+| Cách đoán | Kho đang chạy đợt (603 lần nhìn) | Kho kit (49 lần nhìn) |
 |---|---|---|
-| Chỉ theo chặng, tính từ lúc vào chặng | mốc muộn đúng 54 % (751 lần nhìn); ở 35 % số lần nhìn thì mốc muộn đã qua rồi | 78 % (41) |
-| Theo chính những lần nhìn trước, cùng chặng và cùng đang chạy | **85 %** (603) | **82 %** (49) |
-| Như trên, cho việc đang đứng | 65 % (399) | chưa đủ |
-| Việc đang đứng, tính từ lúc nó chạy lại | **84 %** (183) | chưa đủ |
+| Theo chặng, tính từ lúc vào chặng | trước mốc muộn 57 % | 63 % |
+| Một khoảng chung cho mọi việc đang chạy | 90 %, mốc muộn thường là 47 giờ nữa | 92 %, 24 giờ nữa |
+| Theo những lần nhìn trước, cùng chặng và cùng đang chạy | **85 %**, 39 giờ nữa | 82 %, 15 giờ nữa |
+| Như dòng trên, cho việc đang đứng | 65 % (399) | chưa đủ |
+| Việc đang đứng, tính từ lúc nó chạy lại | **84 %** (183) | chưa đủ (7 lần) |
 
-«Đang chạy» là có bản ghi mới trong bốn giờ; đổi ngưỡng ấy thành 2, 8 hay 12 giờ thì mốc muộn vẫn đúng 84–86 %. Mốc nửa chỉ
-đúng 41–44 % ở kho đang chạy đợt, nên không bao giờ được in một mình. Con số 83–95 % ở hạt giống chỉ đúng tại lúc một việc
-vừa vào chặng.
+- **Khá hơn khoảng chung, không nhiều.** Ở kho đang chạy đợt, dòng thứ ba lệch ít hơn dòng thứ hai 17 % ở mốc sớm và 12 % ở mốc
+  muộn. Ở kho kit nó lệch nhiều hơn; thêm ba nhánh chưa gộp vào mẫu thì 82 % còn 74 %. Kho kit chưa đủ lần nhìn để kết luận.
+- **Không đoán được thứ tự hơn điều ai cũng thấy.** Hai việc cùng chạy thì đoán đúng việc gộp trước 81 %, nhưng quy tắc trần
+  «việc ở chặng sau gộp trước» cũng đúng 82 % (1 129 cặp).
+- «Đang chạy» là có bản ghi mới trong bốn giờ; đổi ngưỡng ấy thành 2, 8 hay 12 giờ thì mốc muộn vẫn đúng 84–86 %. Mốc sớm chỉ
+  đúng 41–44 % ở kho đang chạy đợt, nên không bao giờ được in một mình. Con số 83–95 % ở hạt giống chỉ đúng tại lúc một việc
+  vừa vào chặng.
+- **Gần nửa số dòng không có giờ:** 547 trong 1 151 lần nhìn là việc đang đứng.
+
+*Giờ giám sát ước tay có đúng hơn không?* Lấy lần ước đầu tiên của mỗi việc trong lời ghi của đợt, so với khoảng giờ máy đếm được
+đúng lúc ấy và với giờ gộp thật; 23 việc so được. Giám sát báo còn 1,7 giờ, thật mất 4,9 giờ (trung vị): 11 việc trễ không quá một
+giờ, 10 việc trễ hơn ba giờ mà không ai báo trước. Máy: 14 việc gộp trước mốc sớm, 21 việc trước mốc muộn. Giờ ước tay sát hơn khi
+mọi thứ trôi chảy; mốc muộn thì chỉ máy có.
 
 *Sổ có biết việc nào đang chờ gì không?* Từ 23:04 ngày 28/12 tới 14:13 ngày 29/12 giám sát ghi bằng lời 14 lý do chờ: 5 chờ
 một việc khác gộp, 5 chờ chủ kho, 3 chờ lượt máy, 1 chờ sạc pin. Sổ của đợt không có dòng nào về cả 14. Hồ sơ trên nhánh cho
@@ -170,11 +184,11 @@ chỉ đếm được nhiều nhất 63 giờ gộp.
 | `CH6` | DP12 | trừ | còn | `gop.mjs:544` ghi mục bấm gộp vào `cho-nguoi/`; `viec-cho.mjs:32` đếm mọi tệp ở đó |
 | `CH7` | DP12 | trừ | còn | `D/commands/open.md` dòng 2, 75–82 · `D/commands/resume.md` dòng 2, 8, 33, 50–62, 81 · `D/scripts/mau/LUAT.md` dòng 8–10 |
 | `GG1` | DP15 | CỘNG | còn | `D/scripts/mo-hinh.mjs:17` chỉ chép tên việc và một chữ tiến độ; `D/scripts/do-gop.mjs` đã đo giờ gộp của việc đã xong mà không ai dùng để đoán |
-| `GG2` | DP15 | CỘNG | còn | bộ phát lịch đã chụp mọi PR đang mở kèm tệp nó chạm (`D/scripts/phat-lich.mjs:826`, để tránh trùng tệp); mô hình của bảng không lấy |
-| `GG3` | DP15 | CỘNG | còn | sổ chỉ có `sau` giữa hai hàng trong đợt; mọi điều kiện khác nằm ở mục Nhật ký của bản luật đợt |
+| `GG2` | DP15 | CỘNG | còn | bộ phát lịch đã chụp mọi PR đang mở kèm tệp nó chạm (`D/scripts/phat-lich.mjs:826`, để tránh trùng tệp); mô hình của bảng không lấy. Lúc khoá chấm đang giữ thì nó không tải bản mới (`:868`), nên dòng phải kèm giờ tải |
+| `GG3` | DP15 | CỘNG | còn một phần | hàng chưa bắt đầu thì sổ đã giữ được tới khi việc khác gộp, kể cả việc ngoài đợt (`sau`, `D/scripts/phat-lich.mjs:434`, từ 3.8.0), và 26 trong 58 hàng của đợt đang dùng; việc đang dở thì không, và không lệnh nào khai tay. Điều kiện khác nằm ở mục Nhật ký của bản luật đợt |
 | `GG4` | DP15 | CỘNG | còn | bộ phát lịch chọn việc kế lúc dãy rảnh (`phat-lich.mjs:727`), không nói trước |
 | `GG5` | DP15 | CỘNG | còn | `D/scripts/khung.mjs:28` in «S4: trống» |
-| `GG6` | DP15 | CỘNG nhỏ | còn | `D/scripts/suc-khoe.mjs:96` ghi tên tiến trình lớn nhất vào sổ trạng thái, và hàm `vuaLan` đã so chỗ trống với chỗ một lượt cần; không mặt nào in ra |
+| `GG6` | DP15 | CỘNG nhỏ | còn | `D/scripts/suc-khoe.mjs:96` ghi tên tiến trình lớn nhất vào sổ trạng thái, không mặt nào in ra; hàm `vuaLan` đã so chỗ trống với chỗ một lượt cần, và bảng in số thiếu ở cột «Chờ» khi có đơn đang chờ |
 | `GG7` | DP15 | vá | còn | `D/commands/status.md` in bảng; không chỉ dẫn nào bảo giám sát trả lời «tiến độ» bằng bảng ấy |
 | `GG8` | DP15 | giữ nguyên | — | điều kiện hành vi cũ, không phải lỗ |
 | `DT1` | KV1 | CỘNG | còn | `plugins/acceptance-gate/scripts/trang-thai-ho-so.cjs` có nhãn và việc kế cho mọi trạng thái, nhưng chỉ ra khi gõ lệnh. Dải trên ô gõ mới có ở gói Điều phối (`D/hooks/mod/khung.ts`), và chỉ hiện khi phiên thuộc một đợt |
@@ -195,7 +209,7 @@ chỉ đếm được nhiều nhất 63 giờ gộp.
 | `SB4` | DP14 | CỘNG | còn | không luật nào đòi commit riêng cho bản sửa bài kiểm |
 | `SB5` | DP14 | CỘNG | còn | phép chặn PR gỡ bài kiểm là cài đặt của bộ dựng kho; kit chỉ nêu điều kiện, không tự bật |
 
-Tám điều đọc được khi đo, để vòng khỏi tìm lại:
+Mười điều đọc được khi đo, để vòng khỏi tìm lại:
 
 - **`CH1` và `CH2` là một cặp, không tách hàng.** Bỏ việc chờ của mọi lần giảm tải mà không thêm nguồn theo trạng thái thì
   ca đứng thật im lặng luôn, như ngày 01/12: đợt `moc-b-2911` đứng 3 giờ 36 phút trong lúc có đơn xin lượt chấm nằm chờ.
@@ -208,11 +222,17 @@ Tám điều đọc được khi đo, để vòng khỏi tìm lại:
 - **`CH3` chỉ chữa được câu có tên hồ sơ.** Câu không thuộc hồ sơ nào vẫn đóng bằng lệnh như hôm nay.
 - **`CH5` không phải lỗi sổ tin.** Tin treo ở đợt thật là do giám sát trả lời bằng tin nhắn giữa hai phiên thay vì chạy lệnh.
   Nghiệm rẻ là in sẵn lệnh đóng ngay ở dòng ấy.
-- **`GG3` là chỗ mềm nhất của DP15.** Nó dựa vào việc giám sát chịu khai. Lệnh ghi câu hỏi cho chủ kho đã có sẵn cùng kiểu,
-  và 109 câu đã được ghi; vậy mà từ 15:45 ngày 28/12 tới chiều hôm sau không câu nào vào sổ trong lúc năm điều đang chờ chủ
-  kho. Dặn bằng lời thì không giữ được: máy phải tự liệt việc đứng mà chưa có lý do, ở mỗi lần giám sát thức và mỗi lần xem.
-- **13 trong 14 lý do chờ thuộc ba loại máy tự kiểm được lúc xong:** việc kia đã gộp, hồ sơ đã ký hay câu đã đóng, lượt máy đã
-  nhả. Nên khai một lần là đủ; máy tự đổi dòng thành «chạy được từ …».
+- **`GG3` là chỗ mềm nhất của DP15.** Nó dựa vào việc giám sát chịu khai. Danh sách câu hỏi cho chủ kho đã có sẵn, và 109 câu
+  đã được ghi; vậy mà từ 15:45 ngày 28/12 tới chiều hôm sau không câu nào vào sổ trong lúc năm điều đang chờ chủ kho. Dặn bằng
+  lời thì không giữ được: máy phải tự liệt việc đứng mà chưa có lý do, ở mỗi lần giám sát thức và mỗi lần xem.
+- **`GG3` nối chỗ ghi đã có, không mở sổ mới.** Sổ đã có ba chỗ: hàng chờ việc khác gộp, câu hỏi cho chủ kho, đơn xin lượt máy.
+  Thêm một lệnh khai riêng là có hai nơi cho cùng một điều, rồi hai nơi nói khác nhau.
+- **Máy tự biết lúc điều đang chờ đã xong nhiều nhất ở 11 trong 14 lý do:** việc kia đã gộp, hồ sơ đã ký hay đã duyệt, hộp xin
+  quyền đã bấm, lượt máy đã nhả. Câu chủ kho trả lời bằng lời thì phải có người đóng: một câu trả lời lúc 07:34 ngày 20/12, tới
+  29/12 sổ vẫn ghi là đang chờ.
+- **Điều đang chờ xong không có nghĩa là việc chạy được.** Trong 15 giờ ấy có ba ca lệch: một việc chờ hai điều
+  một lúc; một việc mà điều nó chờ vừa xong thì thứ tự đổi; một việc được cho chạy trước khi lượt máy nhả. Nên một việc chờ được
+  nhiều điều, và bảng chỉ nói sự thật «đã xong từ …, chưa chạy».
 - **Chỗ đặt dòng trạng thái quyết hạng của KV1.** Ở gói vòng lặp (`plugins/feature-loop/hooks/`) thì giữ T2. Ở gói lõi thì
   chạm vùng lõi cưỡng chế, lên T3 và thêm một lượt gọi người. Đề nghị gói vòng lặp; S1 chọn.
 - **`DT5` có hai chỗ dễ nói dối.** Hồ sơ hay lùi trạng thái (duyệt lại, chấm lại), nên giờ của chặng phải cộng dồn. Và 140
@@ -235,7 +255,7 @@ Bốn trong năm neo nằm ở chính kho kit, vì lời ký mở việc nằm �
 | Hàng | Hạng | Cỡ ước | Vùng tệp dự kiến | Chồng với |
 |---|---|---|---|---|
 | DP12 | T2 | 10 | `D/scripts/` (`viec-cho`, `danh-thuc`, `phat-lich`, `hoi`, `hang`, `ghi`, `hinh-dang`, `tin`, `yeu-cau`, `dieu-phoi`) · `D/commands/open.md`, `resume.md` · `D/scripts/mau/LUAT.md` · `tests/dieu-phoi/**` | DP15, DP13 |
-| DP15 | T2 | 10 | `D/scripts/` (`mo-hinh`, `bang`, `khung`, `dieu-phoi`, `tiep-tuc`, một tệp mới để đoán giờ, một tệp mới cho chỗ khai) · `D/commands/status.md`, `resume.md` · `D/scripts/mau/LUAT.md` · `tests/dieu-phoi/**` | DP12, DP13 |
+| DP15 | T2 | 10 | `D/scripts/` (`mo-hinh`, `bang`, `khung`, `dieu-phoi`, `tiep-tuc`, `phat-lich`, `hoi`, `hang`, một tệp mới để đoán giờ) · `D/commands/status.md`, `resume.md` · `D/scripts/mau/LUAT.md` · `tests/dieu-phoi/**` | DP12, DP13 |
 | KV1 | T2 | 10 | `plugins/feature-loop/hooks/**` · `plugins/feature-loop/scripts/repin-lane.mjs`, `duong-nen.mjs` · `plugins/acceptance-gate/scripts/start-scan.mjs` · `plugins/acceptance-gate/commands/acceptance-status.md` · `tests/hooks/**` | — |
 | DP13 | T2 | 9 | `D/scripts/` (`uy-quyen`, `gop`, `chuyen-gop`, `tiep-tuc`, `yeu-cau`) · `D/commands/resume.md` · `D/scripts/mau/LUAT.md` · `tests/dieu-phoi/**` | DP12, DP15, DP14 |
 | DP14 | T3 | 8 | `D/scripts/uy-quyen.mjs` · `plugins/acceptance-gate/scripts/gate-card.js` · `tests/dieu-phoi/**` | DP13 |
@@ -260,7 +280,7 @@ Bốn trong năm neo nằm ở chính kho kit, vì lời ký mở việc nằm �
 | `SA3` | GS-C3 | Chủ kho gọi tên, sau khi DP12 chạy ở một đợt thật mà vẫn phải nhắc giám sát quá bốn câu mỗi ngày | Danh sách việc chờ còn sai thì mọi nước đi tính từ nó cũng sai. DP15 chỉ cho nhìn: giờ gộp, điều đang chờ, việc kế; nước đi và thẻ báo mốc sắp trễ vẫn ở đây |
 | `SA4` | GS-C4 | Chủ kho dùng danh sách giám sát viết tay từ ba ngày trở lên trong một đợt | Giấy viết tay đang dặn việc này; chưa biết chủ kho có dùng |
 | `SA5` | GS-C5 | Chủ kho gọi tên, sau khi DP13 phát hành | Ngưỡng của hạt giống 27/11 đã chạm: 19 câu về mở, chuyển, dọn phiên. Nhưng 9 câu trong đó do app chỉ cho mở phiên trong lượt chủ kho gõ, không quyền nào gỡ được |
-| `SA6` | GS-C6 | Một đợt mà chủ kho phải mở bảng của cả hai máy để biết một việc tới đâu, từ ba lần | Hai máy đã nhắn được cho nhau qua GitHub; bảng chưa đọc kênh ấy. DP15 cho thấy việc của máy kia, nhưng chỉ tới bản đẩy gần nhất của nó |
+| `SA6` | GS-C6 | Một đợt mà chủ kho phải mở bảng của cả hai máy để biết một việc tới đâu, từ ba lần | Hai máy đã nhắn được cho nhau qua GitHub; bảng chưa đọc kênh ấy. DP15 cho thấy việc của máy kia, nhưng chỉ tới lần tải về gần nhất |
 | `SA7` | GS-C7 | Sau khi KV1 phát hành, người chạy việc hỏi «còn bao lâu» từ ba lần, ở kho đã có từ 20 việc xong | Không câu nào trong 36 câu hỏi ở phiên chạy riêng hỏi điều này; kho ít việc thì con số đoán sai |
 
 ## Không vào bản này
@@ -296,7 +316,10 @@ Bốn trong năm neo nằm ở chính kho kit, vì lời ký mở việc nằm �
   đã duyệt là làm, đã làm xong là chấm, đã kiểm là chờ ký. Mốc không có trong lịch sử nhánh chính thì coi là thiếu.
 - *Giờ gộp:* giờ vào chặng lấy như dòng trên; giờ gộp là giờ bản gộp mang chữ ký vào nhánh chính. Mốc nửa và mốc muộn là
   phân vị 50 và 90 của giờ còn lại ở các lần nhìn trước, mỗi giờ một lần, trong 20 việc gộp gần nhất cùng chặng và cùng
-  đang chạy hay đang đứng; ít hơn tám việc thì không đoán. PR đã đóng mà không gộp thì không nằm trong mẫu.
+  đang chạy hay đang đứng; ít hơn tám việc thì không đoán. PR đã đóng mà không gộp thì không nằm trong mẫu. «Khoảng chung» đếm y như thế nhưng bỏ
+  phép tách theo chặng. «Lệch ít hơn» so bằng phép phạt quen dùng cho mốc phân vị (pinball), trên cùng những lần nhìn.
+- *Giờ giám sát ước tay:* tìm trong lời ghi của đợt mọi câu «PR … gộp khoảng …», 07/12 → 29/12, lấy câu đầu tiên của mỗi PR.
+  Câu nói về giờ đã qua thì bỏ. Ngày của dòng không ghi ngày thì suy từ thứ tự dòng.
 - *Lý do chờ:* đọc mọi mục Nhật ký của giám sát trong khoảng ấy, mỗi cặp «việc nào, chờ gì» đếm một lần, rồi tìm dòng
   tương ứng trong sổ sự kiện và trong hồ sơ trên nhánh của việc.
 - *Câu ngoài cổng, câu xin thêm lượt chấm, câu về phiên:* lấy từ mục 6.6 của kế hoạch.
