@@ -5,7 +5,7 @@ slug: viec-cho-bao-dung
 owner: Phan Le Manh
 risk_tier: T2
 surfaces: [cli, docs]
-status: approved
+status: verified
 design_doc: docs/superpowers/specs/2026-12-29-viec-cho-bao-dung-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-29T10:00:45Z
@@ -92,3 +92,9 @@ chân ngành là cách các hệ báo động tách «báo theo biến cố» v�
   mới), ca giữ chữ «mở chip» ở `sua-truoc-dot-thu` và `tiep-tuc`. Sửa bài nào thì nêu tên ở mô tả PR.
 - **Dự báo năm dòng số:** thời gian làm-xong tới gộp = · lượt gọi người mỗi vòng ↓ · vòng bị hạ tầng kit đốt lượt = · token máy
   mỗi vòng ↓ (giám sát thức ít hơn) · phút máy mỗi lượt chấm =. Điều kiện tin cậy: đường phán quyết của lượt chấm không đổi thành phần.
+- Ngoài-2 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Ở nơi không có đủ lịch sử để so với bản cũ, phép đo vẫn có thể báo đạt dù một số bài kiểm không hề chạy. — `_acceptance/viec-cho-bao-dung/rang/bo-dieu-phoi.sh`
+- Ngoài-4 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Hiện chưa có bài kiểm riêng cho trường hợp máy hết nặng trong khi đơn vẫn chờ. Nếu sau này ai làm hỏng chỗ đó, giám sát có thể bị gọi oan mà bộ kiểm không báo rõ. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Bài kiểm bị bỏ qua vẫn được tính là đạt trong con số tổng, nên báo cáo có thể trông đầy đủ hơn thực tế. — `_acceptance/viec-cho-bao-dung/rang/bo-dieu-phoi.sh`
+- Ngoài-6 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Nếu một vài bài kiểm cũ bị xoá, phép đo tổng số vẫn có thể báo đạt vì bài mới bù vào. — `_acceptance/viec-cho-bao-dung/rang/bo-dieu-phoi.sh`
+- Ngoài-7 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Bài kiểm chưa phát hiện được nếu bản mới lỡ đổi giờ xin hay thông tin khác của đơn đang chờ, việc có thể làm lệch thứ tự cấp lượt. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Bài kiểm chưa phân biệt được lệnh đóng câu bị từ chối đúng lý do với bị hỏng vì lý do khác. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`

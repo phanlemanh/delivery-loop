@@ -1,5 +1,5 @@
 {
-  "feature_plain": "Giám sát của đợt chỉ bị gọi khi còn việc nó làm được, và được gọi khi cả đợt đứng thật; việc chỉ bạn làm được thì nằm trên bảng của bạn. Giờ gộp dự kiến, nếu bạn duyệt lúc 15:50 ngày 29/12: khoảng 19:08 ngày 29/12 ở một nửa số việc, và trước 06:50 ngày 30/12 ở chín phần mười (theo 20 việc gần nhất của kho). Lần kế cần bạn là lúc ký, khoảng 18:38 ngày 29/12.",
+  "feature_plain": "Giám sát của đợt chỉ bị gọi khi còn việc nó làm được, và được gọi khi cả đợt đứng thật; việc chỉ bạn làm được thì nằm trên bảng của bạn. Lượt chấm đầu đạt cả mười tiêu chí, nhưng tìm ra hai lỗi do chính vòng này gây ra, nằm ngoài các tiêu chí đã duyệt: Ngoài-1 và Ngoài-3.",
   "will_do": [
     {
       "id": "AC-1",
