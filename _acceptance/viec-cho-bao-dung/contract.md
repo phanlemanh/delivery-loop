@@ -5,7 +5,7 @@ slug: viec-cho-bao-dung
 owner: Phan Le Manh
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-29-viec-cho-bao-dung-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-29T23:53:23Z
@@ -108,3 +108,6 @@ chân ngành là cách các hệ báo động tách «báo theo biến cố» v�
 - Ngoài-4 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Khi một dãy đang chờ máy hay giám sát trả lời mà anh gõ vào phiên của nó, việc không gọi oan giám sát chưa được bài kiểm nào giữ chắc. Nếu sau này chỗ ấy hỏng, giám sát có thể bị gọi thừa mà bộ kiểm vẫn báo đạt. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
 - Ngoài-5 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Bài kiểm chưa thật sự xác nhận rằng sau khi giám sát đã thức, việc đang chờ anh vẫn còn trên bảng của anh. Nếu sau này việc ấy bị rơi khỏi bảng, bộ kiểm vẫn báo đạt và anh có thể không biết có phiên đang chờ mình. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
 - Ngoài-6 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Lời báo máy cần người xem trong danh sách việc chờ anh chưa có bài kiểm nào giữ. Nếu nó hỏng, lời nhắc khi nối lại đợt sẽ thiếu mục này mà bộ kiểm không báo. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-30:
+  - Ngoài-7: đã sửa ở lượt chấm 2 (AC-11), ghi để đóng mục; lời báo khi nối lại đợt liệt đủ việc chờ chủ kho.
+  - Ngoài-9: đã sửa ở lượt chấm 2 (AC-12), ghi để đóng mục; giới hạn còn lại là giám sát chỉ được gọi một lần cho mỗi lần rảnh.
