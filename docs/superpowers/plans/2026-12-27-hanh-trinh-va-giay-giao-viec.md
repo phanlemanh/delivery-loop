@@ -690,7 +690,7 @@ Chưa quyết, và quyết lúc nào:
 | Tối 31/12 | Đọc bài thử giấy của DP15 và của DP16, theo cách đếm trong ô của từng hàng. Chạy `kien-truc/dem-cau-nhac.py` một lần, lấy số câu hỏi tiến độ mỗi ngày làm nền cho DP15. Ghi số vào `ket-qua-thu.md` |
 | Lần đổi tài khoản kế tiếp (dự kiến sáng 28/12) | Đo năm dòng cuối của bảng ở mục 9, ghi vào cùng tệp. Xem giám sát mới có đọc giấy giao việc trước khi ai nhắc không. Thử một lần xem app có mở lại được phiên của tài khoản cũ không |
 
-**Ở máy khác, hoặc sau khi mất máy:** bản thử không còn, và không dựng lại. Ba hàng trong lộ trình và [bản phạm vi 29/12](../../plans/pham-vi-giam-sat-va-khung-viec-2912.md) đủ để làm tiếp; kết quả của hai phép thử nằm ở Bước 0.
+**Ở máy khác, hoặc sau khi mất máy:** bản thử không còn, và không dựng lại. Bốn hàng trong lộ trình và [bản phạm vi 29/12](../../plans/pham-vi-giam-sat-va-khung-viec-2912.md) đủ để làm tiếp; kết quả của hai phép thử nằm ở Bước 0.
 
 Phiên nối tiếp không được tự làm: dựng vào kit, gửi thêm tin cho giám sát, đặt lịch, lưu trữ phiên. Mỗi việc ấy cần một câu của chủ kho; ba tin đã duyệt cho giám sát đều đã gửi.
 
