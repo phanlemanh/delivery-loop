@@ -111,6 +111,8 @@ export function ghiDon(cwd, { loai, uocPhut = null, moMerge = false, slug = null
   kiemDon(don);
   const p = path.join(thuMuc, 'xin', `${day.id}-${loai}.json`);
   ghiJsonNguyenTu(p, don);
+  // Đơn bị xoá lúc cấp, nên giờ xin chỉ còn ở sổ (hồ sơ viec-cho-bao-dung, CH8). Khuôn này may-phu.mjs ghi cùng khi xếp lại.
+  ghiSuKien(thuMuc, { loai: 'xin-luot', phien: don.phien, don: loai, hang: don.slug ?? null, xin_luc: don.luc, can_phan: false });
   return ghim.ly_do ? `${p}\n${ghim.ly_do}` : p;
 }
 
@@ -192,6 +194,22 @@ export function ghiYeuCau(cwd, { loai, hang = null, noiDung = {} }) {
   kiemYeuCau(yc);
   ghiJsonNguyenTu(path.join(thuMuc, 'yeu-cau', `${id}.json`), yc);
   return id;
+}
+
+// Dãy tự đóng câu `can-nguoi` của chính nó khi chủ kho đã trả lời trong phiên (hồ sơ viec-cho-bao-dung, CH4). Tệp đóng
+// chỉ mang ai và lúc nào — lời của chủ kho không vào sổ đợt. Câu đã có trả lời thì giữ nguyên tệp cũ.
+export function dongCauCanNguoi(cwd, ma) {
+  const { thuMuc, day } = dayCua(cwd, 'yeu-cau-xong');
+  const yc = /^[\w-]+$/.test(String(ma ?? '')) ? docJson(path.join(thuMuc, 'yeu-cau', `${ma}.json`), null) : null;
+  if (!yc) throw new Error(`yeu-cau-xong: không có yêu cầu «${ma ?? ''}»`);
+  if (yc.phien !== day.id) throw new Error(`yeu-cau-xong: ${ma} là câu của dãy ${yc.phien}, không phải ${day.id}`);
+  if (yc.loai !== 'can-nguoi') throw new Error(`yeu-cau-xong: ${ma} là yêu cầu ${yc.loai} — chỉ đóng được câu can-nguoi; loại này giám sát trả lời bằng tra-loi`);
+  const p = path.join(thuMuc, 'tra-loi', `${ma}.json`);
+  if (fs.existsSync(p)) return `yeu-cau-xong: ${ma} đã có trả lời — không làm gì`;
+  const du = { ket_qua: 'da-tra-loi', boi: day.id, luc: new Date().toISOString() };
+  kiemTraLoi(du);
+  ghiJsonNguyenTu(p, du);
+  return `yeu-cau-xong: đã đóng ${ma}`;
 }
 
 export function ghiTraLoi(cwd, id, traLoi, { phien = null } = {}) {

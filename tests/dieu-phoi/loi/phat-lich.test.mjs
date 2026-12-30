@@ -77,13 +77,13 @@ test('hạn thuê: hết hạn + nhịp cũ → thu hồi + can_phan; thư mục
   assert.ok(sk.every((s) => s.can_phan === true));
 });
 
-test('giảm tải (áp lực mức 2, swap 22,3 GB không phải lý do): không cấp s4; đúng một sự kiện can_phan khi vào giảm tải', async () => {
+test('giảm tải (áp lực mức 2, swap 22,3 GB không phải lý do): không cấp s4; đúng một sự kiện khi vào giảm tải, không gọi giám sát', async () => {
   const { dot, w1, io } = dung({ swapUsed: 22835, apLuc: 2 });
   xin(dot, 'P1-s4', { phien: 'P1', slug: 'a', loai: 's4', luc: '2026-10-05T11:00:00Z', worktree: w1 });
   await motNhip(dot, io);
   await motNhip(dot, io);
   assert.equal(fs.existsSync(path.join(dot, 'khoa', 's4')), false);
-  assert.equal(suKien(dot).filter((s) => s.loai === 'giam-tai').length, 1);
+  assert.deepEqual(suKien(dot).filter((s) => s.loai === 'giam-tai').map((s) => s.can_phan), [false]);
   assert.equal(JSON.parse(fs.readFileSync(path.join(dot, 'trang-thai.json'), 'utf8')).trang_thai, 'giam-tai');
   assert.deepEqual(suKien(dot).find((s) => s.loai === 'giam-tai').ly_do, ['áp lực bộ nhớ mức 2']);
 });

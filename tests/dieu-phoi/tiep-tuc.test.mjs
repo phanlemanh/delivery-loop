@@ -338,8 +338,8 @@ test('DP3-03 ma-tran', async () => {
   assert.match(c.kh.ghi_danh, /\.acceptance-runs\/dieu-phoi-thu/);
   assert.match(kq.find((r) => r.hang === 'g').muc.viec, /kiểm thanh bên/);
   assert.equal(kq.find((r) => r.hang === 'a').muc.trang_thai, 'du');
-  // Dãy mo-chip là «chờ người bấm chip» (du), không phải việc phiên còn thiếu — hồ sơ dieu-phoi-sua-truoc-dot-thu
-  // (D4): xếp thieu thì vòng kiểm cuối của mo-dot mở chip lần hai.
+  // Dãy mo-chip là phiên đã mở mà chưa ghi danh xong (du), không phải việc phiên còn thiếu — hồ sơ dieu-phoi-sua-truoc-dot-thu
+  // (D4): xếp thieu thì vòng kiểm cuối của mo-dot mở phiên lần hai.
   assert.equal(c.muc.trang_thai, 'du');
 });
 
@@ -814,7 +814,7 @@ export async function kiemTiepTucMd(gocGoi = GOI) {
     cli: body.indexOf('dieu-phoi.mjs" tiep-tuc --phien'),
     thoiVai: body.indexOf('thoi_vai: true'),
     monitor: body.indexOf('Giăng Monitor'),
-    chip: body.indexOf('mở chip'),
+    chip: body.indexOf('mở phiên cho dãy'),
   };
   if (Object.values(vi).some((x) => x < 0) || !(vi.cli < vi.thoiVai && vi.thoiVai < vi.monitor && vi.cli < vi.chip)) {
     loi.push(`tiep-tuc.md: trình tự phải là CLI → thôi vai → Monitor, CLI trước chip (vị trí ${vi.cli} · ${vi.thoiVai} · ${vi.monitor} · ${vi.chip})`);

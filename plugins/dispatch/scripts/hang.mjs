@@ -100,7 +100,7 @@ function themHangTrongKhoa(thuMuc, khoa, day, ranhGioi) {
 // Khai vùng ở Cổng Phạm vi (hồ sơ vung-giao-viec-tu-cat-luot): phiên thợ GỘP thư mục mã mà thiết kế chạm vào vùng tệp của
 // hàng (vùng cũ giữ nguyên — thà báo trùng thừa còn hơn lọt). Glob không có thư mục tĩnh bị từ chối trước khi ghi byte nào.
 // Hàng chưa bắt đầu ở dãy khác do bộ phát lịch so lại ở nhịp kế (có thể nhận `sau`); hàng đang làm hay đã ký ở dãy khác mà
-// chồng vùng mới thì chỉ BÁO — một sự kiện `trung-tep` (luc cong-pham-vi) mỗi hàng, không ghi `sau`, không đụng khoá.
+// chồng vùng mới thì chỉ BÁO — một sự kiện `trung-tep` (`luc_xet: cong-pham-vi`) mỗi hàng, không ghi `sau`, không đụng khoá.
 export function khaiVung(thuMuc, khoa, vung) {
   can(khoa, 'mã hoặc slug của hàng');
   const ds = (Array.isArray(vung) ? vung : []).map((g) => String(g).trim()).filter(Boolean);
@@ -125,7 +125,7 @@ function khaiVungTrongKhoa(thuMuc, khoa, ds) {
   const { trung } = xetTrungTep(h, { hangViec: hv, tienDo });
   const canhBao = [];
   for (const t of trung.filter((x) => x.voi === 'hang')) {
-    ghiSuKien(thuMuc, { loai: 'trung-tep', luc: 'cong-pham-vi', hang: h.slug, phien: h.day, voi: 'hang', khoa: t.khoa, voi_hang: t.hang, mau: t.mau, can_phan: false });
+    ghiSuKien(thuMuc, { loai: 'trung-tep', luc_xet: 'cong-pham-vi', hang: h.slug, phien: h.day, voi: 'hang', khoa: t.khoa, voi_hang: t.hang, mau: t.mau, can_phan: false });
     canhBao.push(`hang vung: ${h.slug} chồng vùng với ${t.hang} (${t.day}, ${tienDo.get(t.hang) === 'ky' ? 'đã ký' : 'đang làm'}) — ${t.mau.join(' × ')}; chỉ báo, hai hàng vẫn chạy`);
   }
   return { doi: true, them: moi, canhBao };

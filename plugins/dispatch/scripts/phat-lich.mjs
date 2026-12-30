@@ -8,7 +8,7 @@ import { docCauHinh, docHangViec, kiemCoBan, kiemDon, kiemTraLoi, kiemYeuCau } f
 import { GIAY_MS, NHIP, PHUT_MS } from './cau-hinh.mjs';
 import { docJson, ghiJsonNguyenTu, ghiSuKien } from './dot.mjs';
 import { docPha } from './pha.mjs';
-import { dauXinTruoc, docChuMay, ghiDauCho, giuMay, goDauCho, khoaMayPhu, nhaMay, thuHoiMayChet } from './may.mjs';
+import { chuMaySong, dauXinTruoc, docChuMay, ghiDauCho, giuMay, goDauCho, khoaMayPhu, nhaMay, thuHoiMayChet } from './may.mjs';
 import { docCacMayPhu, songMayPhu, tenMayChinh } from './may-phu.mjs';
 import { xetHanMucNhip } from './han-muc.mjs';
 import { buocBanGiao } from './ban-giao.mjs';
@@ -16,7 +16,7 @@ import { docNhomKeHoach, timHangLoTrinh } from './nguon-hang.mjs';
 import { CAC_KHE_PHU, capLuot, chonHangKe, dauHangGop, hanGiaHan, laKhePhu, xetGhimDauHang, xetHanThue } from './lich.mjs';
 import { bangQuyet } from './the.mjs';
 import { coThuMucSong, NGUONG_SONG_MS, nhipMoiNhatCua } from './song.mjs';
-import { danhGiaSucKhoe, docApLuc, docLoad, docMucTrong, docRamGb, docRssLonNhat, docSwap, docVmStat, tocDoSwapinMbPhut, vuaLan } from './suc-khoe.mjs';
+import { danhGiaSucKhoe, docApLuc, docLoad, docMucTrong, docRamGb, docRssLonNhat, docSwap, docVmStat, nguongSucKhoe, tocDoSwapinMbPhut, vuaLan } from './suc-khoe.mjs';
 import { batDauLuot, capNhatLuot, danhDauThuHoi, docSoDo, dongLuotDaXong, LOAI_NANG, nhuCau, TAI_NGUYEN_NANG } from './do-lan.mjs';
 import { xetYeuCau } from './yeu-cau.mjs';
 import { chuyenVaoCua, docCua } from './cua-tin-hieu.mjs';
@@ -162,6 +162,8 @@ function cuaKhe(cacMay, taiNguyen, don) {
 }
 
 // `daGop` (hạt giống ghim-ngay-truoc-gop): slug đã gộp trên nhánh chính — đơn ghim của chúng không qua luật đầu hàng gộp.
+// Trả `hangCho` (khuôn ở trang-thai.json) và `nangCho`: đơn nặng còn chờ MÁY, kèm câu «thiếu chỗ» nếu có — đầu vào của
+// `xetDotDung`; đơn ghim chưa tới lượt gộp chờ dãy khác, không chờ máy, nên không kể.
 function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-chay', may = { ap: false, cho: null }, choDatLai = null, sk = null, io = null, so = [], daGop = new Set()) {
   const donXin = docThuMucJson(thuMuc, 'xin', kiemDon);
   const nhuCauLoai = new Map();
@@ -230,7 +232,35 @@ function capPhat(thuMuc, cfg, hangViec, dangGiu, giamTai, nowMs, pha = 'dang-cha
   const conLai = docThuMucJson(thuMuc, 'xin', kiemDon);
   const dauHang = ghimDauHang ? dauHangGop({ dangGiu: { merge: docJson(path.join(thuMuc, 'khoa', 'merge', 'chu.json'), null) }, donXin: conLai, hangViec, thuTu }) : null;
   const lyDoCho = (d) => (ghimDauHang ? xetGhimDauHang({ don: d, dauHang, daGop }).ly_do : null) ?? vua({ loai: d.loai }).ly_do;
-  return conLai.map((d) => ({ phien: d.phien, loai: d.loai, luc: d.luc, cho: lyDoCho(d) }));
+  const chuaToiLuotGop = (d) => ghimDauHang && !xetGhimDauHang({ don: d, dauHang, daGop }).duoc;
+  return {
+    hangCho: conLai.map((d) => ({ phien: d.phien, loai: d.loai, luc: d.luc, cho: lyDoCho(d) })),
+    nangCho: conLai.filter((d) => LOAI_NANG.includes(d.loai)).filter((d) => !chuaToiLuotGop(d)).map((d) => ({ phien: d.phien, loai: d.loai, thieu: vua({ loai: d.loai }).ly_do })),
+  };
+}
+
+// Đợt đứng thật (hồ sơ viec-cho-bao-dung, CH2): máy báo nặng, có đơn nặng chờ, mà không lượt nặng nào của đợt đang chạy —
+// kéo dài quá `suc_khoe.dot_dung_phut` thì gọi giám sát MỘT lần, và việc còn đó tới khi hết đứng. Luật hẹp có chủ đích:
+// diễn lại sổ mười đợt, bản hẹp gọi 4 lần đúng cả 4, bản rộng (không đòi máy báo nặng) gọi oan 8/8.
+// Thuần: `cu` là quãng ở trạng thái nhịp trước, trả quãng mới hoặc null (không đứng). Đếm bằng khoảng giữa hai nhịp, mỗi
+// khoảng nhiều nhất hai phút, nên máy ngủ giữa hai nhịp không thành «đứng».
+const TRAN_DEM_DUNG_MS = 2 * PHUT_MS;
+const laGio = (x) => typeof x === 'string' && Number.isFinite(Date.parse(x));
+const quangHopLe = (q) => laGio(q?.tu) && Number.isFinite(q.dem_giay) && q.dem_giay >= 0 && (q.bao_luc == null || laGio(q.bao_luc));
+export function xetDotDung(cu, { nowMs, nhipTruoc, nguongPhut, pha, choDatLai, giamTai, don, nangChay, dotKhacGiu }) {
+  const lyDoMay = giamTai.length ? giamTai.join('; ') : don.find((d) => d.thieu)?.thieu;
+  if (!lyDoMay) return null;
+  if (pha !== 'dang-chay') return null;
+  if (choDatLai) return null;
+  if (nangChay) return null;
+  if (dotKhacGiu) return null;
+  if (don.length === 0) return null;
+  const lyDo = `${lyDoMay} — đang chờ: ${don.map((d) => `${d.phien} ${d.loai}`).join(', ')}`;
+  const cach = laGio(nhipTruoc) ? Math.max(0, nowMs - Date.parse(nhipTruoc)) : 0;
+  const quang = quangHopLe(cu) ? cu : null;
+  const demGiay = quang ? quang.dem_giay + Math.min(cach, TRAN_DEM_DUNG_MS) / GIAY_MS : 0;
+  const nay = new Date(nowMs).toISOString();
+  return { tu: quang?.tu ?? nay, dem_giay: demGiay, ly_do: lyDo, bao_luc: quang?.bao_luc ?? (demGiay * GIAY_MS >= nguongPhut * PHUT_MS ? nay : null) };
 }
 
 // PR đang mở + nhánh của từng dãy, dò lười và nhiều nhất một lần mỗi nhịp (hồ sơ ky-den-gop, hạng C). `song()` dò lại
@@ -603,6 +633,8 @@ async function xetMucBamGop(thuMuc, cfg, hangViec, tienDo, io, nowMs) {
   }
 }
 
+const KHONG_GOI_GIAM_SAT = new Set(['can-nguoi', 'bam-gop']);
+
 // Sự kiện cho lệnh đếm (T14): một `hang-gop` khi một hàng lần đầu sang gộp, một `cho-nguoi` khi một tệp
 // chờ người mới xuất hiện. Sổ đánh dấu nằm trong trang-thai.json; đợt nâng từ bộ phát lịch cũ (đã có
 // trang-thai mà chưa có sổ) nạp im lặng những gì đang có, để lần nâng không đếm vống.
@@ -633,6 +665,8 @@ function suKienDem(thuMuc, cu, tienDo, hangViec, choNguoi, day, io = null, cfg =
         can_phan: true,
         loai_cho: c.loai ?? null,
         tin: String(c.tin ?? '').slice(0, 200),
+        // Trừ hai loại: câu cần-người đã gọi bằng dòng `yeu-cau` của nó; nút gộp chỉ chủ kho bấm được (viec-cho-bao-dung).
+        ...(KHONG_GOI_GIAM_SAT.has(c.loai) ? { can_phan: false } : {}),
       });
     }
   }
@@ -760,7 +794,7 @@ export async function motNhip(thuMuc, io) {
   );
   const soDo = docSoDo(thuMuc);
   const kho = cfg.goc_kho ?? null;
-  if (sucKhoe.giamTai && cu.trang_thai !== 'giam-tai') ghiSuKien(thuMuc, { loai: 'giam-tai', ly_do: sucKhoe.lyDo, can_phan: true });
+  if (sucKhoe.giamTai && cu.trang_thai !== 'giam-tai') ghiSuKien(thuMuc, { loai: 'giam-tai', ly_do: sucKhoe.lyDo, can_phan: false });
   if (!sucKhoe.giamTai && cu.trang_thai === 'giam-tai') ghiSuKien(thuMuc, { loai: 'het-giam-tai' });
   if (sucKhoe.canNguoi && cu.can_nguoi !== sucKhoe.canNguoi) ghiSuKien(thuMuc, { loai: 'can-nguoi', tin: sucKhoe.canNguoi, dich: 'owner', can_phan: true });
 
@@ -782,9 +816,22 @@ export async function motNhip(thuMuc, io) {
   // Nhiều máy (hạt giống nhieu-may-phu): mỗi khe nhả riêng khoá máy của nó.
   for (const m of docCacMayPhu(cfg)) if (!dangGiu[m.khe]) nhaMay(thuMuc, khoaMayPhu(m.ten));
   const daGop = new Set([...tienDo].filter(([, td]) => td === 'gop').map(([slug]) => slug));
-  const hangCho = capPhat(thuMuc, cfg, hangViec, dangGiu, sucKhoe.giamTai, nowMs, pha, may, hm.cho_dat_lai, sucKhoe, io, soDo, daGop);
+  const { hangCho, nangCho } = capPhat(thuMuc, cfg, hangViec, dangGiu, sucKhoe.giamTai, nowMs, pha, may, hm.cho_dat_lai, sucKhoe, io, soDo, daGop);
   const giuNang = TAI_NGUYEN_NANG.filter((tn) => fs.existsSync(path.join(thuMuc, 'khoa', tn, 'chu.json')));
   for (const tn of giuNang) capNhatLuot(thuMuc, tn, { sk: sucKhoe, nowMs, cfg, chong: giuNang.length > 1 });
+  const chuMay = may.ap ? chuMaySong() : null;
+  const dotDung = xetDotDung(cu.dot_dung, {
+    nowMs,
+    nhipTruoc: cu.nhip_cuoi,
+    nguongPhut: nguongSucKhoe(cfg).dot_dung_phut,
+    pha,
+    choDatLai: hm.cho_dat_lai,
+    giamTai: sucKhoe.giamTai ? sucKhoe.lyDo : [],
+    don: nangCho,
+    nangChay: [...TAI_NGUYEN_NANG, ...CAC_KHE_PHU].some((tn) => fs.existsSync(path.join(thuMuc, 'khoa', tn, 'chu.json'))),
+    dotKhacGiu: Boolean(chuMay && chuMay.dot !== fs.realpathSync(thuMuc)),
+  });
+  if (dotDung?.bao_luc && dotDung.bao_luc !== cu.dot_dung?.bao_luc) ghiSuKien(thuMuc, { loai: 'dot-dung', tu: dotDung.tu, ly_do: dotDung.ly_do, can_phan: true });
   const thieuChoCu = new Set(cu.thieu_cho_da_bao ?? []);
   const thieuCho = hangCho.filter((h) => h.cho).map((h) => ({ ...h, khoa: `${h.phien}-${h.loai}` }));
   for (const h of thieuCho) {
@@ -825,6 +872,7 @@ export async function motNhip(thuMuc, io) {
     ...soTrung,
     nhanh_mo: bo.chup(),
     khoa_khong_nhip_da_bao: khoaKhongNhip,
+    ...(dotDung ? { dot_dung: dotDung } : {}),
     ...(hm.trang_thai ? { han_muc: hm.trang_thai, han_muc_da_bao: hm.da_bao } : {}),
     ...(hm.cho_dat_lai ? { cho_dat_lai: hm.cho_dat_lai } : {}),
   };

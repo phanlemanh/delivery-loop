@@ -34,16 +34,17 @@ GOI=$(node <gói feature-loop>/scripts/resolve-plugin.mjs --plugin dispatch)
    `tail -n0 -F <thư mục đợt>/su-kien.jsonl | grep --line-buffered '"can_phan":true'`
 5. Tạo task lịch 30′ với `notifyOnCompletion`. Prompt: «đọc trang-thai.json của đợt <tên>, in một
    dòng». Task này là lưới an toàn khi app khởi động lại.
-6. Tạo nhóm «Đợt <tên>» ở thanh bên, ghim phiên giám sát, mở chip cho đúng các dãy mà
+6. Tạo nhóm «Đợt <tên>» ở thanh bên, ghim phiên giám sát, tự mở phiên cho đúng các dãy mà
    `chan-doan --json --chi-tiet` trả hành động `mo-chip`, với nguyên văn `ghi_danh` (thư mục đợt, mã phiên,
    câu «đọc LUAT.md trước S1», lệnh `/feature-loop:feature-loop <slug>`). Dãy `khong-hang` (nghỉ, hết hàng,
-   chờ phụ thuộc hay Cổng Đáng) không có chip; dãy `mo-chip` đã mở chip là chờ người bấm, không mở lại.
+   chờ phụ thuộc hay Cổng Đáng) không mở phiên; dãy đã mở phiên mà còn `mo-chip` là phiên chưa
+   ghi danh xong, không mở lại. App không mở được phiên thì in lời ghi danh và số dãy còn chờ.
 
 ## Tiếp tục đợt (sau khi app khởi động lại, hết ngữ cảnh, Monitor hết hạn)
 
 Gõ `/dispatch:resume` ở bất kỳ phiên nào trong kho. CLI `tiep-tuc --phien <mã>` nhận vai giám sát, chạy
 lại bộ phát lịch nếu chết, và trả kế hoạch cho từng dãy; lệnh người chỉ làm đúng kế hoạch đó (Monitor, lịch
-30′, nhóm thanh bên, chip cho dãy không còn nhịp sống mà còn hàng để giao). Mỗi lần thức, phiên giám sát chạy
+30′, nhóm thanh bên, phiên mới cho dãy không còn nhịp sống mà còn hàng để giao). Mỗi lần thức, phiên giám sát chạy
 dạng `--nhe`.
 Thợ ghi vào thư mục đợt bằng lệnh con (`xin`, `nha`, `yeu-cau`) — xem mục «Cách xin tài nguyên» của
 `LUAT.md` trong thư mục đợt.
@@ -64,7 +65,7 @@ hồ sơ · worktree · dãy thêm hay bớt · khoá · đơn · nhánh chính 
 mỗi trường thiếu một dòng vàng. Dãy mà kho có remote và nhánh chưa đẩy được gọi tên «CHƯA ĐẨY» ở ba chỗ: dòng in của
 `ban-giao-xong` (lệnh vẫn cho qua), câu báo trước khi đổi tài khoản, và `doi_soat` lúc nối lại; kho không có remote không
 thấy chữ ấy. Tài khoản mới cũng quá ngưỡng báo trước (khuyên chờ, `khuyen_cho`) thì `tiep-tuc` trả kế hoạch rỗng và
-`/dispatch:resume` dừng sau một dòng báo — không mở chip nào.
+`/dispatch:resume` dừng sau một dòng báo — không mở phiên nào.
 
 ## Trong đợt
 
@@ -93,10 +94,27 @@ thấy chữ ấy. Tài khoản mới cũng quá ngưỡng báo trước (khuyê
   `--cau "<câu>"`) TRƯỚC khi kết lượt; lệnh in `hoi: <mã>`. Chủ kho trả lời → `hoi-xong <mã>`. Sự kiện mang kiểu
   `hoi-chu-kho` / `hoi-chu-kho-xong` và `can_phan:false`, nên Monitor của giám sát không thức vì câu của chính nó —
   không ghi câu của chính mình bằng sự kiện mang `can_phan:true`. Câu rỗng hay mã không mở → thoát 2, không ghi gì.
-  `xem --json` liệt câu đang mở ở khoá `hoi_chu_kho` — khoá chỉ có khi có câu mở. Không tự đóng câu khi có tin vào
-  phiên giám sát (lịch 30′ và tin liên phiên cũng vào đó): quên `hoi-xong` thì khung báo dư kèm tuổi câu.
+  `xem --json` liệt câu đang mở ở khoá `hoi_chu_kho` — khoá chỉ có khi có câu mở. Câu xoay quanh một hồ sơ chưa ký thì
+  thêm `--ho-so <slug>`: hồ sơ ký rồi thì câu tự rời bảng; hỏi lúc hồ sơ đã ký thì câu ở lại tới `hoi-xong`. Ngoài lối ấy
+  không tự đóng câu khi có tin vào phiên giám sát (lịch 30′ và tin liên phiên cũng vào đó): quên `hoi-xong` thì khung báo dư kèm tuổi câu.
   - Giới hạn đã khai: giám sát GỌI `hoi` là chỉ dẫn ở `/dispatch:resume`, không có máy giữ. Ngưỡng mở vòng hook
     tự ghi: ≥1 lần trên đợt thật dải báo thiếu một câu giám sát đã hỏi.
+- **Việc chờ — khi nào giám sát bị gọi** (hồ sơ `viec-cho-bao-dung`). `danh-thuc` và mục `viec-cho` của chẩn đoán đọc một
+  danh sách: yêu cầu chưa trả lời, dãy chờ người, sự kiện `can_phan` sau lần thức cuối, và đợt đứng. `danh-thuc --json` trả
+  loại từng việc ở khoá `viec`. Ba thứ KHÔNG gọi: máy giảm tải (tự hết khi máy nhẹ); câu `can-nguoi` mà giám sát đã thức
+  sau nó (chỉ chủ kho trả lời được, câu vẫn ở bảng của chủ kho); PR chỉ người bấm gộp được. Mục `viec-chu-kho` của chẩn đoán
+  liệt đủ việc chỉ chủ kho xử được (câu của dãy, hộp xin quyền, PR chờ bấm gộp, câu giám sát hỏi, lời báo máy), đúng tập
+  khung đợt đếm; lời báo «việc chờ anh» khi nối lại đợt lấy ở đó. Không có việc nào thì không có mục.
+- **Đợt đứng** (sự kiện `dot-dung`): máy báo nặng, có đơn nặng đang chờ, mà không lượt nặng nào của đợt chạy, liền
+  quá `suc_khoe.dot_dung_phut` phút (mặc định 20; lúc máy ngủ không tính). Gọi một lần; việc còn trong danh sách tới khi hết đứng, giám sát thức
+  không xoá nó. Việc của giám sát: đọc lý do, kiểm máy đang chạy gì, rồi báo chủ kho hoặc cho dãy rút đơn. Đợt không gọi
+  khi đang bàn giao, đang chờ đặt lại hạn mức, đợt khác giữ khoá chấm của máy, hay chỉ còn đơn ghim chưa tới lượt gộp.
+  Muốn tắt thì khai một số phút rất lớn.
+- **Dãy đóng câu của chính nó**: chủ kho trả lời xong câu `can-nguoi` thì dãy chạy `yeu-cau-xong <mã>` (lệnh `yeu-cau` in
+  sẵn). Tệp đóng chỉ mang ai và lúc nào, không mang lời chủ kho.
+- **Tin quá hạn** ở `xem` kèm lệnh đóng chạy được ngay; tin giữa hai dãy nêu dãy phải chạy lệnh.
+- **Giờ xin lượt** ở sổ: mỗi đơn một dòng `xin-luot` (`phien`, `don`, `hang`, `xin_luc`); lượt máy phụ hỏng được xếp lại thì
+  thêm một dòng mang `xep_lai` và giờ xin gốc.
 - Mỗi sự kiện `can_phan`: đọc dòng sự kiện. Với yêu cầu, ghi `tra-loi/<id>.json` gồm
   `{ket_qua, boi:"giam-sat", ly_do, luc}` và một dòng Nhật ký. Với `dich:"owner"`: gom lại, push tối
   đa 1 lần mỗi 30′.
@@ -147,7 +165,7 @@ thấy chữ ấy. Tài khoản mới cũng quá ngưỡng báo trước (khuyê
   `hang vung <mã|slug> --vung <glob,glob>`: lệnh GỘP thư mục mã của thiết kế vào `ranh_gioi` (một dòng Nhật ký, một sự
   kiện `doi-ke-hoach` kiểu `vung`), từ chối glob không có thư mục tĩnh (`**`, `*.tsx`) mà không ghi gì; hàng chưa bắt
   đầu ở dãy khác được lịch so lại ở nhịp kế; hàng đang làm hay đã ký ở dãy khác mà chồng → một sự kiện `trung-tep`
-  mang `luc: cong-pham-vi` (`can_phan: false`) và một dòng cảnh báo — chỉ báo, không ghi `sau`, không đụng khoá. Lộ
+  mang `luc_xet: cong-pham-vi` (`can_phan: false`; `luc` là giờ ghi như mọi dòng) và một dòng cảnh báo — chỉ báo, không ghi `sau`, không đụng khoá. Lộ
   trình không có `vung` và không ai gọi `hang vung` → lịch y như trước.
 - **Lệnh của đợt ghi đúng hàng** (hồ sơ `lenh-dot-ghi-dung-hang`). Đơn xin lượt không cờ đọc hợp đồng các hàng của dãy
   trong worktree mà nhánh chính chưa gộp. `xin s4` lấy slug theo thứ tự `--slug` → hồ sơ đang chấm → hồ sơ đã thông chưa gộp → `tiep`
@@ -201,9 +219,11 @@ trước được báo là vẫn chạy bộ chặn của gói cũ (giám sát m
   `chay` thì lõi của gói). Ngoài mọi dãy, hoặc đợt có `hang-viec.json` không đọc được (khi ấy `xin` cũng không
   chạy), lời chặn y như cũ.
 - **Hộp xin quyền ở phiên thợ luôn thành việc chờ người** (`cho-nguoi/<dãy>.json`), kể cả khi dãy đang chờ
-  lượt hay chờ trả lời. Thông báo «đang rảnh» thì vẫn im khi dãy đang chờ.
+  lượt hay chờ trả lời. Thông báo «đang rảnh» thì vẫn im khi dãy đang chờ. Câu `can-nguoi` chỉ che được lần rảnh tới khi có
+  người gõ vào phiên của dãy (dấu `da-noi/<mã>.json`): sau đó dãy quên đóng câu mà đứng rảnh thì giám sát được gọi một lần.
 - **Giám sát thức ngay khi thợ chờ người**: sự kiện `cho-nguoi` mang `can_phan`, `loai_cho` và `tin` (≤ 200 ký
-  tự), nên Monitor của giám sát (lọc `"can_phan":true`) thức trong một nhịp của bộ phát lịch.
+  tự), nên Monitor của giám sát (lọc `"can_phan":true`) thức trong một nhịp của bộ phát lịch. Trừ `can-nguoi` (dòng
+  `yeu-cau` của nó đã gọi) và `bam-gop` (chỉ chủ kho bấm được): hai loại này mang `can_phan: false`.
 - **PR chỉ người được bấm gộp tự vào hộp quyết định** (hồ sơ `pr-cho-nguoi-bam-gop-vao-hop-quyet-dinh`). PR chạm vùng
   cấm (`.github/workflows/`, `governance/`, `PRODUCT-INVARIANTS.md`) thì bấm gộp là của người; đợt ghi cho mỗi PR ấy
   đúng một mục `cho-nguoi/gop-<số PR>.json` (`phien` «PR #<số>», `loai` `bam-gop`), mang tệp chạm vùng cấm và lệnh bấm
@@ -266,7 +286,7 @@ Giới hạn đã khai, kèm ngưỡng mở lại:
 
 ## Phiên thợ trong đợt
 
-**Ghi danh worktree.** Chip của app luôn dựng worktree MỚI tên ngẫu nhiên, nên gói đợt không biết trước worktree của dãy — gói khai chỗ giữ (ví dụ `/CHUA-CO-WORKTREE/P1`). Việc đầu tiên của phiên mở từ chip, trước S1, chạy từ worktree của chip: `node <thư mục đợt>/loi/dieu-phoi.mjs ghi-danh <dãy>` (lời ghi danh của chip mang sẵn dòng lệnh này). Lệnh ghi gốc worktree của phiên vào `day[<dãy>].worktree` của `hang-viec.json`, thêm một dòng Nhật ký và một sự kiện `ghi-danh`; chạy lại thì không làm gì. Lệnh từ chối và không ghi byte nào khi: dãy không có trong đợt · worktree này đã là của dãy khác · cwd là gốc kho chính · không có đợt · dãy còn phiên ở worktree cũ (hành động `khong`, `nhan-giang-lai` hay `cho-nguoi` — đọc cùng hàm với `tiep-tuc`, nên dãy nào được mời chip thì phiên chip ghi danh được). Worktree cũ đã chết thì bị đè: đơn còn chờ của dãy theo sang worktree mới, giữ giờ xin; nhánh cũ còn checkout ở worktree cũ, lệnh in cách gỡ. Lúc mở đợt từ gói, dãy có worktree chưa tồn tại nhận dấu `cho-ghi-danh/<dãy>.json`: `chan-doan` và `tiep-tuc` xếp dãy ấy như dãy không phiên sống (thường `mo-chip`), không `worktree-mat`; đợt mở bằng bản gói cũ không có dấu thì giữ hành vi cũ. Mọi bên viết `hang-viec.json` (ghi danh, `hang day-len|them|nghi|chay-lai|vung`) giữ khoá `hang-viec.khoa` nên tám chip bấm cùng lúc không mất bản ghi.
+**Ghi danh worktree.** App mở phiên luôn dựng worktree MỚI tên ngẫu nhiên, nên gói đợt không biết trước worktree của dãy — gói khai chỗ giữ (ví dụ `/CHUA-CO-WORKTREE/P1`). Việc đầu tiên của phiên thợ, trước S1, chạy từ worktree của chính nó: `node <thư mục đợt>/loi/dieu-phoi.mjs ghi-danh <dãy>` (lời ghi danh mang sẵn dòng lệnh này). Lệnh ghi gốc worktree của phiên vào `day[<dãy>].worktree` của `hang-viec.json`, thêm một dòng Nhật ký và một sự kiện `ghi-danh`; chạy lại thì không làm gì. Lệnh từ chối và không ghi byte nào khi: dãy không có trong đợt · worktree này đã là của dãy khác · cwd là gốc kho chính · không có đợt · dãy còn phiên ở worktree cũ (hành động `khong`, `nhan-giang-lai` hay `cho-nguoi` — đọc cùng hàm với `tiep-tuc`, nên dãy nào được mời mở phiên thì phiên ấy ghi danh được). Worktree cũ đã chết thì bị đè: đơn còn chờ của dãy theo sang worktree mới, giữ giờ xin; nhánh cũ còn checkout ở worktree cũ, lệnh in cách gỡ. Lúc mở đợt từ gói, dãy có worktree chưa tồn tại nhận dấu `cho-ghi-danh/<dãy>.json`: `chan-doan` và `tiep-tuc` xếp dãy ấy như dãy không phiên sống (thường `mo-chip`), không `worktree-mat`; đợt mở bằng bản gói cũ không có dấu thì giữ hành vi cũ. Mọi bên viết `hang-viec.json` (ghi danh, `hang day-len|them|nghi|chay-lai|vung`) giữ khoá `hang-viec.khoa` nên tám phiên mở cùng lúc không mất bản ghi.
 
 Phiên thợ không cần ai dặn nó đang trong đợt: S0 của `/feature-loop` chạy `trong-dot.mjs` của gói
 feature-loop (chỉ đọc). Kho không có đợt → lệnh không in gì và vòng chạy y như cũ. Có đợt → nó gọi lệnh
@@ -482,7 +502,7 @@ Giới hạn đã khai, kèm ngưỡng mở lại:
 - **Nhận biết tác tử con dựa vào khuôn stdin của Claude Code** (trường `agent_id`). Ngưỡng: ≥ 1 ca tin bị đưa vào tác tử con.
 - **Hook kênh chỉ thấy tin mới khi đồng bộ được.** Ngưỡng: ≥ 1 ca tin kênh bị sót > 30′ trong khi hook đã báo lỗi kênh.
 - **Danh tính máy trên issue tự khai.**
-- **Phiên thợ mở bằng chip ngoài đợt chưa được phủ** (chủ kho chọn 18/10, Cổng Phạm vi GT1).
+- **Phiên thợ mở tay ngoài đợt chưa được phủ** (chủ kho chọn 18/10, Cổng Phạm vi GT1).
 
 ## Chuyển từ bản lõi chép tay trong kho
 

@@ -343,7 +343,8 @@ test('VG-8 bao-dang-do: hàng đang làm/đã ký ở P2 chồng vùng mới →
     const kq = khaiVung(t.d, 'x', ['app/b/**']);
     const tt = suKien(t.d).filter((s) => s.loai === 'trung-tep');
     assert.equal(tt.length, 1, `${status}: ${JSON.stringify(tt)}`);
-    assert.deepEqual([tt[0].luc, tt[0].hang, tt[0].voi, tt[0].khoa, tt[0].can_phan], ['cong-pham-vi', 'x', 'hang', 'Y', false]);
+    assert.ok(Number.isFinite(Date.parse(tt[0].luc)), `giờ của dòng phải đọc được: ${tt[0].luc}`);
+    assert.deepEqual([tt[0].luc_xet, tt[0].hang, tt[0].voi, tt[0].khoa, tt[0].can_phan], ['cong-pham-vi', 'x', 'hang', 'Y', false]);
     assert.equal(kq.canhBao.filter((c) => /\by\b/.test(c)).length, 1, JSON.stringify(kq.canhBao));
     assert.deepEqual([hangCua(t.d, 'x').sau, hangCua(t.d, 'y').sau], [undefined, undefined]);
     assert.deepEqual(anh(t.d), truoc, 'khoa/ và xin/ không đổi');

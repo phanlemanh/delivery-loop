@@ -45,8 +45,12 @@ export function ghiJsonNguyenTu(p, du) {
   fs.renameSync(tamThoi, p);
 }
 
-export function ghiSuKien(thuMuc, suKien) {
-  const dong = JSON.stringify({ luc: new Date().toISOString(), ...suKien });
+// Một mốc giờ là chuỗi ISO đủ ngày và giờ. `Date.parse` một mình không đủ: Node đọc được cả «cong-pham-vi 2» và «2026».
+const laMocGio = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x) && Number.isFinite(Date.parse(x));
+
+// Mọi dòng sổ mang giờ đọc được: `luc` người gọi đưa mà không phải mốc giờ thì ghi giờ hiện tại.
+export function ghiSuKien(thuMuc, { luc, ...suKien }) {
+  const dong = JSON.stringify({ luc: laMocGio(luc) ? luc : new Date().toISOString(), ...suKien });
   fs.appendFileSync(path.join(thuMuc, 'su-kien.jsonl'), `${dong}\n`);
 }
 
