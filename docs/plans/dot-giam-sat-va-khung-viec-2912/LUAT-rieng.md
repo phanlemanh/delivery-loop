@@ -45,7 +45,8 @@ Dãy và hàng.
 3. **Điều kiện của từng hàng, ngoài chữ dựng của chủ kho:**
    - DP15: bài thử giấy «giờ gộp» đọc kết quả tối 31/12, trước khi hỏi chữ dựng. Cách đếm và ngưỡng ở ô của nó.
    - DP16: dựng sau DP15. Bài thử giấy «danh sách trước giờ nghỉ» đọc cùng lượt tối 31/12; cách đếm và ngưỡng ở ô của nó. Không có số
-     thì khuyên chưa dựng, hàng về mục chờ; mục 32–37 vẫn chạy.
+     thì khuyên chưa dựng, hàng về mục chờ; mục 32–37 vẫn chạy. DP15 không dựng thì hàng này cũng không: máy xếp nó sau DP15, quyết dựng
+     một mình nó thì dãy D1 đứng chờ mãi (thử 30/12).
    - KV1: ô để ngỏ tới 05/01, chờ câu trả lời của một người dùng khác. Chủ kho gọi tên thì dựng ngay, không đợi hàng nào.
    - Hàng chưa có chữ dựng thì dãy bỏ qua và làm hàng sau.
    - **DP15, DP16 và KV1 đã có ô trên `main` ở dạng chưa quyết, nên lệnh ghi danh KHÔNG chép bản đã quyết vào cây của dãy:** nó không
