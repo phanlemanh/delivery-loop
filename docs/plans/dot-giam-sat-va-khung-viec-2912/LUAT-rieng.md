@@ -1,14 +1,18 @@
 ## Luật riêng của kho kit (chép vào LUAT.md của đợt giam-sat-va-khung-viec-2912)
 
-Đợt `giam-sat-va-khung-viec-2912` đưa năm hàng sửa chính kit vào `main`: DP12 (việc chờ của giám sát báo đúng), DP15 (giờ gộp
-và việc kế của cả đợt), DP13 (giấy giao việc), DP14 (quyền sửa bài kiểm) và KV1 (khung cho người chạy một việc). Bản phạm vi:
+Đợt `giam-sat-va-khung-viec-2912` đưa ba hàng sửa chính kit vào `main`: DP12 (việc chờ của giám sát báo đúng), DP15 (giờ gộp
+và việc kế của cả đợt) và KV1 (khung cho người chạy một việc). Bản phạm vi:
 `docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md`. Hàng trên lộ trình: `docs/plans/lo-trinh-kit.json`. Các mục chờ GS-C1
-đến GS-C7 không thuộc đợt.
+đến GS-C8, DP13 và DP14 không thuộc đợt.
+
+**Hai hàng đã rời đợt sáng 30/12:** DP13 (giấy giao việc) và DP14 (quyền sửa bài kiểm). Giấy viết tay không đạt: mức chốt là
+mỗi ngày không quá 4 câu nhắc, ngày 29/12 có 7. Theo điều đã hẹn khi cắt hàng, hai hàng rời gói trước khi mở và không hỏi chữ
+dựng. Số đo và điều kiện mở lại ở mục chờ của lộ trình.
 
 Chủ kho gõ «Chuẩn bị đợt» ngày 29/12/2026, rồi «Tối 31/12» cùng ngày: mở đợt tối 31/12, ở một bản sao riêng của kho kit. Hai
 lời ấy chưa phải chữ dựng của hàng nào ngoài DP12 (DP12 có chữ dựng lúc 14:19 ngày 29/12), và chưa phải lời duyệt ngày của mốc.
 
-**Trước khi mở, đủ cả bốn:** DP12 đã ở `main` · hai bài thử giấy đã đọc kết quả, tối 31/12 (mục 3) · ô Cổng Đáng của hàng nào
+**Trước khi mở, đủ cả bốn:** DP12 đã ở `main` · bài thử giấy của DP15 đã đọc kết quả, tối 31/12 (mục 3) · ô Cổng Đáng của hàng nào
 còn đi tiếp đã ở `main`, hoặc đã nằm sẵn trong thư mục mở đợt (mục 3) · thư mục mở đợt là một bản sao riêng của kho kit (mục 9).
 
 **Mốc, máy đề xuất.** Giám sát gửi bảng này cùng thẻ khởi tạo, chủ kho duyệt cùng một lượt. Chủ kho đổi ngày thì giám sát sửa
@@ -16,32 +20,27 @@ còn đi tiếp đã ở `main`, hoặc đã nằm sẵn trong thư mục mở �
 
 | Mốc | Hàng | Ngày đề xuất | Một nửa khả năng xong trước | Chín phần mười xong trước |
 |---|---|---|---|---|
-| Mốc J | DP12, DP15 | 03/01/2027 | 18 giờ ngày 01/01 | 14 giờ ngày 02/01 |
-| Mốc K | DP13, DP14; KV1 nếu dựng | 05/01/2027 | 21 giờ ngày 02/01 | 21 giờ ngày 03/01 |
+| Mốc J | DP12, DP15; KV1 nếu quyết dựng ngay lúc mở | 03/01/2027 | 18 giờ ngày 01/01; có KV1 thì 21 giờ 30 | 14 giờ ngày 02/01; có KV1 thì 16 giờ |
+| Mốc K | KV1, nếu quyết dựng muộn hơn | 05/01/2027, là hạn trả lời của ô | tính lại lúc có chữ dựng | tính lại lúc có chữ dựng |
 
 - *«Xong»* là hàng cuối của mốc đã gộp, cộng một vòng cắt số. Giờ tính cho lượt mở 21 giờ ngày 31/12, bằng cách rút ngẫu nhiên
   từ nhịp thật của kho từ 20/11. Chỉ đếm khung 5–22 giờ, vì 79 trong 80 lần duyệt hay ký rơi vào khung ấy. Trong khung đó, một
-  việc T2 từ chữ dựng tới lúc gộp mất 6 giờ ở nửa số việc, 13 giờ ở chín phần mười (22 việc); việc T3 lâu nhất 11 giờ kể từ lúc
-  duyệt phạm vi (6 việc); vòng cắt số từ 2 tới 18 giờ (12 vòng).
-- Mở sáng 01/01 thì mọi giờ lùi chừng nửa ngày, hai ngày đề xuất vẫn giữ được. Chưa tính ngày nghỉ đầu năm; mẫu T3 còn nhỏ.
+  việc T2 từ chữ dựng tới lúc gộp mất 6 giờ ở nửa số việc, 13 giờ ở chín phần mười (22 việc); vòng cắt số từ 2 tới 18 giờ
+  (12 vòng).
+- Mở sáng 01/01 thì mọi giờ lùi chừng nửa ngày, ngày của Mốc J vẫn giữ được. Chưa tính ngày nghỉ đầu năm.
 - Mốc chỉ cắt khi có kho chờ nhận. Mốc J xong mà chưa kho nào nhận được thì cắt chung một số với Mốc K, đỡ một vòng.
-- Chỉ dựng DP15 và DP13 thì cắt chung một mốc, 03/01/2027: một nửa khả năng xong trước 10 giờ ngày 02/01, chín phần mười trước
-  8 giờ ngày 03/01.
-- Hàng chủ kho không quyết dựng thì rời mốc; mốc không chờ nó. KV1 xong trước lúc cắt Mốc J thì dời nó sang Mốc J.
+- Hàng chủ kho không quyết dựng thì rời mốc; mốc không chờ nó. KV1 xong trước lúc cắt Mốc J thì dời nó sang Mốc J và bỏ
+  Mốc K.
 
 Dãy và hàng.
 
 1. **Hai dãy, tên D1 và D2.** Không đặt mã dãy là «G»: mã ấy là đích giám sát của sổ tin.
-2. **D1 chạy DP12, DP15, DP13 rồi DP14. D2 chạy KV1.** DP12 dựng ở một phiên riêng từ 29/12; nó có mặt trong gói để bảng của
-   đợt hiện đủ năm hàng, và dãy đi thẳng sang hàng kế. D1 là đường găng.
+2. **D1 chạy DP12 rồi DP15. D2 chạy KV1.** DP12 dựng ở một phiên riêng từ 29/12; nó có mặt trong gói để bảng của
+   đợt hiện đủ ba hàng, và dãy đi thẳng sang hàng kế. D1 là đường găng.
 3. **Điều kiện của từng hàng, ngoài chữ dựng của chủ kho:**
    - DP15: bài thử giấy «giờ gộp» đọc kết quả tối 31/12, trước khi hỏi chữ dựng. Cách đếm và ngưỡng ở ô của nó.
-   - DP13 và DP14: giấy giao việc viết tay thử tới hết 31/12. Không đạt thì gỡ hai hàng khỏi gói trước khi mở, không hỏi chữ
-     dựng. DP14 chỉ được giao khi DP13 đã vào `main`. Đạt thì đặt hai ô máy đã soạn vào thư mục mở đợt trước khi gõ lệnh mở, chưa
-     cần gộp: đã thử trong một bản sao, thẻ hỏi đủ hai hàng và không cảnh báo. Máy khuyên: DP13 dựng bản nhỏ, DP14 chưa dựng; số đo
-     ở bản phạm vi, bảng «Chỗ trong mã».
    - KV1: ô để ngỏ tới 05/01, chờ câu trả lời của một người dùng khác. Chủ kho gọi tên thì dựng ngay, không đợi hàng nào.
-   - Hàng chưa có chữ dựng thì dãy bỏ qua và làm hàng sau. DP13 không khai «sau DP15», vì nó không cần DP15.
+   - Hàng chưa có chữ dựng thì dãy bỏ qua và làm hàng sau.
    - **DP15 và KV1 đã có ô trên `main` ở dạng chưa quyết, nên lệnh ghi danh KHÔNG chép bản đã quyết vào cây của dãy:** nó không đè
      ô đã có (thử 29/12). Dãy làm hai hàng ấy chép `_acceptance/<slug>/opportunity.md` từ thư mục mở đợt vào cây của mình ngay sau
      `ghi-danh`, trước S0. Bỏ bước này thì dãy thấy ô trống và hỏi lại chủ kho một lần thừa.
@@ -50,13 +49,12 @@ Dãy và hàng.
    `plugins/acceptance-gate/scripts/hop-thu/`; có bài kiểm so hai bản từng byte.
 5. **Mỗi lúc một lượt chấm** trên máy này, qua khoá `s4` của đợt (`xin s4`); dãy kia chờ khoá. Lượt chờ dài chạy qua
    `giu-nhip.mjs`. Không tự tạo hay gỡ khoá của phiên khác, kể cả khoá của đợt khác trên cùng máy (mục 31).
-6. **CỘNG phê ở Cổng Phạm vi của chính hàng** (ADR 0018). Theo bản phạm vi, phần CỘNG là: DP15 — `GG1` tới `GG6`; DP13 —
-   `GV1`, `GV2`, `GV4`; DP14 — `SB1` tới `SB5`; KV1 — cả hàng, trừ `DT4`. Thẻ nêu đích danh từng mã. Mã nào chủ kho không phê
-   thì cắt sang hạt giống. DP13 và DP14 cần thêm một ADR, vì danh sách quyền của ADR 0030 là danh sách đóng. Chữ dựng ở thẻ
-   khởi tạo không thay được lời phê ấy.
-7. **Mỗi vòng ở đây là một ngoại lệ của luật chiều rộng (b).** Chủ kho đã gọi tên cả năm hàng ngày 29/12. Thẻ Cổng Phạm vi của
+6. **CỘNG phê ở Cổng Phạm vi của chính hàng** (ADR 0018). Theo bản phạm vi, phần CỘNG là: DP15 — `GG1` tới `GG6`; KV1 —
+   cả hàng, trừ `DT4`. Thẻ nêu đích danh từng mã. Mã nào chủ kho không phê thì cắt sang hạt giống. Chữ dựng ở thẻ khởi tạo không
+   thay được lời phê ấy.
+7. **Mỗi vòng ở đây là một ngoại lệ của luật chiều rộng (b).** Chủ kho đã gọi tên cả ba hàng ngày 29/12. Thẻ Cổng Phạm vi của
    từng hàng vẫn nêu câu ngoại lệ cho đúng vòng ấy; không có lời xác nhận thì hàng không sang S3.
-8. **DP14 đề nghị T3,** nên có thêm Gate 1.5. S0 đặt hạng thật.
+8. **Cả ba hàng đề nghị T2,** nên không hàng nào có thêm Gate 1.5. S0 đặt hạng thật.
 
 Nơi mở và bản kit.
 
@@ -97,8 +95,8 @@ Phạm vi và tệp.
     chỉ thêm dòng; không sửa hay xoá dòng của người khác. Xung đột thì giữ cả hai bên. `PRODUCT-MAP.md` và `LO-TRINH.html`
     không sửa tay; vẽ lại bằng máy sau khi gộp `origin/main`.
 16. **Cân trên mọi kho** (luật 26/09): mỗi hàng trả lời «kho không có sự cố này được gì, mất gì» trong hợp đồng. Khoá vắng là
-    hành vi cũ, từng byte. Thư mục đợt mở bằng bản gói cũ vẫn đọc được. Ở kho không chạy đợt, bốn hàng của D1 phải không đổi gì.
-17. **Phát hiện mới ngoài năm hàng** vào hạt giống ở `docs/plans/`, không thành hàng của đợt. Chủ kho gọi thêm một hàng lộ
+    hành vi cũ, từng byte. Thư mục đợt mở bằng bản gói cũ vẫn đọc được. Ở kho không chạy đợt, hai hàng của D1 phải không đổi gì.
+17. **Phát hiện mới ngoài ba hàng** vào hạt giống ở `docs/plans/`, không thành hàng của đợt. Chủ kho gọi thêm một hàng lộ
     trình thì `hang them <mã>`: gói đã khai `nguon_hang`, nên lệnh tra ra đúng hàng. Đọc lại tên nó in ra: gõ sai mã thì
     lệnh không báo lỗi mà tạo một hàng tên lạ (mở thử 29/12).
 
@@ -111,7 +109,8 @@ Kho kit.
     `BAO-CAO.md`), và chỉ khi chủ kho bật tự gộp ở thẻ khởi tạo. Không có lời ấy thì bấm gộp là việc của chủ kho. Khoá
     `gop_khong_chay_lai_ci` của đợt TẮT. Bản uỷ quyền của kho (`governance/delegation.yaml`) nhận hai quyền: gộp PR theo quyền
     (`merge`) và xếp lại thứ tự gộp (`merge-order`). PR chạm `governance/`, `.github/workflows/` hay `PRODUCT-INVARIANTS.md` do
-    chủ kho gộp; máy không sửa bản uỷ quyền. DP13 và DP14 làm việc quanh đúng tệp ấy: hai hàng chỉ sửa mã đọc nó.
+    chủ kho gộp; máy không sửa bản uỷ quyền. Lối gộp của dãy và chuyến gộp chưa tự chặn loại PR ấy (mục chờ GS-C8), nên giám
+    sát xem danh sách tệp của PR trước khi cho gộp.
 
 Giao tiếp.
 
@@ -145,8 +144,7 @@ Giao tiếp.
 28. **Bước thi công chạy bộ test theo vùng đã khai; bộ test toàn kho chạy một lần, trên cây đã commit.** Kho kit bật
     `feature_loop.suites_from_ci`, nên «một lần» ấy là lượt CI của nhánh; khoá còn ở lại máy (`kiem_ban_cai_moc`) chạy một lần.
     Đỏ mang `maintenance.lock` hay thiếu `.git/objects` là máy tải nặng, không phải vật: tắt git tự dọn cho riêng lượt ấy rồi
-    chạy lại. Đỏ riêng ca soát chung P161 ở lượt chấm đầu là thẻ của chính hồ sơ chưa dựng được, không sửa vật để chữa nó
-    (trừ DP14, hàng sửa chính thẻ).
+    chạy lại. Đỏ riêng ca soát chung P161 ở lượt chấm đầu là thẻ của chính hồ sơ chưa dựng được, không sửa vật để chữa nó.
 29. **Chữ của chủ kho ghi nguyên văn và commit ngay lúc chủ kho gõ** (`decisions.jsonl`). Máy không viết hộ: đợt trước giám sát tự
     ghi «chủ kho gọi tên» vào hai hàng lộ trình, phản biện bắt được. Hàng T3: không viết dòng mã nào khi hồ sơ chưa có dòng
     `gate1.5`.
@@ -171,6 +169,6 @@ Máy đang chạy hai đợt.
 
 Điểm dừng (giám sát dừng, báo chủ kho): một hàng vượt trần lượt gọi của hạng (T2: 3, T3: 4) · REJECT hai lượt liền · hai dãy
 chồng vùng mà `cham-tep` không gỡ được · một lỗi của chính gói Điều phối chặn đợt · `tests` đỏ trên một commit gộp vào `main`
-· hạn mức chạm ngưỡng bàn giao · một dãy chờ khoá chấm quá 120 phút (mục 31) · mọi việc khó đảo ngoài năm hàng (đổi cài đặt
+· hạn mức chạm ngưỡng bàn giao · một dãy chờ khoá chấm quá 120 phút (mục 31) · mọi việc khó đảo ngoài ba hàng (đổi cài đặt
 kho trên GitHub, đẩy thẻ, xoá nhánh có commit chưa gộp, kéo bản mới về thư mục các phiên đang nạp gói, sửa
 `governance/delegation.yaml`).

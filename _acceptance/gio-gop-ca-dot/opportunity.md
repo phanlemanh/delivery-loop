@@ -31,7 +31,8 @@ Gốc: kit/_acceptance/viec-cho-bao-dung/ — Cổng Đáng 29/12, chủ kho ch�
 
 Vì sao: chủ kho nói rõ điều mình cần mỗi khi hỏi «tiến độ» (29/12): «Tôi cần biết ước lượng phiên khi nào gộp, phiên nào
 chuẩn bị chạy, điều kiện để chạy là gì? Tại sao có thể chạy mà máy không chạy?» Gần đúng là được. Từ 01/11 tới 29/12 chủ
-kho hỏi hiện trạng ở phiên giám sát 235 lần, chừng bốn lần mỗi ngày, rồi tự suy ra giờ gộp.
+kho hỏi hiện trạng ở phiên giám sát 235 lần, chừng bốn lần mỗi ngày, rồi tự suy ra giờ gộp. Ba ngày 27–29/12 giám sát đã có
+giấy giao việc dặn nó chủ động, mà 9 trong 14 câu chủ kho phải nhắc vẫn là hỏi tiến độ.
 
 | Chủ kho muốn biết | Hôm nay trả lời được tới đâu | Đo được |
 |---|---|---|

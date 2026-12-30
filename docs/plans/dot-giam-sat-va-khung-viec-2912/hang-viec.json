@@ -1,6 +1,6 @@
 {
  "dot": "giam-sat-va-khung-viec-2912",
- "muc_tieu": "Chủ kho nhìn bảng một lần là biết việc nào gộp lúc nào, việc nào đang chờ gì; giám sát chỉ dậy khi có việc nó làm được, và tự đọc vai cùng giới hạn của mình; người chạy một việc thấy việc của mình tới đâu",
+ "muc_tieu": "Chủ kho nhìn bảng một lần là biết việc nào gộp lúc nào, việc nào đang chờ gì; giám sát chỉ dậy khi có việc nó làm được; người chạy một việc thấy việc của mình tới đâu",
  "day": [
   {
    "id": "D1",
@@ -67,46 +67,6 @@
     "plugins/dispatch/README.md",
     "tests/dieu-phoi/gio-gop-ca-dot.test.mjs",
     "_acceptance/gio-gop-ca-dot/**"
-   ]
-  },
-  {
-   "ma": "DP13",
-   "tep": "docs/plans/lo-trinh-kit.json",
-   "slug": "giay-giao-viec",
-   "day": "D1",
-   "moc": "2027-01-05",
-   "uu_tien": 2,
-   "s4": "local",
-   "ranh_gioi": [
-    "plugins/dispatch/scripts/uy-quyen.mjs",
-    "plugins/dispatch/scripts/gop.mjs",
-    "plugins/dispatch/scripts/chuyen-gop.mjs",
-    "plugins/dispatch/scripts/tiep-tuc.mjs",
-    "plugins/dispatch/scripts/yeu-cau.mjs",
-    "plugins/dispatch/scripts/mau/LUAT.md",
-    "plugins/dispatch/commands/resume.md",
-    "plugins/dispatch/README.md",
-    "tests/dieu-phoi/giay-giao-viec.test.mjs",
-    "_acceptance/giay-giao-viec/**"
-   ]
-  },
-  {
-   "ma": "DP14",
-   "tep": "docs/plans/lo-trinh-kit.json",
-   "slug": "quyen-sua-bai-kiem",
-   "day": "D1",
-   "sau": [
-    "DP13"
-   ],
-   "moc": "2027-01-05",
-   "uu_tien": 3,
-   "s4": "local",
-   "ranh_gioi": [
-    "plugins/dispatch/scripts/uy-quyen.mjs",
-    "plugins/dispatch/README.md",
-    "plugins/acceptance-gate/scripts/gate-card.js",
-    "tests/dieu-phoi/quyen-sua-bai-kiem.test.mjs",
-    "_acceptance/quyen-sua-bai-kiem/**"
    ]
   },
   {
