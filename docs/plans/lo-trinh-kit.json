@@ -318,12 +318,13 @@
       ]
     },
     {
-      "ten": "Mốc K — khung cho người chạy một việc (KV1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc",
+      "ten": "Mốc K — khung cho người chạy một việc (KV1) và danh sách trước giờ nghỉ (DP16); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc",
       "ngay": "2027-01-05",
-      "ly_do": "Mục thêm 29/12 lúc soạn gói đợt giam-sat-va-khung-viec-2912 (chủ kho: «Chuẩn bị đợt»), thu lại sáng 30/12 khi DP13 và DP14 rời đợt. Ô của KV1 đang mở nên ca MC-11 đòi nó thuộc một mốc; 05/01 là hạn trả lời của ô ấy, không phải ngày tính từ nhịp. Quyết dựng ngay lúc mở đợt thì KV1 kịp Mốc J: dời nó sang đó và bỏ mốc này. Quyết muộn hơn thì tính lại ngày. Không dựng thì bỏ mốc này. Mốc và ngày là máy đề xuất, chủ kho duyệt cùng thẻ mở đợt. Chưa kho nào chờ nhận thì chưa cắt.",
+      "ly_do": "Mục thêm 29/12 lúc soạn gói đợt giam-sat-va-khung-viec-2912 (chủ kho: «Chuẩn bị đợt»), thu lại sáng 30/12 khi DP13 và DP14 rời đợt, thêm DP16 tối 30/12 (chủ kho: «Thêm vào đợt»). 05/01 là hạn trả lời của ô KV1; DP16 dựng ngay sau DP15 thì chín phần mười xong trước 8 giờ ngày 03/01, tính cả một vòng cắt số chung cho hai mốc, nên ngày ấy đủ. Cách tính ở docs/plans/dot-giam-sat-va-khung-viec-2912/LUAT-rieng.md. KV1 quyết dựng ngay lúc mở đợt thì kịp Mốc J: dời nó sang đó, Mốc K còn DP16. Hàng nào không dựng thì rời mốc; cả hai không dựng thì bỏ mốc này. Mốc và ngày là máy đề xuất, chủ kho duyệt cùng thẻ mở đợt. Chưa kho nào chờ nhận thì chưa cắt, và cắt chung một số với Mốc J được.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [
+        "DP16",
         "KV1"
       ]
     }
@@ -1905,6 +1906,33 @@
         "GG8"
       ],
       "ghi_chu": "Chủ kho 29/12, 14:19: «Theo khuyến nghị» — soạn hàng và ô này để duyệt riêng (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md). Chưa phải chữ build. Lượt cắt sáng 29/12 đã để phần này ở mục chờ điều kiện vì đếm chữ trong câu hỏi; chủ kho nói lại điều mình cần thì hàng này mở. Thử trên số liệu cũ trước khi viết hàng, rồi một người soi độc lập đọc lại, chiều 29/12. Một: giờ gộp tính từ lúc vào chặng thì sai với người đang nhìn bảng (trước mốc muộn 57 %); đoán bằng các lần nhìn trước, cùng chặng và cùng đang chạy, thì 85 % ở kho đang chạy đợt. Vẫn thô, và không hay hơn giờ giám sát ước tay, nên máy chỉ điền giờ cho dòng chưa ai ước; kho kit chưa đủ lần nhìn để tin. Hai: gần nửa số việc lúc nhìn là đang đứng, không có giờ, phải nói điều đang chờ. Ba: chỗ ghi điều đang chờ phần lớn đã có (hàng chờ việc khác gộp, câu hỏi cho chủ kho, đơn xin lượt máy), nên nối chúng vào từng việc đang dở trước; việc không có hàng trong sổ thì cần thêm chỗ khai. Khai là phần mềm nhất: gần một ngày không câu hỏi nào được ghi trong lúc năm điều đang chờ chủ kho, nên máy tự liệt việc đứng chưa có lý do thay vì chỉ dặn. Máy khuyên thử giấy hai ngày trước khi ký dựng. Số đo và ngưỡng ở ô _acceptance/gio-gop-ca-dot/. CỘNG gần hết — phải được phê đích danh ở Cổng Phạm vi (ADR 0018). Chỉ cho nhìn: nước đi, đổi thứ tự và thẻ báo mốc sắp trễ vẫn ở GS-C3; giờ của một việc chạy riêng vẫn ở GS-C7. Đứng trên DP12: cần danh sách việc chờ đúng giờ xin lượt (CH8) và câu hỏi mang tên hồ sơ (CH3). Cần bớt ở Cổng Phạm vi thì cắt GG2 trước. Đường đảo: một khoá tắt trả bảng và khung về như hôm nay; dòng khai thêm vào sổ không đổi dạng dòng cũ. Neo ở chính kho kit, số đo ở kho tiêu thụ — việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Mốc J là máy đề xuất lúc mở ô."
+    },
+    {
+      "ma": "DP16",
+      "nhom": "dieu-phoi",
+      "hang": "T2",
+      "slug": "danh-sach-truoc-gio-nghi",
+      "ten_ngan": "Danh sách trước giờ nghỉ",
+      "dung_tren": [
+        "DP15"
+      ],
+      "cau_giao": "Chủ kho nói sắp nghỉ là nhận một danh sách đủ của đợt: thẻ nào ký được ngay, phiên nào cần mở trước, câu nào trả lời sẵn được; trả lời xong thì máy chạy tới sáng theo đúng những câu ấy, và sáng ra có một bản kê: thẻ nào ký trước, đêm qua máy đã tự làm gì và gỡ lại bằng cách nào",
+      "vai": "Chủ kho",
+      "tieu_chi": 10,
+      "vi_sao": "Gốc: kit/_acceptance/viec-cho-bao-dung/ — lượt chấm đầu xong lúc 22:30 ngày 29/12 với hai lỗi chờ chủ kho chọn sửa ngay hay để sau; chủ kho trả lời lúc 06:51 hôm sau, sửa mất sáu phút. Đo trên một máy, 23 đêm từ 07/12 tới 29/12, khung 22:00–06:00: việc đứng chờ chủ kho chừng 170 giờ cộng dồn, trong đó chờ chữ ký 121 giờ (26 việc), chờ trả lời câu hỏi 50 giờ. Câu hỏi rơi vào 22:00–05:00 chờ trung vị 3 giờ 40 phút, câu ban ngày 12 phút. Hai lượt đọc độc lập 112 câu hỏi: 45 câu cả hai cùng nói không cần đứng chờ, vì gỡ lại rẻ hoặc trả lời trước được. Danh sách giám sát viết tay trước giờ nghỉ đã sai một tối (26/12, đính chính ba lần trong mười phút) và sót một tối (29/12). Người chịu: chủ kho — thức chờ hoặc sáng ra mới thấy máy đứng; và việc đứng qua đêm vì một câu đáng lẽ trả lời được từ tối.",
+      "bat_khi": "Kho mẫu và thư mục đợt mẫu do mã sinh, có sẵn mười chỗ sẽ dừng chờ chủ kho từ giờ nghỉ tới sáng mà hồ sơ, sổ hay lịch của đợt đã cho thấy → danh sách liệt đủ mười, việc có hai chỗ dừng nối nhau thì liệt cả hai; gỡ một chỗ khỏi hồ sơ mẫu → còn đúng chín (đối chứng); thẻ đã sẵn mà phiên giữ nó đã tắt → đứng đầu danh sách, kèm phiên phải mở để ký; thẻ sẽ tới trong nửa giờ → ghi giờ tới, muộn hơn nửa giờ → nằm ở phần buổi sáng (đối chứng); việc cần phiên mới → có dòng «mở trước khi nghỉ»; chủ kho trả lời trước một câu → giữ nguyên văn kèm điều kiện, trần và giờ hết hạn, thiếu một trong bốn → từ chối và nói thiếu gì (đối chứng); câu hỏi tới trong đêm và khớp điều kiện → không hỏi lại, sổ có một dòng kèm cách gỡ lại; lệch điều kiện, quá trần hay quá hạn → hỏi như hôm nay (đối chứng); trả lời trước cho chữ ký, xoá dữ liệu thật hay phát hành → từ chối, không ghi gì; câu gỡ lại rẻ → làm theo khuyến nghị, sáng hiện ở bản kê kèm cách gỡ lại; sáng ra → một bản kê: thẻ ký trước xếp theo số việc nó mở đường, việc máy đã tự làm, câu danh sách đã sót; chủ kho không trả lời gì → đêm chạy y như hôm nay (đối chứng); đợt mở bằng bản gói cũ → đọc được như trước; kho không chạy đợt → không đổi gì (đối chứng); bỏ phép đọc hồ sơ trên nhánh trong bản sao → phép đo đỏ, chạm một tệp tài liệu → phép đo im",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "phu": [
+        "TN1",
+        "TN2",
+        "TN3",
+        "TN4",
+        "TN5",
+        "TN6",
+        "TN7",
+        "TN8"
+      ],
+      "ghi_chu": "Chủ kho 30/12, tối: «Thêm vào đợt» (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md). Chưa phải chữ build. Luật ban đêm viết tay đã nằm trong luật riêng của đợt (docs/plans/dot-giam-sat-va-khung-viec-2912/LUAT-rieng.md, mục 32–37) và chạy từ đêm mở đợt; hàng này chỉ dựng phần mà lời dặn không giữ được: danh sách đủ, chỗ giữ câu trả lời trước, bản kê buổi sáng. Phương pháp gỡ được chừng 44 tới 64 trong 170 giờ, tức hai tới gần ba giờ mỗi đêm; phần còn lại là thẻ về lúc nửa đêm, chỉ có việc khác cho máy làm và thứ tự ký buổi sáng mới đỡ. Bài thử giấy đặt ngưỡng trước khi có số, ở ô _acceptance/danh-sach-truoc-gio-nghi/: danh sách giám sát viết tay không sót chỗ nào thì máy khuyên chưa dựng, giữ luật là đủ. CỘNG gần hết — phải được phê đích danh ở Cổng Phạm vi (ADR 0018). Không thêm quyền: câu trả lời trước chỉ trả lời câu mà giám sát đằng nào cũng hỏi, việc máy đang chặn vẫn bị chặn; vùng cấm của ADR 0030 giữ nguyên. Đề nghị T2; chỗ máy làm theo câu đã giữ là chỗ dễ hỏng nhất, S0 cân lại hạng. Đứng trên DP15: cần điều đang chờ, việc kế và giờ tới của từng việc. Danh sách việc nên mở đầu ngày vẫn ở GS-C4, nước đi của giám sát vẫn ở GS-C3. Đường đảo: một khoá tắt; câu trả lời trước tự hết hạn lúc sáng. Neo và số đo như các hàng khác của đợt — việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Mốc K là máy đề xuất."
     },
     {
       "ma": "KV1",
