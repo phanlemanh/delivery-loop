@@ -1,8 +1,9 @@
 # Hạt giống — giờ gộp, việc kế và lý do máy trống của cả đợt
 
 **Ngày:** 2026-12-29 · **Gốc:** lời chủ kho cùng ngày, lúc đọc hai ô `viec-cho-bao-dung` và `dong-trang-thai-mot-viec` ·
-**Trạng thái:** SỔ, không phải ô. Chỉ thành ô khi chủ kho gọi tên; cả mục là CỘNG (ADR 0018).
-**Chân VC8 (cơ học, KHÔNG phải neo):** `_acceptance/dong-trang-thai-mot-viec/` trích lại tệp này.
+**Trạng thái:** đã thành ô `_acceptance/gio-gop-ca-dot/` chiều cùng ngày, sau khi chủ kho gõ «Theo khuyến nghị». Tệp này giữ
+lời và số đo gốc; chỗ nào khác ô thì đọc theo ô.
+**Chân VC8 (cơ học, KHÔNG phải neo):** `_acceptance/gio-gop-ca-dot/` trích lại tệp này.
 
 ## 1. Lời chủ kho (nguyên văn)
 
@@ -35,7 +36,9 @@ kiện, không lý do.
 | chấm đạt, chờ ký | 1,6 giờ · 8 giờ | 91 % (44) | 15 giờ · 34 giờ | 83 % (223) |
 | đã ký | 0,3 giờ · 30 giờ | 89 % (53) | 5 giờ · 32 giờ | 86 % (259) |
 
-Khoảng hai mốc thì dùng được: mốc muộn đúng 83–95 %. Một con số đơn thì không: mốc nửa chỉ đúng 42–65 %. Kho chưa đủ việc thì
+Một con số đơn thì không dùng được: mốc nửa chỉ đúng 42–65 %. Mốc muộn đúng 83–95 %, **nhưng chỉ tại lúc việc vừa vào chặng.**
+Đo lại chiều cùng ngày theo đúng cách người ta nhìn bảng, cứ sáu giờ một lần: mốc muộn tính từ lúc vào chặng chỉ đúng 57 % ở kho
+đang chạy đợt. Cách đoán thay thế và số của nó nằm ở ô, giả định 1 tới 3. Kho chưa đủ việc thì
 không đoán: crm không có việc nào gộp từ 01/11 (bản chép trên máy này).
 
 **Một đợt 465 giờ dùng máy vào đâu** (07/12 → 29/12, đã bỏ 66 giờ dừng đợt):
@@ -44,13 +47,15 @@ không đoán: crm không có việc nào gộp từ 01/11 (bản chép trên m�
 |---|---|---|
 | Máy chạy lượt nặng, không ai xếp hàng | 202 | 44 % |
 | Máy chạy lượt nặng, có việc khác xếp hàng | 101 | 22 % |
-| Không phiên nào làm, sổ có câu đang chờ chủ kho | 51 | 11 % |
+| Không phiên nào làm, sổ không có câu nào đang chờ chủ kho | 57 | 12 % |
 | Không ai cần máy, phiên đang viết | 48 | 10 % |
-| Không phiên nào làm, sổ không ghi lý do | 41 | 9 % |
+| Không phiên nào làm, sổ có câu đang chờ chủ kho | 35 | 7 % |
 | Máy ngủ (nhật ký điện chỉ còn từ 22/12) | 12 | 3 % |
 | Có đơn chờ mà máy trống | 10 | 2 % |
 
-- Trong 41 giờ «không ghi lý do», đọc bốn quãng dài nhất (20 giờ): ba quãng, 15 giờ, là chờ chủ kho ký hoặc duyệt; một quãng
+- Hai dòng «không phiên nào làm» đã sửa chiều 29/12. Bản đầu ghi 51 và 41 giờ: một câu chủ kho trả lời sáng 20/12 không được đóng
+  trong sổ, nên 16 giờ về sau bị đếm nhầm là chờ chủ kho.
+- Trong 57 giờ sổ không có câu nào chờ, đọc bốn quãng dài nhất (20 giờ): ba quãng, 15 giờ, là chờ chủ kho ký hoặc duyệt; một quãng
   là mất mạng. Ca dài nhất, bảy giờ một đêm: hai việc đứng vì một chữ ký ở máy kia, trong lúc giám sát 15 lần báo «không có
   việc gì cần anh».
 - 10 giờ «có đơn mà máy trống»: 7 giờ là luật xếp hàng gộp, chỉ việc đứng đầu hàng mới được ghim lại; nửa giờ là máy tự báo
@@ -58,20 +63,27 @@ không đoán: crm không có việc nào gộp từ 01/11 (bản chép trên m�
 
 **Phần cứng: thừa bộ xử lý, hết bộ nhớ.** Máy 14 nhân, 36 GB. Lúc lượt nặng đang chạy, bộ xử lý vẫn rảnh khoảng một nửa. Cả
 629 lần máy tự giảm tải trong đợt đều vì bộ nhớ, không lần nào vì bộ xử lý. Tiến trình giữ nhiều bộ nhớ nhất không thuộc
-đợt: dịch vụ theo dõi tệp của macOS, 36 GB kể cả phần đã nén. Bộ phát lịch đã ghi tên nó ở số đo sức khoẻ nhưng không nói với
-ai. Ngày 11/12 chủ kho khởi động lại đúng dịch vụ ấy lúc nó mới 6 GB: số lần giảm tải mỗi giờ chạy nặng từ 2,6 xuống 0,4.
-Từ 26/12 là 5,2.
+đợt: dịch vụ theo dõi tệp của macOS, trưa 29/12 chiếm 36 GB kể cả phần đã nén, chiều cùng ngày 41 GB. Bộ phát lịch đã ghi
+tên nó ở số đo sức khoẻ, nhưng chỉ đếm phần đang nằm trong bộ nhớ (4–8 GB), và không nói với ai. Ngày 11/12 chủ kho khởi động
+lại đúng dịch vụ ấy, khi đó phần nằm trong bộ nhớ là 6 GB: số lần giảm tải mỗi giờ chạy nặng từ 2,6 xuống 0,4. Từ 26/12 là 5,2.
 
 **Hai lượt nặng một lúc.** Diễn lại đợt với hai lượt chấm song song: giờ xếp hàng còn chừng một phần tám nếu lượt không chậm đi;
 mỗi lượt chậm thêm một nửa thì lợi gần hết. Bản diễn lại một lượt chờ nhiều hơn thật 40 %, nên chỉ đọc hướng, không đọc số. Và
 hôm nay không đủ chỗ: một lượt cần chừng 15 GB.
 
-## 4. Hướng nghĩ (chưa quyết)
+## 4. Hướng nghĩ (đã chuyển vào ô)
+
+Ô giữ hướng dưới đây và đổi hai chỗ. Việc đang chạy thì đoán theo những lần nhìn trước, không tính từ lúc vào chặng; việc đang
+đứng thì không in giờ. Điều đang chờ thì phải có chỗ khai cho từng việc đang dở: sổ của đợt chưa nói được (0 trong 14 lý do chờ của
+15 giờ), dù ba chỗ ghi gần giống đã có.
 
 Một hàng T2 riêng, đứng trên `viec-cho-bao-dung` (cần danh sách việc chờ đúng và giờ xin lượt). Chỉ NHÌN; nước đi vẫn ở GS-C3.
 
 - Mỗi việc còn lại: «gộp khoảng A, muộn là B», tính từ chặng nó đang đứng và 20 việc gần nhất của kho. Chưa đủ việc thì ghi
   «chưa đủ số».
+- Đếm giờ theo khung người còn ký, không theo giờ đồng hồ. Soạn gói đợt tối 29/12 mới lộ ra: từ 20/11, 79 trong 80 lần duyệt
+  hay ký rơi vào 5–22 giờ. Một việc T2 giao lúc 21 giờ thì tính theo giờ đồng hồ ra gộp lúc 6 giờ sáng, tính theo khung ấy
+  ra gần 10 giờ. Chưa thử trên phép diễn lại.
 - Việc đứng chờ người: giờ gộp tính từ lúc người trả lời («khoảng N giờ sau khi bạn ký»), và nói chờ ở đâu, kể cả ở máy kia.
   Còn dòng ấy thì không chỗ nào của bảng được ghi là không có gì cần người.
 - Việc chạy kế, nó đợi điều gì, ai gỡ được.
@@ -82,7 +94,7 @@ Một hàng T2 riêng, đứng trên `viec-cho-bao-dung` (cần danh sách việ
 
 ## 5. Ngưỡng mở lại
 
-Chủ kho gọi tên.
+Chủ kho gọi tên. Đã gọi ngày 29/12, lúc 14:19.
 
 ## 6. Giá nếu để nguyên
 

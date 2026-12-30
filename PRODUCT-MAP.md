@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-  A["Đang cân nhắc cơ hội<br/>4 việc"] --> GD{"Cổng Đáng"}
+  A["Đang cân nhắc cơ hội<br/>6 việc"] --> GD{"Cổng Đáng"}
   GD --> B["Sắp mở vòng<br/>chưa có"]
   GD --> XL["Xếp lại sau<br/>32 việc"]
   GD --> DB["Đã bác từ khám phá<br/>14 việc"]
@@ -24,7 +24,9 @@ flowchart TD
 
 ## Đang cân nhắc cơ hội
 
+- Chủ kho nói sắp nghỉ là nhận một danh sách đủ của đợt: thẻ nào ký được ngay, phiên nào cần mở trước, câu nào trả lời sẵn được; trả lời xong thì máy chạy tới sáng theo đúng những câu ấy, và sáng ra có một bản kê: thẻ nào ký trước, đêm qua máy đã tự làm gì và gỡ lại bằng cách nào (`danh-sach-truoc-gio-nghi`)
 - Người chạy một việc mở phiên là thấy ngay việc của mình đang ở chặng nào, cổng kế là gì, phiên đang chạy hay đã dừng, và lượt máy đang chạy đã xong mấy phần; khung chỉ ghi «chờ bạn» khi việc đứng ở một cổng mà không gì đang chạy; bấm vào thì thấy đủ bốn chặng kèm giờ của từng chặng; không phải gõ lệnh hay hỏi phiên (`dong-trang-thai-mot-viec`)
+- Chủ kho mở bảng của đợt, hay hỏi giám sát «tiến độ», là đủ để lập kế hoạch: việc đang chạy thì gộp khoảng lúc nào và muộn là lúc nào; việc đang đứng thì chờ điều gì, ai gỡ được, xong điều ấy thì còn bao lâu; việc nào chạy kế; máy trống hay hết chỗ vì lý do nào; chỗ nào chưa đủ số hay chưa rõ lý do thì bảng nói đúng như thế (`gio-gop-ca-dot`)
 - Phát hiện của làn rà soát đến được người ký — thẻ Cổng 2 và luật xanh-sạch đọc cùng một nguồn, và đọc được đúng chữ in trên nút (`phat-hien-den-duoc-nguoi-ky`)
 - Phép kiểm xanh-sạch đo theo vùng có cấu trúc, không quét trọn file (`phep-kiem-sach-do-theo-vung`)
 - Răng của hồ sơ mốc phát hành neo theo lúc hồ sơ ra đời, không theo số phiên bản ở cây — để hồ sơ mốc đã ký không đỏ giả ở mốc kế (`rang-moc-neo-theo-ho-so`)

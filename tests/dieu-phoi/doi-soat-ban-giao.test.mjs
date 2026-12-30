@@ -438,10 +438,6 @@ async function doHienDien(gocGoi = GOI) {
     ra.push(nhan(JSON.stringify(kq), k));
   }
   if (JSON.parse(ra[0]).doi_soat !== undefined) loi.push('(a) đợt chưa từng bàn giao mà có doi_soat');
-  // Lời đổi có chủ đích của hồ sơ viec-cho-bao-dung, và CHỈ lời ấy; mọi byte khác vẫn phải bằng nhau.
-  const loiCu = ra[1];
-  ra[1] = loiCu.replaceAll('trước khi mở chip', 'trước khi mở phiên');
-  if (ra[1] === loiCu) loi.push('(a) đối chứng: bản gốc vòng không còn lời cũ để đổi');
   if (ra[0] !== ra[1]) loi.push(`(a) kết quả khác bản gốc vòng: ${ra[0].slice(0, 200)} ≠ ${ra[1].slice(0, 200)}`);
   // (b) đã nối lại từ trước.
   const kb = await dotDoiSoat({ gocGoi });
