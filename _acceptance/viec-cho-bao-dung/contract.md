@@ -5,7 +5,7 @@ slug: viec-cho-bao-dung
 owner: Phan Le Manh
 risk_tier: T2
 surfaces: [cli, docs]
-status: approved
+status: verified
 design_doc: docs/superpowers/specs/2026-12-29-viec-cho-bao-dung-design.md
 approved_by: Manh Phan
 approved_at: 2026-12-29T23:53:23Z
@@ -102,3 +102,9 @@ chân ngành là cách các hệ báo động tách «báo theo biến cố» v�
 - Ngoài-6 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Nếu một vài bài kiểm cũ bị xoá, phép đo tổng số vẫn có thể báo đạt vì bài mới bù vào. — `_acceptance/viec-cho-bao-dung/rang/bo-dieu-phoi.sh`
 - Ngoài-7 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Bài kiểm chưa phát hiện được nếu bản mới lỡ đổi giờ xin hay thông tin khác của đơn đang chờ, việc có thể làm lệch thứ tự cấp lượt. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
 - Ngoài-8 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Bài kiểm chưa phân biệt được lệnh đóng câu bị từ chối đúng lý do với bị hỏng vì lý do khác. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
+- Ngoài-1 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Chưa có bài kiểm thật sự giữ quy tắc: khi một dãy còn chờ máy hay giám sát trả lời thì lúc nó đứng rảnh không gọi thêm. Nếu sau này ai làm hỏng quy tắc này, giám sát có thể bị gọi thừa mà bộ kiểm vẫn báo đạt. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Bài kiểm chưa phát hiện được nếu bản mới lỡ đổi giờ xin hay thông tin khác của đơn đang chờ, việc có thể làm lệch thứ tự cấp lượt. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Danh sách việc chờ anh hiện vẫn gồm cả lời báo máy cần người xem, nhưng chưa bài kiểm nào giữ điều đó. Nếu sau này chỗ ấy hỏng, khi nối lại đợt anh có thể không được nhắc về lời báo máy mà không ai hay. — `plugins/dispatch/scripts/viec-cho.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Khi một dãy đang chờ máy hay giám sát trả lời mà anh gõ vào phiên của nó, việc không gọi oan giám sát chưa được bài kiểm nào giữ chắc. Nếu sau này chỗ ấy hỏng, giám sát có thể bị gọi thừa mà bộ kiểm vẫn báo đạt. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Bài kiểm chưa thật sự xác nhận rằng sau khi giám sát đã thức, việc đang chờ anh vẫn còn trên bảng của anh. Nếu sau này việc ấy bị rơi khỏi bảng, bộ kiểm vẫn báo đạt và anh có thể không biết có phiên đang chờ mình. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Lời báo máy cần người xem trong danh sách việc chờ anh chưa có bài kiểm nào giữ. Nếu nó hỏng, lời nhắc khi nối lại đợt sẽ thiếu mục này mà bộ kiểm không báo. — `tests/dieu-phoi/viec-cho-bao-dung.test.mjs`
