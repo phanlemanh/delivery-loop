@@ -1,6 +1,6 @@
 # Hành trình và Giấy giao việc: kế hoạch nâng cấp kit
 
-**Ngày:** 27/12/2026, sửa 30/12 · **Trạng thái:** chủ kho đã cắt bốn hàng ngày 29/12 (mục 8), cùng ngày thêm hàng DP15; sáng 30/12 hai hàng rời đợt vì giấy viết tay không đạt, tối cùng ngày thêm hàng DP16, còn DP12, DP15, DP16 và KV1; DP12 dựng trước ở một phiên riêng, đợt mở tối 31/12 · **Đối chiếu với:** bản 3.11.0 trên nhánh chính và Claude Code 2.1.358
+**Ngày:** 27/12/2026, sửa 30/12 · **Trạng thái:** chủ kho đã cắt bốn hàng ngày 29/12 (mục 8), cùng ngày thêm hàng DP15; sáng 30/12 hai hàng rời đợt vì giấy viết tay không đạt, tối cùng ngày thêm hàng DP16, còn DP12, DP15, DP16 và KV1; DP12 dựng trước ở một phiên riêng và đã gộp tối 30/12, đợt mở tối 31/12 · **Đối chiếu với:** bản 3.11.0 trên nhánh chính và Claude Code 2.1.358
 
 Tệp này giữ trọn thiết kế và quyết định bàn từ tối 26/12/2026. Nó nằm trong kho, nên đổi tài khoản hay hết ngữ cảnh không mất. Mất máy thì chỉ còn nếu nó đã lên nhánh chính. Điều từng bàn mà không có ở đây thì coi như chưa chốt. Tệp này không phải ô, hợp đồng hay lời duyệt: mỗi hàng ở mục 8 mở bằng một Cổng Đáng riêng.
 
@@ -24,7 +24,7 @@ Không vật nào nằm trong tài khoản, nên đổi xong mở ra là thấy 
 
 | Hàng | Thêm gì | Ai được lợi | Chờ gì |
 |---|---|---|---|
-| DP12 | Danh sách việc chờ của giám sát báo đúng | Giám sát; chủ kho không còn thấy câu đã xong | Không |
+| DP12 | Danh sách việc chờ của giám sát báo đúng | Giám sát; chủ kho không còn thấy câu đã xong | Đã vào nhánh chính tối 30/12; tới các kho theo bản phát hành kế |
 | DP15 | Mỗi việc của đợt gộp khoảng lúc nào, đang chờ gì, việc nào chạy kế | Chủ kho | DP12; bài thử giấy đọc tối 31/12 |
 | DP16 | Danh sách trước giờ nghỉ, chỗ giữ câu trả lời trước, bản kê buổi sáng | Chủ kho | DP15; bài thử giấy đọc tối 31/12 |
 | KV1 | Dòng trạng thái và khung mở ra cho người chạy một việc | Mọi người dùng kit | Chữ dựng của chủ kho; ô khuyên hỏi một người dùng khác trước |
@@ -661,6 +661,7 @@ Lời chủ kho, nguyên văn:
 | 30/12, sáng | Không có lời mới; làm theo điều kiện đã hẹn ở Bước 0 | DP13 và DP14 rời đợt, sang mục chờ: ngày 29/12 có 7 câu nhắc |
 | 30/12, 07:33 | «tôi muốn rõ về phương pháp để có thể giải quyết trong tình huống chờ tôi như quyết trước, chạy và quyết sau» | Đo 23 đêm rồi đề xuất: luật ban đêm và hàng DP16. Chưa phải lời thêm |
 | 30/12, tối | «Thêm vào đợt» | Luật ban đêm vào luật riêng của đợt; DP16 vào đợt, đứng sau DP15, Mốc K. Chưa phải chữ dựng |
+| 30/12, 21:30 | Ký Cổng Bằng chứng của DP12 | DP12 vào nhánh chính lúc 21:45, nên gói đợt lên kho được |
 
 Ý định nền, 21/12, nằm ở [hạt giống điều phối chủ động](../../plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md): «Tôi chỉ xuất hiện ở các cổng».
 
