@@ -251,7 +251,10 @@ function kiemKhongKhai(gocGoi) {
     loi(moi.goiSsh.length === 0, `${doiSo.join(' ')} gọi ssh khi không khai máy phụ`);
     const cu = b.chay(goc, doiSo);
     loi(moi.status === 0 && cu.status === 0, `${doiSo.join(' ')} thoát ${moi.status}/${cu.status}: ${moi.stderr}${cu.stderr}`);
-    loi(moi.stdout === cu.stdout && moi.stderr === cu.stderr, 'đợt không khai máy phụ mà đầu ra khác bản gốc');
+    // Lời đổi có chủ đích của hồ sơ viec-cho-bao-dung, và CHỈ lời ấy; mọi byte khác vẫn phải bằng nhau.
+    const cuRa = cu.stdout.replaceAll('trước khi mở chip', 'trước khi mở phiên');
+    loi(doiSo[0] !== 'chan-doan' || cuRa !== cu.stdout, 'đối chứng: bản gốc vòng không còn lời cũ để đổi');
+    loi(moi.stdout === cuRa && moi.stderr === cu.stderr, 'đợt không khai máy phụ mà đầu ra khác bản gốc');
   }
 }
 test('AC-3 khong-khai-giu-nguyen', () => kiemKhongKhai(GOI));

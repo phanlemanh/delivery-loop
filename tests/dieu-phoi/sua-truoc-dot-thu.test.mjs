@@ -186,7 +186,7 @@ async function kiemChoBam(gocGoi) {
       continue;
     }
     if (m.chi_tiet?.hanh_dong !== 'mo-chip') loi.push(`day:${h.day}: hành động ${m.chi_tiet?.hanh_dong}, cần mo-chip`);
-    if (!m.viec.includes('chờ người bấm chip')) loi.push(`day:${h.day}: viec thiếu «chờ người bấm chip»`);
+    if (!m.viec.includes('mở phiên với lời ghi danh')) loi.push(`day:${h.day}: viec thiếu «mở phiên với lời ghi danh»`);
     if (!(m.chi_tiet?.ghi_danh ?? '').includes(`/feature-loop:feature-loop ${h.slug}`)) loi.push(`day:${h.day}: ghi_danh thiếu ${h.slug}`);
   }
   const k = ct.filter((x) => x.chi_tiet?.hanh_dong === 'mo-chip').length;
@@ -625,7 +625,7 @@ export function dieuKienLenh(moDot, tiepTuc) {
     ['mo-dot.md bước 6 nêu mo-chip', doanBuoc(moDot, 6).includes('mo-chip')],
     ['mo-dot.md bước 6 nêu ghi_danh', doanBuoc(moDot, 6).includes('ghi_danh')],
     ['mo-dot.md bước 7 nêu mo-chip', doanBuoc(moDot, 7).includes('mo-chip')],
-    ['mo-dot.md bước 7 nêu chờ người bấm', doanBuoc(moDot, 7).includes('chờ người bấm')],
+    ['mo-dot.md bước 7 nêu phiên đã mở', doanBuoc(moDot, 7).includes('phiên đã mở')],
     ['mo-dot.md bước 7 nêu không mở lại', doanBuoc(moDot, 7).includes('không mở lại')],
     ['mo-dot.md bước 1 nêu chưa làm bước 6', doanBuoc(moDot, 1).includes('chưa làm bước 6')],
     ['tiep-tuc.md bước 5 nêu mo-chip', doanBuoc(tiepTuc, 5).includes('mo-chip')],

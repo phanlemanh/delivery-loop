@@ -843,7 +843,7 @@ export function kiemTaiLieu(readme, luat, dung) {
   const loi = [];
   const gd = doanCo(readme, '`ghi-danh').join('\n');
   if (!gd) return ['README thiếu ghi-danh'];
-  for (const c of ['worktree của chip', 'trước S1', 'dãy khác', 'gốc kho chính', 'còn phiên', 'không có đợt']) if (!gd.includes(c)) loi.push(`README đoạn ghi-danh thiếu «${c}»`);
+  for (const c of ['worktree của chính nó', 'trước S1', 'dãy khác', 'gốc kho chính', 'còn phiên', 'không có đợt']) if (!gd.includes(c)) loi.push(`README đoạn ghi-danh thiếu «${c}»`);
   for (const c of [...LOP, 'dieu_phoi.lich_su', '#<id>', '--chi-tiet']) if (!readme.includes(c)) loi.push(`README thiếu «${c}»`);
   if (!doanCo(readme, 'ngoài dãy').some((d) => d.includes('chamNhip') || d.includes('giu-nhip.mjs'))) loi.push('README thiếu việc nền ngoài dãy giữ nhịp khoá');
   const muc = /## Cách xin tài nguyên\n([\s\S]*?)\n## /.exec(luat)?.[1] ?? '';

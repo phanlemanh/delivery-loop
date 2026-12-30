@@ -319,6 +319,10 @@ function chuanHoa(text, thay) {
     .map((d) => JSON.stringify(JSON.parse(d), (k, v) => (TRUONG_GIO.has(k) ? undefined : v)))
     .join('\n');
 }
+// Hai chỗ đổi có chủ đích của hồ sơ viec-cho-bao-dung: giảm tải thôi gọi giám sát (`can_phan` false), và quãng đứng có
+// khoá riêng `dot_dung`. Đưa bản gốc sang khuôn mới ở đúng hai chỗ ấy; mọi byte khác vẫn phải bằng nhau.
+const thoiGoi = (sk) => sk.split('\n').map((d) => (JSON.parse(d).loai === 'giam-tai' ? d.replace('"can_phan":true', '"can_phan":false') : d)).join('\n');
+const boDotDung = (tt) => JSON.stringify(JSON.parse(tt), (k, v) => (k === 'dot_dung' ? undefined : v));
 async function chayAC4(goi, sk) {
   const { dot, k1, k2, mayDir } = dungDot(goi, { sucKhoe: { ...sk, dinh_lan_gb: { s4: 8 } } });
   xin(dot, 'P1', 's4', k1.w, 'a');
@@ -339,8 +343,10 @@ test('CD-7 khoa vang bang goi goc vong tung byte', { skip: !coGocVong && 'CD-7 �
     console.log(`  ${ten}: đang kiểm ${a.trang} · s4 ${a.s4} | gốc ${b.trang} · s4 ${b.s4}`);
     assert.equal(b.trang, 'giam-tai', `${ten}: đối chứng dương — gốc phải giam-tai`);
     assert.equal(a.s4, 'vắng', `${ten}: s4 cấp ở gói đang kiểm`);
-    assert.equal(a.tt, b.tt, `${ten}: trang-thai.json khác gốc vòng`);
-    assert.equal(a.suKien, b.suKien, `${ten}: su-kien.jsonl khác gốc vòng`);
+    assert.ok(JSON.parse(a.tt).dot_dung, `${ten}: đơn nặng chờ dưới giảm tải mà không mở quãng đứng`);
+    assert.equal(boDotDung(a.tt), b.tt, `${ten}: trang-thai.json khác gốc vòng`);
+    assert.notEqual(thoiGoi(b.suKien), b.suKien, `${ten}: gốc vòng phải có dòng giảm tải gọi`);
+    assert.equal(a.suKien, thoiGoi(b.suKien), `${ten}: su-kien.jsonl khác gốc vòng`);
   }
   const { kiemCauHinh } = await nap(GOI, 'hinh-dang.mjs');
   const mau = docJ(path.join(GOI, 'scripts', 'mau', 'dieu-phoi.config.json'));

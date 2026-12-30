@@ -13,7 +13,7 @@ export const NHIP = {
 
 export const DOC_DAU_BYTE = 64 * 1024;
 
-export const SUC_KHOE_MAC_DINH = { he_so_cho: 1.5, duoi_tai_phut: 2, mau_hieu_chuan: 5 };
+export const SUC_KHOE_MAC_DINH = { he_so_cho: 1.5, duoi_tai_phut: 2, mau_hieu_chuan: 5, dot_dung_phut: 20 };
 
 // Máy chấm phụ (hạt giống may-cham-phu, nhieu-may-phu-va-s4-tren-may-phu): tên khe của máy thứ i và loại đơn máy phụ nhận.
 // Sống ở đây — không ở lich.mjs — vì bộ kiểm cấu hình (hinh-dang.mjs) cũng đọc chúng, và bản sao hộp thư của nó ở

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ghiJsonNguyenTu, gocKhoChinh, phienCuaCwd, timThuMucDot } from './dot.mjs';
 import { docHangViec } from './hinh-dang.mjs';
+import { choMayTraLoi } from './yeu-cau.mjs';
 
 // Băm FNV-1a 32 bit, hex — đủ tách dấu theo (cwd, phiên) mà không nạp node:crypto trên đường nóng của hook.
 const fnv = (s) => {
@@ -19,6 +20,15 @@ function coTepBatDau(thuMuc, ten, tienTo) {
   return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.startsWith(tienTo) && f.endsWith('.json')) : [];
 }
 
+// Yêu cầu của dãy chưa có tệp trả lời.
+const yeuCauMo = (thuMuc, phien) => coTepBatDau(thuMuc, 'yeu-cau', `${phien}-`).filter((f) => !fs.existsSync(path.join(thuMuc, 'tra-loi', f)));
+
+// Câu `can-nguoi` không có tệp trả lời: chủ kho trả lời ngay trong phiên, rồi dãy tự đóng câu. Dãy quên đóng thì câu mở mãi, và
+// nếu coi nó là «đang chờ» thì mọi lần rảnh sau đều im. Dấu `da-noi/<mã>.json` ghi rằng đã có người gõ vào phiên từ lúc câu
+// mở; từ đó câu thôi che lần rảnh. Dấu chỉ mang giờ, không mang lời.
+const tepDaNoi = (thuMuc, f) => path.join(thuMuc, 'da-noi', f);
+const daNoi = (thuMuc, f) => !choMayTraLoi(path.join(thuMuc, 'yeu-cau', f)) && fs.existsSync(tepDaNoi(thuMuc, f));
+
 export function xuLyChoNguoi(dauVao, { timDot = timThuMucDot } = {}) {
   const thuMuc = timDot(dauVao.cwd);
   if (!thuMuc) return 'ngoai-dot';
@@ -28,15 +38,20 @@ export function xuLyChoNguoi(dauVao, { timDot = timThuMucDot } = {}) {
   const tep = path.join(thuMuc, 'cho-nguoi', `${phien}.json`);
   if (dauVao.hook_event_name === 'UserPromptSubmit') {
     fs.rmSync(tep, { force: true });
+    for (const f of yeuCauMo(thuMuc, phien)) {
+      if (!choMayTraLoi(path.join(thuMuc, 'yeu-cau', f)) && !fs.existsSync(tepDaNoi(thuMuc, f))) ghiJsonNguyenTu(tepDaNoi(thuMuc, f), { luc: new Date().toISOString() });
+    }
     return 'xoa';
   }
   if (dauVao.hook_event_name !== 'Notification' || !LOAI_CHO.has(dauVao.notification_type)) return 'bo-qua';
   // Hộp xin quyền luôn cần người, kể cả khi dãy đang chờ lượt hay chờ trả lời (lệnh nền chờ khoá cũng bật được
   // hộp). Thông báo rảnh thì im khi dãy đang chờ — rảnh lúc đó là đúng (design DP6 §4 C2).
+  let conCau = false;
   if (dauVao.notification_type !== 'permission_prompt') {
     if (coTepBatDau(thuMuc, 'xin', `${phien}-`).length > 0) return 'cho-luot';
-    const chuaTraLoi = coTepBatDau(thuMuc, 'yeu-cau', `${phien}-`).some((f) => !fs.existsSync(path.join(thuMuc, 'tra-loi', f)));
-    if (chuaTraLoi) return 'cho-tra-loi';
+    const mo = yeuCauMo(thuMuc, phien);
+    if (mo.some((f) => !daNoi(thuMuc, f))) return 'cho-tra-loi';
+    conCau = mo.length > 0;
   }
   ghiJsonNguyenTu(tep, {
     phien,
@@ -44,6 +59,8 @@ export function xuLyChoNguoi(dauVao, { timDot = timThuMucDot } = {}) {
     tin: dauVao.message ?? '',
     luc: new Date().toISOString(),
     session_id: dauVao.session_id ?? null,
+    // Còn câu mở: máy không biết chủ kho đã trả lời hay một phiên khác vừa nhắn, nên giám sát chỉ được gọi một lần.
+    ...(conCau ? { con_cau: true } : {}),
   });
   return 'ghi';
 }
