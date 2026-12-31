@@ -108,8 +108,10 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.12.0` gắn vào commit g
   _acceptance/config.yaml` ở thư mục chính của từng kho trên máy phát hành. Năm khoá của mốc 3.11.0 không đọc lại.
 - **Lượt chấm sai do phép-đo-tự-dối: 0** — đếm tay 31/12 trên sổ quyết định của hai hồ sơ trong mẫu số, không dòng nào ghi một
   phán quyết sai sau thẻ `v3.11.0`. Không đếm lượt chấm ở kho tiêu thụ.
-- **Bộ kiểm đọc từ CI.** Ba mảnh `mjs` của suite scripts (khoảng 60 phút máy) không chạy lặp ở máy: theo AC-2 chúng đọc từ CI trên
-  đúng commit lượt chấm (`doc-ci.mjs`). Các bộ còn lại chạy cả ở máy lẫn CI.
+- **Bộ kiểm đọc từ CI.** Theo AC-2, các bộ kiểm chung đọc từ CI trên đúng commit lượt chấm (`doc-ci.mjs`), không chạy lặp ở máy. Tại
+  máy chạy: bộ test gói Điều phối, vùng 3 của suite plugins, suite hooks, bản đồ, kiểm bản cài và các lệnh riêng của mốc. Lần chạy
+  gần nhất trên máy Mac của bảy bộ còn lại đều xanh: mảnh bash, mjs 1/3 và 3/3 ở `31b1bd567`; mjs 2/3, plugins vùng 1 và 2,
+  workflows ở `7679eee5c`.
 - **Hai lần chấm bị dừng 31/12** (11:10 và 11:26) để nhường máy cho việc khác, trước khi có phán quyết. Lần sau có ba phiếu hội
   đồng FAIL và hai mục của người đọc mã; tất cả sửa trước lượt chấm này, xem sổ.
 - **Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1` (31/12). N không tăng so với mốc 3.11.0 nên dòng vô hiệu — cấm
