@@ -1,12 +1,12 @@
 ---
 schema_version: 1
 slug: gio-gop-ca-dot
-feature: "Chủ kho mở bảng của đợt, hay hỏi giám sát «tiến độ», là đủ để lập kế hoạch: việc đang chạy thì gộp khoảng lúc nào và muộn là lúc nào; việc đang đứng thì chờ điều gì, ai gỡ được, xong điều ấy thì còn bao lâu; việc nào chạy kế; máy trống hay hết chỗ vì lý do nào; chỗ nào chưa đủ số hay chưa rõ lý do thì bảng nói đúng như thế"
+feature: "Chủ kho hỏi giám sát «tiến độ» một câu là đủ để lập kế hoạch: mọi việc chưa gộp đều có tên; việc đang chạy thì giám sát ước gộp khoảng lúc nào và muộn là lúc nào; việc đang đứng thì chờ điều gì, ai gỡ được, từ lúc nào; việc nào chạy kế; vì sao máy trống; việc đứng chưa ai khai lý do thì nói đúng như thế"
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided                # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Manh Phan
+decided_at: 2026-12-31T13:01:00Z     # ISO UTC — chủ kho gõ «Dựng bản nhỏ» ở phiên cắt đợt tối 31/12, máy chép
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -19,11 +19,21 @@ lo_trinh_tep: docs/plans/lo-trinh-kit.json
 **Mở:** 2026-12-29, chủ kho gõ «Theo khuyến nghị» cho lối «soạn ô giờ gộp của cả đợt để duyệt riêng». Hàng này chạy sau
 `_acceptance/viec-cho-bao-dung/`.
 
+**Bản nhỏ, chủ kho chọn tối 31/12.** Đọc mục này trước; chỗ nào bên dưới nói khác thì theo mục này.
+
+- **Làm:** đưa mẫu trả lời «tiến độ» đã thử hai ngày vào kit, để giám sát nào cũng dùng, kể cả giám sát vừa nhận vai (`GG7`,
+  gồm dòng việc kế `GG4` và dòng vì sao máy trống `GG5`, giám sát viết); mỗi việc đứng có điều đang chờ, máy liệt việc đứng
+  chưa ai khai lý do (`GG3`); máy liệt mọi việc chưa gộp, kể cả PR đang mở mà không nằm trong sổ của máy này (`GG2`); kho không
+  chạy đợt và đợt mở bằng bản gói cũ giữ như hôm nay (`GG8`). Chừng bảy tiêu chí.
+- **Không làm:** máy tự đoán giờ gộp (`GG1`) và dòng máy còn chỗ hay không (`GG6`). Hai mã sang mục chờ GS-C9. Giờ và mốc muộn
+  vẫn do giám sát ước.
+- **Vì sao nhỏ:** hai ngày thử, mẫu viết tay giữ được trong cả 11 câu trả lời, còn máy đoán giờ thì không hơn giám sát.
+
 ## Vấn đề & ai gặp
 
 Mở từ hàng DP15 của «Lộ trình kit nghiệm thu — từ 2.24.0» (`docs/plans/lo-trinh-kit.json`).
 Nguồn: chưa có trang: trang nền, trang đợt giam-sat-va-khung-viec-2912, mã GG1, mã GG2, mã GG3, mã GG4, mã GG5, mã GG6, mã GG7, mã GG8
-Mốc: Mốc K — giờ gộp của cả đợt (DP15), khung cho người chạy một việc (KV1), danh sách trước giờ nghỉ (DP16) và cây nhẹ (CN1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc — 05/01/2027. Máy đề xuất, ngày tính từ nhịp thật của kho; ô không được quyết dựng thì rời mốc.
+Mốc: Mốc K — chỉ còn hàng này từ tối 31/12, 05/01/2027. Ngày máy đề xuất, chủ kho duyệt ở Cổng Phạm vi.
 
 Chủ kho mở bảng của đợt, hay hỏi giám sát «tiến độ», là đủ để lập kế hoạch: việc đang chạy thì gộp khoảng lúc nào và muộn là lúc nào; việc đang đứng thì chờ điều gì, ai gỡ được, xong điều ấy thì còn bao lâu; việc nào chạy kế; máy trống hay hết chỗ vì lý do nào; chỗ nào chưa đủ số hay chưa rõ lý do thì bảng nói đúng như thế
 
@@ -72,8 +82,8 @@ Bốn điều phải biết khi quyết:
 ## Ngưỡng chết / ngưỡng UAT
 
 - Câu hỏi phép đo trả lời: [đề xuất] nhìn bảng một lần, hoặc hỏi giám sát một câu, chủ kho có đủ để lập kế hoạch không, và giờ in ra có đúng đủ để tin không?
-- Kết quả nào là SỐNG: [đề xuất] ở đợt đầu tiên chạy bản có việc này, đếm 20 việc gộp hoặc 14 ngày, cái nào tới trước, và đạt cả ba: việc đang chạy, sáu giờ nhìn một lần, gộp trước mốc muộn ít nhất 8 trong 10 lần, với mốc muộn trung vị không quá hai ngày; lúc chủ kho hỏi «tiến độ», ít nhất 9 trong 10 việc đang đứng nêu được điều đang chờ; mọi câu trả lời «tiến độ» có đủ các việc chưa gộp, mỗi việc một khoảng giờ hoặc một điều đang chờ (hôm nay nhiều nhất 1 trong 7 việc có giờ)
-- Kết quả nào là CHẾT: [đề xuất] mốc muộn đúng dưới 7 trong 10 lần, hoặc quá 1 trong 3 việc đang đứng vẫn ghi «chưa rõ vì sao». Nằm giữa hai mức thì sửa một lần rồi đếm lại. Riêng phép đoán theo chặng: trên đúng những lần nhìn ấy mà không lệch ít hơn một khoảng chung cho mọi việc thì bỏ nó, chỉ ghi khoảng chung («lệch» tính bằng phép phạt pinball, như bản phạm vi)
+- Kết quả nào là SỐNG: [đề xuất] ở đợt đầu tiên chạy bản có việc này, đếm 20 việc gộp hoặc 14 ngày, cái nào tới trước, và đạt cả hai: lúc chủ kho hỏi «tiến độ», ít nhất 9 trong 10 việc đang đứng nêu được điều đang chờ; mọi câu trả lời «tiến độ» có đủ các việc chưa gộp, mỗi việc một khoảng giờ hoặc một điều đang chờ. Đếm kèm, không làm ngưỡng: mỗi ngày chủ kho hỏi mấy lần (nền 4,5)
+- Kết quả nào là CHẾT: [đề xuất] quá 1 trong 3 việc đang đứng vẫn ghi «chưa rõ vì sao», hoặc từ hai câu trả lời thiếu hẳn một việc chưa gộp. Nằm giữa hai mức thì sửa một lần rồi đếm lại
 - Timebox: [đề xuất] 2027-01-07 — tới lúc trình ký, tính cả việc phải đợi hàng «việc chờ của giám sát» gộp trước. Quá hạn thì phần chưa xong về lại hạt giống. SỐNG hay CHẾT đọc sau; tới 2027-01-31 chưa đợt nào chạy bản ấy thì ghi «chưa đo được»
 
 ## Kết quả prototype
@@ -117,7 +127,17 @@ Cột kho kit chưa đủ lần nhìn để tin (giả định 1). Bản phác d
 
 ## Cổng 0
 
-- **Khuyến nghị: thử giấy hai ngày trước, đạt thì dựng.** Gần nửa số dòng chỉ có ích khi giám sát chịu khai điều đang chờ, và
+- **decision = build, bản nhỏ.** Căn cứ: chủ kho gõ «Dựng bản nhỏ» tối 31/12, sau khi đọc kết quả thử giấy và một câu
+  hỏi: dựng hàng này, bản nhỏ, một mình, sau khi kho tiêu thụ nâng kit xong; máy chép. Phiên dựng mở sau khi kho tiêu thụ đang chạy đợt gộp
+  xong lần nâng kit, và dừng ở Cổng Phạm vi.
+- **Kết quả thử giấy, 20:55 ngày 29/12 tới 14:53 ngày 31/12:** 11 câu hỏi «tiến độ», cả 11 được trả lời theo mẫu. Có 38 lượt việc
+  đang đứng: 7 lượt ghi «chưa rõ vì sao» (18 %), thêm một lượt ghi sai lý do thì 21 %; dưới mức một phần ba đã đặt trước. Cả bảy
+  chỗ chưa rõ là việc ở máy kia. Hai câu ngày 31/12 thiếu hẳn một việc của máy kia → vì thế giữ `GG2`.
+- **Giờ giám sát ước tay trong hai ngày ấy:** mốc muộn đúng 21 trong 33 dòng; 11 trong 12 dòng trượt là của hai việc bị dời sang sau
+  phát hành.
+- **Phép thử chưa nói được:** chủ kho có hỏi ít đi không. Từ 08:00 ngày 27/12 tới 19:45 ngày 31/12 chủ kho hỏi hiện trạng 20 câu, chừng
+  4,5 câu mỗi ngày, riêng 30/12 là 8 câu dù câu trả lời đúng mẫu. Cũng chưa qua lần đổi phiên giám sát nào.
+- **Khuyến nghị trước khi có số (29/12): thử giấy hai ngày trước, đạt thì dựng.** Gần nửa số dòng chỉ có ích khi giám sát chịu khai điều đang chờ, và
   bằng chứng hôm nay về việc ấy đều xấu (giả định 5). Hàng này đằng nào cũng phải đợi «việc chờ của giám sát» gộp, nên thử
   trong lúc đợi thì mất ít.
 - **Thử giấy:** hai ngày, giám sát trả lời «tiến độ» bằng đúng khối chữ ở bản phác. Đếm mọi việc đang đứng trong các câu trả
@@ -125,7 +145,6 @@ Cột kho kit chưa đủ lần nhìn để tin (giả định 1). Bản phác d
   đồng ý thử ngày 29/12 («Theo khuyến nghị»); tin và mẫu đã gửi cùng ngày, đếm tới hết tối 31/12. Lời ấy chưa phải chữ ký
   dựng. Chủ kho không hỏi lần nào thì ghi «chưa đo được».
 - **Dựng luôn cũng là lối sống được:** có sớm hơn chừng hai ngày; rủi ro là dựng xong mà bảng đầy dòng «chưa rõ vì sao».
-- **decision = …** Chưa ký.
 - **Giá:** một vòng T2 cỡ mười tiêu chí; kho dự báo 1,6–5,2 giờ máy, chừng 2,7 % hạn mức tuần. Từ lúc duyệt ô tới lúc gộp:
   một nửa số việc gần đây gộp trong 9 giờ, chín phần mười trong 27 giờ, nhưng chỉ tính từ lúc hàng trước gộp. Cần chủ kho ở
   hai lượt nữa, duyệt phạm vi và ký; ba vòng gần nhất cần từ hai tới năm lượt.
@@ -134,24 +153,21 @@ Cột kho kit chưa đủ lần nhìn để tin (giả định 1). Bản phác d
 - **Dựng nhỏ hơn cũng là lối sống được:** bỏ việc ngoài sổ (mã `GG2`) và dòng về máy (mã `GG6`), còn chừng tám tiêu chí. Mất
   phần thấy việc của máy kia và biết máy còn chỗ hay không.
 - **Không dựng thì** chủ kho hỏi như hôm nay, giám sát ước tay. Đường đảo khi đã dựng: một khoá tắt, bảng về như cũ.
-- **disposition = …**
-- **Ngưỡng UAT chốt cùng lúc ký:** chép từ bullet `[đề xuất]` sau khi người gỡ tiền tố.
-- **Chưa phê ở đây:** gần cả ô là CỘNG (mã `GG1` tới `GG6`), từng mã phải được phê đích danh ở Cổng Phạm vi (ADR 0018).
+- **disposition** — không áp: chưa dựng prototype.
+- **Ngưỡng CHƯA chốt:** máy thu theo bản nhỏ sau lời chủ kho nên giữ tiền tố `[đề xuất]`; chủ kho chốt ở Cổng Phạm vi.
+- **Chưa phê ở đây:** phần thêm mới của bản nhỏ là CỘNG (mã `GG2` tới `GG5`), từng mã phải được phê đích danh ở Cổng Phạm vi (ADR 0018).
 - **Việc này là kit sửa kit.** Luật cho tối đa một vòng như vậy giữa hai mốc được một kho nhận, và chỉ khi chủ kho gọi tên.
   Hàng «việc chờ của giám sát» đã dùng suất ấy, nên ký dựng ô này cũng là gọi tên thêm một vòng.
 
 ## Thước đo thành công → ứng viên criterion
 
-- Việc đang chạy, kho có từ tám việc cùng chặng đã gộp → đúng hai mốc, bằng hai mốc tính sẵn từ lịch sử mẫu; đổi giờ nhìn thì hai mốc đổi theo.
-- Chưa đủ tám việc → «chưa đủ số», không giờ nào (đối chứng).
-- Giám sát đã ước giờ cho một việc → giữ giờ ấy, kèm mốc muộn; chưa ước → máy điền cả hai mốc.
-- Việc đang đứng → không giờ; điều đang chờ, ai gỡ được, từ lúc nào, và còn bao lâu sau khi điều ấy xong.
+- Việc đang chạy → dòng có khoảng giờ và mốc muộn giám sát ước; chưa ước → ghi «chưa ước», máy không điền giờ thay (đối chứng).
+- Việc đang đứng → không giờ; điều đang chờ, ai gỡ được, từ lúc nào.
 - Khai được điều đang chờ cho một việc đang dở, một việc chờ được nhiều điều; mọi điều đã xong → dòng nói «đã xong từ …, chưa chạy»; còn một điều chưa xong → giữ nguyên và nêu đúng điều ấy (đối chứng).
 - Việc đứng chưa ai khai → «chưa rõ vì sao», kèm từ lúc nào; lần thức kế của giám sát liệt đúng việc ấy; không sinh thêm lần gọi nào.
-- Việc kế: nhiều nhất ba việc, mỗi việc kèm điều nó đợi và ai gỡ; không lượt nặng nào chạy → đúng một dòng lý do, lấy từ các việc đang đứng; không còn chữ «trống» trần.
-- Không đủ chỗ cho một lượt nữa → nói thiếu gì và tên tiến trình lớn nhất không thuộc đợt, tính cả phần bộ nhớ đã nén; đủ chỗ → không nêu tên ai (đối chứng).
 - PR đang mở có hồ sơ mà không nằm trong sổ → có dòng kèm giờ máy tải bản mới lần cuối; hồ sơ đã gộp bằng PR khác → không có dòng (đối chứng).
-- Bảng, khung, lệnh xem và câu trả lời của giám sát dùng cùng một khối chữ; đợt mở bằng bản gói cũ và kho không chạy đợt → không đổi gì.
+- Giám sát vừa nhận vai hay vừa nối lại đợt → được dặn trả lời «tiến độ» bằng đúng khối ấy, có dòng việc kế và dòng vì sao máy trống.
+- Đợt mở bằng bản gói cũ và kho không chạy đợt → không đổi gì.
 
 ## Out of scope từ khám phá
 
@@ -161,4 +177,4 @@ Cột kho kit chưa đủ lần nhìn để tin (giả định 1). Bản phác d
 - Không tắt hay khởi động lại tiến trình nào. Bảng chỉ nêu tên; làm gì với nó là việc của người.
 - Không giờ cho một việc chạy riêng ngoài đợt: vẫn ở mục chờ GS-C7.
 - Không đọc sổ của máy kia: vẫn ở mục chờ GS-C6. Việc của máy ấy chỉ thấy tới lần tải về gần nhất.
-- Không nhờ mô hình đoán giờ. Phép đoán chỉ đếm các việc đã gộp, nên ai cũng tính lại được.
+- Máy không đoán giờ gộp, và không nói máy còn chỗ hay không: mục chờ GS-C9.
