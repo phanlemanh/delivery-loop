@@ -399,7 +399,9 @@ function dungMucCarry(c) {
   return khuon.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(v, k) ? v[k] : m))
 }
 function chenMucCarry(text, carried) {
-  const ds = (Array.isArray(carried) ? carried : []).filter(c => c && typeof c.title === 'string' && typeof c.file === 'string')
+  // Mục trong hợp đồng mang sang từ lần bị chặn (`inContract: true`, hồ sơ luot-cham-khong-xanh-gia AC-6) thuộc khối
+  // «Trong hợp đồng» do dungMucTrongHopDong dựng — không chèn vào khối ngoài hợp đồng.
+  const ds = (Array.isArray(carried) ? carried : []).filter(c => c && typeof c.title === 'string' && typeof c.file === 'string' && c.inContract !== true)
   if (!ds.length) return text
   const dong = String(text || '').split('\n')
   let dau = dong.findIndex(l => HEAD_NGOAI_RE.test(l))
@@ -1998,11 +2000,20 @@ if (boNgoaiVat.length) log(`Vung vat: bo ${boNgoaiVat.length} finding ngoai vat 
 // Mục ngoài hợp đồng ở lượt trước mà tệp của nó không chạm diff-fix thì phân loại cũ
 // còn nguyên giá trị; chấm lại là trả tiền hai lần cho cùng một câu trả lời. Minh bạch
 // như P1/P3: lượt nào carry gì đều hiện ở `result.carried` và trên bản findings.
-const carriedFindings = (Array.isArray(args.carriedFindings) ? args.carriedFindings : [])
+let carriedFindings = (Array.isArray(args.carriedFindings) ? args.carriedFindings : [])
   .filter(c => c && typeof c.file === 'string' && typeof c.title === 'string')
 const carriedKeys = new Set(carriedFindings.map(c => `${relPath(c.file)} :: ${c.title}`))
-const rawFindingsFresh = rawFindings.filter(f => !carriedKeys.has(distinctKey(f)))
-if (carriedFindings.length) log(`Carry finding ngoai hop dong: ${carriedFindings.length} muc tu round truoc — khong triage/refute lai`)
+// Hồ sơ luot-cham-khong-xanh-gia (AC-6, AC-11): lần thử lại cùng lượt mang cả mục TRONG hợp đồng của lần bị chặn (carry-plan
+// chỉ đặt `inContract: true` ở đường ấy). Chúng vào khối «Trong hợp đồng» và kéo phán quyết như mục tươi (nặng → REJECT,
+// vừa/thấp → PENDING-JUDGMENT); mục ngoài hợp đồng mang sang đi đường cũ.
+let carriedTrong = carriedFindings.filter(c => c.inContract === true)
+const carriedNgoai = carriedFindings.filter(c => c.inContract !== true)
+// Làn tìm lỗi thấy lại đúng mục ấy ở mức NẶNG HƠN: bản mới đi qua phân loại và bác bỏ như mục tươi, để mục mang sang không
+// hạ mức của nó. Qua được thì nó thay bản mang sang (dưới, sau bác bỏ); không qua thì bản mang sang giữ nguyên.
+const HANG_MUC = { low: 1, medium: 2, high: 3 }
+const nangHonMang = f => carriedTrong.some(c => `${relPath(c.file)} :: ${c.title}` === distinctKey(f) && (HANG_MUC[f.severity] || 0) > (HANG_MUC[c.severity] || 0))
+const rawFindingsFresh = rawFindings.filter(f => !carriedKeys.has(distinctKey(f)) || nangHonMang(f))
+if (carriedFindings.length) log(`Carry finding ${carriedTrong.length ? `(${carriedTrong.length} trong hop dong)` : 'ngoai hop dong'}: ${carriedFindings.length} muc tu round truoc — khong triage/refute lai`)
 const reviewIncomplete = reviewResults.filter(r => r.dead).map(r => r.key)
 for (const k of REVIEWERS_ACTIVE.map(r => r.key)) {   // T2: lane cố ý không spawn KHÔNG phải lane chết
   if (!reviewResults.some(r => r.key === k) && !reviewIncomplete.includes(k)) reviewIncomplete.push(k)
@@ -2187,6 +2198,16 @@ const triaged = triagedRaw.flatMap(f => {
   return v.refuted === true ? [] : [f]
 })
 const confirmedFindings = triaged
+// Mục mang sang mà lần này đã có bản tươi nặng hơn, qua bác bỏ: bỏ bản mang sang ngay ở đây, để sổ, bảng điều kiện và khối
+// «Trong hợp đồng» có đúng một bản của mỗi mục và lần chấm lại kế không mang hai. Riêng tập kéo phán quyết (`mangKeo`) chỉ bỏ
+// theo khi bước phân loại chạy trọn: phân loại hỏng thì bản tươi không kéo phán quyết, nên bản mang sang vẫn phải kéo.
+let mangKeo = carriedTrong
+if (carriedTrong.length) {
+  const thayBoi = new Set(triaged.filter(f => f.inContract && !f.unverified).map(distinctKey))
+  carriedFindings = carriedFindings.filter(c => c.inContract !== true || !thayBoi.has(`${relPath(c.file)} :: ${c.title}`))
+  carriedTrong = carriedFindings.filter(c => c.inContract === true)
+  if (!triageFailed) mangKeo = carriedTrong
+}
 
 // ── T5: FINDING CÓ SỔ ────────────────────────────────────────────────────────
 // Eval có id/paths/hash nên kit carry được, khoanh được, đếm được. Finding do LLM
@@ -2213,7 +2234,7 @@ for (const f of triaged) runLogLines.push(findingLine(f))
 // «(r1)» biến mất khỏi bản findings. Lượt chấm 1 của hồ sơ này bắt (hai lane).
 for (const c of carriedFindings) runLogLines.push(findingLine(
   { file: c.file, title: c.title, severity: c.severity, source: 'carried',
-    inContract: false, acRef: '', plain: c.plain, can_cu: c.can_cu, proposal: c.proposal, khongBacBo: true },
+    inContract: c.inContract === true, acRef: c.inContract === true ? String(c.acRef || '') : '', plain: c.plain, can_cu: c.can_cu, proposal: c.proposal, khongBacBo: true },
   typeof c.fromRound === 'number' ? c.fromRound : args.round - 1))
 
 // T7: điểm MUỘN NHẤT cần baseline — sau Triage và Refute. Vẫn ĐỢI (W44c canh vế này):
@@ -2312,8 +2333,14 @@ const nonDiscriminating = runBaseline
 // triage nên không thể mang inContract; nay triage chạy TRƯỚC nên phải nói ra bằng
 // vị từ — nếu không, một refuter chết biến thành một round sửa trên một lỗi chưa ai
 // xác nhận. Chúng vẫn hiện ở mục «chưa adversarial-verify» cho người đọc.
-const rejectFindings = triageFailed ? [] : triaged.filter(f => f.inContract && !f.unverified)
-const triageHighInContract = triageFailed ? [] : triaged.filter(f => f.inContract && f.severity === 'high' && !f.unverified)
+// Mục trong hợp đồng mang sang từ lần bị chặn đứng cạnh mục tươi (mục tươi cùng khoá đã bị lọc trước phân loại). Nó đã phân
+// loại và qua bác bỏ ở lần bị chặn, nên bước phân loại của lần NÀY hỏng không làm nó thôi là mục trong hợp đồng.
+const rejectFindings = [...(triageFailed ? [] : triaged.filter(f => f.inContract && !f.unverified)), ...mangKeo]
+const triageHighInContract = [...(triageFailed ? [] : triaged.filter(f => f.inContract && f.severity === 'high' && !f.unverified)), ...mangKeo.filter(c => c.severity === 'high')]
+// Khối «Trong hợp đồng» người ký đọc ≠ tập kéo phán quyết (AC-12): bước phân loại trả thiếu thì mục tươi đã gắn hợp đồng
+// không kéo phán quyết, nhưng vẫn phải hiện — bỏ nó khỏi khối là giấu một lỗi đã tìm thấy khỏi mắt người. Mục tươi trùng
+// khoá một mục mang sang (thấy lại ở mức nặng hơn khi phân loại hỏng) đã thay bản mang sang (khối `mangKeo`), để mỗi mục in đúng một lần.
+const mucTrongHopDongIn = [...triaged.filter(f => f.inContract && !f.unverified), ...carriedTrong]
 
 // Tín hiệu cụm-ngoài-vùng-phủ: findings dồn vào file không eval nào đo = hợp đồng
 // đang hụt. Ngưỡng ≥2 — một finding lẻ không đẩy người vào quyết định mở-rộng-hay-rút.
@@ -2573,7 +2600,7 @@ else verdict = 'PASS'
   const chiTiet = arr => arr.slice(0, 10).map(f => ({ title: f.title, file: relFile(f), ac: f.acRef || '' }))
   const nhom = (loc, phia, nhanPhia) => {
     const theoMuc = new Map()
-    for (const f of triaged.filter(loc)) { const k = mucDo(f); if (!theoMuc.has(k)) theoMuc.set(k, []); theoMuc.get(k).push(f) }
+    for (const f of [...triaged, ...carriedTrong].filter(loc)) { const k = mucDo(f); if (!theoMuc.has(k)) theoMuc.set(k, []); theoMuc.get(k).push(f) }
     for (const k of ['high', 'medium', 'low', 'khac']) {
       const ds = theoMuc.get(k)
       if (ds && ds.length) them('muc', `muc:${phia}:${k}`, `Mục còn mở — ${nhanPhia}, mức ${BANG_NHAN_MUC[k]}`, 'do', { so: ds.length, chi_tiet: chiTiet(ds) })
@@ -2585,7 +2612,7 @@ else verdict = 'PASS'
   if (chuaPhanLoai.length) them('muc', 'muc:chua-phan-loai', 'Mục chưa phân loại được phạm vi', 'do', { so: chuaPhanLoai.length, chi_tiet: chiTiet(chuaPhanLoai) })
   const chuaBacBo = triaged.filter(f => f.unverified)
   if (chuaBacBo.length) them('muc', 'muc:chua-bac-bo', 'Mục chưa qua phản bác', 'khong-doc', { so: chuaBacBo.length, chi_tiet: chiTiet(chuaBacBo) })
-  if (carriedFindings.length) them('muc', 'muc:ngoai:mang-sang', 'Mục ngoài hợp đồng mang sang từ lượt trước', 'mang-sang', { so: carriedFindings.length, vong: Math.min(...carriedFindings.map(c => (typeof c.fromRound === 'number' ? c.fromRound : args.round - 1))) })
+  if (carriedNgoai.length) them('muc', 'muc:ngoai:mang-sang', 'Mục ngoài hợp đồng mang sang từ lượt trước', 'mang-sang', { so: carriedNgoai.length, vong: Math.min(...carriedNgoai.map(c => (typeof c.fromRound === 'number' ? c.fromRound : args.round - 1))) })
   runLogLines.push(JSON.stringify({ ts: invokedAt, ...(invokedSha ? { sha: invokedSha } : {}), round: args.round, kind: 'bang-dieu-kien', hang }))
 }
 // DUNG-BANG>>>
@@ -2762,6 +2789,6 @@ return {
   runLogWriteFailed,
   report: chot.loi ? '' : chenDongTepLa(chenDongCoVangMoiTruong(chenDongMucChuaDinhDoat(chotVerifier(chuanHoaOMangSang(chot.text, carriedForReport), args.evals).text, verdict === 'PENDING-JUDGMENT' ? rejectFindings.length : 0), args.coVangMoiTruong === true && !EVAL_BLANK_ENV.length), uiTepLa),
   // Mục carry do MÁY chèn (AC-3) — chỉ khi tác tử trả bản findings; rỗng = tác tử chết, lượt chạy lại.
-  findings: chot.loi || !(report && report.findings) ? '' : dungMucTrongHopDong(chenMucCarry(report.findings, carriedFindings), rejectFindings),
+  findings: chot.loi || !(report && report.findings) ? '' : dungMucTrongHopDong(chenMucCarry(report.findings, carriedFindings), mucTrongHopDongIn),
   ...khoaLoaiVang(),
 }

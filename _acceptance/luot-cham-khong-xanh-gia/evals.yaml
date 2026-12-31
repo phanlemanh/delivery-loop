@@ -1,0 +1,151 @@
+schema_version: 1
+feature_slug: luot-cham-khong-xanh-gia
+# Ca đo sống ở tests/workflows/luot-cham-khong-xanh-gia.test.mjs (tên ca bắt đầu «XG-<n> », n = số AC). Mỗi ca dựng kho
+# git tạm bằng mã, sinh tham số bằng s4-args.mjs THẬT, chạy acceptance-verify.js THẬT qua tests/workflows/harness.mjs
+# với tác tử đóng hộp. Bản «trước vòng» = main tại cf27e6075 (thẻ v3.11.0), lấy bằng git archive trọn thư mục kit: ca chiều
+# đỏ chứng trên bản ấy rằng fixture tái hiện lỗi, ca chiều im so bằng nhau với bản ấy. Mỗi khẳng định âm tính có đối chứng
+# dương cùng fixture và ghim thông điệp. rang/chay.sh ghim dòng TAP «ok … - XG-<n> »; tên không khớp ca nào là ĐỎ.
+# E1, E2, E5, E7, E8 đã rút cùng AC của chúng. Bốn eval đo mã của bộ chấm khai cả acceptance-verify.js trong paths.
+evals:
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-3
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-3 …»: hai hàng viết trước, E1 khai runs 5: (a) lần đầu bị chặn vì E2 không chạy được, (b) lần
+      đầu REJECT vì E2 đỏ rồi chỉ một tệp thước của hồ sơ đổi. Mỗi hàng: đạt 5/5 → carriedEvals là E1, E3 (đối chứng
+      dương); đạt 4/5 → chỉ E3, stderr có «E1 không mang sang — lần chấm trước đạt 4/5 lần, không phải xanh», lần chấm lại
+      gọi lệnh của E1, không gọi lệnh của E3. Trên bản trước vòng cả hai hàng mang E1 (chiều đỏ). Ca in «2/2 hàng». Hai ca
+      kèm: E1 khai carry_inputs (5/5 mang, 4/5 không, bản trước vòng mang); E1 đạt 4/5 ở lượt 1 rồi được mang vào lần bị
+      chặn của lượt 2 → chạy lại, lý do nêu lượt gốc r1, đối chứng 5/5 thì mang.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-4
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-4 …»: ma trận năm hàng viết trước: (a) src/c.js sửa mà chưa commit → E3 không được mang,
+      E1 được mang, lý do của E3 nêu src/c.js; (b) tệp mới chưa theo dõi khớp paths của E3 → như (a); (c) «src/tệp đơn.js»
+      khớp paths của E3 đổi và đã commit, mốc khai tay nằm ở commit ấy → E3 không được mang, lý do nêu đúng tên tệp có dấu;
+      (d) chiều im: tệp chưa commit ngoài mọi paths → E1, E3 được mang; (e) chiều im: run-log.jsonl và evidence-report.md
+      của hồ sơ chưa commit → E1, E3 được mang. Trên bản trước vòng (a)(b)(c) mang E3 (chiều đỏ). Ca in «5/5 hàng».
+      Ca mốc máy tự tính: tệp có dấu ấy đổi và đã commit, không khai mốc, hai hàng cùng lượt và lượt kế → E3 không được
+      mang, đúng lý do; đối chứng tệp có dấu ngoài paths → E3 vẫn mang; bản trước vòng mang E3 ở cả hai; in «2/2 hàng».
+      Ca đổi tên: src/c.js đổi tên bằng mv rồi git add -N → E3 không được mang, lý do nêu src/c.js; đối chứng cùng kho:
+      mv chưa khai gì → E3 không được mang; bản trước vòng mang E3. Ca lượt 2 thường: cùng luật, kèm cây sạch thì mang.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-6
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-6 …»: ma trận bốn hàng viết trước: (a) lần bị chặn có một mục trong hợp đồng mức vừa đã
+      qua bác bỏ; thử lại, làn tìm lỗi im → verdict PENDING-JUDGMENT, findings có mục dưới «## Trong hợp đồng» kèm AC
+      của nó, sổ có đúng một dòng finding của lần thử lại mang inContract true và carried_from_round, không lời gọi
+      tác tử phân loại hay bác bỏ nào cho mục ấy; (b) như (a) nhưng làn tìm lỗi trả lại đúng mục ấy → vẫn một mục; (c)
+      mục mức thấp → như (a); (d) lượt 1 REJECT vì lệnh đỏ kèm một mục vừa trong hợp đồng, lượt 2 với anchor →
+      carriedFindings không có mục nào inContract true (như bản trước vòng, so bằng nhau); (e) hồ sơ của hàng (a) —
+      review-findings.md lấy nguyên văn từ result.findings của lượt chấm, báo cáo từ result.report, contract
+      verified — qua gate-card.js --extract thật: khối mục trong hợp đồng có đúng một mục với tên và AC của nó; đối
+      chứng dương cùng kho chấm một lần không mục → khối rỗng. Trên bản trước vòng hàng (a) ra PASS (chiều đỏ). Ca in
+      «5/5 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-9
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-9 …»: năm kho mẫu không dính sự cố, mỗi kho sinh tham số bằng bản sau vòng và bản trước
+      vòng (git archive cf27e6075): (a) lượt 1 lần đầu; (b) lượt 2 sau REJECT vì mục nặng, sổ lượt 1 có đúng một dòng SUITE →
+      cả hai bản mang E2, E3, khoá bộ test và mục ngoài hợp đồng; (c) lượt 2 sau REJECT vì E1 đỏ, suitesAfterEvals true, sổ
+      lượt 1 không có dòng SUITE nào → cả hai bản mang E2, E3 và mục, không mang khoá bộ test (đối chứng dương là (b));
+      (d) lượt 2 có nhãn cây đổi → chấm lại lượt 2, E2 và E3 mang với run_id của lượt 1; (e) sổ không có dòng round-tally và
+      có dòng eval thiếu sha → carriedEvals rỗng ở cả hai. So bằng nhau từng khoá round, evals, carriedEvals, carriedFindings,
+      carriedSuites; ở (a)–(d) lượt chấm trên hai bản cho cùng verdict và cùng các dòng eval của sổ (bỏ ts và run_id).
+      Đối chứng dương: cùng phép so trên kho của XG-3 hàng (a) phải KHÁC nhau. Ca in «5/5 kho».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-10
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-10 …»: hai hàng viết trước, cmd của E3 viết dạng khối gấp (>-) và khối giữ dòng (|), trỏ
+      config:executors.test.k3. Đổi khoá không eval nào trỏ → E3 vẫn được mang (chiều im, đối chứng dương cùng kho); đổi k3
+      từ «echo 3» sang «echo 9» → carriedEvals chỉ còn E1, stderr có «E3 không mang sang — lệnh đã đổi
+      (executors.test.k3)», lượt chấm gọi «echo 9». Trên bản trước vòng E3 được mang (chiều đỏ). Ca in «2/2 hàng».
+      Ca thân khối chữ: thân expected của E3 có dòng bắt đầu bằng «cmd:» → sau khi k3 đổi, E3 không được mang, cùng lý do;
+      đối chứng: thân khối không có dòng ấy → cùng kết quả; bản trước vòng mang E3.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-11
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-11
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-11 …»: ma trận bốn hàng viết trước, lần bị chặn có bước phân loại trả thiếu một mục:
+      (a) lượt 1 và (b) lượt 2, mục còn lại trong hợp đồng mức nặng đã qua bác bỏ; thử lại, làn tìm lỗi im → verdict
+      REJECT, findings có đúng một mục ấy dưới «## Trong hợp đồng» kèm AC và mức nặng, sổ có đúng một dòng finding của
+      nó mang inContract true và carried_from_round; (c) chiều im: như (a) nhưng tác tử bác bỏ chết (mục unverified) →
+      mục không được mang, verdict PASS; (d) chiều im: lượt 1 REJECT vì mục nặng trong hợp đồng, sửa, lượt 2 thường →
+      carriedFindings không có mục inContract true, bằng bản trước vòng. Trên bản trước vòng hàng (a) ra PASS (chiều
+      đỏ). Ca in «4/4 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-12
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-12
+    paths: [plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-12 …»: lần bị chặn có một mục vừa trong hợp đồng; thử lại với --carry-anchor, làn tìm lỗi
+      thấy một mục mới. Đối chứng dương: bước phân loại trả đủ → khối «Trong hợp đồng» có cả hai mục, verdict REJECT.
+      Hai hàng viết trước, bước phân loại trả thiếu một mục khác: mục mới (a) mức nặng, (b) mức vừa → khối có cả hai
+      mục, mỗi mục đúng một lần, mục mới in đúng mức và AC; mục bị bỏ sót không vào khối; triageFailed true; verdict
+      PENDING-JUDGMENT; rejectFindings chỉ có mục mang sang; sổ có dòng finding của mục mới. Trên bản trước vòng mục mang
+      sang không có trong khối (chiều đỏ). Ca in «2/2 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-13
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-13
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - XG-13 …»: hai hàng viết trước, lần chấm lượt 1 không bị chặn: (a) REJECT vì mục nặng trong
+      hợp đồng, (b) PENDING-JUDGMENT vì mục vừa. Đối chứng mỗi hàng: không nhãn cây đổi → s4-args cho lượt 2 và không
+      mang mục trong hợp đồng. Có dòng cay-doi → chấm lại lượt 1, làn tìm lỗi im → verdict như lần trước, khối «Trong
+      hợp đồng» có đúng một mục với mức và AC của nó, sổ có đúng một dòng finding mang inContract true và
+      carried_from_round 1, không lời gọi phân loại hay bác bỏ nào cho mục. Trên bản trước vòng lần chấm lại ra PASS
+      (chiều đỏ). Ca in «2/2 hàng».
+      Ca lượt 2: lượt 1 REJECT vì một mục nặng không có nhãn, sửa vật, lượt 2 có mục nặng hay vừa và mang nhãn cây đổi, chấm
+      lại lượt 2 → E1 và E3 mang từ lượt 1, mục mang chỉ là mục của lượt 2 (không mục lượt 1), phán quyết như lần trước; bản
+      trước vòng ra PASS. Ca in «2/2 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-9
+    executor: script
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/hai-ho-so.sh
+    paths: [plugins/feature-loop/**, plugins/acceptance-gate/**, tests/scripts/luot-cham-chi-sinh-khi-vat-doi.test.mjs, tests/scripts/va-loi-luot-cham-issue-156.test.mjs, _acceptance/luot-cham-khong-xanh-gia/rang/hai-ho-so.sh]
+    expected: >
+      exit 0; hai dòng «luot-cham-chi-sinh-khi-vat-doi: <n> ca xanh, 0 ca đỏ, 0 ca bỏ qua» và «va-loi-luot-cham-issue-156: <n> ca
+      xanh, 0 ca đỏ, 0 ca bỏ qua», n lớn hơn 0. Chiều đỏ: trên bản sao tắt luật chấm lại cùng lượt của 3.11.0 thì lệnh thoát 1
+      và in tên ca đỏ.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-14
+    executor: test
+    cmd: bash _acceptance/luot-cham-khong-xanh-gia/rang/chay.sh XG-14
+    paths: [plugins/feature-loop/scripts/carry-plan.mjs, plugins/feature-loop/scripts/s4-args.mjs, plugins/feature-loop/scripts/lib/cung-luot.mjs, plugins/feature-loop/workflows/acceptance-verify.js, tests/workflows/luot-cham-khong-xanh-gia.test.mjs]
+    expected: >
+      exit 0; hai dòng «ok … - XG-14 …». Ca một, chiều im: lượt 1 REJECT vì E1 đỏ, không mục nào, chỉ một tệp thước đổi →
+      stderr có «vật không đổi từ lượt 1 — chấm lại CÙNG lượt», tham số bằng bản trước vòng, mang E2 và E3, chỉ gọi lệnh của
+      E1, verdict PASS ở cả hai bản. Ca hai, sáu hàng viết trước, lượt 1 REJECT vì E1 đỏ kèm một mục trong hợp đồng: chỉ
+      thước đổi, chấm lại, làn tìm lỗi im, mục mức (a) vừa, (b) thấp; (c) làn tìm lỗi thấy lại đúng mục → verdict
+      PENDING-JUDGMENT, round 1, khối «Trong hợp đồng» có mục đúng một lần với mức và AC của nó, sổ có đúng một dòng finding
+      của nó mang inContract true và carried_from_round 1, không lời gọi phân loại hay bác bỏ nào cho mục, E2 và E3 vẫn mang;
+      (d) chiều im: vật đổi → round 2, không mang mục trong hợp đồng, tham số bằng bản trước vòng; (e) chiều im: tác tử bác bỏ
+      chết → mục không được mang; (f) lần chấm lại bị chặn rồi thử lại → vẫn round 1, PENDING-JUDGMENT, mục đúng một lần. Trên bản trước vòng hai mức ở (a)(b) và chuỗi (f) đều mất mục và ra PASS (chiều đỏ). Ca in «6/6 hàng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

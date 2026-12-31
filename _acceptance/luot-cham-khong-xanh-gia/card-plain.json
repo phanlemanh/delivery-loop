@@ -1,0 +1,112 @@
+{
+  "feature_plain": "Khi máy chấm lại, lỗi đã tìm ra không biến mất rồi báo xanh, và một màu xanh không còn chắc thì phải chạy lại. Lượt 6: mười phép kiểm và CI đều xanh, còn một lỗi hiển thị ở AC-6 cho anh quyết.",
+  "will_do": [
+    {
+      "id": "AC-3",
+      "p": "Sẽ chạy lại một phép kiểm lúc đạt lúc không (vd 4/5) khi chấm lại, thay vì dùng lại màu xanh cũ."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ chạy lại một phép kiểm khi tệp nó kiểm đã đổi mà máy hiện không thấy: tệp chưa commit, tệp tên tiếng Việt có dấu, tệp đổi tên."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ giữ lỗi mức vừa hoặc thấp của lần bị chặn khi thử lại: kết quả là «chờ người quyết», không phải PASS."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ cho ra đúng kết quả như 3.11.0 với mọi kho không gặp các tình huống này."
+    },
+    {
+      "id": "AC-10",
+      "p": "Sẽ chạy lại một phép kiểm khi lệnh của nó đổi trong cấu hình, cả khi lệnh ấy viết xuống nhiều dòng hoặc phần mô tả có dòng trông giống lệnh."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-11",
+      "p": "Chặn việc một lỗi nặng của lần bị chặn biến mất khi thử lại rồi báo PASS: lỗi được trả về cho máy sửa, không gọi anh."
+    },
+    {
+      "id": "AC-12",
+      "p": "Chặn việc một lỗi mới tìm ở lần chấm lại biến khỏi danh sách người ký đọc khi bước phân loại trả thiếu."
+    },
+    {
+      "id": "AC-13",
+      "p": "Chặn việc chấm lại sau một lần mã nguồn bị đổi giữa chừng làm rơi lỗi rồi báo PASS."
+    },
+    {
+      "id": "AC-14",
+      "p": "MỚI — Chặn việc chỉ sửa phép đo rồi chấm lại làm rơi lỗi mức vừa hoặc thấp và báo PASS. Lần chấm không có lỗi nào thì vẫn nhanh như 3.11.0."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không làm lại điều 3.11.0 đã có; chỗ nào hai bên cùng sửa thì bản ở nhánh chính thắng."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không đổi luật khi nào được chấm lại cùng lượt, và không mang lỗi sang lượt sửa kế tiếp (giới hạn 5), không đổi cách xếp mức nặng."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không sửa hai đường xanh giả hiếm gặp, chỉ khai (giới hạn 3 và 4): một khoá cấu hình 0/5 kho dùng, và tệp sửa dở đúng lúc chấm rồi trả lại. Muốn sửa ngay: thêm một hoặc hai tiêu chí."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Không làm các mục khác của hai issue và của gói điều phối."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không cắt mốc phát hành, không nâng số phiên bản, không ghim lại hồ sơ cũ."
+    },
+    {
+      "id": "OOS-6",
+      "p": "Không sửa bộ thông máy, lưới trước khi gộp hay bộ kiểm bằng chứng."
+    }
+  ],
+  "scope_plain": "Chín tiêu chí: tám đã duyệt nay thu lại, thêm một (AC-14). Đã rút: ba phần 3.11.0 đã có. Dự kiến một lượt chấm, nhiều nhất hai.",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Đủ ba lối máy chấm lại mà không tính lượt mới: bị chặn (AC-6, AC-11), mã nguồn đổi giữa chừng (AC-13), chỉ sửa phép đo (AC-14)."
+    },
+    {
+      "i": 1,
+      "p": "Đủ ba mức lỗi: nặng (AC-11, AC-13), vừa (AC-6, AC-13, AC-14), thấp (AC-6, AC-14)."
+    },
+    {
+      "i": 2,
+      "p": "Đủ ba điều làm màu xanh cũ hết đúng mà 3.11.0 chưa thấy: tệp đổi (AC-4), lệnh đổi (AC-10), kết quả lúc đạt lúc không (AC-3)."
+    },
+    {
+      "i": 3,
+      "p": "Đủ hai trạng thái của bước phân loại: trả đủ (AC-6), trả thiếu (AC-11, AC-12)."
+    },
+    {
+      "i": 4,
+      "p": "Mỗi thay đổi đo cả hai chiều: 3.11.0 phải tái hiện lỗi, và kho không gặp phải ra như cũ."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Chỗ giao với luật mới của 3.11.0 chưa được nói rõ và chưa đo ở lượt 2. Đo ra mã đã đúng; thiết kế nói rõ và có thêm hai ca kiểm."
+    },
+    {
+      "i": 1,
+      "p": "Hợp đồng thiếu vài đường xanh giả đã biết. Đã đo lại: một đường vào AC-14, các đường còn lại khai thành giới hạn 4, 5, 6, 7."
+    },
+    {
+      "i": 2,
+      "p": "Lời hứa «không phá hai hồ sơ đã ký» chưa có lệnh đo. Đã thêm một phép kiểm chạy thẳng 119 ca của hai hồ sơ ấy."
+    },
+    {
+      "i": 3,
+      "p": "Tệp tên có dấu mới đo ở đường khai mốc bằng tay. Đã đo thêm đường mặc định: 3.11.0 sai ở cả hai lối, bản này đúng."
+    },
+    {
+      "i": 4,
+      "p": "Hai giới hạn máy tự quyết chưa nêu giá. Thẻ nay nêu đích danh để anh phủ quyết được."
+    }
+  ]
+}

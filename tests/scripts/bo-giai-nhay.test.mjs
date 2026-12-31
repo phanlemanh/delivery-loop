@@ -602,7 +602,9 @@ const DUONG = [
   // Đường 8 (evals-sat-le-doc-du): carry-plan đọc `paths` qua CÙNG bộ đọc với s4-args (evalListsOf) —
   // lớp «hai bên đọc paths khác nhau» nay không còn chỗ để tiêm; một nguồn do ca MN1 của hồ sơ ấy chứng.
   ['8 carry-plan paths (lib evalListsOf)', CP, "R.evalListsOf(text, ['paths'])", null, null],
-  ['9 carry-plan cmd', CP, 'cur.cmd = R.parseFlowValue(f[1]).value', null, null],
+  // Đường 9 (hồ sơ luot-cham-khong-xanh-gia): carry-plan đọc `cmd` bằng bộ đọc eval dùng chung,
+  // không quét dòng nữa — dòng «cmd:» trong thân khối chữ không còn thay lệnh của eval (ca XG-10).
+  ['9 carry-plan cmd', CP, "R.docTruongEval(text, ['cmd'], v => R.parseFlowValue(v).value)", null, null],
   // Đường 10 (nhay-don-nhan-doi): nhánh nháy đơn của chính cổng chung — hoàn nguyên là bỏ bước gỡ ''.
   ['10 unquoteScalar vo don', CORE,
    "if (/^'(?:[^']|'')*'$/.test(s)) return s.slice(1, -1).replace(/''/g, \"'\");",

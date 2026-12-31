@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đường nền dựng node_modules thế nào và đọc màu ra sao</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Lora', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1240px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: var(--color-ink);
+      margin-bottom: 0.5rem;
+    }
+    .sub { color: var(--color-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    .colophon {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      line-height: 1.6;
+      color: var(--color-muted);
+      margin-top: 1.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(45,49,66,0.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Lưu đồ · luot-cham-khong-xanh-gia · Cổng Phạm vi · AC-1 · AC-2</p>
+    <h1>Đường nền dựng node_modules thế nào và đọc màu ra sao</h1>
+    <p class="sub">Mục 1 của vòng. Hai nhánh rẽ nhân hai màu của lệnh đối chứng ra bốn lá; lá viền cam là cách đọc đổi ở vòng này.</p>
+
+    <svg viewBox="0 0 1200 568" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <style>
+          .nm { font-family: 'Geist', sans-serif; font-size: 12px; font-weight: 600; fill: #2d3142; }
+          .dn { font-family: 'Geist', sans-serif; font-size: 11px; font-weight: 600; fill: #2d3142; }
+          .it { font-family: 'Geist', sans-serif; font-size: 10px; fill: #4f5d75; }
+          .mo { font-family: 'Geist Mono', monospace; }
+          .lb { font-family: 'Geist Mono', monospace; font-size: 9px; fill: #4f5d75; letter-spacing: 0.06em; }
+          .la { font-family: 'Geist Mono', monospace; font-size: 9px; fill: #ba4513; letter-spacing: 0.06em; }
+          .l2 { font-family: 'Geist', sans-serif; font-size: 10px; font-weight: 500; fill: #2d3142; }
+          .l3 { font-family: 'Geist Mono', monospace; font-size: 9px; fill: #4f5d75; }
+          .zn { font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 500; fill: #4f5d75; letter-spacing: 0.14em; }
+          .ch { font-family: 'Geist Mono', monospace; font-size: 9px; font-weight: 600; fill: #ba4513; letter-spacing: 0.08em; }
+          .co { font-family: 'Instrument Serif', 'Lora', serif; font-style: italic; font-size: 14px; fill: #4f5d75; }
+          .lg { font-family: 'Geist', sans-serif; font-size: 9px; fill: #4f5d75; }
+        </style>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- Cạnh (vẽ trước nút) -->
+      <!-- nút vào → nút rẽ 1 -->
+      <line x1="232" y1="260" x2="264" y2="260" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- nút rẽ 1 → hai nhánh -->
+      <path d="M372,204 L372,148 A8,8 0 0 1 380,140 L600,140" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M372,316 L372,372 A8,8 0 0 0 380,380 L600,380" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- nền bản sao → hai lá -->
+      <path d="M700,92 L700,76 A8,8 0 0 1 708,68 L856,68" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M700,188 L700,204 A8,8 0 0 0 708,212 L856,212" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- nền liên kết → hai lá; nhánh đỏ là nhánh đổi cách đọc -->
+      <path d="M700,332 L700,316 A8,8 0 0 1 708,308 L856,308" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M700,428 L700,444 A8,8 0 0 0 708,452 L856,452" fill="none" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+      <!-- Nhãn nhánh của nút rẽ 1 — ba dòng, đứng trên đoạn ngang, cách nét 6px -->
+      <rect x="468" y="86" width="44" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="490" y="98" class="lb" text-anchor="middle">ĐƯỢC</text>
+      <rect x="452" y="102" width="76" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="490" y="114" class="l2" text-anchor="middle">thư mục thật</text>
+      <rect x="436" y="118" width="108" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="490" y="130" class="l3" text-anchor="middle">__BL_NOI ban-sao</text>
+
+      <rect x="464" y="326" width="52" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="490" y="338" class="lb" text-anchor="middle">KHÔNG</text>
+      <rect x="420" y="342" width="140" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="490" y="354" class="l2" text-anchor="middle">liên kết như bản 3.10.0</text>
+      <rect x="432" y="358" width="116" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="490" y="370" class="l3" text-anchor="middle">__BL_NOI lien-ket</text>
+
+      <!-- Nhãn màu lệnh đối chứng -->
+      <rect x="764" y="46" width="40" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="784" y="58" class="lb" text-anchor="middle">XANH</text>
+      <rect x="772" y="190" width="24" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="784" y="202" class="lb" text-anchor="middle">ĐỎ</text>
+      <rect x="764" y="286" width="40" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="784" y="298" class="lb" text-anchor="middle">XANH</text>
+      <rect x="772" y="430" width="24" height="16" rx="2" fill="#f5f5f5"/>
+      <text x="784" y="442" class="la" text-anchor="middle">ĐỎ</text>
+
+      <!-- Nút vào -->
+      <rect x="32" y="228" width="200" height="64" rx="32" fill="#f5f5f5"/>
+      <rect x="32" y="228" width="200" height="64" rx="32" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="132" y="256" class="nm" text-anchor="middle">Kịch bản đường nền</text>
+      <text x="132" y="272" class="nm" text-anchor="middle">dựng worktree trên code cũ</text>
+
+      <!-- Nút rẽ 1 -->
+      <polygon points="372,204 480,260 372,316 264,260" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="372" y="256" class="dn" text-anchor="middle">Sao <tspan class="mo">node_modules</tspan></text>
+      <text x="372" y="272" class="dn" text-anchor="middle">kiểu clone được không?</text>
+
+      <!-- Nút rẽ 2a — trên nền bản sao -->
+      <polygon points="700,92 800,140 700,188 600,140" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="700" y="136" class="dn" text-anchor="middle">Lệnh đối chứng</text>
+      <text x="700" y="152" class="dn" text-anchor="middle">ra màu gì?</text>
+
+      <!-- Nút rẽ 2b — trên nền liên kết -->
+      <polygon points="700,332 800,380 700,428 600,380" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="700" y="376" class="dn" text-anchor="middle">Lệnh đối chứng</text>
+      <text x="700" y="392" class="dn" text-anchor="middle">ra màu gì?</text>
+
+      <!-- Lá 1: bản sao + xanh -->
+      <rect x="856" y="40" width="312" height="56" rx="28" fill="#f5f5f5"/>
+      <rect x="856" y="40" width="312" height="56" rx="28" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="888" y="64" class="nm">Xanh cả hai phía</text>
+      <text x="888" y="80" class="it">eval không phân biệt</text>
+
+      <!-- Lá 2: bản sao + đỏ -->
+      <rect x="856" y="184" width="312" height="56" rx="28" fill="#f5f5f5"/>
+      <rect x="856" y="184" width="312" height="56" rx="28" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="888" y="208" class="nm">Đỏ trên code cũ</text>
+      <text x="888" y="224" class="it">eval có phân biệt</text>
+
+      <!-- Lá 3: liên kết + xanh -->
+      <rect x="856" y="280" width="312" height="56" rx="28" fill="#f5f5f5"/>
+      <rect x="856" y="280" width="312" height="56" rx="28" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="888" y="304" class="nm">Xanh cả hai phía</text>
+      <text x="888" y="320" class="it">eval không phân biệt</text>
+
+      <!-- Lá 4: liên kết + đỏ (điểm nhấn — mới ở vòng này) -->
+      <rect x="856" y="424" width="312" height="56" rx="28" fill="#f5f5f5"/>
+      <rect x="856" y="424" width="312" height="56" rx="28" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <text x="888" y="448" class="nm">Không so được với mốc</text>
+      <text x="888" y="464" class="it">trước vòng đọc là đỏ · <tspan class="mo" font-size="9">AC-2</tspan></text>
+      <rect x="1100" y="436" width="32" height="16" rx="2" fill="#f5f5f5" stroke="#eb6c36" stroke-width="1"/>
+      <text x="1116" y="448" class="ch" text-anchor="middle">MỚI</text>
+
+      <!-- Chú thích: kho không có node_modules -->
+      <line x1="32" y1="416" x2="32" y2="464" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="48" y="434" class="co">Kho không có <tspan class="mo" font-style="normal" font-size="10">node_modules</tspan>: đi thẳng</text>
+      <text x="48" y="456" class="co">tới màu lệnh, không đổi gì.</text>
+
+      <!-- Chú giải -->
+      <line x1="32" y1="512" x2="1168" y2="512" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="32" y="544" class="zn">CHÚ GIẢI</text>
+      <rect x="128" y="532" width="28" height="16" rx="8" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+      <text x="164" y="544" class="lg">đầu / lá</text>
+      <polygon points="252,532 268,540 252,548 236,540" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="276" y="544" class="lg">nút rẽ</text>
+      <rect x="344" y="532" width="28" height="16" rx="8" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.4"/>
+      <rect x="380" y="532" width="32" height="16" rx="2" fill="#f5f5f5" stroke="#eb6c36" stroke-width="1"/>
+      <text x="396" y="544" class="ch" text-anchor="middle">MỚI</text>
+      <text x="420" y="544" class="lg">mới ở vòng này</text>
+      <line x1="536" y1="540" x2="564" y2="540" stroke="#eb6c36" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <text x="572" y="544" class="lg">nhánh đổi cách đọc</text>
+      <line x1="696" y1="540" x2="724" y2="540" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <text x="732" y="544" class="lg">nhánh</text>
+    </svg>
+
+    <p class="colophon">Hình là chiếu của nguồn chữ, không phải nguồn. Nguồn: _acceptance/luot-cham-khong-xanh-gia/figures/index.md (đề bài hình 2) · design.md mục «Mục 1» · contract.md AC-1, AC-2 · cây làm việc trên commit 526cad2b1 (20/12/2026), hồ sơ chưa commit.</p>
+  </div>
+</body>
+</html>
