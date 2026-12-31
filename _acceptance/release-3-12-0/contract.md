@@ -5,7 +5,7 @@ slug: release-3-12-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: tệp khai năm gói + câu khớp-phiên-bản của GUIDE + CHANGELOG + lộ trình + hồ sơ mốc + bản đồ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: draft
+status: approved
 approved_by:
 approved_at:
 veto_state: mo
@@ -20,9 +20,9 @@ veto_opened_at: 2026-12-31T02:21:12Z
 việc đã xong, rồi một kho tiêu thụ đang chạy đợt nâng lên bản ấy trước khi mở đợt mới. Thẻ có hạn 18:00 cùng ngày; quá hạn thì
 kho ấy lên 3.11.0. Vòng cắt theo nếp của `release-3-11-0`; việc nâng ở kho tiêu thụ là vòng riêng bên đó.
 
-**Nền:** gốc vòng `@@GOC@@` (đỉnh nhánh chính, gộp PR #160, 31/12). Thẻ trước `v3.11.0` = `cf27e6075`.
+**Nền:** gốc vòng `8760f7c20` (đỉnh nhánh chính, gộp PR #160, 31/12). Thẻ trước `v3.11.0` = `cf27e6075`.
 
-**Cửa sổ này có gì** — suy từ kho bằng quan hệ (AC-3), không chép tay. Tám PR gộp trên lối cha-đầu `cf27e6075..@@GOC@@`:
+**Cửa sổ này có gì** — suy từ kho bằng quan hệ (AC-3), không chép tay. Tám PR gộp trên lối cha-đầu `cf27e6075..8760f7c20`:
 
 | PR | Loại | Hồ sơ |
 |---|---|---|
@@ -35,7 +35,7 @@ Không PR nào đổi vật mà không kèm hồ sơ. Gói đổi tệp từ th�
 #173: khoá `suc_khoe.dot_dung_phut`, loại dòng sổ `dot-dung` và `xin-luot`, mục `viec-chu-kho` của chẩn đoán, lệnh
 `yeu-cau-xong`, cờ `hoi --ho-so`.
 
-**Vật của mốc** (trên nền `@@GOC@@`):
+**Vật của mốc** (trên nền `8760f7c20`):
 
 1. Năm gói `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` lên `3.12.0` (ca vĩnh viễn P200);
    `diagram-design` giữ `3.0.0`. Câu «Khớp phiên bản» của GUIDE đổi theo.
@@ -95,11 +95,12 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.12.0` gắn vào commit g
 - **Thẻ gắn vào đâu.** Thẻ `v3.12.0` có chú thích, gắn TAY vào commit gộp PR mốc sau khi CI trên chính commit gộp ấy xanh. PR
   mốc gộp bằng commit gộp, không squash, không bật tự gộp. Gắn thẻ là cam kết ra ngoài kho — chỉ sau chữ ký Cổng Bằng chứng.
   Sau thẻ: `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.12.0` (GUIDE §7.2).
-- **#160 ký 23/12, gộp 31/12.** Nhánh gộp nhánh chính rồi ghim lại bằng chứng ở `@@PIN160@@` trước khi gộp; chữ ký của hồ sơ giữ
+- **#160 ký 23/12, gộp 31/12.** Nhánh gộp nhánh chính rồi ghim lại bằng chứng ở `7679eee5c` trước khi gộp; chữ ký của hồ sơ giữ
   nguyên. Quãng ký→gộp của nó phần lớn là chờ mốc.
 - **Năm dòng số của luật (c)** — bảng ở mục 3.12.0 của CHANGELOG là bản đầy đủ. Nguồn: dòng 1 `do-dong-1.md`; ô «14 g 33» đếm tay
   từ commit mã cuối `2a0edcc88` (30/12 06:57) tới chữ ký `1160a77d8` (30/12 21:30), vì hồ sơ ấy không có commit đặt
-  `status: implemented` cho máy đọc. Dòng 2 đếm theo lần ngồi: `viec-cho-bao-dung` Cổng Đáng, Cổng Phạm vi, trả lại ở Cổng Bằng
+  `status: implemented` cho máy đọc. Ô «50 g 27» máy đo từ lượt làm-xong đầu
+  tiên; tính từ lần làm-xong cuối `5ef668155` (22/12 20:30) thì là 15 g 19. Dòng 2 đếm theo lần ngồi: `viec-cho-bao-dung` Cổng Đáng, Cổng Phạm vi, trả lại ở Cổng Bằng
   chứng (kèm duyệt lại phạm vi), ký — 4; `luot-cham-khong-xanh-gia` mười lần từ 20/12 tới 23/12 (năm lần duyệt phạm vi, một lần
   duyệt kế hoạch, hai lần trả lại, một lần thu phạm vi, một lần ký) — 10. Dòng 3: `viec-cho-bao-dung` lượt 2 bị chặn một lần vì
   hạ tầng rồi thử lại đạt; hồ sơ kia không có lượt nào bị chặn. Dòng 4–5 cộng từ hai `usage-report.md`. Ký chưa gộp: 0.

@@ -118,7 +118,7 @@ dòng `round-tally`:
 | Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
 |---|---|---|---|---|---|
 | `viec-cho-bao-dung` (#173, T2) | 14 g 33 (đếm tay, từ commit mã cuối) · 0 g 14 · 2 | 4 (3) | 1 | 198 163 · 27,2 / 51,7 / 21,1 | 14,0 · 15,4 (bị chặn) · 5,3 |
-| `luot-cham-khong-xanh-gia` (#160, T3) | 15 g 19 · @@KG160@@ · 6 | 10 (4) | 0 | 432 995 · 15,5 / 63,6 / 21,0 | 10,7 · 9,7 · 8,4 · 6,5 · 83,3 · 14,7 |
+| `luot-cham-khong-xanh-gia` (#160, T3) | 50 g 27 · 190 g 59 · 6 | 10 (4) | 0 | 432 995 · 15,5 / 63,6 / 21,0 | 10,7 · 9,7 · 8,4 · 6,5 · 83,3 · 14,7 |
 
 Hai vòng đều vượt trần gọi người. #173 thêm một lượt vì chủ kho trả lại ở Cổng Bằng chứng để sửa hai lỗi ngay trong vòng. #160
 vượt sáu lượt: chủ kho trả lại hai lần, thu phạm vi một lần sau mốc 3.11.0, và mỗi lần phạm vi đổi là một lần duyệt lại. Phần
