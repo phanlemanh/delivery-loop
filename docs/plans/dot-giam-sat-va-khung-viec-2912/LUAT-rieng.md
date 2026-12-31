@@ -26,20 +26,21 @@ còn đi tiếp đã ở `main`, hoặc đã nằm sẵn trong thư mục mở �
 
 | Mốc | Hàng | Ngày đề xuất | Một nửa khả năng xong trước | Chín phần mười xong trước |
 |---|---|---|---|---|
-| Mốc J | DP12, DP15; KV1 nếu quyết dựng ngay lúc mở | 03/01/2027 | 18 giờ ngày 01/01; có KV1 thì 21 giờ 30 | 14 giờ ngày 02/01; có KV1 thì 16 giờ |
-| Mốc K | DP16, CN1; KV1 nếu quyết dựng muộn hơn | 05/01/2027, là hạn trả lời của ô KV1 | 17 giờ 30 ngày 02/01 nếu DP15, DP16, KV1 và CN1 đều có chữ dựng lúc mở, cắt chung một số với Mốc J; quyết muộn hơn thì tính lại | 15 giờ ngày 03/01, cùng điều kiện |
+| Mốc J | DP12, đã gộp 30/12 | 31/12/2026 | cắt thành 3.12.0 ngày 31/12, trước khi mở đợt | — |
+| Mốc K | DP15, DP16, KV1, CN1 | 05/01/2027, là hạn trả lời của ô KV1 | 17 giờ 30 ngày 02/01 nếu cả bốn hàng đều có chữ dựng lúc mở; quyết muộn hơn thì tính lại | 15 giờ ngày 03/01, cùng điều kiện |
 
 - *«Xong»* là hàng cuối của mốc đã gộp, cộng một vòng cắt số. Giờ tính cho lượt mở 21 giờ ngày 31/12, bằng cách rút ngẫu nhiên
   từ nhịp thật của kho từ 20/11. Chỉ đếm khung 5–22 giờ, vì 79 trong 80 lần duyệt hay ký rơi vào khung ấy. Trong khung đó, một
   việc T2 từ chữ dựng tới lúc gộp mất 6 giờ ở nửa số việc, 13 giờ ở chín phần mười (22 việc); vòng cắt số từ 2 tới 18 giờ
   (12 vòng).
-- Mở sáng 01/01 thì mọi giờ lùi chừng nửa ngày, ngày của Mốc J vẫn giữ được. Chưa tính ngày nghỉ đầu năm.
-- Mốc chỉ cắt khi có kho chờ nhận. Mốc J xong mà chưa kho nào nhận được thì cắt chung một số với Mốc K, đỡ một vòng.
-- Hàng chủ kho không quyết dựng thì rời mốc; mốc không chờ nó. Hàng nào của Mốc K xong trước lúc cắt Mốc J thì dời nó sang Mốc J;
+- Sáng 31/12 chủ kho gọi cắt Mốc J ngay từ việc đã ký, để một kho tiêu thụ nâng trước đợt mới của nó; DP15 dời sang Mốc K.
+- Mở muộn hơn 21 giờ ngày 31/12 thì mọi giờ lùi theo từng ấy, ngày của Mốc K vẫn giữ được. Chưa tính ngày nghỉ đầu năm.
+- Mốc chỉ cắt khi có kho chờ nhận.
+- Hàng chủ kho không quyết dựng thì rời mốc; mốc không chờ nó.
   Mốc K không còn hàng nào thì bỏ.
-- DP16 không kéo ngày của Mốc J: nó chạy sau DP15 trong cùng dãy, và Mốc J không chờ nó. Riêng DP16, từ chữ dựng lúc mở tới lúc gộp:
+- DP16 chạy sau DP15 trong cùng dãy. Riêng DP16, từ chữ dựng lúc mở tới lúc gộp:
   một nửa khả năng xong trước 18 giờ ngày 01/01, chín phần mười trước 15 giờ 30 ngày 02/01.
-- CN1 không kéo ngày của Mốc J. Riêng nó, từ chữ dựng lúc mở tới lúc gộp: chạy ngay thì một nửa khả năng xong trước 10 giờ ngày
+- CN1 chạy ở dãy hai, sau KV1 hoặc một mình. Riêng nó, từ chữ dựng lúc mở tới lúc gộp: chạy ngay thì một nửa khả năng xong trước 10 giờ ngày
   01/01, chín phần mười trước 8 giờ ngày 02/01; sau KV1 thì 19 giờ ngày 01/01 và 17 giờ ngày 02/01. Dòng này và dòng Mốc K tính lại
   sáng 31/12 với 23 việc; các dòng khác là số tính 29–30/12 với 22 việc, nên sớm hơn chừng một hai giờ ở cột cuối.
 

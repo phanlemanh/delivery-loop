@@ -23,7 +23,7 @@ lo_trinh_tep: docs/plans/lo-trinh-kit.json
 
 Mở từ hàng DP15 của «Lộ trình kit nghiệm thu — từ 2.24.0» (`docs/plans/lo-trinh-kit.json`).
 Nguồn: chưa có trang: trang nền, trang đợt giam-sat-va-khung-viec-2912, mã GG1, mã GG2, mã GG3, mã GG4, mã GG5, mã GG6, mã GG7, mã GG8
-Mốc: Mốc J — giám sát báo đúng (DP12) và giờ gộp của cả đợt (DP15); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc — 03/01/2027. Máy đề xuất, ngày tính từ nhịp thật của kho; ô không được quyết dựng thì rời mốc.
+Mốc: Mốc K — giờ gộp của cả đợt (DP15), khung cho người chạy một việc (KV1), danh sách trước giờ nghỉ (DP16) và cây nhẹ (CN1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc — 05/01/2027. Máy đề xuất, ngày tính từ nhịp thật của kho; ô không được quyết dựng thì rời mốc.
 
 Chủ kho mở bảng của đợt, hay hỏi giám sát «tiến độ», là đủ để lập kế hoạch: việc đang chạy thì gộp khoảng lúc nào và muộn là lúc nào; việc đang đứng thì chờ điều gì, ai gỡ được, xong điều ấy thì còn bao lâu; việc nào chạy kế; máy trống hay hết chỗ vì lý do nào; chỗ nào chưa đủ số hay chưa rõ lý do thì bảng nói đúng như thế
 
