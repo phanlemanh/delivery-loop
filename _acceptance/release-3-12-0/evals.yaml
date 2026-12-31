@@ -2,12 +2,14 @@
 # Không có bộ răng riêng (luật «mốc phát hành KHÔNG dựng răng»): thứ cần canh ở mọi lần cắt số là ca vĩnh viễn P200 (vùng 3 của
 # suite plugins), các bộ kiểm chung, cửa sổ hồ sơ, cổng kiểm bản cài và hội đồng đọc mục CHANGELOG cạnh nguồn nó chép. Lệnh riêng
 # của hồ sơ đi qua `_acceptance/release-3-12-0/chay.sh`. Chiều đỏ ghi ngay trong `expected`. E1/E2h chấm MÃ THOÁT của vùng 3.
+# `chay_rieng: true`: chỉ xếp lịch — máy chung với việc khác, nên hai mảnh nặng nhất chạy song song, các bộ còn lại lần lượt.
 # E3, E4, E5, E6 đo tới thẻ `v3.12.0` khi HEAD đã chứa nó, không thì tới HEAD; các eval khác đo HEAD.
 evals:
   - id: E1
     criterion: AC-1
     executor: test
     cmd: config:executors.test.plugins_vung_3
+    chay_rieng: true
     expected: >
       Exit 0 — vùng 3 của suite plugins xanh, nên ca P200 (cùng vùng) xanh: năm gói lõi mang CÙNG số mốc, diagram-design 3.0.0
       hợp semver, mô tả acceptance-gate có mục của số ấy, mục ấy của feature-loop khai cặp acceptance-gate >= số ấy, câu
@@ -18,6 +20,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.scripts_bash
+    chay_rieng: true
     expected: "mảnh bash của suite scripts XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2b
@@ -31,6 +34,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.scripts_mjs_2
+    chay_rieng: true
     long_running: 120
     expected: "mảnh mjs:2/3 XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
@@ -51,12 +55,14 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.plugins_vung_1
+    chay_rieng: true
     expected: "vùng 1 của suite plugins XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2g
     criterion: AC-2
     executor: test
     cmd: config:executors.test.plugins_vung_2
+    chay_rieng: true
     long_running: 60
     expected: "vùng 2 của suite plugins XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
@@ -64,12 +70,14 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.plugins_vung_3
+    chay_rieng: true
     expected: "vùng 3 của suite plugins XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2i
     criterion: AC-2
     executor: test
     cmd: config:executors.test.workflows
+    chay_rieng: true
     expected: "suite workflows XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2j
@@ -82,6 +90,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: config:executors.test.dieu_phoi
+    chay_rieng: true
     long_running: 30
     expected: >
       Exit 0 và dòng tổng kết TAP «# fail 0» — bộ test của gói Điều phối (tests/dieu-phoi/**) XANH tại máy, gồm tệp ca của #173
