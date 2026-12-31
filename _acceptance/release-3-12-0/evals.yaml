@@ -2,7 +2,7 @@
 # Không có bộ răng riêng (luật «mốc phát hành KHÔNG dựng răng»): thứ cần canh ở mọi lần cắt số là ca vĩnh viễn P200 (vùng 3 của
 # suite plugins), các bộ kiểm chung, cửa sổ hồ sơ, cổng kiểm bản cài và hội đồng đọc mục CHANGELOG cạnh nguồn nó chép. Lệnh riêng
 # của hồ sơ đi qua `_acceptance/release-3-12-0/chay.sh`. Chiều đỏ ghi ngay trong `expected`. E1/E2h chấm MÃ THOÁT của vùng 3.
-# `chay_rieng: true`: chỉ xếp lịch — máy chung với việc khác, nên hai mảnh nặng nhất chạy song song, các bộ còn lại lần lượt.
+# `chay_rieng: true`: chỉ xếp lịch — máy chung với việc khác nên các bộ chạy lần lượt. Ba mảnh mjs (E2b–E2d cũ) đọc từ CI theo AC-2.
 # E3, E4, E5, E6 đo tới thẻ `v3.12.0` khi HEAD đã chứa nó, không thì tới HEAD; các eval khác đo HEAD.
 evals:
   - id: E1
@@ -22,28 +22,6 @@ evals:
     cmd: config:executors.test.scripts_bash
     chay_rieng: true
     expected: "mảnh bash của suite scripts XANH"
-    evidence_required: [run_id, exit_code, verifier, verified_at]
-  - id: E2b
-    criterion: AC-2
-    executor: test
-    cmd: config:executors.test.scripts_mjs_1
-    long_running: 120
-    expected: "mảnh mjs:1/3 XANH"
-    evidence_required: [run_id, exit_code, verifier, verified_at]
-  - id: E2c
-    criterion: AC-2
-    executor: test
-    cmd: config:executors.test.scripts_mjs_2
-    chay_rieng: true
-    long_running: 120
-    expected: "mảnh mjs:2/3 XANH"
-    evidence_required: [run_id, exit_code, verifier, verified_at]
-  - id: E2d
-    criterion: AC-2
-    executor: test
-    cmd: config:executors.test.scripts_mjs_3
-    long_running: 120
-    expected: "mảnh mjs:3/3 XANH"
     evidence_required: [run_id, exit_code, verifier, verified_at]
   - id: E2e
     criterion: AC-2
@@ -137,7 +115,7 @@ evals:
   - id: E7
     criterion: AC-7
     executor: judgment
-    inputs: [CHANGELOG.md, _acceptance/release-3-12-0/contract.md, _acceptance/release-3-12-0/decisions.jsonl, _acceptance/release-3-12-0/do-dong-1.md, _acceptance/viec-cho-bao-dung/contract.md, _acceptance/luot-cham-khong-xanh-gia/contract.md, plugins/dispatch/README.md, plugins/acceptance-gate/commands/acceptance-init.md]
+    inputs: [CHANGELOG.md, _acceptance/release-3-12-0/contract.md, _acceptance/release-3-12-0/decisions.jsonl, _acceptance/release-3-12-0/do-dong-1.md, _acceptance/viec-cho-bao-dung/contract.md, _acceptance/luot-cham-khong-xanh-gia/contract.md, _acceptance/luot-cham-khong-xanh-gia/design.md, _acceptance/viec-cho-bao-dung/usage-report.md, _acceptance/luot-cham-khong-xanh-gia/usage-report.md, plugins/dispatch/README.md, plugins/acceptance-gate/commands/acceptance-init.md]
     question: >
       Đọc AC-7 của contract release-3-12-0 và mục «## 3.12.0» của CHANGELOG.md, MỌI đoạn của mục ấy, cạnh đúng nguồn nó chép; mục
       «## 3.11.0» chỉ đọc để đối chiếu vế (iii). (i) Mục con của #173 (giám sát chỉ được gọi khi có việc thật) và của #160 (lần mang
@@ -145,8 +123,8 @@ evals:
       (ii) Đoạn mở và đoạn «Vì sao 3.12.0» có đúng tập hồ sơ, đúng gói đổi vật và gói chỉ đổi số, đúng bề mặt mới, và nói mốc không
       đổi mặc định của khoá đã có không? (iii) Phần kho tiêu thụ làm gì khi nhận có đủ ba việc (cài theo thẻ · lớp chép CI · kho lên
       thẳng từ v3.10.0 đọc cả mục 3.11.0) và có khớp mục 3.11.0 của chính tệp không? (iv) Bảng năm dòng số, câu giải thích vượt trần,
-      dòng khoá đã phát hành và dòng hiệu chuẩn có khớp Notes và do-dong-1.md, và nói rõ ô nào đếm tay hay chưa xác nhận không?
-      (v) Đoạn điều kiện tin cậy và đoạn dự báo có khớp hợp đồng của hai hồ sơ không? (vi) Căn cứ chọn số, câu kho nhận và đoạn
+      dòng khoá đã phát hành và dòng hiệu chuẩn có khớp Notes, do-dong-1.md và hai usage-report.md, và nói rõ ô nào đếm tay hay chưa xác nhận không?
+      (v) Đoạn điều kiện tin cậy và đoạn dự báo có khớp hợp đồng của hai hồ sơ và design của #160 không? (vi) Căn cứ chọn số, câu kho nhận và đoạn
       «Không có chiến dịch ghim lại» có đúng các dòng S1 của decisions.jsonl không? Trả PASS khi cả sáu vế đúng; FAIL nêu đúng vế và
       câu sai.
     evidence_required: [run_id, verdict, rationale]

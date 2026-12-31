@@ -57,7 +57,7 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.12.0` gắn vào commit g
 - AC-4: Given mốc `cf27e6075` (thẻ `v3.11.0`), When so `plugins/diagram-design/` và số của nó với HEAD (`chay.sh dd-giu`), Then thư mục KHÔNG có dòng đổi VÀ số bằng số ở mốc.
 - AC-5: Given mốc `cf27e6075`, When liệt tệp đổi dưới `plugins/roadmap/`, `plugins/knowledge/` tới HEAD (`chay.sh goi-doi`), Then tập tệp đổi BẰNG đúng hai tệp khai VÀ mọi dòng đổi là dòng `"version"`.
 - AC-6: Given khối INIT-CI-COPY-LIST của `acceptance-init`, gạch «Lớp chép CI» của mục mới trong CHANGELOG và mốc `cf27e6075`, When so tệp nào của lớp chép đổi byte hay mới có tới HEAD (`chay.sh lop-chep`), Then tập tệp đổi BẰNG tập ghi chú kể.
-- AC-7: Given mục mới của `CHANGELOG.md` cùng nguồn nó chép, When đọc MỌI đoạn của mục, Then (i) mục con của #173 và #160 nói đúng điều hợp đồng và README của gói Điều phối nói, không rộng hơn, kèm giới hạn đã ký; (ii) đoạn mở nói đúng tập hồ sơ, gói nào đổi vật, gói nào chỉ đổi số, và nói mốc không đổi mặc định của khoá đã có; (iii) phần kho tiêu thụ làm gì khi nhận nói đủ ba việc — cài theo thẻ, lớp chép CI, và kho lên thẳng từ `v3.10.0` phải đọc cả mục 3.11.0 — khớp mục 3.11.0 của chính tệp; (iv) năm dòng số, câu giải thích vượt trần, dòng khoá và dòng hiệu chuẩn khớp `do-dong-1.md` và Notes, ô đếm tay nói rõ; (v) đoạn điều kiện tin cậy và đoạn dự báo khớp hợp đồng của hai hồ sơ; (vi) căn cứ chọn số, câu kho nhận và đoạn không có chiến dịch ghim lại đúng sổ quyết định của vòng. (judgment)
+- AC-7: Given mục mới của `CHANGELOG.md` cùng nguồn nó chép, When đọc MỌI đoạn của mục, Then (i) mục con của #173 và #160 nói đúng điều hợp đồng và README của gói Điều phối nói, không rộng hơn, kèm giới hạn đã ký; (ii) đoạn mở nói đúng tập hồ sơ, gói nào đổi vật, gói nào chỉ đổi số, và nói mốc không đổi mặc định của khoá đã có; (iii) phần kho tiêu thụ làm gì khi nhận nói đủ ba việc — cài theo thẻ, lớp chép CI, và kho lên thẳng từ `v3.10.0` phải đọc cả mục 3.11.0 — khớp mục 3.11.0 của chính tệp; (iv) năm dòng số, câu giải thích vượt trần, dòng khoá và dòng hiệu chuẩn khớp `do-dong-1.md`, hai `usage-report.md` và Notes, ô đếm tay nói rõ; (v) đoạn điều kiện tin cậy và đoạn dự báo khớp hợp đồng của hai hồ sơ và design của #160; (vi) căn cứ chọn số, câu kho nhận và đoạn không có chiến dịch ghim lại đúng sổ quyết định của vòng. (judgment)
 - AC-8: Given số trong tệp khai `acceptance-gate` ở HEAD khác gốc vòng, When chạy khoá `kiem_ban_cai_moc`, Then lệnh chạy TRỌN kiểm bản cài trên HEAD và thoát 0 với «TỔNG KẾT: ĐẠT … — HEAD (<sha>) cài đúng tag»; đỏ thì KHÔNG cắt mốc.
 - AC-9: Given cây ở commit lượt chấm, When chạy ca VC8 (`chay.sh vc8`), Then ca VC8 (mọi tệp `docs/plans/*-hat-giong-*.md` được một hồ sơ trích tên) xanh — cửa sổ thêm bốn hạt giống.
 
@@ -104,6 +104,12 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.12.0` gắn vào commit g
   chứng (kèm duyệt lại phạm vi), ký — 4; `luot-cham-khong-xanh-gia` mười lần từ 20/12 tới 23/12 (năm lần duyệt phạm vi, một lần
   duyệt kế hoạch, hai lần trả lại, một lần thu phạm vi, một lần ký) — 10. Dòng 3: `viec-cho-bao-dung` lượt 2 bị chặn một lần vì
   hạ tầng rồi thử lại đạt; hồ sơ kia không có lượt nào bị chặn. Dòng 4–5 cộng từ hai `usage-report.md`. Ký chưa gộp: 0.
+- **Khoá đã phát hành:** `suc_khoe.dot_dung_phut` có ở 0/3 kho tiêu thụ — đọc 31/12 bằng `grep -c dot_dung_phut
+  _acceptance/config.yaml` ở thư mục chính của từng kho trên máy phát hành. Năm khoá của mốc 3.11.0 không đọc lại.
+- **Bộ kiểm đọc từ CI.** Ba mảnh `mjs` của suite scripts (khoảng 60 phút máy) không chạy lặp ở máy: theo AC-2 chúng đọc từ CI trên
+  đúng commit lượt chấm (`doc-ci.mjs`). Các bộ còn lại chạy cả ở máy lẫn CI.
+- **Hai lần chấm bị dừng 31/12** (11:10 và 11:26) để nhường máy cho việc khác, trước khi có phán quyết. Lần sau có ba phiếu hội
+  đồng FAIL và hai mục của người đọc mã; tất cả sửa trước lượt chấm này, xem sổ.
 - **Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1` (31/12). N không tăng so với mốc 3.11.0 nên dòng vô hiệu — cấm
   đọc thành «0 sự cố».
 - **Luật chiều rộng (b):** #173 là việc sửa kit mà chủ kho gọi tên 29/12, có neo số đo ở kho tiêu thụ; #160 mở trước thẻ 3.11.0.
