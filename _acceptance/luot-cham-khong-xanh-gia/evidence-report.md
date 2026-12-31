@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 149ead806dfbf20adaf4a07e331f9af67c4af332
+verified_commit: 7679eee5c3b6ba5c9da1bcdbe6e0a3084c0141d5
 human_signoff: Mạnh 2026-12-23
 ci_run: 51078900850 149ead806dfbf20adaf4a07e331f9af67c4af332
 ---
@@ -203,3 +203,7 @@ Round 4: PASS trên commit 63a974c9b — không ký; chủ kho chọn thu phạm
 Round 5: PENDING-JUDGMENT trên commit 5ef668155, sau đó hạ xuống REJECT khi đọc CI — mười eval máy đều xanh, còn hai mục trong hợp đồng (AC-6, mức vừa và mức thấp); lượt CI đỏ ở «tests · plugins vung 2» (ca P161, do trạng thái hồ sơ trên nhánh, theo quyết định d-20261222T134422Z-61).
 
 Round 6: PENDING-JUDGMENT trên commit 149ead806 — sau bản sửa lỗi một mục in hai lần, mười eval máy đều xanh. Review còn hai mục trong hợp đồng, cùng ở AC-6 mức vừa: mục thấy lại nặng hơn mà bị xếp ngoài hợp đồng, hoặc chưa bác bỏ được, vẫn có hai bản; kèm các mục ngoài hợp đồng. Đọc review-findings.md trước khi quyết. Theo quyết định d-20261222T140855Z-62, đây là lượt cuối đã được duyệt. Kết quả CI của các khoá bộ test chưa có trong bản soạn này. Dòng verified_at là giờ gọi lượt chấm ghi trong s4-args.json, không phải giờ chạy từng lệnh.
+
+### Re-pin lần 1 — 2026-12-31, do gộp nhánh chính 71c087ef5 trước khi vào mốc phát hành kế
+run_id: repin-20261231T021522Z-54376
+sha: 7679eee5c3b6ba5c9da1bcdbe6e0a3084c0141d5 · suites: 11 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng
