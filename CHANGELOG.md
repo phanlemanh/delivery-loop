@@ -23,7 +23,7 @@ cùng lên `3.12.0` (`acceptance-gate`, `feature-loop`, `dispatch` đổi vật;
 
 **Vì sao 3.12.0** (minor, máy quyết theo nếp — Cổng Phạm vi đi làn V, cửa phủ quyết mở): theo nếp «minor cho bề mặt mới»,
 cửa sổ thêm khoá `suc_khoe.dot_dung_phut`, hai loại dòng sổ `dot-dung` và `xin-luot`, mục `viec-chu-kho` của chẩn đoán đợt,
-lệnh `yeu-cau-xong` và cờ `hoi --ho-so`. Kho không phải đổi gì để chạy tiếp nên không phải major (nếp «Vì sao 3.0.0»). Mốc này KHÔNG đổi mặc
+khoá `viec` của `danh-thuc --json`, lệnh `yeu-cau-xong` và cờ `hoi --ho-so`. Kho không phải đổi gì để chạy tiếp nên không phải major (nếp «Vì sao 3.0.0»). Mốc này KHÔNG đổi mặc
 định của khoá nào đã có, không gỡ bề mặt nào, không đổi khuôn hồ sơ.
 
 ### Giám sát của đợt chỉ được gọi khi có việc thật (hồ sơ `viec-cho-bao-dung`, #173)
@@ -36,7 +36,7 @@ Gốc: ở một đợt đang chạy của kho tiêu thụ, 81 trong 129 lần g
   - *Đợt đứng thật thì gọi:* máy báo nặng, có đơn nặng đang chờ mà không lượt nặng nào chạy, liền quá
     `suc_khoe.dot_dung_phut` phút (không khai thì 20). Gọi một lần, việc còn trong danh sách tới khi hết đứng. Không gọi khi
     đợt đang bàn giao, đang chờ đặt lại hạn mức, một đợt khác giữ khoá chấm của máy, hay chỉ còn đơn ghim lại chưa tới lượt
-    gộp. Đây là phần CỘNG, chủ kho phê đích danh 29/12.
+    gộp. Đây là phần CỘNG, chủ kho phê ở Cổng Phạm vi 29/12.
   - *Câu chỉ chủ kho trả lời được:* gọi giám sát một lần, sau đó chỉ nằm trên bảng của chủ kho; dãy đóng câu của chính nó
     bằng `yeu-cau-xong <mã>`. Dãy đã được trả lời mà quên đóng câu rồi đứng rảnh thì giám sát được gọi, một lần cho mỗi lần
     rảnh.
@@ -50,7 +50,8 @@ Gốc: ở một đợt đang chạy của kho tiêu thụ, 81 trong 129 lần g
 - **Ai bị ảnh hưởng:** kho chạy đợt Điều phối. Kho không chạy đợt: không đổi gì.
 - **Làm gì khi update:** không phải khai gì. Thư mục đợt do bản gói cũ dựng vẫn đọc được. Muốn tắt việc gọi khi đợt đứng thì
   khai `suc_khoe.dot_dung_phut` bằng một số rất lớn.
-- **Giới hạn đã khai:** đợt đứng vì đường nền của một đợt khác trên cùng máy thì luật không thấy, có thể gọi oan · máy không
+- **Giới hạn đã khai:** lần lấy nhánh chính hỏng rồi tự thông và lần khoá được thu hồi vẫn gọi giám sát như trước (14 trong 129
+  lần gọi đã đo) · đợt đứng vì đường nền của một đợt khác trên cùng máy thì luật không thấy, có thể gọi oan · máy không
   phân biệt lời chủ kho với tin của phiên khác, nên mỗi lần rảnh chỉ gọi một lần · mười hai mục bài kiểm còn lỏng ghi ở Notes
   của hồ sơ (chẳng hạn chưa ca nào giữ riêng việc máy hết nặng trong khi đơn vẫn chờ, hay lời báo máy trong mục
   `viec-chu-kho`).
@@ -61,32 +62,34 @@ Phần 3.11.0 còn hở ở lần mang sang. Mỗi eval không được mang có
 
 - **Lỗi trong hợp đồng của lần bị chặn không rơi ở lần thử lại.** Mục đã qua bác bỏ được mang sang khi thử lại cùng lượt:
   mức vừa/thấp giữ lượt ở `PENDING-JUDGMENT`, mức nặng cho `REJECT`. *Được:* làn tìm lỗi không thấy lại mục thì lượt không
-  còn ra `PASS`. *Mất:* không. `--no-carry` vẫn bỏ mọi thứ mang sang, kể cả mục.
+  còn ra `PASS`. *Mất:* mức vừa/thấp cần người phán mục, mức nặng thêm một lượt sửa, thay vì tự ra `PASS`. `--no-carry` vẫn bỏ mọi thứ mang sang, kể cả mục.
 - **Chấm lại cùng lượt vì cây đổi cũng giữ lỗi trong hợp đồng.** Lần chấm ra `REJECT` hay `PENDING-JUDGMENT` mà mang nhãn
   «cây đổi trong lượt chấm» thì lần chấm lại cùng lượt mang mục của nó. *Được:* lần chấm lại không còn ra `PASS` vì làn tìm
-  lỗi không thấy lại mục. *Mất:* không.
+  lỗi không thấy lại mục. *Mất:* như gạch trên.
 - **Chấm lại cùng lượt vì chỉ thước đổi cũng giữ lỗi trong hợp đồng.** `REJECT` có mục vừa/thấp, bước sửa chỉ chạm phép đo:
   lần chấm lại cùng lượt mang mục ấy và ra `PENDING-JUDGMENT`. *Được:* lỗi của sản phẩm chưa ai sửa không biến mất khỏi lần
   chấm lại. *Mất:* lượt ấy cần người phán mục, thay vì tự ra `PASS`.
 - **Danh sách «Trong hợp đồng» không giấu lỗi mới khi bước phân loại trả thiếu.** Khối ấy của bản findings liệt mục mang sang
-  cùng mục mới đã gắn hợp đồng và đã qua bác bỏ, mỗi mục một lần; phán quyết giữ luật cũ. *Được:* người ký thấy mọi lỗi đã
-  tìm ra. *Mất:* không.
+  cùng mục mới đã gắn hợp đồng và đã qua bác bỏ, mỗi mục một lần; phán quyết giữ luật cũ. *Được:* người ký thấy cả mục
+  mang sang lẫn mục mới ấy; mục mà bước phân loại bỏ sót không vào khối này. *Mất:* không.
 - **Lệnh `config:<khoá>` viết dạng khối cũng được so khi cấu hình đổi.** Khoá của eval đọc bằng bộ đọc eval chung, nên phép so
   lệnh của 3.11.0 thấy cả lệnh viết dạng `>-` hay `|`; dòng «cmd:» trong thân một khối chữ mô tả không thay lệnh của eval.
-  *Được:* lệnh mới luôn được chạy. *Mất:* không.
+  *Được:* lệnh mới luôn được chạy. *Mất:* eval có lệnh đổi thì chạy lại, ở cả lượt thường.
 - **Tệp chưa commit và tệp tên có dấu tính là tệp đổi.** *Được:* eval có `paths` khớp tệp sửa dở, tệp chưa theo dõi hay tệp
   tên tiếng Việt không còn giữ màu xanh cũ; tệp đổi tên rồi khai `git add -N` tính cả đường gốc. *Mất:* cây còn tệp dở
   khớp `paths` thì eval ấy chạy lại; hai tệp lượt chấm tự ghi không tính.
 - **Kết quả đạt không trọn không được mang khi chấm lại cùng lượt.** Eval nhiều lần chạy chỉ đạt một phần (vd 4/5) chạy lại.
   *Được:* không giữ một màu xanh lúc đạt lúc không. *Mất:* lần chấm lại sau ca ấy chạy lâu hơn.
 - **Ai bị ảnh hưởng:** kho gặp một trong các ca trên. **Làm gì khi update:** không gì.
-- **Giới hạn đã khai** (Notes của hồ sơ, mỗi dòng một ngưỡng): mục mà bước phân loại của lần trước bỏ sót thì không được mang
-  · phép so lệnh chỉ so chữ của lệnh, không so nội dung tệp lệnh gọi mà eval không khai trong `paths` · eval khai
+- **Giới hạn đã khai** (đủ danh sách, kèm ngưỡng ở mục nào có, trong Notes của hồ sơ): mục mà bước phân loại của lần trước bỏ sót thì không được mang
+  · phép so lệnh chỉ so chữ của lệnh, không so nội dung tệp lệnh gọi mà eval không khai trong `paths`,
+  cũng không so khoá `feature_loop.eval_blank_env` · eval khai
   `carry_inputs` vẫn lấy được kết quả của lần chấm có nhãn cây đổi · tệp sửa dở lúc chấm rồi trả lại thì eval vẫn được mang ·
   sang lượt kế thì mục trong hợp đồng không được mang, kể cả khi vật không đổi · mục đã sửa trước lần chấm lại vẫn được giữ,
   sai về phía chấm thêm hay hỏi thêm · `--no-carry` bỏ cả mục trong hợp đồng · thấy lại một lỗi cũ ở mức nặng hơn mà bản mới
   bị xếp ra ngoài hợp đồng hay chưa bác bỏ được, thì lỗi ấy hiện hai lần với hai mức; phán quyết vẫn chờ người (AC-6) · hai gói
-  lệch phiên bản có thể làm bước tính mang sang dừng, cập nhật cả hai là hết · sáu chỗ bài kiểm còn lỏng ghi ở Notes.
+  lệch phiên bản có thể làm bước tính mang sang dừng, cập nhật cả hai là hết · khi bước phân loại trả thiếu, câu
+  «còn N mục chưa định đoạt» có thể ghi ít hơn danh sách, danh sách vẫn đủ · các chỗ bài kiểm còn lỏng ghi ở Notes.
 
 **Kho tiêu thụ làm gì khi nhận:**
 
@@ -121,7 +124,7 @@ dòng `round-tally`:
 | Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
 |---|---|---|---|---|---|
 | `viec-cho-bao-dung` (#173, T2) | 14 g 33 (đếm tay, từ commit mã cuối) · 0 g 14 · 2 | 4 (3) | 1 | 198 163 · 27,2 / 51,7 / 21,1 | 14,0 · 15,4 (bị chặn) · 5,3 |
-| `luot-cham-khong-xanh-gia` (#160, T3) | 50 g 27 · 190 g 59 · 6 | 10 (4) | 0 | 432 995 · 15,5 / 63,6 / 21,0 | 10,7 · 9,7 · 8,4 · 6,5 · 83,3 · 14,7 |
+| `luot-cham-khong-xanh-gia` (#160, T3) | 50 g 27 (từ lần làm-xong đầu; từ lần cuối 15 g 19) · 190 g 59 · 6 | 10 (4) | 0 | 432 995 · 15,5 / 63,6 / 21,0 | 10,7 · 9,7 · 8,4 · 6,5 · 83,3 · 14,7 |
 
 Hai vòng đều vượt trần gọi người. #173 thêm một lượt vì chủ kho trả lại ở Cổng Bằng chứng để sửa hai lỗi ngay trong vòng. #160
 vượt sáu lượt: chủ kho trả lại hai lần, thu phạm vi một lần sau mốc 3.11.0, và mỗi lần phạm vi đổi là một lần duyệt lại. Phần
@@ -129,12 +132,13 @@ lớn quãng ký→gộp của #160 là thời gian PR chờ mốc này, không 
 
 **Khoá đã phát hành: k/N kho bật** (N = 3 kho tiêu thụ trên máy): `suc_khoe.dot_dung_phut` mới ở mốc này, 0/3 kho khai — không
 khai thì ngưỡng là 20 phút. Năm khoá của mốc 3.11.0 không đổi giá trị mặc định; số kho khai chúng đọc ở mục 3.11.0 (22/12),
-lần này không đọc lại đủ ba kho nên không ghi số mới.
+lần này không đọc lại nên không ghi số mới.
 
 **Điều kiện tin cậy:**
 - **(i)** Đường phán quyết ĐỔI THÀNH PHẦN ở #160: lần chấm lại cùng lượt nhận thêm một nguồn, là lỗi trong hợp đồng của lần
   trước đã qua bác bỏ. Răng cả hai chiều: chiều đỏ là các ca mà bản trước vòng cho `PASS` còn bản này cho `PENDING-JUDGMENT`
-  hay `REJECT` (AC-6, AC-11, AC-13, AC-14 của hồ sơ ấy); chiều im là năm kho mẫu không gặp ca nào: hai bản
+  hay `REJECT` (AC-6, AC-11, AC-13, AC-14 của hồ sơ ấy), và mục mang sang rơi khỏi danh sách «Trong hợp đồng»
+  (AC-12); chiều im là năm kho mẫu không gặp ca nào: hai bản
   cho cùng lượt, cùng eval, cùng danh sách mang sang ở cả năm, và cùng phán quyết ở bốn kho; kho thứ năm (sổ đời cũ) không so
   phán quyết (AC-9). #173 không sửa tệp nào của lượt chấm.
 - **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được.

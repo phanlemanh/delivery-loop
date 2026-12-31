@@ -32,8 +32,8 @@ kho ấy lên 3.11.0. Vòng cắt theo nếp của `release-3-11-0`; việc nân
 
 Không PR nào đổi vật mà không kèm hồ sơ. Gói đổi tệp từ thẻ trước: `acceptance-gate` (3 tệp), `dispatch` (19), `feature-loop`
 (4); `roadmap`, `knowledge` chỉ đổi số; `diagram-design` không đổi. Mặc định của khoá đã có không đổi. Bề mặt mới, đều của
-#173: khoá `suc_khoe.dot_dung_phut`, loại dòng sổ `dot-dung` và `xin-luot`, mục `viec-chu-kho` của chẩn đoán, lệnh
-`yeu-cau-xong`, cờ `hoi --ho-so`.
+#173: khoá `suc_khoe.dot_dung_phut`, loại dòng sổ `dot-dung` và `xin-luot`, mục `viec-chu-kho` của chẩn đoán, khoá
+`viec` của `danh-thuc --json`, lệnh `yeu-cau-xong`, cờ `hoi --ho-so`.
 
 **Vật của mốc** (trên nền `8760f7c20`):
 
@@ -106,6 +106,8 @@ Mọi lệnh `chay.sh <nhóm>` đo ở HEAD; thẻ `v3.12.0` gắn vào commit g
   hạ tầng rồi thử lại đạt; hồ sơ kia không có lượt nào bị chặn. Dòng 4–5 cộng từ hai `usage-report.md`. Ký chưa gộp: 0.
 - **Khoá đã phát hành:** `suc_khoe.dot_dung_phut` có ở 0/3 kho tiêu thụ — đọc 31/12 bằng `grep -c dot_dung_phut
   _acceptance/config.yaml` ở thư mục chính của từng kho trên máy phát hành. Năm khoá của mốc 3.11.0 không đọc lại.
+- **Lượt chấm sai do phép-đo-tự-dối: 0** — đếm tay 31/12 trên sổ quyết định của hai hồ sơ trong mẫu số, không dòng nào ghi một
+  phán quyết sai sau thẻ `v3.11.0`. Không đếm lượt chấm ở kho tiêu thụ.
 - **Bộ kiểm đọc từ CI.** Ba mảnh `mjs` của suite scripts (khoảng 60 phút máy) không chạy lặp ở máy: theo AC-2 chúng đọc từ CI trên
   đúng commit lượt chấm (`doc-ci.mjs`). Các bộ còn lại chạy cả ở máy lẫn CI.
 - **Hai lần chấm bị dừng 31/12** (11:10 và 11:26) để nhường máy cho việc khác, trước khi có phán quyết. Lần sau có ba phiếu hội
