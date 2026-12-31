@@ -40,7 +40,7 @@ Không PR nào đổi vật mà không kèm hồ sơ. Gói đổi tệp từ th�
 1. Năm gói `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` lên `3.12.0` (ca vĩnh viễn P200);
    `diagram-design` giữ `3.0.0`. Câu «Khớp phiên bản» của GUIDE đổi theo.
 2. Mục `## Chưa phát hành` của `CHANGELOG.md` thành `## 3.12.0 — 31/12/2026`: đoạn mở, vì sao minor, mục con mới cho #173 (vòng
-   ấy không viết mục), mục con của #160 giữ nguyên chữ và thêm một dòng giới hạn, phần kho tiêu thụ làm gì khi nhận, năm dòng số,
+   ấy không viết mục), mục con của #160 sửa các câu Được, Mất và giới hạn cho khớp hợp đồng và design của nó, phần kho tiêu thụ làm gì khi nhận, năm dòng số,
    khoá, điều kiện tin cậy, dự báo, hiệu chuẩn.
 3. `docs/plans/lo-trinh-kit.json`: Mốc J thành mốc này, giữ hàng DP12; hàng DP15 chưa có chữ dựng nên dời sang Mốc K. Chữ của
    bản phạm vi, luật riêng của đợt và ô DP15 đổi theo; `PRODUCT-MAP.md`, `LO-TRINH.html` vẽ lại bằng máy.

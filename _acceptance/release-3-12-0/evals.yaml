@@ -115,7 +115,7 @@ evals:
   - id: E7
     criterion: AC-7
     executor: judgment
-    inputs: [CHANGELOG.md, _acceptance/release-3-12-0/contract.md, _acceptance/release-3-12-0/decisions.jsonl, _acceptance/release-3-12-0/do-dong-1.md, _acceptance/viec-cho-bao-dung/contract.md, _acceptance/luot-cham-khong-xanh-gia/contract.md, _acceptance/luot-cham-khong-xanh-gia/design.md, _acceptance/viec-cho-bao-dung/usage-report.md, _acceptance/luot-cham-khong-xanh-gia/usage-report.md, plugins/dispatch/README.md, plugins/acceptance-gate/commands/acceptance-init.md]
+    inputs: [CHANGELOG.md, _acceptance/release-3-12-0/contract.md, _acceptance/release-3-12-0/decisions.jsonl, _acceptance/release-3-12-0/do-dong-1.md, _acceptance/viec-cho-bao-dung/contract.md, _acceptance/luot-cham-khong-xanh-gia/contract.md, _acceptance/luot-cham-khong-xanh-gia/design.md, _acceptance/viec-cho-bao-dung/usage-report.md, _acceptance/luot-cham-khong-xanh-gia/usage-report.md, _acceptance/viec-cho-bao-dung/decisions.jsonl, _acceptance/luot-cham-khong-xanh-gia/decisions.jsonl, plugins/dispatch/README.md, plugins/acceptance-gate/commands/acceptance-init.md]
     question: >
       Đọc AC-7 của contract release-3-12-0 và mục «## 3.12.0» của CHANGELOG.md, MỌI đoạn của mục ấy, cạnh đúng nguồn nó chép; mục
       «## 3.11.0» chỉ đọc để đối chiếu vế (iii). (i) Mục con của #173 (giám sát chỉ được gọi khi có việc thật) và của #160 (lần mang

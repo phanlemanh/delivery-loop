@@ -141,7 +141,8 @@ lần này không đọc lại nên không ghi số mới.
   (AC-12); chiều im là năm kho mẫu không gặp ca nào: hai bản
   cho cùng lượt, cùng eval, cùng danh sách mang sang ở cả năm, và cùng phán quyết ở bốn kho; kho thứ năm (sổ đời cũ) không so
   phán quyết (AC-9). #173 không sửa tệp nào của lượt chấm.
-- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được.
+- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được (đếm tay trên sổ quyết định của hai hồ sơ; không đếm
+  lượt chấm ở kho tiêu thụ).
 
 **Dự báo năm dòng cho thay đổi của mốc này:** #160 (design của nó) — dòng 1 = · dòng 2 ↑ nhẹ ở lượt có lỗi mức vừa hay thấp
 trong hợp đồng, vì trước đó lượt ấy ra xanh giả · dòng 3 = · dòng 4 = · dòng 5 = , thêm một eval chạy lại khi eval ấy chỉ đạt
