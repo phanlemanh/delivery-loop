@@ -17,6 +17,7 @@ nào. DP12 có chữ `build` lúc 14:19 ngày 29/12; DP15, DP16, KV1 và CN1 ch�
 **Đợt và mốc, tối 29/12.** Chủ kho gõ «Chuẩn bị đợt». Gói đợt nằm ở `docs/plans/dot-giam-sat-va-khung-viec-2912/`: hai dãy, luật
 riêng, và cách tính ngày. Hai mốc máy đề xuất, chủ kho duyệt cùng thẻ mở đợt: Mốc J (DP12, DP15) ngày 03/01/2027 và Mốc K
 (KV1, DP16 từ tối 30/12, CN1 từ sáng 31/12) ngày 05/01/2027. Chúng thay mốc 08/01 của bản sáng 29/12, vốn đặt cho đủ phép kiểm chứ không tính từ nhịp nào.
+Sáng 31/12 Mốc J được cắt trước, thành bản 3.12.0, chỉ mang DP12; DP15 dời sang Mốc K, ngày 05/01/2027.
 
 **Hai hàng rời đợt, sáng 30/12.** DP13 (giấy giao việc) và DP14 (quyền sửa bài kiểm) chờ kết quả của giấy viết tay, chạy từ
 08:00 ngày 27/12. Mức chốt trước khi thử là mỗi ngày chủ kho nhắc không quá 4 câu; ba ngày đầu là 4, 3 rồi 7 câu (đếm

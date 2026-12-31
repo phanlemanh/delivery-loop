@@ -307,23 +307,23 @@
       "hang": []
     },
     {
-      "ten": "Mốc J — giám sát báo đúng (DP12) và giờ gộp của cả đợt (DP15); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc",
-      "ngay": "2027-01-03",
-      "ly_do": "Mục thêm 29/12 khi mở hai ô Cổng Đáng đầu của đợt giam-sat-va-khung-viec-2912, tính lại cùng ngày lúc soạn gói đợt (chủ kho: «Chuẩn bị đợt»). Ngày 08/01 của bản đầu là hạn của các ô cộng một vòng cắt số, đặt để qua ca MC-11 chứ không tính từ nhịp nào; ngày nay tính từ nhịp thật của kho từ 20/11. Mở đợt tối 31/12 thì một nửa khả năng xong trong ngày 01/01, chín phần mười trước 15 giờ ngày 02/01, tính cả vòng cắt số; KV1 dựng cùng lúc và vào chung mốc này thì chín phần mười trước 16 giờ ngày 02/01; cách tính ở docs/plans/dot-giam-sat-va-khung-viec-2912/LUAT-rieng.md. Mốc và ngày là máy đề xuất, chủ kho duyệt cùng thẻ mở đợt. Hàng nào chủ kho không quyết dựng thì rời mốc, mốc không chờ; chưa kho nào chờ nhận thì chưa cắt, và cắt chung một số với Mốc K được.",
+      "ten": "Mốc J — 3.12.0: giám sát của đợt chỉ được gọi khi có việc thật (DP12, #173) và lượt chấm lại không đánh rơi lỗi đã tìm ra (#160); kho nhận: một kho tiêu thụ đang chạy đợt (chủ kho «Làm gói này», 31/12)",
+      "ngay": "2026-12-31",
+      "ly_do": "Mục thêm 29/12 khi mở hai ô Cổng Đáng đầu của đợt giam-sat-va-khung-viec-2912; sáng 31/12 chủ kho gọi cắt ngay từ việc đã ký để một kho tiêu thụ nâng trước đợt mới của nó, nên mốc chỉ giữ DP12 và mang thêm #160 (hồ sơ luot-cham-khong-xanh-gia, không có hàng trên lộ trình). DP15 chưa có chữ dựng nên dời sang Mốc K. Số 3.12.0 máy quyết theo nếp «minor cho bề mặt mới»; Cổng Phạm vi đi làn V, cửa phủ quyết mở.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [
-        "DP12",
-        "DP15"
+        "DP12"
       ]
     },
     {
-      "ten": "Mốc K — khung cho người chạy một việc (KV1), danh sách trước giờ nghỉ (DP16) và cây nhẹ (CN1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc",
+      "ten": "Mốc K — giờ gộp của cả đợt (DP15), khung cho người chạy một việc (KV1), danh sách trước giờ nghỉ (DP16) và cây nhẹ (CN1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc",
       "ngay": "2027-01-05",
-      "ly_do": "Mục thêm 29/12 lúc soạn gói đợt giam-sat-va-khung-viec-2912 (chủ kho: «Chuẩn bị đợt»), thu lại sáng 30/12 khi DP13 và DP14 rời đợt, thêm DP16 tối 30/12 và CN1 sáng 31/12 (chủ kho đều gõ «Thêm vào đợt»). 05/01 là hạn trả lời của ô KV1; DP16 dựng ngay sau DP15 thì chín phần mười xong trước 8 giờ ngày 03/01, tính cả một vòng cắt số chung cho hai mốc, nên ngày ấy đủ. Cách tính ở docs/plans/dot-giam-sat-va-khung-viec-2912/LUAT-rieng.md. KV1 quyết dựng ngay lúc mở đợt thì kịp Mốc J: dời nó sang đó, Mốc K còn DP16. CN1 chạy ở dãy hai, sau KV1 hoặc một mình; cả bốn hàng chưa dựng đều có chữ dựng lúc mở thì chín phần mười xong trước 15 giờ ngày 03/01, vẫn trong hạn. Hàng nào không dựng thì rời mốc; không hàng nào dựng thì bỏ mốc này. Mốc và ngày là máy đề xuất, chủ kho duyệt cùng thẻ mở đợt. Chưa kho nào chờ nhận thì chưa cắt, và cắt chung một số với Mốc J được.",
+      "ly_do": "Mục thêm 29/12 lúc soạn gói đợt giam-sat-va-khung-viec-2912 (chủ kho: «Chuẩn bị đợt»), thu lại sáng 30/12 khi DP13 và DP14 rời đợt, thêm DP16 tối 30/12 và CN1 sáng 31/12 (chủ kho đều gõ «Thêm vào đợt»). 05/01 là hạn trả lời của ô KV1; DP16 dựng ngay sau DP15 thì chín phần mười xong trước 8 giờ ngày 03/01, tính cả một vòng cắt số, nên ngày ấy đủ. Cách tính ở docs/plans/dot-giam-sat-va-khung-viec-2912/LUAT-rieng.md. Sáng 31/12 Mốc J được cắt trước từ việc đã ký, nên DP15 dời sang mốc này. CN1 chạy ở dãy hai, sau KV1 hoặc một mình; cả bốn hàng chưa dựng đều có chữ dựng lúc mở thì chín phần mười xong trước 15 giờ ngày 03/01, vẫn trong hạn. Hàng nào không dựng thì rời mốc; không hàng nào dựng thì bỏ mốc này. Mốc và ngày là máy đề xuất, chủ kho duyệt cùng thẻ mở đợt. Chưa kho nào chờ nhận thì chưa cắt.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [
+        "DP15",
         "DP16",
         "KV1",
         "CN1"

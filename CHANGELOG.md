@@ -11,33 +11,147 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
-## Chưa phát hành
+## 3.12.0 — 31/12/2026
+
+Mốc 3.12.0 mang tới kho tiêu thụ hai vòng được ký sau thẻ `v3.11.0`: **giám sát của đợt chỉ được gọi khi có việc thật**
+(#173) và **lượt chấm lại không giữ màu xanh hết đúng, không đánh rơi lỗi đã tìm ra** (#160). Tập hồ sơ, đối chiếu bằng
+`_acceptance/release-3-12-0/chay.sh cua-so` (AC-3 của hồ sơ mốc), bằng đúng hai hồ sơ: `viec-cho-bao-dung` và
+`luot-cham-khong-xanh-gia`, cả hai chủ kho ký. Sáu PR còn lại của cửa sổ (#169, #170, #171, #172, #174, #175) chỉ là tài
+liệu. Không PR nào đổi vật mà không kèm hồ sơ. Năm gói `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge`
+cùng lên `3.12.0` (`acceptance-gate`, `feature-loop`, `dispatch` đổi vật; `roadmap`, `knowledge` chỉ đổi số — AC-5);
+`diagram-design` giữ `3.0.0` (AC-4). Thẻ `v3.12.0` gắn vào commit gộp của PR mốc.
+
+**Vì sao 3.12.0** (minor, máy quyết theo nếp — Cổng Phạm vi đi làn V, cửa phủ quyết mở): theo nếp «minor cho bề mặt mới»,
+cửa sổ thêm khoá `suc_khoe.dot_dung_phut`, hai loại dòng sổ `dot-dung` và `xin-luot`, mục `viec-chu-kho` của chẩn đoán đợt,
+khoá `viec` của `danh-thuc --json`, lệnh `yeu-cau-xong` và cờ `hoi --ho-so`. Kho không phải đổi gì để chạy tiếp nên không phải major (nếp «Vì sao 3.0.0»). Mốc này KHÔNG đổi mặc
+định của khoá nào đã có, không gỡ bề mặt nào, không đổi khuôn hồ sơ.
+
+### Giám sát của đợt chỉ được gọi khi có việc thật (hồ sơ `viec-cho-bao-dung`, #173)
+
+Gốc: ở một đợt đang chạy của kho tiêu thụ, 81 trong 129 lần gọi giám sát là gọi thừa; chiều ngược lại, ngày 01/12 một đợt
+đứng 3 giờ 36 phút mà không ai được gọi.
+
+- **Đổi gì:**
+  - *Máy tự giảm tải thì không gọi giám sát:* việc ấy tự hết khi máy nhẹ.
+  - *Đợt đứng thật thì gọi:* máy báo nặng, có đơn nặng đang chờ mà không lượt nặng nào chạy, liền quá
+    `suc_khoe.dot_dung_phut` phút (không khai thì 20). Gọi một lần, việc còn trong danh sách tới khi hết đứng. Không gọi khi
+    đợt đang bàn giao, đang chờ đặt lại hạn mức, một đợt khác giữ khoá chấm của máy, hay chỉ còn đơn ghim lại chưa tới lượt
+    gộp. Đây là phần CỘNG, chủ kho phê ở Cổng Phạm vi 29/12.
+  - *Câu chỉ chủ kho trả lời được:* gọi giám sát một lần, sau đó chỉ nằm trên bảng của chủ kho; dãy đóng câu của chính nó
+    bằng `yeu-cau-xong <mã>`. Dãy đã được trả lời mà quên đóng câu rồi đứng rảnh thì giám sát được gọi, một lần cho mỗi lần
+    rảnh.
+  - *Câu giám sát hỏi về một hồ sơ chưa ký* (`hoi … --ho-so <slug>`) tự rời bảng khi hồ sơ ấy được ký.
+  - *PR chờ người bấm gộp* nằm ở bảng của chủ kho, không gọi giám sát.
+  - *Chẩn đoán đợt có mục `viec-chu-kho`:* đủ câu hỏi, hộp xin quyền, nút gộp và lời báo máy đang chờ chủ kho; lời báo khi
+    nối lại đợt đọc ở đó.
+  - *Mở và nối lại đợt:* phiên giám sát tự mở phiên cho đúng các dãy mà chẩn đoán báo cần mở; dãy đang nghỉ, hết hàng hay còn chờ
+    thì không mở. App không mở được thì in lời ghi danh và số dãy còn chờ.
+  - *Tin quá hạn* in kèm lệnh đóng chạy được ngay; mỗi đơn xin lượt có một dòng `xin-luot` ghi giờ xin.
+- **Ai bị ảnh hưởng:** kho chạy đợt Điều phối. Kho không chạy đợt: không đổi gì.
+- **Làm gì khi update:** không phải khai gì. Thư mục đợt do bản gói cũ dựng vẫn đọc được. Muốn tắt việc gọi khi đợt đứng thì
+  khai `suc_khoe.dot_dung_phut` bằng một số rất lớn.
+- **Giới hạn đã khai:** lần lấy nhánh chính hỏng rồi tự thông và lần khoá được thu hồi vẫn gọi giám sát như trước (14 trong 129
+  lần gọi đã đo) · đợt đứng vì đường nền của một đợt khác trên cùng máy thì luật không thấy, có thể gọi oan · máy không
+  phân biệt lời chủ kho với tin của phiên khác, nên mỗi lần rảnh chỉ gọi một lần · mười hai mục bài kiểm còn lỏng ghi ở Notes
+  của hồ sơ (chẳng hạn chưa ca nào giữ riêng việc máy hết nặng trong khi đơn vẫn chờ, hay lời báo máy trong mục
+  `viec-chu-kho`).
 
 ### Lần mang sang không nhận màu xanh hết đúng, không đánh rơi lỗi đã tìm ra (hồ sơ `luot-cham-khong-xanh-gia`)
 
-Phần 3.11.0 còn hở ở lần mang sang. Mỗi eval không được mang có một dòng `s4-args: <mã> không mang sang — <lý do>`.
+Phần 3.11.0 còn hở ở lần mang sang. Eval không được mang vì tệp chưa commit, vì kết quả đạt không trọn hay vì lệnh đã đổi thì có
+một dòng `s4-args: <mã> không mang sang — <lý do>`.
 
 - **Lỗi trong hợp đồng của lần bị chặn không rơi ở lần thử lại.** Mục đã qua bác bỏ được mang sang khi thử lại cùng lượt:
   mức vừa/thấp giữ lượt ở `PENDING-JUDGMENT`, mức nặng cho `REJECT`. *Được:* làn tìm lỗi không thấy lại mục thì lượt không
-  còn ra `PASS`. *Mất:* không. `--no-carry` vẫn bỏ mọi thứ mang sang, kể cả mục.
+  còn ra `PASS`. *Mất:* mức vừa/thấp cần người phán mục, mức nặng thêm một lượt sửa, thay vì tự ra `PASS`. `--no-carry` vẫn bỏ mọi thứ mang sang, kể cả mục.
 - **Chấm lại cùng lượt vì cây đổi cũng giữ lỗi trong hợp đồng.** Lần chấm ra `REJECT` hay `PENDING-JUDGMENT` mà mang nhãn
   «cây đổi trong lượt chấm» thì lần chấm lại cùng lượt mang mục của nó. *Được:* lần chấm lại không còn ra `PASS` vì làn tìm
-  lỗi không thấy lại mục. *Mất:* không.
+  lỗi không thấy lại mục. *Mất:* như gạch trên.
 - **Chấm lại cùng lượt vì chỉ thước đổi cũng giữ lỗi trong hợp đồng.** `REJECT` có mục vừa/thấp, bước sửa chỉ chạm phép đo:
   lần chấm lại cùng lượt mang mục ấy và ra `PENDING-JUDGMENT`. *Được:* lỗi của sản phẩm chưa ai sửa không biến mất khỏi lần
   chấm lại. *Mất:* lượt ấy cần người phán mục, thay vì tự ra `PASS`.
 - **Danh sách «Trong hợp đồng» không giấu lỗi mới khi bước phân loại trả thiếu.** Khối ấy của bản findings liệt mục mang sang
-  cùng mục mới đã gắn hợp đồng và đã qua bác bỏ, mỗi mục một lần; phán quyết giữ luật cũ. *Được:* người ký thấy mọi lỗi đã
-  tìm ra. *Mất:* không.
+  cùng mục mới đã gắn hợp đồng và đã qua bác bỏ, mỗi mục một lần; phán quyết giữ luật cũ. *Được:* người ký thấy cả mục
+  mang sang lẫn mục mới ấy; mục mà bước phân loại bỏ sót không vào khối này. *Mất:* không.
 - **Lệnh `config:<khoá>` viết dạng khối cũng được so khi cấu hình đổi.** Khoá của eval đọc bằng bộ đọc eval chung, nên phép so
   lệnh của 3.11.0 thấy cả lệnh viết dạng `>-` hay `|`; dòng «cmd:» trong thân một khối chữ mô tả không thay lệnh của eval.
-  *Được:* lệnh mới luôn được chạy. *Mất:* không.
+  *Được:* lệnh mới luôn được chạy. *Mất:* eval có lệnh đổi thì chạy lại, ở cả lượt thường.
 - **Tệp chưa commit và tệp tên có dấu tính là tệp đổi.** *Được:* eval có `paths` khớp tệp sửa dở, tệp chưa theo dõi hay tệp
   tên tiếng Việt không còn giữ màu xanh cũ; tệp đổi tên rồi khai `git add -N` tính cả đường gốc. *Mất:* cây còn tệp dở
   khớp `paths` thì eval ấy chạy lại; hai tệp lượt chấm tự ghi không tính.
 - **Kết quả đạt không trọn không được mang khi chấm lại cùng lượt.** Eval nhiều lần chạy chỉ đạt một phần (vd 4/5) chạy lại.
   *Được:* không giữ một màu xanh lúc đạt lúc không. *Mất:* lần chấm lại sau ca ấy chạy lâu hơn.
 - **Ai bị ảnh hưởng:** kho gặp một trong các ca trên. **Làm gì khi update:** không gì.
+- **Giới hạn đã khai** (đủ danh sách, kèm ngưỡng ở mục nào có, trong Notes của hồ sơ): mục mà bước phân loại của lần trước bỏ sót thì không được mang
+  · phép so lệnh chỉ so chữ của lệnh, không so nội dung tệp lệnh gọi mà eval không khai trong `paths`,
+  cũng không so khoá `feature_loop.eval_blank_env` · eval khai
+  `carry_inputs` vẫn lấy được kết quả của lần chấm có nhãn cây đổi · tệp sửa dở lúc chấm rồi trả lại thì eval vẫn được mang ·
+  sang lượt kế thì mục trong hợp đồng không được mang, kể cả khi vật không đổi · mục đã sửa trước lần chấm lại vẫn được giữ,
+  sai về phía chấm thêm hay hỏi thêm · `--no-carry` bỏ cả mục trong hợp đồng · thấy lại một lỗi cũ ở mức nặng hơn mà bản mới
+  bị xếp ra ngoài hợp đồng hay chưa bác bỏ được, thì lỗi ấy hiện hai lần với hai mức; phán quyết vẫn chờ người (AC-6) · hai gói
+  lệch phiên bản có thể làm bước tính mang sang dừng, cập nhật cả hai là hết · khi bước phân loại trả thiếu, câu
+  «còn N mục chưa định đoạt» có thể ghi ít hơn danh sách, danh sách vẫn đủ · các chỗ bài kiểm còn lỏng ghi ở Notes.
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.12.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ
+  `v3.12.0` rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.12.0 --root <bản clone kit đã git
+  fetch --tags>` — `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Đợt Điều phối đang chạy: nâng gói trên MỌI máy của đợt trong một cửa
+  giữa hai lượt chấm, rồi mở lại đợt hay nối lại để bản lõi mới vào `<đợt>/loi/`.
+- **Lớp chép CI: chép lại ba tệp** — `scripts/hop-thu/cau-hinh.mjs`, `scripts/hop-thu/dot.mjs`,
+  `scripts/hop-thu/hinh-dang.mjs` — chỉ khi kho khai `tin_hieu`. Các tệp còn lại của khối INIT-CI-COPY-LIST không đổi từ
+  `v3.11.0`. Kho mà CI kéo trọn cây kit theo thẻ không phải chép gì.
+- **Lên thẳng từ `v3.10.0`:** kho bỏ qua 3.11.0 nhận cả hai mốc một lần, nên đọc cả mục 3.11.0 bên dưới. Phần phải làm nằm ở
+  đó: năm khoá nay bật khi kho không khai (chạy `so-khoa.cjs --nang --root .` để thấy khoá nào vừa bật vì mặc định, khai giá
+  trị tắt nếu không muốn), và kho chép tay lớp CI thì chép thêm bốn tệp mục ấy kể. Khoá kho đã khai giữ nguyên giá trị.
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.12.0` (KC1). Khi
+HEAD đã chứa thẻ `v3.12.0`, bốn nhóm `cua-so`, `dd-giu`, `goi-doi`, `lop-chep` của `_acceptance/release-3-12-0/chay.sh` đo tới
+thẻ, không tới HEAD. Hồ sơ mốc sau chép tệp ấy rồi đổi mốc và tập cửa sổ; đừng gọi bản này để đo cửa sổ sau.
+
+**Kho nhận** (theo lời chủ kho 31/12, «Làm gói này» — Cổng Phạm vi đi làn V, cửa phủ quyết mở): một kho tiêu thụ đang chạy
+đợt, nâng trước khi mở đợt mới. Mốc chỉ tính là «được kho nhận» khi có một commit ở nhánh chính của một kho tiêu thụ kéo kit
+ở thẻ `v3.12.0`.
+
+**Không có chiến dịch ghim lại ở mốc này** — thẻ có hạn trong ngày, mà chiến dịch được đo ở mốc 3.11.0 là 6–9 giờ máy. Ba mươi
+sáu hồ sơ mốc 3.11.0 để lại (danh sách ở biến `GHIM` của `_acceptance/release-3-11-0/chay.sh`) vẫn là «bằng chứng cũ», cộng
+những hồ sơ hoá cũ thêm vì cửa sổ này. Kho tiêu thụ không bị ảnh hưởng; PR kit sau chạm một hồ sơ như vậy thì ghim lại riêng
+nó.
+
+**Năm dòng số của luật (c)** — HAI vòng trong mẫu số; dòng 1 máy đo (`_acceptance/release-3-12-0/do-dong-1.md`) trừ ô ghi
+«đếm tay», dòng 4–5 từ bảng vai trò của `usage-report.md` mỗi hồ sơ, dòng 2–3 **đếm tay, chưa xác nhận** từ sổ quyết định và
+dòng `round-tally`:
+
+| Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
+|---|---|---|---|---|---|
+| `viec-cho-bao-dung` (#173, T2) | 14 g 33 (đếm tay, từ commit mã cuối) · 0 g 14 · 2 | 4 (3) | 1 | 198 163 · 27,2 / 51,7 / 21,1 | 14,0 · 15,4 (bị chặn) · 5,3 |
+| `luot-cham-khong-xanh-gia` (#160, T3) | 50 g 27 (từ lần làm-xong đầu; từ lần cuối 15 g 19, đếm tay) · 190 g 59 · 6 | 10 (4) | 0 | 432 995 · 15,5 / 63,6 / 21,0 | 10,7 · 9,7 · 8,4 · 6,5 · 83,3 · 14,7 |
+
+Hai vòng đều vượt trần gọi người. #173 thêm một lượt vì chủ kho trả lại ở Cổng Bằng chứng để sửa hai lỗi ngay trong vòng. #160
+vượt sáu lượt: chủ kho trả lại hai lần, thu phạm vi một lần sau mốc 3.11.0, và mỗi lần phạm vi đổi là một lần duyệt lại. Phần
+lớn quãng ký→gộp của #160 là thời gian PR chờ mốc này, không phải giờ máy. **Ký chưa gộp: 0.**
+
+**Khoá đã phát hành: k/N kho bật** (N = 3 kho tiêu thụ trên máy): `suc_khoe.dot_dung_phut` mới ở mốc này, 0/3 kho khai — không
+khai thì ngưỡng là 20 phút. Năm khoá của mốc 3.11.0 không đổi giá trị mặc định; số kho khai chúng đọc ở mục 3.11.0 (22/12),
+lần này không đọc lại nên không ghi số mới.
+
+**Điều kiện tin cậy:**
+- **(i)** Đường phán quyết ĐỔI THÀNH PHẦN ở #160: lần chấm lại cùng lượt nhận thêm một nguồn, là lỗi trong hợp đồng của lần
+  trước đã qua bác bỏ. Răng cả hai chiều: chiều đỏ là các ca mà bản trước vòng cho `PASS` còn bản này cho `PENDING-JUDGMENT`
+  hay `REJECT` (AC-6, AC-11, AC-13, AC-14 của hồ sơ ấy), và mục mang sang rơi khỏi danh sách «Trong hợp đồng»
+  (AC-12); chiều im là năm kho mẫu không gặp ca nào: hai bản
+  cho cùng lượt, cùng eval, cùng danh sách mang sang ở cả năm, và cùng phán quyết ở bốn kho; kho thứ năm (sổ đời cũ) không so
+  phán quyết (AC-9). #173 không sửa tệp nào của lượt chấm.
+- **(ii)** Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được (đếm tay trên sổ quyết định của hai hồ sơ; không đếm
+  lượt chấm ở kho tiêu thụ).
+
+**Dự báo năm dòng cho thay đổi của mốc này:** #160 (design của nó) — dòng 1 = · dòng 2 ↑ nhẹ ở lượt có lỗi mức vừa hay thấp
+trong hợp đồng, vì trước đó lượt ấy ra xanh giả · dòng 3 = · dòng 4 = · dòng 5 = , thêm một eval chạy lại khi eval ấy chỉ đạt
+một phần. #173 (hợp đồng của nó, chỉ ở kho chạy đợt) — dòng 1 = · dòng 2 ↓ · dòng 3 = · dòng 4 ↓ vì giám sát thức ít hơn · dòng 5
+=.
+
+**Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`, đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
+--root .` (31/12). N không tăng so mốc 3.11.0 — dòng vô hiệu cho cửa sổ này, cấm đọc thành «0 sự cố».
 
 ## 3.11.0 — 22/12/2026
 
