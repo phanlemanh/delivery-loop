@@ -318,14 +318,15 @@
       ]
     },
     {
-      "ten": "Mốc K — khung cho người chạy một việc (KV1) và danh sách trước giờ nghỉ (DP16); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc",
+      "ten": "Mốc K — khung cho người chạy một việc (KV1), danh sách trước giờ nghỉ (DP16) và cây nhẹ (CN1); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc",
       "ngay": "2027-01-05",
-      "ly_do": "Mục thêm 29/12 lúc soạn gói đợt giam-sat-va-khung-viec-2912 (chủ kho: «Chuẩn bị đợt»), thu lại sáng 30/12 khi DP13 và DP14 rời đợt, thêm DP16 tối 30/12 (chủ kho: «Thêm vào đợt»). 05/01 là hạn trả lời của ô KV1; DP16 dựng ngay sau DP15 thì chín phần mười xong trước 8 giờ ngày 03/01, tính cả một vòng cắt số chung cho hai mốc, nên ngày ấy đủ. Cách tính ở docs/plans/dot-giam-sat-va-khung-viec-2912/LUAT-rieng.md. KV1 quyết dựng ngay lúc mở đợt thì kịp Mốc J: dời nó sang đó, Mốc K còn DP16. Hàng nào không dựng thì rời mốc; cả hai không dựng thì bỏ mốc này. Mốc và ngày là máy đề xuất, chủ kho duyệt cùng thẻ mở đợt. Chưa kho nào chờ nhận thì chưa cắt, và cắt chung một số với Mốc J được.",
+      "ly_do": "Mục thêm 29/12 lúc soạn gói đợt giam-sat-va-khung-viec-2912 (chủ kho: «Chuẩn bị đợt»), thu lại sáng 30/12 khi DP13 và DP14 rời đợt, thêm DP16 tối 30/12 và CN1 sáng 31/12 (chủ kho đều gõ «Thêm vào đợt»). 05/01 là hạn trả lời của ô KV1; DP16 dựng ngay sau DP15 thì chín phần mười xong trước 8 giờ ngày 03/01, tính cả một vòng cắt số chung cho hai mốc, nên ngày ấy đủ. Cách tính ở docs/plans/dot-giam-sat-va-khung-viec-2912/LUAT-rieng.md. KV1 quyết dựng ngay lúc mở đợt thì kịp Mốc J: dời nó sang đó, Mốc K còn DP16. CN1 chạy ở dãy hai, sau KV1 hoặc một mình; cả bốn hàng chưa dựng đều có chữ dựng lúc mở thì chín phần mười xong trước 15 giờ ngày 03/01, vẫn trong hạn. Hàng nào không dựng thì rời mốc; không hàng nào dựng thì bỏ mốc này. Mốc và ngày là máy đề xuất, chủ kho duyệt cùng thẻ mở đợt. Chưa kho nào chờ nhận thì chưa cắt, và cắt chung một số với Mốc J được.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [
         "DP16",
-        "KV1"
+        "KV1",
+        "CN1"
       ]
     }
   ],
@@ -1955,6 +1956,29 @@
         "DT6"
       ],
       "ghi_chu": "Chủ kho 29/12: «Cắt bốn hàng» (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md); chủ kho bỏ điều kiện «bản thử Hành trình đạt mới dựng» cho riêng hàng này. Cùng ngày chủ kho thêm khung mở ra vào hàng: «Thêm khung rồi gộp». Thử trên số liệu cũ trước khi dựng, chiều 29/12, đổi ba chỗ: thêm lượt máy đang chạy (mã DT6); dời «thường mất bao lâu» sang mục chờ GS-C7; không nói bước kế là của ai, vì đọc lại 64 câu trả lời thì hồ sơ nói sai 22. Chưa biết người dùng khác thiếu điều gì trong ba điều; câu hỏi soạn sẵn và căn cứ ở ô _acceptance/dong-trang-thai-mot-viec/. Đây là Bước 1 của kế hoạch docs/superpowers/plans/2026-12-27-hanh-trinh-va-giay-giao-viec.md thu nhỏ: đọc thẳng hồ sơ, không sổ riêng (lượt máy tự ghi một tệp tiến độ tại chỗ), không bảng nhiều phiên, không đọc chữ của phiên. CỘNG — phải được phê đích danh ở Cổng Phạm vi (ADR 0018). Việc của S1: chỗ đặt dòng — ở gói vòng lặp thì giữ T2, ở gói lõi thì chạm vùng lõi cưỡng chế và lên T3; đề nghị gói vòng lặp. Giờ từng chặng đọc từ các lần đổi trạng thái của hồ sơ trong git, không cần sổ riêng: trong 368 việc đã ký từ 01/11 ở ba kho, 337 việc có sẵn giờ của ít nhất ba trong bốn chặng. Lập kế hoạch và viết mã chung một mốc nên chưa tách được. App đã có danh sách việc, ô bước kế và trạng thái phiên ở thanh bên; dòng và khung này chỉ thêm điều app không biết là chặng của kit, cổng kế và lượt máy của kit. Đường đảo: một khoá tắt. Tệp mã không giao với DP12 và DP15, nhưng ba hàng dùng chung một lượt chấm trên máy và một người ký. Mốc K là máy đề xuất lúc soạn gói đợt."
+    },
+    {
+      "ma": "CN1",
+      "nhom": "nen",
+      "hang": "T2",
+      "slug": "cay-nhe-tu-go",
+      "ten_ngan": "Cây nhẹ, tự gỡ",
+      "cau_giao": "Chủ kho bật một khoá là cây làm việc mới không còn mang ảnh của những hồ sơ đã xong, mà ảnh cũ vẫn xem được và ảnh mới vẫn lưu được; việc gộp xong thì máy tự gỡ cây thử và tệp tạm của việc ấy, cây nào chưa chắc gỡ được thì để lại và nói tên kèm lý do",
+      "vai": "Chủ kho",
+      "tieu_chi": 10,
+      "vi_sao": "Gốc: crm/_acceptance/soan-okr-cung-tro-ly/ — hồ sơ đã ký từ tháng 10, còn mang 181 ảnh, 16,6 MB, mà báo cáo bằng chứng không ghi đường dẫn ảnh nào; mỗi cây làm việc mới của kho ấy lại chép trọn. Cả kho có 267 hồ sơ mang 516 MB ảnh. Ở một kho tiêu thụ đang chạy đợt, đo 31/12: hồ sơ lớn từ 226 MB (01/12) lên 818 MB (31/12), trong đó 661 MB là ảnh và báo cáo bằng chứng chỉ nhắc tới 73 MB; mỗi cây nặng 867 MB. Một máy còn 21 cây phụ của kho ấy, máy thứ hai 125 cây. Riêng một việc đã gộp còn giữ chừng 47 GB: cây chính, năm cây thử và tệp tạm. Mã của kit tự gỡ cây do nó tạo; cây do phiên tạo tay thì kit chỉ dặn dọn lúc đóng đợt. Người chịu: chủ kho — phải để ý ổ đĩa, tự hỏi cây nào xoá được.",
+      "bat_khi": "Kho mẫu do mã sinh, có hồ sơ đã xong và hồ sơ đang làm, đều có ảnh; bật khoá → cây tạo bằng lệnh của kit, tạo tay, và do ứng dụng tạo đều không có ảnh của hồ sơ đã xong, còn đủ chữ của mọi hồ sơ và đủ ảnh của hồ sơ đang làm; tắt khoá → cây đủ như cũ (đối chứng); lưu ảnh mới cho hồ sơ đang làm → vào commit như thường; mở lại một hồ sơ đã xong → ảnh cũ của nó về đủ trước khi ghi ảnh mới; xem trang bằng chứng của hồ sơ đã xong từ cây nhẹ → thấy ảnh hoặc thấy cách lấy, không ghi «tệp không có»; bộ kiểm trước khi gộp và phép kiểm bản đồ → kết quả hai cây giống nhau từng dòng, bỏ một dòng chữ của hồ sơ trong cây nhẹ → đỏ (đối chứng); việc đã gộp → cây thử của nó được gỡ khi đỉnh nằm trong nhánh chính, cây sạch, không mục cất tạm nào trỏ về, không phiên hay tiến trình nào đứng trong; hỏng một trong bốn điều → để lại, nói tên và lý do (bốn đối chứng); tệp không theo dõi mà không dựng lại được → coi như cây chưa sạch; cây của dãy còn hàng kế và thư mục chính → không bao giờ gỡ (đối chứng); tệp tạm → chỉ gỡ thứ dựng lại được, phần còn lại liệt tên kèm cỡ; mỗi lần gỡ → một dòng ghi gỡ gì, dựng lại bằng cách nào, không gọi giám sát dậy; kho không bật → không đổi gì, từng byte (đối chứng); bỏ phép hỏi «đã vào nhánh chính chưa» trong bản sao → phép đo đỏ, chạm một tệp tài liệu → phép đo im",
+      "dot": "giam-sat-va-khung-viec-2912",
+      "phu": [
+        "CY1",
+        "CY2",
+        "CY3",
+        "CY4",
+        "CY5",
+        "CY6",
+        "CY7"
+      ],
+      "ghi_chu": "Chủ kho 31/12, sáng: «Thêm vào đợt» (docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md). Chưa phải chữ build. Thử trước khi viết hàng, trên bản sao của một kho tiêu thụ: cây đủ 867 MB, tạo mất 6,4 giây; bỏ ảnh của 278 hồ sơ đã xong thì còn 226 MB, 2,9 giây, bộ kiểm trước khi gộp ra 343 dòng giống hệt. Bỏ ảnh của MỌI hồ sơ thì hỏng: ảnh mới không lưu được. Bỏ cả thư mục hồ sơ cũng hỏng: bài kiểm của kho đọc chữ trong hồ sơ cũ ở hơn hai mươi chỗ. Chưa thử: bộ bài kiểm của kho trên cây nhẹ, và cây do ứng dụng tạo; hai phép ấy là việc đầu tiên của vòng, trước khi viết hợp đồng. Tính năng có sẵn của Claude Code không đủ: nó chọn theo thư mục, không theo loại tệp, và không áp cho cây tạo tay. Phần gỡ cây lấy từ GS-C5; dọn phiên vẫn ở đó. CỘNG gần hết — phải được phê đích danh ở Cổng Phạm vi (ADR 0018), kể cả quyền gỡ cây ngoài thẻ đóng đợt: bản uỷ quyền hôm nay chưa có quyền ấy (ADR 0030). Không xoá ảnh khỏi lịch sử, không nén, không đổi luật chụp. Đề nghị đặt ở gói vòng lặp để giữ T2; chạm lib của gói lõi thì lên T3. Không rút giờ gộp: đỡ tốn ổ và đỡ một việc phải để ý. Đường đảo: tắt khoá là cây đủ trở lại; cây đã gỡ dựng lại được từ commit của nó. Việc meta theo luật chiều rộng (b), vào lộ trình vì chủ kho gọi tên. Mốc K là máy đề xuất."
     }
   ],
   "chan_troi": [
@@ -2403,7 +2427,7 @@
       "ma": "GS-C5",
       "dot": "giam-sat-va-khung-viec-2912",
       "cau_giao": "Giám sát mở dãy, chuyển hàng, ghi phán quyết chung và dọn phiên bằng lệnh có phép so",
-      "ly_do": "Ngưỡng của hạt giống docs/plans/2026-11-27-hat-giong-uy-quyen-lat-2.md đã chạm: 19 câu về mở, chuyển, dọn phiên. Nhưng 9 câu trong đó do app chỉ cho mở phiên trong lượt chủ kho gõ, không quyền nào gỡ được. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
+      "ly_do": "Ngưỡng của hạt giống docs/plans/2026-11-27-hat-giong-uy-quyen-lat-2.md đã chạm: 19 câu về mở, chuyển, dọn phiên. Nhưng 9 câu trong đó do app chỉ cho mở phiên trong lượt chủ kho gõ, không quyền nào gỡ được. Phép so để gỡ cây đã gộp sang hàng CN1 từ 31/12; ở đây còn dọn phiên. Bản phạm vi docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md.",
       "phu": [
         "SA5"
       ],
