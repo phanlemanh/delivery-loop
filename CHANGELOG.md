@@ -58,7 +58,8 @@ Gốc: ở một đợt đang chạy của kho tiêu thụ, 81 trong 129 lần g
 
 ### Lần mang sang không nhận màu xanh hết đúng, không đánh rơi lỗi đã tìm ra (hồ sơ `luot-cham-khong-xanh-gia`)
 
-Phần 3.11.0 còn hở ở lần mang sang. Mỗi eval không được mang có một dòng `s4-args: <mã> không mang sang — <lý do>`.
+Phần 3.11.0 còn hở ở lần mang sang. Eval không được mang vì tệp chưa commit, vì kết quả đạt không trọn hay vì lệnh đã đổi thì có
+một dòng `s4-args: <mã> không mang sang — <lý do>`.
 
 - **Lỗi trong hợp đồng của lần bị chặn không rơi ở lần thử lại.** Mục đã qua bác bỏ được mang sang khi thử lại cùng lượt:
   mức vừa/thấp giữ lượt ở `PENDING-JUDGMENT`, mức nặng cho `REJECT`. *Được:* làn tìm lỗi không thấy lại mục thì lượt không
@@ -124,7 +125,7 @@ dòng `round-tally`:
 | Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
 |---|---|---|---|---|---|
 | `viec-cho-bao-dung` (#173, T2) | 14 g 33 (đếm tay, từ commit mã cuối) · 0 g 14 · 2 | 4 (3) | 1 | 198 163 · 27,2 / 51,7 / 21,1 | 14,0 · 15,4 (bị chặn) · 5,3 |
-| `luot-cham-khong-xanh-gia` (#160, T3) | 50 g 27 (từ lần làm-xong đầu; từ lần cuối 15 g 19) · 190 g 59 · 6 | 10 (4) | 0 | 432 995 · 15,5 / 63,6 / 21,0 | 10,7 · 9,7 · 8,4 · 6,5 · 83,3 · 14,7 |
+| `luot-cham-khong-xanh-gia` (#160, T3) | 50 g 27 (từ lần làm-xong đầu; từ lần cuối 15 g 19, đếm tay) · 190 g 59 · 6 | 10 (4) | 0 | 432 995 · 15,5 / 63,6 / 21,0 | 10,7 · 9,7 · 8,4 · 6,5 · 83,3 · 14,7 |
 
 Hai vòng đều vượt trần gọi người. #173 thêm một lượt vì chủ kho trả lại ở Cổng Bằng chứng để sửa hai lỗi ngay trong vòng. #160
 vượt sáu lượt: chủ kho trả lại hai lần, thu phạm vi một lần sau mốc 3.11.0, và mỗi lần phạm vi đổi là một lần duyệt lại. Phần
