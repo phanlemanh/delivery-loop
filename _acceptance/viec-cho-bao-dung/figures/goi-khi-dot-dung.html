@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khi nào giám sát được gọi vì đợt đứng</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #f5f5f5; }
+    svg { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto; }
+    text { font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .title { font-family: Georgia, 'Times New Roman', serif; font-size: 28px; fill: #2d3142; }
+    .name { font-size: 16px; font-weight: 600; fill: #2d3142; text-anchor: middle; }
+    .side { font-size: 16px; font-weight: 400; fill: #4f5d75; text-anchor: middle; }
+    .yes { font-size: 14px; font-weight: 600; fill: #ba4513; }
+    .no { font-size: 14px; fill: #4f5d75; text-anchor: middle; }
+    .note { font-size: 14px; font-style: italic; fill: #4f5d75; }
+  </style>
+</head>
+<body>
+<svg viewBox="0 0 900 768" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
+  <title id="t">Khi nào giám sát được gọi vì đợt đứng</title>
+  <desc id="d">Bốn câu hỏi nối tiếp. Đúng cả ba điều và đủ 20 phút thì gọi giám sát một lần, kèm lý do. Sai một điều thì không gọi, đồng hồ về không. Chưa đủ 20 phút thì chờ tiếp.</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#4f5d75"/></marker>
+    <marker id="arrow-accent" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto"><polygon points="0 0, 14 6, 0 12" fill="#eb6c36"/></marker>
+  </defs>
+  <rect width="900" height="768" fill="#f5f5f5"/>
+  <text class="title" x="40" y="48">Khi nào giám sát được gọi vì đợt đứng</text>
+
+  <!-- Nhánh không gọi -->
+  <g fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)">
+    <path d="M560,136 H752 Q760,136 760,144 V232"/>
+    <path d="M560,272 H660"/>
+    <path d="M560,408 H752 Q760,408 760,400 V312"/>
+    <path d="M560,544 H660"/>
+  </g>
+  <!-- Đường chính -->
+  <g fill="none" stroke="#eb6c36" stroke-width="3" marker-end="url(#arrow-accent)">
+    <path d="M400,184 V224"/>
+    <path d="M400,320 V360"/>
+    <path d="M400,456 V496"/>
+    <path d="M400,592 V636"/>
+  </g>
+  <!-- Dây dẫn ghi chú -->
+  <path d="M200,408 H236" stroke="#636b80" stroke-width="1" stroke-dasharray="3,3" fill="none"/>
+
+  <!-- Nút hỏi -->
+  <g fill="#ffffff" stroke="#2d3142" stroke-width="1.2">
+    <polygon points="400,88 560,136 400,184 240,136"/>
+    <polygon points="400,224 560,272 400,320 240,272"/>
+    <polygon points="400,360 560,408 400,456 240,408"/>
+    <polygon points="400,496 560,544 400,592 240,544"/>
+  </g>
+  <text class="name" x="400" y="142">Máy tự báo nặng?</text>
+  <text class="name" x="400" y="268">Có đơn nặng</text><text class="name" x="400" y="288">nằm chờ?</text>
+  <text class="name" x="400" y="404">Không lượt nặng nào</text><text class="name" x="400" y="424">đang chạy?</text>
+  <text class="name" x="400" y="540">Đủ cả ba</text><text class="name" x="400" y="560">suốt 20 phút?</text>
+
+  <!-- Nút kết -->
+  <rect x="260" y="636" width="280" height="72" rx="20" fill="#fbe3d9" stroke="#eb6c36" stroke-width="3"/>
+  <text class="name" x="400" y="668">Gọi giám sát một lần,</text><text class="name" x="400" y="688">kèm lý do</text>
+  <rect x="660" y="232" width="200" height="80" rx="20" fill="#efeff0" stroke="#a9abb2" stroke-width="1"/>
+  <text class="side" x="760" y="268">Không gọi,</text><text class="side" x="760" y="288">đồng hồ về không</text>
+  <rect x="660" y="512" width="200" height="64" rx="20" fill="#efeff0" stroke="#a9abb2" stroke-width="1"/>
+  <text class="side" x="760" y="550">Chờ tiếp, chưa gọi</text>
+
+  <!-- Nhãn nhánh -->
+  <text class="yes" x="416" y="207">đúng</text>
+  <text class="yes" x="416" y="343">đúng</text>
+  <text class="yes" x="416" y="479">đúng</text>
+  <text class="yes" x="416" y="616">đủ</text>
+  <text class="no" x="608" y="124">không</text>
+  <text class="no" x="608" y="260">không</text>
+  <text class="no" x="608" y="396">không</text>
+  <text class="no" x="608" y="532">chưa đủ</text>
+
+  <!-- Ghi chú -->
+  <text class="note" x="40" y="392">Đợt khác đang dùng</text><text class="note" x="40" y="412">máy cũng tính là</text><text class="note" x="40" y="432">đang chạy</text>
+  <text class="note" x="400" y="736" text-anchor="middle">Diễn lại sổ mười đợt cũ: gọi 4 lần, cả 4 đúng</text>
+</svg>
+</body>
+</html>

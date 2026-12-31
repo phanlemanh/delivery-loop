@@ -70,7 +70,7 @@ async function doSK02(goi) {
     }
     const giu = ['s4', 'duong-nen', 'merge'].filter((tn) => chuKhoa(dot, tn));
     const lyDo = trangThai(dot).suc_khoe.lyDo.join('; ');
-    const gt = dem(dot, 'giam-tai').filter((e) => e.can_phan === true).length;
+    const gt = dem(dot, 'giam-tai').filter((e) => e.can_phan === false).length;
     so.apLuc = 1;
     await nhip(goi, dot, so);
     hang.push(hangMoi(`mức ${muc}`, `khoá merge · áp lực bộ nhớ mức ${muc} · giam-tai 1 · het-giam-tai 1 · dang-chay`, `khoá ${giu.join('+')} · ${lyDo} · giam-tai ${gt} · het-giam-tai ${dem(dot, 'het-giam-tai').length} · ${trangThai(dot).trang_thai}`));

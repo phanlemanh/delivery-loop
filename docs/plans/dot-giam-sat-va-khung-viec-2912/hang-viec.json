@@ -1,0 +1,139 @@
+{
+ "dot": "giam-sat-va-khung-viec-2912",
+ "muc_tieu": "Chủ kho nhìn bảng một lần là biết việc nào gộp lúc nào, việc nào đang chờ gì; trả lời một lượt trước khi nghỉ là máy chạy tới sáng; giám sát chỉ dậy khi có việc nó làm được; người chạy một việc thấy việc của mình tới đâu; cây làm việc không còn làm đầy ổ, và việc gộp xong thì máy tự gỡ cây của nó",
+ "day": [
+  {
+   "id": "D1",
+   "worktree": "/CHUA-CO-WORKTREE/D1",
+   "link": ""
+  },
+  {
+   "id": "D2",
+   "worktree": "/CHUA-CO-WORKTREE/D2",
+   "link": ""
+  }
+ ],
+ "hang": [
+  {
+   "ma": "DP12",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "viec-cho-bao-dung",
+   "day": "D1",
+   "moc": "2027-01-03",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/viec-cho.mjs",
+    "plugins/dispatch/scripts/danh-thuc.mjs",
+    "plugins/dispatch/scripts/phat-lich.mjs",
+    "plugins/dispatch/scripts/hoi.mjs",
+    "plugins/dispatch/scripts/hang.mjs",
+    "plugins/dispatch/scripts/ghi.mjs",
+    "plugins/dispatch/scripts/hinh-dang.mjs",
+    "plugins/dispatch/scripts/tin.mjs",
+    "plugins/dispatch/scripts/yeu-cau.mjs",
+    "plugins/dispatch/scripts/dieu-phoi.mjs",
+    "plugins/dispatch/scripts/mau/LUAT.md",
+    "plugins/dispatch/commands/open.md",
+    "plugins/dispatch/commands/resume.md",
+    "plugins/dispatch/README.md",
+    "tests/dieu-phoi/viec-cho-bao-dung.test.mjs",
+    "_acceptance/viec-cho-bao-dung/**"
+   ]
+  },
+  {
+   "ma": "DP15",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "gio-gop-ca-dot",
+   "day": "D1",
+   "sau": [
+    "DP12"
+   ],
+   "moc": "2027-01-03",
+   "uu_tien": 1,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/mo-hinh.mjs",
+    "plugins/dispatch/scripts/bang.mjs",
+    "plugins/dispatch/scripts/khung.mjs",
+    "plugins/dispatch/scripts/dieu-phoi.mjs",
+    "plugins/dispatch/scripts/tiep-tuc.mjs",
+    "plugins/dispatch/scripts/phat-lich.mjs",
+    "plugins/dispatch/scripts/hoi.mjs",
+    "plugins/dispatch/scripts/hang.mjs",
+    "plugins/dispatch/scripts/mau/LUAT.md",
+    "plugins/dispatch/commands/status.md",
+    "plugins/dispatch/commands/resume.md",
+    "plugins/dispatch/README.md",
+    "tests/dieu-phoi/gio-gop-ca-dot.test.mjs",
+    "_acceptance/gio-gop-ca-dot/**"
+   ]
+  },
+  {
+   "ma": "DP16",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "danh-sach-truoc-gio-nghi",
+   "day": "D1",
+   "sau": [
+    "DP15"
+   ],
+   "moc": "2027-01-05",
+   "uu_tien": 2,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/dispatch/scripts/truoc-gio-nghi.mjs",
+    "plugins/dispatch/scripts/hoi.mjs",
+    "plugins/dispatch/scripts/viec-cho.mjs",
+    "plugins/dispatch/scripts/tiep-tuc.mjs",
+    "plugins/dispatch/scripts/phat-lich.mjs",
+    "plugins/dispatch/scripts/dieu-phoi.mjs",
+    "plugins/dispatch/scripts/hinh-dang.mjs",
+    "plugins/dispatch/scripts/mau/LUAT.md",
+    "plugins/dispatch/commands/status.md",
+    "plugins/dispatch/commands/resume.md",
+    "plugins/dispatch/README.md",
+    "tests/dieu-phoi/danh-sach-truoc-gio-nghi.test.mjs",
+    "_acceptance/danh-sach-truoc-gio-nghi/**"
+   ]
+  },
+  {
+   "ma": "KV1",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "dong-trang-thai-mot-viec",
+   "day": "D2",
+   "moc": "2027-01-05",
+   "uu_tien": 0,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/feature-loop/hooks/**",
+    "plugins/feature-loop/scripts/repin-lane.mjs",
+    "plugins/feature-loop/scripts/duong-nen.mjs",
+    "plugins/acceptance-gate/scripts/start-scan.mjs",
+    "plugins/acceptance-gate/commands/acceptance-status.md",
+    "tests/hooks/dong-trang-thai-mot-viec.test.mjs",
+    "_acceptance/dong-trang-thai-mot-viec/**"
+   ]
+  },
+  {
+   "ma": "CN1",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "cay-nhe-tu-go",
+   "day": "D2",
+   "moc": "2027-01-05",
+   "uu_tien": 1,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/feature-loop/scripts/cay-nhe.mjs",
+    "plugins/feature-loop/scripts/go-cay.mjs",
+    "plugins/feature-loop/hooks/**",
+    "plugins/feature-loop/skills/feature-loop/SKILL.md",
+    "plugins/acceptance-gate/scripts/so-khoa.cjs",
+    "plugins/acceptance-gate/scripts/anh-ho-so.cjs",
+    "plugins/acceptance-gate/scripts/evidence-page.js",
+    "plugins/dispatch/commands/close.md",
+    "tests/scripts/cay-nhe-tu-go.test.mjs",
+    "_acceptance/cay-nhe-tu-go/**"
+   ]
+  }
+ ]
+}

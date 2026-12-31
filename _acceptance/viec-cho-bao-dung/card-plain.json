@@ -1,0 +1,132 @@
+{
+  "feature_plain": "Giám sát của đợt chỉ bị gọi khi còn việc nó làm được, và được gọi khi cả đợt đứng thật; việc chỉ bạn làm được thì nằm trên bảng của bạn. Lượt chấm 2 đạt cả mười hai tiêu chí, bộ kiểm trên CI xanh. Hai lỗi lượt đầu tìm ra (Ngoài-7 và Ngoài-9 ở bảng dưới) ĐÃ SỬA theo lời «sửa ngay» của bạn và có bài kiểm riêng; bảng vẫn giữ câu mô tả cũ của chúng, bạn không phải quyết lại. Mười hai mục còn lại đều nói về bài kiểm còn lỏng, không mục nào là lỗi đang xảy ra.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ không gọi giám sát vì máy tự giảm tải; việc thật còn chờ thì vẫn gọi, và mỗi lần gọi ghi rõ vì loại việc nào."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ gọi giám sát một lần khi đợt đứng thật: đủ 20 phút máy tự báo nặng, có đơn nằm chờ mà không lượt nặng nào chạy. Hết đứng thì việc tự rời danh sách. Mỗi đợt đổi được số phút."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ tự gỡ câu hỏi khỏi bảng của bạn khi hồ sơ của câu ấy đã được bạn ký; mới duyệt phạm vi thì câu còn."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ cho thợ đóng câu bạn đã trả lời trong phiên của nó bằng một lệnh, không ghi lời nào thay bạn; một câu chỉ gọi giám sát một lần."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ để nút gộp chỉ bạn bấm được trên bảng của bạn, và không gọi giám sát vì nó."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ in kèm lệnh đóng ở mỗi tin quá hạn, chạy được ngay."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ mở thẳng phiên cho từng dãy khi bạn mở hay nối lại đợt, thay vì bắt bạn bấm nút từng dãy."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ ghi giờ xin lượt của mỗi đơn, và không dòng nào trong sổ của đợt mất giờ."
+    },
+    {
+      "id": "AC-10",
+      "p": "Sẽ đọc được đợt do bản cũ tạo; quay về bản cũ cũng đọc được đợt do bản mới ghi."
+    },
+    {
+      "id": "AC-11",
+      "p": "Sẽ liệt đủ mọi việc đang chờ bạn, cũ nhất trước, khi nối lại đợt: câu đang hỏi bạn, hộp xin quyền, nút gộp, câu của giám sát."
+    },
+    {
+      "id": "AC-12",
+      "p": "Sẽ gọi giám sát một lần khi một dãy đã có người gõ vào mà quên đóng câu hỏi rồi đứng rảnh; trước đây dãy ấy đứng im không ai hay."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-3",
+      "p": "Sẽ KHÔNG báo đợt đứng khi việc chờ là đúng: đợt khác đang dùng máy, chưa tới lượt gộp, đang bàn giao, chờ hạn mức, chờ bạn ký, dãy khác đang chạy, hay máy ngủ."
+    },
+    {
+      "id": "OOS-1",
+      "p": "KHÔNG gọi chỉ vì đã lâu không ai làm gì: luật ấy gọi 26 lần cho một lần đứng thật."
+    },
+    {
+      "id": "OOS-2",
+      "p": "KHÔNG đổi cách máy đo tải và tự giảm tải."
+    },
+    {
+      "id": "OOS-3",
+      "p": "KHÔNG cho giám sát thêm quyền nào khi đợt đứng."
+    },
+    {
+      "id": "OOS-4",
+      "p": "KHÔNG đổi hai loại gọi còn lại, là lấy nhánh chính hỏng rồi tự thông và khoá được thu hồi (14 trong 129 lần)."
+    },
+    {
+      "id": "OOS-5",
+      "p": "KHÔNG tự gỡ câu hỏi không thuộc hồ sơ nào; câu ấy vẫn đóng bằng lệnh."
+    },
+    {
+      "id": "OOS-6",
+      "p": "KHÔNG nhận ra khi máy bận vì bước đo nền của một đợt khác; ca này có thể gọi oan."
+    },
+    {
+      "id": "OOS-7",
+      "p": "KHÔNG làm giờ gộp, việc kế và lý do máy trống; đó là hàng kế tiếp."
+    }
+  ],
+  "scope_plain": "Những thứ cố ý để ngoài vòng này:",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Đủ mọi nguồn sinh ra một việc chờ: giảm tải, đợt đứng, yêu cầu máy trả lời, câu cần bạn, nút gộp, hộp xin quyền (AC-1, AC-2, AC-3, AC-5, AC-6)."
+    },
+    {
+      "i": 1,
+      "p": "Đủ các bước của một việc: vừa tới, giám sát đã thức, tự hết, được đóng, đóng sai người."
+    },
+    {
+      "i": 2,
+      "p": "Đủ ba loại người xử: giám sát, chỉ bạn, và không ai vì chờ là đúng (AC-3)."
+    },
+    {
+      "i": 3,
+      "p": "Đủ ba đời của một đợt: mới, do bản cũ tạo, và quay về bản cũ (AC-10)."
+    },
+    {
+      "i": 4,
+      "p": "Năm chỗ đi kèm có phép đo riêng: lời báo khi nối lại đợt, câu giám sát hỏi, tin quá hạn, lời hai lệnh, giờ trong sổ (AC-11, AC-4, AC-7, AC-8, AC-9)."
+    },
+    {
+      "i": 5,
+      "p": "Một ca bỏ có tên: đợt đứng vì bước đo nền của đợt khác, vì máy không có dấu nào để đọc."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Không chỗ nào nói luật mới có bắt được ca ngày 01/12 hay không. Đã kiểm: sổ của đợt ấy không còn trên máy này; bảng giờ chép lại cho thấy luật sẽ gọi, trừ khi đơn vào hàng quá muộn, điều sổ cũ không ghi. Đã nói thẳng điều này ở câu hỏi và thêm một phép đo theo đúng hình ca ấy."
+    },
+    {
+      "i": 1,
+      "p": "Máy chậm thì đồng hồ bị tính lại từ đầu mãi, nên luật có thể im đúng lúc cần gọi. Đã đổi cách đếm: máy chậm chỉ làm gọi muộn hơn, máy ngủ vẫn không gây gọi oan."
+    },
+    {
+      "i": 2,
+      "p": "Số liệu không phân biệt được câu chỉ bạn trả lời với việc giám sát làm được, nên sau này không chấm được có bớt gọi thừa không. Đã tách hai loại."
+    },
+    {
+      "i": 3,
+      "p": "Hai bản của cùng một hồ sơ lệch nhau thì câu hỏi có thể biến mất khi bạn chưa trả lời. Đã chốt: một bản đã ký là đã ký, cả lúc hỏi lẫn lúc đọc."
+    },
+    {
+      "i": 4,
+      "p": "Hai phép đo tự sai: một cái tính là đạt dù chưa chạy, một cái không thể đạt dù mã đúng. Đã sửa cả hai."
+    }
+  ]
+}

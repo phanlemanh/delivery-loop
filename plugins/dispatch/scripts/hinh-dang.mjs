@@ -91,6 +91,7 @@ export function kiemCauHinh(du, { canGocKho = false } = {}) {
   }
   if (sk.swapin_mb_phut !== undefined && !laSoDuong(sk.swapin_mb_phut)) sai('suc_khoe.swapin_mb_phut phải là số dương');
   if (sk.duoi_tai_phut !== undefined && !laSoDuong(sk.duoi_tai_phut)) sai('suc_khoe.duoi_tai_phut phải là số phút dương');
+  if (sk.dot_dung_phut !== undefined && !laSoDuong(sk.dot_dung_phut)) sai('suc_khoe.dot_dung_phut phải là số phút dương');
   if (sk.mau_hieu_chuan !== undefined && !(Number.isInteger(sk.mau_hieu_chuan) && sk.mau_hieu_chuan > 0)) sai('suc_khoe.mau_hieu_chuan phải là số nguyên dương');
   if (!laDanhSachChuoi(du.bao_ve)) sai('bao_ve phải là danh sách chuỗi');
   if (du.nguon_hang !== undefined && !laDanhSachChuoi(du.nguon_hang)) sai('nguon_hang phải là danh sách chuỗi');

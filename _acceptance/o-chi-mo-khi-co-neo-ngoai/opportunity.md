@@ -381,6 +381,12 @@ dưới đây là SỔ; con trỏ hai chiều giữa chúng và ô này là **ch
   eval là cả bộ thử của kho · mỗi hồ sơ tự viết bộ đo · phiên giám sát đổi giới hạn thành việc. Đếm cỡ cùng ngày:
   chạy lại riêng chỉ chạm 13–21 trên 369 lượt; lớp lớn nhất là «đạt rồi vẫn sửa theo phát hiện rồi chấm lại», 45
   trên 75 lượt chấm sau một lượt đạt. Chủ kho quyết «lên thẻ trước» (luật 47 của đợt studio); kit không đổi.
+- `docs/plans/2026-12-24-hat-giong-ke-cho-dung-cung-khoi.md` — 24/12, trang đề nghị của design-assembly và một kho tiêu thụ
+  gặp lại cùng nhu cầu: không bước nào của kit kể mọi chỗ dùng của khối mà hàng chạm, nên các màn khác đổi theo hoặc lệch đi
+  mà không ai được hỏi. Chạy thử trên kho giả ở 3.11.0; ngưỡng do máy đề xuất, kit không đổi.
+- `docs/plans/2026-12-29-hat-giong-luoi-truoc-khi-gop-dung-khong-noi-ly-do-tren-mac.md` — 29/12, gặp khi soạn
+  hai ô `viec-cho-bao-dung` và `dong-trang-thai-mot-viec`: trên máy Mac đặt `LANG=en_US.UTF-8`, lưới trước khi gộp dừng
+  với `unbound variable` thay vì nói hồ sơ thiếu gì; bốn chỗ trong một tệp, vẫn chặn, không cho lọt.
 
 K7 («pin nói ra ô nó không đo») **đã xong ở kho này** — vòng `ghim-lai-noi-ra-o-khong-do`, gộp
 20/09 (PR #190). Không mở lại.

@@ -13,7 +13,7 @@ import { docVai } from './vai.mjs';
 import { kiemMoiTruong } from './moi-truong.mjs';
 import { cauSoat, soatMayPhu } from './may-phu.mjs';
 import { keHoachDay, TRANG_THAI_HANH_DONG } from './tiep-tuc.mjs';
-import { viecCho } from './viec-cho.mjs';
+import { viecCho, viecChuKho } from './viec-cho.mjs';
 
 export const MUC = ['co-dot', 'pha', 'phat-lich', 'goi-dot', 'hang-viec', 'vai'];
 
@@ -123,5 +123,8 @@ export function chanDoan(cwd, { mo = null, goi = null, phien = null, chiTiet = f
   const kqCa = cfg ? soatMayPhu(cfg, { tranMs }) : null;
   for (const kqMay of [kqCa].flat()) if (kqMay) them(`may-${kqMay.khe}`, kqMay.thieu.length ? 'vang' : 'du', kqMay.thieu.length ? cauSoat(kqMay) : `máy phụ «${kqMay.may}» đủ điều kiện`);
   them('viec-cho', ds.length ? 'thieu' : 'du', ds.length ? `${ds.length} việc chờ — cũ nhất: ${ds[0].mo_ta}` : 'không có việc chờ', { ds });
+  // Việc chỉ chủ kho xử được (hồ sơ viec-cho-bao-dung, AC-11): mục chỉ có mặt khi có việc, và là `vang` — phiên báo lại, không tự làm.
+  const cuaChu = viecChuKho(thuMuc);
+  if (cuaChu.length) them('viec-chu-kho', 'vang', `${cuaChu.length} việc chờ chủ kho — cũ nhất: ${cuaChu[0].mo_ta}`, { ds: cuaChu });
   return ra;
 }

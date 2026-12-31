@@ -7,7 +7,7 @@ import { PHUT_MS } from './cau-hinh.mjs';
 import { timThuMucDot } from './dot.mjs';
 import { conSong, nhipCuaPhien, tuoiMs } from './song.mjs';
 import { docVai } from './vai.mjs';
-import { viecCho } from './viec-cho.mjs';
+import { loaiViec, viecCho } from './viec-cho.mjs';
 
 export const DANH_THUC = { khong: 'khong', nhanGiamSat: 'nhan-giam-sat', baoChuKho: 'bao-chu-kho' };
 export const NGUONG_THUC_MS = 40 * PHUT_MS;
@@ -16,10 +16,12 @@ const CAU_HOOK = 'phiên giám sát chạy không có hook của gói (mở trư
 
 export function danhThuc(cwd, { nowMs = null } = {}) {
   const thuMuc = timThuMucDot(cwd);
-  const kq = (hanhDong, lyDo, phien = null, cau = '') => ({ hanh_dong: hanhDong, phien, cau, ly_do: lyDo });
+  let ds = [];
+  // `viec`: loại của từng việc chờ — phiên ngắn và sổ đếm biết lần gọi này vì gì mà không phải đọc câu chữ.
+  const kq = (hanhDong, lyDo, phien = null, cau = '') => ({ hanh_dong: hanhDong, phien, cau, ly_do: lyDo, viec: ds.map(loaiViec) });
   if (!thuMuc) return kq(DANH_THUC.khong, 'không có đợt nào đang chạy');
   const gs = docVai(thuMuc)?.giam_sat ?? null;
-  const ds = viecCho(thuMuc, { thucLuc: gs?.thuc_luc ?? null });
+  ds = viecCho(thuMuc, { thucLuc: gs?.thuc_luc ?? null });
   if (ds.length === 0) return kq(DANH_THUC.khong, 'không có việc chờ');
   const thuc = gs?.thuc_luc ?? gs?.nhan_luc ?? null;
   if (thuc && tuoiMs(thuc, nowMs) < NGUONG_THUC_MS) return kq(DANH_THUC.khong, 'giám sát vừa thức', gs?.phien ?? null);

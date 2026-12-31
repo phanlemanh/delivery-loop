@@ -1671,9 +1671,9 @@ hai kho chạy đợt trên cùng máy không bao giờ chấm S4 chồng nhau; 
 là lựa chọn mở — tránh hai phiên mở cùng một hàng.
 
 **Sau sự cố: một lệnh `/dispatch:resume`.** CLI tính kế hoạch cho từng dãy — không làm gì (còn nhịp sống
-hoặc giữ khoá), nhắn dãy giăng lại lệnh chờ, mở chip, hay báo người (worktree mất, dãy đứng chờ người, đợt
+hoặc giữ khoá), nhắn dãy giăng lại lệnh chờ, mở phiên mới, hay báo người (worktree mất, dãy đứng chờ người, đợt
 chưa có nhịp sống) — phiên chỉ làm đúng hành động ấy. Lịch 30′ của đợt chạy `danh-thuc`: chỉ khi CÓ việc chờ
-(yêu cầu chưa trả lời, dãy chờ người, sự kiện cần phán sau lần thức cuối) thì mới nhắn giám sát, và báo chủ
+(yêu cầu chưa trả lời, dãy chờ người, sự kiện cần phán sau lần thức cuối, đợt đứng quá ngưỡng) thì mới nhắn giám sát, và báo chủ
 kho khi giám sát không còn nhịp sống. Thợ và giám sát ghi vào thư mục đợt bằng lệnh con của CLI (`xin`, `nha`,
 `yeu-cau`, `tra-loi`, `nhat-ky`) — không dùng công cụ ghi tệp, vì thư mục đợt nằm ngoài worktree của phiên.
 Kho khai thêm phép kiểm môi trường riêng (`.env`, Docker…) bằng khoá `kiem_moi_truong` của cấu hình đợt.

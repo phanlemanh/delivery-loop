@@ -216,7 +216,7 @@ test('KD-2 dong-cau', async () => {
 });
 test('KD-2-do dong-ma-la', async () => {
   assert.deepEqual(await kiemDong(GOI), [], 'đối chứng dương: gói lành phải xanh');
-  const sao = banSao(['hoi.mjs', 'if (!hoiMo(thuMuc).some((h) => h.id === id)) throw', 'if (false) throw']);
+  const sao = banSao(['hoi.mjs', 'if (!chuaDong(thuMuc).some((h) => h.id === id)) throw', 'if (false) throw']);
   const loi = await kiemDong(sao);
   assert.ok(loi.includes('đóng mã lạ không bị từ chối'), `KD-2-do: ${loi.join(' | ')}`);
   console.log('  KD-2-do: đóng mã lạ không bị từ chối');
