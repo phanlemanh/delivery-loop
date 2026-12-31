@@ -1,6 +1,6 @@
 # Hành trình và Giấy giao việc: kế hoạch nâng cấp kit
 
-**Ngày:** 27/12/2026, sửa 30/12 · **Trạng thái:** chủ kho đã cắt bốn hàng ngày 29/12 (mục 8), cùng ngày thêm hàng DP15; sáng 30/12 hai hàng rời đợt vì giấy viết tay không đạt, tối cùng ngày thêm hàng DP16, còn DP12, DP15, DP16 và KV1; DP12 dựng trước ở một phiên riêng và đã gộp tối 30/12, đợt mở tối 31/12 · **Đối chiếu với:** bản 3.11.0 trên nhánh chính và Claude Code 2.1.358
+**Ngày:** 27/12/2026, sửa 31/12 · **Trạng thái:** chủ kho đã cắt bốn hàng ngày 29/12 (mục 8), cùng ngày thêm hàng DP15; sáng 30/12 hai hàng rời đợt vì giấy viết tay không đạt, tối cùng ngày thêm hàng DP16, còn DP12, DP15, DP16 và KV1; sáng 31/12 thêm hàng CN1; DP12 dựng trước ở một phiên riêng và đã gộp tối 30/12, đợt mở tối 31/12 · **Đối chiếu với:** bản 3.11.0 trên nhánh chính và Claude Code 2.1.358
 
 Tệp này giữ trọn thiết kế và quyết định bàn từ tối 26/12/2026. Nó nằm trong kho, nên đổi tài khoản hay hết ngữ cảnh không mất. Mất máy thì chỉ còn nếu nó đã lên nhánh chính. Điều từng bàn mà không có ở đây thì coi như chưa chốt. Tệp này không phải ô, hợp đồng hay lời duyệt: mỗi hàng ở mục 8 mở bằng một Cổng Đáng riêng.
 
@@ -20,7 +20,7 @@ Không vật nào nằm trong tài khoản, nên đổi xong mở ra là thấy 
 
 **Đang ở đâu.** Bản thử Hành trình chạy từ tối 26/12 và **đã dừng tối 29/12, không đạt**: ngay tối đầu đếm lại, bảng sai 3 trên 11 dòng (Bước 0 ở mục 8). Giấy giao việc viết tay chạy từ 08:00 ngày 27/12 và **cũng không đạt**: ngày 29/12 chủ kho phải nhắc 7 câu, mức chốt là 4. Giấy ấy vẫn có hiệu lực tới 24:00 ngày 31/12.
 
-**Đường đi.** Ngày 29/12 chủ kho không chờ hai phép thử nữa. Mười sáu hạng mục được soát lại với những gì kit và Claude Code đã có; còn bốn hàng đáng dựng. Chiều cùng ngày chủ kho cho thêm hàng DP15. Sáng 30/12, DP13 (giấy giao việc) và DP14 (quyền sửa bài kiểm) rời đợt theo điều đã hẹn; tối cùng ngày chủ kho thêm hàng DP16, nên còn bốn hàng. Phạm vi, số đo và ngưỡng mở lại nằm ở [bản phạm vi 29/12](../../plans/pham-vi-giam-sat-va-khung-viec-2912.md).
+**Đường đi.** Ngày 29/12 chủ kho không chờ hai phép thử nữa. Mười sáu hạng mục được soát lại với những gì kit và Claude Code đã có; còn bốn hàng đáng dựng. Chiều cùng ngày chủ kho cho thêm hàng DP15. Sáng 30/12, DP13 (giấy giao việc) và DP14 (quyền sửa bài kiểm) rời đợt theo điều đã hẹn; tối cùng ngày chủ kho thêm hàng DP16, nên còn bốn hàng; sáng 31/12 thêm hàng CN1 là năm. Phạm vi, số đo và ngưỡng mở lại nằm ở [bản phạm vi 29/12](../../plans/pham-vi-giam-sat-va-khung-viec-2912.md).
 
 | Hàng | Thêm gì | Ai được lợi | Chờ gì |
 |---|---|---|---|
@@ -28,6 +28,7 @@ Không vật nào nằm trong tài khoản, nên đổi xong mở ra là thấy 
 | DP15 | Mỗi việc của đợt gộp khoảng lúc nào, đang chờ gì, việc nào chạy kế | Chủ kho | DP12; bài thử giấy đọc tối 31/12 |
 | DP16 | Danh sách trước giờ nghỉ, chỗ giữ câu trả lời trước, bản kê buổi sáng | Chủ kho | DP15; bài thử giấy đọc tối 31/12 |
 | KV1 | Dòng trạng thái và khung mở ra cho người chạy một việc | Mọi người dùng kit | Chữ dựng của chủ kho; ô khuyên hỏi một người dùng khác trước |
+| CN1 | Cây làm việc không mang ảnh của việc đã xong; gộp xong thì cây thử và tệp tạm tự gỡ | Chủ kho, mọi kho nặng hồ sơ | Chữ dựng của chủ kho |
 
 Phần còn lại của tệp này là thiết kế để dành. Mỗi phần có một mục chờ trong lộ trình, kèm điều kiện mở lại (bảng đầu mục 8).
 
@@ -353,7 +354,7 @@ Thêm ngày 29/12, sau khi đếm mọi câu giám sát hỏi chủ kho trong s�
 | Xếp thứ tự lượt máy; thêm lượt chấm | Bộ phát lịch đã xếp lượt; thêm lượt chưa có quyền | Lượt máy: không dựng. Thêm lượt: chờ GS-C1 |
 | **Sửa bài kiểm, công cụ kiểm, dòng khai hồ sơ đo giữa hai cổng** | Chưa có tên | Chờ DP14, theo điều kiện dưới đây |
 | **Gia hạn giờ chạy** | Có lệnh; máy tự duyệt trong trần | Chờ DP13: thêm trần phút vào giấy. Đã có ca đứng khoảng sáu giờ vì dãy coi số phút cũ là số của chủ kho |
-| **Dọn phiên và cây đã gộp** | Có tên, chưa có phép so | Chờ GS-C5. Phép so cần có: đỉnh nằm trong nhánh chính, cây sạch, không mục cất tạm nào trỏ về nhánh, không phiên hay tiến trình nào đứng trong cây |
+| **Dọn phiên và cây đã gộp** | Có tên, chưa có phép so | Cây: hàng CN1 từ 31/12. Phiên: chờ GS-C5. Phép so cần có: đỉnh nằm trong nhánh chính, cây sạch, không mục cất tạm nào trỏ về nhánh, không phiên hay tiến trình nào đứng trong cây |
 | Mở dãy, chuyển hàng, phán quyết chung | Có tên, chưa có lệnh | Lát 2 của bản uỷ quyền; chờ GS-C5 |
 | Đổi thứ tự lộ trình | Có tên, chưa có phép so. Gói lộ trình đã tự dời hàng theo chính sách, có hoàn tác | Không dựng |
 
@@ -472,7 +473,7 @@ Phần sau bảng này là thiết kế gốc theo bước, giữ làm căn cứ
 
 **Cỡ giá mỗi hàng.** Nửa số vòng trước ở kho kit xong trong 11 giờ, chín phần mười trong 22 giờ. Ba vòng gần nhất: làm xong tới ký 47 phút tới 3 giờ 27; ký tới gộp 12–30 phút; gọi người 2–5 lượt; lượt chấm 110–227 nghìn token đầu ra. Từng hàng chưa ước riêng. Mục tiêu gọi người: ba lượt mỗi hàng, ở ba cổng.
 
-**Luật mở chung.** Kho này có luật «giữa hai mốc được một kho nhận tối đa một vòng sửa kit của kit, và chỉ khi chủ kho gọi tên». Chủ kho đã gọi tên cả bốn hàng; mở ô nào, lúc nào vẫn là chữ của chủ kho ở Cổng Đáng. «Nhận» là nhánh chính của kho đã cài đúng bản đó. Bản 3.11.0 (cắt 22/12) có một kho nhận ngay trong ngày; kho đang chạy đợt thì tới 29/12 chưa.
+**Luật mở chung.** Kho này có luật «giữa hai mốc được một kho nhận tối đa một vòng sửa kit của kit, và chỉ khi chủ kho gọi tên». Chủ kho đã gọi tên cả năm hàng; mở ô nào, lúc nào vẫn là chữ của chủ kho ở Cổng Đáng. «Nhận» là nhánh chính của kho đã cài đúng bản đó. Bản 3.11.0 (cắt 22/12) có một kho nhận ngay trong ngày; kho đang chạy đợt thì tới 29/12 chưa.
 
 **Kho không có sự cố này được gì, mất gì.** Kho không chạy đợt: DP12 và DP15 không đổi gì. KV1 chạm mọi kho: được câu trả lời «đang ở đâu», mất một dòng trên ô gõ, tắt được bằng một khoá.
 
@@ -662,6 +663,7 @@ Lời chủ kho, nguyên văn:
 | 30/12, 07:33 | «tôi muốn rõ về phương pháp để có thể giải quyết trong tình huống chờ tôi như quyết trước, chạy và quyết sau» | Đo 23 đêm rồi đề xuất: luật ban đêm và hàng DP16. Chưa phải lời thêm |
 | 30/12, tối | «Thêm vào đợt» | Luật ban đêm vào luật riêng của đợt; DP16 vào đợt, đứng sau DP15, Mốc K. Chưa phải chữ dựng |
 | 30/12, 21:30 | Ký Cổng Bằng chứng của DP12 | DP12 vào nhánh chính lúc 21:45, nên gói đợt lên kho được |
+| 31/12, 08:43 | «Thêm vào đợt» | Hàng CN1 vào đợt, ở dãy hai sau KV1, Mốc K. Chưa phải chữ dựng |
 
 Ý định nền, 21/12, nằm ở [hạt giống điều phối chủ động](../../plans/2026-12-21-hat-giong-dieu-phoi-chu-dong-han-ngan-sach-quyen.md): «Tôi chỉ xuất hiện ở các cổng».
 
@@ -691,7 +693,7 @@ Chưa quyết, và quyết lúc nào:
 | Tối 31/12 | Đọc bài thử giấy của DP15 và của DP16, theo cách đếm trong ô của từng hàng. Chạy `kien-truc/dem-cau-nhac.py` một lần, lấy số câu hỏi tiến độ mỗi ngày làm nền cho DP15. Ghi số vào `ket-qua-thu.md` |
 | Lần đổi tài khoản kế tiếp (dự kiến sáng 28/12) | Đo năm dòng cuối của bảng ở mục 9, ghi vào cùng tệp. Xem giám sát mới có đọc giấy giao việc trước khi ai nhắc không. Thử một lần xem app có mở lại được phiên của tài khoản cũ không |
 
-**Ở máy khác, hoặc sau khi mất máy:** bản thử không còn, và không dựng lại. Bốn hàng trong lộ trình và [bản phạm vi 29/12](../../plans/pham-vi-giam-sat-va-khung-viec-2912.md) đủ để làm tiếp; kết quả của hai phép thử nằm ở Bước 0.
+**Ở máy khác, hoặc sau khi mất máy:** bản thử không còn, và không dựng lại. Năm hàng trong lộ trình và [bản phạm vi 29/12](../../plans/pham-vi-giam-sat-va-khung-viec-2912.md) đủ để làm tiếp; kết quả của hai phép thử nằm ở Bước 0.
 
 Phiên nối tiếp không được tự làm: dựng vào kit, gửi thêm tin cho giám sát, đặt lịch, lưu trữ phiên. Mỗi việc ấy cần một câu của chủ kho; ba tin đã duyệt cho giám sát đều đã gửi.
 

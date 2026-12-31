@@ -1,6 +1,6 @@
 {
  "dot": "giam-sat-va-khung-viec-2912",
- "muc_tieu": "Chủ kho nhìn bảng một lần là biết việc nào gộp lúc nào, việc nào đang chờ gì; trả lời một lượt trước khi nghỉ là máy chạy tới sáng; giám sát chỉ dậy khi có việc nó làm được; người chạy một việc thấy việc của mình tới đâu",
+ "muc_tieu": "Chủ kho nhìn bảng một lần là biết việc nào gộp lúc nào, việc nào đang chờ gì; trả lời một lượt trước khi nghỉ là máy chạy tới sáng; giám sát chỉ dậy khi có việc nó làm được; người chạy một việc thấy việc của mình tới đâu; cây làm việc không còn làm đầy ổ, và việc gộp xong thì máy tự gỡ cây của nó",
  "day": [
   {
    "id": "D1",
@@ -112,6 +112,27 @@
     "plugins/acceptance-gate/commands/acceptance-status.md",
     "tests/hooks/dong-trang-thai-mot-viec.test.mjs",
     "_acceptance/dong-trang-thai-mot-viec/**"
+   ]
+  },
+  {
+   "ma": "CN1",
+   "tep": "docs/plans/lo-trinh-kit.json",
+   "slug": "cay-nhe-tu-go",
+   "day": "D2",
+   "moc": "2027-01-05",
+   "uu_tien": 1,
+   "s4": "local",
+   "ranh_gioi": [
+    "plugins/feature-loop/scripts/cay-nhe.mjs",
+    "plugins/feature-loop/scripts/go-cay.mjs",
+    "plugins/feature-loop/hooks/**",
+    "plugins/feature-loop/skills/feature-loop/SKILL.md",
+    "plugins/acceptance-gate/scripts/so-khoa.cjs",
+    "plugins/acceptance-gate/scripts/anh-ho-so.cjs",
+    "plugins/acceptance-gate/scripts/evidence-page.js",
+    "plugins/dispatch/commands/close.md",
+    "tests/scripts/cay-nhe-tu-go.test.mjs",
+    "_acceptance/cay-nhe-tu-go/**"
    ]
   }
  ]
