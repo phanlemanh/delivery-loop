@@ -32,7 +32,7 @@ evals:
     executor: test
     cmd: bash _acceptance/release-3-13-0/chay.sh TD-4
     expected: >
-      Exit 0, dòng «quét 183 tệp · để lại 8 tệp có tên» và «XANH: ca TD-4 đạt». Mười hai mẫu tự thử chạy trước khi quét: năm mẫu phải bị
+      Exit 0, dòng «quét 185 tệp · để lại 8 tệp có tên» và «XANH: ca TD-4 đạt». Mười hai mẫu tự thử chạy trước khi quét: năm mẫu phải bị
       bắt, bảy mẫu phải im. Chiều đỏ trong lịch sử: ở ddd5aa878 ca nêu tên 26 tệp.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
