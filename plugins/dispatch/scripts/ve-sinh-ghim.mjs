@@ -46,7 +46,7 @@ export function docDoiSo(argv) {
 }
 
 const gitDong = (root, args) =>
-  execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+  execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] })
     .split('\0')
     .filter(Boolean);
 

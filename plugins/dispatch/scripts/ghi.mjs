@@ -58,7 +58,7 @@ function hoSoChuaGop(thuMuc, hangViec, day) {
     if (!fs.existsSync(p)) continue;
     let trenNhanhChinh = null;
     try {
-      trenNhanhChinh = execFileSync('git', ['show', `origin/${nhanh}:_acceptance/${h.slug}/contract.md`], { cwd: day.worktree, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      trenNhanhChinh = execFileSync('git', ['show', `origin/${nhanh}:_acceptance/${h.slug}/contract.md`], { cwd: day.worktree, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
     } catch {
       trenNhanhChinh = null;
     }

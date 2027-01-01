@@ -148,7 +148,7 @@ export function xepUyQuyen(pt) {
 // Nghĩa tiếng Việt của mọi tên trong `ten` mà kit biết — tên lạ (vd dòng sổ đời cũ) bị bỏ qua, không ném.
 export const nghiaCua = (ten) => Object.fromEntries(ten.filter((t) => Object.hasOwn(LOAI, t)).map((t) => [t, LOAI[t].nghia]));
 
-const IO_THAT = { chay: (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }) };
+const IO_THAT = { chay: (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }) };
 const dongDau = (e) => String(e?.stderr ?? '').split('\n').map((x) => x.trim()).find(Boolean) ?? String(e?.message ?? e).split('\n')[0];
 
 // Đọc bản uỷ quyền ở đỉnh nhánh chính của kho `gocKho`. Lấy về hỏng mà ref cũ CÓ tệp → không quyền nào (quyền đã thu ở

@@ -896,7 +896,7 @@ export function giuPid(thuMuc) {
 
 const IO_THAT = {
   nowMs: () => Date.now(),
-  chay: (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: NHIP.lenhNgoaiMs, ...opts }),
+  chay: (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'], timeout: NHIP.lenhNgoaiMs, ...opts }),
 };
 
 export function taoVong(thuMuc, io, dongHo = () => Date.now()) {

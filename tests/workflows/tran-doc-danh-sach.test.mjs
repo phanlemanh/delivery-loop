@@ -148,12 +148,13 @@ const LIET_KE = new Set(['ls-files', 'ls-tree', 'diff', 'status', 'show', 'log',
 const MOT_DONG = /'(--error-unmatch|--quiet|-q|-1|add|remove|prune)'/;
 // Chỗ để lại, mỗi chỗ một lý do. Chỗ nào thôi thiếu trần thì dòng của nó phải gỡ — ca đỏ nếu còn.
 const DE_LAI = {
-  'acceptance-gate/lib/chan-lo-trinh.cjs': 'lõi, hạng T3 — vòng riêng',
-  'acceptance-gate/lib/do-san-tren-nen.cjs': 'lõi, hạng T3 — vòng riêng',
-  'acceptance-gate/lib/workspace-record.cjs': 'lõi, hạng T3 — vòng riêng',
-  'acceptance-gate/scripts/ho-so-tom-tat.cjs': 'lớp chép CI — chỉ đọc log một hồ sơ',
-  'acceptance-gate/scripts/product-map.mjs': 'lớp chép CI — không đọc danh sách cả kho',
-  'acceptance-gate/scripts/tin-hieu.mjs': 'lớp chép CI — chỉ liệt thư mục tín hiệu',
+  'acceptance-gate/lib/chan-lo-trinh.cjs': 'lõi, hạng T3 — vòng riêng; chạm trần khi riêng danh sách dưới _acceptance/ vượt 1 MiB và kho bật lo_trinh.chan',
+  'acceptance-gate/lib/do-san-tren-nen.cjs': 'lõi, hạng T3 — hàm bọc chỉ đọc đầu ra một dòng',
+  'acceptance-gate/lib/workspace-record.cjs': 'lõi, hạng T3 — hàm bọc chỉ đọc vài dòng của một hồ sơ',
+  'acceptance-gate/scripts/ho-so-tom-tat.cjs': 'lớp chép CI — đọc rev-list, 41 byte một commit: chạm trần ở khoảng 25 nghìn commit',
+  'acceptance-gate/scripts/product-map.mjs': 'lớp chép CI — hàm bọc chỉ đọc đầu ra vài dòng',
+  'acceptance-gate/scripts/tin-hieu.mjs': 'lớp chép CI — chỉ liệt một thư mục tín hiệu',
+  'acceptance-gate/scripts/tri-thuc.mjs': 'lớp chép CI — chỉ liệt trang .md của kho tri thức',
   'feature-loop/scripts/tai-may.mjs': 'hàm bọc không chạy git',
 };
 function loiGoi(chu) {

@@ -163,7 +163,7 @@ export function chayChuyen({ io, cfg, prs, now = new Date().toISOString(), xet =
   return { duong: 'da-gop', ...co, xanh: td.xanh, rot, so_lan_kiem: td.so_lan_kiem, da_gop: daGop, ly_do: `đã gộp chuyến ${td.xanh.length} PR, ${rot.length} rớt` };
 }
 
-const IO_THAT = (cwd) => ({ chay: (cmd, args) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }) });
+const IO_THAT = (cwd) => ({ chay: (cmd, args) => execFileSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }) });
 
 // Lệnh `chuyen <số PR,số PR,…> [--xet] [--ngay]`: như `gop`, thợ giữ khoá merge và đợt cho tự gộp; `--xet` chỉ in quyết
 // định. Mỗi lần chạy ghi một sự kiện `chuyen` (lệnh đếm đọc).

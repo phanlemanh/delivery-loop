@@ -255,7 +255,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
     process.exit(64);
   }
   const root = path.resolve(typeof co.root === 'string' ? co.root : '.');
-  const chay = (cmd, args) => execFileSync(cmd, args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 });
+  const chay = (cmd, args) => execFileSync(cmd, args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 });
   try {
     const agRoot = typeof co['ag-root'] === 'string' ? path.resolve(co['ag-root']) : null;
     process.stdout.write(`${prSanSang({ root, slug: co.slug, base: typeof co.base === 'string' ? co.base : null, chay, agRoot, chiXet: co['chi-xet'] === true, cuoiS3: co['cuoi-s3'] === true }).dong}\n`);

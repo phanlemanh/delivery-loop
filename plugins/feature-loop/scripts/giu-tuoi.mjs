@@ -104,7 +104,7 @@ if (denSha !== headSha) die(`ref sai: --den ${flags.den} (${ngan(denSha)}) khôn
 if (tuSha !== denSha && gitOr('merge-base', '--is-ancestor', tuSha, denSha) === null) die(`ref sai: --tu ${flags.tu} (${ngan(tuSha)}) không phải tổ tiên của <đến> ${ngan(denSha)}`);
 {
   // Cùng luật cây sạch với lượt ghim (repin-lane.mjs): porcelain v1, bỏ tệp chưa theo dõi, chỉ _acceptance/ được bẩn.
-  const raw = execFileSync('git', ['-C', root, 'status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' });
+  const raw = execFileSync('git', ['-C', root, 'status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8', maxBuffer: 1 << 28 });
   const ban = raw.split('\n').filter(Boolean).map(l => l.replace(/^.{2}\s/, '').replace(/^.* -> /, '').trim()).filter(p => !p.startsWith('_acceptance/'));
   if (ban.length) die(`cây bẩn ngoài _acceptance/ — ${ban.slice(0, 5).join(', ')}${ban.length > 5 ? ' …' : ''} (commit trước rồi chạy lại)`);
 }

@@ -502,7 +502,7 @@ function lenhKeMayThong(cwd, pr, slug, sha, nhap) {
   return `hồ sơ máy đã thông không có câu ký của người — bấm gộp là của người${nhap ? ' (PR còn nháp: chuyển sẵn sàng trước)' : ''}: «${lenh}»`;
 }
 
-const IO_THAT = (cwd) => ({ chay: (cmd, args) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }) });
+const IO_THAT = (cwd) => ({ chay: (cmd, args) => execFileSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 }) });
 // Dấu vết tha (GD1) và luồng bỏ qua (GD2) cho dòng `gop` — mỗi khoá CHỈ có mặt khi lần xét có tha hay có bỏ qua; lần xét
 // không tha gì ghi đúng tập khoá của bản trước.
 const vetTha = (kq) => ({ ...(kq.tha_o ? { tha_o: kq.tha_o, tha_dinh: kq.tha_dinh } : {}), ...(kq.luong_bo_qua ? { luong_bo_qua: kq.luong_bo_qua } : {}) });

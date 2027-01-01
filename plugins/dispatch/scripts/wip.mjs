@@ -22,7 +22,7 @@ export function thaoTacDo(wt) {
 // → { ket: 'sach' } · { ket: 'commit', sha } · { ket: 'bo', ly_do } (không thử commit) · { ket: 'loi', ly_do } (commit lỗi,
 // index đã trả lại). `timeoutMs` chặn hook pre-commit treo vượt hạn của hook gọi nó.
 export function commitWip(wt, thongDiep, { timeoutMs = null } = {}) {
-  const ban = (spawnSync('git', ['status', '--porcelain'], { cwd: wt, encoding: 'utf8' }).stdout ?? '').trim() !== '';
+  const ban = (spawnSync('git', ['status', '--porcelain'], { cwd: wt, encoding: 'utf8', maxBuffer: 1 << 28 }).stdout ?? '').trim() !== '';
   if (!ban) return { ket: 'sach' };
   const dang = thaoTacDo(wt);
   if (dang) return { ket: 'bo', ly_do: `đang dở ${dang} — không commit giữa một thao tác git` };

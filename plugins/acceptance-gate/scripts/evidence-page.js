@@ -155,7 +155,7 @@ async function trangThaiCua() {
 // (không phải kho git, mã không có trong kho, clone nông) → null = «chưa gộp», stderr im.
 function prCua(ma) {
   if (!ma) return null;
-  const r = spawnSync('git', ['-C', root, 'log', '--merges', '--ancestry-path', '--reverse', '--format=%s', `${ma}..HEAD`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const r = spawnSync('git', ['-C', root, 'log', '--merges', '--ancestry-path', '--reverse', '--format=%s', `${ma}..HEAD`], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
   if (r.status !== 0 || !r.stdout) return null;
   for (const l of r.stdout.split('\n')) { const m = l.match(/^Merge pull request #(\d+)\b/); if (m) return m[1]; }
   return null;

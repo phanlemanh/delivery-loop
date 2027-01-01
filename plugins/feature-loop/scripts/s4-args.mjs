@@ -358,7 +358,7 @@ const REMOTE_TIMEOUT_MS = 10_000;
 // phần hỏng như mọi nguồn khác, không phải stack trace Node + exit 1 (mã không
 // nằm trong bảng script tự khai, và SKILL bắt trình NGUYÊN VĂN cho người) — S4-r2.
 const git = (...a) => {
-  try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' }).trim(); }
+  try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 }).trim(); }
   catch (e) { return die(`lệnh git thất bại: git ${a.join(' ')} — ${String((e && e.stderr) || (e && e.message) || '').split('\n')[0].trim() || 'không rõ nguyên nhân'}`); }
 };
 // HAI VAI của một lệnh git, hai hàm có tên riêng. `git()` ở trên là ĐỌC BẮT
@@ -367,7 +367,7 @@ const git = (...a) => {
 // đã nổ: vòng dò gọi `git()` trong try/catch, mà thoát-tiến-trình KHÔNG ném,
 // nên catch là mã chết và danh sách tên chỉ còn hiệu lực cho tên đầu.
 const gitTry = (...a) => {
-  try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', timeout: REMOTE_TIMEOUT_MS }).trim(); }
+  try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28, timeout: REMOTE_TIMEOUT_MS }).trim(); }
   catch { return null; }
 };
 // <<<MAIN-BRANCH-CANDIDATES

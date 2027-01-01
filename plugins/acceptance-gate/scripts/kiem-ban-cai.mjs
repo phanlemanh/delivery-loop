@@ -175,7 +175,7 @@ export function dungKhoGiaLap(dir) {
   const kho = path.join(dir, 'kho');
   fs.mkdirSync(kho, { recursive: true });
   const g = (...a) => {
-    const r = spawnSync('git', ['-C', kho, '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' });
+    const r = spawnSync('git', ['-C', kho, '-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
     if (r.status !== 0) throw new KhongChay(`dựng kho giả lập: git ${a.join(' ')}: ${(r.stderr || '').trim()}`);
   };
   g('init', '-q', '-b', 'main');

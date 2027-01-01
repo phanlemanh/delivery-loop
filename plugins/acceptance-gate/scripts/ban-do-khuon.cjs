@@ -206,7 +206,7 @@ function docBanDo(text, tep) {
 }
 
 // ── Thư mục bản đồ của một kho ────────────────────────────────────────────────────────────────────────────────
-function git(root, ...a) { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
+function git(root, ...a) { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }); }
 function tepNhom(root) {
   const d = path.join(root, THU_MUC);
   if (!fs.existsSync(d) || !fs.statSync(d).isDirectory()) return null;

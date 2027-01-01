@@ -83,7 +83,7 @@ const git = (() => {
   const q = args => {
     try {
       return execFileSync('git', ['-C', root, ...args],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+        { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'],
           env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).trim();
     } catch { return null; }
   };
@@ -281,7 +281,7 @@ const mienDoCoNguoiDung = (cTxt, oTxt) => !!oTxt && thresholdState(oTxt) === 'kh
 const gitBirth = file => {
   try {
     const o = execFileSync('git', ['-C', root, 'log', '--diff-filter=A', '--format=%cI', '--', path.relative(root, file)],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     if (!o) return null;
     const ls = o.split('\n'); return new Date(ls[ls.length - 1]).toISOString();
   } catch { return null; }
@@ -769,7 +769,7 @@ const metaOpen = (() => {
   if (!manifest) return kq;
   kq.applies = true;
   const gq = a => {
-    try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).trim(); }
+    try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).trim(); }
     catch { return null; }
   };
   const moc = gq(['log', '-1', '--format=%H', '-G', '"version":', '--', manifest]);
