@@ -89,6 +89,16 @@ thấy chữ ấy. Tài khoản mới cũng quá ngưỡng báo trước (khuyê
 - Khoá hợp lệ của tệp trả lời: `ket_qua`, `boi`, `ly_do`, `luc`, `voi`, `tai_nguyen`, `uoc_phut`.
 - Không dùng `/loop` làm nhịp: phiên giám sát thức dậy nhờ Monitor ở bước 4 và task lịch 30′ ở bước 5 của
   phần mở đợt, cộng tin của owner.
+- **Trả lời «tiến độ»** (hồ sơ `gio-gop-ca-dot`). `tien-do` in một khối chữ: mỗi việc chưa gộp một dòng, đang chạy hay đang đứng,
+  đứng thì chờ gì và từ lúc nào; thêm việc ngoài sổ đọc từ các PR đang mở, việc kế, và vì sao máy trống. Giờ do giám sát điền qua
+  `tien-do --dien - <<'DIEN_HET' … DIEN_HET`; máy không tự điền và không nhớ giờ câu trước. Điền sai → thoát 2, không in khối.
+  Mỗi lần in có điền, sổ thêm một dòng `tien-do` chỉ mang số đếm, `can_phan:false`.
+  - `cho <việc> --toi gop:<hồ sơ>` (hay `ky:`, `duyet:`) hoặc `cho <việc> --cau <câu|-> --ai <ai gỡ>` khai điều một việc đang chờ;
+    `cho-xong <mã>` đóng. `tiep-tuc` trả khoá `viec_chua_khai` khi còn việc đứng mà chưa ai nói vì sao, hoặc khi không đọc được PR.
+  - Đợt chạy lõi chép từ bản gói trước: các lệnh này in một dòng rồi thôi, `tiep-tuc` không đổi. Khung, bảng, `xem --json`, chẩn
+    đoán và đánh thức không đổi ở đợt nào.
+  - Giới hạn đã khai: bước dài hơn 10 phút không giữ khoá thì bị coi là đứng; việc ngoài sổ chỉ biết tới lần tải cuối và coi là
+    đang chạy tới bốn giờ sau bản ghi cuối; việc ở máy khác chưa mở PR thì không thấy; điều khai bằng câu mà quên đóng thì treo.
 - **Câu giám sát hỏi chủ kho** (hồ sơ `khung-dot-dinh-vi`, ADR 0027 bước a). Mỗi câu phiên giám sát hỏi chủ kho
   trong chat và chờ trả lời → `node "$GOI/scripts/dieu-phoi.mjs" hoi --cau - <<'CAU_HET' … CAU_HET` (hay
   `--cau "<câu>"`) TRƯỚC khi kết lượt; lệnh in `hoi: <mã>`. Chủ kho trả lời → `hoi-xong <mã>`. Sự kiện mang kiểu

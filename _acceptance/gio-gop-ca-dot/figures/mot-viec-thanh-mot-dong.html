@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Một việc chưa gộp thành một dòng</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #f5f5f5; }
+    svg { display: block; width: 100%; max-width: 740px; height: auto; margin: 0 auto; }
+    text { font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .title { font-family: Georgia, 'Times New Roman', serif; font-size: 32px; fill: #2d3142; }
+    .name { font-size: 20px; font-weight: 600; fill: #2d3142; text-anchor: middle; }
+    .side { font-size: 20px; font-weight: 400; fill: #2d3142; text-anchor: middle; }
+    .main { font-size: 18px; font-weight: 600; fill: #ba4513; }
+    .alt { font-size: 18px; fill: #4f5d75; }
+    .mid { text-anchor: middle; }
+    .note { font-size: 18px; font-style: italic; fill: #4f5d75; }
+  </style>
+</head>
+<body>
+<svg viewBox="0 0 740 1028" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
+  <title id="t">Một việc chưa gộp thành một dòng</title>
+  <desc id="d">Việc đang chạy: giám sát đã điền giờ thì ghi khoảng giờ gộp, chưa điền thì ghi chưa ước. Việc đang đứng: còn điều chưa xong thì ghi đang chờ gì, mọi điều đã xong thì ghi đã xong mà chưa chạy, không biết thì ghi chưa rõ vì sao và lần giám sát thức kế tiếp máy nhắc khai đúng việc này.</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><polygon points="0 0, 12 5, 0 10" fill="#4f5d75"/></marker>
+    <marker id="arrow-accent" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="13" refY="6" orient="auto"><polygon points="0 0, 14 6, 0 12" fill="#eb6c36"/></marker>
+  </defs>
+  <rect width="740" height="1028" fill="#f5f5f5"/>
+  <text class="title" x="20" y="48">Một việc chưa gộp thành một dòng</text>
+
+  <!-- Nhánh phụ -->
+  <g fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)">
+    <path d="M160,156 V192"/>
+    <path d="M300,252 H408"/>
+    <path d="M548,312 V360"/>
+    <path d="M688,252 H700 Q708,252 708,260 V488 Q708,496 700,496 H628"/>
+    <path d="M370,732 V792"/>
+    <path d="M520,672 H602 Q610,672 610,680 V792"/>
+    <path d="M610,872 V920"/>
+  </g>
+  <!-- Đường chính: việc đứng, nêu điều đang chờ -->
+  <g fill="none" stroke="#eb6c36" stroke-width="3" marker-end="url(#arrow-accent)">
+    <path d="M160,312 V564 Q160,572 168,572 H362 Q370,572 370,580 V612"/>
+    <path d="M220,672 H138 Q130,672 130,680 V792"/>
+  </g>
+
+  <!-- Nút đầu -->
+  <rect x="20" y="80" width="440" height="76" rx="20" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+  <text class="name" x="240" y="112">Một việc chưa gộp — trong sổ của đợt,</text>
+  <text class="name" x="240" y="138">hay trên PR đang mở ở nơi khác</text>
+
+  <!-- Nút hỏi -->
+  <g fill="#ffffff" stroke="#2d3142" stroke-width="1.2">
+    <polygon points="160,192 300,252 160,312 20,252"/>
+    <polygon points="548,192 688,252 548,312 408,252"/>
+    <polygon points="370,612 520,672 370,732 220,672"/>
+  </g>
+  <text class="name" x="160" y="259">Việc đang chạy?</text>
+  <text class="name" x="548" y="246">Giám sát</text><text class="name" x="548" y="272">đã điền giờ?</text>
+  <text class="name" x="370" y="666">Biết việc</text><text class="name" x="370" y="692">đang chờ gì?</text>
+
+  <!-- Kết quả: đúng chữ chủ kho đọc -->
+  <g fill="#e6e7ea" stroke="#a9abb2" stroke-width="1">
+    <rect x="436" y="360" width="224" height="80" rx="20"/>
+    <rect x="468" y="468" width="160" height="56" rx="20"/>
+    <rect x="260" y="792" width="220" height="80" rx="20"/>
+    <rect x="500" y="792" width="220" height="80" rx="20"/>
+  </g>
+  <rect x="20" y="792" width="220" height="80" rx="20" fill="#fbe3d9" stroke="#eb6c36" stroke-width="3"/>
+  <text class="side" x="548" y="394">gộp khoảng 06:30,</text><text class="side" x="548" y="420">muộn là 19:30</text>
+  <text class="side" x="548" y="503">chưa ước</text>
+  <text class="name" x="130" y="826">chờ bạn ký,</text><text class="name" x="130" y="852">từ 11:05</text>
+  <text class="side" x="370" y="826">đã xong từ 10:20,</text><text class="side" x="370" y="852">chưa chạy</text>
+  <text class="side" x="610" y="826">chưa rõ vì sao,</text><text class="side" x="610" y="852">từ 08:20</text>
+
+  <!-- Ô nối -->
+  <rect x="400" y="920" width="320" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+  <text class="side" x="560" y="954">Lần giám sát thức kế tiếp,</text><text class="side" x="560" y="980">máy nhắc khai đúng việc này</text>
+
+  <!-- Nhãn nhánh -->
+  <text class="alt mid" x="350" y="240">có</text>
+  <text class="alt" x="562" y="340">có</text>
+  <text class="alt mid" x="668" y="484">chưa</text>
+  <text class="main" x="176" y="344">không</text>
+  <text class="main" x="146" y="766">còn điều chưa xong</text>
+  <text class="alt" x="384" y="766">mọi điều đã xong</text>
+  <text class="alt" x="624" y="766">không biết</text>
+
+  <!-- Ghi chú -->
+  <text class="note" x="184" y="420">Kẹt ở hộp xin quyền,</text><text class="note" x="184" y="444">chờ duyệt hay chờ ký thì</text><text class="note" x="184" y="468">là đang đứng, dù phiên</text><text class="note" x="184" y="492">vừa có động tĩnh</text>
+  <text class="note" x="20" y="954">Ô tô nền là chữ bạn sẽ đọc;</text><text class="note" x="20" y="978">giờ trong hình là ví dụ</text>
+</svg>
+</body>
+</html>

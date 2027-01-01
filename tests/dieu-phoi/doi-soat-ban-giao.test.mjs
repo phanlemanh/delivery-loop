@@ -435,7 +435,9 @@ async function doHienDien(gocGoi = GOI) {
     const k = khoLienKet({ gocGoi });
     docB(k.kho, 30, T + 6 * PHUT, gocGoi);
     const kq = (await nap(g, 'tiep-tuc.mjs')).tiepTuc(k.kho, { phien: 'B', nowMs: T + 7 * PHUT, chay: null });
-    ra.push(nhan(JSON.stringify(kq), k));
+    // Khoá nhắc việc chưa khai (hồ sơ gio-gop-ca-dot) là khoá mới có chủ đích của `tiep-tuc`, không thuộc phép so này.
+    const { viec_chua_khai: _nhac, ...con } = kq;
+    ra.push(nhan(JSON.stringify(con), k));
   }
   if (JSON.parse(ra[0]).doi_soat !== undefined) loi.push('(a) đợt chưa từng bàn giao mà có doi_soat');
   if (ra[0] !== ra[1]) loi.push(`(a) kết quả khác bản gốc vòng: ${ra[0].slice(0, 200)} ≠ ${ra[1].slice(0, 200)}`);

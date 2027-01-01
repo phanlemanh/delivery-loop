@@ -440,7 +440,7 @@ function choNguoiYeuCau(thuMuc, lienKetCua) {
   return ra;
 }
 
-function tienDoCua(hangViec, cfg, io) {
+export function tienDoCua(hangViec, cfg, io) {
   const td = new Map();
   for (const h of hangViec.hang) {
     let trenNhanhChinh = null;
@@ -466,10 +466,11 @@ function tienDoCua(hangViec, cfg, io) {
 // vàng như cũ). Thứ tự tra: slug có hồ sơ trên nhánh chính → mã mà ĐÚNG MỘT ô trên nhánh chính mang `lo_trinh_ma` (phủ
 // mọi lộ trình của kho) → mã trong lộ trình nguồn hàng của đợt. Ô quyết kill/park hay đã lưu kho → vắng (hàng trên sẽ
 // không gộp; giữ cờ cho giám sát thấy). Không tham chiếu ngoài nào → không lệnh nào chạy, bảng rỗng: đợt không khai «sau»
-// ra ngoài không đổi byte. Tham chiếu ngoài mẫu mã/slug không bao giờ vào đối số git.
+// ra ngoài không đổi byte. Tham chiếu ngoài mẫu mã/slug không bao giờ vào đối số git. `hoSo` (tuỳ chọn): bảng nhận tên hồ sơ
+// mà mỗi tham chiếu trỏ tới, cho bên đọc cần chính hồ sơ ấy.
 const MAU_THAM_CHIEU = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 const oDaDong = (text) => /^decision:\s*(kill|park)\s*(#.*)?$/m.test(text) || /^stage:\s*archived\s*(#.*)?$/m.test(text);
-export function tienDoNgoai(hangViec, cfg, io, tienDo) {
+export function tienDoNgoai(hangViec, cfg, io, tienDo, hoSo = null) {
   const trongDot = new Set(hangViec.hang.flatMap((h) => [h.ma, h.slug].filter((x) => typeof x === 'string')));
   const thamChieu = new Set();
   for (const h of hangViec.hang) {
@@ -513,9 +514,11 @@ export function tienDoNgoai(hangViec, cfg, io, tienDo) {
     const s = traSlug(ref);
     if (s !== undefined) return s;
     const quaO = slugTheoO(ref);
+    if (quaO) hoSo?.set(ref, quaO);
     if (quaO) return traSlug(quaO) ?? null;
     const lt = coLoTrinh ? timHangLoTrinh(cfg.goc_kho, cfg.nguon_hang, ref) : null;
     if (lt?.slug) {
+      hoSo?.set(ref, lt.slug);
       const s2 = traSlug(lt.slug);
       return s2 === undefined ? 'chua' : s2;
     }
@@ -765,7 +768,8 @@ function capNhatHangKe(thuMuc, hangViec, tienDo, gocKho = null, bo = null, cu = 
   return { day: ketQua, so: Object.fromEntries(Object.entries(daBao).map(([k, v]) => [k, [...v]])) };
 }
 
-export async function motNhip(thuMuc, io) {
+// `taiLuc`: giờ lần tải origin thành công gần nhất mà vòng biết; vắng thì giữ giờ đã ghi (hồ sơ gio-gop-ca-dot).
+export async function motNhip(thuMuc, io, { taiLuc = null } = {}) {
   const nowMs = io.nowMs();
   const cfg = docCauHinh(thuMuc);
   const hangViec = docHangViec(thuMuc);
@@ -852,6 +856,7 @@ export async function motNhip(thuMuc, io) {
 
   const dem = suKienDem(thuMuc, cu, tienDo, hangViec, choNguoi, day, io, cfg);
   const khoaKhongNhip = baoKhoaKhongNhip(thuMuc, cu, nowMs);
+  const tai = taiLuc ?? cu.tai_luc ?? null;
   const tt = {
     dot: hangViec.dot,
     pha,
@@ -871,6 +876,7 @@ export async function motNhip(thuMuc, io) {
     ...dem,
     ...soTrung,
     nhanh_mo: bo.chup(),
+    ...(tai ? { tai_luc: tai } : {}),
     khoa_khong_nhip_da_bao: khoaKhongNhip,
     ...(dotDung ? { dot_dung: dotDung } : {}),
     ...(hm.trang_thai ? { han_muc: hm.trang_thai, han_muc_da_bao: hm.da_bao } : {}),
@@ -903,6 +909,7 @@ export function taoVong(thuMuc, io, dongHo = () => Date.now()) {
   const BAO_LAI_MS = NHIP.baoLaiMs;
   let lanFetch = -Infinity;
   let daBoFetch = false;
+  let taiLuc = null;
   const daBao = new Map();
   const bao = (loai, ly_do) => {
     const cu = daBao.get(loai);
@@ -927,13 +934,14 @@ export function taoVong(thuMuc, io, dongHo = () => Date.now()) {
         lanFetch = dongHo();
         try {
           io.chay('git', ['fetch', '-q', 'origin']);
+          taiLuc = new Date(dongHo()).toISOString();
         } catch (e) {
           bao('fetch-loi', e.message);
         }
       }
     }
     try {
-      await motNhip(thuMuc, io);
+      await motNhip(thuMuc, io, { taiLuc });
     } catch (e) {
       bao('loi-nhip', e.message);
     }

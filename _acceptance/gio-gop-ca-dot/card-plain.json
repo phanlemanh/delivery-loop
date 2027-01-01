@@ -1,0 +1,112 @@
+{
+  "feature_plain": "Bạn hỏi giám sát «tiến độ» một câu là đủ để lập kế hoạch: việc nào chưa gộp cũng có tên, việc đang chạy có khoảng giờ, việc đang đứng nói chờ gì và ai gỡ được. Giờ gộp dự kiến của chính việc này, tính từ lúc bạn duyệt: khoảng 3 giờ ở một nửa số việc, và trong 15 giờ ở chín phần mười (theo 20 việc gần nhất của kho, đếm ngày 29/12). Lần kế cần bạn là lúc ký, khoảng nửa giờ trước khi gộp.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ in một khối chữ, mỗi việc chưa gộp đúng một dòng. Việc đang chạy mang khoảng giờ giám sát ước, chưa ước thì ghi «chưa ước». Việc đang đứng không bao giờ mang giờ gộp."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ nói mỗi việc đứng đang chờ gì, ai gỡ được, từ lúc nào, lấy từ mười hai chỗ sổ đã ghi. Việc đang cần bạn không bị ghi là «đang chạy»."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ cho giám sát khai thêm điều đang chờ, một việc chờ được nhiều điều. Mọi điều đã xong mà việc chưa chạy lại thì dòng nói «đã xong từ …, chưa chạy»."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ nhắc giám sát đúng những việc còn «chưa rõ vì sao» ở mỗi lần nó thức, và không gọi nó dậy thêm lần nào."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ thấy cả việc đang mở ở máy khác, kèm giờ tải bản mới lần cuối. Không hỏi được GitHub thì nói danh sách có thể thiếu."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ dặn mọi giám sát, kể cả giám sát vừa nhận vai, trả lời bằng đúng khối ấy, có dòng «Việc kế» và dòng «Máy» nói vì sao máy trống."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ giữ nguyên mọi thứ ở kho không chạy đợt và ở đợt mở bằng bản cũ; bảng và khung của đợt mới cũng không đổi. Quay về bản cũ vẫn đọc được."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "OOS-1",
+      "p": "KHÔNG để máy đoán giờ gộp, và không nói máy còn chỗ hay không."
+    },
+    {
+      "id": "OOS-2",
+      "p": "KHÔNG đề xuất nước đi, không đổi thứ tự việc, không báo mốc sắp trễ."
+    },
+    {
+      "id": "OOS-3",
+      "p": "KHÔNG thêm bảng hay màn nào; bạn vẫn phải hỏi giám sát mới thấy khối này."
+    },
+    {
+      "id": "OOS-4",
+      "p": "KHÔNG gọi giám sát hay gọi bạn thêm lần nào."
+    },
+    {
+      "id": "OOS-5",
+      "p": "KHÔNG đọc sổ của máy khác: việc ở đó chỉ thấy khi đã mở PR, và chỉ tới lần tải cuối."
+    },
+    {
+      "id": "OOS-6",
+      "p": "KHÔNG giữ lại giờ giám sát đã ước, nên muốn biết ước đúng mấy lần thì vẫn đếm tay."
+    },
+    {
+      "id": "OOS-7",
+      "p": "KHÔNG có khoá tắt như ô từng ghi; muốn bỏ phần này thì quay về bản trước."
+    }
+  ],
+  "scope_plain": "Những thứ cố ý để ngoài vòng này:",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Đủ mọi chỗ một việc có thể tới từ: sổ của đợt, việc trong sổ mà nơi khác làm, việc ngoài sổ, và thứ không phải việc (AC-1, AC-5)."
+    },
+    {
+      "i": 1,
+      "p": "Đủ năm trạng thái trong hình kèm thẻ, mỗi trạng thái một phép đo (AC-1, AC-2, AC-3)."
+    },
+    {
+      "i": 2,
+      "p": "Đủ mười hai chỗ đã ghi điều đang chờ, cộng bốn dạng giám sát tự khai (AC-2, AC-3)."
+    },
+    {
+      "i": 3,
+      "p": "Đủ bốn đời của một đợt: mới, do bản cũ mở, quay về bản cũ, và kho không có đợt (AC-7)."
+    },
+    {
+      "i": 4,
+      "p": "Ba chỗ đi kèm có phép đo riêng: danh sách nhắc khai, hai dòng giám sát viết, lúc không hỏi được GitHub (AC-4, AC-5, AC-6)."
+    },
+    {
+      "i": 5,
+      "p": "Hai ca bỏ có tên: việc ở máy khác chưa mở PR, và phiên chạy ngoài đợt chưa mở PR, vì không có gì để đọc."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Mốc bốn giờ để coi việc ở máy khác là «đang chạy» không có căn cứ ghi kèm. Đã trỏ về số đo có sẵn: đổi mốc thành 2, 8 hay 12 giờ thì kết quả đo gần như giữ nguyên; hai trường hợp mốc này nói sai đã ghi vào giới hạn."
+    },
+    {
+      "i": 1,
+      "p": "Máy tự bỏ khoá tắt mà ô bạn ký có ghi, không hỏi bạn. Nay thành một câu hỏi trên thẻ này. Việc không giữ lại giờ đã ước cũng đã có căn cứ riêng."
+    },
+    {
+      "i": 2,
+      "p": "Hai vế của ngưỡng trong ô chọi nhau: vừa đòi 9 trong 10, vừa đòi tất cả. Đã sửa vế sau và nói rõ chỗ khác ở câu hỏi về ngưỡng."
+    },
+    {
+      "i": 3,
+      "p": "Việc đang kẹt chờ bạn bấm quyền vẫn có thể bị ghi là «đang chạy». Đã đặt thứ tự: điều chờ bạn luôn hiện ra."
+    },
+    {
+      "i": 4,
+      "p": "Lời hứa giữ nguyên bảng chỉ được đo ở đợt cũ. Đã thêm phép đo ở đợt mới."
+    }
+  ]
+}
