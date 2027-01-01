@@ -9,6 +9,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -160,7 +161,7 @@ const DE_LAI = {
 function loiGoi(chu) {
   const ma = chu.split('\n').map((d) => (/^\s*(\/\/|\*)/.test(d) ? '' : d)).join('\n');
   const ra = [];
-  for (const m of ma.matchAll(/\b(?:execFileSync|spawnSync)\(/g)) {
+  for (const m of ma.matchAll(/\b(?:execFileSync|spawnSync|execSync)\(/g)) {
     let i = m.index + m[0].length;
     const dau = i;
     let nhay = null;
@@ -175,11 +176,19 @@ function loiGoi(chu) {
   }
   return ra;
 }
+// Trần ghi bằng số phải từ 16 MiB; trần ghi bằng tên hằng (TRAN_GIT…) thì nhận.
+function duTran(c) {
+  const m = /maxBuffer:\s*([^,}]+)/.exec(c);
+  if (!m) return false;
+  const so = m[1].trim();
+  return /^[\d\s*<_]+$/.test(so) ? Number(vm.runInNewContext(so)) >= 16 * MIB : true;
+}
 function thieuTran(chu) {
   return loiGoi(chu).filter(({ chu: c }) => {
+    if (/^\s*['"`]git\s/.test(c)) return [...LIET_KE].some((x) => new RegExp(`^\\s*['"\`]git\\s.*\\b${x}\\b`).test(c)) && !duTran(c);
     const git_ = /^\s*'git'\s*,/.test(c);
     if (!git_ && !/^\s*(cmd|lenh)\s*,/.test(c)) return false;
-    if (/maxBuffer/.test(c) || /stdio:\s*('ignore'|\['(ignore|pipe)',\s*'ignore')/.test(c)) return false;
+    if (duTran(c) || /stdio:\s*('ignore'|\['(ignore|pipe)',\s*'ignore')/.test(c)) return false;
     const mang = /^\s*[^,]+,\s*(\[[\s\S]*?\]|[\w.]+)/.exec(c)?.[1] ?? '';
     if (!mang.startsWith('[') || /\.\.\./.test(mang)) return true;
     const con = [...mang.matchAll(/'([^']*)'/g)].map((x) => x[1]).find((x) => LIET_KE.has(x));
@@ -192,6 +201,10 @@ test('TD-4 moi loi goi git doc danh sach deu dat tran bo dem', () => {
     ["const git = (...a) => execFileSync('git', ['-C', r, ...a], {\n  encoding: 'utf8' })", 1],
     ["const io = (cmd, args) => spawnSync(cmd, args, { encoding: 'utf8' })", 1],
     ["execFileSync('git', ['-C', r, 'ls-files', '-z'], { encoding: 'utf8', maxBuffer: 1 << 28 })", 0],
+    ["execFileSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 })", 1],
+    ["execSync('git ls-files -z', { encoding: 'utf8' })", 1],
+    ["execSync('git rev-parse HEAD', { encoding: 'utf8' })", 0],
+    ["execFileSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: TRAN_GIT })", 0],
     ["spawnSync('git', ['ls-files', '--error-unmatch', '--', f], { encoding: 'utf8' })", 0],
     ["execFileSync('git', ['diff', '--name-only', a], { stdio: 'ignore' })", 0],
     ["execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' })", 0],

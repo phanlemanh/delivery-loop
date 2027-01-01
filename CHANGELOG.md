@@ -11,6 +11,55 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## 3.12.1 — 01/01/2027
+
+Bản vá của 3.12.0, một việc: **kho có danh sách tệp dài hơn 1 MiB chạy lại được trọn vòng nghiệm thu**. Từ 3.12.0 trở về
+trước, lệnh của kit đọc danh sách tệp của kho bằng bộ đệm mặc định 1 MiB (1 048 576 byte). Danh sách vượt mức ấy thì lệnh dừng
+với dòng `spawnSync git ENOBUFS`. Năm gói `acceptance-gate`, `feature-loop`, `dispatch`, `roadmap`, `knowledge` cùng lên `3.12.1`
+(ba gói đầu đổi vật, `roadmap` và `knowledge` chỉ đổi số); `diagram-design` giữ `3.0.0`. Cửa sổ từ thẻ `v3.12.0` không có hồ sơ nào
+khác được ký. Thẻ `v3.12.1` gắn vào commit gộp của PR này.
+
+**Vì sao 3.12.1** (patch, máy quyết theo nếp — Cổng Phạm vi đi làn V, cửa phủ quyết mở): không thêm khoá, lệnh hay bề mặt mới,
+không đổi mặc định, không đổi khuôn hồ sơ.
+
+### Lệnh của kit đọc được danh sách tệp dài hơn 1 MiB (hồ sơ `release-3-12-1`, T2)
+
+- **Ai bị ảnh hưởng:** kho mà `git ls-files -z | wc -c` in số lớn hơn 1 048 576 — cỡ mười nghìn tệp khi đường dẫn dài trung bình
+  một trăm ký tự. Kho dưới mức ấy không thấy gì đổi.
+- **Ba chỗ hỏng đã dựng lại được, nay chạy:**
+  - Bước kiểm trước thẻ dừng ở mã 3 khi kho khai `risk_tiers.stale_scope: paths`. Vòng đang chạy vẫn trình được thẻ, nhưng máy không
+    tự đẩy nhánh và chuyển PR sang sẵn sàng; phiên mở lại một hồ sơ đã chấm xong thì dừng ở câu hỏi bằng chứng còn mới hay không.
+  - Bước soạn đầu vào lượt chấm dừng ở mã 2 khi hồ sơ có eval khai `carry_inputs`, nên lượt chấm không mở được.
+  - Số đo sức khoẻ vòng (`loop-health.mjs --at`) đếm thiếu mà không báo: sổ chạy của một hồ sơ vượt 1 MiB thì số lượt bị hạ tầng
+    đốt của hồ sơ ấy đọc thành 0; danh sách hồ sơ vượt 1 MiB thì lệnh nói không đọc được cây.
+- **Vật:** 29 lời gọi git trong 25 tệp nhận trần bộ đệm 256 MiB. Ngoài chuỗi ấy và số phiên bản, không dòng nào dưới `plugins/` đổi.
+- **Chặn tái phát:** một ca của bộ bài `workflows` quét mọi lời gọi git trong gói và đỏ khi có lời gọi đọc danh sách mà không đặt trần.
+- **Số đo cũ:** kho có sổ chạy vượt 1 MiB sẽ thấy số lượt bị hạ tầng đốt tăng ở lần đo sau. Đó là phần trước đây đếm thiếu, không
+  phải sự cố mới.
+- **Giới hạn đã khai:** tám tệp để lại, có tên và lý do trong ca quét. Một tệp còn chạm trần thật: kho bật `lo_trinh.chan` mà riêng
+  danh sách dưới `_acceptance/` vượt 1 MiB thì bước kiểm hồ sơ mới của lưới trước-gộp còn hỏng. Tệp ấy thuộc lõi, hạng T3, nên đi
+  vòng riêng.
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.12.1` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ `v3.12.1`
+  rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.12.1 --root <bản clone kit đã git fetch --tags>` —
+  `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Đợt Điều phối đang chạy: nâng gói trên MỌI máy của đợt trong một cửa giữa hai lượt chấm, rồi mở
+  lại đợt hay nối lại để bản lõi mới vào `<đợt>/loi/`.
+- **Lớp chép CI: không chép gì** — không tệp nào của khối INIT-CI-COPY-LIST đổi từ `v3.12.0`.
+- **Lên thẳng từ `v3.11.0` trở về trước:** đọc cả mục 3.12.0 bên dưới; bản vá không thêm việc nào vào đó.
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.12.1` (KC1).
+
+**Kho nhận:** một kho tiêu thụ đang chạy đợt, sắp vượt mức 1 MiB. Mốc chỉ tính là «được kho nhận» khi có một commit ở nhánh chính của
+một kho tiêu thụ kéo kit ở thẻ `v3.12.1`.
+
+**Không có chiến dịch ghim lại ở mốc này** — cùng căn cứ mục 3.12.0. Hồ sơ của kho kit hoá cũ vì bản vá ở lại «bằng chứng cũ».
+
+**Năm dòng số của luật (c):** cửa sổ không có vòng nào đã ký và gộp, nên mẫu số rỗng và bảng để trống; số của chính vòng vá này vào
+bảng của mốc kế. **Ký chưa gộp: 0.** **Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`; N không tăng so với mốc 3.12.0
+nên dòng vô hiệu — cấm đọc thành «0 sự cố».
+
 ## 3.12.0 — 31/12/2026
 
 Mốc 3.12.0 mang tới kho tiêu thụ hai vòng được ký sau thẻ `v3.11.0`: **giám sát của đợt chỉ được gọi khi có việc thật**
