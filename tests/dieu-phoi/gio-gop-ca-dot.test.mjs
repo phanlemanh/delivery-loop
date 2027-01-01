@@ -543,6 +543,55 @@ async function chayGC3(goi) {
   const b4 = khoi(k, T0 + 51 * PHUT, { goi });
   return { k, ma, b1, b2, b3, b4, lucGop };
 }
+// Khai lại đúng câu đã đóng: lời khai còn mở là điều đang chờ, kèm giờ của chính nó; đóng hết thì giờ là lần đóng sau cùng.
+function chayKhaiLai(goi) {
+  const k = khoDot({ hang: [{ slug: 'khai-lai', day: 'D1' }, { slug: 'khai-trung', day: 'D2' }] });
+  hopDong(k.wt.D1, 'khai-lai', 'approved', T0 - 5 * GIO);
+  hopDong(k.wt.D2, 'khai-trung', 'approved', T0 - 5 * GIO);
+  const mo = (v, phut) => maKhai(khai(k, v, ['--cau', 'máy thử về', '--ai', 'bên A'], T0 + phut * PHUT, { goi }));
+  const dong = (ma, phut) => cliDuoc(k.kho, ['cho-xong', ma], { goi, ms: T0 + phut * PHUT });
+  const chu = (phut) => ['khai-lai', 'khai-trung'].map((v) => khoi(k, T0 + phut * PHUT, { goi }).viec.get(v).chu);
+  dong(mo('khai-lai', 0), 5);
+  const trung = mo('khai-trung', 1);
+  const trung2 = mo('khai-trung', 3);
+  dong(trung, 6);
+  const b1 = chu(7);
+  const lai = mo('khai-lai', 10);
+  const b2 = chu(11);
+  dong(lai, 15);
+  dong(trung2, 16);
+  return { b1, b2, b3: chu(20) };
+}
+const choLai = (phut) => `chờ máy thử về (bên A gỡ), từ ${gio(T0 + phut * PHUT, T0)}`;
+const xongLuc = (ms) => `đã xong từ ${gio(ms, T0)}, chưa chạy`;
+const MONG_KHAI_LAI = {
+  b1: [xongLuc(T0 + 5 * PHUT), choLai(3)],
+  b2: [choLai(10), choLai(3)],
+  b3: [xongLuc(T0 + 15 * PHUT), xongLuc(T0 + 16 * PHUT)],
+};
+
+// Hàng đợi việc NGOÀI đợt đã gộp, trỏ bằng mã lộ trình: giờ gộp là của hồ sơ mang mã ấy.
+function chayDoiMa(goi) {
+  const k = khoDot({
+    hang: [
+      { slug: 'doi-ma', day: 'D1', sau: ['LT9'] },
+      { slug: 'doi-slug', day: 'D2', sau: ['ngoai-b'] },
+      { slug: 'doi-hai', day: 'D3', sau: ['ngoai-a', 'LT9'] },
+    ],
+  });
+  for (const [slug, ma, gioTruoc] of [['ngoai-a', 'LT8', 6], ['ngoai-b', 'LT9', 3]]) {
+    git(k.kho, 'checkout', '-q', '-b', `nhanh-${slug}`);
+    fs.mkdirSync(path.join(k.kho, '_acceptance', slug), { recursive: true });
+    fs.writeFileSync(path.join(k.kho, '_acceptance', slug, 'opportunity.md'), `---\nslug: ${slug}\nstage: decided\ndecision: build\nlo_trinh_ma: ${ma}\n---\n`);
+    hopDong(k.kho, slug, DA_KY, T0 - gioTruoc * GIO - 30 * PHUT);
+    git(k.kho, 'checkout', '-q', 'main');
+    gitLuc(T0 - gioTruoc * GIO, k.kho, 'merge', '-q', '--no-ff', '-m', `gop ${slug}`, `nhanh-${slug}`);
+  }
+  git(k.kho, 'push', '-q', 'origin', 'main');
+  const b = khoi(k, T0, { goi });
+  return ['doi-ma', 'doi-slug', 'doi-hai'].map((v) => b.viec.get(v).chu);
+}
+
 test('GC-3 khai dieu dang cho, xong thi noi da xong', async () => {
   const r = await chayGC3(GOI);
   const { k, ma } = r;
@@ -584,6 +633,9 @@ test('GC-3 khai dieu dang cho, xong thi noi da xong', async () => {
     assert.ok(x.err.includes(neu), `${ten}: có «${x.err.trim()}»`);
   }
   assert.equal(so(k), truoc, 'sai thì sổ giữ từng byte');
+  assert.deepEqual(chayKhaiLai(GOI), MONG_KHAI_LAI, 'khai lại đúng câu đã đóng');
+  const gopB = xongLuc(T0 - 3 * GIO);
+  assert.deepEqual(chayDoiMa(GOI), [gopB, gopB, gopB], 'đợi việc ngoài đợt bằng mã');
   console.log(`  ${hang}/13 hàng · ${sai.length}/5 lần từ chối`);
   const m1 = await chayGC3(banSaoTiem([['tien-do.mjs', 'const dieuMo = (v) => v.dieu.filter((d) => !d.xong);', 'const dieuMo = (v) => (v.dieu.some((d) => d.xong) ? [] : v.dieu);']]));
   ghim(!m1.b2.viec.get('j-ky').chu.includes(CAU_LA), 'mất điều còn chờ', 'm1');
@@ -593,6 +645,10 @@ test('GC-3 khai dieu dang cho, xong thi noi da xong', async () => {
   ghim(!m3.b1.viec.get('j-ky').chu.includes('chờ bạn ký'), 'chờ ký hết quá sớm', 'm3');
   const m4 = await chayGC3(banSaoTiem([['tien-do.mjs', "  if (xong.length) return 'da-xong';\n", '']]));
   ghim(m4.b3.viec.get('j-ky').chu.startsWith('chưa rõ vì sao'), 'mất dòng đã xong, chưa chạy', 'm4');
+  const m5 = chayKhaiLai(banSaoTiem([['tien-do.mjs', 'if (cu.xong && !d.xong) ', 'if (false) ']]));
+  ghim(m5.b2[0] === xongLuc(T0 + 5 * PHUT) && m5.b1[1] === xongLuc(T0 + 6 * PHUT), 'lời khai đã đóng che lời khai đang mở', 'm5');
+  const m6 = chayDoiMa(banSaoTiem([['tien-do.mjs', 'gop_cua: x?.slug ?? c.hoSoNgoai.get(ref) ?? ref', 'gop_cua: x?.slug ?? ref']]));
+  ghim(m6[0].startsWith('đã xong, không rõ') && m6[1] === gopB && m6[2] === xongLuc(T0 - 6 * GIO), 'lấy mã làm tên hồ sơ', 'm6');
 });
 
 // Đợt thật nhiều hàng: giờ gộp của việc phải đợi đọc cả lịch sử nhánh chính, nên chỉ được đọc khi dòng cần tới nó.
