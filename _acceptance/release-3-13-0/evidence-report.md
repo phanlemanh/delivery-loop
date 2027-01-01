@@ -144,7 +144,6 @@ E9 là mục phán xét: cả ba giám khảo đề xuất đạt (xem khối E9
     __EXIT=0
 
 - eval: E9
-  run_id: minted-release-3-13-0-E9-r2
   judged_by: judge-subagent (fresh context)
   verdict: PASS
   rationale: |
