@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 39a78baaf1070d238281e640d25b84395956b9e7
-human_signoff:
+human_signoff: Manh Phan 2027-01-01 — ký lượt chấm 2; Ngoài-1 tới Ngoài-4 ghi Known limits; cắt/hoãn đồng ý cắt; Treo phê hết; gộp khi CI xanh
 ci_run: 53146694788 39a78baaf1070d238281e640d25b84395956b9e7
 ---
 
