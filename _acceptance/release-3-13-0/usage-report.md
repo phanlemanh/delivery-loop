@@ -41,3 +41,46 @@ wall: 808s
 - **claude-opus-5-6**: 3 agent · 20 calls · out 22,503 · in 40 · cache_read 1,145,848 · cache_create 317,321
 - **claude-haiku-5-5**: 11 agent · 28 calls · out 15,922 · in 56 · cache_read 499,429 · cache_create 301,166
 
+### S4 round 2 — wf_1e5b9f6b-21a (21 agent, 69,407 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| synthesize:report | claude-sonnet-5-6 | 4 | 9,184 | 8 | 157,807 | 51 |
+| baseline:diffBase | claude-sonnet-5-6 | 3 | 9,013 | 6 | 32,692 | 419 |
+| judge:E9:spec-alignment | claude-sonnet-5-6 | 2 | 7,907 | 4 | 27,723 | 49 |
+| judge:E9:operational-feasibility | claude-sonnet-5-6 | 2 | 6,965 | 4 | 27,725 | 44 |
+| machine:bash -c 'set -o pipefail; node --test -- | claude-haiku-5-5 | 7 | 6,687 | 14 | 198,591 | 472 |
+| review:conventions | claude-opus-5-6 | 7 | 6,353 | 14 | 433,930 | 74 |
+| review:measurement | claude-opus-5-6 | 5 | 6,152 | 10 | 231,875 | 72 |
+| review:bugs | claude-opus-5-6 | 8 | 6,142 | 16 | 464,578 | 81 |
+| machine:node tests/scripts/kiem-ban-cai.ca.mjs - | claude-haiku-5-5 | 3 | 2,604 | 6 | 60,451 | 24 |
+| judge:E9:domain-correctness | claude-sonnet-5-6 | 2 | 1,352 | 4 | 23,879 | 12 |
+| triage | claude-sonnet-5-6 | 2 | 1,155 | 4 | 25,466 | 8 |
+| machine:bash _acceptance/release-3-13-0/chay.sh | claude-haiku-5-5 | 2 | 703 | 4 | 27,121 | 10 |
+| machine:bash -c 'set -o pipefail; bash tests/plu | claude-haiku-5-5 | 2 | 697 | 4 | 27,162 | 241 |
+| machine:bash _acceptance/release-3-13-0/chay.sh | claude-haiku-5-5 | 2 | 683 | 4 | 27,121 | 6 |
+| machine:bash _acceptance/release-3-13-0/chay.sh | claude-haiku-5-5 | 2 | 660 | 4 | 27,122 | 7 |
+| machine:bash _acceptance/release-3-13-0/chay.sh | claude-haiku-5-5 | 2 | 599 | 4 | 27,122 | 6 |
+| machine:bash _acceptance/release-3-13-0/chay.sh | claude-haiku-5-5 | 2 | 561 | 4 | 27,121 | 7 |
+| machine:bash _acceptance/release-3-13-0/chay.sh | claude-haiku-5-5 | 2 | 550 | 4 | 23,585 | 7 |
+| capture:provenance | claude-sonnet-5-6 | 2 | 496 | 4 | 22,319 | 5 |
+| machine:node plugins/acceptance-gate/scripts/pro | claude-haiku-5-5 | 2 | 483 | 4 | 27,122 | 6 |
+| machine:bash tests/hooks/run-tests.sh | claude-haiku-5-5 | 2 | 461 | 4 | 27,106 | 10 |
+
+
+wall: 815s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| baseline | 1 | 9,013 | 32,692 | 419 | 13:43:33 | 13:50:32 |
+| judge | 3 | 16,224 | 79,327 | 51 | 13:43:33 | 13:44:24 |
+| machine | 11 | 14,688 | 499,624 | 751 | 13:43:33 | 13:56:04 |
+| review | 3 | 18,647 | 1,130,383 | 82 | 13:43:40 | 13:45:03 |
+| triage | 1 | 1,155 | 25,466 | 8 | 13:56:04 | 13:56:12 |
+| capture | 1 | 496 | 22,319 | 5 | 13:56:12 | 13:56:17 |
+| synthesize | 1 | 9,184 | 157,807 | 51 | 13:56:17 | 13:57:07 |
+
+- **claude-sonnet-5-6**: 7 agent · 17 calls · out 36,072 · in 34 · cache_read 317,611 · cache_create 580,841
+- **claude-haiku-5-5**: 11 agent · 28 calls · out 14,688 · in 56 · cache_read 499,624 · cache_create 301,294
+- **claude-opus-5-6**: 3 agent · 20 calls · out 18,647 · in 40 · cache_read 1,130,383 · cache_create 300,756
+

@@ -5,7 +5,7 @@ slug: release-3-13-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: scripts của ba gói (một tham số mỗi chỗ gọi) + tệp khai năm gói + GUIDE + CHANGELOG + lộ trình + hai tệp ca + hồ sơ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: approved
+status: verified
 approved_by:
 approved_at:
 veto_state: mo
@@ -104,3 +104,7 @@ cây» khi danh sách hồ sơ vượt 1 MiB. Lưới trước-gộp và phép k
 - **Luật chiều rộng (b):** #177 là vòng meta chủ kho gọi tên bằng chữ dựng tối 31/12, sau khi một kho tiêu thụ nhận mốc 3.12.0. Bản vá là
   lỗi một kho tiêu thụ sắp vấp, không phải vòng đo thước của thước.
 - **Hồ sơ đổi tên:** vòng mở với tên `release-3-12-1`; đổi sang `release-3-13-0` khi chủ kho gõ «Đi cùng». Các commit trước đó giữ tên cũ.
+- Ngoài-1 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Bài kiểm cho kho rất lớn chỉ xác nhận có sinh ra dấu vân tay nội dung, không xác nhận dấu đó tính đủ mọi tệp. Nếu sau này danh sách tệp bị cắt cụt, người dùng có thể nhận kết quả chấm cũ được dùng lại dù tệp đã đổi mà bài kiểm vẫn xanh. — `tests/workflows/tran-doc-danh-sach.test.mjs`
+- Ngoài-2 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Lưới canh lỗi kho lớn không bắt được mọi chỗ mới thêm về sau, ví dụ thêm vào tệp đang được miễn hoặc dùng một loại lệnh lưới chưa biết. Khi đó người dùng kho lớn có thể lại gặp lệnh dừng giữa chừng mà không được báo trước lúc phát hành. — `tests/workflows/tran-doc-danh-sach.test.mjs`
+- Ngoài-3 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Bài kiểm chưa chứng minh được rằng ở kho rất lớn, dấu vân tay của các tệp được chấm tính đủ mọi tệp. Nếu sau này việc đọc danh sách bị cắt cụt mà không báo lỗi, bài kiểm vẫn xanh và một thay đổi ở tệp có thể không được nhận ra. — `tests/workflows/tran-doc-danh-sach.test.mjs`
+- Ngoài-4 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Lưới canh để lỗi kho lớn không quay lại còn hở: một chỗ đọc mới viết sau này, nằm trong phần được miễn hoặc thuộc loại lệnh lưới không nhìn tới, vẫn qua được kiểm tra. Khi đó người dùng kho lớn có thể lại gặp lệnh dừng giữa chừng. — `tests/workflows/tran-doc-danh-sach.test.mjs`
