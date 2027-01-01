@@ -201,6 +201,9 @@ export function tiepTuc(cwd, { phien, nhe = false, nowMs = null, chay = null }) 
   const coDoiSoat = {};
   if (doiSoat && PHA_SAO.includes(phaDau) && !roi.can_doc_han_muc) coDoiSoat.doi_soat = doiSoat;
   const pha = docPha(thuMuc).pha;
+  // Trước khi bật lại bộ phát lịch: phần này hỏi git và GitHub nhiều giây, mà lệnh nối lại phải trả ngay sau khi bật — nhịp đầu
+  // không được chen vào giữa. Đợt vừa được chép lõi mới ở lần này thì nhận lời nhắc từ lần thức kế.
+  const nhac = nhacKhai(thuMuc, { nowMs, im: Boolean(roi.khuyen_cho) });
   const phatLich = pha === 'nhap' || !chay ? 'khong-chay' : chay(cwd);
   const { pha: _p, ...thongTinRoi } = roi;
   const hook = xetHookPhien(thuMuc, phien, { nowMs });
@@ -208,7 +211,6 @@ export function tiepTuc(cwd, { phien, nhe = false, nowMs = null, chay = null }) 
   // Khuyên chờ (tài khoản này cũng quá ngưỡng báo trước): không trả kế hoạch — phiên chỉ mở theo kế hoạch này (bước 4 của
   // thân lệnh nối lại), nên kế hoạch rỗng là không phiên nào được mở trên tài khoản sắp hết hạn mức.
   if (roi.khuyen_cho) keHoach = [];
-  const nhac = nhacKhai(thuMuc, { nowMs, im: Boolean(roi.khuyen_cho) });
   return { dot: thuMuc, thoi_vai: false, vai_doi: vaiDoi, pha, phat_lich: phatLich, ...thongTinRoi, ...coDoiSoat, ...hook, ke_hoach: keHoach, ...nhac };
 }
 

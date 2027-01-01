@@ -131,9 +131,7 @@ function nCauCanNguoi(c, v) {
 
 // Tệp của hộp xin quyền chỉ bị xoá khi có người gõ vào phiên. Dãy có nhịp sống sau giờ hộp nghĩa là hộp đã được bấm.
 function nXinQuyen(c, v) {
-  if (!v.hien_tai) return [];
-  const c_ = c.doc('cho-nguoi', `${v.day.id}.json`);
-  return hopConMo(c_, v.song);
+  return v.hien_tai ? hopConMo(c.doc('cho-nguoi', `${v.day.id}.json`), v.song) : [];
 }
 function hopConMo(c, song) {
   if (c?.loai !== 'permission_prompt') return [];
