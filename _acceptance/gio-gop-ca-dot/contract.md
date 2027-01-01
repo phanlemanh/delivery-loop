@@ -5,7 +5,7 @@ slug: gio-gop-ca-dot
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2027-01-01-gio-gop-ca-dot-design.md
 approved_by: Manh Phan
 approved_at: 2027-01-01T07:54:05Z
@@ -91,3 +91,16 @@ chép ở bản phạm vi. Chân ngành: cách bảng Kanban đánh dấu việc
 - **Dự báo năm dòng số:** thời gian làm-xong tới gộp = · lượt gọi người mỗi vòng ↓ (ít câu hỏi tiếp) · vòng bị hạ tầng kit đốt lượt = · token
   máy mỗi vòng ↑ nhẹ (giám sát chạy thêm lệnh khai) · phút máy mỗi lượt chấm =. Điều kiện tin cậy: đường phán quyết của lượt chấm
   không đổi thành phần.
+- Known limits — chọn ở Cổng Bằng chứng 2027-01-01:
+  - Trong hợp đồng, AC-3: việc đợi một hồ sơ hạng T1 đã gộp thì dòng mất giờ xong hoặc mang giờ của việc khác; lời khai chờ hồ sơ ấy không tự hết, nên che lý do của lần dừng sau.
+  - Trong hợp đồng, AC-3: khai chờ duyệt hay ký một hồ sơ từng duyệt, bị rút rồi duyệt lại thì dòng ghi «chưa rõ vì sao» thay vì «đã xong từ …, chưa chạy».
+  - Ngoài-1: chưa có bài kiểm cho đường nhận việc chỉ có mã trong lộ trình; hỏng thì giờ xong mất hoặc lấy của việc khác.
+  - Ngoài-2: chưa có bài kiểm cho ca đóng ngược thứ tự khai; hỏng thì «đã xong từ» có thể ghi giờ sớm hơn thực tế.
+  - Ngoài-3: phép đếm trọn bộ vẫn xanh khi tới 8 bài kiểm cũ bị xoá, vì bài mới của vòng được đếm chung.
+  - Ngoài-4: gõ lệnh in có điền mà thiếu phần điền thì vẫn ra khối chưa điền và bị đếm là một lần trả lời.
+  - Ngoài-5: mốc số bài kiểm không bắt được khi tới 8 bài cũ biến mất (cùng gốc với Ngoài-3).
+  - Ngoài-6: chưa có bài kiểm giữ cho hàng đã quyết bỏ không hiện lại trong danh sách chưa gộp.
+  - Ngoài-7: giờ bắt đầu chờ của việc đợi việc khác gộp chưa có bài kiểm giữ; mất thì khối ghi «không rõ từ lúc nào».
+  - Ngoài-8: chưa có bài kiểm giữ cho hồ sơ hạng T1 khỏi bị báo là đang chờ duyệt phạm vi.
+  - Ngoài-9: ba lệnh khai trong đoạn dặn giám sát mới được so chữ, chưa được chạy thử tự động.
+  - Ngoài-10: bài kiểm bị bỏ qua vẫn được đếm là xanh trong phép đếm trọn bộ.
