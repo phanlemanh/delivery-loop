@@ -4,8 +4,9 @@
 # Đường suy từ vị trí tệp. Dùng: bash _acceptance/gio-gop-ca-dot/rang/bo-dieu-phoi.sh
 set -u
 GOC="$(cd "$(dirname "$0")/../../.." && pwd)"
-# Số dòng ca xanh khi chạy đúng lệnh dưới ở gốc vòng ed8e0f52b.
-MOC=""
+# Số ca xanh ở gốc vòng ed8e0f52b: 1122 đọc từ lượt CI của nhánh chính @5d38d52 (gốc vòng chỉ thêm tài liệu, mã và ca đo
+# y nguyên; hai tệp mẫu chạy tại máy ra đúng số ca và tên ca của CI), cộng 1 ca của tệp cuối, đếm tại máy.
+MOC="1123"
 [ -n "$MOC" ] || { echo "bộ điều phối: chưa đếm mốc ở gốc vòng"; exit 1; }
 cd "$GOC" || exit 1
 # Máy tải nặng thì git tự dọn chạy xen giữa ca và làm ca đỏ vì hạ tầng (maintenance.lock): tắt cho riêng lượt này.
