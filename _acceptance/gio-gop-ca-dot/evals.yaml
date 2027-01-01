@@ -1,0 +1,122 @@
+schema_version: 1
+feature_slug: gio-gop-ca-dot
+# Ca đo sống ở tests/dieu-phoi/gio-gop-ca-dot.test.mjs, tên ca bắt đầu «GC-<n> ». Fixture do mã sinh trong lượt: kho git tạm có
+# origin trần, worktree thật, đợt mở bằng lệnh `mo` thật, đơn, câu hỏi, yêu cầu, hộp xin quyền và nhịp sống ghi bằng lệnh và hook
+# thật, nhịp là `motNhip` thật dưới đồng hồ do ca cấp. Chỉ `gh` là giả: nó trả đúng trường headRefName mà `docNhanhMo` xin, còn
+# tệp và hồ sơ của nhánh đọc từ git thật. Bảng mong đợi của mỗi ca viết trước, so BẰNG NHAU cả số hàng lẫn nội dung. Mutant chạy trên bản
+# sao trọn gói, tiêm không áp được thì ca đỏ, và phải ra đúng thông điệp ghim. rang/chay.sh đòi dòng TAP «ok … - GC-<n> »: mẫu tên
+# không khớp ca nào, «# SKIP» hay «# TODO» đều là ĐỎ. Đường dẫn suy từ vị trí tệp.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/gio-gop-ca-dot/rang/chay.sh GC-1
+    chay_rieng: true
+    paths: [plugins/dispatch/scripts/tien-do.mjs, plugins/dispatch/scripts/dieu-phoi.mjs, tests/dieu-phoi/gio-gop-ca-dot.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - GC-1 …»: năm việc viết trước {giữ khoá chấm, nhịp 9 phút trước, nhịp 11 phút trước, không nhịp, đã gộp}. Chưa
+      điền → 4 dòng, «còn 4 việc», 2 «chưa ước», 0 giờ gộp. Điền đủ → hai mốc nguyên văn trên đúng dòng, dòng đứng mang «xong còn khoảng»
+      kèm điều đang chờ. Bốn lần điền sai {giờ gộp cho việc đứng, số giờ còn lại cho việc chạy, thiếu mốc muộn, việc lạ} → mỗi lần thoát 2, thông điệp nêu
+      tên việc, stdout rỗng, sổ giống từng byte. Ca in «4/4 dòng · 4/4 lần từ chối». Mutant: (m1) bỏ phép tách chạy và đứng → «việc đang đứng mang
+      chưa ước»; (m2) khoá không thắng nhịp cũ → «việc đang chấm bị coi là đứng»; (m3) điền giờ cho việc chưa ước bằng mốc tự tính → «máy tự điền giờ»; (m4)
+      đọc cả hàng đã gộp → «việc đã gộp còn dòng». Chiều im: trong bản sao trọn gói, sửa một tệp tài liệu → khối giống từng byte. Chiều đỏ: trên gốc vòng
+      không có lệnh `tien-do`.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/gio-gop-ca-dot/rang/chay.sh GC-2
+    chay_rieng: true
+    paths: [plugins/dispatch/scripts/tien-do.mjs, plugins/dispatch/scripts/hoi.mjs, plugins/dispatch/scripts/the.mjs, tests/dieu-phoi/gio-gop-ca-dot.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - GC-2 …»: bảng mười tám hàng viết trước, mỗi hàng {cách ghi bằng lệnh, hook hay nhịp thật; chữ chờ; ai gỡ; giờ}: mười hai nguồn,
+      một hàng chỉ đứng rảnh → «chưa rõ vì sao, từ <nhịp cuối>», một hàng hai nguồn → cả hai điều; bốn
+      hàng chọi nhau {giữ khoá chấm + hộp xin quyền → đứng; nhịp 3 phút + hồ sơ chờ ký → đứng; nhịp 3 phút + câu hỏi mở → chạy, kèm câu hỏi; giữ khoá ghim lại + chờ ký → chạy, kèm
+      chờ ký}. Giờ so bằng nhau với giờ trong
+      tệp hay dòng sổ gốc do ca đọc lại, không với hằng gõ tay. Ca in «18/18 hàng». Mười hai mutant, mỗi mutant gỡ một nguồn; tập hàng đỏ phải BẰNG bảng
+      viết trước (hàng hai nguồn và hàng chọi nhau đỏ cùng nguồn của nó), mỗi hàng đỏ mang «mất lý do: <nguồn>»; thêm (m13) coi phiên rảnh là chờ chủ kho → «đứng rảnh
+      bị gán lý do»; (m14) mượn giờ nhịp cuối khi nguồn không có giờ → «giờ chờ không có căn cứ»; (m15) nhịp thắng
+      chờ ký → «việc chờ bạn bị in là đang chạy»; (m16) bỏ điều chờ chủ kho ở dòng đang chạy → «mất điều chờ bạn».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/gio-gop-ca-dot/rang/chay.sh GC-3
+    chay_rieng: true
+    paths: [plugins/dispatch/scripts/khai-cho.mjs, plugins/dispatch/scripts/tien-do.mjs, plugins/dispatch/scripts/dieu-phoi.mjs, tests/dieu-phoi/gio-gop-ca-dot.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - GC-3 …»: ba loại điều máy tự biết {gộp, ký, duyệt phạm vi} × bốn bước {chưa xong, xong một, xong cả hai, việc chạy lại} = 12 hàng viết trước,
+      khai và đóng bằng lệnh thật, chuyển trạng thái bằng commit thật trên nhánh; giờ «đã xong từ» bằng giờ của điều xong SAU CÙNG (ca đặt thứ tự xong
+      ngược thứ tự khai). Hàng chưa bắt đầu đã hết việc phải đợi → «đã xong từ <giờ gộp>, chưa chạy». Năm lần sai {việc lạ, câu rỗng, thiếu người gỡ, mã
+      không mở, mã đã đóng} → thoát 2, sổ giống từng byte. Câu khai mang nháy, `$` và backtick vào khối nguyên văn. Ca in «13/13 hàng · 5/5 lần từ chối». Mutant:
+      (m1) xong một điều là coi như xong hết → «mất điều còn chờ»; (m2) lấy giờ điều xong đầu tiên → «giờ xong sai»; (m3) coi duyệt phạm vi là đã ký → «chờ ký hết
+      quá sớm»; (m4) xong hết thì ghi chưa rõ → «mất dòng đã xong, chưa chạy».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/gio-gop-ca-dot/rang/chay.sh GC-4
+    chay_rieng: true
+    paths: [plugins/dispatch/scripts/tiep-tuc.mjs, plugins/dispatch/scripts/tien-do.mjs, plugins/dispatch/scripts/khai-cho.mjs, plugins/dispatch/scripts/viec-cho.mjs, plugins/dispatch/scripts/danh-thuc.mjs, tests/dieu-phoi/gio-gop-ca-dot.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - GC-4 …»: hai dạng {--nhe, đầy đủ} × ba bước {chưa khai → đúng 2 việc, chạy một lệnh rút từ kết quả → 1 việc, khai
+      nốt → không có khoá} = 6 hàng. Lệnh khai rút nguyên văn từ JSON của lần chạy, chỉ thay hai ô. Ở mỗi hàng: `danh-thuc --json` trước và sau
+      giống từng byte, số dòng `can_phan: true` không tăng; đối chứng dương trên cùng đợt: một yêu cầu `khac` thật làm cả hai phép so ấy đổi. Ca in «6/6 hàng ·
+      0 lần gọi thêm». Mutant: (m1) liệt cả việc đã khai → «nhắc lại việc đã khai»; (m2) ghi dòng sổ can_phan khi liệt → «sinh thêm lần gọi»;
+      (m3) chỉ liệt ở dạng đầy đủ → «lần thức không nhắc». Chiều đỏ: trên gốc vòng, kết quả không có khoá nào.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/gio-gop-ca-dot/rang/chay.sh GC-5
+    chay_rieng: true
+    paths: [plugins/dispatch/scripts/tien-do.mjs, plugins/dispatch/scripts/trung-tep.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/gio-gop-ca-dot.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - GC-5 …»: năm nhánh PR đẩy thật lên origin, bộ phát lịch tải bằng vòng `taoVong` thật. Mong đúng 3 dòng ngoài sổ, giờ tải bằng giờ của
+      vòng tải thành công; vòng kế tải hỏng, hay bỏ tải vì khoá chấm đang giữ → giờ không đổi. Gộp một hồ sơ bằng nhánh khác, tải lại → 2 dòng. Hàng trong sổ nằm trên nhánh khác → 1 dòng, theo
+      nhánh ấy. Trạng thái ngoài sổ: bốn hàng {bản ghi 3 giờ 59 trước lần tải → chạy, 4 giờ 01 → đứng, đã chấm xong vừa ghi → đứng chờ ký, hai PR
+      cùng hồ sơ → theo bản mới hơn}. Ba ca không đọc được {gh thoát 1 có bản chụp, gh thoát 1 không bản chụp, nhánh chưa tải} → phần trong sổ vẫn đủ, có dòng «danh sách có thể
+      thiếu» nêu lý do. Ca in «3 dòng ngoài sổ · 4/4 trạng thái · 3/3 chỗ không đọc được». Mutant: (m1) không loại hồ sơ đã thông → «hồ sơ đã gộp còn dòng»;
+      (m2) nuốt lỗi gh → «thiếu việc mà không nói»; (m3) ghi giờ tải cả khi tải hỏng → «giờ tải sai»; (m4) không gom hai PR cùng hồ sơ → «một việc hai dòng»; (m5) coi PR không hồ sơ là việc →
+      «PR tài liệu có dòng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/gio-gop-ca-dot/rang/chay.sh GC-6
+    chay_rieng: true
+    paths: [plugins/dispatch/scripts/mau/LUAT.md, plugins/dispatch/commands/open.md, plugins/dispatch/commands/resume.md, plugins/dispatch/scripts/tien-do.mjs, tests/dieu-phoi/gio-gop-ca-dot.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - GC-6 …»: đoạn giữa hai dấu mốc rút từ ba tệp, bằng nhau từng chữ sau khi bỏ lề thụt và thay đường tới lệnh bằng
+      một tên chung; khuôn luật đọc từ thư mục đợt do `mo` thật sinh, không từ gói. Lệnh trong đoạn được chạy
+      nguyên văn ở hai phiên, phiên thứ hai vừa `tiep-tuc` nhận vai: hai khối giống từng byte. Năm hàng dòng cuối {chưa điền việc kế, máy trống chưa điền, máy đang chấm, điền việc kế, điền máy} viết trước. Dòng
+      đếm: bốn số bằng số đếm lại từ khối vừa in, đúng một dòng, can_phan false; không điền → 0 dòng. Ca in «3/3 nguồn · 5/5 dòng · 4/4 số». Mutant: (m1) đổi
+      một chữ ở một trong ba tệp → «ba đoạn dặn lệch nhau»; (m2) bỏ dòng Máy khi máy trống → «không nói vì sao máy trống»; (m3) đếm việc chưa rõ vào số có lý do → «dòng
+      đếm lệch khối».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/gio-gop-ca-dot/rang/chay.sh GC-7
+    chay_rieng: true
+    paths: [plugins/dispatch/scripts/tiep-tuc.mjs, plugins/dispatch/scripts/tien-do.mjs, plugins/dispatch/scripts/khai-cho.mjs, plugins/dispatch/scripts/dieu-phoi.mjs, plugins/dispatch/scripts/phat-lich.mjs, tests/dieu-phoi/gio-gop-ca-dot.test.mjs]
+    expected: >
+      exit 0; dòng «ok … - GC-7 …»: gói cũ lấy trọn thư mục bằng `git archive` ở sha cố định của gốc vòng (kho không có sha ấy thì ca bỏ có tên, và chay.sh coi là đỏ), dùng chính nó
+      mở và chạy đợt, kể cả chép lõi. Sáu lệnh chạy bằng hai gói trên hai bản sao cùng thư mục, cùng giờ giả → đầu ra giống từng byte sau khi
+      thay đường dẫn bản sao; `tien-do`, `cho` → một dòng, mã 0, thư mục giống từng byte. Đối chứng dương: cùng thư mục ấy sau khi chép lõi mới, có việc chưa khai → `tiep-tuc --nhe` khác và
+      `tien-do` in khối. Không đợt → `tien-do`, `cho` mã 1 kèm «không có đợt»; sáu lệnh kia giống gói cũ. Chiều đảo: gói cũ chạy một nhịp và `xem --json` trên thư mục mới có dòng khai, dòng đếm, giờ tải →
+      mã 0, 0 sự kiện loi-nhip. Đợt mới: chụp năm mặt {xem, xem --json, khung, bảng, chẩn đoán}
+      rồi khai, in có điền, đóng, chụp lại sau mỗi bước ở cùng giờ giả → giống từng byte; đối chứng dương: một câu `hoi` thật làm ít nhất bảng và khung đổi. Ca in «6/6 lệnh · 2/2 lệnh mới im · đảo
+      được · 5/5 mặt giữ nguyên». Mutant: (m1) bỏ phép nhận lõi cũ → «đợt cũ bị đổi»; (m2) ghi lời khai thành câu hỏi chủ kho → «lời khai hiện lên bảng».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/gio-gop-ca-dot/rang/bo-dieu-phoi.sh
+    long_running: 40
+    chay_rieng: true
+    paths: ["plugins/dispatch/**", "plugins/acceptance-gate/scripts/hop-thu/**", "tests/dieu-phoi/**", tests/scripts/mot-nguon-ten-va-hop-thu.test.mjs]
+    expected: >
+      exit 0; trọn bộ kiểm của gói Điều phối (không quá ba tiến trình, tắt git tự dọn) và ca giữ hai bản chép bằng nhau đều xanh; dòng cuối «bộ điều phối: <n> ca xanh · 0 đỏ» với n
+      không ít hơn số ca đếm ở gốc vòng ghi trong tệp lệnh. Chiều đỏ: số ca ít hơn mốc, hay một dòng «not ok», là đỏ kèm tên ca.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
