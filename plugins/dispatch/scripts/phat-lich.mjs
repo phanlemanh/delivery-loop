@@ -466,10 +466,11 @@ export function tienDoCua(hangViec, cfg, io) {
 // vàng như cũ). Thứ tự tra: slug có hồ sơ trên nhánh chính → mã mà ĐÚNG MỘT ô trên nhánh chính mang `lo_trinh_ma` (phủ
 // mọi lộ trình của kho) → mã trong lộ trình nguồn hàng của đợt. Ô quyết kill/park hay đã lưu kho → vắng (hàng trên sẽ
 // không gộp; giữ cờ cho giám sát thấy). Không tham chiếu ngoài nào → không lệnh nào chạy, bảng rỗng: đợt không khai «sau»
-// ra ngoài không đổi byte. Tham chiếu ngoài mẫu mã/slug không bao giờ vào đối số git.
+// ra ngoài không đổi byte. Tham chiếu ngoài mẫu mã/slug không bao giờ vào đối số git. `hoSo` (tuỳ chọn): bảng nhận tên hồ sơ
+// mà mỗi tham chiếu trỏ tới, cho bên đọc cần chính hồ sơ ấy.
 const MAU_THAM_CHIEU = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 const oDaDong = (text) => /^decision:\s*(kill|park)\s*(#.*)?$/m.test(text) || /^stage:\s*archived\s*(#.*)?$/m.test(text);
-export function tienDoNgoai(hangViec, cfg, io, tienDo) {
+export function tienDoNgoai(hangViec, cfg, io, tienDo, hoSo = null) {
   const trongDot = new Set(hangViec.hang.flatMap((h) => [h.ma, h.slug].filter((x) => typeof x === 'string')));
   const thamChieu = new Set();
   for (const h of hangViec.hang) {
@@ -513,9 +514,11 @@ export function tienDoNgoai(hangViec, cfg, io, tienDo) {
     const s = traSlug(ref);
     if (s !== undefined) return s;
     const quaO = slugTheoO(ref);
+    if (quaO) hoSo?.set(ref, quaO);
     if (quaO) return traSlug(quaO) ?? null;
     const lt = coLoTrinh ? timHangLoTrinh(cfg.goc_kho, cfg.nguon_hang, ref) : null;
     if (lt?.slug) {
+      hoSo?.set(ref, lt.slug);
       const s2 = traSlug(lt.slug);
       return s2 === undefined ? 'chua' : s2;
     }

@@ -81,7 +81,7 @@ function nDoiGop(c, v) {
     const slug = x?.slug ?? ref;
     const xong = (x ? c.tienDo.get(x.slug) : c.ngoai.get(ref)) === 'gop';
     const dong = c.suKien.find((e) => e.loai === 'doi-ke-hoach' && ['them-sau', 'them'].includes(e.kieu) && e.hang === v.slug && (e.sau ?? []).includes(ref));
-    return { nguon: 'sau', chu: `chờ «${c.ten(slug)}» gộp`, luc: dong?.luc ?? null, xong, ...(xong ? { gop_cua: slug } : {}) };
+    return { nguon: 'sau', chu: `chờ «${c.ten(slug)}» gộp`, luc: dong?.luc ?? null, xong, ...(xong ? { gop_cua: x?.slug ?? c.hoSoNgoai.get(ref) ?? ref } : {}) };
   });
 }
 
@@ -170,13 +170,20 @@ function dieuKhai(c, v) {
   });
 }
 
-// Hai nguồn cùng nói một điều thì một chữ; giờ lấy của bên có giờ.
+// Hai nguồn cùng nói một điều thì một chữ; giờ lấy của bên có giờ. Bản còn mở thắng bản đã xong và giữ giờ của chính nó:
+// khai lại đúng câu vừa đóng là đang chờ lại. Cùng đã xong thì giờ xong là lần sau cùng.
 function gopTrung(ds) {
   const ra = new Map();
   for (const d of ds) {
     const cu = ra.get(d.chu);
-    if (!cu) ra.set(d.chu, { ...d });
-    else if (!coGio(cu.luc)) cu.luc = d.luc;
+    if (!cu) {
+      ra.set(d.chu, { ...d });
+      continue;
+    }
+    if (cu.xong && !d.xong) ra.set(d.chu, { ...d });
+    if (Boolean(cu.xong) !== Boolean(d.xong)) continue;
+    if (!coGio(cu.luc)) cu.luc = d.luc;
+    if (coGio(d.xong_luc) && !(coGio(cu.xong_luc) && Date.parse(cu.xong_luc) >= Date.parse(d.xong_luc))) cu.xong_luc = d.xong_luc;
   }
   return [...ra.values()];
 }
@@ -319,11 +326,13 @@ export function dungDanhSach(thuMuc, { nowMs = null, io = null } = {}) {
     return { xong: ban.length > 0, luc: gioBan.length ? gioBan.sort()[0] : null };
   };
 
+  const hoSoNgoai = new Map();
   const c = {
     hangViec,
     tienDo,
     goc,
-    ngoai: tienDoNgoai(hangViec, cfg, io_, tienDo) ?? new Map(),
+    ngoai: tienDoNgoai(hangViec, cfg, io_, tienDo, hoSoNgoai) ?? new Map(),
+    hoSoNgoai,
     quyet: docPha(thuMuc).nguon_goi ? bangQuyet(goc, hangViec) : null,
     suKien: docSuKien(thuMuc),
     cauHoi: hoiMo(thuMuc),
