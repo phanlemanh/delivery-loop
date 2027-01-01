@@ -16,6 +16,7 @@ import { trangThaiHopDong } from './phat-lich.mjs';
 import { bayGio, conSong, coThuMucSong, laMaPhien, nhipCuaPhien, nhipMoiNhatCua } from './song.mjs';
 import { loiGiaoViec, suyLoiGiaoDot } from './tin-giao.mjs';
 import { choMayTraLoi } from './yeu-cau.mjs';
+import { dotCoPhanNay, viecChuaKhai } from './tien-do.mjs';
 import { docVai, ghiHookThieu, ghiThucLuc, laGiamSat, nhanVaiGiamSat } from './vai.mjs';
 
 // Bảy hành động của một dãy — MỘT nguồn cho chẩn đoán, tiep-tuc và thân lệnh người.
@@ -207,7 +208,20 @@ export function tiepTuc(cwd, { phien, nhe = false, nowMs = null, chay = null }) 
   // Khuyên chờ (tài khoản này cũng quá ngưỡng báo trước): không trả kế hoạch — phiên chỉ mở theo kế hoạch này (bước 4 của
   // thân lệnh nối lại), nên kế hoạch rỗng là không phiên nào được mở trên tài khoản sắp hết hạn mức.
   if (roi.khuyen_cho) keHoach = [];
-  return { dot: thuMuc, thoi_vai: false, vai_doi: vaiDoi, pha, phat_lich: phatLich, ...thongTinRoi, ...coDoiSoat, ...hook, ke_hoach: keHoach };
+  const nhac = nhacKhai(thuMuc, { nowMs, im: Boolean(roi.khuyen_cho) });
+  return { dot: thuMuc, thoi_vai: false, vai_doi: vaiDoi, pha, phat_lich: phatLich, ...thongTinRoi, ...coDoiSoat, ...hook, ke_hoach: keHoach, ...nhac };
+}
+
+// Việc đang đứng mà chưa ai nói vì sao (hồ sơ gio-gop-ca-dot). Khoá chỉ có mặt khi có việc để nhắc hoặc không đọc đủ được;
+// lỗi đọc không làm hỏng lần nối lại.
+function nhacKhai(thuMuc, { nowMs, im }) {
+  if (im || !dotCoPhanNay(thuMuc)) return {};
+  try {
+    const kq = viecChuaKhai(thuMuc, { nowMs });
+    return kq ? { viec_chua_khai: kq } : {};
+  } catch (e) {
+    return { viec_chua_khai: { viec: [], loi: e.message } };
+  }
 }
 
 // Hook của gói có nạp trong phiên giám sát không (TC1). Lệnh chạy trong Bash của chính phiên nên `CLAUDE_CODE_SESSION_ID`

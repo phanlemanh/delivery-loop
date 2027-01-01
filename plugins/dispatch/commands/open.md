@@ -83,3 +83,28 @@ Các bước, đúng thứ tự:
    còn mang hành động `mo-chip` là phiên vừa mở ở bước 6 chưa ghi danh xong — mục ấy `du`, không mở lại. Không còn mục
    `thieu` → báo người đúng một dòng: «đợt <tên> chạy · k phiên đã mở», k = số phiên bước 6 đã mở; còn dãy app không mở
    được thì thêm « · m dãy còn chờ mở». Còn mục thiếu → làm tiếp mục đó, không báo xong.
+
+<!-- <<<TIEN-DO -->
+**Chủ kho hỏi «tiến độ»** (hay hỏi bao giờ gộp, còn việc gì): trả lời bằng khối máy in, không tự viết danh sách. Máy liệt đủ
+việc chưa gộp, việc nào đang chạy, việc nào đứng và đứng vì gì; giờ là phần của bạn, máy không bao giờ tự điền.
+
+1. Xem khối: `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" tien-do`.
+2. Dòng nào ghi «chưa rõ vì sao» mà bạn biết lý do thì khai trước. Điều máy tự biết lúc xong:
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" cho <việc> --toi gop:<hồ sơ>` (hoặc `ky:`, `duyet:`). Điều khác:
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" cho <việc> --cau '<điều đang chờ>' --ai '<ai gỡ>'`, xong thì `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" cho-xong <mã>`.
+   Không biết thì để nguyên chữ ấy; không hỏi chủ kho chỉ để khai. Câu chủ kho phải trả lời vẫn ghi bằng `hoi`, không bằng `cho`.
+3. Điền rồi in lại. Việc đang chạy dùng `gop`, việc đang đứng dùng `con`; việc không ước được thì bỏ dòng ấy. Gần đúng là được:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" tien-do --dien - <<'DIEN_HET'
+gop | <việc đang chạy> | <gộp khoảng mấy giờ> | <muộn là mấy giờ>
+con | <việc đang đứng> | <số giờ còn lại sau khi gỡ> | <số giờ muộn nhất>
+ke | <việc kế và điều kiện để nó bắt đầu>
+may | <vì sao máy trống, hoặc máy đang nhường ai>
+DIEN_HET
+```
+
+4. Trong câu trả lời, dán nguyên khối vừa in. Chủ kho hỏi thêm điều khác thì trả lời bên dưới khối.
+
+Mỗi lần được hỏi thì ước lại từ đầu: giờ của câu trước không được máy giữ. Lệnh báo đợt chưa có khối này thì trả lời theo luật của đợt.
+<!-- TIEN-DO>>> -->

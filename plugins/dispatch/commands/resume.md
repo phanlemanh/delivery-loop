@@ -81,6 +81,35 @@ Các bước, đúng thứ tự:
    `hoi-chu-kho` và `can_phan:false`, nên Monitor của phiên này không thức vì nó — không ghi câu của chính mình
    bằng `yeu-cau` hay bất kỳ sự kiện nào mang `can_phan:true`. Quên `hoi-xong` thì khung báo dư kèm tuổi câu.
 
+<!-- <<<TIEN-DO -->
+**Chủ kho hỏi «tiến độ»** (hay hỏi bao giờ gộp, còn việc gì): trả lời bằng khối máy in, không tự viết danh sách. Máy liệt đủ
+việc chưa gộp, việc nào đang chạy, việc nào đứng và đứng vì gì; giờ là phần của bạn, máy không bao giờ tự điền.
+
+1. Xem khối: `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" tien-do`.
+2. Dòng nào ghi «chưa rõ vì sao» mà bạn biết lý do thì khai trước. Điều máy tự biết lúc xong:
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" cho <việc> --toi gop:<hồ sơ>` (hoặc `ky:`, `duyet:`). Điều khác:
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" cho <việc> --cau '<điều đang chờ>' --ai '<ai gỡ>'`, xong thì `node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" cho-xong <mã>`.
+   Không biết thì để nguyên chữ ấy; không hỏi chủ kho chỉ để khai. Câu chủ kho phải trả lời vẫn ghi bằng `hoi`, không bằng `cho`.
+3. Điền rồi in lại. Việc đang chạy dùng `gop`, việc đang đứng dùng `con`; việc không ước được thì bỏ dòng ấy. Gần đúng là được:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/scripts/dieu-phoi.mjs" tien-do --dien - <<'DIEN_HET'
+gop | <việc đang chạy> | <gộp khoảng mấy giờ> | <muộn là mấy giờ>
+con | <việc đang đứng> | <số giờ còn lại sau khi gỡ> | <số giờ muộn nhất>
+ke | <việc kế và điều kiện để nó bắt đầu>
+may | <vì sao máy trống, hoặc máy đang nhường ai>
+DIEN_HET
+```
+
+4. Trong câu trả lời, dán nguyên khối vừa in. Chủ kho hỏi thêm điều khác thì trả lời bên dưới khối.
+
+Mỗi lần được hỏi thì ước lại từ đầu: giờ của câu trước không được máy giữ. Lệnh báo đợt chưa có khối này thì trả lời theo luật của đợt.
+<!-- TIEN-DO>>> -->
+
+**Việc chưa ai nói vì sao đứng.** Kết quả bước 1 có khoá `viec_chua_khai` (cả dạng `--nhe`) thì mỗi mục là một việc đang đứng mà máy
+không biết lý do, kèm `lenh` điền sẵn tên việc: biết lý do thì thay hai ô `<…>` rồi chạy, không biết thì bỏ qua — không hỏi chủ kho
+chỉ để khai. Khoá mang `loi` thì máy không đọc đủ các PR đang mở nên danh sách có thể thiếu; đó là thông tin, không phải việc phải làm.
+
 **Dạng `--nhe`** (mỗi lần phiên giám sát thức): bước 0 (đọc mức dùng: `get_usage` rồi `han-muc`), bước 1 với `--nhe`, bước 2, phần Monitor của bước 3, và
 bước 5 — không dựng lại lịch, nhóm, không mở phiên. Ở dạng này phiên KHÔNG nói lại câu máy phụ của mục `may-phu`: chủ kho
 đã nghe nó lúc mở đợt và lúc nối lại đầy đủ, nhắc mỗi lần thức chỉ thành tiếng ồn. Nhờ vậy Monitor hết hạn được giăng lại ngay ở lần thức kế.

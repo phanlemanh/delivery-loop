@@ -595,6 +595,28 @@ test('GC-3 khai dieu dang cho, xong thi noi da xong', async () => {
   ghim(m4.b3.viec.get('j-ky').chu.startsWith('chưa rõ vì sao'), 'mất dòng đã xong, chưa chạy', 'm4');
 });
 
+// Đợt thật nhiều hàng: giờ gộp của việc phải đợi đọc cả lịch sử nhánh chính, nên chỉ được đọc khi dòng cần tới nó.
+test('GC-3b gio gop chi doc khi dong can toi', async () => {
+  const k = khoDot({ hang: [{ slug: 'truoc', day: 'D1' }, { slug: 'sau-nghi', day: 'D2', sau: ['truoc'] }] });
+  hopDong(k.wt.D1, 'truoc', DA_KY, T0 - 5 * GIO);
+  gitLuc(T0 - 4 * GIO, k.kho, 'merge', '-q', '--no-ff', '-m', 'gop', 'd1');
+  git(k.kho, 'push', '-q', 'origin', 'main');
+  cliDuoc(k.kho, ['hang', 'nghi', 'D2'], { ms: T0 - 3 * GIO });
+  const { dungDanhSach } = await nap(GOI, 'tien-do.mjs');
+  const dem = () => {
+    const goi = [];
+    const io = { chay: (cmd, args) => (goi.push(args.join(' ')), cmd === 'gh' ? '[]' : execFileSync(cmd, args, { cwd: k.kho, env: ENV, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) };
+    const ds = dungDanhSach(k.dot, { nowMs: T0, io });
+    return { v: ds.viec.find((x) => x.slug === 'sau-nghi'), doc: goi.filter((g) => g.startsWith('rev-list')).length, gop: goi.filter((g) => g.includes('--merges')).length };
+  };
+  const nghi = dem();
+  assert.deepEqual([nghi.v.dieu.length, nghi.doc], [2, 0], 'còn điều chưa xong thì không đọc giờ gộp');
+  cliDuoc(k.kho, ['hang', 'chay-lai', 'D2'], { ms: T0 - 2 * GIO });
+  const chay = dem();
+  assert.ok(chay.doc > 0 && chay.gop === 0, 'đối chứng: cần thì đọc, và không đếm gộp-vào-nhánh');
+  assert.equal(chay.v.dieu[0].xong_luc, iso(T0 - 4 * GIO));
+});
+
 // ── GC-4 — máy nhắc giám sát việc chưa khai ─────────────────────────────────────────────────────────────────────────
 function dungGC4() {
   const k = khoDot({ hang: [{ slug: 'la-1', day: 'D1' }, { slug: 'la-2', day: 'D2' }, { slug: 'da-khai', day: 'D3' }, { slug: 'dang-chay', day: 'D4' }] });
@@ -650,7 +672,7 @@ test('GC-4 may nhac viec chua khai, khong them lan goi', async () => {
   console.log(`  ${hang}/6 hàng · ${goiThem} lần gọi thêm`);
   const k = dungGC4();
   const lai = chup(k);
-  const m1 = thuc(k, true, T0, banSaoTiem([['tien-do.mjs', 'ds.viec.filter((v) => chuaRo(v))', 'ds.viec.filter((v) => !v.chay)']]));
+  const m1 = thuc(k, true, T0, banSaoTiem([['tien-do.mjs', 'const chua = ds.viec.filter((v) => chuaRo(v))', 'const chua = ds.viec.filter((v) => !v.chay)']]));
   ghim(daKhai(m1).includes('da-khai'), 'nhắc lại việc đã khai', 'm1');
   lai();
   const truoc = canPhan(k);
@@ -872,8 +894,10 @@ test('GC-6 mot doan dan, hai dong cuoi, dong dem', async () => {
 // ── GC-7 — kho và đợt đang chạy không đổi gì ────────────────────────────────────────────────────────────────────────
 function goiGocVong() {
   const d = tam('gc-goc-');
-  const tar = execFileSync('git', ['archive', GOC_VONG, 'plugins/dispatch'], { cwd: KIT, maxBuffer: 256 * 1024 * 1024 });
-  execFileSync('tar', ['-x', '-C', d], { input: tar });
+  // Qua tệp, không qua ống: `tar` đóng đầu vào trước phần đệm cuối thì lời gọi có ống chết vì EPIPE, đỏ vì hạ tầng.
+  const tep = path.join(d, 'goc.tar');
+  execFileSync('git', ['archive', '-o', tep, GOC_VONG, 'plugins/dispatch'], { cwd: KIT });
+  execFileSync('tar', ['-xf', tep, '-C', d]);
   return path.join(d, 'plugins', 'dispatch');
 }
 const SAU_LENH = [['xem'], ['xem', '--json'], ['xem', '--khung'], ['chan-doan', '--json', '--chi-tiet'], ['danh-thuc', '--json'], ['tiep-tuc', '--nhe', '--phien', 's-gs', '--json']];

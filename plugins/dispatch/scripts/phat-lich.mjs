@@ -440,7 +440,7 @@ function choNguoiYeuCau(thuMuc, lienKetCua) {
   return ra;
 }
 
-function tienDoCua(hangViec, cfg, io) {
+export function tienDoCua(hangViec, cfg, io) {
   const td = new Map();
   for (const h of hangViec.hang) {
     let trenNhanhChinh = null;
@@ -765,7 +765,8 @@ function capNhatHangKe(thuMuc, hangViec, tienDo, gocKho = null, bo = null, cu = 
   return { day: ketQua, so: Object.fromEntries(Object.entries(daBao).map(([k, v]) => [k, [...v]])) };
 }
 
-export async function motNhip(thuMuc, io) {
+// `taiLuc`: giờ lần tải origin thành công gần nhất mà vòng biết; vắng thì giữ giờ đã ghi (hồ sơ gio-gop-ca-dot).
+export async function motNhip(thuMuc, io, { taiLuc = null } = {}) {
   const nowMs = io.nowMs();
   const cfg = docCauHinh(thuMuc);
   const hangViec = docHangViec(thuMuc);
@@ -852,6 +853,7 @@ export async function motNhip(thuMuc, io) {
 
   const dem = suKienDem(thuMuc, cu, tienDo, hangViec, choNguoi, day, io, cfg);
   const khoaKhongNhip = baoKhoaKhongNhip(thuMuc, cu, nowMs);
+  const tai = taiLuc ?? cu.tai_luc ?? null;
   const tt = {
     dot: hangViec.dot,
     pha,
@@ -871,6 +873,7 @@ export async function motNhip(thuMuc, io) {
     ...dem,
     ...soTrung,
     nhanh_mo: bo.chup(),
+    ...(tai ? { tai_luc: tai } : {}),
     khoa_khong_nhip_da_bao: khoaKhongNhip,
     ...(dotDung ? { dot_dung: dotDung } : {}),
     ...(hm.trang_thai ? { han_muc: hm.trang_thai, han_muc_da_bao: hm.da_bao } : {}),
@@ -903,6 +906,7 @@ export function taoVong(thuMuc, io, dongHo = () => Date.now()) {
   const BAO_LAI_MS = NHIP.baoLaiMs;
   let lanFetch = -Infinity;
   let daBoFetch = false;
+  let taiLuc = null;
   const daBao = new Map();
   const bao = (loai, ly_do) => {
     const cu = daBao.get(loai);
@@ -927,13 +931,14 @@ export function taoVong(thuMuc, io, dongHo = () => Date.now()) {
         lanFetch = dongHo();
         try {
           io.chay('git', ['fetch', '-q', 'origin']);
+          taiLuc = new Date(dongHo()).toISOString();
         } catch (e) {
           bao('fetch-loi', e.message);
         }
       }
     }
     try {
-      await motNhip(thuMuc, io);
+      await motNhip(thuMuc, io, { taiLuc });
     } catch (e) {
       bao('loi-nhip', e.message);
     }
