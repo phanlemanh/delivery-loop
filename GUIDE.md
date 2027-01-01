@@ -2,7 +2,7 @@
 
 > Đọc nhanh 5 phút → [QUICKSTART.md](QUICKSTART.md). Tài liệu này là **bản đầy đủ**:
 > kiến trúc, cài đặt, vận hành hằng ngày, tra cứu enforcement, xử lý sự cố và tinh chỉnh.
-> Khớp phiên bản: acceptance-gate 3.12.1 · feature-loop 3.12.1 · diagram-design 3.0.0 · dieu-phoi 3.12.1.
+> Khớp phiên bản: acceptance-gate 3.13.0 · feature-loop 3.13.0 · diagram-design 3.0.0 · dieu-phoi 3.13.0.
 
 ## Mục lục
 

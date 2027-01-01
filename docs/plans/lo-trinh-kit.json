@@ -317,9 +317,9 @@
       ]
     },
     {
-      "ten": "Mốc K — trả lời «tiến độ» đủ việc, đủ lý do (DP15, bản nhỏ); số đặt lúc cắt, kho nhận do chủ kho chọn ở Cổng Phạm vi của vòng cắt mốc",
-      "ngay": "2027-01-05",
-      "ly_do": "Thu lại tối 31/12: chủ kho gõ «Dựng bản nhỏ» cho DP15, chạy một mình, không mở đợt. DP16, KV1 (chờ hỏi một người dùng khác, hạn 05/01) và CN1 (chờ sau DP15) sang mục chờ. Phiên dựng dự mở sáng 01/01; một nửa số việc cỡ này gộp trong 9 giờ từ lúc có chữ dựng, chín phần mười trong 27 giờ, nên 05/01 đủ kể cả một vòng cắt số. Ngày vẫn là máy đề xuất, chủ kho duyệt ở Cổng Phạm vi của DP15. Chưa kho nào chờ nhận thì chưa cắt.",
+      "ten": "Mốc K — 3.13.0: trả lời «tiến độ» đủ việc, đủ lý do (DP15, bản nhỏ, #177) và bản vá cho kho có danh sách tệp dài hơn 1 MiB; kho nhận: một kho tiêu thụ đang chạy đợt (chủ kho «Đi cùng», 01/01)",
+      "ngay": "2027-01-01",
+      "ly_do": "Thu lại tối 31/12: chủ kho gõ «Dựng bản nhỏ» cho DP15, chạy một mình, không mở đợt. DP16, KV1 (chờ hỏi một người dùng khác, hạn 05/01) và CN1 (chờ sau DP15) sang mục chờ. Phiên dựng dự mở sáng 01/01; một nửa số việc cỡ này gộp trong 9 giờ từ lúc có chữ dựng, chín phần mười trong 27 giờ, nên 05/01 đủ kể cả một vòng cắt số. Ngày vẫn là máy đề xuất, chủ kho duyệt ở Cổng Phạm vi của DP15. Chưa kho nào chờ nhận thì chưa cắt. Tối 01/01 chủ kho gõ «Đi cùng»: cắt ngay, kèm bản vá 1 MiB, để kho nhận nâng một lần; bản vá không có hàng trên lộ trình, hồ sơ release-3-13-0.",
       "loai": "phat-hanh",
       "ai": "Owner",
       "hang": [

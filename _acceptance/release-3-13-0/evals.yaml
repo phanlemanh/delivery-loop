@@ -1,12 +1,12 @@
 schema_version: 1
-feature_slug: release-3-12-1
-# Lệnh riêng đi qua `_acceptance/release-3-12-1/chay.sh`; nhóm TD-n đòi đúng một dòng «ok» của ca ấy. Kho mẫu do mã sinh trong lượt.
+feature_slug: release-3-13-0
+# Lệnh riêng đi qua `_acceptance/release-3-13-0/chay.sh`; nhóm TD-n đòi đúng một dòng «ok» của ca ấy. Kho mẫu do mã sinh trong lượt.
 # E5–E6 theo khuôn release-3-12-0: các bộ kiểm chung đọc từ CI (AC-6), máy chạy phần không có ở CI hoặc hợp đồng đòi tại chỗ.
 evals:
   - id: E1
     criterion: AC-1
     executor: test
-    cmd: bash _acceptance/release-3-12-1/chay.sh TD-1
+    cmd: bash _acceptance/release-3-13-0/chay.sh TD-1
     expected: >
       Exit 0 và dòng «XANH: ca TD-1 đạt». Kho mẫu in 1 047 xxx và 1 049 xxx byte (ca tự kiểm cỡ). Chiều đỏ trong chính ca: bản sao gói gỡ
       trần thoát 3 kèm «ENOBUFS» trên kho lớn và vẫn thoát 0 trên kho nhỏ. Chiều đỏ trong lịch sử: ddd5aa878.
@@ -14,7 +14,7 @@ evals:
   - id: E2
     criterion: AC-2
     executor: test
-    cmd: bash _acceptance/release-3-12-1/chay.sh TD-2
+    cmd: bash _acceptance/release-3-13-0/chay.sh TD-2
     expected: >
       Exit 0 và dòng «XANH: ca TD-2 đạt». Chiều đỏ trong ca: bản gỡ trần thoát 2 kèm «ls-files -z -co --exclude-standard — spawnSync git
       ENOBUFS» trên kho lớn; trên kho nhỏ cho cùng băm với bản có trần.
@@ -22,7 +22,7 @@ evals:
   - id: E3
     criterion: AC-3
     executor: test
-    cmd: bash _acceptance/release-3-12-1/chay.sh TD-3
+    cmd: bash _acceptance/release-3-13-0/chay.sh TD-3
     expected: >
       Exit 0 và dòng «XANH: ca TD-3 đạt» — sổ 3000 dòng đếm ra 3000, sổ 5 dòng đếm ra 5. Chiều đỏ trong ca: bản gỡ trần đếm 0 ở sổ lớn,
       5 ở sổ nhỏ, và nói «không đọc được cây tại HEAD» ở kho có danh sách dài.
@@ -30,7 +30,7 @@ evals:
   - id: E4
     criterion: AC-4
     executor: test
-    cmd: bash _acceptance/release-3-12-1/chay.sh TD-4
+    cmd: bash _acceptance/release-3-13-0/chay.sh TD-4
     expected: >
       Exit 0, dòng «quét 183 tệp · để lại 8 tệp có tên» và «XANH: ca TD-4 đạt». Mười hai mẫu tự thử chạy trước khi quét: năm mẫu phải bị
       bắt, bảy mẫu phải im. Chiều đỏ trong lịch sử: ở ddd5aa878 ca nêu tên 26 tệp.
@@ -65,29 +65,31 @@ evals:
   - id: E7
     criterion: AC-7
     executor: script
-    cmd: bash _acceptance/release-3-12-1/chay.sh pham-vi
+    cmd: bash _acceptance/release-3-13-0/chay.sh pham-vi
     expected: >
-      Exit 0, dòng «29 chỗ trong 25 tệp thêm trần bộ đệm · 5 tệp khai đổi số» và dòng «XANH: gói chỉ đổi trần bộ đệm và số phiên bản; …».
-      Chiều đỏ đo 01/01: mốc lùi về thẻ v3.11.0 (cf27e6075) thì thoát 1, nêu tệp «có dòng đổi ngoài trần bộ đệm» và hai hồ sơ ký trong
-      cửa sổ ấy.
+      Exit 0, dòng «30 chỗ trong 26 tệp thêm trần bộ đệm · 5 tệp khai đổi số», dòng «hồ sơ được ký từ v3.12.0: gio-gop-ca-dot» và dòng
+      «XANH: …». Chiều đỏ đo 01/01: gọi với mốc thẻ v3.11.0 (cf27e6075) thì thoát 1, nêu tệp đổi ngoài plugins/dispatch/ và hai hồ sơ
+      ký trong cửa sổ ấy mà mốc không kể.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
     executor: script
-    cmd: bash _acceptance/release-3-12-1/chay.sh lop-chep
+    cmd: bash _acceptance/release-3-13-0/chay.sh lop-chep
     expected: >
-      Exit 0 và dòng «XANH: đúng 0 tệp đổi như ghi chú 3.12.1 kể». Chiều đỏ đo 01/01: mốc cf27e6075 thì thoát 1, nêu ba tệp hop-thu.
+      Exit 0 và dòng «XANH: đúng 0 tệp đổi như ghi chú 3.13.0 kể». Chiều đỏ đo 01/01: mốc cf27e6075 thì thoát 1, nêu ba tệp hop-thu.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9
     executor: judgment
-    inputs: [CHANGELOG.md, _acceptance/release-3-12-1/contract.md, _acceptance/release-3-12-1/decisions.jsonl, tests/workflows/tran-doc-danh-sach.test.mjs]
+    inputs: [CHANGELOG.md, _acceptance/release-3-13-0/contract.md, _acceptance/release-3-13-0/decisions.jsonl, _acceptance/release-3-13-0/do-dong-1.md, tests/workflows/tran-doc-danh-sach.test.mjs, _acceptance/gio-gop-ca-dot/contract.md, _acceptance/gio-gop-ca-dot/usage-report.md, _acceptance/gio-gop-ca-dot/decisions.jsonl, plugins/dispatch/README.md]
     question: >
-      Đọc AC-9 của contract release-3-12-1 và MỌI đoạn của mục «## 3.12.1» trong CHANGELOG.md, cạnh hợp đồng, sổ quyết định và tệp ca.
-      (i) Ba chỗ hỏng kể trong mục có đúng với Context và ba ca TD-1…TD-3, và không nói rộng hơn điều đã dựng lại không? (ii) Người giữ
-      một kho tiêu thụ đọc mục ấy có biết kho mình có bị ảnh hưởng không, phải làm gì khi nhận, số đo nào sẽ đổi, và chỗ nào còn chưa vá
-      không? (iii) Căn cứ chọn số, câu kho nhận, đoạn không có chiến dịch ghim lại, năm dòng số và dòng hiệu chuẩn có khớp Notes và sổ quyết
-      định không? Trả PASS khi cả ba vế đúng; FAIL nêu đúng vế và câu sai.
+      Đọc AC-9 của contract release-3-13-0 và MỌI đoạn của mục «## 3.13.0» trong CHANGELOG.md, cạnh đúng nguồn nó chép. (i) Ba chỗ hỏng kể
+      ở mục con của bản vá có đúng với Context và ba ca TD-1…TD-3, không nói rộng hơn điều đã dựng lại không? (ii) Mục con của #177 có nói
+      đúng điều hợp đồng gio-gop-ca-dot và README của gói Điều phối nói, và nêu giới hạn đã ký không? (iii) Người giữ một kho tiêu thụ đọc
+      xong có biết kho mình có bị ảnh hưởng không, phải làm gì khi nhận, số đo nào sẽ đổi, chỗ nào còn chưa vá không? (iv) Bảng năm dòng số
+      có khớp do-dong-1.md, usage-report.md và sổ quyết định của gio-gop-ca-dot, và nói rõ ô nào đếm tay không? (v) Căn cứ chọn số, câu kho
+      nhận, đoạn không có chiến dịch ghim lại, điều kiện tin cậy, dự báo và dòng hiệu chuẩn có khớp Notes và hợp đồng của gio-gop-ca-dot
+      không? Trả PASS khi cả năm vế đúng; FAIL nêu đúng vế và câu sai.
     evidence_required: [run_id, verdict, rationale]
   - id: E10
     criterion: AC-10

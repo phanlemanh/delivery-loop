@@ -1,4 +1,4 @@
-// Ca đo của hồ sơ release-3-12-1: lệnh của kit đọc trọn đầu ra của git mà không đặt trần bộ đệm thì hỏng khi đầu ra vượt
+// Ca đo của hồ sơ release-3-13-0: lệnh của kit đọc trọn đầu ra của git mà không đặt trần bộ đệm thì hỏng khi đầu ra vượt
 // 1 MiB (mặc định của Node). Kho mẫu do mã sinh trong lượt: danh sách tệp dựng bằng index, không ghi tệp đệm ra đĩa. Mỗi ca
 // TD-1…TD-3 chạy ba lần: kho dưới trần (đối chứng dương), kho trên trần với gói đang kiểm (xanh), kho trên trần với bản sao gỡ
 // trần bộ đệm (đỏ, ghim đúng triệu chứng). TD-4 quét cả lớp, kèm mẫu tự thử hai chiều.

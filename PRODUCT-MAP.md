@@ -33,7 +33,7 @@ flowchart TD
 
 ## Đang làm
 
-- Bản vá kit 3.12.1 — lệnh của kit đọc được danh sách tệp dài hơn 1 MiB, nên kho lớn chạy được bước soạn lượt chấm, bước kiểm trước thẻ và số đo sức khoẻ (`release-3-12-1`)
+- Phát hành kit 3.13.0 — kho có danh sách tệp dài hơn 1 MiB chạy lại được trọn vòng nghiệm thu, và hỏi giám sát «tiến độ» thì nhận đủ mọi việc chưa gộp, việc nào đang chờ gì (`release-3-13-0`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
