@@ -115,7 +115,7 @@ function batDauVong(root, slug) {
   const m = o.match(/^decided_at:\s*([0-9T:.\-+Z]+)/m);
   if (m && Number.isFinite(Date.parse(m[1]))) return Date.parse(m[1]);
   try {
-    const g = execFileSync('git', ['-C', root, 'log', '--reverse', '--format=%cI', '--', path.join('_acceptance', slug)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').find(Boolean);
+    const g = execFileSync('git', ['-C', root, 'log', '--reverse', '--format=%cI', '--', path.join('_acceptance', slug)], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').find(Boolean);
     if (g && Number.isFinite(Date.parse(g))) return Date.parse(g);
   } catch { /* không phải kho git */ }
   return null;

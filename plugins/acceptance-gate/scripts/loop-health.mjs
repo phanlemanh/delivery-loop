@@ -39,7 +39,7 @@ const DEV_ROOT = flag('dev-root', path.dirname(ROOT));
 
 // `git show` cho file không có ở sha đó in ra stderr — ở đây là chuyện BÌNH THƯỜNG
 // (hồ sơ không có usage-report/decisions), nên nuốt stderr thay vì rải fatal ra màn hình.
-const git = (cwd, ...a) => { try { return execFileSync('git', ['-C', cwd, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (_) { return ''; } };
+const git = (cwd, ...a) => { try { return execFileSync('git', ['-C', cwd, ...a], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (_) { return ''; } };
 const num = s => { const n = Number(String(s).replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
 const fm = (t, k) => { const m = String(t || '').match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : ''; };
 

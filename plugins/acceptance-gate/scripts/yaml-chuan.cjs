@@ -196,7 +196,7 @@ if (require.main === module) {
   }
   if (!root) thoat2('thiếu --root <kho>');
   root = path.resolve(root);
-  const git = (...x) => execFileSync('git', ['-C', root, ...x], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const git = (...x) => execFileSync('git', ['-C', root, ...x], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
   try { if (git('rev-parse', '--is-inside-work-tree').trim() !== 'true') throw new Error(); } catch (_) { thoat2(`không phải kho git: ${root}`); }
   let chiXet = null;
   if (base != null) {

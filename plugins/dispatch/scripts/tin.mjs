@@ -63,7 +63,7 @@ export function tachDoiSo(argv) {
 
 const git = (cwd, ...a) => {
   try {
-    return execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execFileSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return null;
   }

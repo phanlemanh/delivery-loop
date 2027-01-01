@@ -39,7 +39,7 @@ const SHA_RE = /^[0-9a-f]{7,40}$/;
 function tepDoi(tu_, den) {
   // sha đọc từ sổ (tệp ai cũng sửa tay được) — chỉ hex mới tới git, và `--` chặn đọc thành tuỳ chọn.
   if (!SHA_RE.test(String(tu_)) || !SHA_RE.test(String(den))) return 'sha-la';
-  const r = spawnSync('git', ['-C', root, 'diff', '--name-only', '--relative', tu_, den, '--'], { encoding: 'utf8' });
+  const r = spawnSync('git', ['-C', root, 'diff', '--name-only', '--relative', tu_, den, '--'], { encoding: 'utf8', maxBuffer: 1 << 28 });
   if (r.status !== 0) return null;
   return r.stdout.split('\n').filter(Boolean).filter(f => !laTepLanGhi(f));
 }

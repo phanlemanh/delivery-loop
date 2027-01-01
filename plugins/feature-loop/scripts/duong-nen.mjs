@@ -65,7 +65,7 @@ const root = (() => { try { return fs.realpathSync(flags.root); } catch { return
 
 // ── không chạy được → mã 2, không ghi gì. Mọi điều kiện kiểm TRƯỚC khi đo. ──
 const gitTry = (...a) => {
-  try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); }
+  try { return execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }).trim(); }
   catch { return null; }
 };
 if (gitTry('rev-parse', '--show-toplevel') === null) die(`không phải kho git: ${root}`);
@@ -390,7 +390,7 @@ async function chaySuite(root, lenh) {
   const trangThai = () => {
     try {
       const o = execFileSync('git', ['-C', root, 'status', '--porcelain', '--untracked-files=all'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+        { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
       return new Set(o.split('\n').filter(Boolean));
     } catch { return new Set(); }
   };

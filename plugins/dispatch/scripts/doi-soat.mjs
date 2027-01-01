@@ -71,7 +71,7 @@ const VANG = {
   cay_ban: 'không so được cây làm việc có thay đổi chưa commit',
 };
 
-const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });
+const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
 // Quan hệ giữa hai đỉnh, đọc trong `cwd`: tiến n · lùi n · khác lịch sử.
 function quanHe(cwd, truoc, sau) {
   if (!truoc || !sau || git(cwd, 'cat-file', '-e', `${truoc}^{commit}`).status !== 0) return { loai: 'khac' };

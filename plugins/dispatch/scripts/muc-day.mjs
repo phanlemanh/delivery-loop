@@ -7,7 +7,7 @@ import { docJson } from './dot.mjs';
 import { hangKeTuTiep } from './lich.mjs';
 
 const git = (cwd, ...a) => {
-  const r = spawnSync('git', a, { cwd, encoding: 'utf8' });
+  const r = spawnSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
   return r.status === 0 ? r.stdout.trim() : null;
 };
 

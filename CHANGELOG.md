@@ -11,6 +11,94 @@
 > `_acceptance/release-<x-y-0>/contract.md` và `evidence-report.md`. Mục đầu
 > tiên dưới đây là phần CHƯA phát hành.
 
+## 3.13.0 — 01/01/2027
+
+Mốc 3.13.0 mang tới kho tiêu thụ hai việc: **kho có danh sách tệp dài hơn 1 MiB chạy lại được trọn vòng nghiệm thu** (bản vá, hồ sơ của
+chính mốc này) và **hỏi giám sát «tiến độ» thì nhận đủ mọi việc chưa gộp, việc nào đang đứng và chờ gì** (#177, hồ sơ
+`gio-gop-ca-dot`, chủ kho ký). Cửa sổ từ thẻ `v3.12.0` không có hồ sơ nào khác được ký. Năm gói `acceptance-gate`, `feature-loop`,
+`dispatch`, `roadmap`, `knowledge` cùng lên `3.13.0` (ba gói đầu đổi vật, `roadmap` và `knowledge` chỉ đổi số); `diagram-design` giữ
+`3.0.0`. Thẻ `v3.13.0` gắn vào commit gộp của PR mốc.
+
+**Vì sao 3.13.0** (minor, theo nếp «minor cho bề mặt mới»): #177 thêm ba lệnh của gói Điều phối `tien-do`, `cho`, `cho-xong` và khoá
+`viec_chua_khai` của `tiep-tuc`. Kho không phải đổi gì để chạy tiếp. Mốc này không thêm khoá cấu hình, không đổi mặc định của khoá nào
+đã có, không đổi khuôn hồ sơ.
+
+### Lệnh của kit đọc được danh sách tệp dài hơn 1 MiB (hồ sơ `release-3-13-0`, T2)
+
+Từ 3.12.0 trở về trước, nhiều lệnh của kit đọc đầu ra của git bằng bộ đệm mặc định 1 MiB (1 048 576 byte). Đầu ra vượt mức ấy thì lệnh
+dừng với dòng `spawnSync git ENOBUFS`, hoặc coi như không đọc được gì mà không báo.
+
+- **Ai bị ảnh hưởng:** kho mà `git ls-files -z | wc -c` in số lớn hơn 1 048 576 — cỡ mười nghìn tệp khi đường dẫn dài trung bình
+  một trăm ký tự — hoặc kho có một sổ chạy vượt 1 MiB. Kho dưới cả hai mức ấy không thấy bản vá đổi gì.
+- **Ba chỗ hỏng đã dựng lại được, nay chạy:**
+  - Bước kiểm trước thẻ dừng ở mã 3 khi kho khai `risk_tiers.stale_scope: paths`. Vòng đang chạy vẫn trình được thẻ, nhưng máy không
+    tự đẩy nhánh và chuyển PR sang sẵn sàng; phiên mở lại một hồ sơ đã chấm xong thì dừng ở câu hỏi bằng chứng còn mới hay không.
+  - Bước soạn đầu vào lượt chấm dừng ở mã 2 khi hồ sơ có eval khai `carry_inputs`, nên lượt chấm không mở được.
+  - Số đo sức khoẻ vòng (`loop-health.mjs --at`) đếm thiếu mà không báo: sổ chạy của một hồ sơ vượt 1 MiB thì số lượt bị hạ tầng
+    đốt của hồ sơ ấy đọc thành 0; danh sách hồ sơ vượt 1 MiB thì lệnh nói không đọc được cây.
+- **Vật:** 30 lời gọi git trong 26 tệp nhận trần bộ đệm 256 MiB. Ngoài chuỗi ấy và số phiên bản, bản vá không đổi dòng nào dưới `plugins/`.
+- **Chặn tái phát:** một ca của bộ bài `workflows` quét mọi lời gọi git trong gói và đỏ khi có lời gọi đọc danh sách mà không đặt trần.
+- **Số đo cũ:** kho có sổ chạy vượt 1 MiB sẽ thấy số lượt bị hạ tầng đốt tăng ở lần đo sau. Đó là phần trước đây đếm thiếu, không
+  phải sự cố mới.
+- **Giới hạn đã khai:** tám tệp để lại, có tên và lý do trong ca quét. Hai trong số đó còn chạm trần thật, bản này chưa vá:
+  - `chan-lo-trinh.cjs`: kho bật `lo_trinh.chan` mà riêng danh sách dưới `_acceptance/` vượt 1 MiB thì bước kiểm hồ sơ mới của lưới
+    trước-gộp còn hỏng. Tệp thuộc lõi, hạng T3, nên đi vòng riêng.
+  - `ho-so-tom-tat.cjs`: kho có khoảng 25 nghìn commit trên nhánh chính trở lên thì dải tóm tắt hồ sơ ghi sai ngày bản đã chấm tới nhánh
+    chính — nó ghi ngày của chính commit đã chấm, và không báo. Tệp thuộc lớp chép CI; vá nó thì mọi kho chép tay phải chép lại.
+
+### Hỏi «tiến độ» là nhận đủ việc, đủ lý do (hồ sơ `gio-gop-ca-dot`, #177, T2)
+
+- **Khối «tiến độ»:** giám sát chạy `tien-do`, máy in mỗi việc chưa gộp một dòng — đang chạy hay đang đứng, đứng thì chờ gì, ai gỡ được
+  và từ lúc nào. Khối có cả việc ngoài sổ của đợt, đọc từ các PR đang mở, kèm giờ tải bản mới lần cuối; có dòng việc kế và dòng «Máy».
+- **Giờ là của giám sát:** máy không đoán giờ gộp. Giám sát điền bằng `tien-do --dien -` ở mỗi lần được hỏi; giờ của câu trước không được
+  in lại. Điền sai thì lệnh thoát 2, không in khối.
+- **Khai điều đang chờ:** `cho <việc> --toi gop:<hồ sơ>` (hay `ky:`, `duyet:`) cho điều máy tự biết lúc xong, `cho <việc> --cau … --ai …`
+  cho điều khác, `cho-xong <mã>` để đóng. Việc đứng mà chưa ai nói vì sao thì khối ghi đúng như thế, và `tiep-tuc` trả khoá
+  `viec_chua_khai` để giám sát khai; không sinh thêm lần gọi nào.
+- **Ai bị ảnh hưởng:** kho chạy đợt Điều phối, ở đợt chạy lõi bản này. Đợt chạy lõi chép từ bản trước: ba lệnh ấy in một dòng rồi thôi,
+  các mặt nhìn khác giữ nguyên. Kho không chạy đợt: không đổi gì. Đợt mới tốn thêm một lần hỏi GitHub mỗi lần giám sát thức.
+- **Giới hạn đã khai** (đủ danh sách ở Notes của hồ sơ, gồm mười hai mục chọn ở Cổng Bằng chứng): việc chạy một bước dài hơn 10 phút mà
+  không giữ khoá thì bị coi là đứng · việc ngoài sổ coi là đang chạy tới bốn giờ sau bản ghi cuối · việc ở máy khác chưa mở PR thì không
+  thấy · điều khai bằng câu mà quên đóng thì còn treo · việc đợi một hồ sơ hạng T1 đã gộp có thể mất giờ xong hoặc mang giờ của việc
+  khác · chờ duyệt hay ký lại một hồ sơ từng bị rút thì dòng ghi «chưa rõ vì sao».
+
+**Kho tiêu thụ làm gì khi nhận:**
+
+- **Cài:** đổi ghim kit sang thẻ `v3.13.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ `v3.13.0`
+  rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.13.0 --root <bản clone kit đã git fetch --tags>` —
+  `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Đợt Điều phối đang chạy: nâng gói trên MỌI máy của đợt trong một cửa giữa hai lượt chấm, dừng bộ
+  phát lịch (`dung`) rồi chạy lại `chay` để bản lõi mới vào `<đợt>/loi/`, và mở lại các phiên dãy. Chỉ nối lại đợt khi bộ phát lịch còn
+  sống thì lõi cũ vẫn chạy; khối «tiến độ» chỉ có từ lúc lõi mới vào.
+- **Lớp chép CI: không chép gì** — không tệp nào của khối INIT-CI-COPY-LIST đổi từ `v3.12.0`.
+- **Lên thẳng từ `v3.11.0` trở về trước:** đọc cả mục 3.12.0 bên dưới; mốc này không thêm việc nào vào đó.
+
+**Người cắt mốc kit:** sau khi gắn thẻ chạy `node plugins/acceptance-gate/scripts/kiem-ban-cai.mjs --ref v3.13.0` (KC1).
+
+**Kho nhận:** một kho tiêu thụ đang chạy đợt, danh sách tệp sắp vượt mức 1 MiB. Mốc chỉ tính là «được kho nhận» khi có một commit ở
+nhánh chính của một kho tiêu thụ kéo kit ở thẻ `v3.13.0`.
+
+**Không có chiến dịch ghim lại ở mốc này** — cùng căn cứ mục 3.12.0. Hồ sơ của kho kit hoá cũ vì mốc này ở lại «bằng chứng cũ».
+
+**Năm dòng số của luật (c)** — MỘT vòng trong mẫu số; dòng 1 máy đo (`_acceptance/release-3-13-0/do-dong-1.md`) trừ ô ghi «đếm tay»,
+dòng 4–5 từ bảng vai trò của `usage-report.md`, dòng 2–3 **đếm tay, chưa xác nhận** từ sổ quyết định và dòng `round-tally`:
+
+| Hồ sơ | 1 · làm-xong→ký · ký→gộp · lượt chấm | 2 · gọi người (trần) | 3 · lượt bị hạ tầng đốt | 4 · out-token S4 · vật / tìm-lỗi / tổng hợp % | 5 · phút máy / lượt |
+|---|---|---|---|---|---|
+| `gio-gop-ca-dot` (#177, T2) | 1 g 52 (từ lần làm-xong cuối; từ trước lượt chấm 1 là 3 g 17, đếm tay) · 0 g 16 · 2 | 4 (3) | 0 | 139 867 · 25,0 / 56,3 / 18,7 | 15,2 · 14,5 |
+
+Vòng ấy vượt trần một lượt vì chủ kho trả lại ở Cổng Bằng chứng để sửa hai lỗi ngay trong vòng. Số của bản vá vào bảng của mốc kế.
+**Ký chưa gộp: 0.**
+
+**Điều kiện tin cậy:** (i) đường phán quyết không đổi thành phần — không tệp nào của `plugins/feature-loop/workflows/` và `agents/` đổi từ
+`v3.12.0`. (ii) Lượt chấm sai do phép-đo-tự-dối giữa hai mốc: **0** ghi được trên sổ của `gio-gop-ca-dot`, đếm tay; không đếm lượt chấm ở
+kho tiêu thụ.
+
+**Dự báo năm dòng:** #177 (hợp đồng của nó) — dòng 1 = · dòng 2 ↓ · dòng 3 = · dòng 4 ↑ nhẹ, giám sát chạy thêm lệnh khai · dòng 5 =. Bản
+vá — cả năm dòng = ở kho dưới 1 MiB; ở kho vượt mức, dòng 3 đọc cao hơn trước vì hết đếm thiếu.
+
+**Dòng hiệu chuẩn (ADR 0020):** `ĐẠT đã ký → prod đỏ: 0 / 1`, đọc bằng `node plugins/acceptance-gate/scripts/hieu-chuan-moc.mjs
+--root .` (01/01). N không tăng so mốc 3.12.0 — dòng vô hiệu cho cửa sổ này, cấm đọc thành «0 sự cố».
+
 ## 3.12.0 — 31/12/2026
 
 Mốc 3.12.0 mang tới kho tiêu thụ hai vòng được ký sau thẻ `v3.11.0`: **giám sát của đợt chỉ được gọi khi có việc thật**

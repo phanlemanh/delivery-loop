@@ -75,7 +75,7 @@ export function banGiaoXong(cwd, { wip = null, nowMs = null } = {}) {
     if (r.ket === 'bo' || r.ket === 'loi') throw new Error(`ban-giao-xong: commit WIP ${r.ket === 'bo' ? 'không chạy' : 'lỗi'} — ${r.ly_do}`);
   }
   const loi = [];
-  const ban = (spawnSync('git', ['status', '--porcelain'], { cwd: d.worktree, encoding: 'utf8' }).stdout ?? '').split('\n').filter(Boolean);
+  const ban = (spawnSync('git', ['status', '--porcelain'], { cwd: d.worktree, encoding: 'utf8', maxBuffer: 1 << 28 }).stdout ?? '').split('\n').filter(Boolean);
   for (const dong of ban) loi.push(`chưa commit: ${dong.slice(3)}`);
   const dXin = path.join(thuMuc, 'xin');
   for (const f of fs.existsSync(dXin) ? fs.readdirSync(dXin).filter((x) => x.startsWith(`${id}-`) && x.endsWith('.json')).sort() : []) loi.push(`còn đơn: xin/${f}`);

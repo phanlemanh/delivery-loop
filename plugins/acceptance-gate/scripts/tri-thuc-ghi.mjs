@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { napKhuon, khoi, TEP_KHUON, docCauHinh, giaiGoc, dongKhongDoc, bamTep } from './tri-thuc.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
-const git = (cwd, a) => spawnSync('git', ['-C', cwd, ...a], { encoding: 'utf8' });
+const git = (cwd, a) => spawnSync('git', ['-C', cwd, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
 const that = p => { try { return realpathSync(p); } catch { return path.resolve(p); } };
 const trong = (cha, con) => { const r = path.relative(that(cha), that(con)); return r === '' || (!r.startsWith('..') && !path.isAbsolute(r)); };
 

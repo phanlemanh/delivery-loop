@@ -237,7 +237,7 @@ function docSuKien(thuMuc) {
   }
 }
 
-const ioMacDinh = (goc) => ({ chay: (cmd, args) => execFileSync(cmd, args, { cwd: goc, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: NHIP.lenhNgoaiMs }) });
+const ioMacDinh = (goc) => ({ chay: (cmd, args) => execFileSync(cmd, args, { cwd: goc, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'], timeout: NHIP.lenhNgoaiMs }) });
 
 export function dungDanhSach(thuMuc, { nowMs = null, io = null } = {}) {
   const now = bayGio(nowMs);

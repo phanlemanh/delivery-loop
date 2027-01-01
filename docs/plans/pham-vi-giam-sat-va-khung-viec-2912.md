@@ -22,6 +22,7 @@ Sáng 31/12 Mốc J được cắt trước, thành bản 3.12.0, chỉ mang DP1
 **Quyết tối 31/12: không mở đợt, chạy một hàng.** Đọc xong hai bài thử giấy, chủ kho gõ «Dựng bản nhỏ»: DP15 chạy một mình, bỏ phần máy
 đoán giờ (`GG1`) và dòng máy còn chỗ (`GG6`), hai mã ấy sang mục chờ GS-C9. DP16 không sót chỗ nào trong đêm thử nên sang mục chờ, giữ
 luật viết tay. KV1 chờ hỏi một người dùng khác tới 05/01; CN1 chờ sau DP15. Mốc K chỉ còn DP15.
+Tối 01/01 Mốc K được cắt thành bản 3.13.0, kèm bản vá cho kho có danh sách tệp dài hơn 1 MiB (chủ kho: «Đi cùng»).
 
 **Hai hàng rời đợt, sáng 30/12.** DP13 (giấy giao việc) và DP14 (quyền sửa bài kiểm) chờ kết quả của giấy viết tay, chạy từ
 08:00 ngày 27/12. Mức chốt trước khi thử là mỗi ngày chủ kho nhắc không quá 4 câu; ba ngày đầu là 4, 3 rồi 7 câu (đếm

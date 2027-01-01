@@ -292,7 +292,7 @@ if (glossaryPresent && glossaryLib) {
     try {
       const out = require('child_process').execFileSync(
         'git', ['-C', root, 'diff', '-U0', glossaryBase, '--', 'CONTEXT.md'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+        { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
       glossaryDelta = glossaryLib.termsAtLines(glossaryText, glossaryLib.addedLinesFromDiff(out));
     } catch (_) { glossaryDeltaErr = 'git-failed'; }
   }
