@@ -29,7 +29,7 @@ Từ 3.12.0 trở về trước, nhiều lệnh của kit đọc đầu ra của
 dừng với dòng `spawnSync git ENOBUFS`, hoặc coi như không đọc được gì mà không báo.
 
 - **Ai bị ảnh hưởng:** kho mà `git ls-files -z | wc -c` in số lớn hơn 1 048 576 — cỡ mười nghìn tệp khi đường dẫn dài trung bình
-  một trăm ký tự — hoặc kho có một sổ chạy vượt 1 MiB. Kho dưới mức ấy không thấy gì đổi.
+  một trăm ký tự — hoặc kho có một sổ chạy vượt 1 MiB. Kho dưới cả hai mức ấy không thấy bản vá đổi gì.
 - **Ba chỗ hỏng đã dựng lại được, nay chạy:**
   - Bước kiểm trước thẻ dừng ở mã 3 khi kho khai `risk_tiers.stale_scope: paths`. Vòng đang chạy vẫn trình được thẻ, nhưng máy không
     tự đẩy nhánh và chuyển PR sang sẵn sàng; phiên mở lại một hồ sơ đã chấm xong thì dừng ở câu hỏi bằng chứng còn mới hay không.
@@ -40,9 +40,11 @@ dừng với dòng `spawnSync git ENOBUFS`, hoặc coi như không đọc đư�
 - **Chặn tái phát:** một ca của bộ bài `workflows` quét mọi lời gọi git trong gói và đỏ khi có lời gọi đọc danh sách mà không đặt trần.
 - **Số đo cũ:** kho có sổ chạy vượt 1 MiB sẽ thấy số lượt bị hạ tầng đốt tăng ở lần đo sau. Đó là phần trước đây đếm thiếu, không
   phải sự cố mới.
-- **Giới hạn đã khai:** tám tệp để lại, có tên và lý do trong ca quét. Một tệp còn chạm trần thật: kho bật `lo_trinh.chan` mà riêng
-  danh sách dưới `_acceptance/` vượt 1 MiB thì bước kiểm hồ sơ mới của lưới trước-gộp còn hỏng. Tệp ấy thuộc lõi, hạng T3, nên đi
-  vòng riêng.
+- **Giới hạn đã khai:** tám tệp để lại, có tên và lý do trong ca quét. Hai trong số đó còn chạm trần thật, bản này chưa vá:
+  - `chan-lo-trinh.cjs`: kho bật `lo_trinh.chan` mà riêng danh sách dưới `_acceptance/` vượt 1 MiB thì bước kiểm hồ sơ mới của lưới
+    trước-gộp còn hỏng. Tệp thuộc lõi, hạng T3, nên đi vòng riêng.
+  - `ho-so-tom-tat.cjs`: kho có khoảng 25 nghìn commit trên nhánh chính trở lên thì dải tóm tắt hồ sơ ghi sai ngày bản đã chấm tới nhánh
+    chính — nó ghi ngày của chính commit đã chấm, và không báo. Tệp thuộc lớp chép CI; vá nó thì mọi kho chép tay phải chép lại.
 
 ### Hỏi «tiến độ» là nhận đủ việc, đủ lý do (hồ sơ `gio-gop-ca-dot`, #177, T2)
 
@@ -64,8 +66,9 @@ dừng với dòng `spawnSync git ENOBUFS`, hoặc coi như không đọc đư�
 
 - **Cài:** đổi ghim kit sang thẻ `v3.13.0` (khuôn GUIDE §5.3; kho có biến `KIT_TAG` thì đổi nó), cài sáu gói theo ĐÚNG THẺ `v3.13.0`
   rồi `node <gốc gói acceptance-gate>/scripts/kiem-ban-cai.mjs --may --ref v3.13.0 --root <bản clone kit đã git fetch --tags>` —
-  `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Đợt Điều phối đang chạy: nâng gói trên MỌI máy của đợt trong một cửa giữa hai lượt chấm, rồi mở
-  lại đợt hay nối lại để bản lõi mới vào `<đợt>/loi/`; khối «tiến độ» chỉ có từ lúc ấy.
+  `TỔNG KẾT: ĐẠT …`. Mở phiên MỚI. Đợt Điều phối đang chạy: nâng gói trên MỌI máy của đợt trong một cửa giữa hai lượt chấm, dừng bộ
+  phát lịch (`dung`) rồi chạy lại `chay` để bản lõi mới vào `<đợt>/loi/`, và mở lại các phiên dãy. Chỉ nối lại đợt khi bộ phát lịch còn
+  sống thì lõi cũ vẫn chạy; khối «tiến độ» chỉ có từ lúc lõi mới vào.
 - **Lớp chép CI: không chép gì** — không tệp nào của khối INIT-CI-COPY-LIST đổi từ `v3.12.0`.
 - **Lên thẳng từ `v3.11.0` trở về trước:** đọc cả mục 3.12.0 bên dưới; mốc này không thêm việc nào vào đó.
 

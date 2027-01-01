@@ -74,8 +74,9 @@ cây» khi danh sách hồ sơ vượt 1 MiB. Lưới trước-gộp và phép k
 
 - Ba tệp lõi hạng T3 (`lib/chan-lo-trinh.cjs`, `lib/do-san-tren-nen.cjs`, `lib/workspace-record.cjs`). Hai tệp sau chỉ đọc vài dòng. Tệp
   đầu còn chạm trần khi kho bật `lo_trinh.chan` và riêng danh sách dưới `_acceptance/` vượt 1 MiB; vá nó cần một vòng T3.
-- Bốn tệp thuộc lớp chép CI (`ho-so-tom-tat.cjs`, `product-map.mjs`, `tin-hieu.mjs`, `tri-thuc.mjs`): đầu ra nhỏ, mà đổi chúng thì mọi
-  kho chép tay phải chép lại.
+- Bốn tệp thuộc lớp chép CI (`ho-so-tom-tat.cjs`, `product-map.mjs`, `tin-hieu.mjs`, `tri-thuc.mjs`): đổi chúng thì mọi kho chép tay
+  phải chép lại. Ba tệp sau chỉ đọc đầu ra nhỏ. Tệp đầu đọc danh sách commit: kho có từ khoảng 25 nghìn commit trên nhánh chính thì dải
+  tóm tắt hồ sơ ghi sai ngày bản đã chấm tới nhánh chính (dựng lại 01/01 trên kho mẫu 25 000 và 26 000 commit).
 - Mười hai giới hạn chủ kho đã nhận khi ký #177: không sửa ở mốc này.
 - Nâng kho tiêu thụ nào lên 3.13.0, dời thư mục kit trên máy nào, chiến dịch ghim lại của mốc.
 - Các hàng DP16, KV1, CN1 và mọi lỗi kit khác mới báo trong tối 01/01: vào sổ, không vào mốc.
