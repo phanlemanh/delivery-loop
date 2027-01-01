@@ -1,5 +1,8 @@
 ## Luật riêng của kho kit (chép vào LUAT.md của đợt giam-sat-va-khung-viec-2912)
 
+**Tối 31/12 chủ kho quyết không mở đợt này:** DP15 bản nhỏ chạy một mình ở một phiên riêng. Gói giữ lại để dùng khi mở lại; muốn mở thì
+soạn lại danh sách hàng, vì `hang-viec.json` còn ghi bốn hàng như sáng 31/12.
+
 Đợt `giam-sat-va-khung-viec-2912` đưa năm hàng sửa chính kit vào `main`: DP12 (việc chờ của giám sát báo đúng), DP15 (giờ gộp
 và việc kế của cả đợt), DP16 (danh sách trước giờ nghỉ), KV1 (khung cho người chạy một việc) và CN1 (cây nhẹ, tự gỡ). Bản phạm vi:
 `docs/plans/pham-vi-giam-sat-va-khung-viec-2912.md`. Hàng trên lộ trình: `docs/plans/lo-trinh-kit.json`. Các mục chờ GS-C1

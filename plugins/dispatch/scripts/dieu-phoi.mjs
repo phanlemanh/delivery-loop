@@ -15,6 +15,8 @@ import { moHinh, veXem } from './mo-hinh.mjs';
 import { docNhomKeHoach, docTenViec } from './nguon-hang.mjs';
 import { dongHoi, ghiHoi, hoiMo } from './hoi.mjs';
 import { chuKhung } from './khung.mjs';
+import { dongKhai } from './khai-cho.mjs';
+import { dotCoPhanNay, inTienDo, khaiViec } from './tien-do.mjs';
 import { ghiVai, nhanVaiGiamSat } from './vai.mjs';
 import { dongCauCanNguoi, ghiDon, ghiNhatKyCli, ghiTraLoi, ghiYeuCau, kiemGiamSat, lenhChoDon, nhaKhoa, rutDon } from './ghi.mjs';
 import { tiepTuc } from './tiep-tuc.mjs';
@@ -316,6 +318,26 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
     }
     process.exit(0);
   }
+  // Khối trả lời «tiến độ» và lời khai việc đang chờ gì (hồ sơ gio-gop-ca-dot): thoát 0 đã in hay đã ghi · 2 điền hay khai sai
+  // (không in khối, không ghi byte nào) · 1 không có đợt. Đợt chạy lõi bản trước → một dòng, thoát 0, không ghi.
+  if (['tien-do', 'cho', 'cho-xong'].includes(lenh)) {
+    try {
+      const thuMuc = thuMucHienTai(cwd);
+      const phien = typeof co.phien === 'string' ? co.phien : null;
+      const chu = (x) => (x === '-' ? fs.readFileSync(0, 'utf8') : typeof x === 'string' ? x : x === undefined ? null : '');
+      let ra;
+      if (!dotCoPhanNay(thuMuc)) ra = `${lenh}: đợt này chạy lõi bản trước, chưa có khối tiến độ — trả lời theo luật của đợt`;
+      else if (lenh === 'tien-do') ra = inTienDo(thuMuc, { dien: chu(co.dien) });
+      else if (lenh === 'cho') ra = `cho: ${khaiViec(thuMuc, { viec: doiSo, toi: co.toi ?? null, cau: chu(co.cau), ai: typeof co.ai === 'string' ? co.ai : null, phien })}`;
+      else if (typeof doiSo !== 'string') throw Object.assign(new Error('dùng: cho-xong <mã lời khai> [--phien <mã>]'), { ma: 2 });
+      else ra = `cho-xong: ${dongKhai(thuMuc, doiSo, { phien })}`;
+      process.stdout.write(`${ra}\n`);
+    } catch (e) {
+      process.stderr.write(`dieu-phoi: ${e.message}\n`);
+      process.exit(e.ma ?? 1);
+    }
+    process.exit(0);
+  }
   if (lenh === 'xem' && co.json) {
     try {
       process.stdout.write(`${JSON.stringify(xemJson(cwd))}\n`);
@@ -496,7 +518,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
       dong: () => dongDot(cwd) ?? 'đã đóng đợt: bộ phát lịch dừng, hook im',
       xem: () => xem(cwd),
     }[lenh];
-    if (!viec) throw new Error('dùng: dieu-phoi.mjs <mo <tên> [--goi <dir>] [--phien <id>]|pha <trạng thái> [--ly-do <s>] [--tu-merge co|khong]|chan-doan [--json]|hang <day-len|them|nghi|chay-lai|vung> …|the <khoi-tao|dong> [--json]|dem [--json]|ghi-danh <dãy>|chay|dung|dong|xem [--kiem-chuyen [--chi-tiet]]|xem --json [--khung]|xem --khung|hoi --cau <câu|-> [--ho-so <slug>] [--phien <id>]|hoi-xong <mã> [--phien <id>]|tiep-tuc --phien <id> [--nhe] [--json]|danh-thuc [--json]|ban-giao [--ly-do <s>] [--phien <id>] [--json]|ban-giao-xong [--wip <mô tả>]|han-muc --nguon <mod|get-usage|statusline> --phien <id> --doc "<json>"|xin <loại> [--uoc-phut <n>]|rut <loại>|gop <số PR> [--slug <s>] [--xet] [--theo-loi [--cho-ci <phút>] [--loi <gốc acceptance-gate>]] [--theo-quyen --slug <s> --phien <mã giám sát>] [--ngoai-hang --phien <mã giám sát>]|thu-tu-gop <dãy,dãy,…> --phien <mã giám sát>|chuyen <số PR>,<số PR>,… [--xet] [--ngay]|nha <tài nguyên> [--ma <mã thoát>] [--ha-tang <lý do>]|hieu-chuan|yeu-cau <loại> [--chan] [--tep a,b]|yeu-cau-xong <mã>|tra-loi <id> --ket-qua <kq> [--phien <id>]|nhat-ky <câu> [--phien <id>]|vai --giam-sat <id> [--phien <id>]|tho [--slug <s>] [--json]>');
+    if (!viec) throw new Error('dùng: dieu-phoi.mjs <mo <tên> [--goi <dir>] [--phien <id>]|pha <trạng thái> [--ly-do <s>] [--tu-merge co|khong]|chan-doan [--json]|hang <day-len|them|nghi|chay-lai|vung> …|the <khoi-tao|dong> [--json]|dem [--json]|ghi-danh <dãy>|chay|dung|dong|xem [--kiem-chuyen [--chi-tiet]]|xem --json [--khung]|xem --khung|hoi --cau <câu|-> [--ho-so <slug>] [--phien <id>]|hoi-xong <mã> [--phien <id>]|tien-do [--dien -]|cho <việc> --toi gop|ky|duyet:<hồ sơ>|cho <việc> --cau <câu|-> --ai <ai gỡ>|cho-xong <mã>|tiep-tuc --phien <id> [--nhe] [--json]|danh-thuc [--json]|ban-giao [--ly-do <s>] [--phien <id>] [--json]|ban-giao-xong [--wip <mô tả>]|han-muc --nguon <mod|get-usage|statusline> --phien <id> --doc "<json>"|xin <loại> [--uoc-phut <n>]|rut <loại>|gop <số PR> [--slug <s>] [--xet] [--theo-loi [--cho-ci <phút>] [--loi <gốc acceptance-gate>]] [--theo-quyen --slug <s> --phien <mã giám sát>] [--ngoai-hang --phien <mã giám sát>]|thu-tu-gop <dãy,dãy,…> --phien <mã giám sát>|chuyen <số PR>,<số PR>,… [--xet] [--ngay]|nha <tài nguyên> [--ma <mã thoát>] [--ha-tang <lý do>]|hieu-chuan|yeu-cau <loại> [--chan] [--tep a,b]|yeu-cau-xong <mã>|tra-loi <id> --ket-qua <kq> [--phien <id>]|nhat-ky <câu> [--phien <id>]|vai --giam-sat <id> [--phien <id>]|tho [--slug <s>] [--json]>');
     process.stdout.write(`${viec()}\n`);
   } catch (e) {
     process.stderr.write(`dieu-phoi: ${e.message}\n`);

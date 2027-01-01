@@ -14,7 +14,8 @@
 const dong1 = (s) => s.split('\n').filter(Boolean)[0] ?? '';
 
 // `daThong` = danh sách trạng thái đã thông (DA_THONG của bộ phát lịch — truyền vào để không nạp vòng).
-export function soDoGop(io, cfg, slug, daThong) {
+// `demGopVao: false`: bên gọi chỉ cần giờ — bỏ phép đếm gộp-vào-nhánh, phần tốn hai lời gọi git cho MỖI commit gộp.
+export function soDoGop(io, cfg, slug, daThong, { demGopVao = true } = {}) {
   const nhanh = `origin/${cfg.nhanh_chinh}`;
   const tep = `_acceptance/${slug}/contract.md`;
   const chay = (args) => {
@@ -34,7 +35,7 @@ export function soDoGop(io, cfg, slug, daThong) {
   const [, lucGop, ...cha] = dong1(chay(['log', '-1', '--format=%H %cI %P', shaGop]) ?? '').split(' ');
   const kyThat = thang ? null : lucKy;
   let vao = null;
-  if (!thang && cha.length === 2) {
+  if (demGopVao && !thang && cha.length === 2) {
     vao = 0;
     for (const x of (chay(['rev-list', '--merges', `${cha[0]}..${cha[1]}`]) ?? '').split('\n').filter(Boolean)) {
       const chaX = (chay(['rev-list', '--parents', '-n', '1', x]) ?? '').trim().split(' ').slice(2);

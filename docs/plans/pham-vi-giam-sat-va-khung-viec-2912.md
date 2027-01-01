@@ -12,12 +12,16 @@ gộp, việc nào chạy kế, đợi điều gì, vì sao máy trống. Lượ
 trước, và soạn hàng DP15 cùng ô của nó để duyệt riêng.
 
 Bản này chỉ đo và soạn, chưa dòng mã nào được viết. «Cắt bốn hàng» là nhận phạm vi và thứ tự, chưa phải chữ `build` của hàng
-nào. DP12 có chữ `build` lúc 14:19 ngày 29/12; DP15, DP16, KV1 và CN1 chưa.
+nào. DP12 có chữ `build` lúc 14:19 ngày 29/12, DP15 (bản nhỏ) tối 31/12; KV1 và CN1 chưa.
 
 **Đợt và mốc, tối 29/12.** Chủ kho gõ «Chuẩn bị đợt». Gói đợt nằm ở `docs/plans/dot-giam-sat-va-khung-viec-2912/`: hai dãy, luật
 riêng, và cách tính ngày. Hai mốc máy đề xuất, chủ kho duyệt cùng thẻ mở đợt: Mốc J (DP12, DP15) ngày 03/01/2027 và Mốc K
 (KV1, DP16 từ tối 30/12, CN1 từ sáng 31/12) ngày 05/01/2027. Chúng thay mốc 08/01 của bản sáng 29/12, vốn đặt cho đủ phép kiểm chứ không tính từ nhịp nào.
 Sáng 31/12 Mốc J được cắt trước, thành bản 3.12.0, chỉ mang DP12; DP15 dời sang Mốc K, ngày 05/01/2027.
+
+**Quyết tối 31/12: không mở đợt, chạy một hàng.** Đọc xong hai bài thử giấy, chủ kho gõ «Dựng bản nhỏ»: DP15 chạy một mình, bỏ phần máy
+đoán giờ (`GG1`) và dòng máy còn chỗ (`GG6`), hai mã ấy sang mục chờ GS-C9. DP16 không sót chỗ nào trong đêm thử nên sang mục chờ, giữ
+luật viết tay. KV1 chờ hỏi một người dùng khác tới 05/01; CN1 chờ sau DP15. Mốc K chỉ còn DP15.
 
 **Hai hàng rời đợt, sáng 30/12.** DP13 (giấy giao việc) và DP14 (quyền sửa bài kiểm) chờ kết quả của giấy viết tay, chạy từ
 08:00 ngày 27/12. Mức chốt trước khi thử là mỗi ngày chủ kho nhắc không quá 4 câu; ba ngày đầu là 4, 3 rồi 7 câu (đếm
@@ -274,22 +278,22 @@ Nền của `CY1`–`CY7`. Đo sáng 31/12 trên một máy, chỉ đọc; số 
 | `CH5` | DP12 | vá | còn, hẹp hơn lúc ghi | `dieu-phoi.mjs:193` in «tin quá hạn …» không kèm lệnh đóng. Gói đã có lệnh trả lời và có ca kiểm cho nó |
 | `CH6` | DP12 | trừ | còn | `gop.mjs:544` ghi mục bấm gộp vào `cho-nguoi/`; `viec-cho.mjs:32` đếm mọi tệp ở đó |
 | `CH7` | DP12 | trừ | còn | `D/commands/open.md` dòng 2, 75–82 · `D/commands/resume.md` dòng 2, 8, 33, 50–62, 81 · `D/scripts/mau/LUAT.md` dòng 8–10 |
-| `GG1` | DP15 | CỘNG | còn | `D/scripts/mo-hinh.mjs:17` chỉ chép tên việc và một chữ tiến độ; `D/scripts/do-gop.mjs` đã đo giờ gộp của việc đã xong mà không ai dùng để đoán |
+| `GG1` | GS-C9 | CỘNG | còn | `D/scripts/mo-hinh.mjs:17` chỉ chép tên việc và một chữ tiến độ; `D/scripts/do-gop.mjs` đã đo giờ gộp của việc đã xong mà không ai dùng để đoán |
 | `GG2` | DP15 | CỘNG | còn | bộ phát lịch đã chụp mọi PR đang mở kèm tệp nó chạm (`D/scripts/phat-lich.mjs:826`, để tránh trùng tệp); mô hình của bảng không lấy. Lúc khoá chấm đang giữ thì nó không tải bản mới (`:870`), nên dòng phải kèm giờ tải |
 | `GG3` | DP15 | CỘNG | còn một phần | hàng chưa bắt đầu thì sổ đã giữ được tới khi việc khác gộp, kể cả việc ngoài đợt (`sau`, `D/scripts/phat-lich.mjs:434`, từ 3.8.0), và 26 trong 58 hàng của đợt đã từng dùng, phần lớn do máy tự ghi vì trùng tệp; việc đang dở thì không, và không lệnh nào khai tay. Điều kiện khác nằm ở mục Nhật ký của bản luật đợt |
 | `GG4` | DP15 | CỘNG | còn | bộ phát lịch chọn việc kế lúc dãy rảnh (`phat-lich.mjs:727`), không nói trước |
 | `GG5` | DP15 | CỘNG | còn | `D/scripts/khung.mjs:28` in «S4: trống» |
-| `GG6` | DP15 | CỘNG nhỏ | còn | `D/scripts/suc-khoe.mjs:96` ghi tên tiến trình lớn nhất vào sổ trạng thái, không mặt nào in ra, và chỉ đếm phần đang nằm trong bộ nhớ (`docRssLonNhat`): 4–8 GB cho một tiến trình chiếm 41 GB kể cả phần đã nén; hàm `vuaLan` đã so chỗ trống với chỗ một lượt cần, và bảng in số thiếu ở cột «Chờ» khi có đơn đang chờ |
+| `GG6` | GS-C9 | CỘNG nhỏ | còn | `D/scripts/suc-khoe.mjs:96` ghi tên tiến trình lớn nhất vào sổ trạng thái, không mặt nào in ra, và chỉ đếm phần đang nằm trong bộ nhớ (`docRssLonNhat`): 4–8 GB cho một tiến trình chiếm 41 GB kể cả phần đã nén; hàm `vuaLan` đã so chỗ trống với chỗ một lượt cần, và bảng in số thiếu ở cột «Chờ» khi có đơn đang chờ |
 | `GG7` | DP15 | vá | còn | `D/commands/status.md` in bảng; không chỉ dẫn nào bảo giám sát trả lời «tiến độ» bằng bảng ấy |
 | `GG8` | DP15 | giữ nguyên | — | điều kiện hành vi cũ, không phải lỗ |
-| `TN1` | DP16 | CỘNG | còn | `D/scripts/khung.mjs:80` (`canAnh`) và `viec-cho.mjs` chỉ đọc điều đang chờ lúc này; không hàm nào nhìn tới trước |
-| `TN2` | DP16 | CỘNG | còn | bảng của chủ kho lấy từ tệp mà phiên của dãy tự ghi lúc đứng chờ (`D/scripts/hook-cho-nguoi.mjs`), không đọc hồ sơ. Ca thật, ở một phiên riêng ngoài đợt: thẻ ký của DP12 sẵn từ 09:36 ngày 30/12, phiên mất mạng trước khi trình, chừng 21 giờ chủ kho mới biết |
-| `TN3` | DP16 | CỘNG nhỏ | còn | `D/scripts/tiep-tuc.mjs:35` biết dãy nào cần mở phiên, nhưng chỉ nói lúc mở hay nối lại đợt |
-| `TN4` | DP16 | CỘNG | còn | `D/scripts/hoi.mjs` giữ câu hỏi, phiên và giờ; không có chỗ cho câu trả lời, điều kiện, trần hay hạn |
-| `TN5` | DP16 | CỘNG | còn | không bên nào đọc câu trả lời trước; nó nằm ở mục Nhật ký của bản luật đợt, nếu giám sát chép vào |
-| `TN6` | DP16 | vá | còn một phần | luật đã có: «Không hỏi: … chọn giữa hai cách đều đảo được. Tự quyết và ghi sổ» (`D/scripts/mau/LUAT.md:183`). Nhưng trong 45 câu không cần chờ vẫn có những câu thuộc loại này |
-| `TN7` | DP16 | CỘNG nhỏ | còn | `D/scripts/dem.mjs` đếm cho cả đợt lúc đóng; không có bản kê cho một đêm |
-| `TN8` | DP16 | giữ nguyên | — | điều kiện hành vi cũ và danh sách không bao giờ trả lời trước, không phải lỗ |
+| `TN1` | DP16 (chờ) | CỘNG | còn | `D/scripts/khung.mjs:80` (`canAnh`) và `viec-cho.mjs` chỉ đọc điều đang chờ lúc này; không hàm nào nhìn tới trước |
+| `TN2` | DP16 (chờ) | CỘNG | còn | bảng của chủ kho lấy từ tệp mà phiên của dãy tự ghi lúc đứng chờ (`D/scripts/hook-cho-nguoi.mjs`), không đọc hồ sơ. Ca thật, ở một phiên riêng ngoài đợt: thẻ ký của DP12 sẵn từ 09:36 ngày 30/12, phiên mất mạng trước khi trình, chừng 21 giờ chủ kho mới biết |
+| `TN3` | DP16 (chờ) | CỘNG nhỏ | còn | `D/scripts/tiep-tuc.mjs:35` biết dãy nào cần mở phiên, nhưng chỉ nói lúc mở hay nối lại đợt |
+| `TN4` | DP16 (chờ) | CỘNG | còn | `D/scripts/hoi.mjs` giữ câu hỏi, phiên và giờ; không có chỗ cho câu trả lời, điều kiện, trần hay hạn |
+| `TN5` | DP16 (chờ) | CỘNG | còn | không bên nào đọc câu trả lời trước; nó nằm ở mục Nhật ký của bản luật đợt, nếu giám sát chép vào |
+| `TN6` | DP16 (chờ) | vá | còn một phần | luật đã có: «Không hỏi: … chọn giữa hai cách đều đảo được. Tự quyết và ghi sổ» (`D/scripts/mau/LUAT.md:183`). Nhưng trong 45 câu không cần chờ vẫn có những câu thuộc loại này |
+| `TN7` | DP16 (chờ) | CỘNG nhỏ | còn | `D/scripts/dem.mjs` đếm cho cả đợt lúc đóng; không có bản kê cho một đêm |
+| `TN8` | DP16 (chờ) | giữ nguyên | — | điều kiện hành vi cũ và danh sách không bao giờ trả lời trước, không phải lỗ |
 | `DT1` | KV1 | CỘNG | còn | `plugins/acceptance-gate/scripts/trang-thai-ho-so.cjs` có nhãn và việc kế cho mọi trạng thái, nhưng chỉ ra khi gõ lệnh. Dải trên ô gõ mới có ở gói Điều phối (`D/hooks/mod/khung.ts`), và chỉ hiện khi phiên thuộc một đợt |
 | `DT2` | KV1 | CỘNG | còn | cùng bảng nhãn với `DT1`: việc kế có sẵn cho mọi trạng thái, nhưng chỉ ra khi gõ lệnh |
 | `DT3` | KV1 | CỘNG nhỏ | còn | `plugins/acceptance-gate/commands/acceptance-status.md` in mọi hồ sơ: 335 dòng ở kho này, 208 dòng ở một kho tiêu thụ |

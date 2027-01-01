@@ -125,6 +125,8 @@ Sáng · 30/12 06:10 · đêm qua gộp 1 việc, chấm xong 2 việc
   - Chủ kho không xin danh sách, hay đêm không có chỗ dừng nào: «chưa đo được», khuyên chưa dựng.
 - **Đi sau hàng giờ gộp.** Hàng ấy không dựng thì hàng này cũng chưa dựng: danh sách cần giờ tới và việc kế mà nó làm ra.
 - **Dựng luôn cũng là lối sống được:** có câu trả lời giữ bằng máy sớm hơn; rủi ro là dựng một thứ mà luật viết tay đã làm đủ.
+- **Kết quả thử giấy, đêm 30/12:** 2 chỗ dừng chờ chủ kho, danh sách có đủ cả hai, sót 0; suýt sót một việc quá trần giờ. Theo ngưỡng đặt
+  trước thì chưa dựng. Tối 31/12 chủ kho đọc kết quả ấy và chọn chạy riêng hàng giờ gộp; hàng này sang mục chờ của lộ trình (DP16).
 - **decision = …** Chưa ký.
 - **Giá:** một vòng T2 cỡ mười tiêu chí; kho dự báo 1,6–5,2 giờ máy, chừng 2,7 % hạn mức tuần. Dựng ngay sau hàng giờ gộp thì một
   nửa khả năng xong trước 18 giờ ngày 01/01, chín phần mười trước 15 giờ 30 ngày 02/01. Cần chủ kho ở hai lượt nữa, duyệt phạm vi
