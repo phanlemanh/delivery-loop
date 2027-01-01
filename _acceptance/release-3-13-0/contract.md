@@ -5,7 +5,7 @@ slug: release-3-13-0
 owner: phanlemanh@gmail.com
 risk_tier: T2               # vật chạm: scripts của ba gói (một tham số mỗi chỗ gọi) + tệp khai năm gói + GUIDE + CHANGELOG + lộ trình + hai tệp ca + hồ sơ — KHÔNG dính t3_paths
 surfaces: [cli]
-status: implemented
+status: approved
 approved_by:
 approved_at:
 veto_state: mo
