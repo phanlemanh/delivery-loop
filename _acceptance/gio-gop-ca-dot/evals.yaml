@@ -106,7 +106,7 @@ evals:
       thay đường dẫn bản sao; `tien-do`, `cho` → một dòng, mã 0, thư mục giống từng byte. Đối chứng dương: cùng thư mục ấy sau khi chép lõi mới, có việc chưa khai → `tiep-tuc --nhe` khác và
       `tien-do` in khối. Không đợt → `tien-do`, `cho` mã 1 kèm «không có đợt»; sáu lệnh kia giống gói cũ. Chiều đảo: gói cũ chạy một nhịp và `xem --json` trên thư mục mới có dòng khai, dòng đếm, giờ tải →
       mã 0, 0 sự kiện loi-nhip. Đợt mới: chụp năm mặt {xem, xem --json, khung, bảng, chẩn đoán}
-      rồi khai, in có điền, đóng, chụp lại sau mỗi bước ở cùng giờ giả → giống từng byte; đối chứng dương: một câu `hoi` thật làm ít nhất bảng và khung đổi. Ca in «6/6 lệnh · 2/2 lệnh mới im · đảo
+      rồi khai, in có điền, đóng, chụp lại sau mỗi bước ở cùng giờ giả → giống từng byte; đối chứng dương: một câu `hoi` thật làm khung đổi, một câu cần-người thật làm bảng đổi. Ca in «6/6 lệnh · 2/2 lệnh mới im · đảo
       được · 5/5 mặt giữ nguyên». Mutant: (m1) bỏ phép nhận lõi cũ → «đợt cũ bị đổi»; (m2) ghi lời khai thành câu hỏi chủ kho → «lời khai hiện lên bảng».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
