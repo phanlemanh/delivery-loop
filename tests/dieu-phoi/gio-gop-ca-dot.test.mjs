@@ -954,7 +954,14 @@ function goiGocVong() {
   const tep = path.join(d, 'goc.tar');
   execFileSync('git', ['archive', '-o', tep, GOC_VONG, 'plugins/dispatch'], { cwd: KIT });
   execFileSync('tar', ['-xf', tep, '-C', d]);
-  return path.join(d, 'plugins', 'dispatch');
+  const goi = path.join(d, 'plugins', 'dispatch');
+  // Chẩn đoán in số phiên bản khi lõi đợt khác gói đang cài. Số đổi ở mỗi lần phát hành, không phải hành vi của đợt cũ:
+  // cho gói gốc vòng mang số của gói đang kiểm, không thì mọi lần lên số đều đỏ ca này.
+  const KHAI = path.join('.claude-plugin', 'plugin.json');
+  const so = JSON.parse(fs.readFileSync(path.join(GOI, KHAI), 'utf8')).version;
+  const khai = JSON.parse(fs.readFileSync(path.join(goi, KHAI), 'utf8'));
+  fs.writeFileSync(path.join(goi, KHAI), `${JSON.stringify({ ...khai, version: so }, null, 2)}\n`);
+  return goi;
 }
 const SAU_LENH = [['xem'], ['xem', '--json'], ['xem', '--khung'], ['chan-doan', '--json', '--chi-tiet'], ['danh-thuc', '--json'], ['tiep-tuc', '--nhe', '--phien', 's-gs', '--json']];
 const HAI_LENH = [['tien-do'], ['cho', 'v1', '--cau', 'x', '--ai', 'y']];
